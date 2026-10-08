@@ -9,11 +9,12 @@ body:
       label: Decision needed
       description: One sentence. What exactly must be chosen?
     validations: { required: true }
-  - type: dropdown
+  - type: input
     id: owner
     attributes:
       label: Decider
-      options: ["Aarushi (overall)", "Phong Le (LLM code)", "Charles Rahal (statistics)", "George Robinson (formal methods)"]
+      description: Pilot A is solo, so Aarushi decides. Record any outside advice in the decision log.
+      value: "Aarushi"
     validations: { required: true }
   - type: textarea
     id: options

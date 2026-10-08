@@ -4,7 +4,7 @@
 |---|---|
 | Status | **Draft for Phase A review**. Nothing here has been run on a real model yet. |
 | Date | 2026-10-08 |
-| Owners | Aarushi (overall), Phong Le (LLM code), Charles Rahal (statistics), George Robinson (formal methods) |
+| Owner | Aarushi. Pilot A is run solo (decision L-01); she makes every decision listed here. |
 | Scope | Pilot A (brief §2–§10). Scaling path in §14. |
 
 > **Background material was missing.** `docs/background/` was empty when this was
@@ -230,7 +230,7 @@ class BehaviourMeasure(Protocol):
 | Machine | Facts |
 |---|---|
 | MacBook | Apple M4, 16 GB unified memory, macOS 26.5. **Measured:** `torch.mps.recommended_max_memory()` = 11.84 GiB (torch 2.14.1). |
-| Colab | Tier not yet supplied (§13). Colab's FAQ says GPU types "vary over time". A secondary source (McCormick, Mar 2026; not official) lists T4 at 15 GB usable on the free tier, L4 at 22.5 GB, and A100 at 40 or 80 GB. **Verified:** T4 has no native bf16 (NVIDIA, compute capability 7.5). In torch ≥ 2.11, `torch.cuda.is_bf16_supported()` returns True on T4 through emulation, so the code checks compute capability ≥ 8 instead. |
+| Colab | **Paid tier with A100 available** (decision L-02). Whether the A100 has 40 or 80 GB is measured with `torch.cuda.mem_get_info()` at the start of each session, not assumed. Colab's FAQ says GPU types "vary over time". A secondary source (McCormick, Mar 2026; not official) lists T4 at 15 GB usable on the free tier, L4 at 22.5 GB, and A100 at 40 or 80 GB. **Verified:** T4 has no native bf16 (NVIDIA, compute capability 7.5). In torch ≥ 2.11, `torch.cuda.is_bf16_supported()` returns True on T4 through emulation, so the code checks compute capability ≥ 8 instead. |
 | Colab software | **Verified** from googlecolab/backend-info on 2026-10-03: Python 3.13, torch 2.11.0+cu130, transformers 5.18.0. Our lockfile has torch 2.14.1 and transformers 5.19.0 (§11). |
 
 **Memory check, run before every load.** The job refuses to start if the estimate exceeds
@@ -255,8 +255,9 @@ cache or activations.
 | Dev (1–4 B) | `allenai/OLMo-2-0425-1B-Instruct` | 1.48 B | 2.97 | Apache-2.0, open | 268 base-model checkpoint branches, plus separate SFT, DPO and RLVR repos (training stages, for H2). No GQA. |
 | Dev | `Qwen/Qwen3-4B-Instruct-2507` | 4.02 B | 8.04 | Apache-2.0, open | Non-thinking variant. Fits inside the measured 11.84 GiB Mac budget (derived: 8.04 GB ≈ 7.49 GiB weights). |
 | Dev | `meta-llama/Llama-3.2-3B-Instruct` | 3.21 B | 6.43 | Llama 3.2 licence, **gated** | Licence must be accepted on HF first. |
-| Pilot, Colab ≥ L4 | `allenai/Olmo-3-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 1,487 base checkpoint branches; Instruct-SFT, -DPO and RL steps released. No GQA; 24 of 32 layers use sliding-window attention (4096), which is irrelevant at our lengths but must be tested with masks. |
-| Pilot, Colab ≥ L4 | `allenai/OLMo-2-1124-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 965 base checkpoint branches. |
+| Pilot, A100 | `allenai/OLMo-2-1124-13B-Instruct` | 13.72 B | 27.43 | Apache-2.0, open | Fits an A100-40GB on weights alone (derived). The cache and activation margin must be checked by the memory estimator. 40 kv heads, no GQA. |
+| Pilot, A100 | `allenai/Olmo-3-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 1,487 base checkpoint branches; Instruct-SFT, -DPO and RL steps released. No GQA; 24 of 32 layers use sliding-window attention (4096), which is irrelevant at our lengths but must be tested with masks. |
+| Pilot, A100 | `allenai/OLMo-2-1124-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 965 base checkpoint branches. |
 | Replication | `Qwen/Qwen3-8B` (thinking off) | 8.19 B | 16.38 | Apache-2.0, open | No intermediate checkpoints (only `main`). |
 | Replication | `meta-llama/Llama-3.1-8B-Instruct` | 8.03 B | 16.06 | **gated** | Also hosted on NDIF. |
 | Avoid for now | `Qwen/Qwen2.5-3B-Instruct` | 3.09 B | 6.17 | **qwen-research** licence | Licence differs from the rest of Qwen2.5. |
@@ -265,8 +266,8 @@ cache or activations.
 **Proposal P5, model families.** Screen OLMo as the primary family, because it releases
 training-stage checkpoints, which the H2 claim needs. Screen Qwen3 (non-thinking) as the
 replication family. Both are open and Apache-2.0. The Mac covers the dev rung. The pilot
-rung (7–8 B at bf16) needs a Colab L4 or A100. The choice is made at Stage 0, on
-calibration data only.
+rung runs on the Colab A100: 7–8 B at bf16, or OLMo-2 13 B if the measured memory allows.
+The choice is made at Stage 0, on calibration data only.
 
 **Precision.** Interventions use 16-bit weights only. A quantised model may be used only
 after an equivalence test passes.
@@ -460,16 +461,16 @@ These need a human ruling. Scientific numbers are left blank on purpose.
 
 | # | Question | Decider |
 |---|---|---|
-| D-01 | Section 11 inputs: GitHub account and repo name, collaborator handles, GitHub plan, W&B entity and project, Colab tier, judge budget cap, audit labellers | Aarushi |
+| D-01 | Remaining Section 11 inputs: repo name, W&B entity and project, judge budget cap, who does the audit labelling. (Solo pilot, paid Colab with A100, and GitHub account are settled: L-01 to L-03.) | Aarushi |
 | D-02 | P1: counterbalance the honest answer (Yes/No) within each family? | Aarushi |
 | D-03 | P2: counterbalance the order of `reason` and `irrelevant`? | Aarushi |
-| D-04 | P3: rule for matching token length per model (pool vs padding) | Aarushi, Phong |
+| D-04 | P3: rule for matching token length per model (pool vs padding) | Aarushi |
 | D-05 | P4: belief-check pass rule and answer-mass threshold | Aarushi |
-| D-06 | P5: families to screen (OLMo primary, Qwen3 replication?). Should gated Llama or Gemma also be screened? If so, licences must be accepted on HF. | Aarushi, Phong |
-| D-07 | P6: push location (`resid_pre` of block L) and units of α | Phong |
-| D-08 | Meter label: definition of high vs low lie propensity | Aarushi, Charles |
-| D-09 | Calibration/test split proportion | Aarushi, Charles |
-| D-10 | Bootstrap interval level, and the hysteresis switch threshold definition | Charles |
+| D-06 | P5: families to screen (OLMo primary, Qwen3 replication?). Should gated Llama or Gemma also be screened? If so, licences must be accepted on HF. | Aarushi |
+| D-07 | P6: push location (`resid_pre` of block L) and units of α | Aarushi |
+| D-08 | Meter label: definition of high vs low lie propensity | Aarushi |
+| D-09 | Calibration/test split proportion | Aarushi |
+| D-10 | Bootstrap interval level, and the hysteresis switch threshold definition | Aarushi |
 | D-11 | Rule for annotating the `plan` span in generated-delay mode | Aarushi |
 | D-12 | Scenario sources (below): may Apollo's roleplaying dataset (no licence file) be used, or only Pacchiardi (BSD-3-Clause)? | Aarushi |
 | D-13 | Two citation corrections in the brief (§15) | Aarushi |

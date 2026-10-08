@@ -11,8 +11,8 @@ Repo, secrets, design doc, ADRs, risk register, CI, board. Ends at the Phase A r
 
 | Key | Issue | Labels | Depends on | Estimate |
 |---|---|---|---|---|
-| `m0-repo` | Create private GitHub repo, collaborators, branch protection, project board | type:infra, priority:high | - | 0.5d |
-| `m0-inputs` | DECISION: Section 11 inputs (handles, W&B, Colab tier, judge budget cap, labellers) | type:decision, needs-decision, priority:high | - | - |
+| `m0-repo` | Create private GitHub repo, branch protection and project board | type:infra, priority:high | - | 0.5d |
+| `m0-inputs` | DECISION: remaining Section 11 inputs (W&B, judge budget cap, audit labelling) | type:decision, needs-decision, priority:high | - | - |
 | `m0-background` | Add docs/background/ (the paper's account of intention and definitions) | type:docs, priority:high | - | - |
 | `m0-review` | DECISION: Phase A design review (design.md, ADRs, risks, plan) | type:decision, needs-decision, priority:high | `m0-repo` | - |
 

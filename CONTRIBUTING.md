@@ -7,8 +7,8 @@
 2. **One branch and one pull request per issue.** Name the branch
    `<type>/<issue-number>-<slug>`, for example `feat/12-block-masking`.
 3. **Never commit to `main`.** The pre-commit hook blocks it. Merge only through a PR with
-   green CI and one approving review from someone other than the author. Until branch
-   protection is available, this is enforced by process (ADR-0009).
+   green CI. Pilot A is solo (L-01), so GitHub cannot require an approval: Aarushi reviews
+   every PR diff and merges it, and Claude Code never merges its own PRs (ADR-0009).
 4. **Conventional commit messages:** `feat:`, `fix:`, `docs:`, `test:`, `refactor:`,
    `chore:`, `perf:`, `ci:`.
 5. **Semantic-version tags** for releases (`v0.1.0`). Preregistration tags follow

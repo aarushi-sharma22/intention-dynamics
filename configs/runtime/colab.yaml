@@ -1,4 +1,6 @@
-# Google Colab. Data and checkpoints go to Drive so they survive a session ending;
+# Google Colab, paid tier with A100 GPUs (docs/decisions.md L-02). The A100's memory
+# (40 or 80 GB) is measured at the start of each session, not assumed.
+# Data and checkpoints go to Drive so they survive a session ending;
 # the model cache stays on the VM's local disk for speed.
 runtime:
   profile: colab

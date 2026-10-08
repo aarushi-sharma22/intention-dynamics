@@ -14,4 +14,4 @@ old one; do not rewrite accepted ADRs.
 | [0006](0006-storage-and-tracking.md) | Storage and experiment tracking | Proposed |
 | [0007](0007-intervention-backend.md) | Intervention backend | Proposed (spike pending) |
 | [0008](0008-judge-client.md) | Judge client and label cache | Proposed |
-| [0009](0009-branch-protection.md) | Branch protection on a private repo | Proposed (pending plan check) |
+| [0009](0009-branch-protection.md) | Branch protection on a private, solo repo | Proposed (pending the script's outcome) |

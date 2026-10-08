@@ -42,30 +42,30 @@ milestones:
 issues:
   # ---------------------------------------------------------------- M0
   - key: m0-repo
-    title: "Create private GitHub repo, collaborators, branch protection, project board"
+    title: "Create private GitHub repo, branch protection and project board"
     milestone: "M0 Design and setup"
     labels: ["type:infra", "priority:high"]
     estimate: "0.5d"
     goal: >
-      Push the Phase A branch to a private repo, add collaborators, apply branch protection
-      (or record the plan limitation in ADR-0009), and create labels, milestones, board and
-      issues with scripts/setup_github_project.sh.
+      Push the Phase A branch to a private repo, apply branch protection (or record the plan
+      limitation in ADR-0009), and create labels, milestones, board and issues with
+      scripts/setup_github_project.sh. Solo pilot (L-01): no collaborators are added.
     acceptance:
       - "Repo is private; main contains only the initial commit; Phase A is open as a PR"
-      - "Collaborators invited (after approval)"
       - "Branch protection applied, or ADR-0009 accepted and process rule documented in CONTRIBUTING"
       - "Board has columns Backlog, Ready, In progress, In review, Needs decision, Done"
   - key: m0-inputs
-    title: "DECISION: Section 11 inputs (handles, W&B, Colab tier, judge budget cap, labellers)"
+    title: "DECISION: remaining Section 11 inputs (W&B, judge budget cap, audit labelling)"
     milestone: "M0 Design and setup"
     labels: ["type:decision", "needs-decision", "priority:high"]
     estimate: "-"
     goal: >
-      Supply the placeholders in brief §11. These set CODEOWNERS, W&B tracking, the model
-      ladder's top rung (depends on the Colab GPU tier) and the judge budget cap.
+      Supply the remaining placeholders in brief §11: the W&B entity and project, the judge
+      budget cap, and who does the Stage 1 human audit labelling. Already settled: solo
+      pilot (L-01), paid Colab with A100 (L-02), GitHub account (L-03).
     acceptance:
-      - "Recorded in docs/decisions.md (D-01 to D-06)"
-      - "CODEOWNERS and configs/runtime/*.yaml updated"
+      - "Recorded in docs/decisions.md"
+      - "configs/runtime/*.yaml tracking section updated"
   - key: m0-background
     title: "Add docs/background/ (the paper's account of intention and definitions)"
     milestone: "M0 Design and setup"
@@ -430,7 +430,7 @@ issues:
     labels: ["type:decision", "needs-decision", "stage:3", "priority:high"]
     estimate: "-"
     depends_on: [m4-power]
-    goal: Aarushi decides with statistics advice from Charles Rahal.
+    goal: Aarushi decides (solo pilot, L-01). Any outside statistical advice is recorded in the decision log.
     acceptance:
       - "Recorded in docs/decisions.md"
 
