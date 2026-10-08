@@ -1,0 +1,72 @@
+# --- Secrets (never commit) -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+service_account*.json
+
+# --- Data, outputs and model caches -----------------------------------------
+# Anchored to the repo root so they never hide source folders.
+/data/
+/outputs/
+/runs/
+/artifacts/
+/checkpoints/
+/activations/
+/hf_cache/
+/model_cache/
+.cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.parquet
+*.arrow
+*.h5
+*.hdf5
+*.sqlite
+*.sqlite3
+*.db
+
+# Judge-output cache lives under data/; never in git.
+judge_cache/
+
+# --- Experiment tracking -----------------------------------------------------
+wandb/
+mlruns/
+
+# --- Notebooks ---------------------------------------------------------------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version.local
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+
+# --- Editors and OS ----------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
