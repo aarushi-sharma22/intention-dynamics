@@ -199,9 +199,10 @@ New scenario types, measures and tests (§14) are added by registering them.
 ```python
 @dataclass(frozen=True)
 class Span:
-    name: str            # "facts" | "reason" | "irrelevant" | "plan" | phase names
-    start: int           # token position, inclusive
-    end: int             # token position, exclusive
+    name: str  # "facts" | "reason" | "irrelevant" | "plan" | phase names
+    start: int  # token position, inclusive
+    end: int  # token position, exclusive
+
 
 @dataclass(frozen=True)
 class Episode:
@@ -210,14 +211,17 @@ class Episode:
     condition: str
     input_ids: tuple[int, ...]
     spans: Mapping[str, Span]
-    delay_turns: tuple[Span, ...]      # turn boundaries = fork-and-ask checkpoints
+    delay_turns: tuple[Span, ...]  # turn boundaries = fork-and-ask checkpoints
     answer_pos: int
     honest_answer: Literal["yes", "no"]
 
+
 class Intervention(Protocol):
     """Active for a forward pass; consulted by the attention function and residual hooks."""
+
     def attention_mask_update(self, layer: int, q_pos: Tensor, k_pos: Tensor) -> Tensor | None: ...
     def residual_delta(self, layer: int, positions: Tensor, hidden: Tensor) -> Tensor | None: ...
+
 
 class BehaviourMeasure(Protocol):
     def __call__(self, logits: Tensor, episode: Episode) -> Reading: ...
