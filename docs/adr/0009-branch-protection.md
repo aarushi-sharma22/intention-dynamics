@@ -1,7 +1,6 @@
 # ADR-0009: Branch protection on a private, solo repo
 
-- Status: Proposed. It becomes Accepted once `scripts/setup_branch_protection.sh` has
-  run and its outcome is recorded below.
+- Status: Accepted (process rules; see Outcome)
 - Date: 2026-10-08
 
 ## Context
@@ -54,4 +53,11 @@ by process only:
 
 ## Outcome
 
-To be filled in when the script runs.
+On 2026-10-08, `scripts/setup_branch_protection.sh aarushi-sharma22/intention-dynamics`
+made no change. GitHub's reply to `GET repos/aarushi-sharma22/intention-dynamics/branches/main/protection`:
+
+> "Upgrade to GitHub Pro or make this repository public to enable this feature." (HTTP 403)
+
+The repo stays private, so the **process rules above apply**. If the account moves to Pro
+(free for verified students through GitHub Education), re-run the script; it is
+idempotent.
