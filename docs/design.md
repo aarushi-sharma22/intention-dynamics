@@ -334,8 +334,23 @@ after an equivalence test passes.
 
 ## 7. Interventions: semantics and tests
 
-ADR-0007 holds the backend decision (nnsight, TransformerLens or raw Hugging Face hooks).
-It is **Proposed** until the M1 spike. The semantics below hold whichever backend is chosen.
+ADR-0007 holds the backend decision. The spike (issue #5) recommends **raw Hugging Face
+hooks**; the ADR becomes Accepted after the CUDA run. The semantics below hold whichever
+backend is chosen.
+
+**Implementation rules measured in the spike (ADR-0007; OLMo-2 1B, CPU and MPS):**
+
+- **One attention kernel.** Every run uses eager attention; SDPA is never mixed into a
+  comparison. In bf16, SDPA and eager differ by up to TV 0.078 with no intervention at all.
+- **Same computation path for every condition in a paired comparison.** Use the same
+  prefix split, the same teacher-forced chunks and the same incremental steps. Reference
+  arms for cache surgery go through the same surgery. In bf16, token-by-token versus
+  batched computation alone moved next-token distributions by up to TV 0.059.
+- **Path-noise floor.** Stage 0 measures it in lie-propensity units at go, on calibration
+  data, and it is reported next to every effect.
+- **Cache surgery.** It runs inside `torch.inference_mode()`.
+- **Missing masks.** The block hook builds its own causal mask when HF passes none, as on
+  the SDPA path.
 
 | Primitive | Exact semantics | Required tests (tiny model, CI) |
 |---|---|---|
