@@ -9,6 +9,6 @@ runtime:
     data_dir: /content/drive/MyDrive/intention-dynamics/data
     hf_cache_dir: /content/hf_cache
   tracking:
-    mode: disabled
-    entity: null
-    project: null
+    mode: online # D-01; WANDB_API_KEY comes from the Colab secrets manager
+    entity: null # null = the logged-in account's default entity
+    project: intention-dynamics

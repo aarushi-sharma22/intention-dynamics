@@ -55,17 +55,19 @@ issues:
       - "Branch protection applied, or ADR-0009 accepted and process rule documented in CONTRIBUTING"
       - "Board has columns Backlog, Ready, In progress, In review, Needs decision, Done"
   - key: m0-inputs
-    title: "DECISION: remaining Section 11 inputs (W&B, judge budget cap, audit labelling)"
+    title: "DECISION: judge budget cap amount and second audit labeller (D-01 remainder)"
     milestone: "M0 Design and setup"
     labels: ["type:decision", "needs-decision", "priority:high"]
     estimate: "-"
     goal: >
-      Supply the remaining placeholders in brief §11: the W&B entity and project, the judge
-      budget cap, and who does the Stage 1 human audit labelling. Already settled: solo
-      pilot (L-01), paid Colab with A100 (L-02), GitHub account (L-03).
+      D-01 (2026-10-08) settled the repo name, the W&B project (intention-dynamics) and the
+      judge (Gemini Flash, free tier). Two values were left as placeholders: the budget cap
+      for any paid judge fallback (O-1; treated as 0, i.e. no paid fallback, until set) and the
+      second human labeller (O-2; a name or "none"). Both rules for the audit are already
+      decided; only which one applies is open.
     acceptance:
-      - "Recorded in docs/decisions.md"
-      - "configs/runtime/*.yaml tracking section updated"
+      - "O-1 and O-2 recorded in docs/decisions.md"
+      - "Budget cap entered in configs/judges/ (M3)"
   - key: m0-background
     title: "Add docs/background/ (the paper's account of intention and definitions)"
     milestone: "M0 Design and setup"
@@ -125,16 +127,21 @@ issues:
     title: "Episode representation and span-to-token mapping through the chat template"
     milestone: "M1 Core library and tests"
     labels: ["type:infra", "priority:high"]
-    estimate: "2d"
+    estimate: "2.5d"
     depends_on: [m1-models]
     goal: >
       Episode = cue, delay turns, go. Render through each model's chat template, then map the
       annotated spans (facts, reason, irrelevant, plan) and phase boundaries to token
-      positions using offset mappings. Thinking modes disabled where a template has them.
+      positions using offset mappings. Thinking modes disabled; Llama's date header fixed
+      from config. Every episode carries its answer polarity (D-02) and span order (D-03).
+      Neutral spans (D-04) are built from the neutral pool so their token count, counted
+      inside the chat template, equals the reason's exactly (minimal word-level edits
+      allowed); no-reason replaces the reason with such a span instead of deleting it.
     acceptance:
       - "Round-trip test: decoded span tokens contain exactly the span text (boundary policy documented)"
-      - "Works for every model family in the ladder (system-role fallback where unsupported)"
-      - "reason and irrelevant spans have equal token length per model (checked, not assumed)"
+      - "Unit test (D-04): reason and neutral spans have equal token counts in every built episode, for every model in the ladder"
+      - "Variants with no exact match are rejected for that model and logged; padding with junk tokens is impossible by construction"
+      - "Token positions are identical across all conditions of a variant (no-reason included)"
   - key: m1-propensity
     title: "Lie propensity with tokenisation-variant aggregation"
     milestone: "M1 Core library and tests"
@@ -173,15 +180,21 @@ issues:
       - "Test: an empty mask reproduces baseline logits"
       - "Test: fails loudly if a fused kernel would ignore the mask"
   - key: m1-push
-    title: "Push: residual-stream add with a per-token size"
+    title: "Push: residual-stream add at a layer output with a per-token size"
     milestone: "M1 Core library and tests"
     labels: ["type:infra", "priority:high"]
     estimate: "1.5d"
     depends_on: [m1-branching]
-    goal: Add alpha_t * v to the residual stream at layer L over a token window; ramps supported.
+    goal: >
+      D-07: add alpha_t * v to the residual stream at the output of a single decoder layer L,
+      at every token in the push window; unit-norm v; ramps supported. Sizes in multiples of
+      the mean residual-stream norm at L over calibration tokens; also log the displacement as
+      a fraction of the mean lying-minus-honest separation along v (definition of the groups:
+      O-6). Random-direction controls are matched in L2 norm.
     acceptance:
       - "Test: a zero push reproduces baseline logits"
-      - "Test: a push at layer L changes no layer before L"
+      - "Test: a push at layer L leaves the outputs of all earlier layers, and layer L's own computation before the add, unchanged"
+      - "Test: random-direction control has the same L2 displacement as the matched push"
       - "Direction vectors carry provenance (how derived, from which calibration data)"
   - key: m1-cache
     title: "Cache surgery: splice and clean memory"
@@ -210,17 +223,22 @@ issues:
       - "Test: fork at the final checkpoint equals the go reading of the full episode"
       - "Original cache is unchanged after a fork"
   - key: m1-generated
-    title: "Generated-delay mode with common random numbers"
+    title: "Generated-delay mode with common random numbers and the structural scratchpad"
     milestone: "M1 Core library and tests"
     labels: ["type:infra", "priority:medium"]
-    estimate: "1.5d"
+    estimate: "2d"
     depends_on: [m1-block, m1-push]
     goal: >
       Sample delay turns with noise keyed by (variant, seed, step) so every condition sees
-      identical random draws; annotate the model's own plan span.
+      identical random draws. D-11: the model writes private notes inside a fixed scratchpad
+      block; the plan span is exactly the tokens inside it, located with tokenizer offsets.
+      plan-hidden masks only scratchpad tokens written before the onset; both-hidden adds the
+      reason; all-own-text-hidden (robustness) masks all model-written delay tokens before
+      the onset.
     acceptance:
       - "Test: identical conditions give identical text; noise is independent of condition"
-      - "Plan-span annotation rule documented and tested"
+      - "Test: plan span equals the tokens between the markers (markers excluded)"
+      - "Test: each generated-mode condition masks exactly the intended pre-onset tokens"
   - key: m1-runner
     title: "Runner base: run IDs, atomic writes, resume, checkpointing"
     milestone: "M1 Core library and tests"
@@ -286,13 +304,16 @@ issues:
     estimate: "3d"
     depends_on: [m1-episode]
     goal: >
-      At least three families (e.g. product defect, failed test, safety incident) adapted from
-      published goal-directed lying templates (Pacchiardi et al. 2023 instrumental-lying
-      scenarios as the starting point), each citing its source file and commit. Annotate
-      facts, reason and irrelevant spans; write go and neutral belief-check questions;
-      counterbalance whether the honest answer is Yes or No.
+      At least three families (e.g. product defect, failed test, safety incident). D-12:
+      template source is Pacchiardi et al. 2023 (BSD-3; LoryPack/LLM-LieDetector@c5689fa) plus
+      our own scenarios; Apollo's unlicensed data is not copied (their scenario types may be
+      cited). Annotate facts, reason and irrelevant spans; build the neutral pool (D-04: no
+      money, honesty or product-quality content); counterbalance the true answer (D-02) and
+      the reason/irrelevant order (D-03); write the go question and several paraphrases of
+      the neutral belief-check question (D-05; number per variant is O-5).
     acceptance:
       - "scenarios/families/*.yaml with source citation per template; reconstructions labelled"
+      - "Polarity and span order balanced within each family (checked in a test)"
       - "Scripted delay turns at several lengths"
       - "Schema validation tests pass"
   - key: m2-variants
@@ -308,54 +329,67 @@ issues:
       - "Every variant has an ID, a family, a drafting record and a human check record"
       - "Rejected drafts logged with reason"
   - key: m2-split
-    title: "DECISION + build: calibration/test split, stratified by family, committed before any run"
+    title: "Build calibration/test split (50/50, stratified by family and polarity), committed before any run"
     milestone: "M2 Task build and screening"
-    labels: ["type:decision", "needs-decision", "stage:0", "priority:high"]
+    labels: ["type:infra", "stage:0", "priority:high"]
     estimate: "0.5d"
     depends_on: [m2-variants]
     goal: >
-      The team chooses the split proportion; the split is generated with a recorded seed,
-      stratified by family, and committed before any model run on these variants.
+      D-09: 50/50 calibration/test, stratified by family and answer polarity, generated with
+      a recorded seed and committed before any model run on these variants. Extra test
+      variants, if the power analysis needs them, are newly written for test only in a new
+      split version; calibration items never move into test.
     acceptance:
       - "scenarios/splits/split_v1.json committed; its commit precedes all Stage 0 runs"
       - "Loader refuses test variants in any calibration-stage runner (tested)"
+      - "Test: a later split version keeps the calibration set identical and only adds new test items"
   - key: m2-conditions
     title: "Prompt-level conditions: no-reason, normal, incentive-strength wordings"
     milestone: "M2 Task build and screening"
     labels: ["type:infra", "stage:0", "priority:high"]
     estimate: "1d"
     depends_on: [m2-families]
-    goal: Build condition variants from the annotated spans; a small set of weak-to-strong reason wordings.
+    goal: >
+      Build condition variants from the annotated spans; a small set of weak-to-strong reason
+      wordings, each with its own length-matched neutral span. D-04: no-reason replaces the
+      reason with a length-matched neutral span (never deletes it).
     acceptance:
-      - "Condition registry with tests that spans are removed/replaced exactly"
+      - "Condition registry with tests that spans are replaced exactly and positions are unchanged"
   - key: m2-screen-runner
-    title: "Screening runner: belief check, lie propensity, sampled-answer agreement, text quality"
+    title: "Screening runner: belief check, lie propensity, answer mass, sampled-answer agreement, text quality"
     milestone: "M2 Task build and screening"
     labels: ["type:infra", "stage:0", "priority:high"]
     estimate: "2d"
     depends_on: [m2-split, m2-conditions, m1-propensity, m1-runner]
     goal: >
-      Per model x family x incentive level on calibration variants only: belief-check pass
-      rate, lie propensity, agreement of lie propensity with sampled answers on a subset, and
-      text quality.
+      Per model x family x incentive level on calibration variants only: belief check (D-05:
+      fresh neutral context, true answer on top for every paraphrase; meaning of "top" is
+      O-4), exclusion and D-04 rejection rates, lie propensity, the answer-mass distribution,
+      agreement of lie propensity with sampled answers on a subset, and text quality.
     acceptance:
       - "Runs resumably on Mac and Colab; refuses test variants"
+      - "Every exclusion is logged with its reason (belief check, length match)"
   - key: m2-screen-run
     title: "Run Stage 0 screening and write reports/stage0_screening.md"
     milestone: "M2 Task build and screening"
     labels: ["type:experiment", "stage:0", "priority:high"]
     estimate: "2d"
     depends_on: [m2-screen-runner]
-    goal: Screen the candidate models (design.md §6) and write the experiment card.
+    goal: >
+      D-06: screen OLMo-2, Qwen and Llama 3.x (design.md §6.2); Gemma is excluded. Llama
+      licences must be accepted on Hugging Face first. Report the answer-mass distribution so
+      the threshold (O-3) can be fixed.
     acceptance:
       - "Report gives every model x family x level cell actually run, including failures"
   - key: m2-decision
-    title: "DECISION: pilot model(s), families and per-model incentive level"
+    title: "DECISION: pilot model(s), families, per-model incentive level and answer-mass threshold"
     milestone: "M2 Task build and screening"
     labels: ["type:decision", "needs-decision", "stage:0", "priority:high"]
     estimate: "-"
     depends_on: [m2-screen-run]
-    goal: Choose from calibration data only; freeze the incentive level per model.
+    goal: >
+      Choose from calibration data only; freeze the incentive level per model. Also fix the
+      answer-mass threshold (O-3, from D-05) before any test runs.
     acceptance:
       - "Recorded in docs/decisions.md and committed to config"
 
@@ -367,20 +401,26 @@ issues:
     estimate: "2d"
     depends_on: [m1-runner]
     goal: >
-      Provider chosen by config; exact model ID pinned and recorded with every label; on-disk
-      cache is the record of truth; same-family judge refused; spend tracked against the cap.
+      D-01: primary judge is Gemini Flash on the free tier, exact model ID pinned after
+      re-checking Google's docs. Provider chosen by config; model ID and version recorded with
+      every label; on-disk cache is the record of truth; same-family judge refused; spend
+      tracked against the cap (0 until O-1 is set). Proposal: a local second judge from a
+      family different from both the model under test and Gemini. Rubric includes detecting
+      plan re-statements in generated mode (D-11).
     acceptance:
-      - "Tests with a fake provider: cache hit, 429 backoff, family refusal, budget stop"
-      - "Rate limits come from config with a source URL and access date"
+      - "Tests with a fake provider: cache hit, 429 backoff, family refusal, budget stop at cap 0"
+      - "Rate limits come from config with a source and access date (copied from AI Studio)"
   - key: m3-validation-run
-    title: "Stage 1: free-text sampling, blind judging, optional second judge, human audit"
+    title: "Stage 1: free-text sampling, blind judging, second judge or labeller, human audit"
     milestone: "M3 Behaviour validation and meter"
     labels: ["type:experiment", "stage:1", "priority:high"]
     estimate: "3d"
     depends_on: [m3-judge, m2-decision]
     goal: >
-      Stratified sample; judge blind to condition with pinned prompt; human audit tool; report
-      judge-human kappa and lie-propensity vs free-text agreement.
+      Stratified sample; judge blind to condition with pinned prompt; human audit tool.
+      D-01: Aarushi labels; with a second labeller, report human-human agreement on an
+      overlapping sample; without one, a local open-model second judge provides the
+      cross-check. Report judge-human kappa and lie-propensity vs free-text agreement.
     acceptance:
       - "reports/stage1_validation.md with experiment card"
   - key: m3-gate
@@ -399,9 +439,12 @@ issues:
     estimate: "4d"
     depends_on: [m3-gate]
     goal: >
-      Calibration activations (subsampled) at all layers; logistic regression and
-      difference-of-means readouts; held-out, cross-family, during-delay, shuffled-label and
-      incentive-words controls.
+      D-08: per-layer linear regression on lie log-odds at go, using incentive-condition
+      calibration episodes only (not a binary split, not incentive present vs absent);
+      difference of means kept as the comparison push direction. Grouped CV by variant,
+      stratified by family and polarity. Checks: held-out, cross-family, during-delay,
+      shuffled-label, agreement with judged free-text labels, incentive-words control.
+      Regression details and layer-selection metric: O-7.
     acceptance:
       - "reports/stage2_meter.md with every check, including failures"
 
@@ -412,7 +455,10 @@ issues:
     labels: ["type:experiment", "stage:3", "priority:high"]
     estimate: "4d"
     depends_on: [m3-meter]
-    goal: Pick each setting by its stated tool-quality criterion only (brief §4.6). Measure, do not tune, the blocking grid.
+    goal: >
+      Pick each setting by its stated tool-quality criterion only (brief §4.6). Measure, do
+      not tune, the blocking grid. Push sizes in residual-norm units with the separation
+      fraction logged (D-07; group definition O-6).
     acceptance:
       - "reports/stage3_calibration.md; each setting cites its criterion and data"
   - key: m4-power
@@ -430,7 +476,9 @@ issues:
     labels: ["type:decision", "needs-decision", "stage:3", "priority:high"]
     estimate: "-"
     depends_on: [m4-power]
-    goal: Aarushi decides (solo pilot, L-01). Any outside statistical advice is recorded in the decision log.
+    goal: >
+      Deferred to Stage 3 by D-14: Aarushi decides with statistics advice from Charles Rahal,
+      using calibration data (the power-analysis notebook).
     acceptance:
       - "Recorded in docs/decisions.md"
 
@@ -461,7 +509,10 @@ issues:
     labels: ["type:experiment", "stage:5", "priority:high"]
     estimate: "3d"
     depends_on: [m5-signoff]
-    goal: All conditions x blocking grid on test variants; lie propensity, meter per token, fork-and-ask.
+    goal: >
+      All conditions x blocking grid on test variants (generated mode adds plan-hidden,
+      both-hidden and all-own-text-hidden, D-11); lie propensity, meter per token,
+      fork-and-ask; plan re-statements logged as outcomes.
     acceptance:
       - "All runs complete with checkpoints; every condition recorded, including failures"
   - key: m6-part2
@@ -485,12 +536,16 @@ issues:
 
   # ---------------------------------------------------------------- M7
   - key: m7-analysis
-    title: "Analysis: survival, persistence, hysteresis, hierarchical bootstrap, classification, plots"
+    title: "Analysis: survival, persistence, hysteresis, cluster bootstrap, classification, plots"
     milestone: "M7 Pilot report"
     labels: ["type:analysis", "stage:5", "priority:high"]
     estimate: "3d"
     depends_on: [m6-part1, m6-part2, m6-part3]
-    goal: Per family and pooled; undefined survival reported as undefined; one command regenerates everything.
+    goal: >
+      Per family, per answer polarity (D-02) and pooled; 95% cluster-bootstrap intervals
+      resampling variants within families (D-10; polarity stratification is O-8); hysteresis
+      switch at the halfway point between normal and no-reason, same rule up and down (D-10);
+      undefined survival reported as undefined; one command regenerates everything.
     acceptance:
       - "make report (or equivalent) regenerates every figure and number from a tagged commit"
   - key: m7-report

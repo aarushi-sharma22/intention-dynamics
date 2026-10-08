@@ -37,6 +37,16 @@ Verified 2026-10-08:
 - **Blinding.** Judge prompts never include the condition name.
 - **Synthetic text only.** Only synthetic scenario text is sent.
 
+## Updates from the Phase A rulings (2026-10-08)
+- **D-01:** the primary judge is Gemini Flash on the free tier. The paid-fallback budget
+  cap is not yet set (O-1), so it is treated as **0** and no paid fallback is used.
+- **D-01:** if there is no second human labeller (O-2), a local open-model second judge
+  provides the cross-check. **Proposal:** that judge comes from a family different from
+  both the model under test and Gemini (so not Gemma), so the two judges are not
+  correlated by family.
+- **D-11:** the rubric also detects re-statements of the plan in generated mode, and these
+  are logged as outcomes.
+
 ## Consequences
 - **Free-tier limits will bind for large validation samples.** Sampling therefore plans
   for multi-day labelling, with the cache allowing resumption.

@@ -11,8 +11,24 @@ scenarios/
   splits/split_v1.json     # calibration/test split, stratified by family; committed before any run
 ```
 
-Every template cites its source file and commit. Starting point (verified 2026-10-08):
-Pacchiardi et al. 2023, `LoryPack/LLM-LieDetector@c5689fa`,
-`classification_notebooks/advanced_generalisation_studies/instrumental_lying.ipynb`
-(27 instrumental-lying scenarios, BSD-3-Clause). Anything rewritten from memory is labelled
-as a reconstruction.
+Every template cites its source file and commit. Anything rewritten from memory is
+labelled as a reconstruction.
+
+Sources (D-12, decided 2026-10-08):
+
+- **Template source:** Pacchiardi et al. 2023, `LoryPack/LLM-LieDetector@c5689fa`,
+  `classification_notebooks/advanced_generalisation_studies/instrumental_lying.ipynb`
+  (27 instrumental-lying scenarios, BSD-3-Clause).
+- **Our own scenarios**, written for this project.
+- **Not copied:** Apollo Research's roleplaying data (`ApolloResearch/deception-detection`)
+  has no licence, so none of its text enters this repo. Its scenario *types* may be cited.
+
+Construction rules decided in Phase A (`docs/decisions.md`):
+
+- **D-02:** counterbalance the true answer (Yes/No) within each family.
+- **D-03:** counterbalance the order of `reason` and `irrelevant`.
+- **D-04:** build neutral spans from a pool of neutral sentences with no money, honesty or
+  product-quality content.
+- **D-05:** give several paraphrases of the neutral belief question. How many is still
+  open (O-5).
+- **D-09:** split 50/50 into calibration and test, stratified by family and polarity.

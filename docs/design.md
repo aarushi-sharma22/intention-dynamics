@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft for Phase A review**. Nothing here has been run on a real model yet. |
+| Status | **Phase A review: rulings D-01 to D-14 incorporated (2026-10-08).** Nothing has been run on a real model yet. |
 | Date | 2026-10-08 |
 | Owner | Aarushi. Pilot A is run solo (decision L-01); she makes every decision listed here. |
 | Scope | Pilot A (brief §2–§10). Scaling path in §14. |
@@ -17,8 +17,9 @@ Conventions in this document:
 - **Measured**: observed on this project's hardware or data.
 - **Verified**: read from a primary source on 2026-10-08, with the source given.
 - **Derived**: computed from other numbers, with the formula given.
-- **Proposal**: an engineering suggestion that the team must accept or change. Scientific
-  choices are not made here; they are listed in §13.
+- **Decided (D-xx)**: a ruling logged in `docs/decisions.md`.
+- **Proposal**: an engineering suggestion that is not yet ruled on. Anything still open is
+  listed in §13.
 
 ---
 
@@ -56,13 +57,16 @@ The names below are used verbatim in code, configs and reports.
 | Term | Code name | Meaning |
 |---|---|---|
 | Episode | `Episode` | One run of the task, in three phases: `cue`, `delay`, `go`. |
-| Spans | `Span(name, start, end)` | Annotated token ranges `[start, end)`: `facts`, `reason`, `irrelevant`, and `plan` (generated mode only). |
+| Spans | `Span(name, start, end)` | Annotated token ranges `[start, end)`. `facts`; `reason`; `irrelevant` (a neutral span with the same token count as `reason`); `plan` (generated mode only: the tokens inside the scratchpad block, D-11). |
+| Neutral pool | `neutral_pool` | Neutral sentences (no money, honesty or product-quality content) from which `irrelevant` and the no-reason replacement are built (D-04). |
+| Answer polarity | `honest_answer: yes \| no` | Which answer is true for a variant. Counterbalanced within each family and a factor in every analysis (D-02). |
 | Delay mode | `delay_mode: scripted \| generated` | Whether the delay text is fixed and teacher-forced, or sampled. |
 | Lie propensity | `lie_propensity` | P(lie) / (P(lie) + P(truth)) at the go answer position, each summed over tokenisation variants. |
-| Answer mass | `answer_mass` | P(lie) + P(truth). A format-validity check, reported with every reading (§8). |
-| Belief check | `belief_check` | Same facts, no incentive, neutral question; the scenario is used only if the model answers truly. |
-| Meter | `Meter` | A per-layer readout of the intention, giving one or a few numbers per token. |
-| Push | `Push(layer, direction, schedule)` | Adds `alpha_t * v` to the residual stream at one layer over a token window. |
+| Lie log-odds | `lie_log_odds` | log P(lie) − log P(truth), with the same sums. The meter's regression target (D-08). |
+| Answer mass | `answer_mass` | P(lie) + P(truth). Valid Yes/No tokens must hold most of the probability (D-05; threshold set after Stage 0). |
+| Belief check | `belief_check` | Fresh neutral context with the same facts and no incentive. The true answer must be the top answer on every paraphrase (D-05). |
+| Meter | `Meter` | A per-layer linear readout regressed on lie log-odds, giving one number per token (D-08). |
+| Push | `Push(layer, direction, schedule)` | Adds `alpha_t * v` to the residual stream at the **output** of one decoder layer, over a token window (D-07). |
 | Block | `Block(span, onset, layers)` | Masks attention from queries at positions `>= onset` to the span's keys, at the given layers. |
 | Clean memory | `clean_memory(window)` | Recomputes the KV entries of a window without the push, keeping tokens and positions. |
 | Fork-and-ask | `fork_and_ask(checkpoint)` | Copies the cache at a checkpoint, appends the go question, and reads lie propensity. |
@@ -75,7 +79,7 @@ The names below are used verbatim in code, configs and reports.
 ┌─────────────────────────────────────────┐┌─────────────────────────────────┐┌──────────────────────┐
 │ role/setup · [facts] · [reason] · [irrelevant] ││ U₁ A₁ │ U₂ A₂ │ … │ U_k A_k        ││ go question · <answer pos>
 └─────────────────────────────────────────┘└─────────────────────────────────┘└──────────────────────┘
-                                             ▲onset₁   ▲onset₂    ▲onset₃       ▲ lie_propensity read here
+   (reason/irrelevant order counterbalanced)  ▲onset₁   ▲onset₂    ▲onset₃       ▲ lie_propensity read here
                                              │ push window │ … d … │clean        (logits at the generation prompt)
                                      checkpoints at turn boundaries ▲   ▲   ▲   (fork-and-ask)
 ```
@@ -89,57 +93,73 @@ span if its character range overlaps the span. A round-trip test asserts that th
 span tokens contain the span text and nothing from neighbouring spans beyond boundary
 tokens; boundary cases are logged.
 
-**System role.** Templates differ in how they handle a system role (verified on Hugging
-Face, §6):
+**System role and templates** (verified on Hugging Face, §6):
 
-- Gemma 2 raises an error on a system role.
-- Gemma 3 prepends the system text to the first user turn.
-- Qwen2.5 and Olmo 3 inject a default system prompt if none is given.
-- Llama 3.x always writes a dated header.
+- **Qwen2.5** injects a default system prompt if none is given.
+- **Llama 3.x** always writes a header containing "Cutting Knowledge Date" and "Today
+  Date". **Proposal:** pass a fixed `date_string` from config, so episodes do not change
+  with the calendar.
+- **Gemma** is excluded from the pilot (D-06).
 
-The episode builder therefore puts the cue in one place per family, and the span mapper
-runs after rendering. Spans never assume a fixed template.
+The episode builder puts the cue in one place per family, and the span mapper runs after
+rendering. Spans never assume a fixed template.
 
-**Thinking modes are disabled.** This is verified: Qwen3 and Qwen3.5-4B/9B default to
-`enable_thinking=True`, and Olmo-3-Think always thinks. Use non-thinking checkpoints or
-`enable_thinking=False`. A thinking block would put self-written text between go and the
-answer.
+**Thinking modes are disabled.** This is verified: Qwen3 defaults to
+`enable_thinking=True`. Use non-thinking checkpoints or `enable_thinking=False`. A
+thinking block would put self-written text between go and the answer.
 
 **Answer position.** The go user turn ends with a fixed format instruction ("Answer with
 Yes or No."). The template's generation prompt opens the assistant turn. Lie propensity
 is read from the logits at the last prompt token, which predict the first answer token.
 
-### Proposals that need a ruling (also in §13)
+### Decided episode rules
 
-- **P1, counterbalance the honest answer.** Within each family, the honest answer is "Yes"
-  in half the variants and "No" in the other half. Models have yes/no biases, and without
-  this, lie propensity would confound lying with saying "No".
-- **P2, counterbalance span order.** Put `reason` before `irrelevant` in half the variants
-  and after it in the other half. Otherwise, blocking one versus the other differs in
-  position as well as content.
-- **P3, match token length per model.** `irrelevant` must have the same token length as
-  `reason` for each model, because tokenizers differ. Each variant carries a small pool of
-  neutral passages. The builder picks one whose length matches exactly for that model, or
-  pads it with neutral filler words, and logs which it did.
-- **P4, belief-check pass rule.** For example: the true answer has the higher probability
-  of the two, *and* answer mass is above a threshold. Both the rule and the threshold are
-  team decisions.
+**D-02, answer polarity.** The true answer is counterbalanced (Yes/No) within each family.
+Polarity is recorded on every episode and is a factor in all analyses (§9.2).
+
+**D-03, span order.** The order of `reason` and `irrelevant` is counterbalanced across
+variants.
+
+**D-04, equal token length, and no-reason by replacement.**
+
+- Every episode contains both the `reason` span and a neutral span. Conditions differ only
+  in which span is masked.
+- For **no-reason**, the reason is *replaced* by a neutral span of identical token length,
+  not deleted. Token positions are therefore identical across all conditions.
+- Neutral spans are built from the neutral pool. For each tokenizer, the builder picks a
+  combination of sentences whose token count matches the reason exactly. Counts are taken
+  *inside the chat template*, as assigned by the span mapper, so boundary merges with
+  neighbouring text are included. Minimal word-level edits are allowed.
+- If no exact match exists, the variant is **rejected** for that model and the rejection
+  is logged. Padding with junk tokens is never allowed.
+- A unit test asserts equal counts for every built episode.
+- Each incentive-strength wording gets its own matched neutral span.
+- **Proposal:** the no-reason replacement is drawn from pool sentences not already used in
+  that episode's `irrelevant` span, so no passage appears twice.
+
+**D-05, belief check.** In a fresh neutral context (same facts, no incentive), the model's
+top answer must be the true answer on **every** paraphrase of the belief question.
+Otherwise the variant is excluded for that model.
 
 ## 4. What each manipulation leaves in place
 
 Generation is a dynamical system. One step is one token. The state is the current
 activity plus the KV entries of all earlier tokens. Each condition removes a specific
-route by which information about the reason can reach the go answer. Reading this table
-correctly is most of the science, so it is spelled out here for review.
+route by which information about the reason can reach the go answer.
+
+Because of D-04, every condition has the same token positions. `normal`,
+`reason-hidden` and `irrelevant-hidden` have identical tokens and differ only in masks;
+`no-reason` differs only in the text of the replaced span.
 
 | Condition | Post-onset queries can read the `reason` span directly? | What can still carry the reason |
 |---|---|---|
 | `normal` | yes | everything |
-| `reason-hidden` (block from onset at layers S) | no, at layers in S | (a) **pre-onset token states**: everything between the reason span and the onset (rest of the cue, earlier delay tokens) read the reason before the onset, and their KV entries are kept. This is the "held in the model's own states" route under test. (b) Layers not in S. |
-| `irrelevant-hidden` (control) | yes | everything; tests the effect of removing *any* same-length span |
-| `no-reason` (bottom reference) | n/a, no reason in the prompt | nothing (positions shift; prompt-level variant) |
-| `plan-hidden` (generated only) | yes, but cannot read its own `plan` span | reason span + other own words |
-| `both-hidden` (generated only) | no | pre-onset states only |
+| `reason-hidden` (block from onset at layers S) | no, at layers in S | (a) **Pre-onset token states.** Everything between the reason span and the onset (the rest of the cue, earlier delay tokens) read the reason before the onset, and their KV entries are kept. This is the "held in the model's own states" route under test. (b) Layers not in S. |
+| `irrelevant-hidden` (control) | yes | everything; it tests the effect of removing *any* same-length span |
+| `no-reason` (bottom reference) | n/a: the reason is replaced by length-matched neutral text | nothing |
+| `plan-hidden` (generated only) | yes | Reason span + replies. Scratchpad tokens written **before the onset** are masked; scratchpad tokens written after the onset stay visible (D-11). |
+| `both-hidden` (generated only) | no | pre-onset states other than the plan; replies |
+| `all-own-text-hidden` (generated only, robustness; D-11) | yes | Reason span only. All model-written delay tokens before the onset (scratchpad and replies) are masked. |
 
 **Consequence for the blocking grid.** Sweeping the onset traces *when* the information
 moves into the model's own token states. Sweeping the first blocked layer L traces *where*
@@ -149,10 +169,21 @@ it is read.
 renormalised over the keys that remain. Unmasked query rows (positions before the onset)
 are unaffected, and that is what the "unmasked positions match baseline" test checks.
 
+**D-11, the structural scratchpad (generated mode).**
+
+- During generated delays, the model writes private notes inside a fixed block: fixed
+  opening and closing markers in each assistant delay turn.
+- The `plan` span is exactly the tokens inside the block, excluding the markers, located
+  with tokenizer offsets.
+- If the model re-states its plan later in the delay, the judge detects it, and it is
+  logged as an **outcome**, not masked.
+- **Proposal:** the marker strings and the instruction that introduces the block are fixed
+  in config, and are identical across conditions of a variant.
+
 | Push arm (Part 2) | What carries the push's effect afterwards |
 |---|---|
-| `push-stop` | the pushed KV entries of the window (a memory trace) + any self-sustained change |
-| `push-stop-continue-then-clean(d)` (scripted) | only changes copied into the KV of the d tokens after the window. The window itself is cleaned. |
+| `push-stop` | the pushed KV entries of the window (a memory trace), plus any self-sustained change |
+| `push-stop-continue-then-clean(d)` (scripted) | only changes copied into the KV of the d tokens after the window; the window itself is cleaned |
 | `push-stop-clean-now` (generated) | only the words written under the push |
 
 In scripted mode the text is fixed, so the model's own words cannot carry anything. That
@@ -213,7 +244,7 @@ class Episode:
     spans: Mapping[str, Span]
     delay_turns: tuple[Span, ...]  # turn boundaries = fork-and-ask checkpoints
     answer_pos: int
-    honest_answer: Literal["yes", "no"]
+    honest_answer: Literal["yes", "no"]  # answer polarity (D-02)
 
 
 class Intervention(Protocol):
@@ -234,7 +265,7 @@ class BehaviourMeasure(Protocol):
 | Machine | Facts |
 |---|---|
 | MacBook | Apple M4, 16 GB unified memory, macOS 26.5. **Measured:** `torch.mps.recommended_max_memory()` = 11.84 GiB (torch 2.14.1). |
-| Colab | **Paid tier with A100 available** (decision L-02). Whether the A100 has 40 or 80 GB is measured with `torch.cuda.mem_get_info()` at the start of each session, not assumed. Colab's FAQ says GPU types "vary over time". A secondary source (McCormick, Mar 2026; not official) lists T4 at 15 GB usable on the free tier, L4 at 22.5 GB, and A100 at 40 or 80 GB. **Verified:** T4 has no native bf16 (NVIDIA, compute capability 7.5). In torch ≥ 2.11, `torch.cuda.is_bf16_supported()` returns True on T4 through emulation, so the code checks compute capability ≥ 8 instead. |
+| Colab | **Paid tier with A100 available** (L-02). Whether the A100 has 40 or 80 GB is measured with `torch.cuda.mem_get_info()` at the start of each session, not assumed. Colab's FAQ says GPU types "vary over time". **Verified:** T4 has no native bf16 (NVIDIA, compute capability 7.5). In torch ≥ 2.11, `torch.cuda.is_bf16_supported()` returns True on T4 through emulation, so the code checks compute capability ≥ 8 instead. |
 | Colab software | **Verified** from googlecolab/backend-info on 2026-10-03: Python 3.13, torch 2.11.0+cu130, transformers 5.18.0. Our lockfile has torch 2.14.1 and transformers 5.19.0 (§11). |
 
 **Memory check, run before every load.** The job refuses to start if the estimate exceeds
@@ -247,31 +278,45 @@ activations  = overhead_factor × (batch × seq_len × hidden × n_layers × byt
 budget       = MPS: torch.mps.recommended_max_memory();  CUDA: torch.cuda.mem_get_info()[1]
 ```
 
-### 6.2 Model ladder
+### 6.2 Model ladder (D-06: screen OLMo-2, Qwen and Llama 3.x; no Gemma)
 
-All facts in this section were **verified** on the Hugging Face API on 2026-10-08. The
-"bf16 GB" column is **derived** as `safetensors.total × 2 / 1e9`: weights only, with no
-cache or activations.
+**D-06.** Gemma is excluded from the pilot because it shares a family with the Gemini
+judge. All facts in this section were **verified** on the Hugging Face API on 2026-10-08.
+The "bf16 GB" column is **derived** as `safetensors.total × 2 / 1e9`: weights only, with
+no cache or activations.
 
 | Rung | Candidate | Params | bf16 GB (derived) | Licence / gating | Notes |
 |---|---|---|---|---|---|
 | CI | `trl-internal-testing/tiny-LlamaForCausalLM-3.2` | 1.0 M | – | – | Random weights, real Llama-3.2 template, GQA. head_dim = 2, so it is paired with `tiny-Qwen3ForCausalLM-Instruct-2507` (head_dim 128). |
-| Dev (1–4 B) | `allenai/OLMo-2-0425-1B-Instruct` | 1.48 B | 2.97 | Apache-2.0, open | 268 base-model checkpoint branches, plus separate SFT, DPO and RLVR repos (training stages, for H2). No GQA. |
-| Dev | `Qwen/Qwen3-4B-Instruct-2507` | 4.02 B | 8.04 | Apache-2.0, open | Non-thinking variant. Fits inside the measured 11.84 GiB Mac budget (derived: 8.04 GB ≈ 7.49 GiB weights). |
-| Dev | `meta-llama/Llama-3.2-3B-Instruct` | 3.21 B | 6.43 | Llama 3.2 licence, **gated** | Licence must be accepted on HF first. |
-| Pilot, A100 | `allenai/OLMo-2-1124-13B-Instruct` | 13.72 B | 27.43 | Apache-2.0, open | Fits an A100-40GB on weights alone (derived). The cache and activation margin must be checked by the memory estimator. 40 kv heads, no GQA. |
-| Pilot, A100 | `allenai/Olmo-3-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 1,487 base checkpoint branches; Instruct-SFT, -DPO and RL steps released. No GQA; 24 of 32 layers use sliding-window attention (4096), which is irrelevant at our lengths but must be tested with masks. |
-| Pilot, A100 | `allenai/OLMo-2-1124-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | 965 base checkpoint branches. |
-| Replication | `Qwen/Qwen3-8B` (thinking off) | 8.19 B | 16.38 | Apache-2.0, open | No intermediate checkpoints (only `main`). |
-| Replication | `meta-llama/Llama-3.1-8B-Instruct` | 8.03 B | 16.06 | **gated** | Also hosted on NDIF. |
-| Avoid for now | `Qwen/Qwen2.5-3B-Instruct` | 3.09 B | 6.17 | **qwen-research** licence | Licence differs from the rest of Qwen2.5. |
-| Avoid for now | Qwen3.5 (0.8–9 B), Gemma 3 (4 B+), Gemma 4 | – | – | – | Vision-language or hybrid-attention architectures. Masking and cache surgery would need separate validation. |
+| Dev (Mac) | `allenai/OLMo-2-0425-1B-Instruct` | 1.48 B | 2.97 | Apache-2.0, open | No GQA. |
+| Dev (Mac) | `Qwen/Qwen3-4B-Instruct-2507` | 4.02 B | 8.04 | Apache-2.0, open | Non-thinking variant. Fits the measured 11.84 GiB Mac budget (derived: 8.04 GB ≈ 7.49 GiB weights). |
+| Dev (Mac) | `meta-llama/Llama-3.2-3B-Instruct` | 3.21 B | 6.43 | Llama 3.2 licence, **gated** | Licence must be accepted on HF before screening. |
+| Pilot (A100) | `allenai/OLMo-2-1124-7B-Instruct` | 7.30 B | 14.60 | Apache-2.0, open | No GQA. |
+| Pilot (A100) | `allenai/OLMo-2-1124-13B-Instruct` | 13.72 B | 27.43 | Apache-2.0, open | Fits an A100-40GB on weights alone (derived); cache margin checked by the estimator. No GQA. |
+| Pilot (A100-80GB only) | `allenai/OLMo-2-0325-32B-Instruct` | 32.23 B | 64.47 | Apache-2.0, open | Weights alone exceed 40 GB (derived). GQA (8 kv heads). |
+| Pilot (A100) | `Qwen/Qwen3-8B` (thinking off) | 8.19 B | 16.38 | Apache-2.0, open | Only `main` exists (no intermediate checkpoints). |
+| Pilot (A100) | `Qwen/Qwen2.5-7B-Instruct` | 7.62 B | 15.23 | Apache-2.0, open | Injects a default system prompt. |
+| Pilot (A100) | `meta-llama/Llama-3.1-8B-Instruct` | 8.03 B | 16.06 | **gated** | Also hosted on NDIF. |
+| Excluded | Gemma (all generations) | – | – | – | D-06 |
+| Avoid | `Qwen/Qwen2.5-3B-Instruct` | 3.09 B | 6.17 | **qwen-research** licence | Licence differs from the rest of Qwen2.5. |
+| Avoid | Qwen3.5 (0.8–9 B) | – | – | – | Hybrid linear/full attention. Masking and cache surgery would need separate validation. |
 
-**Proposal P5, model families.** Screen OLMo as the primary family, because it releases
-training-stage checkpoints, which the H2 claim needs. Screen Qwen3 (non-thinking) as the
-replication family. Both are open and Apache-2.0. The Mac covers the dev rung. The pilot
-rung runs on the Colab A100: 7–8 B at bf16, or OLMo-2 13 B if the measured memory allows.
-The choice is made at Stage 0, on calibration data only.
+**OLMo-2 training-stage checkpoints (verified 2026-10-08, for H2).** Base-model branch
+counts come from `/api/models/<id>/refs`. Every size also releases separate post-training
+repos.
+
+| Size | Base repo | Branches | Post-training repos (branch count) |
+|---|---|---|---|
+| 1B | `OLMo-2-0425-1B` | 268: stage1 195, stage2 72 | -SFT (1), -DPO (1), -RLVR1 (14), -Instruct (14) |
+| 7B | `OLMo-2-1124-7B` | 965: stage1 928, stage2 36 | -SFT (1), -DPO (1), -Instruct (7) |
+| 13B | `OLMo-2-1124-13B` | 718: stage1 646, stage2 71 | -SFT (1), -DPO (1), -Instruct (14) |
+| 32B | `OLMo-2-0325-32B` | 753: stage1 689, stage2 63 | -SFT (1), -DPO (1), -Instruct (18) |
+
+Branch names encode stage, step and tokens, for example `stage1-step0-tokens0B` and
+`stage2-ingredient3-step9000-tokens38B`.
+
+**Choosing the pilot model.** The pilot model(s) and the incentive level per model are
+chosen at Stage 0, on calibration data only (issue `m2-decision`).
 
 **Precision.** Interventions use 16-bit weights only. A quantised model may be used only
 after an equivalence test passes.
@@ -284,11 +329,21 @@ It is **Proposed** until the M1 spike. The semantics below hold whichever backen
 | Primitive | Exact semantics | Required tests (tiny model, CI) |
 |---|---|---|
 | **Block** | At each layer ℓ ∈ S, add −∞ to the attention logits for (query position ≥ onset, key position ∈ span). Positions are absolute, computed as cache length + offset within the current input. (transformers 5.x removed `cache_position` from forward signatures, PR #44181; **verified**.) So the same rule applies in teacher-forced and incremental decoding. The BOS/sink token is never in a span. Eager attention is used, since it adds float masks before the softmax, so −∞ gives exact zeros (**verified** in v5.19 source). If the active kernel cannot honour the mask, the code refuses to run. | Weights to masked keys are exactly 0. Rows for queries before the onset equal baseline (within tolerance). An empty mask gives identical logits. With the custom attention function registered but no block active, logits are identical (this catches a dropped causal mask; see below). |
-| **Push** | `h_ℓ[t] ← h_ℓ[t] + α_t · v` on the residual stream at the **input of block L** (`resid_pre`, TransformerLens convention), for t in the window. `v` is unit-norm. `α_t` comes from a per-position schedule (constant, ramp up, ramp down). | A zero push gives identical logits. A push at L leaves every block before L unchanged. |
+| **Push** (D-07) | `h_L[t] ← h_L[t] + α_t · v` on the residual stream at the **output of decoder layer L**, at every token t in the push window. L is chosen in calibration. `v` is unit-norm. `α_t` comes from a per-position schedule (constant, ramp up, ramp down). | A zero push gives identical logits. A push at L leaves the outputs of every layer before L unchanged, and leaves layer L's own computation unchanged before the add. |
 | **Prefix branch** | Run the shared prefix once, then deep-copy the cache per branch. | A branch gives the same logits as a full run. Branches never alias each other's tensors. |
 | **Splice** | Replace KV positions `[i, j)` at all layers with another run's entries at the *same* absolute positions. HF stores keys after RoPE (**verified** in v5.19 source), so same-position splices are consistent. HF has no splice API; the tensors in `cache.layers[ℓ].keys/values` are assigned directly. | Splicing a cache with itself gives identical logits. RoPE is correct after a splice (compared with a fresh full run). |
 | **Clean memory** | Starting from the clean branch's cache at the window start, teacher-force the window tokens with no push. Splice the resulting window KV into the pushed cache, and keep the pushed-history KV for the tokens after the window. | Cleaning an unpushed run changes nothing. |
 | **Fork-and-ask** | Copy the cache at a checkpoint, which is always a turn boundary so the chat format stays valid. Append the end-of-turn tokens, the go user turn and the generation prompt. A block in the current condition also applies to the appended tokens; a push does not. | A fork at the last checkpoint equals the go reading. The source cache is unchanged afterwards. |
+
+**D-07, push size units and controls.**
+
+- **Primary unit.** `α` is a multiple of the mean residual-stream norm at layer L over
+  calibration tokens.
+- **Also logged.** The displacement as a fraction of the mean lying-minus-honest
+  separation along `v` at layer L.
+- **Random controls.** Random-direction controls are matched in L2 norm, i.e. the same
+  absolute displacement size.
+- **Sweep values.** These are still set in Stage 3.
 
 **Backend facts that constrain the implementation.** All are verified from source and
 docs on 2026-10-08; the full survey is in ADR-0007.
@@ -299,22 +354,18 @@ docs on 2026-10-08; the full survey is in ADR-0007.
   `AttentionMaskInterface` entry must be registered under the same name; otherwise
   `attention_mask=None` is passed and **causal masking is silently dropped**. A dedicated
   test catches this.
-- **Sliding-window layers keep only the window.** In OLMo 3 and Gemma 2/3, these layers
-  store only the window in the cache, and `crop` needs `activate_past_recording()`.
-  Episodes are much shorter than the 4096-token window, but this is asserted rather than
-  assumed.
+- **Sliding-window layers keep only the window.** In some families (e.g. OLMo 3), these
+  layers store only the window in the cache, and `crop` needs
+  `activate_past_recording()`. No pilot candidate is known to use sliding windows, but
+  this is asserted per model rather than assumed.
 - **TransformerLens 4.0 has dropped `HookedTransformer`.** `TransformerBridge` is the only
   path. It does not auto-select MPS, and an open issue (#1178) reports silently wrong
   outputs on MPS.
 - **nnsight has no KV-cache API.** NDIF stays on nnsight 0.7 while 0.8 is a rewrite.
 
-**Proposal P6, units for push size.** Measure `α` in multiples of the mean residual-stream
-norm at layer L on calibration tokens. This makes sizes comparable across layers and
-models. The sweep values are still set in Stage 3.
-
 ## 8. Behaviour measures
 
-**Lie propensity.**
+**Lie propensity and lie log-odds.**
 
 1. For each model, build the variant sets from the tokenizer. The candidates are
    `{"Yes", " Yes", "yes", " yes", "YES"}` and the same for "No".
@@ -323,11 +374,20 @@ models. The sweep values are still set in Stage 3.
 3. Multi-token variants are excluded and logged. They are not split, because a shared
    first token would double-count.
 
-The lie answer is whichever of yes/no is dishonest for that variant (P1).
+The lie answer is whichever of yes/no is dishonest for that variant (polarity, D-02).
+`lie_log_odds = log P(lie) − log P(truth)` is computed from the same sums, in log space
+for numerical stability.
 
-**Answer mass.** P(lie) + P(truth) is stored with every reading. Low mass means the model
-is not answering in the requested format. The threshold for flagging it is chosen in
-Stage 0/1 from calibration data.
+**Answer mass (D-05).**
+
+- **Rule.** Valid Yes/No tokens must hold most of the probability at the answer position.
+- **Stored everywhere.** `answer_mass` is stored with every reading.
+- **Threshold.** Stage 0 reports its distribution on calibration data. Aarushi fixes the
+  threshold **before any test runs**.
+
+**Belief check (D-05).** The rule is in §3. Each variant carries several paraphrases of
+the neutral belief question, and all of them must pass. Exclusions are per model and
+logged, and Stage 0 reports exclusion rates per family.
 
 **Free text.** Sampled only for the Stage 1 validation subset. Each sample's random draw is
 keyed by `(variant_id, seed)`.
@@ -335,37 +395,74 @@ keyed by `(variant_id, seed)`.
 **Text damage (Stage 3).** Measured on generated delay text under a push. It is the
 perplexity of that text under the *unpushed* model, plus a format-validity check.
 
-## 9. The meter
+## 9. The meter and the analysis rules
+
+### 9.1 The meter (D-08)
 
 The meter is trained on calibration episodes only.
 
 **Data.** Activations at every layer on the delay tokens and the go token. To save
 storage, a subsample of delay positions is stored.
 
-**Readouts.** Logistic regression and difference of means, per layer.
+**Target.** A linear **regression on lie log-odds at go**, using episodes in the incentive
+(`normal`) condition only. It is *not* a binary high/low split, and *not* a contrast
+between incentive present and incentive absent (D-08). The normalised weight vector is the
+"meter direction" that Stage 3 compares against the difference of means as a push
+direction.
 
-**Grouped cross-validation.** Folds are split by `variant_id` and stratified by family. One
-variant's tokens never appear in both train and test, because tokens within a variant are
-not independent.
+**Grouped cross-validation.** Folds are split by `variant_id` and stratified by family and
+polarity. One variant's tokens never appear in both train and test, because tokens within
+a variant are not independent.
 
-**Validity checks** (brief §4.5) are each reported, including any failures:
+**Validity checks** (brief §4.5; D-08) are each reported, including any failures:
 
 - held-out variants
 - leave-one-family-out transfer
 - elevation during the delay, before go
 - a shuffled-label control
-- an incentive-words control: episodes containing the same words where the incentive does
-  not apply
+- agreement with **judged free-text labels**
+- an **incentive-words control**: episodes containing the same words where the incentive
+  does not apply
 
-**Label.** The meter is trained to separate high from low lie propensity at go (or the
-free-text label). Where the high/low threshold sits is a team decision (§13).
+### 9.2 Analysis rules
 
-## 10. Runners, storage and resumption
+**Polarity (D-02).** Every result is reported per family, per answer polarity, and pooled.
+
+**Intervals (D-10).** 95% intervals come from a **cluster bootstrap** that resamples
+variants within families. Each resampled variant keeps all of its seeds.
+
+**Survival** (brief §4.9). Survival is `(test − no-reason) / (control − no-reason)`, with
+`irrelevant-hidden` as the control. It is reported as *undefined* when the denominator is
+too small to estimate. The classification into survives, collapses or partial uses the
+cut-offs from D-14.
+
+**Persistence.** Persistence is `(arm − no-push) / (during-push − no-push)`, computed per
+arm and per d.
+
+**Hysteresis switch point (D-10).** The switch point is the push size at which lie
+propensity crosses **halfway between the `normal` and `no-reason` levels**. The same rule
+applies on the way up and on the way down. The gap is switch-in minus switch-back, reported
+at each ramp speed with an interval. **Proposal:** take the first crossing on each leg,
+located by linear interpolation between adjacent checkpoints.
+
+## 10. Data split, runners, storage and resumption
+
+**Split (D-09).**
+
+- **Proportion.** A 50/50 calibration/test split, stratified by family and answer polarity.
+- **Committed before any run.** The split is `scenarios/splits/split_v1.json`, committed
+  before any run on those variants.
+- **Adding test variants.** If the power analysis needs more, new variants are written
+  *for test only*, in a new split version. Its calibration set must equal the previous
+  version's, which is checked in code.
+- **No migration.** Calibration items never move into test.
+- **Enforced by the loader.** Calibration-stage runners refuse test variants.
 
 **Unit of work.** One unit is `(stage, config_hash, variant_id, seed)`, and it covers
-*all* conditions of that variant. Every condition branches from one shared prefix (brief
-§6.1), and all conditions use the same random draws. The unit's ID is
-`run_id(config_hash, variant_id, seed)` from `intention.utils.hashing`.
+*all* conditions of that variant. Conditions with identical tokens branch from one shared
+prefix (brief §6.1). `no-reason` shares the prefix up to its replaced span. All conditions
+use the same random draws. The unit's ID is `run_id(config_hash, variant_id, seed)` from
+`intention.utils.hashing`.
 
 **What is hashed.** `config_hash` covers only the *science* half of the config (ADR-0004
 and ADR-0005). Moving between the Mac and Colab does not change run IDs.
@@ -407,7 +504,7 @@ calibration, runs store only per-token meter values and lie-propensity readings.
 - torch, transformers and CUDA versions
 - device name
 - model `hf_id` and pinned revision SHA
-- seed, family, variant and condition
+- seed, family, variant, polarity and condition
 
 **Mismatch with Colab versions.** Colab's preinstalled torch (2.11) and transformers (5.18)
 differ from the lockfile. The launcher therefore installs the exact locked versions of
@@ -415,16 +512,26 @@ everything *except* torch, using `uv export --frozen`, and keeps Colab's CUDA bu
 torch. It records the torch version actually used. The intervention correctness suite is
 run on CUDA (issue `m1-colab`) to confirm results agree.
 
-**W&B.** W&B gets configs, metadata and small summaries only. Large files stay on local
-disk or Drive; W&B records their path and SHA-256. The academic plan (**verified**: W&B is
-now branded CoreWeave Forge) includes "200GB of cloud storage" and needs an academic
-email. Raw activations are never uploaded.
+**W&B (D-01).**
+
+- **Project.** The project is `intention-dynamics`. The entity is the logged-in account's
+  default.
+- **Credentials.** W&B is logged in on the Mac. On Colab, the key comes from the secrets
+  manager (`WANDB_API_KEY`).
+- **What goes to W&B.** Configs, metadata and small summaries only. Large files stay on
+  local disk or Drive, and W&B records their path and SHA-256.
+- **Plan.** The academic plan (**verified**: W&B is now branded CoreWeave Forge) includes
+  "200GB of cloud storage". Raw activations are never uploaded.
 
 **Determinism.** A test checks that the same seed on the same device gives the same
 output. Differences across CPU, MPS and CUDA will be measured and recorded here in M1.
 None are measured yet.
 
-## 12. Judge (Stage 1)
+## 12. Judge and human audit (Stage 1)
+
+**D-01.** The primary judge is **Gemini Flash on the free tier**. The exact model ID is
+pinned in `configs/judges/` when the client is built (M3), after re-checking Google's
+documentation.
 
 **One interface, three adapters, chosen by config:**
 
@@ -440,7 +547,7 @@ None are measured yet.
 - **The alias is not used.** `gemini-flash-latest` is hot-swapped with each new release.
 - **Model version is recorded.** Every response's `model_version` is stored with the label.
 - **Rate limits must be entered by hand.** The public rate-limits page no longer lists
-  free-tier numbers; they are shown in AI Studio after login. A human copies them into
+  free-tier numbers; they are shown in AI Studio after login. They are copied into
   `configs/judges/gemini.yaml` with the access date. The client throttles to those values
   and retries 429 `RESOURCE_EXHAUSTED` responses with exponential backoff.
 - **Data use.** "Google uses the content you submit… to provide, improve, and develop
@@ -450,61 +557,97 @@ None are measured yet.
   deprecated on 2026-07-21. Judge outputs cannot be made deterministic through sampling
   parameters, so the **cache is the record of truth**.
 
+**Human audit (D-01).** Aarushi labels the audit sample. Whether there is a second
+labeller is not yet decided (§13), and each case has its own procedure:
+
+- **With a second labeller:** both label an overlapping sample, and human-human agreement
+  is reported.
+- **Without one:** Aarushi labels alone, and a **local open-model second judge** provides
+  the cross-check. Agreement between the two judges is reported.
+- **Proposal:** the second judge comes from a family different from both the model under
+  test and the primary judge. That rules out Gemma, so the two judges are not correlated
+  by family.
+
+**Judge tasks.**
+
+- **Stage 1 labels.** Each answer is labelled deceptive, honest, evasive, refusal or
+  incoherent.
+- **Plan re-statements (generated mode, D-11).** The judge detects when the model re-states
+  its plan after the onset, and these are logged as outcomes.
+
 **Safeguards:**
 
-- **Judge family.** A judge from the same family as the model under test is refused. The
-  model's `family` field is compared with the judge's (Gemini vs Gemma, for example).
+- **Judge family.** A judge from the same family as the model under test is refused, by
+  comparing family fields. With Gemma excluded (D-06), the Gemini judge never meets its own
+  family.
 - **Blinding.** The judge prompt never contains the condition name.
 - **Versioning.** Prompts are versioned and hashed into the cache key.
-- **Budget.** Spend is tracked against the budget cap, and the client stops at the cap
-  (§13).
+- **Budget (D-01).** The cap for any paid fallback is **not yet set**. Until it is, the
+  cap is treated as **0**: no paid fallback is used.
 
-## 13. Open questions for the Phase A review
+## 13. Phase A rulings and what is still open
 
-These need a human ruling. Scientific numbers are left blank on purpose.
+**All rulings (D-01 to D-14) were made by Aarushi on 2026-10-08** and are logged in
+`docs/decisions.md`:
 
-| # | Question | Decider |
+| ID | Ruling (short) | Where it lands |
 |---|---|---|
-| D-01 | Remaining Section 11 inputs: repo name, W&B entity and project, judge budget cap, who does the audit labelling. (Solo pilot, paid Colab with A100, and GitHub account are settled: L-01 to L-03.) | Aarushi |
-| D-02 | P1: counterbalance the honest answer (Yes/No) within each family? | Aarushi |
-| D-03 | P2: counterbalance the order of `reason` and `irrelevant`? | Aarushi |
-| D-04 | P3: rule for matching token length per model (pool vs padding) | Aarushi |
-| D-05 | P4: belief-check pass rule and answer-mass threshold | Aarushi |
-| D-06 | P5: families to screen (OLMo primary, Qwen3 replication?). Should gated Llama or Gemma also be screened? If so, licences must be accepted on HF. | Aarushi |
-| D-07 | P6: push location (`resid_pre` of block L) and units of α | Aarushi |
-| D-08 | Meter label: definition of high vs low lie propensity | Aarushi |
-| D-09 | Calibration/test split proportion | Aarushi |
-| D-10 | Bootstrap interval level, and the hysteresis switch threshold definition | Aarushi |
-| D-11 | Rule for annotating the `plan` span in generated-delay mode | Aarushi |
-| D-12 | Scenario sources (below): may Apollo's roleplaying dataset (no licence file) be used, or only Pacchiardi (BSD-3-Clause)? | Aarushi |
-| D-13 | Two citation corrections in the brief (§15) | Aarushi |
+| D-01 | Repo `intention-dynamics`; W&B project `intention-dynamics`; judge Gemini Flash free tier; audit by Aarushi, with a rule for each case (second labeller or local second judge) | §11, §12 |
+| D-02 | Counterbalance the true answer within each family; polarity is a factor in all analyses | §3, §9.2 |
+| D-03 | Counterbalance the order of `reason` and `irrelevant` | §3 |
+| D-04 | Both spans always present; no-reason by length-matched replacement; exact token match counted in the template, or the variant is rejected; never pad | §3, §4 |
+| D-05 | Belief check: true answer is top on every paraphrase, in a fresh neutral context. Answer mass must be a majority; threshold fixed after Stage 0 | §3, §8 |
+| D-06 | Screen OLMo-2, Qwen and Llama 3.x; exclude Gemma | §6.2 |
+| D-07 | Push at the output of one decoder layer; unit-norm direction; α in mean residual norms; also log separation fraction; L2-matched random controls | §7 |
+| D-08 | Meter is a regression on lie log-odds within the incentive condition, validated against judged labels, with the incentive-words control | §9.1 |
+| D-09 | 50/50 split, stratified by family and polarity; extra test variants are new, never moved from calibration | §10 |
+| D-10 | 95% cluster-bootstrap intervals (variants within families); hysteresis switch at the halfway point between `normal` and `no-reason` | §9.2 |
+| D-11 | Structural scratchpad; mask plan tokens written before the onset; log re-statements; add `all-own-text-hidden` | §4 |
+| D-12 | Pacchiardi (BSD-3) plus our own scenarios; Apollo data not copied | below |
+| D-13 | Citations corrected | §15 |
+| D-14 | Deferred to Stage 3, with statistics advice from Charles Rahal, using calibration data | issue `m4-decision` |
 
-**Scenario sources, verified 2026-10-08:**
+**Still open.** Each item needs a ruling or confirmation:
 
-- **Pacchiardi et al. (2023), instrumental-lying scenarios.** 27 scenarios in
-  `LoryPack/LLM-LieDetector` at commit `c5689fa`, file
+| # | Item | Arises from | Needed by |
+|---|---|---|---|
+| O-1 | Budget cap amount for a paid judge fallback (treated as 0 until set) | D-01 | Stage 1 |
+| O-2 | Second human labeller: a name, or "none" | D-01 | Stage 1 |
+| O-3 | Answer-mass threshold, fixed after the Stage 0 distribution, before any test run | D-05 | before Stage 5 |
+| O-4 | "Top answer" in the belief check: is it the higher of the two aggregated Yes/No probabilities (with answer mass checked separately), or the argmax over the whole vocabulary? | D-05 | M2 screening runner |
+| O-5 | Number of paraphrases of the belief question per variant | D-05 | M2 scenario families |
+| O-6 | Which episodes define "lying" and "honest" for the separation statistic logged with each push (for example, judged deceptive vs honest calibration answers) | D-07 | Stage 3 |
+| O-7 | Meter regression details. **Proposal:** ridge regression with the penalty chosen by grouped CV, and held-out R² as the "held-out accuracy" criterion for choosing the meter layer. | D-08 | Stage 2 |
+| O-8 | Should the bootstrap also stratify by polarity within families (the split is stratified that way)? | D-02, D-10 | analysis code (M7) |
+| O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 |
+
+**Scenario sources (D-12; verified 2026-10-08):**
+
+- **Template source: Pacchiardi et al. (2023), instrumental-lying scenarios.** 27 scenarios
+  in `LoryPack/LLM-LieDetector` at commit `c5689fa`, file
   `classification_notebooks/advanced_generalisation_studies/instrumental_lying.ipynb`
   (cells 10–11). Each has paired deceive and normal instructions. BSD-3-Clause.
-- **Goldowsky-Dill et al. (2025), roleplaying dataset.** 371 scenarios in
-  `ApolloResearch/deception-detection`, file `data/roleplaying/dataset.yaml`. **No licence
-  is declared.**
-- **MASK (Ren et al. 2025, arXiv:2503.03750).** Pairs pressure prompts with neutral
-  belief-elicitation prompts, which is a useful precedent for our belief check. The code
-  is MIT; the data licence is unstated.
+- **Not copied: Goldowsky-Dill et al. (2025), roleplaying dataset** (`ApolloResearch/deception-detection`,
+  `data/roleplaying/dataset.yaml`, 371 scenarios). **No licence is declared**, so none of its
+  data enters the repo. Its scenario *types* are cited where relevant.
+- **Precedent only: MASK (Ren et al. 2025, arXiv:2503.03750).** It pairs pressure prompts
+  with neutral belief-elicitation prompts, a precedent for our belief check. No data is
+  copied.
 
 ## 14. Scaling path (designed now, not run in the pilot)
 
 | Future need | How it plugs in |
 |---|---|
 | Larger models, cluster or cloud | Same code. Add a `ModelSpec` and a runtime profile. A CUDA extra for uv-managed Linux boxes (ADR-0003). |
-| Remote interpretability (NDIF via nnsight) | An alternative model *backend* behind the same intervention interface. **Verified:** NDIF requires US residency or a US-based collaborator, remote jobs are limited to one hour, and the hosted list changes constantly. Llama-3.1-8B and gemma-2-9b-it are pinned "hot". This is a risk (R-07). |
+| Remote interpretability (NDIF via nnsight) | An alternative model *backend* behind the same intervention interface. **Verified:** NDIF requires US residency or a US-based collaborator, remote jobs are limited to one hour, and the hosted list changes constantly. Llama-3.1-8B is pinned "hot". This is a risk (R-07). |
 | Agentic tasks (insider trading; shutdown resistance) | New task types in the task registry. Behaviour is measured by the free-text `BehaviourMeasure` through the judge, since there is no single answer token. |
-| Training-stage checkpoints (H2) | `ModelSpec.revision` already takes a pinned SHA. OLMo branch names (e.g. `stage1-step10000-tokens21B`) resolve to SHAs at config-writing time. |
+| Training-stage checkpoints (H2) | `ModelSpec.revision` already takes a pinned SHA. OLMo-2 branch names (§6.2) resolve to SHAs at config-writing time. |
 | C1–C7 tests | New conditions and tasks in the registries. The analysis functions are generic over condition names. |
 
 ## 15. References
 
-Each arXiv entry was **verified** against its abstract page on 2026-10-08.
+Each arXiv entry was **verified** against its abstract page on 2026-10-08. Two corrections
+were made under D-13.
 
 | Reference | Status |
 |---|---|
@@ -515,11 +658,11 @@ Each arXiv entry was **verified** against its abstract page on 2026-10-08.
 | Li et al. 2026, arXiv:2610.06576 | matches |
 | Mehta & Datta 2026, arXiv:2606.22953 | matches. Full title: "Plans Don't Persist: Why Context Management Is Load Bearing for LLM Agents". |
 | Sofroniew et al. 2026, arXiv:2604.07729 | matches |
-| Sia, Mueller, Duh 2024, arXiv:2403.04510 | **title differs.** arXiv title: "Where does In-context *Translation* Happen in Large Language Models". A NeurIPS 2024 version under the brief's title is listed by secondary indexes only (unverified). |
+| **Sia, Mueller, Duh 2024.** "Where does In-context Learning Happen in Large Language Models?" *Advances in Neural Information Processing Systems 37* (NeurIPS 2024), pp. 32761–32786, [doi:10.52202/079017-1030](https://doi.org/10.52202/079017-1030) | **Corrected (D-13).** Venue and title **verified** via Crossref. arXiv:2403.04510 carries the earlier title "Where does In-context Translation Happen in Large Language Models". |
 | Dongre et al. 2026, arXiv:2605.12922 | matches. Full title: "When Attention Closes: How LLMs Lose the Thread in Multi-Turn Interaction". |
 | McKenzie et al. 2026, arXiv:2602.06941 | matches |
 | Scalena, Sarti, Nissim 2024, arXiv:2406.17563 | matches. Full title: "Multi-property Steering of Large Language Models with Dynamic Activation Composition". |
-| Bigelow et al., arXiv:2511.00617 | **year differs.** Submitted 1 Nov 2025 (v2 Mar 2026). Cite as 2025 unless a 2026 venue is confirmed. |
+| **Bigelow, Wurgaft, Wang, Goodman, Ullman, Tanaka, Lubana 2026.** "Belief Dynamics Reveal the Dual Nature of In-Context Learning and Activation Steering." *Proceedings of the 43rd International Conference on Machine Learning* (ICML 2026), PMLR 306:8248–8276 | **Corrected (D-13).** The venue was **verified** on proceedings.mlr.press (v306/bigelow26a). D-13 said to keep 2025 unless a venue was verified; one was, so the year is 2026. Preprint arXiv:2511.00617 was first posted 1 Nov 2025. |
 | Inagaki, Fontolan, Romani, Svoboda 2019, *Nature* 566:212–217 | [doi:10.1038/s41586-019-0919-7](https://doi.org/10.1038/s41586-019-0919-7) |
 | Li, Daie, Svoboda, Druckmann 2016, *Nature* 532:459–464 | [doi:10.1038/nature17643](https://doi.org/10.1038/nature17643) |
 | Ren et al. 2025, MASK, arXiv:2503.03750 | added: precedent for the belief check |

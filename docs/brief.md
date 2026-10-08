@@ -1,7 +1,9 @@
 # Project brief (as given to Claude Code, 2026-10-08)
 
 Verbatim copy of the brief that started this project. Other documents cite it as
-"brief §N". Changes to scope go in `docs/decisions.md`, not here.
+"brief §N". Changes to scope go in `docs/decisions.md`, not here. Two references in §12
+were corrected under D-13 (Sia et al.: title and venue; Bigelow et al.: ICML 2026); see
+`docs/design.md` §15.
 
 ---
 

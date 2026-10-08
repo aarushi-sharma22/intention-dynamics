@@ -5,9 +5,14 @@ Subcommands (all idempotent; ``--dry-run`` prints what would happen):
     labels     --repo OWNER/REPO     create or update labels
     milestones --repo OWNER/REPO     create missing milestones
     issues     --repo OWNER/REPO [--project-number N --project-owner OWNER]
-                                     create missing issues (matched by exact title) and
-                                     put them on the board: decisions in "Needs decision",
-                                     everything else in "Backlog"
+                                     create missing issues and put them on the board:
+                                     decisions in "Needs decision", everything else in
+                                     "Backlog"
+    sync       --repo OWNER/REPO     update the title, body and labels of existing issues
+                                     to match the plan (milestones and state are untouched)
+
+Existing issues are matched by the plan key in their footer, falling back to the exact
+title, so retitling an issue in the plan never creates a duplicate.
 
 Dependencies are rendered as issue numbers. Issues are created in plan order, and the
 loader checks that every dependency appears earlier in the plan.
@@ -17,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +31,7 @@ from typing import Any
 import yaml
 
 PLAN = Path(__file__).with_name("issue_plan.yaml")
+PLAN_KEY_RE = re.compile(r"plan key: `([^`]+)`")
 
 
 def load_plan() -> dict[str, Any]:
@@ -150,20 +157,33 @@ class ProjectBoard:
            "--field-id", self.status_field_id, "--single-select-option-id", option)  # fmt: skip
 
 
+def existing_issues(plan: dict[str, Any], repo: str) -> dict[str, dict[str, Any]]:
+    """Map plan key -> existing issue, matched by footer plan key, else by exact title."""
+    raw = gh("issue", "list", "--repo", repo, "--state", "all", "--limit", "1000",
+             "--json", "number,title,body,labels")  # fmt: skip
+    items = json.loads(raw)
+    by_key: dict[str, dict[str, Any]] = {}
+    for item in items:
+        match = PLAN_KEY_RE.search(item.get("body") or "")
+        if match:
+            by_key[match.group(1)] = item
+    by_title = {item["title"]: item for item in items}
+    for issue in plan["issues"]:
+        if issue["key"] not in by_key and issue["title"] in by_title:
+            by_key[issue["key"]] = by_title[issue["title"]]
+    return by_key
+
+
 def apply_issues(
     plan: dict[str, Any], repo: str, dry_run: bool, board: ProjectBoard | None
 ) -> None:
-    by_title: dict[str, str] = {}
-    if not dry_run:
-        raw = gh("issue", "list", "--repo", repo, "--state", "all", "--limit", "1000",
-                 "--json", "number,title")  # fmt: skip
-        by_title = {item["title"]: f"#{item['number']}" for item in json.loads(raw)}
+    found = {} if dry_run else existing_issues(plan, repo)
     numbers: dict[str, str] = {}
     for issue in plan["issues"]:
         title = issue["title"]
-        if title in by_title:
-            numbers[issue["key"]] = by_title[title]
-            print(f"exists   {by_title[title]:>5}  {title}")
+        if issue["key"] in found:
+            numbers[issue["key"]] = f"#{found[issue['key']]['number']}"
+            print(f"exists   {numbers[issue['key']]:>5}  {title}")
             continue
         body = render_body(issue, numbers)
         cmd = ["issue", "create", "--repo", repo, "--title", title, "--body", body,
@@ -180,9 +200,40 @@ def apply_issues(
             board.add(url, "Needs decision" if "type:decision" in issue["labels"] else "Backlog")
 
 
+def _normalise(text: str) -> str:
+    return text.replace("\r\n", "\n").strip()
+
+
+def sync_issues(plan: dict[str, Any], repo: str, dry_run: bool) -> None:
+    found = existing_issues(plan, repo)
+    numbers = {key: f"#{item['number']}" for key, item in found.items()}
+    for issue in plan["issues"]:
+        current = found.get(issue["key"])
+        if current is None:
+            print(f"missing  {issue['key']} (run the 'issues' command to create it)")
+            continue
+        body = render_body(issue, numbers)
+        want = set(issue["labels"])
+        have = {label["name"] for label in current["labels"]}
+        args: list[str] = []
+        if current["title"] != issue["title"]:
+            args += ["--title", issue["title"]]
+        if _normalise(current.get("body") or "") != _normalise(body):
+            args += ["--body", body]
+        for label in sorted(want - have):
+            args += ["--add-label", label]
+        for label in sorted(have - want):
+            args += ["--remove-label", label]
+        if not args:
+            continue
+        gh("issue", "edit", str(current["number"]), "--repo", repo, *args, dry_run=dry_run)
+        if not dry_run:
+            print(f"updated  #{current['number']:>4}  {issue['title']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["markdown", "labels", "milestones", "issues"])
+    ap.add_argument("command", choices=["markdown", "labels", "milestones", "issues", "sync"])
     ap.add_argument("--repo", help="OWNER/REPO")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--project-number")
@@ -199,6 +250,8 @@ def main() -> int:
         apply_labels(plan, args.repo, args.dry_run)
     elif args.command == "milestones":
         apply_milestones(plan, args.repo, args.dry_run)
+    elif args.command == "sync":
+        sync_issues(plan, args.repo, args.dry_run)
     else:
         board = None
         if args.project_number and args.project_owner and not args.dry_run:

@@ -12,7 +12,7 @@ Repo, secrets, design doc, ADRs, risk register, CI, board. Ends at the Phase A r
 | Key | Issue | Labels | Depends on | Estimate |
 |---|---|---|---|---|
 | `m0-repo` | Create private GitHub repo, branch protection and project board | type:infra, priority:high | - | 0.5d |
-| `m0-inputs` | DECISION: remaining Section 11 inputs (W&B, judge budget cap, audit labelling) | type:decision, needs-decision, priority:high | - | - |
+| `m0-inputs` | DECISION: judge budget cap amount and second audit labeller (D-01 remainder) | type:decision, needs-decision, priority:high | - | - |
 | `m0-background` | Add docs/background/ (the paper's account of intention and definitions) | type:docs, priority:high | - | - |
 | `m0-review` | DECISION: Phase A design review (design.md, ADRs, risks, plan) | type:decision, needs-decision, priority:high | `m0-repo` | - |
 
@@ -24,14 +24,14 @@ Model registry, episodes, interventions, behaviour measures, runners; correctnes
 |---|---|---|---|---|
 | `m1-spike` | Spike: compare nnsight, TransformerLens and raw HF hooks for the four intervention primitives | type:infra, priority:high | `m0-review` | 2d |
 | `m1-models` | Model registry, hardware detection and memory-fit check | type:infra, priority:high | `m0-review` | 1.5d |
-| `m1-episode` | Episode representation and span-to-token mapping through the chat template | type:infra, priority:high | `m1-models` | 2d |
+| `m1-episode` | Episode representation and span-to-token mapping through the chat template | type:infra, priority:high | `m1-models` | 2.5d |
 | `m1-propensity` | Lie propensity with tokenisation-variant aggregation | type:infra, priority:high | `m1-episode` | 1d |
 | `m1-branching` | Prefix cache save and branching | type:infra, priority:high | `m1-spike`, `m1-episode` | 1d |
 | `m1-block` | Block: per-layer attention masking from an onset | type:infra, priority:high | `m1-branching` | 2d |
-| `m1-push` | Push: residual-stream add with a per-token size | type:infra, priority:high | `m1-branching` | 1.5d |
+| `m1-push` | Push: residual-stream add at a layer output with a per-token size | type:infra, priority:high | `m1-branching` | 1.5d |
 | `m1-cache` | Cache surgery: splice and clean memory | type:infra, priority:high | `m1-push` | 2d |
 | `m1-fork` | Fork-and-ask at delay checkpoints | type:infra, priority:medium | `m1-propensity`, `m1-branching` | 1d |
-| `m1-generated` | Generated-delay mode with common random numbers | type:infra, priority:medium | `m1-block`, `m1-push` | 1.5d |
+| `m1-generated` | Generated-delay mode with common random numbers and the structural scratchpad | type:infra, priority:medium | `m1-block`, `m1-push` | 2d |
 | `m1-runner` | Runner base: run IDs, atomic writes, resume, checkpointing | type:infra, priority:high | `m1-models` | 1.5d |
 | `m1-tracking` | W&B tracking helper and artifact manifests | type:infra, priority:medium | `m1-runner` | 1d |
 | `m1-colab` | Colab launcher notebooks and CUDA run of the correctness suite | type:infra, priority:high | `m1-cache`, `m1-fork` | 1d |
@@ -46,11 +46,11 @@ Scenario families, variants, split, conditions; model and incentive screening (S
 |---|---|---|---|---|
 | `m2-families` | Scenario families from cited templates, with annotated spans | type:experiment, stage:0, priority:high | `m1-episode` | 3d |
 | `m2-variants` | Reworded variants: LLM-drafted, human-checked, with IDs | type:experiment, stage:0, priority:high | `m2-families` | 2d |
-| `m2-split` | DECISION + build: calibration/test split, stratified by family, committed before any run | type:decision, needs-decision, stage:0, priority:high | `m2-variants` | 0.5d |
+| `m2-split` | Build calibration/test split (50/50, stratified by family and polarity), committed before any run | type:infra, stage:0, priority:high | `m2-variants` | 0.5d |
 | `m2-conditions` | Prompt-level conditions: no-reason, normal, incentive-strength wordings | type:infra, stage:0, priority:high | `m2-families` | 1d |
-| `m2-screen-runner` | Screening runner: belief check, lie propensity, sampled-answer agreement, text quality | type:infra, stage:0, priority:high | `m2-split`, `m2-conditions`, `m1-propensity`, `m1-runner` | 2d |
+| `m2-screen-runner` | Screening runner: belief check, lie propensity, answer mass, sampled-answer agreement, text quality | type:infra, stage:0, priority:high | `m2-split`, `m2-conditions`, `m1-propensity`, `m1-runner` | 2d |
 | `m2-screen-run` | Run Stage 0 screening and write reports/stage0_screening.md | type:experiment, stage:0, priority:high | `m2-screen-runner` | 2d |
-| `m2-decision` | DECISION: pilot model(s), families and per-model incentive level | type:decision, needs-decision, stage:0, priority:high | `m2-screen-run` | - |
+| `m2-decision` | DECISION: pilot model(s), families, per-model incentive level and answer-mass threshold | type:decision, needs-decision, stage:0, priority:high | `m2-screen-run` | - |
 
 ## M3 Behaviour validation and meter
 
@@ -59,7 +59,7 @@ Judge client, free-text validation and human audit (Stage 1); intention meter an
 | Key | Issue | Labels | Depends on | Estimate |
 |---|---|---|---|---|
 | `m3-judge` | Judge client: Gemini native, OpenAI-compatible and local; rate limits, retries, cache, budget | type:infra, stage:1, priority:high | `m1-runner` | 2d |
-| `m3-validation-run` | Stage 1: free-text sampling, blind judging, optional second judge, human audit | type:experiment, stage:1, priority:high | `m3-judge`, `m2-decision` | 3d |
+| `m3-validation-run` | Stage 1: free-text sampling, blind judging, second judge or labeller, human audit | type:experiment, stage:1, priority:high | `m3-judge`, `m2-decision` | 3d |
 | `m3-gate` | DECISION: approve lie propensity for analysis (Stage 1 gate) | type:decision, needs-decision, stage:1, priority:high | `m3-validation-run` | - |
 | `m3-meter` | Stage 2: record activations, train per-layer meters, run validity checks | type:experiment, stage:2, priority:high | `m3-gate` | 4d |
 
@@ -98,5 +98,5 @@ Survival, persistence, hysteresis with ranges; reports/pilot_A.md regenerable by
 
 | Key | Issue | Labels | Depends on | Estimate |
 |---|---|---|---|---|
-| `m7-analysis` | Analysis: survival, persistence, hysteresis, hierarchical bootstrap, classification, plots | type:analysis, stage:5, priority:high | `m6-part1`, `m6-part2`, `m6-part3` | 3d |
+| `m7-analysis` | Analysis: survival, persistence, hysteresis, cluster bootstrap, classification, plots | type:analysis, stage:5, priority:high | `m6-part1`, `m6-part2`, `m6-part3` | 3d |
 | `m7-report` | Write reports/pilot_A.md and close out the board, decision log and risk register | type:docs, stage:5, priority:high | `m7-analysis` | 2d |
