@@ -61,3 +61,24 @@ made no change. GitHub's reply to `GET repos/aarushi-sharma22/intention-dynamics
 The repo stays private, so the **process rules above apply**. If the account moves to Pro
 (free for verified students through GitHub Education), re-run the script; it is
 idempotent.
+
+## Amendment (2026-10-08, decision L-04)
+
+L-04 amends L-01's "Claude never merges" rule. The sections above are kept as originally
+accepted; where they conflict with this amendment, the amendment wins.
+
+**Claude Code may merge a pull request once both conditions hold:**
+
+1. All CI checks pass on the PR's head commit.
+2. Aarushi has approved **that specific PR** in chat. An approval of one PR does not carry
+   over to another.
+
+**Before merging, Claude posts a review comment on the PR** that records:
+
+- what changed
+- which tests cover it
+- any open risks
+- Aarushi's chat approval: the date, and her words
+
+Everything else above still applies. `main` changes only through PRs with green CI. On the
+Free plan, these rules are enforced by process.

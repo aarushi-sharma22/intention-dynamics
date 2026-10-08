@@ -25,19 +25,23 @@ ones. To reverse a decision, add a new entry that references it.
 | D-12 | 2026-10-08 | Use Pacchiardi et al. (BSD-3) as the template source, plus our own scenarios. Do not copy Apollo's unlicensed data into the repo; cite their scenario types where relevant. | Aarushi | Phase A review | design.md §13; scenarios/README.md |
 | D-13 | 2026-10-08 | Correct the citations. **Sia, Mueller, Duh (2024)** is "Where does In-context Learning Happen in Large Language Models?", NeurIPS 2024; verified via Crossref: NeurIPS 37, pp. 32761–32786, doi:10.52202/079017-1030. **Bigelow et al.** was first posted to arXiv in Nov 2025 (arXiv:2511.00617). The ruling was to keep "2025" unless a venue was verified. A venue *was* verified: ICML 2026, PMLR 306:8248–8276 (proceedings.mlr.press/v306/bigelow26a). So it is cited as 2026 with that venue. | Aarushi | Phase A review; verification by Claude | design.md §15 |
 | D-14 | 2026-10-08 | Cut-offs, smallest effect of interest, and the number of variants and seeds are deferred to Stage 3. They will be decided with statistics advice from Charles Rahal, using calibration data. | Aarushi | Phase A review | issue `m4-decision` |
+| L-04 | 2026-10-08 | **Amends L-01 (merging).** Claude may merge a PR once both conditions hold: (1) all CI checks pass; (2) Aarushi has approved *that specific PR* in chat. Before merging, Claude posts a review comment on the PR that summarises what changed, which tests cover it and any open risks, and records Aarushi's chat approval. | Aarushi | Stated in chat | ADR-0009 (amendment); CONTRIBUTING.md |
+| D-15 | 2026-10-08 | **Completes D-01; resolves O-1 and O-2.** Judge budget cap = **0** for the pilot. Use the Gemini free tier only, with requests paced to stay within its limits; Claude asks Aarushi before any paid call. **Second labeller: none.** Aarushi labels alone, and the local open-model second judge is the cross-check. Report both judge-human and judge-judge agreement. | Aarushi | Answer to O-1, O-2 | design.md §12; ADR-0008 |
+| D-16 | 2026-10-08 | **Confirms D-13.** Bigelow et al. is cited as ICML 2026, PMLR 306:8248–8276 (year 2026). | Aarushi | Venue verified (D-13) | design.md §15 |
+| D-17 | 2026-10-08 | **O-3:** the answer-mass threshold is deferred to Stage 0, as planned. It is fixed from the calibration distribution before any test run. | Aarushi | Answer to O-3 | issue `m2-decision` |
+| D-18 | 2026-10-08 | **Resolves O-4.** "Top answer" in the belief check means: the summed probability of all tokenisation variants of the true answer exceeds that of the false answer, within the Yes/No set. Format compliance is handled separately by the answer-mass rule. | Aarushi | Answer to O-4 | design.md §8 |
+| D-19 | 2026-10-08 | **Resolves O-5.** At least **three** paraphrases per belief question. Stage 0 reports the exclusion rate at each paraphrase count, so the minimum can be raised when exclusions stay low. | Aarushi | Answer to O-5 | design.md §8; issue `m2-families` |
+| D-20 | 2026-10-08 | **Resolves O-6.** The separation unit for push sizes is the mean projection gap between the `normal` and `no-reason` conditions, along the push direction at the push layer, averaged over delay tokens. It is computed on calibration variants only, then frozen. This puts it on the same reference levels as survival and the switch point (D-10). | Aarushi | Answer to O-6 | design.md §7 |
+| D-21 | 2026-10-08 | **Resolves O-7.** Ridge regression is approved for the meter. Regularisation is chosen by group k-fold with variants as groups, so no tokens leak across folds. Report held-out R² and Spearman correlation. Include a difference-of-means baseline and leave-one-family-out transfer. | Aarushi | Answer to O-7 | design.md §9.1 |
+| D-22 | 2026-10-08 | **Resolves O-8.** The cluster bootstrap runs within **family × polarity** strata. | Aarushi | Answer to O-8 | design.md §9.2 |
+| D-23 | 2026-10-08 | **Model plan for Stage 0.** OLMo-2 13B is the primary pilot model, because 80 GB A100s are not guaranteed across sessions. OLMo-2 32B runs only as an optional replication when an 80 GB session is available. | Aarushi | Stated in chat | design.md §6.2; issue `m2-decision` |
 
 ## Open
 
-Each item needs a ruling or confirmation. The same list is in `docs/design.md` §13.
+Each item needs a ruling. The same list is in `docs/design.md` §13. Resolved items:
+O-1 and O-2 by D-15, O-4 by D-18, O-5 by D-19, O-6 by D-20, O-7 by D-21, O-8 by D-22.
 
 | ID | Item | Arises from | Needed by | Tracked in |
 |---|---|---|---|---|
-| O-1 | Budget cap amount for a paid judge fallback (treated as 0 until set) | D-01 | Stage 1 | issue `m0-inputs` |
-| O-2 | Second human labeller: a name, or "none" | D-01 | Stage 1 | issue `m0-inputs` |
-| O-3 | Answer-mass threshold, fixed after the Stage 0 distribution, before any test run | D-05 | before Stage 5 | issue `m2-decision` |
-| O-4 | "Top answer" in the belief check: the higher of the two aggregated Yes/No probabilities (answer mass checked separately), or the argmax over the whole vocabulary? | D-05 | M2 screening runner | issue `m2-screen-runner` |
-| O-5 | Number of belief-question paraphrases per variant | D-05 | M2 scenario families | issue `m2-families` |
-| O-6 | Which episodes define "lying" and "honest" for the separation statistic logged with each push | D-07 | Stage 3 | issue `m4-calibrate` |
-| O-7 | Meter regression details (proposal: ridge regression with the penalty chosen by grouped CV; held-out R² as the layer-selection criterion) | D-08 | Stage 2 | issue `m3-meter` |
-| O-8 | Should the bootstrap also stratify by polarity within families? | D-02, D-10 | M7 analysis | issue `m7-analysis` |
+| O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 | issue `m2-decision` |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 | issue `m4-decision` |

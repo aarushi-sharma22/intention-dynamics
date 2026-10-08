@@ -38,10 +38,11 @@ Verified 2026-10-08:
 - **Synthetic text only.** Only synthetic scenario text is sent.
 
 ## Updates from the Phase A rulings (2026-10-08)
-- **D-01:** the primary judge is Gemini Flash on the free tier. The paid-fallback budget
-  cap is not yet set (O-1), so it is treated as **0** and no paid fallback is used.
-- **D-01:** if there is no second human labeller (O-2), a local open-model second judge
-  provides the cross-check. **Proposal:** that judge comes from a family different from
+- **D-01 and D-15:** the primary judge is Gemini Flash on the free tier. The budget cap
+  is **0** for the pilot, so the client is configured with no paid provider, and requests
+  are paced to stay within the free-tier limits. Claude asks Aarushi before any paid call.
+- **D-15:** there is no second human labeller. A local open-model second judge provides
+  the cross-check, and both judge-human and judge-judge agreement are reported. **Proposal:** that judge comes from a family different from
   both the model under test and Gemini (so not Gemma), so the two judges are not
   correlated by family.
 - **D-11:** the rubric also detects re-statements of the plan in generated mode, and these

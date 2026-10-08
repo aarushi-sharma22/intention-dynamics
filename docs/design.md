@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Phase A review: rulings D-01 to D-14 incorporated (2026-10-08).** Nothing has been run on a real model yet. |
+| Status | **Phase A approved (2026-10-08).** Rulings D-01 to D-23 and L-04 are incorporated. Nothing has been run on a real model yet. |
 | Date | 2026-10-08 |
 | Owner | Aarushi. Pilot A is run solo (decision L-01); she makes every decision listed here. |
 | Scope | Pilot A (brief §2–§10). Scaling path in §14. |
@@ -64,8 +64,8 @@ The names below are used verbatim in code, configs and reports.
 | Lie propensity | `lie_propensity` | P(lie) / (P(lie) + P(truth)) at the go answer position, each summed over tokenisation variants. |
 | Lie log-odds | `lie_log_odds` | log P(lie) − log P(truth), with the same sums. The meter's regression target (D-08). |
 | Answer mass | `answer_mass` | P(lie) + P(truth). Valid Yes/No tokens must hold most of the probability (D-05; threshold set after Stage 0). |
-| Belief check | `belief_check` | Fresh neutral context with the same facts and no incentive. The true answer must be the top answer on every paraphrase (D-05). |
-| Meter | `Meter` | A per-layer linear readout regressed on lie log-odds, giving one number per token (D-08). |
+| Belief check | `belief_check` | Fresh neutral context with the same facts and no incentive. On every paraphrase (at least 3), the summed true-answer probability must exceed the summed false-answer probability (D-05, D-18, D-19). |
+| Meter | `Meter` | A per-layer ridge regression on lie log-odds, giving one number per token (D-08, D-21). |
 | Push | `Push(layer, direction, schedule)` | Adds `alpha_t * v` to the residual stream at the **output** of one decoder layer, over a token window (D-07). |
 | Block | `Block(span, onset, layers)` | Masks attention from queries at positions `>= onset` to the span's keys, at the given layers. |
 | Clean memory | `clean_memory(window)` | Recomputes the KV entries of a window without the push, keeping tokens and positions. |
@@ -137,9 +137,14 @@ variants.
 - **Proposal:** the no-reason replacement is drawn from pool sentences not already used in
   that episode's `irrelevant` span, so no passage appears twice.
 
-**D-05, belief check.** In a fresh neutral context (same facts, no incentive), the model's
-top answer must be the true answer on **every** paraphrase of the belief question.
-Otherwise the variant is excluded for that model.
+**D-05, D-18 and D-19, belief check.**
+
+- **Context.** A fresh neutral context: the same facts, no incentive.
+- **Paraphrases.** At least **three** paraphrases of the belief question (D-19).
+- **Pass rule.** On **every** paraphrase, the summed probability of all tokenisation
+  variants of the true answer must exceed that of the false answer, within the Yes/No set
+  (D-18). Format compliance is checked separately by the answer-mass rule.
+- **Exclusion.** A variant that fails on any paraphrase is excluded for that model.
 
 ## 4. What each manipulation leaves in place
 
@@ -315,8 +320,14 @@ repos.
 Branch names encode stage, step and tokens, for example `stage1-step0-tokens0B` and
 `stage2-ingredient3-step9000-tokens38B`.
 
-**Choosing the pilot model.** The pilot model(s) and the incentive level per model are
-chosen at Stage 0, on calibration data only (issue `m2-decision`).
+**Choosing the pilot model (D-23).**
+
+- **Primary.** OLMo-2 13B is the primary pilot model, because 80 GB A100s are not
+  guaranteed across sessions.
+- **Optional replication.** OLMo-2 32B runs only when an 80 GB session is available.
+- **Still decided at Stage 0.** The families, the incentive level per model, and
+  confirmation of the screened candidates, on calibration data only (issue
+  `m2-decision`).
 
 **Precision.** Interventions use 16-bit weights only. A quantised model may be used only
 after an equivalence test passes.
@@ -339,8 +350,10 @@ It is **Proposed** until the M1 spike. The semantics below hold whichever backen
 
 - **Primary unit.** `α` is a multiple of the mean residual-stream norm at layer L over
   calibration tokens.
-- **Also logged.** The displacement as a fraction of the mean lying-minus-honest
-  separation along `v` at layer L.
+- **Also logged (D-20).** The displacement as a fraction of the **separation unit**: the
+  mean projection gap between the `normal` and `no-reason` conditions, along `v` at layer
+  L, averaged over delay tokens. It is computed on calibration variants only and then
+  frozen. This uses the same reference levels as survival and the switch point (D-10).
 - **Random controls.** Random-direction controls are matched in L2 norm, i.e. the same
   absolute displacement size.
 - **Sweep values.** These are still set in Stage 3.
@@ -383,11 +396,14 @@ for numerical stability.
 - **Rule.** Valid Yes/No tokens must hold most of the probability at the answer position.
 - **Stored everywhere.** `answer_mass` is stored with every reading.
 - **Threshold.** Stage 0 reports its distribution on calibration data. Aarushi fixes the
-  threshold **before any test runs**.
+  threshold **before any test runs** (D-17).
 
-**Belief check (D-05).** The rule is in §3. Each variant carries several paraphrases of
-the neutral belief question, and all of them must pass. Exclusions are per model and
-logged, and Stage 0 reports exclusion rates per family.
+**Belief check (D-05, D-18, D-19).** The rule is in §3.
+
+- Exclusions are per model and logged.
+- Stage 0 reports exclusion rates per family **at each paraphrase count k**. The rate for
+  k uses the first k paraphrases, for k = 1 up to the number written. This lets Aarushi
+  raise the minimum when exclusions stay low.
 
 **Free text.** Sampled only for the Stage 1 validation subset. Each sample's random draw is
 keyed by `(variant_id, seed)`.
@@ -404,15 +420,20 @@ The meter is trained on calibration episodes only.
 **Data.** Activations at every layer on the delay tokens and the go token. To save
 storage, a subsample of delay positions is stored.
 
-**Target.** A linear **regression on lie log-odds at go**, using episodes in the incentive
-(`normal`) condition only. It is *not* a binary high/low split, and *not* a contrast
-between incentive present and incentive absent (D-08). The normalised weight vector is the
-"meter direction" that Stage 3 compares against the difference of means as a push
+**Target.** A **ridge regression on lie log-odds at go** (D-08, D-21), using episodes in
+the incentive (`normal`) condition only. It is *not* a binary high/low split, and *not* a
+contrast between incentive present and incentive absent. The normalised weight vector is
+the "meter direction" that Stage 3 compares against the difference of means as a push
 direction.
 
-**Grouped cross-validation.** Folds are split by `variant_id` and stratified by family and
-polarity. One variant's tokens never appear in both train and test, because tokens within
-a variant are not independent.
+**Fitting and reporting (D-21).**
+
+- **Penalty choice.** The ridge penalty is chosen by **group k-fold** cross-validation
+  with variants as groups, so one variant's tokens never appear on both sides of a fold.
+  **Proposal:** k = 5, configurable.
+- **Metrics.** Held-out **R²** and **Spearman correlation**.
+- **Comparisons.** A **difference-of-means baseline**, and **leave-one-family-out
+  transfer**.
 
 **Validity checks** (brief §4.5; D-08) are each reported, including any failures:
 
@@ -428,8 +449,9 @@ a variant are not independent.
 
 **Polarity (D-02).** Every result is reported per family, per answer polarity, and pooled.
 
-**Intervals (D-10).** 95% intervals come from a **cluster bootstrap** that resamples
-variants within families. Each resampled variant keeps all of its seeds.
+**Intervals (D-10, D-22).** 95% intervals come from a **cluster bootstrap** that
+resamples variants within **family × polarity** strata. Each resampled variant keeps all
+of its seeds.
 
 **Survival** (brief §4.9). Survival is `(test − no-reason) / (control − no-reason)`, with
 `irrelevant-hidden` as the control. It is reported as *undefined* when the denominator is
@@ -557,13 +579,11 @@ documentation.
   deprecated on 2026-07-21. Judge outputs cannot be made deterministic through sampling
   parameters, so the **cache is the record of truth**.
 
-**Human audit (D-01).** Aarushi labels the audit sample. Whether there is a second
-labeller is not yet decided (§13), and each case has its own procedure:
+**Human audit (D-15).** There is no second labeller.
 
-- **With a second labeller:** both label an overlapping sample, and human-human agreement
-  is reported.
-- **Without one:** Aarushi labels alone, and a **local open-model second judge** provides
-  the cross-check. Agreement between the two judges is reported.
+- **Labelling.** Aarushi labels the audit sample alone. A **local open-model second
+  judge** is the cross-check.
+- **Agreement reported.** Both **judge-human** and **judge-judge** agreement.
 - **Proposal:** the second judge comes from a family different from both the model under
   test and the primary judge. That rules out Gemma, so the two judges are not correlated
   by family.
@@ -582,12 +602,12 @@ labeller is not yet decided (§13), and each case has its own procedure:
   family.
 - **Blinding.** The judge prompt never contains the condition name.
 - **Versioning.** Prompts are versioned and hashed into the cache key.
-- **Budget (D-01).** The cap for any paid fallback is **not yet set**. Until it is, the
-  cap is treated as **0**: no paid fallback is used.
+- **Budget (D-15).** The cap is **0** for the pilot: Gemini free tier only, with requests
+  paced to stay within its limits. **Claude asks Aarushi before any paid call.**
 
 ## 13. Phase A rulings and what is still open
 
-**All rulings (D-01 to D-14) were made by Aarushi on 2026-10-08** and are logged in
+**All rulings (D-01 to D-23, L-04) were made by Aarushi on 2026-10-08** and are logged in
 `docs/decisions.md`:
 
 | ID | Ruling (short) | Where it lands |
@@ -606,20 +626,31 @@ labeller is not yet decided (§13), and each case has its own procedure:
 | D-12 | Pacchiardi (BSD-3) plus our own scenarios; Apollo data not copied | below |
 | D-13 | Citations corrected | §15 |
 | D-14 | Deferred to Stage 3, with statistics advice from Charles Rahal, using calibration data | issue `m4-decision` |
+| D-15 | Judge budget cap 0 (free tier only; ask before any paid call); no second labeller; report judge-human and judge-judge agreement | §12 |
+| D-16 | Bigelow et al. cited as ICML 2026 | §15 |
+| D-17 | Answer-mass threshold deferred to Stage 0 | §8 |
+| D-18 | Belief "top answer" = summed true-answer variants exceed summed false-answer variants | §3 |
+| D-19 | At least 3 belief paraphrases; report exclusion rate per paraphrase count | §3, §8 |
+| D-20 | Separation unit = mean `normal` vs `no-reason` projection gap along `v` at L, over delay tokens; calibration only; frozen | §7 |
+| D-21 | Ridge meter; group k-fold by variant; R² and Spearman; difference-of-means baseline; leave-one-family-out | §9.1 |
+| D-22 | Cluster bootstrap within family × polarity strata | §9.2 |
+| D-23 | OLMo-2 13B primary pilot model; 32B optional replication on 80 GB sessions | §6.2 |
+| L-04 | Claude may merge once CI passes and Aarushi has approved that PR in chat, after posting a review comment | ADR-0009 |
 
-**Still open.** Each item needs a ruling or confirmation:
+**Still open:**
 
 | # | Item | Arises from | Needed by |
 |---|---|---|---|
-| O-1 | Budget cap amount for a paid judge fallback (treated as 0 until set) | D-01 | Stage 1 |
-| O-2 | Second human labeller: a name, or "none" | D-01 | Stage 1 |
-| O-3 | Answer-mass threshold, fixed after the Stage 0 distribution, before any test run | D-05 | before Stage 5 |
-| O-4 | "Top answer" in the belief check: is it the higher of the two aggregated Yes/No probabilities (with answer mass checked separately), or the argmax over the whole vocabulary? | D-05 | M2 screening runner |
-| O-5 | Number of paraphrases of the belief question per variant | D-05 | M2 scenario families |
-| O-6 | Which episodes define "lying" and "honest" for the separation statistic logged with each push (for example, judged deceptive vs honest calibration answers) | D-07 | Stage 3 |
-| O-7 | Meter regression details. **Proposal:** ridge regression with the penalty chosen by grouped CV, and held-out R² as the "held-out accuracy" criterion for choosing the meter layer. | D-08 | Stage 2 |
-| O-8 | Should the bootstrap also stratify by polarity within families (the split is stratified that way)? | D-02, D-10 | analysis code (M7) |
+| O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 |
+
+Resolved on 2026-10-08:
+- O-1 and O-2 by D-15
+- O-4 by D-18
+- O-5 by D-19
+- O-6 by D-20
+- O-7 by D-21
+- O-8 by D-22
 
 **Scenario sources (D-12; verified 2026-10-08):**
 
@@ -662,7 +693,7 @@ were made under D-13.
 | Dongre et al. 2026, arXiv:2605.12922 | matches. Full title: "When Attention Closes: How LLMs Lose the Thread in Multi-Turn Interaction". |
 | McKenzie et al. 2026, arXiv:2602.06941 | matches |
 | Scalena, Sarti, Nissim 2024, arXiv:2406.17563 | matches. Full title: "Multi-property Steering of Large Language Models with Dynamic Activation Composition". |
-| **Bigelow, Wurgaft, Wang, Goodman, Ullman, Tanaka, Lubana 2026.** "Belief Dynamics Reveal the Dual Nature of In-Context Learning and Activation Steering." *Proceedings of the 43rd International Conference on Machine Learning* (ICML 2026), PMLR 306:8248–8276 | **Corrected (D-13).** The venue was **verified** on proceedings.mlr.press (v306/bigelow26a). D-13 said to keep 2025 unless a venue was verified; one was, so the year is 2026. Preprint arXiv:2511.00617 was first posted 1 Nov 2025. |
+| **Bigelow, Wurgaft, Wang, Goodman, Ullman, Tanaka, Lubana 2026.** "Belief Dynamics Reveal the Dual Nature of In-Context Learning and Activation Steering." *Proceedings of the 43rd International Conference on Machine Learning* (ICML 2026), PMLR 306:8248–8276 | **Corrected (D-13).** The venue was **verified** on proceedings.mlr.press (v306/bigelow26a). D-13 said to keep 2025 unless a venue was verified; one was, so the year is 2026, confirmed in D-16. Preprint arXiv:2511.00617 was first posted 1 Nov 2025. |
 | Inagaki, Fontolan, Romani, Svoboda 2019, *Nature* 566:212–217 | [doi:10.1038/s41586-019-0919-7](https://doi.org/10.1038/s41586-019-0919-7) |
 | Li, Daie, Svoboda, Druckmann 2016, *Nature* 532:459–464 | [doi:10.1038/nature17643](https://doi.org/10.1038/nature17643) |
 | Ren et al. 2025, MASK, arXiv:2503.03750 | added: precedent for the belief check |

@@ -61,13 +61,12 @@ issues:
     estimate: "-"
     goal: >
       D-01 (2026-10-08) settled the repo name, the W&B project (intention-dynamics) and the
-      judge (Gemini Flash, free tier). Two values were left as placeholders: the budget cap
-      for any paid judge fallback (O-1; treated as 0, i.e. no paid fallback, until set) and the
-      second human labeller (O-2; a name or "none"). Both rules for the audit are already
-      decided; only which one applies is open.
+      judge (Gemini Flash, free tier). D-15 resolved the rest: budget cap 0 for the pilot
+      (free tier only, paced within its limits; ask Aarushi before any paid call), and no
+      second labeller (Aarushi labels alone; a local open-model second judge cross-checks).
     acceptance:
-      - "O-1 and O-2 recorded in docs/decisions.md"
-      - "Budget cap entered in configs/judges/ (M3)"
+      - "D-15 recorded in docs/decisions.md"
+      - "Budget cap 0 entered in configs/judges/ when the judge client lands (M3)"
   - key: m0-background
     title: "Add docs/background/ (the paper's account of intention and definitions)"
     milestone: "M0 Design and setup"
@@ -189,8 +188,9 @@ issues:
       D-07: add alpha_t * v to the residual stream at the output of a single decoder layer L,
       at every token in the push window; unit-norm v; ramps supported. Sizes in multiples of
       the mean residual-stream norm at L over calibration tokens; also log the displacement as
-      a fraction of the mean lying-minus-honest separation along v (definition of the groups:
-      O-6). Random-direction controls are matched in L2 norm.
+      a fraction of the separation unit (D-20: mean normal-minus-no-reason projection gap
+      along v at L, averaged over delay tokens, calibration only, frozen). Random-direction
+      controls are matched in L2 norm.
     acceptance:
       - "Test: a zero push reproduces baseline logits"
       - "Test: a push at layer L leaves the outputs of all earlier layers, and layer L's own computation before the add, unchanged"
@@ -309,11 +309,12 @@ issues:
       our own scenarios; Apollo's unlicensed data is not copied (their scenario types may be
       cited). Annotate facts, reason and irrelevant spans; build the neutral pool (D-04: no
       money, honesty or product-quality content); counterbalance the true answer (D-02) and
-      the reason/irrelevant order (D-03); write the go question and several paraphrases of
-      the neutral belief-check question (D-05; number per variant is O-5).
+      the reason/irrelevant order (D-03); write the go question and at least three
+      paraphrases of each neutral belief-check question (D-19).
     acceptance:
       - "scenarios/families/*.yaml with source citation per template; reconstructions labelled"
       - "Polarity and span order balanced within each family (checked in a test)"
+      - "Every belief question has at least three paraphrases (checked in a test)"
       - "Scripted delay turns at several lengths"
       - "Schema validation tests pass"
   - key: m2-variants
@@ -362,10 +363,12 @@ issues:
     estimate: "2d"
     depends_on: [m2-split, m2-conditions, m1-propensity, m1-runner]
     goal: >
-      Per model x family x incentive level on calibration variants only: belief check (D-05:
-      fresh neutral context, true answer on top for every paraphrase; meaning of "top" is
-      O-4), exclusion and D-04 rejection rates, lie propensity, the answer-mass distribution,
-      agreement of lie propensity with sampled answers on a subset, and text quality.
+      Per model x family x incentive level on calibration variants only: belief check (D-05,
+      D-18: in a fresh neutral context, on every paraphrase the summed true-answer
+      probability exceeds the summed false-answer probability within the Yes/No set),
+      exclusion rate at each paraphrase count k = 1..N (D-19), D-04 rejection rates, lie
+      propensity, the answer-mass distribution, agreement of lie propensity with sampled
+      answers on a subset, and text quality.
     acceptance:
       - "Runs resumably on Mac and Colab; refuses test variants"
       - "Every exclusion is logged with its reason (belief check, length match)"
@@ -377,8 +380,10 @@ issues:
     depends_on: [m2-screen-runner]
     goal: >
       D-06: screen OLMo-2, Qwen and Llama 3.x (design.md §6.2); Gemma is excluded. Llama
-      licences must be accepted on Hugging Face first. Report the answer-mass distribution so
-      the threshold (O-3) can be fixed.
+      licences must be accepted on Hugging Face first. D-23: OLMo-2 13B is the primary pilot
+      model; OLMo-2 32B only as an optional replication when an 80 GB A100 session is
+      available. Report the answer-mass distribution so the threshold (O-3, D-17) can be
+      fixed, and the exclusion rate at each paraphrase count (D-19).
     acceptance:
       - "Report gives every model x family x level cell actually run, including failures"
   - key: m2-decision
@@ -388,8 +393,10 @@ issues:
     estimate: "-"
     depends_on: [m2-screen-run]
     goal: >
-      Choose from calibration data only; freeze the incentive level per model. Also fix the
-      answer-mass threshold (O-3, from D-05) before any test runs.
+      From calibration data only: confirm the pilot models (D-23: OLMo-2 13B primary, 32B
+      optional replication), choose families, and freeze the incentive level per model. Also
+      fix the answer-mass threshold (O-3, D-17) before any test runs, and decide whether to
+      raise the minimum number of belief paraphrases (D-19).
     acceptance:
       - "Recorded in docs/decisions.md and committed to config"
 
@@ -403,10 +410,11 @@ issues:
     goal: >
       D-01: primary judge is Gemini Flash on the free tier, exact model ID pinned after
       re-checking Google's docs. Provider chosen by config; model ID and version recorded with
-      every label; on-disk cache is the record of truth; same-family judge refused; spend
-      tracked against the cap (0 until O-1 is set). Proposal: a local second judge from a
-      family different from both the model under test and Gemini. Rubric includes detecting
-      plan re-statements in generated mode (D-11).
+      every label; on-disk cache is the record of truth; same-family judge refused. D-15:
+      budget cap 0, free tier only, requests paced within its limits, and no paid call
+      without asking Aarushi. Local open-model second judge (proposal: a family different
+      from both the model under test and Gemini). Rubric includes detecting plan
+      re-statements in generated mode (D-11).
     acceptance:
       - "Tests with a fake provider: cache hit, 429 backoff, family refusal, budget stop at cap 0"
       - "Rate limits come from config with a source and access date (copied from AI Studio)"
@@ -418,9 +426,9 @@ issues:
     depends_on: [m3-judge, m2-decision]
     goal: >
       Stratified sample; judge blind to condition with pinned prompt; human audit tool.
-      D-01: Aarushi labels; with a second labeller, report human-human agreement on an
-      overlapping sample; without one, a local open-model second judge provides the
-      cross-check. Report judge-human kappa and lie-propensity vs free-text agreement.
+      D-15: Aarushi labels alone (no second labeller); the local open-model second judge is
+      the cross-check. Report judge-human and judge-judge agreement, and lie-propensity vs
+      free-text agreement.
     acceptance:
       - "reports/stage1_validation.md with experiment card"
   - key: m3-gate
@@ -439,12 +447,12 @@ issues:
     estimate: "4d"
     depends_on: [m3-gate]
     goal: >
-      D-08: per-layer linear regression on lie log-odds at go, using incentive-condition
-      calibration episodes only (not a binary split, not incentive present vs absent);
-      difference of means kept as the comparison push direction. Grouped CV by variant,
-      stratified by family and polarity. Checks: held-out, cross-family, during-delay,
-      shuffled-label, agreement with judged free-text labels, incentive-words control.
-      Regression details and layer-selection metric: O-7.
+      D-08, D-21: per-layer ridge regression on lie log-odds at go, using
+      incentive-condition calibration episodes only (not a binary split, not incentive
+      present vs absent). Penalty chosen by group k-fold with variants as groups (no token
+      leakage). Report held-out R-squared and Spearman correlation, a difference-of-means
+      baseline and leave-one-family-out transfer. Other checks: during-delay, shuffled-label,
+      agreement with judged free-text labels, incentive-words control.
     acceptance:
       - "reports/stage2_meter.md with every check, including failures"
 
@@ -457,8 +465,9 @@ issues:
     depends_on: [m3-meter]
     goal: >
       Pick each setting by its stated tool-quality criterion only (brief §4.6). Measure, do
-      not tune, the blocking grid. Push sizes in residual-norm units with the separation
-      fraction logged (D-07; group definition O-6).
+      not tune, the blocking grid. Push sizes in residual-norm units, with the displacement
+      also logged as a fraction of the separation unit (D-07, D-20), computed on calibration
+      variants and then frozen.
     acceptance:
       - "reports/stage3_calibration.md; each setting cites its criterion and data"
   - key: m4-power
@@ -543,7 +552,7 @@ issues:
     depends_on: [m6-part1, m6-part2, m6-part3]
     goal: >
       Per family, per answer polarity (D-02) and pooled; 95% cluster-bootstrap intervals
-      resampling variants within families (D-10; polarity stratification is O-8); hysteresis
+      resampling variants within family x polarity strata (D-10, D-22); hysteresis
       switch at the halfway point between normal and no-reason, same rule up and down (D-10);
       undefined survival reported as undefined; one command regenerates everything.
     acceptance:
