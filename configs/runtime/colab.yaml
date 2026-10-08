@@ -1,0 +1,12 @@
+# Google Colab. Data and checkpoints go to Drive so they survive a session ending;
+# the model cache stays on the VM's local disk for speed.
+runtime:
+  profile: colab
+  device: cuda
+  paths:
+    data_dir: /content/drive/MyDrive/intention-dynamics/data
+    hf_cache_dir: /content/hf_cache
+  tracking:
+    mode: disabled
+    entity: null
+    project: null

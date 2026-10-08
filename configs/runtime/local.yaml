@@ -1,0 +1,11 @@
+# MacBook (Apple Silicon, MPS) or any local machine. Paths are relative to the repo root.
+runtime:
+  profile: local
+  device: auto
+  paths:
+    data_dir: data
+    hf_cache_dir: null # use the Hugging Face default (~/.cache/huggingface)
+  tracking:
+    mode: disabled # set to online once the W&B entity/project are decided (docs/decisions.md)
+    entity: null
+    project: null

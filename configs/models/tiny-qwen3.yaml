@@ -1,0 +1,9 @@
+# Second tiny model for CI: random weights, Qwen3-Instruct-2507 chat template (no thinking
+# mode), realistic head_dim (128). Verified on Hugging Face 2026-10-08.
+model:
+  name: tiny-qwen3-2507
+  hf_id: trl-internal-testing/tiny-Qwen3ForCausalLM-Instruct-2507
+  revision: 2bbc68e71c401ed16af172c9656804191654ada1
+  family: test-random
+  dtype: float32
+  attn_implementation: eager

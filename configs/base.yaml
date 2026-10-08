@@ -1,0 +1,2 @@
+# Shared defaults for every experiment. Scientific settings only; runtime lives in runtime/*.
+seed: 0
