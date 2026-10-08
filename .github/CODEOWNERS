@@ -1,0 +1,13 @@
+# Owners are requested for review automatically. Replace the placeholders with GitHub
+# handles once supplied (docs/decisions.md, pending item D-01). Placeholder lines are kept
+# commented out because GitHub flags unknown users.
+#
+# *                                  @AARUSHI_HANDLE
+# /src/intention/interventions/      @AARUSHI_HANDLE @PHONG_HANDLE
+# /src/intention/behaviour/          @AARUSHI_HANDLE @PHONG_HANDLE
+# /src/intention/models/             @AARUSHI_HANDLE @PHONG_HANDLE
+# /src/intention/meter/              @AARUSHI_HANDLE @PHONG_HANDLE
+# /src/intention/analysis/           @AARUSHI_HANDLE @CHARLES_HANDLE
+# /notebooks/power/                  @AARUSHI_HANDLE @CHARLES_HANDLE
+# /prereg/                           @AARUSHI_HANDLE @CHARLES_HANDLE
+# /docs/formal/                      @AARUSHI_HANDLE @GEORGE_HANDLE
