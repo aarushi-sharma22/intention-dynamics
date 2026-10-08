@@ -1,0 +1,14 @@
+# Google Colab, paid tier with A100 GPUs (docs/decisions.md L-02). The A100's memory
+# (40 or 80 GB) is measured at the start of each session, not assumed.
+# Data and checkpoints go to Drive so they survive a session ending;
+# the model cache stays on the VM's local disk for speed.
+runtime:
+  profile: colab
+  device: cuda
+  paths:
+    data_dir: /content/drive/MyDrive/intention-dynamics/data
+    hf_cache_dir: /content/hf_cache
+  tracking:
+    mode: online # D-01; WANDB_API_KEY comes from the Colab secrets manager
+    entity: null # null = the logged-in account's default entity
+    project: intention-dynamics

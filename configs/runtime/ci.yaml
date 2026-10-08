@@ -1,0 +1,9 @@
+# GitHub Actions: CPU only, no tracking.
+runtime:
+  profile: ci
+  device: cpu
+  paths:
+    data_dir: data/ci
+    hf_cache_dir: null
+  tracking:
+    mode: disabled

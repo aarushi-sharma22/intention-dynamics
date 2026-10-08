@@ -1,0 +1,50 @@
+name: Experiment
+description: A unit of experimental work (a stage run, a sweep, a validation).
+title: "[exp] "
+labels: ["type:experiment"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What does this experiment answer? Phrase the expected outcome as a proposal, not a finding.
+    validations: { required: true }
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options: ["stage:0", "stage:1", "stage:2", "stage:3", "stage:4", "stage:5"]
+    validations: { required: true }
+  - type: dropdown
+    id: split
+    attributes:
+      label: Data split used
+      description: Settings are chosen on calibration data only. Test data is never used to choose anything.
+      options: ["calibration only", "test only (preregistered settings, frozen)", "none (synthetic / unit)"]
+    validations: { required: true }
+  - type: textarea
+    id: settings
+    attributes:
+      label: Config and settings
+      description: Config file path(s), model registry name, seeds. Any setting chosen here must name its selection criterion (brief §4.6).
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Runs reproducibly from a tagged commit, a config file and a seed
+        - [ ] Results (including failures and nulls) written up in reports/ with an experiment card
+        - [ ] W&B run(s) linked
+    validations: { required: true }
+  - type: textarea
+    id: deps
+    attributes:
+      label: Dependencies
+      description: Issues that must be done first (e.g. "#12").
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate
+      description: e.g. 0.5d, 2d. Include expected compute (Mac / Colab hours).
+    validations: { required: true }

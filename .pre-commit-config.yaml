@@ -1,0 +1,50 @@
+# Install once: uv run pre-commit install
+# Run on everything: uv run pre-commit run --all-files
+# ruff and mypy run through uv so their versions match uv.lock.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        # Pinned model revisions are public 40-hex commit SHAs, not secrets.
+        args: [--baseline, .secrets.baseline, --exclude-lines, '^\s*revision:\s*\W?[0-9a-f]{40}\W?\s*(#.*)?$']
+        exclude: uv\.lock
+
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.1
+    hooks:
+      - id: nbstripout
+
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        # ruff also formats Python code blocks in Markdown; CI checks both, so do we.
+        types_or: [python, markdown]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false

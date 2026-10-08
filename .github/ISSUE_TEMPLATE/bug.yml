@@ -1,0 +1,29 @@
+name: Bug
+description: Something produces a wrong number, crashes, or does not reproduce.
+title: "[bug] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Commit SHA, config file, seed, command. Never paste API keys or tokens.
+    validations: { required: true }
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: ["CPU", "MPS (Mac)", "CUDA (Colab)", "CUDA (other)"]
+    validations: { required: true }
+  - type: dropdown
+    id: affects_results
+    attributes:
+      label: Could this have affected recorded results?
+      description: If yes, list affected runs; they must be flagged, not silently rerun.
+      options: ["No", "Yes", "Unknown"]
+    validations: { required: true }

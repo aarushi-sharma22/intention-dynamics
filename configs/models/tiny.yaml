@@ -1,0 +1,11 @@
+# CI and unit tests only: random weights, real Llama-3.2 chat template, GQA, llama3 RoPE.
+# ~19 MB repo. Outputs are gibberish by design; tests check mechanics, not behaviour.
+# Verified on Hugging Face 2026-10-08 (docs/design.md §6). head_dim is 2, so also test
+# shape-sensitive code against a model with a realistic head_dim (see tiny-qwen3.yaml).
+model:
+  name: tiny-llama-3.2
+  hf_id: trl-internal-testing/tiny-LlamaForCausalLM-3.2
+  revision: eaa940941c3cfc6bfbccc4e6f0dc8668ac5be019
+  family: test-random
+  dtype: float32
+  attn_implementation: eager

@@ -1,0 +1,3 @@
+# Pilot A is run solo (docs/decisions.md L-01): one owner reviews and merges every PR.
+# Add path-specific owners here if collaborators join later.
+*    @aarushi-sharma22

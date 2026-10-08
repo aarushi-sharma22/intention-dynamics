@@ -1,0 +1,7 @@
+# End-to-end smoke test: one tiny episode through every condition, intervention and runner.
+# Phase A: config only. Runner sections are added in Phase B.
+defaults: [base, runtime/local, models/tiny]
+name: smoke
+runtime:
+  tracking:
+    mode: disabled # the smoke test never logs to W&B
