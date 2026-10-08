@@ -86,6 +86,7 @@ tests/           unit/ and integration/ (tiny model, CI)
 
 ## Documentation
 
+- [docs/brief.md](docs/brief.md): the project brief (cited as "brief §N")
 - [docs/design.md](docs/design.md): architecture, data flow, and open questions for review
 - [docs/adr/](docs/adr/): architecture decision records
 - [docs/decisions.md](docs/decisions.md): human decisions
