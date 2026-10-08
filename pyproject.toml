@@ -67,6 +67,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004", "S101"]
+# Throwaway spike code (spikes/README.md): layer index `l`, check-name lines, lazy optional imports.
+"spikes/**" = ["E501", "E741", "N806", "PLC0415", "PLR0915", "PLR0917"]
+# Colab launchers: imports per cell, os.path for Drive paths, short loop names.
+"notebooks/**" = ["E402", "E741", "PTH", "PLC0415"]
 
 [tool.ruff.format]
 docstring-code-format = true
