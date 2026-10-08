@@ -1,0 +1,95 @@
+{
+  "backend": "tl",
+  "model": "tiny-llama",
+  "device": "cpu",
+  "dtype": "float32",
+  "versions": {
+    "python": "3.11.13",
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "transformer-lens": "4.0.0",
+    "machine": "arm64"
+  },
+  "checks": [
+    {
+      "backend": "tl",
+      "check": "boot TransformerBridge from the loaded HF model",
+      "passed": true,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "bridge with no hooks: logits = HF baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "block: attention to masked keys is exactly 0 (all layers)",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "block: rows before onset = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "push: zero size = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "push at layer 1: layers < 1 unchanged",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "branch from saved prefix (HF cache through bridge) = full run",
+      "passed": true,
+      "max_abs_diff": 3.562308847904205e-08,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=5.43e-08",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "timing: forward pass (s)",
+      "passed": null,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "plain HF 0.0170, bridge no hooks 0.0152 (T=147)",
+      "seconds": null
+    }
+  ]
+}

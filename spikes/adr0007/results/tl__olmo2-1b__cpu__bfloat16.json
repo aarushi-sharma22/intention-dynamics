@@ -1,0 +1,35 @@
+{
+  "backend": "tl",
+  "model": "olmo2-1b",
+  "device": "cpu",
+  "dtype": "bfloat16",
+  "versions": {
+    "python": "3.11.13",
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "transformer-lens": "4.0.0",
+    "machine": "arm64"
+  },
+  "checks": [
+    {
+      "backend": "tl",
+      "check": "boot TransformerBridge from the loaded HF model",
+      "passed": true,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "tl",
+      "check": "backend run",
+      "passed": false,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "RuntimeError: expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16",
+      "seconds": null
+    }
+  ]
+}
