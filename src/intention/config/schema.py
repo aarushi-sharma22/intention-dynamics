@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from intention.utils.hashing import stable_hash
 
@@ -62,7 +62,12 @@ class ModelSpec(StrictModel):
     revision: str
     family: str
     dtype: Literal["float32", "bfloat16", "float16"] = "bfloat16"
+    # Eager only for the pilot (ADR-0007 rule 1); "sdpa" exists for non-intervention use.
     attn_implementation: Literal["eager", "sdpa"] = "eager"
+    gated: bool = False
+    # Passed to apply_chat_template, e.g. enable_thinking=False (Qwen3) or a pinned
+    # date_string (Llama 3.x; ADR-0007 rule 6). Part of the science hash.
+    chat_template_kwargs: dict[str, str | bool] = Field(default_factory=dict)
 
     @field_validator("revision")
     @classmethod

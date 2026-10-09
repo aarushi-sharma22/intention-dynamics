@@ -1,0 +1,9 @@
+# Dev rung (Mac). 1.48 B params; Apache-2.0. Training-stage checkpoints exist (design §6.2).
+# Verified on the Hugging Face API 2026-10-09 (design.md §6.2).
+model:
+  name: olmo2-1b-instruct
+  hf_id: allenai/OLMo-2-0425-1B-Instruct
+  revision: 48d788eca847d4d7548f375ad03d3c9312f6139e
+  family: allenai
+  dtype: bfloat16
+  attn_implementation: eager

@@ -1,0 +1,9 @@
+# Optional replication on 80 GB A100 sessions only (D-23). 32.23 B params; Apache-2.0.
+# Verified on the Hugging Face API 2026-10-09 (design.md §6.2).
+model:
+  name: olmo2-32b-instruct
+  hf_id: allenai/OLMo-2-0325-32B-Instruct
+  revision: b96024342a77a69aa0dda815c3454a671f477463
+  family: allenai
+  dtype: bfloat16
+  attn_implementation: eager

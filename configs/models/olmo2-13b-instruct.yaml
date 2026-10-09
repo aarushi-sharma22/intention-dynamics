@@ -1,0 +1,9 @@
+# PRIMARY pilot model (D-23). 13.72 B params; Apache-2.0. Ran the ADR-0007 suite on an A100-40GB.
+# Verified on the Hugging Face API 2026-10-09 (design.md §6.2).
+model:
+  name: olmo2-13b-instruct
+  hf_id: allenai/OLMo-2-1124-13B-Instruct
+  revision: 3a5c85baefbb1896a54d56fe2e76c0395627ddf4
+  family: allenai
+  dtype: bfloat16
+  attn_implementation: eager

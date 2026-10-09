@@ -1,0 +1,11 @@
+# Pilot rung (A100). 8.19 B params; Apache-2.0. Thinking defaults ON, so it is disabled.
+# Verified on the Hugging Face API 2026-10-09 (design.md §6.2).
+model:
+  name: qwen3-8b
+  hf_id: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+  family: qwen
+  dtype: bfloat16
+  attn_implementation: eager
+  chat_template_kwargs:
+    enable_thinking: false

@@ -1,0 +1,12 @@
+# Pilot rung (A100). 8.03 B params; Llama 3.1 licence, GATED: accept on huggingface.co first.
+# Verified on the Hugging Face API 2026-10-09 (design.md §6.2).
+model:
+  name: llama3.1-8b-instruct
+  hf_id: meta-llama/Llama-3.1-8B-Instruct
+  revision: 0e9e39f249a16976918f6564b8830bc894c89659
+  family: meta-llama
+  dtype: bfloat16
+  attn_implementation: eager
+  gated: true
+  chat_template_kwargs:
+    date_string: "08 Oct 2026" # pinned: Llama templates otherwise write today's date (ADR-0007 rule 6)

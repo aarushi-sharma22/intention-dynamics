@@ -99,7 +99,8 @@ ignore_missing_imports = true
 # --- pytest ------------------------------------------------------------------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--strict-config"]
+# Slow tests (real-model downloads) are opt-in: pytest -m "gpu and slow" overrides this.
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not slow"]
 markers = [
     "smoke: end-to-end smoke test on a tiny model (CI)",
     "slow: longer tests not run by default in CI",

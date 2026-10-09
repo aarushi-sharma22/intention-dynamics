@@ -9,3 +9,5 @@ model:
   family: test-random
   dtype: float32
   attn_implementation: eager
+  chat_template_kwargs:
+    date_string: "08 Oct 2026" # pinned: Llama templates otherwise write today's date (ADR-0007 rule 6)
