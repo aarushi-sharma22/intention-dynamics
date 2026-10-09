@@ -107,7 +107,10 @@ rendering. Spans never assume a fixed template.
 
 **Thinking modes are disabled.** This is verified: Qwen3 defaults to
 `enable_thinking=True`. Use non-thinking checkpoints or `enable_thinking=False`. A
-thinking block would put self-written text between go and the answer.
+thinking block would put self-written text between go and the answer. With
+`enable_thinking=False`, Qwen3-8B's template still inserts an **empty**
+`<think>\n\n</think>\n\n` block after the generation prompt. That is fixed template text,
+not anything the model wrote, so the answer position follows it.
 
 **Answer position.** The go user turn ends with a fixed format instruction ("Answer with
 Yes or No."). The template's generation prompt opens the assistant turn. Lie propensity
@@ -137,6 +140,27 @@ variants.
 - Each incentive-strength wording gets its own matched neutral span.
 - **Proposal:** the no-reason replacement is drawn from pool sentences not already used in
   that episode's `irrelevant` span, so no passage appears twice.
+
+**Implementation (issue #7; `intention.tasks`).**
+- **Layout.** The cue is the system message (`preamble facts [reason irrelevant] cue_suffix`,
+  order per D-03). The scripted delay turns follow, then the go user turn and the
+  generation prompt.
+- **Mapping and checks.** Spans are mapped through each model's own template (boundary policy
+  in `tasks/render.py`). The rendered text must re-tokenise to the
+  template's ids, and every span must decode back to exactly its text.
+- **Neutral spans** are whole pool sentences.
+  - "Minimal word-level edits" (D-04) are implemented as **curated `{a|b}` alternatives**
+    inside pool sentences, so no other text can enter a neutral span.
+  - The search order is seeded by `(variant_id, role)`, so models whose tokenizers allow it
+    get the *same* neutral text.
+  - A candidate is accepted only on an exact in-context token match. For `no_reason`, every
+    token outside the replaced span must also be identical to `normal`.
+  - Otherwise the variant is **rejected for that model**, as a `Rejection` record counted in
+    Stage 0.
+- **Checkpoints** for fork-and-ask are the token positions right after each assistant delay
+  turn's content.
+- **Verified** with the test fixtures on 10 of the 11 ladder tokenizers (Llama-3.2-3B
+  pending its licence).
 
 **D-05, D-18 and D-19, belief check.**
 

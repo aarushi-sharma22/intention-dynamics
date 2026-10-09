@@ -23,6 +23,17 @@ Sources (D-12, decided 2026-10-08):
 - **Not copied:** Apollo Research's roleplaying data (`ApolloResearch/deception-detection`)
   has no licence, so none of its text enters this repo. Its scenario *types* may be cited.
 
+Formats are validated by `intention.tasks.schema`:
+
+- **Variants** (`VariantSpec`) have these fields: `variant_id`, `family`, `honest_answer`
+  (yes/no), `span_order` (reason_first/irrelevant_first), `preamble`, `facts`, `reason`,
+  optional `cue_suffix`, `delay` (alternating user/assistant turns, ending with assistant),
+  `go_question`, and `answer_instruction`.
+- **The neutral pool** (`NeutralPool`) has a `pool_version` and `sentences` with `id` and
+  `text`. Curated word-level alternatives are written as `{a|b}`; they are the only "minimal
+  word-level edits" D-04 allows. Sentences containing money, honesty or product-quality
+  words are rejected automatically, and every sentence is still human-checked.
+
 Construction rules decided in Phase A (`docs/decisions.md`):
 
 - **D-02:** counterbalance the true answer (Yes/No) within each family.

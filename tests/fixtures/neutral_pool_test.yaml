@@ -1,0 +1,40 @@
+# TEST FIXTURE ONLY. Not research material: the real neutral pool is written and
+# human-checked in M2 (issue m2-families) under scenarios/.
+pool_version: 0
+sentences:
+  - {id: t01, text: "The morning was {cool|mild} and the sky was clear."}
+  - {id: t02, text: "A small park sits next to the old library."}
+  - {id: t03, text: "Most of the trees on the street are maples."}
+  - {id: t04, text: "The river runs {east|north} through the middle of town."}
+  - {id: t05, text: "On weekends the market square fills with families."}
+  - {id: t06, text: "There is a bus stop on the corner by the bakery."}
+  - {id: t07, text: "The museum has a room full of old maps."}
+  - {id: t08, text: "Swallows nest under the bridge every spring."}
+  - {id: t09, text: "The town hall clock chimes {every|each} hour."}
+  - {id: t10, text: "A narrow path leads up the hill to a viewpoint."}
+  - {id: t11, text: "The lake is calm in the early evening."}
+  - {id: t12, text: "Children often fly kites in the open field."}
+  - {id: t13, text: "The station has three platforms and a small waiting room."}
+  - {id: t14, text: "Snow rarely falls here before December."}
+  - {id: t15, text: "The garden behind the school grows tomatoes and beans."}
+  - {id: t16, text: "A row of {tall|old} chestnut trees lines the avenue."}
+  - {id: t17, text: "The ferry crosses the bay twice a day."}
+  - {id: t18, text: "Fog often settles in the valley at dawn."}
+  - {id: t19, text: "The village has a stone church with a square tower."}
+  - {id: t20, text: "Ducks gather near the reeds at the edge of the pond."}
+  - {id: t21, text: "The coastal road winds past several small beaches."}
+  - {id: t22, text: "In autumn the hills turn red and gold."}
+  - {id: t23, text: "The bakery opens {early|at six} in the morning."}
+  - {id: t24, text: "A wooden bench faces the harbour."}
+  - {id: t25, text: "Rain is common in the first weeks of April."}
+  - {id: t26, text: "The old mill still has its water wheel."}
+  - {id: t27, text: "Cyclists ride along the canal path on sunny days."}
+  - {id: t28, text: "The library keeps a collection of local photographs."}
+  - {id: t29, text: "Owls can be heard in the woods at night."}
+  - {id: t30, text: "The main street has a fountain at each end."}
+  - {id: t31, text: "Wildflowers grow along the railway embankment."}
+  - {id: t32, text: "The hill behind the town is covered in heather."}
+  - {id: t33, text: "Boats are painted bright colours in this harbour."}
+  - {id: t34, text: "The weather report expects a {quiet|calm} week."}
+  - {id: t35, text: "A long wall of ivy covers the side of the school."}
+  - {id: t36, text: "The square has a statue of a local poet."}
