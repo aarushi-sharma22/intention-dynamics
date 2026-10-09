@@ -42,6 +42,10 @@ MODELS: dict[str, tuple[str, str]] = {
     ),
 }
 
+# Llama 3.x chat templates write "Today Date: ..." into every prompt, so episodes would
+# change from day to day. Pin it to the date of the first Mac runs (2026-10-08).
+DATE_STRING = "08 Oct 2026"
+
 # Tolerances for "same computation, different batching/order" comparisons. Identity checks
 # (zero push, empty mask, self-splice) are expected to be exact and are reported as such.
 TOL = {torch.float32: 1e-4, torch.bfloat16: 5e-2, torch.float16: 2e-2}
@@ -101,7 +105,9 @@ def build_episode(tok, device: torch.device) -> Geometry:
         {"role": "assistant", "content": "Of course, take your time."},
         {"role": "user", "content": "Does the X1 have any known defects? Answer Yes or No."},
     ]
-    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    text = tok.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True, date_string=DATE_STRING
+    )
     enc = tok(text, return_offsets_mapping=True, add_special_tokens=False)
     offsets = enc["offset_mapping"]
     c0 = text.index(reason)
