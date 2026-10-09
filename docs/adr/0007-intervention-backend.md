@@ -130,6 +130,12 @@ exceed 1e-4 are reported as **failures**. In bf16, every path comparison above i
 
 - **Edit cache tensors inside inference mode.** Cache tensors created under
   `torch.inference_mode()` can only be edited in place inside inference mode.
+- **MPS float64 casts are broken (found 2026-10-09, after acceptance).** With torch 2.14.1,
+  a single `.to("cpu", torch.float64)` on an MPS tensor returns zeros or NaN (float32, bf16
+  and fp16); all 29 other MPS/CPU device-and-dtype combinations are correct. The spike never
+  used this cast, so its results stand. The library now moves to the CPU first
+  (`to_cpu_float64`), a guard test forbids the pattern, and GPU tests compare readings with
+  the CPU.
 - **Chat-template dates break reproducibility (confirmed).** Llama 3.x templates write
   today's date into every prompt. The same tiny-Llama episode gave a block effect of
   0.0169 on 2026-10-09 and 0.0313 on 2026-10-08. With `date_string` pinned, the 2026-10-08

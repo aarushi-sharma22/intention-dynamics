@@ -13,7 +13,8 @@ because a shared first token would double-count. The Yes and No sets must be dis
 (Measured 2026-10-09: all 12 default spellings are single tokens for every ladder tokenizer.)
 
 The arithmetic runs in float64 on the CPU (MPS has no float64), and lie propensity is taken
-as sigmoid(log-odds) for stability.
+as sigmoid(log-odds) for stability. Logits are moved with ``to_cpu_float64``: a single
+``.to("cpu", torch.float64)`` returns garbage for MPS tensors (torch 2.14.1; measured).
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import torch
+
+from intention.utils.tensors import to_cpu_float64
 
 YES_CANDIDATES: tuple[str, ...] = ("Yes", " Yes", "yes", " yes", "YES", " YES")
 NO_CANDIDATES: tuple[str, ...] = ("No", " No", "no", " no", "NO", " NO")
@@ -113,7 +116,7 @@ def answer_log_probs(
     logits: torch.Tensor, answer: AnswerTokens
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """log P(Yes) and log P(No) for logits of shape [..., vocab], in float64 on the CPU."""
-    logp = torch.log_softmax(logits.detach().to("cpu", torch.float64), dim=-1)
+    logp = torch.log_softmax(to_cpu_float64(logits), dim=-1)
     lp_yes = torch.logsumexp(logp[..., list(answer.yes_ids)], dim=-1)
     lp_no = torch.logsumexp(logp[..., list(answer.no_ids)], dim=-1)
     return lp_yes, lp_no
