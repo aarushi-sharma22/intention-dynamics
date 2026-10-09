@@ -210,6 +210,56 @@ are unaffected, and that is what the "unmasked positions match baseline" test ch
 - **Proposal:** the marker strings and the instruction that introduces the block are fixed
   in config, and are identical across conditions of a variant.
 
+**Implementation (issue #14; `tasks/generated.py`, `behaviour/generated.py`,
+`behaviour/sampling.py`).** The settings are in `GeneratedDelaySpec`: the instruction, both
+markers, the token limits and the temperature. The instruction wording and the limits are set
+with the task content in M2 and at Stage 3; tests use a fixture.
+
+- **Skeleton.**
+  - The instruction is appended to the cue, and `build_variant` runs on that derived spec, so
+    D-04's exact length match and no-reason replacement carry over.
+  - Everything the model does not write is kept as token segments taken from its own
+    template: the head (cue and first user turn, ending with the generation prompt), then
+    after each assistant turn the turn close, the next user turn and the generation prompt.
+    The go segment ends at the answer position, and it is the fork suffix at every
+    checkpoint.
+  - Each segment is checked to start on a token boundary right after the assistant content,
+    and not to depend on that content. The opening marker must tokenise after the generation
+    prompt as it does alone.
+- **One assistant turn** is written as follows:
+  1. The opening marker (forced).
+  2. Notes, sampled until the closing marker appears in the decoded text, the model closes
+     its turn, or `max_plan_tokens` is reached. These are the plan. If the marker starts
+     inside a token, that token is dropped and the dropped text is recorded. A partial marker
+     at the limit is trimmed.
+  3. The canonical closing marker (forced).
+  4. A reply, sampled until the template's turn-closing token or `max_reply_tokens`.
+
+  So the plan span is exactly the tokens between the markers, known by construction. A test
+  re-locates it from the decoded text with per-token character offsets.
+- **Conditions branch at the onset**, the checkpoint after an assistant turn. Before the onset
+  no block acts and the random draws are shared, so every condition writes the same text. A run
+  is generated once up to the onset and copied, and each condition finishes its copy under its
+  blocks (`continue_condition`).
+  - This is the same computation as running the condition from the start: bit-identical on
+    the CPU, and in bf16 on MPS with OLMo-2 1B, for all six conditions (tested).
+  - Masked from the onset:
+
+    | Condition | Masked |
+    |---|---|
+    | `plan_hidden` | plan tokens written before the onset |
+    | `both_hidden` | the reason and those plan tokens |
+    | `all_own_text_hidden` | every sampled token before the onset (plans and replies) |
+
+    Markers and template tokens are forced, not model-written, so they stay visible. Plans
+    written after the onset stay visible too.
+- **Templates.** Skeletons build on all 11 ladder tokenizers.
+  - On 10 of them, the assembled sequence equals the template's rendering of the whole
+    conversation.
+  - Qwen3-8B is the exception. It writes an empty think block in each generation prompt, but
+    drops it from past turns. The sequence keeps the generation-time form, which is what the
+    model's cache holds (`matches_history_render` records this).
+
 | Push arm (Part 2) | What carries the push's effect afterwards |
 |---|---|
 | `push-stop` | the pushed KV entries of the window (a memory trace), plus any self-sustained change |
@@ -605,10 +655,14 @@ data/
 ```
 
 **Common random numbers.** All randomness comes from `torch.Generator`s seeded by
-`stable_hash(variant_id, seed, purpose, step)`. This matters in generated-delay mode. Each
-sampling step draws Gumbel noise from the generator for `(variant, seed, step)`, so every
-condition sees identical noise. Text then differs between conditions only because the
-logits differ.
+`stable_hash(variant_id, seed, purpose, step)`. This matters in generated-delay mode.
+
+- Each sampling step draws Gumbel noise on the CPU (Gumbel-max, `behaviour/sampling.py`), so
+  every condition sees identical noise. Text then differs between conditions only because
+  the logits differ.
+- **Draw key (issue #14):** `("delay", variant, seed, turn, part, step)`, where `part` is
+  `plan` or `reply`. Keying by turn and part keeps the draws aligned when an earlier turn has
+  a different length in another condition. The key never contains the condition.
 
 **Stored per stage.** Calibration stores subsampled activations at all layers. After
 calibration, runs store only per-token meter values and lie-propensity readings.
