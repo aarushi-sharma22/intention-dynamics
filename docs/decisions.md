@@ -35,6 +35,7 @@ ones. To reverse a decision, add a new entry that references it.
 | D-21 | 2026-10-08 | **Resolves O-7.** Ridge regression is approved for the meter. Regularisation is chosen by group k-fold with variants as groups, so no tokens leak across folds. Report held-out R² and Spearman correlation. Include a difference-of-means baseline and leave-one-family-out transfer. | Aarushi | Answer to O-7 | design.md §9.1 |
 | D-22 | 2026-10-08 | **Resolves O-8.** The cluster bootstrap runs within **family × polarity** strata. | Aarushi | Answer to O-8 | design.md §9.2 |
 | D-23 | 2026-10-08 | **Model plan for Stage 0.** OLMo-2 13B is the primary pilot model, because 80 GB A100s are not guaranteed across sessions. OLMo-2 32B runs only as an optional replication when an 80 GB session is available. | Aarushi | Stated in chat | design.md §6.2; issue `m2-decision` |
+| D-24 | 2026-10-09 | **Precision for the pilot.** Keep 16-bit (bf16) compute, as brief §5 requires, with the ADR-0007 implementation rules: eager attention only; one prefix split per variant for every condition; identical continuation chunks; reference arms through the same cache surgery; a path-noise floor measured in lie-propensity units at Stage 0 and reported next to every effect. Full fp32 compute is not required (it fits OLMo-2 13B only on 80 GB sessions, which are not guaranteed). | Aarushi | ADR-0007 CUDA results (bf16 path noise up to TV 0.114 on OLMo-2 13B) | ADR-0007; design.md §7 |
 
 ## Open
 
