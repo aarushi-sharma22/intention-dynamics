@@ -42,7 +42,7 @@ jobs:
         run: |
           git ls-files -z | xargs -0 uv run --no-sync detect-secrets-hook \
             --baseline .secrets.baseline --exclude-files 'uv\.lock' \
-            --exclude-lines '^\s*revision:\s*\W?[0-9a-f]{40}\W?\s*(#.*)?$|^\s*\W?spike_commit\W?:\s*\W?[0-9a-f]{40}\W?,?\s*$'
+            --exclude-lines '^\s*\W?(revision|spike_commit)\W?:\s*\W?[0-9a-f]{40}\W?,?\s*(#.*)?$'
 
   typecheck:
     runs-on: ubuntu-latest

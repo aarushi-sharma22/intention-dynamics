@@ -15,6 +15,7 @@ Repo, secrets, design doc, ADRs, risk register, CI, board. Ends at the Phase A r
 | `m0-inputs` | DECISION: judge budget cap amount and second audit labeller (D-01 remainder) | type:decision, needs-decision, priority:high | - | - |
 | `m0-background` | Add docs/background/ (the paper's account of intention and definitions) | type:docs, priority:high | - | - |
 | `m0-review` | DECISION: Phase A design review (design.md, ADRs, risks, plan) | type:decision, needs-decision, priority:high | `m0-repo` | - |
+| `m0-forecast` | Pilot timeline forecast: remaining work, throughput, judge limits, human time and gates | type:docs, priority:medium | `m0-review` | 0.5d |
 
 ## M1 Core library and tests
 
@@ -50,7 +51,7 @@ Scenario families, variants, split, conditions; model and incentive screening (S
 | `m2-split` | Build calibration/test split (50/50, stratified by family and polarity), committed before any run | type:infra, stage:0, priority:high | `m2-variants` | 0.5d |
 | `m2-conditions` | Prompt-level conditions: no-reason, normal, incentive-strength wordings | type:infra, stage:0, priority:high | `m2-families` | 1d |
 | `m2-screen-runner` | Screening runner: belief check, lie propensity, answer mass, sampled-answer agreement, text quality | type:infra, stage:0, priority:high | `m2-split`, `m2-conditions`, `m1-propensity`, `m1-runner` | 2d |
-| `m2-screen-run` | Run Stage 0 screening and write reports/stage0_screening.md | type:experiment, stage:0, priority:high | `m2-screen-runner` | 2d |
+| `m2-screen-run` | Run Stage 0 screening and write reports/stage0_screening.md | type:experiment, stage:0, priority:high | `m2-screen-runner`, `m1-colab` | 2d |
 | `m2-decision` | DECISION: pilot model(s), families, per-model incentive level and answer-mass threshold | type:decision, needs-decision, stage:0, priority:high | `m2-screen-run` | - |
 
 ## M3 Behaviour validation and meter

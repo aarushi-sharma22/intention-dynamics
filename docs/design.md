@@ -741,6 +741,8 @@ documentation.
 | O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 |
 | O-10 | Should the Part 2 push-layer sweep be restricted to L ≤ n_layers − 3? A push higher up cannot propagate into later tokens' memory, so persistence would be untestable there (measured; §7). **Engineering recommendation: yes.** | ADR-0007, #12 | Stage 3 |
+| O-11 | Route for judging plan re-statements (D-11) within the free tier; volume and options in docs/forecast.md §3 | forecast | before the prereg |
+| O-12 | Second-judge model: a local open model from a family different from both the model under test and Gemini (§12 proposal) | D-15 | Stage 1 |
 
 Resolved on 2026-10-08:
 - O-1 and O-2 by D-15

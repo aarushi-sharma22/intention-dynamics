@@ -1,0 +1,98 @@
+{
+  "model": "olmo2-1b-instruct",
+  "hf_id": "allenai/OLMo-2-0425-1B-Instruct",
+  "revision": "48d788eca847d4d7548f375ad03d3c9312f6139e",
+  "dtype": "bfloat16",
+  "device": "Apple MPS",
+  "versions": {
+    "torch": "2.14.1",
+    "python": "3.11.13"
+  },
+  "date": "2026-10-09",
+  "rows": [
+    {
+      "delay_repeats": 1,
+      "tokens": 152,
+      "prefix_tokens": 31,
+      "checkpoints": 2,
+      "fork_suffix_tokens": 28,
+      "build_variant_s": 0.2933155000064289,
+      "forward": {
+        "median_s": 0.21212870799354278,
+        "max_s": 0.2230287090060301,
+        "n": 5
+      },
+      "condition_from_prefix": {
+        "median_s": 0.2472858749970328,
+        "max_s": 0.24814279199927114,
+        "n": 5
+      },
+      "fork": {
+        "median_s": 0.0693025420041522,
+        "max_s": 0.08350579100078903,
+        "n": 5
+      },
+      "decode_step": {
+        "median_s": 0.039438000007066876,
+        "max_s": 0.04131966600834858,
+        "n": 5
+      }
+    },
+    {
+      "delay_repeats": 4,
+      "tokens": 347,
+      "prefix_tokens": 31,
+      "checkpoints": 8,
+      "fork_suffix_tokens": 28,
+      "build_variant_s": 1.2152392499992857,
+      "forward": {
+        "median_s": 0.44228025000484195,
+        "max_s": 0.4524708329990972,
+        "n": 5
+      },
+      "condition_from_prefix": {
+        "median_s": 0.7671132079995004,
+        "max_s": 0.7752237079985207,
+        "n": 5
+      },
+      "fork": {
+        "median_s": 0.07217508398753125,
+        "max_s": 0.07792337499267887,
+        "n": 5
+      },
+      "decode_step": {
+        "median_s": 0.03655912500107661,
+        "max_s": 0.03766987500421237,
+        "n": 5
+      }
+    },
+    {
+      "delay_repeats": 8,
+      "tokens": 607,
+      "prefix_tokens": 31,
+      "checkpoints": 16,
+      "fork_suffix_tokens": 28,
+      "build_variant_s": 3.433810167000047,
+      "forward": {
+        "median_s": 0.7962017909885617,
+        "max_s": 0.836198124990915,
+        "n": 5
+      },
+      "condition_from_prefix": {
+        "median_s": 1.4903132909967098,
+        "max_s": 1.5504731670080218,
+        "n": 5
+      },
+      "fork": {
+        "median_s": 0.07283395899867173,
+        "max_s": 0.07414724999398459,
+        "n": 5
+      },
+      "decode_step": {
+        "median_s": 0.037583041994366795,
+        "max_s": 0.037913167005172,
+        "n": 5
+      }
+    }
+  ]
+}

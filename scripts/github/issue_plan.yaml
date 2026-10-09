@@ -91,6 +91,21 @@ issues:
     acceptance:
       - "Phase A PR approved and merged"
       - "Rulings recorded in docs/decisions.md"
+  - key: m0-forecast
+    title: "Pilot timeline forecast: remaining work, throughput, judge limits, human time and gates"
+    milestone: "M0 Design and setup"
+    labels: ["type:docs", "priority:medium"]
+    estimate: "0.5d"
+    depends_on: [m0-review]
+    goal: >
+      Forecast the pilot through to reports/pilot_A.md: remaining issues by milestone and the
+      critical path; measured throughput (OLMo-2 1B on the Mac now, OLMo-2 13B on the A100 in
+      #17) turned into compute per stage; Gemini free-tier limits as documented and the judge
+      time they imply; Aarushi's time; every decision gate. Mark measured numbers and estimates.
+    acceptance:
+      - "docs/forecast.md, with every number labelled measured, derived, verified, estimate, illustrative or assumption"
+      - "scripts/benchmark_throughput.py and its Mac results in reports/throughput/"
+      - "scripts/forecast_compute.py reproduces the compute table from a throughput file"
 
   # ---------------------------------------------------------------- M1
   - key: m1-spike
@@ -293,6 +308,7 @@ issues:
       - "CUDA runtime reserve calibrated on the A100 with OLMo-2 13B (replaces the provisional 1.0 GiB in models/memory.py)"
       - "The GPU test suite (pytest -m 'gpu and slow') passes on CUDA, including bit-identical branching under identical chunking"
       - "No secret appears in notebook output (nbstripout in pre-commit)"
+      - "OLMo-2 13B throughput measured on the A100 with scripts/benchmark_throughput.py; docs/forecast.md updated from it"
   - key: m1-determinism
     title: "Determinism and cross-device report (CPU, MPS, CUDA)"
     milestone: "M1 Core library and tests"
@@ -395,7 +411,7 @@ issues:
     milestone: "M2 Task build and screening"
     labels: ["type:experiment", "stage:0", "priority:high"]
     estimate: "2d"
-    depends_on: [m2-screen-runner]
+    depends_on: [m2-screen-runner, m1-colab]
     goal: >
       D-06: screen OLMo-2, Qwen and Llama 3.x (design.md §6.2); Gemma is excluded. Llama
       licences must be accepted on Hugging Face first. D-23: OLMo-2 13B is the primary pilot
