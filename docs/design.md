@@ -149,8 +149,8 @@ variants.
   in `tasks/render.py`). The rendered text must re-tokenise to the
   template's ids, and every span must decode back to exactly its text.
 - **Neutral spans** are whole pool sentences.
-  - "Minimal word-level edits" (D-04) are implemented as **curated `{a|b}` alternatives**
-    inside pool sentences, so no other text can enter a neutral span.
+  - "Minimal word-level edits" (D-04) are **curated `{a|b}` alternatives** inside pool
+    sentences (confirmed in D-25), so no other text can enter a neutral span.
   - The search order is seeded by `(variant_id, role)`, so models whose tokenizers allow it
     get the *same* neutral text.
   - A candidate is accepted only on an exact in-context token match. For `no_reason`, every
