@@ -99,6 +99,32 @@ def branch(prefix: SavedPrefix) -> DynamicCache:
     return cache
 
 
+def refine_boundaries(boundaries: Sequence[int], *points: int) -> tuple[int, ...]:
+    """Add chunk ends (e.g. push-window edges) inside the range; every compared arm must use
+    the same refined boundaries (ADR-0007 rule 2)."""
+    if not boundaries:
+        raise ValueError("boundaries must not be empty")
+    end = boundaries[-1]
+    return tuple(sorted({*boundaries, *(p for p in points if 0 < p < end)}))
+
+
+@torch.inference_mode()
+def continue_chunks(
+    model: Any, cache: DynamicCache, input_ids: Sequence[int], boundaries: Sequence[int]
+) -> torch.Tensor:
+    """Continue ``cache`` (holding positions < its length) through the chunks ending at
+    ``boundaries``; returns the logits of every position it ran."""
+    start = int(cache.get_seq_length())
+    ends = [b for b in boundaries if b > start]
+    if not ends:
+        raise ValueError(f"no chunk ends after position {start}")
+    chunks = []
+    for stop in ends:
+        chunks.append(forward_chunk(model, input_ids[start:stop], cache, start))
+        start = stop
+    return torch.cat(chunks, dim=0)
+
+
 @torch.inference_mode()
 def run_branch(
     model: Any,

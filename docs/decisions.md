@@ -47,3 +47,4 @@ O-1 and O-2 by D-15, O-4 by D-18, O-5 by D-19, O-6 by D-20, O-7 by D-21, O-8 by 
 |---|---|---|---|---|
 | O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 | issue `m2-decision` |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 | issue `m4-decision` |
+| O-10 | Should the Part 2 push-layer sweep be restricted to L ≤ n_layers − 3? A push at layer L reaches later tokens' memory only at layers ≥ L + 2 (measured), so persistence is untestable for higher pushes. Engineering recommendation: yes. | #12 measurement | Stage 3 | issue `m4-calibrate` |

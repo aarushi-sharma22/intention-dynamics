@@ -31,6 +31,18 @@ class FusedAttentionError(RuntimeError):
     """The model does not use eager attention, so masks cannot be guaranteed."""
 
 
+class NestedHooksError(RuntimeError):
+    """Two InterventionHooks contexts on one model would apply interventions twice."""
+
+
+_ACTIVE = "_intention_hooks_active"
+
+
+def hooks_active(model: Any) -> bool:
+    """True while an InterventionHooks context is active on ``model``."""
+    return bool(getattr(model, _ACTIVE, False))
+
+
 def decoder_layers(model: Any) -> Sequence[Any]:
     layers: Sequence[Any] = model.model.layers
     for i, layer in enumerate(layers):
@@ -79,6 +91,9 @@ class InterventionHooks:
 
     # -- context manager ----------------------------------------------------------------------
     def __enter__(self) -> InterventionHooks:
+        if hooks_active(self.model):
+            raise NestedHooksError("an InterventionHooks context is already active on this model")
+        setattr(self.model, _ACTIVE, True)
         for i, layer in enumerate(self.layers):
             self._handles.append(
                 layer.self_attn.register_forward_pre_hook(self._make_pre_hook(i), with_kwargs=True)
@@ -100,6 +115,7 @@ class InterventionHooks:
         for handle in self._handles:
             handle.remove()
         self._handles.clear()
+        setattr(self.model, _ACTIVE, False)
 
     # -- hooks --------------------------------------------------------------------------------
     def _make_pre_hook(self, layer_idx: int) -> Any:
