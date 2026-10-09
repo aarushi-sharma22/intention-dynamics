@@ -10,6 +10,8 @@ from intention.behaviour.fork import (
     CheckpointReading,
     ForkError,
     fork_and_ask,
+    held_push,
+    push_value_at_checkpoint,
     run_with_checkpoints,
 )
 from intention.behaviour.propensity import (
@@ -36,6 +38,8 @@ __all__ = [
     "answer_tokens",
     "belief_check_passes",
     "fork_and_ask",
+    "held_push",
+    "push_value_at_checkpoint",
     "read_answer",
     "run_with_checkpoints",
 ]
