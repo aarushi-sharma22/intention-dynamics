@@ -97,8 +97,9 @@ tokens; boundary cases are logged.
 
 - **Qwen2.5** injects a default system prompt if none is given.
 - **Llama 3.x** always writes a header containing "Cutting Knowledge Date" and "Today
-  Date". **Proposal:** pass a fixed `date_string` from config, so episodes do not change
-  with the calendar.
+  Date". **Rule (ADR-0007):** a fixed `date_string` is passed from config, so episodes do
+  not change with the calendar. The spike confirmed the problem: the same episode gave
+  different results on consecutive days until the date was pinned.
 - **Gemma** is excluded from the pilot (D-06).
 
 The episode builder puts the cue in one place per family, and the span mapper runs after
@@ -334,8 +335,28 @@ after an equivalence test passes.
 
 ## 7. Interventions: semantics and tests
 
-ADR-0007 holds the backend decision (nnsight, TransformerLens or raw Hugging Face hooks).
-It is **Proposed** until the M1 spike. The semantics below hold whichever backend is chosen.
+**Backend: raw Hugging Face hooks** (ADR-0007, Accepted 2026-10-09). Every identity check
+was bit-exact on CPU, MPS and CUDA, including OLMo-2 13B in bf16 on an A100.
+
+**Implementation rules measured in the spike (ADR-0007):**
+
+- **One attention kernel.** Every run uses eager attention; SDPA is never mixed into a
+  comparison. In bf16, SDPA and eager differ by up to TV 0.147 on CUDA with no
+  intervention at all.
+- **Same computation path for every condition in a paired comparison.**
+  - On CUDA in bf16, even prefix branching differs from a full run (TV up to 0.091), and
+    path differences alone reached TV 0.114 on OLMo-2 13B.
+  - So every condition of a variant, including `no-reason`, uses **one prefix split**: the
+    start of the reason span, the earliest position where any condition differs. Every
+    condition then uses **identical continuation chunks**.
+  - Reference arms for cache surgery go through the same surgery.
+- **Path-noise floor.** Stage 0 measures it in lie-propensity units at go, on calibration
+  data, and it is reported next to every effect.
+- **Cache surgery.** It runs inside `torch.inference_mode()`.
+- **Missing masks.** The block hook builds its own causal mask when HF passes none, as on
+  the SDPA path.
+- **Chat-template dates.** They are pinned from config (`date_string`). The spike confirmed
+  that Llama's date header otherwise changes results from day to day.
 
 | Primitive | Exact semantics | Required tests (tiny model, CI) |
 |---|---|---|
@@ -481,9 +502,14 @@ located by linear interpolation between adjacent checkpoints.
 - **Enforced by the loader.** Calibration-stage runners refuse test variants.
 
 **Unit of work.** One unit is `(stage, config_hash, variant_id, seed)`, and it covers
-*all* conditions of that variant. Conditions with identical tokens branch from one shared
-prefix (brief §6.1). `no-reason` shares the prefix up to its replaced span. All conditions
-use the same random draws. The unit's ID is `run_id(config_hash, variant_id, seed)` from
+*all* conditions of that variant.
+
+- **One shared prefix.** Every condition, `no-reason` included, branches from **one shared
+  prefix** that ends where the reason span starts (brief §6.1).
+- **Identical continuations.** Each condition's continuation uses identical chunk
+  boundaries. This is ADR-0007 rule 2: in bf16 on CUDA, different splits alone change the
+  logits.
+- **Same random draws** for all conditions. The unit's ID is `run_id(config_hash, variant_id, seed)` from
 `intention.utils.hashing`.
 
 **What is hashed.** `config_hash` covers only the *science* half of the config (ADR-0004

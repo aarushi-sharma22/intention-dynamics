@@ -12,6 +12,6 @@ old one; do not rewrite accepted ADRs.
 | [0004](0004-configuration.md) | Configuration: pydantic-validated, composable YAML | Proposed |
 | [0005](0005-run-identity-and-resumption.md) | Run identity, idempotency and resumption | Proposed |
 | [0006](0006-storage-and-tracking.md) | Storage and experiment tracking | Proposed |
-| [0007](0007-intervention-backend.md) | Intervention backend | Proposed (spike pending) |
+| [0007](0007-intervention-backend.md) | Intervention backend | Accepted: raw HF hooks (2026-10-09) |
 | [0008](0008-judge-client.md) | Judge client and label cache | Proposed |
 | [0009](0009-branch-protection.md) | Branch protection on a private, solo repo | Accepted (process rules: Free plan); amended by L-04 (merge rule) |

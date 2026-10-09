@@ -1,0 +1,194 @@
+{
+  "backend": "hf",
+  "model": "olmo2-1b",
+  "device": "mps",
+  "dtype": "float32",
+  "versions": {
+    "python": "3.11.13",
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "machine": "arm64"
+  },
+  "checks": [
+    {
+      "backend": "hf",
+      "check": "hooks attached, nothing active: logits = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "block: attention to masked keys is exactly 0 (all layers)",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "block: rows before onset = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "block: changes logits after onset (sanity)",
+      "passed": true,
+      "max_abs_diff": 4.1151838302612305,
+      "tol": null,
+      "exact_expected": false,
+      "note": "must be > 0",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "block: incremental decoding = teacher-forced",
+      "passed": false,
+      "max_abs_diff": 0.00015735626220703125,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "(mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=1.56e-05",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "block from layer 8: zero at >= 8, untouched below",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "min below-layer weight 0.169",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push: zero size = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push at layer 8: layers < 8 unchanged",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push at layer 8: layer 8 own computation unchanged before the add",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push: changes logits from the window on (sanity)",
+      "passed": true,
+      "max_abs_diff": 20.463695526123047,
+      "tol": null,
+      "exact_expected": false,
+      "note": "must be > 0",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push: incremental decoding = teacher-forced",
+      "passed": false,
+      "max_abs_diff": 0.0003066062927246094,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=2.04e-05",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "branch from saved prefix = full run",
+      "passed": false,
+      "max_abs_diff": 0.00010204315185546875,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=1.16e-05",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "branches do not alias each other",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "splice a cache with itself = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "recomputed window KV at same positions = original (RoPE)",
+      "passed": true,
+      "max_abs_diff": 3.528594970703125e-05,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "clean memory of an unpushed run changes nothing",
+      "passed": true,
+      "max_abs_diff": 6.198883056640625e-06,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=7.16e-08",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "push-stop-continue-then-clean path runs end to end",
+      "passed": true,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "functional only",
+      "seconds": null
+    },
+    {
+      "backend": "hf",
+      "check": "timing: forward pass (s)",
+      "passed": null,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "plain 0.5807, hooks idle 0.6033, block+push 0.5470 (T=132)",
+      "seconds": null
+    }
+  ]
+}

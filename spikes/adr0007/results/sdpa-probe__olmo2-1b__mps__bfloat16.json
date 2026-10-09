@@ -1,0 +1,54 @@
+{
+  "backend": "sdpa-probe",
+  "model": "olmo2-1b",
+  "device": "mps",
+  "dtype": "bfloat16",
+  "versions": {
+    "python": "3.11.13",
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "machine": "arm64"
+  },
+  "checks": [
+    {
+      "backend": "sdpa-probe",
+      "check": "sdpa vs eager, no intervention (kernel drift)",
+      "passed": false,
+      "max_abs_diff": 0.59375,
+      "tol": 0.05,
+      "exact_expected": false,
+      "note": "maxTV=7.79e-02",
+      "seconds": null
+    },
+    {
+      "backend": "sdpa-probe",
+      "check": "sdpa honours the edited mask (blocked sdpa = blocked eager)",
+      "passed": false,
+      "max_abs_diff": 0.90625,
+      "tol": 0.05,
+      "exact_expected": false,
+      "note": "mask None on 16 layer calls; mask dtypes [] maxTV=5.14e-02",
+      "seconds": null
+    },
+    {
+      "backend": "sdpa-probe",
+      "check": "sdpa block changes logits at all (sanity)",
+      "passed": true,
+      "max_abs_diff": 4.078125,
+      "tol": null,
+      "exact_expected": false,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "sdpa-probe",
+      "check": "eager attention weights available under sdpa",
+      "passed": null,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "no: sdpa returns None for weights, so the exact-zero check needs eager",
+      "seconds": null
+    }
+  ]
+}

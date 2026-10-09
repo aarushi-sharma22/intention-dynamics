@@ -1,0 +1,115 @@
+{
+  "backend": "nnsight",
+  "model": "tiny-llama",
+  "device": "mps",
+  "dtype": "float32",
+  "versions": {
+    "python": "3.11.13",
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "nnsight": "0.7.0",
+    "machine": "arm64"
+  },
+  "checks": [
+    {
+      "backend": "nnsight",
+      "check": "trace with no edits: logits = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "block: attention to masked keys is exactly 0 (all layers)",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "block: rows before onset = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "block: incremental decoding = teacher-forced",
+      "passed": true,
+      "max_abs_diff": 3.725290298461914e-08,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=5.62e-08",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "push: zero size = baseline",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "maxTV=0.00e+00",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "push at layer 1: layers < 1 unchanged",
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "tol": 0.0,
+      "exact_expected": true,
+      "note": "",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "push: incremental decoding = teacher-forced",
+      "passed": true,
+      "max_abs_diff": 2.2817403078079224e-08,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=5.98e-08",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "branch from saved prefix (HF cache through trace) = full run",
+      "passed": true,
+      "max_abs_diff": 2.3283064365386963e-08,
+      "tol": 0.0001,
+      "exact_expected": false,
+      "note": "maxTV=5.61e-08",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "KV-cache splice / recompute API",
+      "passed": null,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "none in nnsight; same HF cache tensor surgery as option 1 (verified via the branch check)",
+      "seconds": null
+    },
+    {
+      "backend": "nnsight",
+      "check": "timing: forward pass (s)",
+      "passed": null,
+      "max_abs_diff": null,
+      "tol": null,
+      "exact_expected": false,
+      "note": "plain 0.0114, empty trace 0.0106, block+push trace 0.0071 (T=147)",
+      "seconds": null
+    }
+  ]
+}
