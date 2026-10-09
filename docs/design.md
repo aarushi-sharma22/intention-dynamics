@@ -274,15 +274,37 @@ class BehaviourMeasure(Protocol):
 | Colab | **Paid tier with A100 available** (L-02). Whether the A100 has 40 or 80 GB is measured with `torch.cuda.mem_get_info()` at the start of each session, not assumed. Colab's FAQ says GPU types "vary over time". **Verified:** T4 has no native bf16 (NVIDIA, compute capability 7.5). In torch ≥ 2.11, `torch.cuda.is_bf16_supported()` returns True on T4 through emulation, so the code checks compute capability ≥ 8 instead. |
 | Colab software | **Verified** from googlecolab/backend-info on 2026-10-03: Python 3.13, torch 2.11.0+cu130, transformers 5.18.0. Our lockfile has torch 2.14.1 and transformers 5.19.0 (§11). |
 
-**Memory check, run before every load.** The job refuses to start if the estimate exceeds
-the device budget times a safety margin, and prints the estimate either way:
+**Memory check, run before every load** (`intention.models`; `intention models check NAME`).
+It runs before any weights are downloaded. The job refuses to start if the estimate
+exceeds the device budget times a safety margin (default 0.9), and it prints the estimate
+either way.
 
 ```
-weights      = n_params × bytes_per_param
-kv_cache     = 2 × n_layers × n_kv_heads × head_dim × seq_len × batch × bytes_per_param
-activations  = overhead_factor × (batch × seq_len × hidden × n_layers × bytes)   # factor measured in M1
-budget       = MPS: torch.mps.recommended_max_memory();  CUDA: torch.cuda.mem_get_info()[1]
+weights      = n_params × bytes(dtype)          n_params from the safetensors metadata
+kv_cache     = 2 × n_layers × n_kv_heads × head_dim × seq_len × batch × bytes(dtype)
+activations  = peak of one eager forward:
+                 attention scores, fp32 softmax and cast
+                 + MLP intermediates
+                 + hidden states
+                 + logits                        (formula in models/memory.py)
+reserve      = per-device driver and allocator memory: MPS 1.25 GiB (measured);
+               CUDA 1.0 GiB (provisional, unmeasured); CPU 0
+budget       = MPS: recommended_max_memory() minus memory already allocated
+               CUDA: mem_get_info() free
+               CPU: physical RAM
 ```
+
+**Calibration (measured, M4 MPS, OLMo-2 1B bf16).**
+- The weights match the measured live tensors exactly (2.77 GiB).
+- Live tensors stay below the estimate at seq_len 128, 512 and 1024.
+- The Metal driver allocated up to 1.12 GiB beyond the live tensors. Hence the MPS
+  reserve.
+- `tests/integration/test_memory_calibration.py` (marked gpu and slow) checks that the
+  estimate covers measured peak use. It passes 3/3 on MPS.
+- The CUDA reserve is calibrated in issue `m1-colab`.
+
+**Precision.** bf16 is refused where it is not native, i.e. CUDA compute capability < 8,
+such as a T4 (D-24).
 
 ### 6.2 Model ladder (D-06: screen OLMo-2, Qwen and Llama 3.x; no Gemma)
 

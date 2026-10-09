@@ -274,6 +274,7 @@ issues:
       Colab's secrets manager, call runners. Run the intervention tests on CUDA.
     acceptance:
       - "notebooks/colab/00_correctness.ipynb passes on a Colab GPU; output saved to reports/"
+      - "CUDA runtime reserve calibrated on the A100 with OLMo-2 13B (replaces the provisional 1.0 GiB in models/memory.py)"
       - "No secret appears in notebook output (nbstripout in pre-commit)"
   - key: m1-determinism
     title: "Determinism and cross-device report (CPU, MPS, CUDA)"

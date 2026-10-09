@@ -30,7 +30,8 @@ brew install uv gh                 # once
 uv sync                            # creates .venv from uv.lock (torch with MPS)
 uv run pre-commit install          # secret scanning, lint, types on every commit
 cp .env.example .env               # then fill in locally; never commit .env
-uv run pytest                      # unit + smoke tests
+uv run pytest                      # unit + smoke tests (slow real-model tests are opt-in)
+uv run pytest -m "gpu and slow"    # memory calibration on MPS/CUDA (downloads OLMo-2 1B)
 ```
 
 The Hugging Face token is read from `HF_TOKEN`, or from the cache that `hf auth login`
@@ -56,6 +57,8 @@ folder set in `configs/runtime/colab.yaml`.
 uv run intention config show configs/experiments/smoke.yaml                      # composed config + hash
 uv run intention config show configs/experiments/smoke.yaml --defaults runtime/colab
 uv run intention config show configs/experiments/smoke.yaml --set seed=3
+uv run intention models list                                      # the model ladder
+uv run intention models check olmo2-13b-instruct --seq-len 512    # memory estimate on this device
 ```
 
 Stage runners will be added as `intention run <stage> --config <file>`. Each stage's
