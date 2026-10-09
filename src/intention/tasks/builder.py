@@ -118,6 +118,13 @@ def _episode(
     spans["go"] = char_span_to_tokens(r, "go", g0, g0 + len(go_text))
     if turns:
         spans["delay"] = Span("delay", turns[0].start, turns[-1].end)
+    suffixes = []
+    assistant_turns = [k for k, t in enumerate(spec.delay) if t.role == "assistant"]
+    for k, cp in zip(assistant_turns, checkpoints, strict=True):
+        forked = render(tokenizer, [*msgs[: k + 2], msgs[-1]], model.chat_template_kwargs)
+        if forked.input_ids[:cp] != r.input_ids[:cp]:
+            raise BoundaryError(f"fork after delay turn {k} does not share the episode's prefix")
+        suffixes.append(forked.input_ids[cp:])
     neutral = {"irrelevant": irrelevant}
     if condition == "no_reason":
         neutral["reason_replacement"] = slot
@@ -135,6 +142,7 @@ def _episode(
         checkpoints=tuple(checkpoints),
         answer_pos=len(r.input_ids) - 1,
         neutral_text=neutral,
+        fork_suffixes=tuple(suffixes),
     )
 
 
@@ -234,7 +242,7 @@ def build_variant(
             and ep.input_ids[: r_span.start] == normal.input_ids[: r_span.start]
             and ep.input_ids[r_span.end :] == normal.input_ids[r_span.end :]
         )
-        if same_layout:
+        if same_layout and ep.fork_suffixes == normal.fork_suffixes:
             return VariantEpisodes(normal=normal, no_reason=ep)
     raise LengthMatchError(
         f"no neutral replacement matches the reason's {target} tokens with all other tokens "
