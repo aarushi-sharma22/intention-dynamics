@@ -9,25 +9,58 @@ distributions, where reported.
 
 | Backend | Model | Device | dtype | Pass | Fail | N/A |
 |---|---|---|---|---|---|---|
+| hf | olmo2-13b | cuda | bfloat16 | 12 | 5 | 1 |
 | hf | olmo2-1b | cpu | float32 | 15 | 2 | 1 |
+| hf | olmo2-1b | cuda | bfloat16 | 12 | 5 | 1 |
+| hf | olmo2-1b | cuda | float32 | 16 | 1 | 1 |
 | hf | olmo2-1b | mps | bfloat16 | 13 | 4 | 1 |
 | hf | olmo2-1b | mps | float32 | 14 | 3 | 1 |
 | hf | tiny-llama | cpu | float32 | 17 | 0 | 1 |
+| hf | tiny-llama | cuda | float32 | 17 | 0 | 1 |
 | hf | tiny-llama | mps | float32 | 17 | 0 | 1 |
 | hf | tiny-qwen3 | cpu | float32 | 17 | 0 | 1 |
+| hf | tiny-qwen3 | cuda | float32 | 17 | 0 | 1 |
 | hf | tiny-qwen3 | mps | float32 | 17 | 0 | 1 |
+| nnsight | olmo2-1b | cuda | bfloat16 | 5 | 3 | 2 |
 | nnsight | olmo2-1b | mps | bfloat16 | 6 | 2 | 2 |
 | nnsight | tiny-llama | cpu | float32 | 8 | 0 | 2 |
 | nnsight | tiny-llama | mps | float32 | 8 | 0 | 2 |
 | tl | olmo2-1b | cpu | bfloat16 | 1 | 1 | 0 |
 | tl | olmo2-1b | cpu | float32 | 7 | 0 | 1 |
+| tl | olmo2-1b | cuda | bfloat16 | 1 | 1 | 0 |
 | tl | olmo2-1b | mps | bfloat16 | 1 | 1 | 0 |
 | tl | tiny-llama | cpu | float32 | 7 | 0 | 1 |
 | tl | tiny-llama | mps | float32 | 7 | 0 | 1 |
 | sdpa-probe | olmo2-1b | cpu | float32 | 2 | 1 | 1 |
+| sdpa-probe | olmo2-1b | cuda | bfloat16 | 1 | 2 | 1 |
 | sdpa-probe | olmo2-1b | mps | bfloat16 | 1 | 2 | 1 |
 | sdpa-probe | tiny-llama | cpu | float32 | 3 | 0 | 1 |
 | sdpa-probe | tiny-llama | mps | float32 | 3 | 0 | 1 |
+
+## hf · olmo2-13b · cuda · bfloat16
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| hooks attached, nothing active: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.05 | maxTV=0.00e+00 |
+| block: changes logits after onset (sanity) | PASS | 18 |  | must be > 0 |
+| block: incremental decoding = teacher-forced | **FAIL** | 1.3 | 0.05 | (mask None on 0 calls; mask dtypes ['torch.bfloat16']) maxTV=1.11e-01 |
+| block from layer 20: zero at >= 20, untouched below | PASS | 0 | 0 | min below-layer weight 0.494 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 20: layers < 20 unchanged | PASS | 0 | 0 |  |
+| push at layer 20: layer 20 own computation unchanged before the add | PASS | 0 | 0 |  |
+| push: changes logits from the window on (sanity) | PASS | 24 |  | must be > 0 |
+| push: incremental decoding = teacher-forced | **FAIL** | 0.69 | 0.05 | maxTV=1.14e-01 |
+| branch from saved prefix = full run | **FAIL** | 0.69 | 0.05 | maxTV=3.22e-02 |
+| branches do not alias each other | PASS | 0 | 0 |  |
+| splice a cache with itself = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| recomputed window KV at same positions = original (RoPE) | **FAIL** | 0.19 | 0.05 |  |
+| clean memory of an unpushed run changes nothing | **FAIL** | 0.25 | 0.05 | maxTV=7.92e-03 |
+| push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
+| timing: forward pass (s) | n/a |  |  | plain 0.0605, hooks idle 0.0640, block+push 0.0730 (T=132) |
 
 ## hf · olmo2-1b · cpu · float32
 
@@ -53,6 +86,56 @@ Versions: torch 2.14.1, transformers 5.19.0; machine arm64
 | clean memory of an unpushed run changes nothing | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
 | push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
 | timing: forward pass (s) | n/a |  |  | plain 0.8643, hooks idle 0.7065, block+push 0.7081 (T=132) |
+
+## hf · olmo2-1b · cuda · bfloat16
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| hooks attached, nothing active: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.05 | maxTV=0.00e+00 |
+| block: changes logits after onset (sanity) | PASS | 4.2 |  | must be > 0 |
+| block: incremental decoding = teacher-forced | **FAIL** | 0.45 | 0.05 | (mask None on 0 calls; mask dtypes ['torch.bfloat16']) maxTV=8.09e-02 |
+| block from layer 8: zero at >= 8, untouched below | PASS | 0 | 0 | min below-layer weight 0.173 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 8: layers < 8 unchanged | PASS | 0 | 0 |  |
+| push at layer 8: layer 8 own computation unchanged before the add | PASS | 0 | 0 |  |
+| push: changes logits from the window on (sanity) | PASS | 20 |  | must be > 0 |
+| push: incremental decoding = teacher-forced | **FAIL** | 0.78 | 0.05 | maxTV=5.64e-02 |
+| branch from saved prefix = full run | **FAIL** | 0.52 | 0.05 | maxTV=9.06e-02 |
+| branches do not alias each other | PASS | 0 | 0 |  |
+| splice a cache with itself = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| recomputed window KV at same positions = original (RoPE) | **FAIL** | 0.094 | 0.05 |  |
+| clean memory of an unpushed run changes nothing | **FAIL** | 0.16 | 0.05 | maxTV=2.22e-02 |
+| push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
+| timing: forward pass (s) | n/a |  |  | plain 0.0261, hooks idle 0.0259, block+push 0.0312 (T=132) |
+
+## hf · olmo2-1b · cuda · float32
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| hooks attached, nothing active: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
+| block: changes logits after onset (sanity) | PASS | 4.1 |  | must be > 0 |
+| block: incremental decoding = teacher-forced | PASS | 7.7e-05 | 0.0001 | (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=6.46e-06 |
+| block from layer 8: zero at >= 8, untouched below | PASS | 0 | 0 | min below-layer weight 0.169 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 8: layers < 8 unchanged | PASS | 0 | 0 |  |
+| push at layer 8: layer 8 own computation unchanged before the add | PASS | 0 | 0 |  |
+| push: changes logits from the window on (sanity) | PASS | 20 |  | must be > 0 |
+| push: incremental decoding = teacher-forced | **FAIL** | 0.0001 | 0.0001 | maxTV=6.45e-06 |
+| branch from saved prefix = full run | PASS | 8.2e-05 | 0.0001 | maxTV=5.71e-06 |
+| branches do not alias each other | PASS | 0 | 0 |  |
+| splice a cache with itself = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| recomputed window KV at same positions = original (RoPE) | PASS | 2e-05 | 0.0001 |  |
+| clean memory of an unpushed run changes nothing | PASS | 6.2e-06 | 0.0001 | maxTV=3.34e-07 |
+| push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
+| timing: forward pass (s) | n/a |  |  | plain 0.0324, hooks idle 0.0322, block+push 0.0335 (T=132) |
 
 ## hf · olmo2-1b · mps · bfloat16
 
@@ -129,6 +212,31 @@ Versions: torch 2.14.1, transformers 5.19.0; machine arm64
 | push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
 | timing: forward pass (s) | n/a |  |  | plain 0.0085, hooks idle 0.0052, block+push 0.0052 (T=147) |
 
+## hf · tiny-llama · cuda · float32
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| hooks attached, nothing active: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
+| block: changes logits after onset (sanity) | PASS | 0.031 |  | must be > 0 |
+| block: incremental decoding = teacher-forced | PASS | 4.3e-08 | 0.0001 | (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=3.22e-08 |
+| block from layer 1: zero at >= 1, untouched below | PASS | 0 | 0 | min below-layer weight 0.0984 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 1: layers < 1 unchanged | PASS | 0 | 0 |  |
+| push at layer 1: layer 1 own computation unchanged before the add | PASS | 0 | 0 |  |
+| push: changes logits from the window on (sanity) | PASS | 0.058 |  | must be > 0 |
+| push: incremental decoding = teacher-forced | PASS | 4.8e-08 | 0.0001 | maxTV=3.09e-08 |
+| branch from saved prefix = full run | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
+| branches do not alias each other | PASS | 0 | 0 |  |
+| splice a cache with itself = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| recomputed window KV at same positions = original (RoPE) | PASS | 2.4e-06 | 0.0001 |  |
+| clean memory of an unpushed run changes nothing | PASS | 7.5e-09 | 0.0001 | maxTV=5.32e-10 |
+| push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
+| timing: forward pass (s) | n/a |  |  | plain 0.0033, hooks idle 0.0033, block+push 0.0038 (T=147) |
+
 ## hf · tiny-llama · mps · float32
 
 Versions: torch 2.14.1, transformers 5.19.0; machine arm64
@@ -179,6 +287,31 @@ Versions: torch 2.14.1, transformers 5.19.0; machine arm64
 | push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
 | timing: forward pass (s) | n/a |  |  | plain 0.0093, hooks idle 0.0058, block+push 0.0061 (T=125) |
 
+## hf · tiny-qwen3 · cuda · float32
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| hooks attached, nothing active: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
+| block: changes logits after onset (sanity) | PASS | 0.024 |  | must be > 0 |
+| block: incremental decoding = teacher-forced | PASS | 8.3e-08 | 0.0001 | (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=5.51e-08 |
+| block from layer 1: zero at >= 1, untouched below | PASS | 0 | 0 | min below-layer weight 0.16 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 1: layers < 1 unchanged | PASS | 0 | 0 |  |
+| push at layer 1: layer 1 own computation unchanged before the add | PASS | 0 | 0 |  |
+| push: changes logits from the window on (sanity) | PASS | 0.068 |  | must be > 0 |
+| push: incremental decoding = teacher-forced | PASS | 7.7e-08 | 0.0001 | maxTV=5.22e-08 |
+| branch from saved prefix = full run | PASS | 2.2e-08 | 0.0001 | maxTV=5.17e-08 |
+| branches do not alias each other | PASS | 0 | 0 |  |
+| splice a cache with itself = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| recomputed window KV at same positions = original (RoPE) | PASS | 2.9e-06 | 0.0001 |  |
+| clean memory of an unpushed run changes nothing | PASS | 1.4e-08 | 0.0001 | maxTV=2.13e-09 |
+| push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
+| timing: forward pass (s) | n/a |  |  | plain 0.0036, hooks idle 0.0037, block+push 0.0043 (T=125) |
+
 ## hf · tiny-qwen3 · mps · float32
 
 Versions: torch 2.14.1, transformers 5.19.0; machine arm64
@@ -203,6 +336,23 @@ Versions: torch 2.14.1, transformers 5.19.0; machine arm64
 | clean memory of an unpushed run changes nothing | PASS | 2.1e-08 | 0.0001 |  |
 | push-stop-continue-then-clean path runs end to end | PASS |  |  | functional only |
 | timing: forward pass (s) | n/a |  |  | plain 0.0076, hooks idle 0.0045, block+push 0.0049 (T=125) |
+
+## nnsight · olmo2-1b · cuda · bfloat16
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| trace with no edits: logits = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| block: attention to masked keys is exactly 0 (all layers) | PASS | 0 | 0 |  |
+| block: rows before onset = baseline | PASS | 0 | 0.05 | maxTV=0.00e+00 |
+| block: incremental decoding = teacher-forced | **FAIL** | 0.45 | 0.05 | maxTV=8.09e-02 |
+| push: zero size = baseline | PASS | 0 | 0 | maxTV=0.00e+00 |
+| push at layer 8: layers < 8 unchanged | PASS | 0 | 0 |  |
+| push: incremental decoding = teacher-forced | **FAIL** | 0.81 | 0.05 | maxTV=5.81e-02 |
+| branch from saved prefix (HF cache through trace) = full run | **FAIL** | 0.52 | 0.05 | maxTV=9.06e-02 |
+| KV-cache splice / recompute API | n/a |  |  | none in nnsight; same HF cache tensor surgery as option 1 (verified via the branch check) |
+| timing: forward pass (s) | n/a |  |  | plain 0.0384, empty trace 0.0299, block+push trace 0.0393 (T=132) |
 
 ## nnsight · olmo2-1b · mps · bfloat16
 
@@ -279,6 +429,15 @@ Versions: torch 2.14.1, transformers 5.19.0, transformer-lens 4.0.0; machine arm
 | branch from saved prefix (HF cache through bridge) = full run | PASS | 0 | 0.0001 | maxTV=0.00e+00 |
 | timing: forward pass (s) | n/a |  |  | plain HF 0.7770, bridge no hooks 0.7432 (T=132) |
 
+## tl · olmo2-1b · cuda · bfloat16
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| boot TransformerBridge from the loaded HF model | PASS |  |  |  |
+| backend run | **FAIL** |  |  | RuntimeError: expected scalar type Float but found BFloat16 |
+
 ## tl · olmo2-1b · mps · bfloat16
 
 Versions: torch 2.14.1, transformers 5.19.0, transformer-lens 4.0.0; machine arm64
@@ -326,6 +485,17 @@ Versions: torch 2.14.1, transformers 5.19.0; machine arm64
 |---|---|---|---|---|
 | sdpa vs eager, no intervention (kernel drift) | PASS | 8.7e-05 | 0.0001 | maxTV=8.40e-06 |
 | sdpa honours the edited mask (blocked sdpa = blocked eager) | **FAIL** | 0.00015 | 0.0001 | mask None on 16 layer calls; mask dtypes [] maxTV=2.71e-05 |
+| sdpa block changes logits at all (sanity) | PASS | 4.1 |  |  |
+| eager attention weights available under sdpa | n/a |  |  | no: sdpa returns None for weights, so the exact-zero check needs eager |
+
+## sdpa-probe · olmo2-1b · cuda · bfloat16
+
+Versions: torch 2.11.0+cu130, transformers 5.19.0, nnsight 0.7.0, transformer-lens 4.0.0; machine x86_64; NVIDIA A100-SXM4-40GB
+
+| Check | Result | diff | tol | Note |
+|---|---|---|---|---|
+| sdpa vs eager, no intervention (kernel drift) | **FAIL** | 0.81 | 0.05 | maxTV=1.47e-01 |
+| sdpa honours the edited mask (blocked sdpa = blocked eager) | **FAIL** | 0.88 | 0.05 | mask None on 16 layer calls; mask dtypes [] maxTV=9.82e-02 |
 | sdpa block changes logits at all (sanity) | PASS | 4.1 |  |  |
 | eager attention weights available under sdpa | n/a |  |  | no: sdpa returns None for weights, so the exact-zero check needs eager |
 

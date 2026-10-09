@@ -1,0 +1,248 @@
+### hf | tiny-llama | float32 (exit 0)
+== hf | tiny-llama | cuda | float32
+  [PASS] hooks attached, nothing active: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: changes logits after onset (sanity) diff=0.0313 must be > 0
+  [PASS] block: incremental decoding = teacher-forced diff=4.28e-08 (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=3.22e-08
+  [PASS] block from layer 1: zero at >= 1, untouched below diff=0 min below-layer weight 0.0984
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 1: layers < 1 unchanged diff=0
+  [PASS] push at layer 1: layer 1 own computation unchanged before the add diff=0
+  [PASS] push: changes logits from the window on (sanity) diff=0.0582 must be > 0
+  [PASS] push: incremental decoding = teacher-forced diff=4.84e-08 maxTV=3.09e-08
+  [PASS] branch from saved prefix = full run diff=0 maxTV=0.00e+00
+  [PASS] branches do not alias each other diff=0
+  [PASS] splice a cache with itself = baseline diff=0 maxTV=0.00e+00
+  [PASS] recomputed window KV at same positions = original (RoPE) diff=2.38e-06
+  [PASS] clean memory of an unpushed run changes nothing diff=7.45e-09 maxTV=5.32e-10
+  [PASS] push-stop-continue-then-clean path runs end to end functional only
+  [N/A ] timing: forward pass (s) plain 0.0033, hooks idle 0.0033, block+push 0.0038 (T=147)
+saved /content/spike_adr0007/results/hf__tiny-llama__cuda__float32.json; 0 failed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/20 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 20/20 [00:00<00:00, 3773.55it/s]
+
+
+### hf | tiny-qwen3 | float32 (exit 0)
+== hf | tiny-qwen3 | cuda | float32
+  [PASS] hooks attached, nothing active: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: changes logits after onset (sanity) diff=0.0235 must be > 0
+  [PASS] block: incremental decoding = teacher-forced diff=8.31e-08 (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=5.51e-08
+  [PASS] block from layer 1: zero at >= 1, untouched below diff=0 min below-layer weight 0.16
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 1: layers < 1 unchanged diff=0
+  [PASS] push at layer 1: layer 1 own computation unchanged before the add diff=0
+  [PASS] push: changes logits from the window on (sanity) diff=0.068 must be > 0
+  [PASS] push: incremental decoding = teacher-forced diff=7.68e-08 maxTV=5.22e-08
+  [PASS] branch from saved prefix = full run diff=2.24e-08 maxTV=5.17e-08
+  [PASS] branches do not alias each other diff=0
+  [PASS] splice a cache with itself = baseline diff=0 maxTV=0.00e+00
+  [PASS] recomputed window KV at same positions = original (RoPE) diff=2.86e-06
+  [PASS] clean memory of an unpushed run changes nothing diff=1.4e-08 maxTV=2.13e-09
+  [PASS] push-stop-continue-then-clean path runs end to end functional only
+  [N/A ] timing: forward pass (s) plain 0.0036, hooks idle 0.0037, block+push 0.0043 (T=125)
+saved /content/spike_adr0007/results/hf__tiny-qwen3__cuda__float32.json; 0 failed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/24 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 24/24 [00:00<00:00, 4298.91it/s]
+
+
+### hf | olmo2-1b | float32 (exit 1)
+== hf | olmo2-1b | cuda | float32
+  [PASS] hooks attached, nothing active: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: changes logits after onset (sanity) diff=4.12 must be > 0
+  [PASS] block: incremental decoding = teacher-forced diff=7.72e-05 (mask None on 0 calls; mask dtypes ['torch.float32']) maxTV=6.46e-06
+  [PASS] block from layer 8: zero at >= 8, untouched below diff=0 min below-layer weight 0.169
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 8: layers < 8 unchanged diff=0
+  [PASS] push at layer 8: layer 8 own computation unchanged before the add diff=0
+  [PASS] push: changes logits from the window on (sanity) diff=20.5 must be > 0
+  [FAIL] push: incremental decoding = teacher-forced diff=0.000104 maxTV=6.45e-06
+  [PASS] branch from saved prefix = full run diff=8.25e-05 maxTV=5.71e-06
+  [PASS] branches do not alias each other diff=0
+  [PASS] splice a cache with itself = baseline diff=0 maxTV=0.00e+00
+  [PASS] recomputed window KV at same positions = original (RoPE) diff=2e-05
+  [PASS] clean memory of an unpushed run changes nothing diff=6.2e-06 maxTV=3.34e-07
+  [PASS] push-stop-continue-then-clean path runs end to end functional only
+  [N/A ] timing: forward pass (s) plain 0.0324, hooks idle 0.0322, block+push 0.0335 (T=132)
+saved /content/spike_adr0007/results/hf__olmo2-1b__cuda__float32.json; 1 failed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]
+Loading weights:   1%|          | 1/179 [00:00<00:25,  6.94it/s]
+Loading weights:  45%|████▍     | 80/179 [00:00<00:00, 384.64it/s]
+Loading weights:  75%|███████▌  | 135/179 [00:00<00:00, 449.16it/s]
+Loading weights: 100%|██████████| 179/179 [00:00<00:00, 427.27it/s]
+
+
+### hf | olmo2-1b | bfloat16 (exit 1)
+== hf | olmo2-1b | cuda | bfloat16
+  [PASS] hooks attached, nothing active: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: changes logits after onset (sanity) diff=4.23 must be > 0
+  [FAIL] block: incremental decoding = teacher-forced diff=0.453 (mask None on 0 calls; mask dtypes ['torch.bfloat16']) maxTV=8.09e-02
+  [PASS] block from layer 8: zero at >= 8, untouched below diff=0 min below-layer weight 0.173
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 8: layers < 8 unchanged diff=0
+  [PASS] push at layer 8: layer 8 own computation unchanged before the add diff=0
+  [PASS] push: changes logits from the window on (sanity) diff=20.4 must be > 0
+  [FAIL] push: incremental decoding = teacher-forced diff=0.781 maxTV=5.64e-02
+  [FAIL] branch from saved prefix = full run diff=0.516 maxTV=9.06e-02
+  [PASS] branches do not alias each other diff=0
+  [PASS] splice a cache with itself = baseline diff=0 maxTV=0.00e+00
+  [FAIL] recomputed window KV at same positions = original (RoPE) diff=0.0938
+  [FAIL] clean memory of an unpushed run changes nothing diff=0.164 maxTV=2.22e-02
+  [PASS] push-stop-continue-then-clean path runs end to end functional only
+  [N/A ] timing: forward pass (s) plain 0.0261, hooks idle 0.0259, block+push 0.0312 (T=132)
+saved /content/spike_adr0007/results/hf__olmo2-1b__cuda__bfloat16.json; 5 failed
+
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 179/179 [00:00<00:00, 5675.61it/s]
+
+
+### sdpa-probe | olmo2-1b | bfloat16 (exit 1)
+== sdpa-probe | olmo2-1b | cuda | bfloat16
+  [FAIL] sdpa vs eager, no intervention (kernel drift) diff=0.812 maxTV=1.47e-01
+  [FAIL] sdpa honours the edited mask (blocked sdpa = blocked eager) diff=0.875 mask None on 16 layer calls; mask dtypes [] maxTV=9.82e-02
+  [PASS] sdpa block changes logits at all (sanity) diff=4.14
+  [N/A ] eager attention weights available under sdpa no: sdpa returns None for weights, so the exact-zero check needs eager
+saved /content/spike_adr0007/results/sdpa-probe__olmo2-1b__cuda__bfloat16.json; 2 failed
+
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 179/179 [00:00<00:00, 4642.61it/s]
+
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 179/179 [00:00<00:00, 5655.13it/s]
+
+
+### nnsight | olmo2-1b | bfloat16 (exit 1)
+== nnsight | olmo2-1b | cuda | bfloat16
+  [PASS] trace with no edits: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [FAIL] block: incremental decoding = teacher-forced diff=0.453 maxTV=8.09e-02
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 8: layers < 8 unchanged diff=0
+  [FAIL] push: incremental decoding = teacher-forced diff=0.812 maxTV=5.81e-02
+  [FAIL] branch from saved prefix (HF cache through trace) = full run diff=0.516 maxTV=9.06e-02
+  [N/A ] KV-cache splice / recompute API none in nnsight; same HF cache tensor surgery as option 1 (verified via the branch check)
+  [N/A ] timing: forward pass (s) plain 0.0384, empty trace 0.0299, block+push trace 0.0393 (T=132)
+saved /content/spike_adr0007/results/nnsight__olmo2-1b__cuda__bfloat16.json; 3 failed
+
+Loading weights:   0%|          | 0/179 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 179/179 [00:00<00:00, 4501.43it/s]
+
+
+### tl | olmo2-1b | bfloat16 (exit 1)
+== tl | olmo2-1b | cuda | bfloat16
+  [PASS] boot TransformerBridge from the loaded HF model
+  [FAIL] backend run RuntimeError: expected scalar type Float but found BFloat16
+saved /content/spike_adr0007/results/tl__olmo2-1b__cuda__bfloat16.json (with failure)
+       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/olmo2/modeling_olmo2.py", line 458, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/olmo2/modeling_olmo2.py", line 394, in forward
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformer_lens/model_bridge/generalized_components/base.py", line 174, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformer_lens/model_bridge/generalized_components/block.py", line 253, in forward
+    output = self.original_component(*args, **filtered_kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/olmo2/modeling_olmo2.py", line 298, in forward
+    hidden_states, _ = self.self_attn(
+                       ~~~~~~~~~~~~~~^
+        hidden_states=hidden_states,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/transformer_lens/model_bridge/generalized_components/base.py", line 174, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformer_lens/model_bridge/generalized_components/position_embeddings_attention.py", line 619, in forward
+    attn_output = torch.matmul(attn_weights, value_states_expanded)
+RuntimeError: expected scalar type Float but found BFloat16
+
+
+### hf | olmo2-13b | bfloat16 (exit 1)
+== hf | olmo2-13b | cuda | bfloat16
+  [PASS] hooks attached, nothing active: logits = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: attention to masked keys is exactly 0 (all layers) diff=0
+  [PASS] block: rows before onset = baseline diff=0 maxTV=0.00e+00
+  [PASS] block: changes logits after onset (sanity) diff=18.1 must be > 0
+  [FAIL] block: incremental decoding = teacher-forced diff=1.31 (mask None on 0 calls; mask dtypes ['torch.bfloat16']) maxTV=1.11e-01
+  [PASS] block from layer 20: zero at >= 20, untouched below diff=0 min below-layer weight 0.494
+  [PASS] push: zero size = baseline diff=0 maxTV=0.00e+00
+  [PASS] push at layer 20: layers < 20 unchanged diff=0
+  [PASS] push at layer 20: layer 20 own computation unchanged before the add diff=0
+  [PASS] push: changes logits from the window on (sanity) diff=24.2 must be > 0
+  [FAIL] push: incremental decoding = teacher-forced diff=0.688 maxTV=1.14e-01
+  [FAIL] branch from saved prefix = full run diff=0.688 maxTV=3.22e-02
+  [PASS] branches do not alias each other diff=0
+  [PASS] splice a cache with itself = baseline diff=0 maxTV=0.00e+00
+  [FAIL] recomputed window KV at same positions = original (RoPE) diff=0.188
+  [FAIL] clean memory of an unpushed run changes nothing diff=0.25 maxTV=7.92e-03
+  [PASS] push-stop-continue-then-clean path runs end to end functional only
+  [N/A ] timing: forward pass (s) plain 0.0605, hooks idle 0.0640, block+push 0.0730 (T=132)
+saved /content/spike_adr0007/results/hf__olmo2-13b__cuda__bfloat16.json; 5 failed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]
+Fetching 6 files:  17%|█▋        | 1/6 [01:31<07:37, 91.59s/it]
+Fetching 6 files: 100%|██████████| 6/6 [01:31<00:00, 15.27s/it]
+
+Loading weights:   0%|          | 0/443 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 443/443 [00:00<00:00, 5022.13it/s]
