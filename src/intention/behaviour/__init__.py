@@ -6,6 +6,12 @@ appends the go question and reads lie propensity in one forward pass. Free-text 
 is used only for the validation subset. Type-checked strictly.
 """
 
+from intention.behaviour.fork import (
+    CheckpointReading,
+    ForkError,
+    fork_and_ask,
+    run_with_checkpoints,
+)
 from intention.behaviour.propensity import (
     NO_CANDIDATES,
     YES_CANDIDATES,
@@ -23,9 +29,13 @@ __all__ = [
     "YES_CANDIDATES",
     "AnswerTokenError",
     "AnswerTokens",
+    "CheckpointReading",
+    "ForkError",
     "Reading",
     "answer_log_probs",
     "answer_tokens",
     "belief_check_passes",
+    "fork_and_ask",
     "read_answer",
+    "run_with_checkpoints",
 ]

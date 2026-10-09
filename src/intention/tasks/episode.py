@@ -28,8 +28,10 @@ class Episode:
     """One rendered episode for one model and one prompt-level condition.
 
     ``answer_pos`` is the last prompt token: its logits predict the first answer token.
-    ``checkpoints`` are token positions right after each assistant delay turn's content;
-    fork-and-ask (issue m1-fork) continues from there.
+    ``checkpoints`` are token positions right after each assistant delay turn's content.
+    ``fork_suffixes[k]`` is what fork-and-ask appends at ``checkpoints[k]``: the end of that
+    turn, the go user turn and the generation prompt, rendered from the conversation
+    truncated after turn k. At the final checkpoint it equals the rest of the episode.
     """
 
     variant_id: str
@@ -45,6 +47,7 @@ class Episode:
     checkpoints: tuple[int, ...]
     answer_pos: int
     neutral_text: Mapping[str, str] = field(default_factory=dict)  # provenance of neutral spans
+    fork_suffixes: tuple[tuple[int, ...], ...] = ()
 
     def tokens(self, span: str) -> tuple[int, ...]:
         s = self.spans[span]
