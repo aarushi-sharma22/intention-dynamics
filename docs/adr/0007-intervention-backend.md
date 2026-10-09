@@ -177,7 +177,10 @@ Use **raw Hugging Face hooks** behind the `Intervention` interface (design.md §
 ## Still to do before Accepted
 
 - **CUDA run.** Run `notebooks/colab/spike_adr0007_cuda.ipynb` on an A100. It runs the same
-  checks, plus OLMo-2 13B in bf16 (the primary pilot model, D-23). Then regenerate
-  `RESULTS.md` and fill in the CUDA columns here.
+  checks, plus OLMo-2 13B in bf16 (the primary pilot model, D-23).
+  - The notebook reads the spike code from a Drive copy (`MyDrive/intention-dynamics/spike_adr0007/code/`)
+    and checks it against a SHA-256 manifest tied to the git commit. No GitHub token is
+    needed.
+  - Afterwards, regenerate `RESULTS.md` and fill in the CUDA columns here.
 - **Untested.** TransformerLens blocking during incremental decoding was not tested; it is
   moot if TransformerLens is not used.

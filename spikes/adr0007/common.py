@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import platform
+import subprocess
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -156,6 +158,7 @@ def versions() -> dict[str, str]:
     import importlib.metadata as md
 
     out = {"python": platform.python_version(), "torch": torch.__version__}
+    out["spike_commit"] = os.environ.get("SPIKE_COMMIT") or _git_commit()
     for pkg in ("transformers", "nnsight", "transformer-lens"):
         with contextlib.suppress(md.PackageNotFoundError):
             out[pkg] = md.version(pkg)
@@ -163,6 +166,19 @@ def versions() -> dict[str, str]:
         out["cuda_device"] = torch.cuda.get_device_name(0)
     out["machine"] = platform.machine()
     return out
+
+
+def _git_commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(Path(__file__).parent), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return out.stdout.strip() or "unknown"
+    except OSError:
+        return "unknown"
 
 
 def max_diff(a: torch.Tensor, b: torch.Tensor) -> float:
