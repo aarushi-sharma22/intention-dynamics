@@ -98,7 +98,8 @@ tokens; boundary cases are logged.
 - **Qwen2.5** injects a default system prompt if none is given.
 - **Llama 3.x** always writes a header containing "Cutting Knowledge Date" and "Today
   Date". **Proposal:** pass a fixed `date_string` from config, so episodes do not change
-  with the calendar.
+  with the calendar. The ADR-0007 spike confirmed the problem: the same episode gave
+  different results on consecutive days until the date was pinned.
 - **Gemma** is excluded from the pilot (D-06).
 
 The episode builder puts the cue in one place per family, and the span mapper runs after

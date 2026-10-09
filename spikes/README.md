@@ -16,7 +16,8 @@ uv run python spikes/adr0007/run_spike.py --backend hf --model tiny-llama --devi
 uv run --with nnsight python spikes/adr0007/run_spike.py --backend nnsight --model olmo2-1b --device mps --dtype bfloat16
 uv run --with transformer-lens python spikes/adr0007/run_spike.py --backend tl --model olmo2-1b --device mps --dtype bfloat16
 uv run python spikes/adr0007/run_spike.py --backend sdpa-probe --model olmo2-1b --device mps --dtype bfloat16
-# CUDA: notebooks/colab/spike_adr0007_cuda.ipynb
+# CUDA: regenerate the self-contained Colab notebook from a commit, then run it on an A100
+uv run python spikes/adr0007/build_colab_notebook.py --commit <sha>   # -> notebooks/colab/spike_adr0007_cuda.ipynb
 uv run python spikes/adr0007/summarize.py > spikes/adr0007/RESULTS.md
 ```
 
