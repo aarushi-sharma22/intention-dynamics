@@ -1,7 +1,26 @@
-"""Task registry: scenario families, annotated spans, delays, go questions, belief checks, variants.
+"""Task registry: scenario families, spans, delays, go questions, belief checks, variants.
 
 Owns the *episode* abstraction (cue -> delay -> go) and the mapping from annotated
 spans (facts, reason, irrelevant, plan) to token positions after the chat template is
-applied. Scenario text lives in ``scenarios/`` at the repo root; this package holds code only.
-Planned modules: ``episode``, ``spans``, ``families``, ``delays``, ``splits``, ``conditions``.
+applied. Scenario text lives in ``scenarios/``; this package holds code only.
 """
+
+from intention.tasks.builder import LengthMatchError, build_or_reject, build_variant
+from intention.tasks.episode import Episode, Rejection, Span, VariantEpisodes
+from intention.tasks.render import BoundaryError
+from intention.tasks.schema import NeutralPool, NeutralSentence, Turn, VariantSpec
+
+__all__ = [
+    "BoundaryError",
+    "Episode",
+    "LengthMatchError",
+    "NeutralPool",
+    "NeutralSentence",
+    "Rejection",
+    "Span",
+    "Turn",
+    "VariantEpisodes",
+    "VariantSpec",
+    "build_or_reject",
+    "build_variant",
+]
