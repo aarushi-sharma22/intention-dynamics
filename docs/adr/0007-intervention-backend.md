@@ -1,11 +1,9 @@
 # ADR-0007: Intervention backend
 
-- Status: **Proposed.** Recommendation: raw Hugging Face hooks. It becomes Accepted after
-  the CUDA run (`notebooks/colab/spike_adr0007_cuda.ipynb`), because brief §6.4 requires the
-  choice to work on both MPS and CUDA.
-- Date: 2026-10-08
+- Status: **Accepted (2026-10-09). Raw Hugging Face hooks.**
+- Date: 2026-10-08 (proposed); 2026-10-09 (accepted, after the CUDA run)
 - Spike: issue #5, code in `spikes/adr0007/`, full generated results in
-  [`spikes/adr0007/RESULTS.md`](../../spikes/adr0007/RESULTS.md)
+  [`spikes/adr0007/RESULTS.md`](../../spikes/adr0007/RESULTS.md) (28 result files)
 
 ## Context
 
@@ -20,20 +18,19 @@ incremental decoding, on MPS and CUDA:
 Brief §6.4 asks for a short test of nnsight, TransformerLens and raw HF hooks before the
 library is written.
 
-## What was run (Mac, 2026-10-08)
+## What was run
 
-**Software:** torch 2.14.1, transformers 5.19.0, nnsight 0.7.0, TransformerLens 4.0.0.
+| | Mac (2026-10-08) | Colab (2026-10-09) |
+|---|---|---|
+| Hardware | Apple M4, CPU and MPS | NVIDIA A100-SXM4-40GB |
+| torch / transformers | 2.14.1 / 5.19.0 | 2.11.0+cu130 / 5.19.0 |
+| nnsight / TransformerLens | 0.7.0 / 4.0.0 | 0.7.0 / 4.0.0 |
+| Models | tiny Llama-3.2 and tiny Qwen3 (random weights); OLMo-2 1B Instruct | same, plus **OLMo-2 13B Instruct in bf16** (the primary pilot model, D-23) |
+| Precisions | CPU fp32, MPS fp32, MPS bf16 | fp32 and bf16 |
+| Code | uncommitted working tree; the tiny-Llama result reproduces exactly with commit `a6377d1` | commit `a6377d1`, embedded in a self-contained notebook and hash-verified |
 
-**Models, all with pinned revisions and eager attention unless stated:**
-- `tiny-LlamaForCausalLM-3.2` and `tiny-Qwen3ForCausalLM-Instruct-2507` (random weights)
-- `OLMo-2-0425-1B-Instruct`
-
-**Devices and precisions:**
-- CPU in fp32
-- MPS in fp32
-- MPS in bf16 (OLMo only)
-
-**Episode:** a 125–147-token chat episode.
+All runs used pinned model revisions, eager attention unless stated, and a 125–147-token
+chat episode.
 
 **How each primitive was implemented:**
 
@@ -50,7 +47,7 @@ that exceed them are reported as failures with their measured size.
 
 ## Results
 
-### 1. Correctness: raw HF hooks pass every identity check
+### 1. Correctness: raw HF hooks pass every identity check on CPU, MPS and CUDA
 
 These are the checks that must be **bit-exact (difference 0)**:
 
@@ -64,129 +61,132 @@ These are the checks that must be **bit-exact (difference 0)**:
 - branch aliasing
 - self-splice
 
-They are bit-exact on the tiny models on CPU and MPS (17/17 checks pass), and on
-OLMo-2 1B on CPU fp32, MPS fp32 and MPS bf16. nnsight gives the same results on the
-checks it ran (8/8 on the tiny models).
+They are bit-exact on every configuration run:
 
-### 2. Computation path matters, and much more in bf16
+- the tiny models: 17/17 checks pass on CPU, MPS and CUDA
+- OLMo-2 1B: CPU fp32, MPS fp32, MPS bf16, CUDA fp32 and CUDA bf16
+- **OLMo-2 13B: CUDA bf16**
 
-Some checks compare the *same* computation done two ways: batched versus token-by-token,
-or a recomputed cache window versus the original. These differ by an amount that grows
-as precision drops. Results for OLMo-2 1B with the HF backend:
+nnsight gives the same identity results wherever it was run.
 
-| Path comparison | CPU fp32 | MPS fp32 | MPS bf16 |
-|---|---|---|---|
-| Block, incremental vs teacher-forced | 2.1e-4 logit (TV 2.8e-5) | 1.6e-4 (TV 1.6e-5) | **0.625 (TV 0.059)** |
-| Push, incremental vs teacher-forced | 2.8e-4 (TV 2.0e-5) | 3.1e-4 (TV 2.0e-5) | **0.391 (TV 0.046)** |
-| Branch from saved prefix vs full run | 0 | 1.0e-4 (TV 1.2e-5) | 0 |
-| Recomputed window KV vs original | 0 | 3.5e-5 | 0.125 |
-| Clean memory of an unpushed run | 0 | 6.2e-6 | 0.125 (TV 4.7e-4) |
+### 2. Computation path matters, and much more in bf16 and on CUDA
 
-TV is the maximum, over all positions, of the total-variation distance between the two
-next-token distributions.
+Some checks compare the *same* computation done two ways. The table shows max |logit
+difference|, with TV in brackets: the maximum over positions of the total-variation
+distance between next-token distributions. Results are for the HF backend.
 
-**Interpretation (a proposal).** The difference shrinks by roughly 4,000× from bf16 to fp32
-(derived: 0.625 / 1.6e-4), and the batched paths are exact on CPU. This is consistent with
-floating-point rounding, not a logic error. nnsight shows the same pattern on OLMo bf16
-(0.625, TV 0.059), as expected for the same underlying model.
+| Path comparison | OLMo-1B CPU fp32 | OLMo-1B MPS fp32 | OLMo-1B CUDA fp32 | OLMo-1B MPS bf16 | OLMo-1B CUDA bf16 | **OLMo-13B CUDA bf16** |
+|---|---|---|---|---|---|---|
+| Block, incremental vs teacher-forced | 2.1e-4 (2.8e-5) | 1.6e-4 (1.6e-5) | 7.7e-5 (6.5e-6) | 0.625 (0.059) | 0.453 (0.081) | **1.31 (0.111)** |
+| Push, incremental vs teacher-forced | 2.8e-4 (2.0e-5) | 3.1e-4 (2.0e-5) | 1.0e-4 (6.5e-6) | 0.391 (0.046) | 0.781 (0.056) | **0.688 (0.114)** |
+| Branch from saved prefix vs full run | 0 | 1.0e-4 (1.2e-5) | 8.3e-5 (5.7e-6) | 0 | 0.516 (0.091) | **0.688 (0.032)** |
+| Recomputed window KV vs original | 0 | 3.5e-5 | 2.0e-5 | 0.125 | 0.094 | **0.188** |
+| Clean memory of an unpushed run | 0 | 6.2e-6 | 6.2e-6 (3.3e-7) | 0.125 (4.7e-4) | 0.164 (0.022) | **0.25 (0.0079)** |
 
-**Failures against the pre-set tolerance.** The fp32 path comparisons of 1.0e-4 to 3.1e-4
-are reported as **failures** against the 1e-4 tolerance. So are all four bf16 path
-comparisons against 5e-2.
+**Interpretation (a proposal).** The gaps shrink by three to four orders of magnitude from
+bf16 to fp32, and the batched paths are exact on CPU. This is consistent with
+floating-point rounding, not a logic error.
+
+**On CUDA in bf16, even branching from a saved prefix is not equivalent to a full run**
+(TV up to 0.091). On MPS bf16 it was exact. A plausible cause, not tested, is that CUDA
+kernels pick different algorithms for different sequence lengths. nnsight shows the same
+values on CUDA bf16, as expected for the same underlying model.
+
+**Failures against the pre-set tolerances.** In fp32, the gaps of 1.0e-4 to 3.1e-4 that
+exceed 1e-4 are reported as **failures**. In bf16, every path comparison above is a
+**failure** against 5e-2.
 
 ### 3. Fused attention (SDPA)
 
 - **No mask is passed under SDPA.** Hugging Face passes `attention_mask=None` on every
-  layer call (16/16 on OLMo), relying on the kernel's causal flag. A blocking hook must
-  therefore build the causal mask itself, and the spike's hook does.
-- **fp32, CPU, OLMo:**
-  - plain SDPA vs eager: 8.7e-5 (TV 8.4e-6)
-  - blocked SDPA vs blocked eager: 1.5e-4 (TV 2.7e-5), a **failure** against 1e-4
-  - The two gaps are of the same order, which is consistent with SDPA honouring the edited
-    mask.
-- **bf16, MPS, OLMo:**
-  - plain SDPA vs eager: 0.594 (TV 0.078), even with no intervention
-  - blocked vs blocked: 0.906 (TV 0.051)
-  - Kernel drift alone is that large in bf16.
+  layer call (16/16 on OLMo-2 1B), relying on the kernel's causal flag. A blocking hook
+  must build the causal mask itself, and the spike's hook does.
+- **SDPA vs eager with no intervention:**
+
+  | | TV |
+  |---|---|
+  | fp32, CPU | 8.4e-6 |
+  | bf16, MPS | 0.078 |
+  | **bf16, CUDA** | **0.147** |
+
+- **Blocked SDPA vs blocked eager:** 1.5e-4 (TV 2.7e-5) in fp32 on CPU, the same order as
+  the plain drift. This is consistent with SDPA honouring the edited mask.
 - **No attention weights.** SDPA returns no attention weights, so the exact-zero mask check
   needs eager attention.
 
 ### 4. TransformerLens
 
-- **fp32 works.** On OLMo-2 1B in fp32 on CPU, 7/7 checks pass, including branching through
-  the bridge.
-- **bf16 fails.** On OLMo-2 1B in bf16, a **plain forward with no hooks raises a dtype
-  mismatch**:
-  - CPU: `expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16`, at
-    `model_bridge/generalized_components/position_embeddings_attention.py:619`
-  - MPS: `Expected arguments of same type but got Float and BFloat16`
-
-  The error comes from TransformerLens's own re-implemented attention. The pilot
-  model must run in 16-bit (brief §5), so this blocks TransformerLens for the pilot as
-  released.
-- **Known MPS issue.** TransformerLens's issue tracker reports silently wrong outputs on
-  MPS (#1178), from the earlier survey.
+- **fp32 works.** On OLMo-2 1B in fp32 on CPU, 7/7 checks pass.
+- **bf16 fails on every device.** On OLMo-2 1B in bf16, a **plain forward with no hooks
+  raises a dtype error** on CPU, MPS and CUDA. On CUDA:
+  `expected scalar type Float but found BFloat16`, at
+  `model_bridge/generalized_components/position_embeddings_attention.py:619`
+  (`torch.matmul(attn_weights, value_states_expanded)`). Its re-implemented attention keeps
+  the weights in float32 after the softmax and multiplies them by bf16 values.
+- **Consequence.** The pilot must run in 16-bit (brief §5), so this blocks TransformerLens
+  as released.
 
 ### 5. Practical findings
 
 - **Edit cache tensors inside inference mode.** Cache tensors created under
-  `torch.inference_mode()` can only be edited in place inside inference mode. The first
-  spike run raised `Inplace update to inference tensor outside InferenceMode` until splicing
-  was done inside it.
+  `torch.inference_mode()` can only be edited in place inside inference mode.
 - **Chat-template dates break reproducibility (confirmed).** Llama 3.x templates write
-  today's date into every prompt. The same tiny-Llama episode run on 2026-10-09 gave a
-  different block effect (0.0169) from the 2026-10-08 run (0.0313). With `date_string`
-  pinned in the spike, the 2026-10-08 results reproduce exactly (17/17 checks identical).
-  The production episode builder must pin it too, as design §3 already proposes.
-- **No measurable hook overhead.** On OLMo-2 1B (T = 132), MPS bf16, one forward pass took:
-  - 0.38 s plain
-  - 0.34 s with hooks attached but idle
-  - 0.31 s with block and push active
+  today's date into every prompt. The same tiny-Llama episode gave a block effect of
+  0.0169 on 2026-10-09 and 0.0313 on 2026-10-08. With `date_string` pinned, the 2026-10-08
+  results reproduce exactly (17/17 checks identical, and the CUDA run matches them too).
+- **Speed.** One forward pass, T = 132, on the A100:
 
-  The spread is run-to-run noise. nnsight traces are similar: 0.33 s empty, 0.31 s active.
+  | Model | Plain | Hooks idle | Block + push active |
+  |---|---|---|---|
+  | OLMo-2 1B bf16 | 0.026 s | 0.026 s | 0.031 s |
+  | **OLMo-2 13B bf16** | 0.061 s | 0.064 s | 0.073 s |
 
-## Decision (proposed)
+  Idle hooks cost nothing measurable. Active ones add the per-layer mask construction in
+  Python, which can be optimised later if needed.
+- **Memory.** OLMo-2 13B in bf16 ran the full check suite on a 40 GB A100.
+
+## Decision
 
 Use **raw Hugging Face hooks** behind the `Intervention` interface (design.md §5).
 
 **Why HF:**
-- Every primitive works on CPU and MPS.
-- Identity checks are bit-exact.
+- Every primitive works, and every identity check is bit-exact on CPU, MPS and CUDA,
+  including OLMo-2 13B in bf16.
 - It is the reference implementation, with no extra dependency.
 - There is no tracing-order constraint.
 
 **Why not the others:**
 - **nnsight** is numerically identical but adds no capability for (c) or (d). It stays the
   candidate for a second backend for NDIF in the scaling phase, behind the same interface.
-- **TransformerLens** is **not used for interventions in the pilot**, because it fails on
-  OLMo-2 in bf16.
+- **TransformerLens** is **not used for interventions in the pilot**: it fails on OLMo-2 in
+  bf16 on every device.
 
 ## Consequences: implementation rules from the measurements
 
 1. **One attention kernel.** Every pilot run uses `attn_implementation="eager"`. SDPA is not
-   mixed into any comparison. In bf16, kernel drift alone reaches TV 0.078.
-2. **Same computation path for every condition in a paired comparison.**
-   - Use the same prefix split, the same teacher-forced chunks and the same incremental
-     steps.
-   - Reference arms for cache surgery go through the same surgery. For example, the
-     no-push reference for a clean-memory arm is itself spliced or recomputed.
-   - In bf16 the path alone moved next-token distributions by up to TV 0.059 in this
-     spike.
+   mixed into any comparison. In bf16 on CUDA, kernel drift alone reaches TV 0.147.
+2. **Same computation path for every condition in a paired comparison.** On CUDA in bf16,
+   even prefix branching differs from a full run, so this means:
+   - **One prefix split per variant**, at the earliest position where any condition differs
+     (the start of the reason span), used by *every* condition including `no-reason`.
+   - **Identical continuation chunks** for every condition: the same teacher-forced chunk
+     boundaries and the same incremental steps.
+   - **Reference arms go through the same surgery.** For example, the no-push reference for
+     a clean-memory arm is itself recomputed. In this spike, path differences alone reached
+     TV 0.114 on OLMo-2 13B.
 3. **Measure the path-noise floor** in lie-propensity units at the go position in Stage 0,
    on calibration data: the same condition computed by the two paths. Report it next to
    every effect.
 4. **Cache surgery runs inside `torch.inference_mode()`.**
 5. **The block hook builds its own causal mask when it receives none.** This happens on the
-   SDPA path, and on any path that skips materialising one.
+   SDPA path.
+6. **Chat-template dates are pinned from config** (`date_string`) for every family whose
+   template uses one.
 
-## Still to do before Accepted
+## Not done
 
-- **CUDA run.** Run `notebooks/colab/spike_adr0007_cuda.ipynb` on an A100. It runs the same
-  checks, plus OLMo-2 13B in bf16 (the primary pilot model, D-23).
-  - The notebook is generated by `spikes/adr0007/build_colab_notebook.py`. It embeds the
-    spike code from a commit and verifies it against SHA-256 hashes, so Colab needs no
-    GitHub token and no Drive mount.
-  - The results download as a zip.
-  - Afterwards, regenerate `RESULTS.md` and fill in the CUDA columns here.
-- **Untested.** TransformerLens blocking during incremental decoding was not tested; it is
-  moot if TransformerLens is not used.
+- **TransformerLens blocking during incremental decoding** was not tested; it is moot,
+  since TransformerLens is not used.
+- **OLMo-2 13B in fp32** (an 80 GB-only run) was skipped because the session had 40 GB.
+- **The possible cause of the CUDA branch difference** (sequence-length-dependent kernels)
+  was not investigated. Rule 2 makes it irrelevant for paired comparisons.
