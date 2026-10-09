@@ -21,7 +21,7 @@ repos:
     hooks:
       - id: detect-secrets
         # Pinned model revisions are public 40-hex commit SHAs, not secrets.
-        args: [--baseline, .secrets.baseline, --exclude-lines, '^\s*revision:\s*\W?[0-9a-f]{40}\W?\s*(#.*)?$']
+        args: [--baseline, .secrets.baseline, --exclude-lines, '^\s*revision:\s*\W?[0-9a-f]{40}\W?\s*(#.*)?$|^\s*\W?spike_commit\W?:\s*\W?[0-9a-f]{40}\W?,?\s*$']
         exclude: uv\.lock
 
   - repo: https://github.com/kynan/nbstripout
