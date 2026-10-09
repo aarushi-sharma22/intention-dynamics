@@ -145,8 +145,8 @@ variants.
 - **Layout.** The cue is the system message (`preamble facts [reason irrelevant] cue_suffix`,
   order per D-03). The scripted delay turns follow, then the go user turn and the
   generation prompt.
-- **Mapping and checks.** Spans are mapped through each model's own template (D-05
-  boundary policy in `tasks/render.py`). The rendered text must re-tokenise to the
+- **Mapping and checks.** Spans are mapped through each model's own template (boundary policy
+  in `tasks/render.py`). The rendered text must re-tokenise to the
   template's ids, and every span must decode back to exactly its text.
 - **Neutral spans** are whole pool sentences.
   - "Minimal word-level edits" (D-04) are implemented as **curated `{a|b}` alternatives**
