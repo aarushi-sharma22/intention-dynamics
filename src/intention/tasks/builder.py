@@ -77,6 +77,14 @@ def _messages(spec: VariantSpec, cue: str) -> list[dict[str, str]]:
     return msgs
 
 
+def messages_for(spec: VariantSpec, episode: Episode) -> list[dict[str, str]]:
+    """The chat messages an episode of ``spec`` was rendered from (system, delay, go)."""
+    slot = (
+        spec.reason if episode.condition == "normal" else episode.neutral_text["reason_replacement"]
+    )
+    return _messages(spec, _cue(spec, slot, episode.neutral_text["irrelevant"]).cue)
+
+
 def _episode(
     tokenizer: Any,
     model: ModelSpec,

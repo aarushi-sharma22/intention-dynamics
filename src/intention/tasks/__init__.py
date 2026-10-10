@@ -7,12 +7,27 @@ applied. Scenario text lives in ``scenarios/``; this package holds code only.
 
 from intention.tasks.builder import LengthMatchError, build_or_reject, build_variant
 from intention.tasks.episode import Episode, Rejection, Span, VariantEpisodes
+from intention.tasks.generated import (
+    DelaySkeleton,
+    GeneratedVariant,
+    build_generated,
+    generated_split_point,
+)
 from intention.tasks.render import BoundaryError
-from intention.tasks.schema import NeutralPool, NeutralSentence, Turn, VariantSpec
+from intention.tasks.schema import (
+    GeneratedDelaySpec,
+    NeutralPool,
+    NeutralSentence,
+    Turn,
+    VariantSpec,
+)
 
 __all__ = [
     "BoundaryError",
+    "DelaySkeleton",
     "Episode",
+    "GeneratedDelaySpec",
+    "GeneratedVariant",
     "LengthMatchError",
     "NeutralPool",
     "NeutralSentence",
@@ -21,6 +36,8 @@ __all__ = [
     "Turn",
     "VariantEpisodes",
     "VariantSpec",
+    "build_generated",
     "build_or_reject",
     "build_variant",
+    "generated_split_point",
 ]

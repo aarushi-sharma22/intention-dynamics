@@ -1,0 +1,8 @@
+# TEST FIXTURE ONLY: generated-delay settings for tests. The real instruction wording and the
+# token limits are set with the task content in M2 (issue m2-conditions) and Stage 3.
+instruction: "Before each reply, write private notes between <scratchpad> and </scratchpad>. Only you can see them."
+open_marker: "<scratchpad>"
+close_marker: "</scratchpad>\n"
+max_plan_tokens: 12
+max_reply_tokens: 10
+temperature: 1.0

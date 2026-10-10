@@ -72,6 +72,34 @@ class VariantSpec(_Strict):
         return self
 
 
+class GeneratedDelaySpec(_Strict):
+    """Generated-delay settings (D-11), fixed in config and identical across a variant's
+    conditions.
+
+    Each assistant delay turn is written by the model: ``open_marker`` (forced), private
+    notes (sampled: the plan), ``close_marker`` (forced), then a reply (sampled) that ends
+    when the model closes its turn. ``instruction`` is appended to the cue and introduces
+    the scratchpad. Notes and replies are cut at the token limits.
+    """
+
+    instruction: str = Field(min_length=1)
+    open_marker: str = Field(min_length=1)
+    close_marker: str = Field(min_length=1)
+    max_plan_tokens: int = Field(ge=1)
+    max_reply_tokens: int = Field(ge=1)
+    temperature: float = Field(ge=0.0)  # 0 means greedy
+
+    @model_validator(mode="after")
+    def _markers(self) -> GeneratedDelaySpec:
+        if not self.open_marker.strip() or not self.close_marker.strip():
+            raise ValueError("markers must contain non-whitespace text")
+        if self.open_marker.strip() == self.close_marker.strip():
+            raise ValueError("the opening and closing markers must differ")
+        if self.close_marker.strip() in self.open_marker:
+            raise ValueError("the closing marker must not occur inside the opening marker")
+        return self
+
+
 class NeutralSentence(_Strict):
     """A neutral sentence; ``{a|b}`` marks curated word-level alternatives (D-04)."""
 
