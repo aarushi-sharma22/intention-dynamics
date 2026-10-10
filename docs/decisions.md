@@ -48,3 +48,5 @@ O-1 and O-2 by D-15, O-4 by D-18, O-5 by D-19, O-6 by D-20, O-7 by D-21, O-8 by 
 | O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 | issue `m2-decision` |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 | issue `m4-decision` |
 | O-10 | Should the Part 2 push-layer sweep be restricted to L ≤ n_layers − 3? A push at layer L reaches later tokens' memory only at layers ≥ L + 2 (measured), so persistence is untestable for higher pushes. Engineering recommendation: yes. | #12 measurement | Stage 3 | issue `m4-calibrate` |
+| O-11 | Route for judging plan re-statements (D-11) within the free tier: local judge on every run with a Gemini validation sample, a smaller generated-mode grid, several transcripts per request, or a paid fallback (D-15) | docs/forecast.md §3 | before the prereg | issue `m5-prereg` |
+| O-12 | Which local open model is the second judge? Proposal (design §12): a family different from both the model under test and the Gemini judge | D-15 | Stage 1 | issue `m3-judge` |
