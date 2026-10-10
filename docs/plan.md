@@ -31,6 +31,7 @@ Model registry, episodes, interventions, behaviour measures, runners; correctnes
 | `m1-push` | Push: residual-stream add at a layer output with a per-token size | type:infra, priority:high | `m1-branching` | 1.5d |
 | `m1-cache` | Cache surgery: splice and clean memory | type:infra, priority:high | `m1-push` | 2d |
 | `m1-fork` | Fork-and-ask at delay checkpoints | type:infra, priority:medium | `m1-propensity`, `m1-branching` | 1d |
+| `m1-fork-hold` | Fork-and-ask during an active push: optional hold of the push on the go-question tokens | type:infra, priority:high | `m1-fork` | 0.5d |
 | `m1-generated` | Generated-delay mode with common random numbers and the structural scratchpad | type:infra, priority:medium | `m1-block`, `m1-push` | 2d |
 | `m1-runner` | Runner base: run IDs, atomic writes, resume, checkpointing | type:infra, priority:high | `m1-models` | 1.5d |
 | `m1-tracking` | W&B tracking helper and artifact manifests | type:infra, priority:medium | `m1-runner` | 1d |

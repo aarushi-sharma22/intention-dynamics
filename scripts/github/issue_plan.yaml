@@ -222,6 +222,22 @@ issues:
     acceptance:
       - "Test: fork at the final checkpoint equals the go reading of the full episode"
       - "Original cache is unchanged after a fork"
+  - key: m1-fork-hold
+    title: "Fork-and-ask during an active push: optional hold of the push on the go-question tokens"
+    milestone: "M1 Core library and tests"
+    labels: ["type:infra", "priority:high"]
+    estimate: "0.5d"
+    depends_on: [m1-fork]
+    goal: >
+      Add an explicit option, off by default, that holds each active push at its current
+      value (its size at the last token before the checkpoint) on the appended go-question
+      tokens. Part 2 needs it for the during-push reference (the denominator of persistence),
+      and Part 3 needs it at every ramp checkpoint. Requested by Aarushi on 2026-10-09,
+      before any further push work.
+    acceptance:
+      - "Test: with the option off, a fork during a push refuses"
+      - "Test: with the option on, the appended tokens receive exactly the held value"
+      - "Test: a fork taken after the push window ends is unchanged by the option"
   - key: m1-generated
     title: "Generated-delay mode with common random numbers and the structural scratchpad"
     milestone: "M1 Core library and tests"
