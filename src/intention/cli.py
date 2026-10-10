@@ -4,8 +4,8 @@ Subcommands:
     config show   compose, validate and print an experiment config
     models list   list the model registry (configs/models/*.yaml)
     models check  print a model's memory estimate on this device; exit 3 if it won't run here
-
-Stage runners are added as ``intention run <stage> --config ...`` in later milestones.
+    poc STEP      run one step of the PoC (D-27, D-28): screen, select, freetext, judge, label,
+                  meter, calibrate, freeze, parts, analyse
 """
 
 from __future__ import annotations
@@ -102,7 +102,85 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--batch", type=int, default=1)
     check.add_argument("--margin", type=float, default=0.9, help="usable fraction of the budget")
     check.set_defaults(func=_models_check)
+
+    poc = sub.add_parser("poc", help="run one step of the PoC (D-27, D-28)")
+    poc.add_argument("step", choices=POC_STEPS)
+    poc.add_argument(
+        "config", help="path to the PoC experiment YAML, e.g. configs/experiments/poc.yaml"
+    )
+    poc.add_argument(
+        "--defaults",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="extra config part to merge, e.g. runtime/colab (repeatable)",
+    )
+    poc.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="run from an uncommitted tree (recorded in provenance)",
+    )
+    poc.add_argument(
+        "--rpm",
+        type=float,
+        default=5.0,
+        help="judge: requests per minute, at or below your AI Studio limit",
+    )
+    poc.add_argument(
+        "--measured-call-s",
+        type=float,
+        default=None,
+        help="calibrate: measured seconds per model call, for the D-28 throughput rule",
+    )
+    poc.set_defaults(func=_poc)
     return parser
+
+
+POC_STEPS = (
+    "screen",
+    "select",
+    "freetext",
+    "judge",
+    "label",
+    "meter",
+    "calibrate",
+    "freeze",
+    "parts",
+    "analyse",
+)
+
+
+def _poc(args: argparse.Namespace) -> int:
+    # Imported here, not at the top, so `config show` and `models` stay free of torch.
+    import json  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    from intention.labelling.audit import label_session  # noqa: PLC0415
+    from intention.labelling.judge import FakeJudge, GeminiJudge  # noqa: PLC0415
+    from intention.runners.poc import Poc  # noqa: PLC0415
+
+    config = load_config(args.config, args.defaults)
+    repo = Path(args.config).resolve().parents[2]
+    poc = Poc(config, repo, allow_dirty=args.allow_dirty)
+    if args.step == "label":
+        todo = poc.decision("judge")["audit_todo"]
+        added = label_session(todo, poc.dir / "labels_human.jsonl")
+        print(f"added {added} labels; {poc.dir / 'labels_human.jsonl'}")
+        return 0
+    if args.step == "judge":
+        j = config.study.judge if config.study else None
+        judge = (
+            GeminiJudge(j.model_id, rpm=args.rpm) if j and j.provider == "gemini" else FakeJudge()
+        )
+        result = poc.judge(judge)
+        print(json.dumps({"labelled": len(result["labels"]), "audit": len(result["audit_todo"])}))
+        return 0
+    if args.step == "calibrate":
+        result = poc.calibrate(measured_call_s=args.measured_call_s)
+    else:
+        result = getattr(poc, args.step)()
+    print(json.dumps(result, indent=1, default=str)[:4000])
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

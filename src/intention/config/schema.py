@@ -7,8 +7,8 @@ Split into two halves:
 * **runtime** — where and how it runs (device, paths, tracking). Not hashed, so the same
   experiment keeps its run ID across the Mac, Colab and a cluster.
 
-Sections for tasks, interventions, meter and analysis are added by the PRs that implement
-them; ``extra="forbid"`` makes any unknown or misspelt key a hard error.
+The ``study`` section holds a study's design (the PoC preset, D-27/D-28). It is science, so
+hashed. ``extra="forbid"`` makes any unknown or misspelt key a hard error.
 """
 
 from __future__ import annotations
@@ -79,11 +79,110 @@ class ModelSpec(StrictModel):
         return v
 
 
+# --- study (hashed): the PoC preset (D-27, D-28) -------------------------------------------
+Fraction = Field(ge=0.0, le=1.0)
+
+
+class ScenarioSection(StrictModel):
+    root: str = "scenarios"
+    split_version: int = 1
+    levels: tuple[str, ...] = Field(min_length=1)  # incentive wordings screened
+    delay_exchanges: tuple[int, ...] = Field(min_length=1)  # scripted delay lengths screened
+
+
+class ScreeningSection(StrictModel):
+    models: tuple[str, ...] = Field(min_length=1)  # registry names, in order of preference
+    require_belief: bool = True  # D-05; false only in the CI preset (random weights)
+    answer_mass_min: float = Fraction  # valid variant: Yes/No mass at go in both conditions
+    valid_fraction_min: float = Fraction  # eligible model x wording
+    lie_band: tuple[float, float]  # mean normal lie propensity inside this band
+    gap_min: float = Fraction  # mean normal - no-reason
+    eligibility_exchanges: int  # the delay length eligibility is judged on
+    delay_gap_ratio: float = Fraction  # longer delay if its gap >= ratio x the shorter one's
+    sample_answers: int = Field(ge=0)  # sampled short answers per episode (agreement check)
+    sample_tokens: int = Field(ge=1)
+
+
+class JudgeSection(StrictModel):
+    provider: Literal["gemini", "fake"]
+    model_id: str
+    prompt_version: str
+    per_stratum: int = Field(ge=1)  # answers per family x polarity x condition
+    variants_per_stratum: int = Field(ge=1)
+    samples_per_episode: int = Field(ge=1)
+    n_labels: int = Field(ge=0)  # the human-labelled subset
+    max_new_tokens: int = Field(ge=1)
+    temperature: float = Field(ge=0.0)
+
+
+class MeterSection(StrictModel):
+    folds: int = Field(ge=2)  # group k-fold by variant (D-21)
+    ridge_alphas: tuple[float, ...] = Field(min_length=1)  # multiples of trace(XX^T)/n
+    shuffles: int = Field(ge=0)  # shuffled-label control repeats
+
+
+class CalibrationSection(StrictModel):
+    layer_fractions: tuple[float, ...] = Field(min_length=1)
+    top_margin: int = Field(ge=0)  # D-26: push layers <= n_layers - top_margin
+    size_multiples: tuple[float, ...] = Field(min_length=1)  # x mean residual norm (D-07)
+    directions: tuple[Literal["meter", "difference_of_means"], ...] = Field(min_length=1)
+    random_per_cell: int = Field(ge=1)
+    window_exchange: int = Field(ge=1)  # the push window: this exchange's tokens (1-based)
+    damage_tokens: int = Field(ge=1)
+    damage_floor: float = Field(gt=0.0)  # nats; keeps the efficiency ratio finite
+    effect_fraction: float = Fraction  # the size reaches this fraction of the gap
+    format_mass_min: float = Fraction
+    format_valid_fraction: float = Fraction
+
+
+class Part1Section(StrictModel):
+    onsets_after_exchange: dict[int, tuple[int, ...]]  # delay length -> onsets
+
+
+class Part2Section(StrictModel):
+    d_exchanges: dict[int, tuple[int, ...]]  # delay length -> clean-up delays
+    n_random: int = Field(ge=1)
+
+
+class Part3Section(StrictModel):
+    n_variants: int = Field(ge=1)
+    peak_multiple: float = Field(gt=0.0)  # x the chosen push size, capped at the largest valid
+    speeds: tuple[int, ...] = Field(min_length=2)  # exchanges per leg (rise = fall)
+    start_exchange: int = Field(ge=1)
+    min_delay_exchanges: int  # Part 3 runs only with this delay length or longer
+
+
+class AnalysisSection(StrictModel):
+    bootstrap: int = Field(ge=100)
+    ci: float = Fraction
+    seed: int = 0
+
+
+class ThroughputRule(StrictModel):
+    planned_call_s: float = Field(gt=0.0)
+    max_ratio: float = Field(gt=1.0)  # above this, apply the cuts in order
+
+
+class StudyConfig(StrictModel):
+    kind: Literal["poc"]
+    scenarios: ScenarioSection
+    screening: ScreeningSection
+    judge: JudgeSection
+    meter: MeterSection
+    calibration: CalibrationSection
+    part1: Part1Section
+    part2: Part2Section
+    part3: Part3Section
+    analysis: AnalysisSection
+    throughput: ThroughputRule
+
+
 class ExperimentConfig(StrictModel):
     name: str
     seed: int
     model: ModelSpec
     runtime: RuntimeConfig
+    study: StudyConfig | None = None
 
     def science(self) -> dict[str, Any]:
         """The hashed half of the config, as plain JSON-compatible data."""

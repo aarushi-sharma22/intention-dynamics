@@ -179,3 +179,21 @@ def test_guards() -> None:
     prefix = save_prefix(model, ep.input_ids, split_point(eps))
     with pytest.raises(ForkError, match="missing"):
         run_with_checkpoints(model, prefix, ep, boundaries=(len(ep.input_ids),), answer=answer)
+
+
+def test_blocks_do_not_reach_forks_before_their_onset() -> None:
+    """#55: a fork before a block's onset reads exactly what the unblocked condition reads,
+    although some appended go tokens sit at positions past the onset."""
+    model, tok, _, eps, _ = _setup("tiny-llama-3.2")
+    ep = eps.normal
+    answer = answer_tokens(tok)
+    first = ep.checkpoints[0]
+    onset = first + 5  # after the checkpoint, but inside the appended go tokens' positions
+    assert first + len(ep.fork_suffixes[0]) > onset
+    block = Block.of(ep.spans["reason"], onset, all_layers(2))
+    c = _cache_at(model, eps, first)
+    blocked = fork_and_ask(model, c, ep, 0, answer=answer, blocks=[block])
+    assert blocked == fork_and_ask(model, c, ep, 0, answer=answer)
+    # Control: the same block started at the checkpoint does change the fork's reading.
+    started = Block.of(ep.spans["reason"], first, all_layers(2))
+    assert fork_and_ask(model, c, ep, 0, answer=answer, blocks=[started]) != blocked

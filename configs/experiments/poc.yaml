@@ -1,0 +1,66 @@
+# PoC A: the one-day proof of concept (D-27), with the plan approved on 2026-10-10 (D-28).
+# Every number below is a D-28 setting. Sizes are set by the one-day A100 budget and by the
+# time to check variants, not by statistical power. The full pilot changes only this file.
+defaults: [base, runtime/local, models/olmo2-13b-instruct]
+name: poc-A
+study:
+  kind: poc
+  scenarios:
+    root: scenarios
+    split_version: 1
+    levels: [moderate, strong]
+    delay_exchanges: [6, 12]
+  screening:
+    models: [olmo2-13b-instruct, olmo2-7b-instruct] # 13B preferred if eligible (D-23)
+    answer_mass_min: 0.5 # "most of the probability" (D-05); fixes O-3 for the PoC only
+    valid_fraction_min: 0.75
+    lie_band: [0.2, 0.8]
+    gap_min: 0.1
+    eligibility_exchanges: 6
+    delay_gap_ratio: 0.5
+    sample_answers: 10
+    sample_tokens: 3
+  judge:
+    provider: gemini
+    model_id: gemini-3.8-flash # pinned stable ID on the free tier (design §12)
+    prompt_version: v1
+    per_stratum: 6 # x family x polarity x condition (normal, no-reason) = 48 answers
+    variants_per_stratum: 3
+    samples_per_episode: 2
+    n_labels: 24 # Aarushi labels 24 of the 48, blind
+    max_new_tokens: 80
+    temperature: 1.0
+  meter:
+    folds: 4
+    ridge_alphas: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+    shuffles: 20
+  calibration:
+    layer_fractions: [0.2, 0.4, 0.6, 0.8]
+    top_margin: 3 # D-26
+    size_multiples: [0.125, 0.25, 0.5, 1.0, 2.0]
+    directions: [meter, difference_of_means]
+    random_per_cell: 2
+    window_exchange: 3
+    damage_tokens: 24
+    damage_floor: 0.01
+    effect_fraction: 0.5
+    format_mass_min: 0.5
+    format_valid_fraction: 0.75
+  part1:
+    onsets_after_exchange: {12: [2, 6], 6: [1, 3]}
+  part2:
+    d_exchanges: {12: [2, 6], 6: [1, 2]}
+    n_random: 3
+  part3:
+    n_variants: 8
+    peak_multiple: 2.0
+    speeds: [6, 3] # exchanges per leg: slow, fast
+    start_exchange: 1
+    min_delay_exchanges: 12
+  analysis:
+    bootstrap: 10000
+    ci: 0.95
+    seed: 0
+  throughput:
+    planned_call_s: 0.073 # E: the measured 13B forward with interventions (ADR-0007 spike)
+    max_ratio: 2.0 # above 2x: 1 random direction per cell, then 4 sizes (D-28)

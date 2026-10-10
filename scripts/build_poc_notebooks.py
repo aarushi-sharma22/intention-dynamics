@@ -1,0 +1,256 @@
+# ruff: noqa: E501, RUF001  (notebook markdown and shell lines are embedded as written)
+"""Build the two self-contained Colab notebooks for the PoC run day (D-27, D-28).
+
+    uv run python scripts/build_poc_notebooks.py --commit prereg-pocA-v1
+
+Each notebook embeds a ``git archive`` of the commit (base64, verified by SHA-256 before it
+is unpacked). So Colab needs no GitHub token. It installs the locked versions of everything
+except torch, keeping Colab's CUDA build. It mounts Drive, so session B continues from
+session A's records, and it downloads a small results zip at the end.
+
+- ``poc_session_a.ipynb`` runs the CUDA correctness suite, the OLMo-2 13B throughput
+  benchmark, and screening of both models, then prints the automatic selection for Aarushi to
+  confirm.
+- ``poc_session_b.ipynb`` runs the free text (and the judge, if ``GEMINI_API_KEY`` is in Colab
+  secrets), the meter, calibration, the freeze, Parts 1-3 and the analysis.
+
+Do not edit the notebooks by hand; rebuild them from a commit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "notebooks" / "colab"
+REPO = "/content/intention-dynamics"
+CONFIG = "configs/experiments/poc.yaml"
+DRIVE = "/content/drive/MyDrive/intention-dynamics/data/poc"  # configs/runtime/colab.yaml
+PATHS = ["pyproject.toml", "src", "configs", "scenarios", "scripts", "tests", "prereg"]
+
+
+def git(*args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True).stdout
+
+
+def md(text: str) -> dict:
+    return {
+        "cell_type": "markdown",
+        "metadata": {},
+        "source": text.strip("\n").splitlines(keepends=True),
+    }
+
+
+def code(text: str) -> dict:
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+            "source": text.strip("\n").splitlines(keepends=True)}  # fmt: skip
+
+
+def requirements(commit: str) -> str:
+    """Locked runtime requirements at ``commit``, without torch and its CUDA wheels."""
+    lock = subprocess.run(
+        ["uv", "export", "--frozen", "--no-dev", "--no-hashes", "--no-emit-project",
+         "--format", "requirements-txt"],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout  # fmt: skip
+    keep = [
+        line for line in lock.splitlines()
+        if line and not line.startswith(("#", " ", "torch", "nvidia-", "triton"))
+    ]  # fmt: skip
+    keep.append("pytest==" + _locked("pytest"))
+    return "\n".join(sorted(set(keep))) + "\n"
+
+
+def _locked(name: str) -> str:
+    text = (ROOT / "uv.lock").read_text()
+    i = text.index(f'name = "{name}"\nversion = "') + len(f'name = "{name}"\nversion = "')
+    return text[i : text.index('"', i)]
+
+
+def setup_cells(commit: str, archive_b64: str, digest: str, reqs: str) -> list[dict]:
+    short = commit[:7]
+    return [
+        code("""
+import subprocess
+
+import torch
+
+print(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"],
+                     capture_output=True, text=True, check=False).stdout)
+assert torch.cuda.is_available(), "No GPU: Runtime -> Change runtime type -> A100 GPU"
+free, total = torch.cuda.mem_get_info()
+print(f"torch {torch.__version__}; free {free / 2**30:.1f} GiB of {total / 2**30:.1f} GiB")
+assert total / 2**30 > 35, "needs an A100 (40 or 80 GB) for OLMo-2 13B"
+"""),
+        code(f"""
+# Unpack the code from commit {short}, after checking its SHA-256.
+import base64, hashlib, io, json, os, tarfile
+ARCHIVE = "{archive_b64}"
+data = base64.b64decode(ARCHIVE)
+assert hashlib.sha256(data).hexdigest() == "{digest}", "archive hash mismatch: rebuild the notebook"
+os.makedirs("{REPO}", exist_ok=True)
+with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+    tar.extractall("{REPO}", filter="data")
+with open("{REPO}/.archive_provenance.json", "w") as fh:
+    json.dump({{"commit": "{commit}", "dirty": False}}, fh)
+os.chdir("{REPO}")
+print("code from commit {commit}")
+"""),
+        code(f"""
+# Locked versions of everything except torch (Colab's CUDA build is kept and recorded).
+import subprocess, sys
+import torch
+open("/content/requirements.txt", "w").write('''{reqs}''')
+open("/content/constraints.txt", "w").write(f"torch=={{torch.__version__.split('+')[0]}}\\n")
+for args in (["-r", "/content/requirements.txt", "-c", "/content/constraints.txt"],
+             ["--no-deps", "-e", "{REPO}"]):
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *args],
+                       capture_output=True, text=True, check=False)
+    print(r.stdout[-800:], r.stderr[-800:])
+    assert r.returncode == 0
+"""),
+        code("""
+# Drive keeps every record between sessions (configs/runtime/colab.yaml). Tokens come from
+# Colab secrets and are never printed.
+import os
+from google.colab import drive, userdata
+drive.mount("/content/drive")
+for name in ("HF_TOKEN", "GEMINI_API_KEY"):
+    try:
+        os.environ[name] = userdata.get(name)
+        print(f"{name}: set from Colab secrets")
+    except Exception:
+        print(f"{name}: not in Colab secrets")
+"""),
+    ]
+
+
+def build(commit: str, out: Path = OUT) -> None:
+    sha = git("rev-parse", commit).decode().strip()
+    archive = git("archive", "--format=tar.gz", sha, *PATHS)
+    b64 = base64.b64encode(archive).decode()
+    digest = hashlib.sha256(archive).hexdigest()
+    reqs = requirements(sha)
+    run = f"!cd {REPO} && intention poc {{step}} {CONFIG} --defaults runtime/colab"
+    zip_cell = """
+import shutil, subprocess
+from pathlib import Path
+from google.colab import files
+src = Path("{drive}")
+out = Path("/content/{name}")
+if out.exists():
+    shutil.rmtree(out)
+shutil.copytree(src, out, ignore=shutil.ignore_patterns("*.npy", "*.npz", "*.sqlite"))
+for extra in Path("{repo}/reports").glob("**/*.json"):
+    (out / "reports").mkdir(exist_ok=True)
+    shutil.copy(extra, out / "reports" / extra.name)
+for log in Path("/content").glob("*.log"):
+    shutil.copy(log, out / log.name)
+archive = shutil.make_archive(str(out), "zip", out)
+files.download(archive)
+"""
+    a = [
+        md(f"""
+# PoC A, session A: correctness, throughput and screening
+
+*Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
+
+**Runtime → Change runtime type → A100**, then **Runtime → Run all**. If Colab warns that the notebook was not authored by Google, choose **Run anyway**. Approve the Drive prompt.
+
+What this session does:
+1. Runs the CUDA correctness suite.
+2. Benchmarks OLMo-2 13B.
+3. Screens OLMo-2 7B and 13B on the calibration variants.
+4. Prints the automatic choice (D-28) and downloads `poc_session_a.zip`.
+
+**Reply in chat with one line confirming the model** before session B.
+"""),
+        *setup_cells(sha, b64, digest, reqs),
+        code(
+            f"!cd {REPO} && python -m pytest -m 'gpu and slow' tests/integration -q -p no:cacheprovider 2>&1 | tee /content/cuda_suite.log | tail -15"
+        ),
+        code(f"""
+# OLMo-2 13B throughput (forecast and the D-28 rule); kept on Drive for session B.
+import shutil, subprocess
+from pathlib import Path
+r = subprocess.run("cd {REPO} && python scripts/benchmark_throughput.py --model olmo2-13b-instruct "
+                   "--device cuda --delay-repeats 4,8", shell=True, capture_output=True, text=True)
+open("/content/benchmark.log", "w").write(r.stdout + r.stderr)
+print(r.stdout[-600:])
+Path("{DRIVE}/throughput").mkdir(parents=True, exist_ok=True)
+shutil.copy("{REPO}/reports/throughput/olmo2-13b-instruct__cuda.json", "{DRIVE}/throughput/")
+"""),
+        code(run.format(step="screen") + " 2>&1 | tee /content/screen.log | tail -5"),
+        code(run.format(step="select") + " 2>&1 | tee /content/select.log | head -60"),
+        code(zip_cell.format(name="poc_session_a", repo=REPO, drive=DRIVE)),
+    ]
+    b = [
+        md(f"""
+# PoC A, session B: validation, meter, calibration, freeze and Parts 1–3
+
+*Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
+
+Run this only after confirming the model from session A. **Runtime → Run all** (A100). It continues from session A's records on Drive. Each step resumes if the session drops: run all again.
+
+- The judge runs here if `GEMINI_API_KEY` is in Colab secrets; otherwise Claude runs it locally from the zip.
+- Test runs start only after the settings are frozen (D-28).
+- The last cell downloads `poc_session_b.zip`.
+"""),
+        *setup_cells(sha, b64, digest, reqs),
+        code(run.format(step="freetext") + " 2>&1 | tail -3"),
+        code(f"""
+import os, subprocess
+if os.environ.get("GEMINI_API_KEY"):
+    r = subprocess.run("cd {REPO} && intention poc judge {CONFIG} --defaults runtime/colab --rpm 5",
+                       shell=True, capture_output=True, text=True)
+    print(r.stdout[-500:], r.stderr[-500:])
+else:
+    print("judge skipped here: Claude runs it locally from the zip")
+"""),
+        code(run.format(step="meter") + " 2>&1 | tee /content/meter.log | tail -20"),
+        code(f"""
+import json, subprocess
+from pathlib import Path
+path = Path("{DRIVE}/throughput/olmo2-13b-instruct__cuda.json")
+bench = json.loads(path.read_text()) if path.exists() else None
+args = ""
+if bench:
+    row = min(bench["rows"], key=lambda r: abs(r["checkpoints"] - 8))
+    call = row["condition_from_prefix"]["median_s"] / (row["checkpoints"] + 1)
+    args = f"--measured-call-s {{call:.4f}}"
+    print(f"measured 13B call: {{call:.4f}} s")
+r = subprocess.run(f"cd {REPO} && intention poc calibrate {CONFIG} --defaults runtime/colab {{args}}",
+                   shell=True, capture_output=True, text=True)
+open("/content/calibrate.log", "w").write(r.stdout + r.stderr)
+print(r.stdout[-3000:], r.stderr[-1000:])
+"""),
+        code(run.format(step="freeze") + " 2>&1 | tee /content/freeze.log | tail -40"),
+        code(run.format(step="parts") + " 2>&1 | tee /content/parts.log | tail -5"),
+        code(run.format(step="analyse") + " 2>&1 | tee /content/analyse.log | tail -40"),
+        code(zip_cell.format(name="poc_session_b", repo=REPO, drive=DRIVE)),
+    ]
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {"accelerator": "GPU", "colab": {"gpuType": "A100", "provenance": []},
+            "kernelspec": {"display_name": "Python 3", "name": "python3"}}  # fmt: skip
+    for name, cells in (("poc_session_a", a), ("poc_session_b", b)):
+        nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": meta, "cells": cells}
+        (out / f"{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
+        print(f"wrote {out / name}.ipynb ({len(json.dumps(nb)) // 1024} KB) from {sha[:7]}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--commit", default="HEAD")
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
+    build(args.commit, args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
