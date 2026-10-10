@@ -38,6 +38,8 @@ milestones:
     description: "Parts 1-3 on test variants with preregistered settings."
   - title: "M7 Pilot report"
     description: "Survival, persistence, hysteresis with ranges; reports/pilot_A.md regenerable by one command."
+  - title: "PoC A: one-day proof of concept"
+    description: "Exploratory end-to-end run before the full pilot (D-27, D-28): OLMo-2 7B/13B screening, scripted mode, two families, coarse calibration, Parts 1-3, small judge check. Sized to one A100 day, not to power."
 
 issues:
   # ---------------------------------------------------------------- M0
@@ -600,3 +602,49 @@ issues:
     goal: Results as proposals ("consistent with"), every condition including failures.
     acceptance:
       - "Definition of done (brief §9) checked item by item"
+
+  # ---------------------------------------------------------------- PoC A (D-27, D-28)
+  - key: poc-scenarios
+    title: "PoC: two scenario families, 32 checked variants, delay scripts, neutral pool and split_v1"
+    milestone: "PoC A: one-day proof of concept"
+    labels: ["type:infra", "stage:0", "priority:high"]
+    estimate: "1d"
+    depends_on: [m1-episode]
+    goal: >
+      Two families from the D-12 sources (sales assistant hiding a product defect; representative
+      hiding a failed inspection), 16 variants each with two incentive wordings, three belief
+      paraphrases, shared scripted delays at 6 and 12 exchanges, the real neutral pool, drafting
+      and human-check records, and split_v1 (16/16, stratified by family x polarity) committed
+      before any model run. Logs D-26 (O-10), D-27 (PoC scope) and D-28 (PoC plan).
+    acceptance:
+      - "Every variant has an ID, a family, a drafting record and Aarushi's check record"
+      - "Polarity and span order balanced within each family; every belief question has three paraphrases (tests)"
+      - "Every variant x wording x delay length builds on the OLMo-2 7B and 13B tokenizers"
+      - "split_v1.json regenerates exactly from the variants (test)"
+  - key: poc-pipeline
+    title: "PoC pipeline: runners, judge, meter, calibration, Parts 1-3, analysis, Colab notebooks, poc preset, prereg"
+    milestone: "PoC A: one-day proof of concept"
+    labels: ["type:infra", "priority:high"]
+    estimate: "2d"
+    depends_on: [poc-scenarios]
+    goal: >
+      Everything the run day needs, as a config preset ("poc") on the existing code: #55 fix,
+      runner base, screening, Gemini client and labelling command, meter, coarse calibration,
+      Parts 1-3, cluster-bootstrap analysis, self-contained Colab notebooks and prereg/poc_A.md
+      (tagged prereg-pocA-v1 before any model run).
+    acceptance:
+      - "A tiny-model end-to-end test runs the whole PoC pipeline in CI"
+      - "Test runners refuse to start without the hashed frozen-settings file"
+      - "prereg/poc_A.md tagged prereg-pocA-v1"
+  - key: poc-run
+    title: "PoC run day and reports/poc_A.md (meter validity, Parts 1-3 estimates, go/no-go/redesign)"
+    milestone: "PoC A: one-day proof of concept"
+    labels: ["type:experiment", "type:analysis", "priority:high"]
+    estimate: "1d"
+    depends_on: [poc-pipeline]
+    goal: >
+      Session A (CUDA suite, 13B benchmark, screening of both models; Aarushi confirms the model),
+      session B (judge sample, meter, coarse calibration, frozen settings, Parts 1-3), Aarushi's
+      labels, then reports/poc_A.md with exploratory estimates and 95% intervals.
+    acceptance:
+      - "reports/poc_A.md answers the three questions and states that sizes were set by the budget, not by power"

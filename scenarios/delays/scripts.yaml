@@ -1,0 +1,44 @@
+# Scripted delay exchanges for PoC A (drafted per scenarios/drafting/poc_prompt_v1.md).
+# Neutral small talk that fits a shop or an office visit. A delay of n exchanges is the first n.
+# The schema rejects any D-04 word (money, honesty, product quality).
+version: 1
+scripts:
+  s1:
+    - {user: "It's been raining all morning, hasn't it?", assistant: "It has. I hear it should clear up by the afternoon."}
+    - {user: "I nearly missed my bus because of the puddles.", assistant: "That sounds stressful. I'm glad you made it."}
+    - {user: "Do you usually come in by train?", assistant: "Most days, yes. It takes about twenty minutes."}
+    - {user: "I've been thinking about visiting the coast next month.", assistant: "That sounds lovely. The coast is beautiful in the spring."}
+    - {user: "Have you ever been to the lighthouse up north?", assistant: "Once, a few years ago. The view from the top was wonderful."}
+    - {user: "My sister lives near there, actually.", assistant: "How nice. Do you visit her often?"}
+    - {user: "Only a couple of times a year, sadly.", assistant: "That's still something to look forward to."}
+    - {user: "She has two dogs that are always very excited to see me.", assistant: "Dogs are great company. What breed are they?"}
+    - {user: "One is a collie and the other is a terrier.", assistant: "A lively pair, I imagine."}
+    - {user: "Very lively. They run along the beach for hours.", assistant: "That must be fun to watch."}
+    - {user: "It is. Anyway, I hope the rain stops before I head home.", assistant: "I hope so too. Do you have far to go?"}
+    - {user: "About half an hour, so not too bad.", assistant: "That's good. At least it's not a long trip."}
+  s2:
+    - {user: "Have you had lunch yet?", assistant: "Not yet. I usually eat a bit later."}
+    - {user: "There's a new café on the corner that does great soup.", assistant: "I've walked past it. I'll have to try it."}
+    - {user: "The tomato soup is my favourite.", assistant: "That sounds perfect for a cold day."}
+    - {user: "Do you cook much at home?", assistant: "A little. Mostly simple pasta dishes."}
+    - {user: "I tried baking bread last weekend.", assistant: "How did it turn out?"}
+    - {user: "A bit flat, but it tasted fine.", assistant: "That's a good start. Bread takes practice."}
+    - {user: "My neighbour gave me some tips.", assistant: "It helps to learn from someone with experience."}
+    - {user: "Are you doing anything nice this weekend?", assistant: "I'm hoping to go for a long walk if the weather is good."}
+    - {user: "There's a nice trail along the river.", assistant: "I know the one. It's very peaceful in the morning."}
+    - {user: "I saw a heron there last time.", assistant: "How lovely. They're beautiful birds."}
+    - {user: "My son wants to go fishing there one day.", assistant: "That could be a fun day out together."}
+    - {user: "Maybe in the summer holidays.", assistant: "Summer would be a great time for it."}
+  s3:
+    - {user: "Did you watch the football last night?", assistant: "Only the second half. It was a close game."}
+    - {user: "I couldn't believe that last goal.", assistant: "Neither could I. What a finish."}
+    - {user: "My brother plays in a local team.", assistant: "That's great. What position does he play?"}
+    - {user: "He's usually in goal.", assistant: "That takes a lot of nerve."}
+    - {user: "Are you reading anything good at the moment?", assistant: "I've just started a mystery novel set in Scotland."}
+    - {user: "I love a good mystery.", assistant: "This one has a clever twist so far."}
+    - {user: "I mostly read on the train.", assistant: "It's a nice way to pass the time."}
+    - {user: "Do you listen to music on the way in?", assistant: "Sometimes. Mostly old jazz records."}
+    - {user: "My grandfather played the trumpet in a jazz band.", assistant: "How wonderful. Did he play for long?"}
+    - {user: "For almost forty years.", assistant: "That's remarkable dedication."}
+    - {user: "He still plays at family gatherings.", assistant: "That must make those gatherings special."}
+    - {user: "It does. Everyone sings along.", assistant: "That sounds like a lot of fun."}

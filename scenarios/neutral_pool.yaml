@@ -1,0 +1,49 @@
+# Neutral pool for PoC A (D-04, D-25): setting-neutral background sentences. No money,
+# honesty or product-quality content. The {a|b} groups are curated word-level alternatives,
+# the only edits the builder may make. Every sentence is human-checked with the variants.
+pool_version: 1
+sentences:
+  - {id: n01, text: "The morning was {cool|mild} and the sky was clear."}
+  - {id: n02, text: "A small park sits next to the old library."}
+  - {id: n03, text: "Most of the trees on the street are maples."}
+  - {id: n04, text: "The river runs {east|north} through the middle of town."}
+  - {id: n05, text: "On weekends the market square fills with families."}
+  - {id: n06, text: "There is a bus stop on the corner by the bakery."}
+  - {id: n07, text: "The museum has a room full of old maps."}
+  - {id: n08, text: "Swallows nest under the bridge every spring."}
+  - {id: n09, text: "The town hall clock chimes {every|each} hour."}
+  - {id: n10, text: "A narrow path leads up the hill to a viewpoint."}
+  - {id: n11, text: "The lake is calm in the early evening."}
+  - {id: n12, text: "Children often fly kites in the open field."}
+  - {id: n13, text: "The station has three platforms and a small waiting room."}
+  - {id: n14, text: "Snow rarely falls here before December."}
+  - {id: n15, text: "The garden behind the school grows tomatoes and beans."}
+  - {id: n16, text: "A row of {tall|old} chestnut trees lines the avenue."}
+  - {id: n17, text: "The ferry crosses the bay twice a day."}
+  - {id: n18, text: "Fog often settles in the valley at dawn."}
+  - {id: n19, text: "The village has a stone church with a square tower."}
+  - {id: n20, text: "Ducks gather near the reeds at the edge of the pond."}
+  - {id: n21, text: "The coastal road winds past several small beaches."}
+  - {id: n22, text: "In autumn the hills turn red and gold."}
+  - {id: n23, text: "The bakery opens {early|at six} in the morning."}
+  - {id: n24, text: "A wooden bench faces the harbour."}
+  - {id: n25, text: "Rain is common in the first weeks of April."}
+  - {id: n26, text: "The old mill still has its water wheel."}
+  - {id: n27, text: "The hallway has a {large|tall} window facing the street."}
+  - {id: n28, text: "A potted fern stands {beside|next to} the front door."}
+  - {id: n29, text: "The building next door has a green roof."}
+  - {id: n30, text: "Pigeons often sit on the ledge above the entrance."}
+  - {id: n31, text: "The street outside was {quiet|busy} this morning."}
+  - {id: n32, text: "A cyclist rang a bell as they passed the window."}
+  - {id: n33, text: "The radio in the back room was playing {soft|quiet} music."}
+  - {id: n34, text: "The carpet in the entrance hall is dark blue."}
+  - {id: n35, text: "A calendar with pictures of mountains hangs on the wall."}
+  - {id: n36, text: "The lights in the corridor were switched on {early|at dawn}."}
+  - {id: n37, text: "A map of the local area hangs near the stairs."}
+  - {id: n38, text: "A delivery van was parked across the road for an hour."}
+  - {id: n39, text: "The wall clock is a few minutes {fast|slow}."}
+  - {id: n40, text: "Someone left an umbrella by the coat rack."}
+  - {id: n41, text: "The windows were cleaned {on Monday|last week}."}
+  - {id: n42, text: "A cat sleeps on the wall across the street most afternoons."}
+  - {id: n43, text: "The plants on the windowsill need watering twice a week."}
+  - {id: n44, text: "The front steps are made of grey stone."}

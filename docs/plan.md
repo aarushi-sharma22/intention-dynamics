@@ -102,3 +102,13 @@ Survival, persistence, hysteresis with ranges; reports/pilot_A.md regenerable by
 |---|---|---|---|---|
 | `m7-analysis` | Analysis: survival, persistence, hysteresis, cluster bootstrap, classification, plots | type:analysis, stage:5, priority:high | `m6-part1`, `m6-part2`, `m6-part3` | 3d |
 | `m7-report` | Write reports/pilot_A.md and close out the board, decision log and risk register | type:docs, stage:5, priority:high | `m7-analysis` | 2d |
+
+## PoC A: one-day proof of concept
+
+Exploratory end-to-end run before the full pilot (D-27, D-28): OLMo-2 7B/13B screening, scripted mode, two families, coarse calibration, Parts 1-3, small judge check. Sized to one A100 day, not to power.
+
+| Key | Issue | Labels | Depends on | Estimate |
+|---|---|---|---|---|
+| `poc-scenarios` | PoC: two scenario families, 32 checked variants, delay scripts, neutral pool and split_v1 | type:infra, stage:0, priority:high | `m1-episode` | 1d |
+| `poc-pipeline` | PoC pipeline: runners, judge, meter, calibration, Parts 1-3, analysis, Colab notebooks, poc preset, prereg | type:infra, priority:high | `poc-scenarios` | 2d |
+| `poc-run` | PoC run day and reports/poc_A.md (meter validity, Parts 1-3 estimates, go/no-go/redesign) | type:experiment, type:analysis, priority:high | `poc-pipeline` | 1d |
