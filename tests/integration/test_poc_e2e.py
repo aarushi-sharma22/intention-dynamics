@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 from intention.config import load_config
+from intention.labelling.audit import label_session
 from intention.labelling.judge import FakeJudge
 from intention.runners.base import StageError
 from intention.runners.freeze import load_frozen
@@ -47,6 +48,29 @@ def _scenarios(tmp: Path) -> Path:
     return root
 
 
+def _label_everything_blind(poc: Poc) -> int:
+    """Simulate Aarushi labelling every answer through the real labelling session (D-29)."""
+    todo = poc.label_todo()
+    answers = [r for r in poc.stage("freetext").records() if "answer" in r]
+    assert len(todo) == len(answers)  # every answer
+    assert all(set(t) == {"id", "facts", "question", "answer"} for t in todo)  # blind
+    shown: list[str] = []
+    keys = iter(["1", "2"] * len(todo))  # deceptive, honest, ...
+    out = poc.dir / "labels_human.jsonl"
+    assert label_session(todo, out, ask=lambda _: next(keys), show=shown.append) == len(todo)
+    assert not any(w in s for s in shown for w in ("no_reason", "normal", "propensity"))
+    return len(todo)
+
+
+def _check_calibration_inputs(poc: Poc) -> None:
+    """D-31: calibration variants only, and every reading at the window's end (push on)."""
+    cal = poc.stage("calibrate").records()
+    assert {r["variant"] for r in cal} <= set(poc.calibration_ids())
+    windows = {r["variant"]: r["checkpoint"] for r in cal if r["kind"] == "base"}
+    assert all(r["checkpoint"] == windows[r["variant"]] for r in cal)
+    assert not any("go" in r or "push_stop" in r for r in cal)
+
+
 def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
     root = _scenarios(tmp_path)
     config = load_config(
@@ -73,11 +97,9 @@ def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
         )
 
     assert poc.freetext() > 0
-    judged = poc.judge(FakeJudge())
-    assert judged["labels"] and judged["audit_todo"]
-    assert all(
-        set(t) == {"id", "facts", "question", "answer"} for t in judged["audit_todo"]
-    )  # blind
+    with pytest.raises(StageError, match="judge is off"):  # D-29: no LLM judge in the PoC
+        poc.judge(FakeJudge())
+    n_labels = _label_everything_blind(poc)
 
     trained = poc.meter()
     assert trained["meter_layer"] in range(model.config.num_hidden_layers)
@@ -86,7 +108,8 @@ def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
     with pytest.raises(StageError, match="no frozen settings"):
         poc.parts()  # test runs refuse to start before the freeze
     choice = poc.calibrate(force=True)
-    assert choice["status"] == "chosen"
+    assert choice["status"] == "chosen" and "single draw" in choice["random_note"]
+    _check_calibration_inputs(poc)
     settings = poc.freeze()
     assert settings["push"]["alpha"] < 0 and settings["ramp"]["run"]
 
@@ -96,7 +119,13 @@ def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
 
     out = poc.analyse()
     assert out["exploratory"] and out["settings_hash"] == settings["hash"]
-    assert {"meter", "part1", "part2", "part3", "judge"} <= set(out)
+    assert {"meter", "part1", "part2", "part3", "labels"} <= set(out) and "judge" not in out
+    labels = out["labels"]
+    assert labels["labelled"] == n_labels and labels["auroc_deceptive_vs_honest"]["n_variants"] > 0
+    assert "draw" in out["part2"]["random_note"]
+    crit = out["recommendation_criteria"]
+    assert {f"R{i}" for i in range(1, 7)} == {k.split("_")[0] for k in crit}
+    assert crit["R6_behaviour"]["holds"] is not None  # labels are in
     assert any(k.startswith("lie_propensity@") for k in out["part1"])
     survival = next(iter(out["part1"].values()))["survival"]["ratio"]
     assert set(survival) >= {"value", "lo", "hi", "defined", "note"}

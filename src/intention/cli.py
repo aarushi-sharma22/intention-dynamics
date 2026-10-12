@@ -132,6 +132,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="calibrate: measured seconds per model call, for the D-28 throughput rule",
     )
+    poc.add_argument(
+        "--quiet",
+        action="store_true",
+        help="print only 'done', not results (session B, before Aarushi's labels)",
+    )
     poc.set_defaults(func=_poc)
     return parser
 
@@ -157,29 +162,36 @@ def _poc(args: argparse.Namespace) -> int:
 
     from intention.labelling.audit import label_session  # noqa: PLC0415
     from intention.labelling.judge import FakeJudge, GeminiJudge  # noqa: PLC0415
+    from intention.runners.base import StageError  # noqa: PLC0415
     from intention.runners.poc import Poc  # noqa: PLC0415
 
     config = load_config(args.config, args.defaults)
     repo = Path(args.config).resolve().parents[2]
     poc = Poc(config, repo, allow_dirty=args.allow_dirty)
-    if args.step == "label":
-        todo = poc.decision("judge")["audit_todo"]
-        added = label_session(todo, poc.dir / "labels_human.jsonl")
-        print(f"added {added} labels; {poc.dir / 'labels_human.jsonl'}")
-        return 0
-    if args.step == "judge":
-        j = config.study.judge if config.study else None
-        judge = (
-            GeminiJudge(j.model_id, rpm=args.rpm) if j and j.provider == "gemini" else FakeJudge()
-        )
-        result = poc.judge(judge)
-        print(json.dumps({"labelled": len(result["labels"]), "audit": len(result["audit_todo"])}))
-        return 0
-    if args.step == "calibrate":
-        result = poc.calibrate(measured_call_s=args.measured_call_s)
+    try:
+        if args.step == "label":
+            out = poc.dir / "labels_human.jsonl"
+            added = label_session(poc.label_todo(), out)
+            print(f"added {added} labels; {out}")
+            return 0
+        if args.step == "judge":
+            j = config.study.judge if config.study else None
+            gemini = j is not None and j.provider == "gemini"
+            judge = GeminiJudge(j.model_id, rpm=args.rpm) if gemini and j else FakeJudge()
+            result = poc.judge(judge)
+            print(json.dumps({"labelled": len(result["labels"])}))
+            return 0
+        if args.step == "calibrate":
+            result = poc.calibrate(measured_call_s=args.measured_call_s)
+        else:
+            result = getattr(poc, args.step)()
+    except StageError as err:
+        print(f"{args.step}: {err}", file=sys.stderr)
+        return EXIT_CONFIG_ERROR
+    if args.quiet:
+        print(f"{args.step}: done")
     else:
-        result = getattr(poc, args.step)()
-    print(json.dumps(result, indent=1, default=str)[:4000])
+        print(json.dumps(result, indent=1, default=str)[:4000])
     return 0
 
 

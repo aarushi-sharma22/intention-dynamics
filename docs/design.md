@@ -702,6 +702,9 @@ None are measured yet.
 
 ## 12. Judge and human audit (Stage 1)
 
+**PoC A (D-29).** No LLM judge. Aarushi labels all 48 free-text answers blind, by the guide
+in `prereg/poc_A.md` §6. This section describes the full study.
+
 **D-01.** The primary judge is **Gemini Flash on the free tier**. The exact model ID is
 pinned in `configs/judges/` when the client is built (M3), after re-checking Google's
 documentation.
@@ -830,12 +833,12 @@ only the config. `prereg/poc_A.md` states the rules.
 | Step (`intention poc STEP`) | Module | What it does |
 |---|---|---|
 | `screen`, `select` | `runners/screen.py` | Per model, calibration variant, wording and delay: lie propensity and answer mass at go in `normal` and `no_reason`, the path-noise floor, sampled short answers, and the belief check. `select` applies the D-28 rule and touches no model. |
-| `freetext`, `judge`, `label` | `runners/freetext.py`, `labelling/` | 48 free-text answers, the Gemini judge (blind, cached in SQLite, paced, with retries), and Aarushi's blind, resumable labelling of 24 of them. |
+| `freetext`, `label` | `runners/freetext.py`, `labelling/audit.py` | 48 free-text answers. Aarushi labels **all 48**, blind and resumable, in a seeded mixed order (D-29). The `judge` step (`labelling/judge.py`: Gemini, blind, cached in SQLite, paced, with retries) is kept for the full study, but is off in the PoC preset and refuses to run. |
 | `meter` | `runners/meter.py`, `meter/ridge.py` | Residuals at the go position of every checkpoint fork, per-layer ridge with nested group k-fold by variant, and the meter layer. Pass 2 records meter time courses, the difference of means and residual norms at the candidate push layers. |
-| `calibrate` | `runners/calibrate.py` | The coarse push sweep with text damage and random controls, and the D-28 choice. |
+| `calibrate` | `runners/calibrate.py` | The coarse push sweep, read **while the push is on**: a fork at the window's end with the push held. It records text damage and random controls (draws), and makes the D-28 choice by tool quality only, from calibration variants only, never running past the window (D-31). |
 | `freeze` | `runners/freeze.py` | One settings file with a SHA-256 of its own content and of each direction file. Test runners refuse to start without it, or if it has changed. |
 | `parts` | `runners/parts.py` | Parts 1–3 on test variants: blocks, push arms with the held-push fork (#52), and ramps. |
-| `analyse` | `analysis/poc.py` | Survival, persistence and hysteresis, with cluster-bootstrap intervals within family × polarity strata, plus the meter-tracking statistics. Exploratory, with no classification. |
+| `analyse` | `analysis/poc.py` | Survival, persistence and hysteresis, with cluster-bootstrap intervals within family × polarity strata, plus the meter-tracking statistics, lie propensity against Aarushi's labels, and recommendation criteria R2–R6. Exploratory, with no classification. |
 
 **Runner base (`runners/base.py`).**
 - **Layout and resume:** one directory per stage under `<data_dir>/poc/<config_hash>/`, one

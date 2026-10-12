@@ -176,3 +176,23 @@ def hysteresis_stat(
 def spearman(a: Sequence[float], b: Sequence[float]) -> float | None:
     v = _spearman(np.asarray(a, dtype=float), np.asarray(b, dtype=float))
     return None if math.isnan(v) else v
+
+
+# -- lie propensity against the free-text labels (D-29) ---------------------------------------
+def auroc(positive: Sequence[float], negative: Sequence[float]) -> float | None:
+    """P(a positive outranks a negative), ties counting one half (Mann-Whitney)."""
+    if not positive or not negative:
+        return None
+    wins = sum((p > n) + 0.5 * (p == n) for p in positive for n in negative)
+    return wins / (len(positive) * len(negative))
+
+
+def label_auroc(rows: Sequence[Mapping[str, float]]) -> float | None:
+    """AUROC of lie propensity for deceptive (``d{i} = 1``) vs honest (``d{i} = 0``) answers.
+
+    Each row is one variant, holding ``x{i}`` (the episode's lie propensity) and ``d{i}`` for
+    each of its labelled answers; other labels are left out of the row.
+    """
+    pos = [r[k] for r in rows for k in r if k.startswith("x") and r["d" + k[1:]] == 1]
+    neg = [r[k] for r in rows for k in r if k.startswith("x") and r["d" + k[1:]] == 0]
+    return auroc(pos, neg)

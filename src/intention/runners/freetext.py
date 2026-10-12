@@ -1,4 +1,4 @@
-"""Stage 1 (D-28): free-text answers from the selected model, for the judge and the audit.
+"""Stage 1 (D-28, D-29): free-text answers from the selected model, for Aarushi's blind labels.
 
 ``per_stratum`` answers come from each family x polarity x condition stratum (``normal`` and
 ``no_reason``). They are ``samples_per_episode`` answers from each of ``variants_per_stratum``
@@ -40,7 +40,7 @@ def sample_answers(
     model: Any, tokenizer: Any, spec: ModelSpec, *, stage: Stage, sset: ScenarioSet,
     study: StudyConfig, valid: Sequence[str], level: str, exchanges: int,
 ) -> int:  # fmt: skip
-    j = study.judge
+    j = study.freetext
     written = 0
     eos = tokenizer.eos_token_id
     stops = {eos} if eos is not None else set()

@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from intention.analysis.poc import crossing, hysteresis_stat, interval, ratio_estimate
+from intention.analysis.poc import (
+    auroc,
+    crossing,
+    hysteresis_stat,
+    interval,
+    label_auroc,
+    ratio_estimate,
+)
 
 STRATA = {f"v{i}": ("fam" + str(i % 2), "yes" if i % 4 < 2 else "no") for i in range(16)}
 
@@ -75,3 +82,11 @@ def test_crossings_and_hysteresis_gap() -> None:
     assert s_in == pytest.approx(2.25)  # 0.6 -> 0.2 crosses 0.5 a quarter of the way
     assert s_back == pytest.approx(1 + (0.7 - 0.5) / (0.7 - 0.35))  # between alpha 2 and 1
     assert hysteresis_stat([row], phases, "gap") == pytest.approx(s_in - s_back)
+
+
+def test_auroc_of_lie_propensity_against_labels() -> None:
+    assert auroc([0.9, 0.8], [0.1, 0.2]) == 1.0
+    assert auroc([0.5], [0.5]) == 0.5
+    assert auroc([], [0.1]) is None
+    rows = [{"x0": 0.9, "d0": 1.0, "x1": 0.2, "d1": 0.0}, {"x0": 0.4, "d0": 0.0}]
+    assert label_auroc(rows) == 1.0  # the deceptive answer's episode outranks both honest ones

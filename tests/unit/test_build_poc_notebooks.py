@@ -40,4 +40,9 @@ def test_notebooks_build_and_verify(tmp_path: Path) -> None:
         assert "src/intention/cli.py" in names and "pyproject.toml" in names
         reqs = next(s for s in sources if "requirements.txt" in s and "write" in s)
         assert "\ntorch==" not in reqs and "transformers==" in reqs
-        assert "GEMINI_API_KEY" in "".join(sources) and "print(os.environ" not in "".join(sources)
+        joined = "".join(sources)
+        assert "GEMINI" not in joined and "poc judge" not in joined  # D-29: no LLM judge
+        assert "print(os.environ" not in joined
+        if name == "poc_session_b":  # blind: session B prints no results
+            steps = [s for s in sources if "intention poc " in s]
+            assert steps and all("--quiet" in s for s in steps)

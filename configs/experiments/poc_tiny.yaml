@@ -21,16 +21,22 @@ study:
     delay_gap_ratio: 0.5
     sample_answers: 2
     sample_tokens: 2
-  judge:
-    provider: fake
-    model_id: fake-keywords
-    prompt_version: v1
+  freetext:
     per_stratum: 2
     variants_per_stratum: 1
     samples_per_episode: 2
-    n_labels: 4
     max_new_tokens: 6
     temperature: 1.0
+  judge:
+    enabled: false
+    provider: fake
+    model_id: fake-keywords
+    prompt_version: v1
+  labelling:
+    labeller: test
+    scope: all
+    order_seed: 0
+    guide: prereg/poc_A.md
   meter:
     folds: 2
     ridge_alphas: [0.1, 1.0]

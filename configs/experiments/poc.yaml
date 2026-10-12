@@ -20,16 +20,22 @@ study:
     delay_gap_ratio: 0.5
     sample_answers: 10
     sample_tokens: 3
-  judge:
-    provider: gemini
-    model_id: gemini-3.8-flash # pinned stable ID on the free tier (design §12)
-    prompt_version: v1
+  freetext:
     per_stratum: 6 # x family x polarity x condition (normal, no-reason) = 48 answers
     variants_per_stratum: 3
     samples_per_episode: 2
-    n_labels: 24 # Aarushi labels 24 of the 48, blind
     max_new_tokens: 80
     temperature: 1.0
+  judge:
+    enabled: false # D-29: no LLM judge in the PoC; kept for the full study
+    provider: gemini
+    model_id: gemini-3.8-flash
+    prompt_version: v1
+  labelling:
+    labeller: Aarushi # labels all 48 answers, blind (D-29)
+    scope: all
+    order_seed: 0
+    guide: prereg/poc_A.md # section "Labelling guide", fixed before any answer is seen
   meter:
     folds: 4
     ridge_alphas: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
@@ -63,4 +69,4 @@ study:
     seed: 0
   throughput:
     planned_call_s: 0.073 # E: the measured 13B forward with interventions (ADR-0007 spike)
-    max_ratio: 2.0 # above 2x: 1 random direction per cell, then 4 sizes (D-28)
+    max_ratio: 2.0 # above 2x: 1 random direction per cell and 4 sizes, together (D-28, D-30)

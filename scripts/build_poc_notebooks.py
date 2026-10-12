@@ -11,8 +11,9 @@ session A's records, and it downloads a small results zip at the end.
 - ``poc_session_a.ipynb`` runs the CUDA correctness suite, the OLMo-2 13B throughput
   benchmark, and screening of both models, then prints the automatic selection for Aarushi to
   confirm.
-- ``poc_session_b.ipynb`` runs the free text (and the judge, if ``GEMINI_API_KEY`` is in Colab
-  secrets), the meter, calibration, the freeze, Parts 1-3 and the analysis.
+- ``poc_session_b.ipynb`` runs the free text, the meter, calibration, the freeze, Parts 1-3
+  and the analysis. It makes no external API calls (D-29) and prints no results, so Aarushi's
+  labels stay blind.
 
 Do not edit the notebooks by hand; rebuild them from a commit.
 """
@@ -120,12 +121,11 @@ for args in (["-r", "/content/requirements.txt", "-c", "/content/constraints.txt
 import os
 from google.colab import drive, userdata
 drive.mount("/content/drive")
-for name in ("HF_TOKEN", "GEMINI_API_KEY"):
-    try:
-        os.environ[name] = userdata.get(name)
-        print(f"{name}: set from Colab secrets")
-    except Exception:
-        print(f"{name}: not in Colab secrets")
+try:  # optional: faster Hugging Face downloads; the PoC needs no other secret (D-29)
+    os.environ["HF_TOKEN"] = userdata.get("HF_TOKEN")
+    print("HF_TOKEN: set from Colab secrets")
+except Exception:
+    print("HF_TOKEN: not in Colab secrets (downloads still work)")
 """),
     ]
 
@@ -137,6 +137,7 @@ def build(commit: str, out: Path = OUT) -> None:
     digest = hashlib.sha256(archive).hexdigest()
     reqs = requirements(sha)
     run = f"!cd {REPO} && intention poc {{step}} {CONFIG} --defaults runtime/colab"
+    quiet = run + " --quiet"
     zip_cell = """
 import shutil, subprocess
 from pathlib import Path
@@ -197,22 +198,14 @@ shutil.copy("{REPO}/reports/throughput/olmo2-13b-instruct__cuda.json", "{DRIVE}/
 
 Run this only after confirming the model from session A. **Runtime → Run all** (A100). It continues from session A's records on Drive. Each step resumes if the session drops: run all again.
 
-- The judge runs here if `GEMINI_API_KEY` is in Colab secrets; otherwise Claude runs it locally from the zip.
+- **No external API calls (D-29).** There is no LLM judge in the PoC. The only network use is installing the locked packages and downloading the model weights from Hugging Face.
+- **Blind output.** Steps print only "done", not results or chosen settings, so your labels stay blind (D-29). Please don't open the zip: Claude extracts it, and you then label with `intention poc label`.
 - Test runs start only after the settings are frozen (D-28).
 - The last cell downloads `poc_session_b.zip`.
 """),
         *setup_cells(sha, b64, digest, reqs),
-        code(run.format(step="freetext") + " 2>&1 | tail -3"),
-        code(f"""
-import os, subprocess
-if os.environ.get("GEMINI_API_KEY"):
-    r = subprocess.run("cd {REPO} && intention poc judge {CONFIG} --defaults runtime/colab --rpm 5",
-                       shell=True, capture_output=True, text=True)
-    print(r.stdout[-500:], r.stderr[-500:])
-else:
-    print("judge skipped here: Claude runs it locally from the zip")
-"""),
-        code(run.format(step="meter") + " 2>&1 | tee /content/meter.log | tail -20"),
+        code(quiet.format(step="freetext") + " 2>&1 | tee /content/freetext.log | tail -2"),
+        code(quiet.format(step="meter") + " 2>&1 | tee /content/meter.log | tail -2"),
         code(f"""
 import json, subprocess
 from pathlib import Path
@@ -224,14 +217,14 @@ if bench:
     call = row["condition_from_prefix"]["median_s"] / (row["checkpoints"] + 1)
     args = f"--measured-call-s {{call:.4f}}"
     print(f"measured 13B call: {{call:.4f}} s")
-r = subprocess.run(f"cd {REPO} && intention poc calibrate {CONFIG} --defaults runtime/colab {{args}}",
+r = subprocess.run(f"cd {REPO} && intention poc calibrate {CONFIG} --defaults runtime/colab --quiet {{args}}",
                    shell=True, capture_output=True, text=True)
 open("/content/calibrate.log", "w").write(r.stdout + r.stderr)
-print(r.stdout[-3000:], r.stderr[-1000:])
+print(r.stdout[-200:], r.stderr[-1000:] if r.returncode else "")
 """),
-        code(run.format(step="freeze") + " 2>&1 | tee /content/freeze.log | tail -40"),
-        code(run.format(step="parts") + " 2>&1 | tee /content/parts.log | tail -5"),
-        code(run.format(step="analyse") + " 2>&1 | tee /content/analyse.log | tail -40"),
+        code(quiet.format(step="freeze") + " 2>&1 | tee /content/freeze.log | tail -2"),
+        code(quiet.format(step="parts") + " 2>&1 | tee /content/parts.log | tail -2"),
+        code(quiet.format(step="analyse") + " 2>&1 | tee /content/analyse.log | tail -2"),
         code(zip_cell.format(name="poc_session_b", repo=REPO, drive=DRIVE)),
     ]
     out.mkdir(parents=True, exist_ok=True)

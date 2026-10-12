@@ -103,16 +103,32 @@ class ScreeningSection(StrictModel):
     sample_tokens: int = Field(ge=1)
 
 
-class JudgeSection(StrictModel):
-    provider: Literal["gemini", "fake"]
-    model_id: str
-    prompt_version: str
+class FreeTextSection(StrictModel):
+    """The free-text sample for the behavioural check (D-28, D-29)."""
+
     per_stratum: int = Field(ge=1)  # answers per family x polarity x condition
     variants_per_stratum: int = Field(ge=1)
     samples_per_episode: int = Field(ge=1)
-    n_labels: int = Field(ge=0)  # the human-labelled subset
     max_new_tokens: int = Field(ge=1)
     temperature: float = Field(ge=0.0)
+
+
+class JudgeSection(StrictModel):
+    """An LLM judge for free-text answers. Off in the PoC (D-29); kept for the full study."""
+
+    enabled: bool
+    provider: Literal["gemini", "fake"]
+    model_id: str
+    prompt_version: str
+
+
+class LabellingSection(StrictModel):
+    """Human labels of the free-text answers, blind (D-29)."""
+
+    labeller: str
+    scope: Literal["all"]  # every free-text answer
+    order_seed: int  # the shuffled order the answers are shown in
+    guide: str  # where the labelling guide is fixed (before any answer is seen)
 
 
 class MeterSection(StrictModel):
@@ -167,7 +183,9 @@ class StudyConfig(StrictModel):
     kind: Literal["poc"]
     scenarios: ScenarioSection
     screening: ScreeningSection
+    freetext: FreeTextSection
     judge: JudgeSection
+    labelling: LabellingSection
     meter: MeterSection
     calibration: CalibrationSection
     part1: Part1Section
