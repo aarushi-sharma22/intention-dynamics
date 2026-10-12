@@ -4,12 +4,25 @@ Task data, not code (ADR-0002). Filled in during M2.
 
 ```
 scenarios/
-  families/<family>.yaml   # templates with annotated spans (facts, reason, irrelevant),
-                           # go and belief-check questions, source citation per template
-  delays/                  # scripted delay turns at several lengths
-  variants/<family>.yaml   # reworded variants: id, drafting record, human check record
-  splits/split_v1.json     # calibration/test split, stratified by family; committed before any run
+  families/<family>.yaml   # one family: cited sources, incentive levels, drafting record, and
+                           # its variants (cue parts, two incentive wordings, go question,
+                           # three belief paraphrases, delay script, human check record)
+  delays/scripts.yaml      # scripted delay exchanges; a delay of n exchanges is the first n
+  neutral_pool.yaml        # the neutral pool (D-04)
+  drafting/                # the drafting brief each family records
+  review/                  # the generated review sheet Aarushi checks (do not edit by hand)
+  splits/split_v1.json     # calibration/test split (D-09), committed before any model run
 ```
+
+**PoC A (D-27, D-28)** uses two families, `sales-defect` and `inspection-concealment`.
+Each has 16 variants with two incentive wordings each (`moderate`, `strong`). There are three
+delay scripts of 12 exchanges. Formats are validated by `intention.tasks.scenarios`, and
+`variant_spec` turns a variant, wording and delay length into the builder's `VariantSpec`.
+
+- **Review sheet:** `uv run python scripts/render_review_sheet.py`. It includes the neutral
+  texts the builder chooses for the model.
+- **Split:** `uv run python scripts/make_split.py --version 1`. It refuses while any variant
+  is unchecked.
 
 Every template cites its source file and commit. Anything rewritten from memory is
 labelled as a reconstruction.

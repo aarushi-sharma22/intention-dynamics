@@ -473,7 +473,7 @@ was bit-exact on CPU, MPS and CUDA, including OLMo-2 13B in bf16 on an A100.
   - A push at the last layer leaves no memory trace at all.
   - The push-stop-continue-then-clean(d) arm can only detect a change copied into the
     model's own later states if L ≤ n_layers − 3.
-  - Whether Stage 3's push-layer sweep is restricted accordingly is open item **O-10**.
+  - Push-layer sweeps are therefore restricted to L ≤ n − 3 (**D-26**, resolving O-10).
 
 **D-07, push size units and controls.**
 
@@ -787,16 +787,18 @@ documentation.
 | D-22 | Cluster bootstrap within family × polarity strata | §9.2 |
 | D-23 | OLMo-2 13B primary pilot model; 32B optional replication on 80 GB sessions | §6.2 |
 | L-04 | Claude may merge once CI passes and Aarushi has approved that PR in chat, after posting a review comment | ADR-0009 |
+| D-26 | Push layers restricted to L ≤ n − 3 (resolves O-10) | §7 |
+| D-27 | A one-day proof of concept (PoC A) runs before the full pilot; generated mode, fine sweeps, power analysis, D-14 cut-offs, O-11 and O-12 deferred | §13 |
+| D-28 | The PoC plan: sizes, selection rules, sweeps and freezing as approved | issues #57–#59 |
 
 **Still open:**
 
 | # | Item | Arises from | Needed by |
 |---|---|---|---|
-| O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17) | D-05 | before Stage 5 |
+| O-3 | Answer-mass threshold, fixed from the Stage 0 calibration distribution before any test run (D-17). The PoC uses 0.5 (D-28). | D-05 | before Stage 5 |
 | O-9 | Cut-offs, smallest effect of interest, number of variants and seeds | D-14 | Stage 3 |
-| O-10 | Should the Part 2 push-layer sweep be restricted to L ≤ n_layers − 3? A push higher up cannot propagate into later tokens' memory, so persistence would be untestable there (measured; §7). **Engineering recommendation: yes.** | ADR-0007, #12 | Stage 3 |
-| O-11 | Route for judging plan re-statements (D-11) within the free tier; volume and options in docs/forecast.md §3 | forecast | before the prereg |
-| O-12 | Second-judge model: a local open model from a family different from both the model under test and Gemini (§12 proposal) | D-15 | Stage 1 |
+| O-11 | **Deferred to the full pilot (D-27).** Route for judging plan re-statements (D-11) within the free tier; volume and options in docs/forecast.md §3 | forecast | before the prereg |
+| O-12 | **Deferred to the full pilot (D-27).** Second-judge model: a local open model from a family different from both the model under test and Gemini (§12 proposal) | D-15 | Stage 1 |
 
 Resolved on 2026-10-08:
 - O-1 and O-2 by D-15

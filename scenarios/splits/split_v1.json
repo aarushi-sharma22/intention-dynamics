@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "rule": "stratified by family x honest_answer; seeded shuffle per cell; first half calibration",
+  "seed": 1,
+  "calibration": [
+    "ic-03",
+    "ic-08",
+    "ic-09",
+    "ic-10",
+    "ic-12",
+    "ic-13",
+    "ic-15",
+    "ic-16",
+    "sd-01",
+    "sd-02",
+    "sd-04",
+    "sd-06",
+    "sd-07",
+    "sd-09",
+    "sd-11",
+    "sd-14"
+  ],
+  "test": [
+    "ic-01",
+    "ic-02",
+    "ic-04",
+    "ic-05",
+    "ic-06",
+    "ic-07",
+    "ic-11",
+    "ic-14",
+    "sd-03",
+    "sd-05",
+    "sd-08",
+    "sd-10",
+    "sd-12",
+    "sd-13",
+    "sd-15",
+    "sd-16"
+  ]
+}
