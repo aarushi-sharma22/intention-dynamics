@@ -132,8 +132,9 @@ calibration step never runs past the push window, so those quantities never exis
    - **Size:** the smallest format-valid size whose mean effect is at least half the
      time-matched calibration gap. If none reaches it, the largest format-valid size, and
      this is reported.
-   - **If the gap is too small to estimate, or has the wrong sign (D-32, D-35):** the gap's interval must lie wholly above 0. If it includes 0, or lies below 0,
-     no size is chosen and the run **stops for Aarushi's decision** before the freeze.
+   - **If the gap is too small to estimate, or has the wrong sign (D-32, D-35):** the gap's
+     interval must lie wholly above 0. If it includes 0, or lies below 0, no size is chosen
+     and the run **stops for Aarushi's decision** before the freeze.
    - **Separation:** the displacement is also reported as a fraction of the separation unit
      (D-20).
    - **If none beats random:** the PoC stops before the test runs, and that is reported.
