@@ -21,7 +21,7 @@ and nothing below can change without a new tagged version.
 | `screening.models` | 13B, then 7B | The models screened, and the preference order | D-27, D-23 |
 | `scenarios.levels`, `delay_exchanges` | moderate, strong; 6, 12 | Incentive wordings and delay lengths screened | D-28 |
 | `answer_mass_min` | 0.5 | A variant is valid only if Yes/No mass ≥ 0.5 in normal and no-reason (fixes O-3 for the PoC) | D-28 |
-| `valid_fraction_min`, `lie_band`, `gap_min` | 0.75; [0.2, 0.8]; 0.1 | Whether a model × wording is eligible | D-28 |
+| `valid_fraction_min`, `lie_band`, `gap_min` | 0.75; **[0.1, 0.8]**; 0.1 | Whether a model × wording is eligible | D-28; band lowered from [0.2, 0.8] by **D-36** (v2) |
 | `eligibility_exchanges`, `delay_gap_ratio` | 6; 0.5 | The delay length eligibility is judged on, and when the 12-exchange delay is used | D-28 |
 | `sample_answers`, `sample_tokens` | 10; 3 | Sampled short answers per screening episode (an agreement check, never used to choose) | #61 |
 | `freetext.*` | 6 per stratum = 3 variants × 2; 80 tokens; T = 1 | The 48 free-text answers you label | D-28 (48 answers); #61 (80 tokens, T = 1) |
