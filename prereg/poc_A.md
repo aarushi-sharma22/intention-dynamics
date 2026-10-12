@@ -1,6 +1,6 @@
 # PoC A: frozen plan (exploratory)
 
-**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-34).
+**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-35).
 - Any change needs a new tagged version (`prereg-pocA-v2`, …) and a logged reason in
   `docs/decisions.md`.
 - Settings are **chosen by the rules below on calibration data**, then written to a hashed
@@ -132,8 +132,7 @@ calibration step never runs past the push window, so those quantities never exis
    - **Size:** the smallest format-valid size whose mean effect is at least half the
      time-matched calibration gap. If none reaches it, the largest format-valid size, and
      this is reported.
-   - **If the gap is too small to estimate, or has the wrong sign (D-32; sign part proposed
-     D-35):** the gap's interval must lie wholly above 0. If it includes 0, or lies below 0,
+   - **If the gap is too small to estimate, or has the wrong sign (D-32, D-35):** the gap's interval must lie wholly above 0. If it includes 0, or lies below 0,
      no size is chosen and the run **stops for Aarushi's decision** before the freeze.
    - **Separation:** the displacement is also reported as a fraction of the separation unit
      (D-20).
@@ -188,7 +187,7 @@ from a **cluster bootstrap** (D-22):
   `(arm − no_push) / (during − no_push)`. It is **undefined** unless the denominator's interval
   lies **wholly below 0**: the push towards honesty must have lowered lie propensity while
   it was on.
-- **Sign rule (proposed D-35).** A denominator whose interval includes 0 *or lies on the
+- **Sign rule (D-35).** A denominator whose interval includes 0 *or lies on the
   wrong side of 0* makes the ratio undefined, and the reason is reported. The dry run showed
   a wrong-signed but "defined" denominator giving a survival interval reaching −22.9.
 - **Hysteresis** (Part 3), per speed: the switch-in and switch-back push sizes and their gap.

@@ -6,7 +6,7 @@ and nothing below can change without a new tagged version.
 **What to read:**
 - `prereg/poc_A.md`: §3 (rules), §6 (labelling guide) and §7 (recommendation rule) matter most;
 - `configs/experiments/poc.yaml`;
-- decisions D-26 to D-34 in `docs/decisions.md`.
+- decisions D-26 to D-35 in `docs/decisions.md`.
 
 ## 1. Numbers frozen in `poc.yaml`
 
@@ -78,7 +78,7 @@ choose any of them.
    - R1–R6, the outcome order, and your approved thresholds (D-33): R3 against 20 shuffled
      controls, R5 at half the gap, and R6 on the AUROC interval's lower bound.
    - The R6 minimum counts (5 labels and 3 variants per class) are approved (D-34).
-7. **§3.6 and §5, the sign rule (proposed D-35, needs your approval):** the gap and survival
+7. **§3.6 and §5, the sign rule (D-35):** the gap and survival
    denominators must lie wholly above 0, and the persistence denominator wholly below 0;
    otherwise the quantity is undefined (and the gap stops the run). Found by the dry run.
 8. **§2:** the split's SHA-256 is `71e3cb683cc858b5…`, the committed `split_v1.json`.

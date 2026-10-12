@@ -99,7 +99,7 @@ def _mean(rows: Sequence[Mapping[str, float]], key: str) -> float:
 
 def denominator_problem(est: Estimate, expect: str) -> str | None:
     """Why a denominator cannot be used, or None. Its interval must lie wholly on the
-    expected side of 0 (proposed D-35): including 0, or lying on the wrong side, makes the
+    expected side of 0 (D-35): including 0, or lying on the wrong side, makes the
     ratio undefined."""
     if not est.defined or est.lo is None or est.hi is None:
         return "undefined: the denominator is not estimable"
