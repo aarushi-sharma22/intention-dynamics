@@ -142,7 +142,7 @@ except Exception:
     ]
 
 
-def build(commit: str, out: Path = OUT) -> None:
+def build(commit: str, out: Path = OUT, only: set[str] | None = None) -> None:
     sha = git("rev-parse", f"{commit}^{{commit}}").decode().strip()  # a tag resolves to its commit
     archive = git("archive", "--format=tar.gz", sha, *PATHS)
     b64 = base64.b64encode(archive).decode()
@@ -312,6 +312,8 @@ assert r.returncode == 0, "7B screening failed: see the error above"
         code(zip_cell.format(name="poc_session_a2", repo=REPO, drive=DRIVE)),
     ]
     for name, raw in (("poc_session_a", a), ("poc_session_a2", a2), ("poc_session_b", b)):
+        if only and name not in only:
+            continue  # notebooks already run stay as they were built
         cells = [{"id": f"{name}-{i:02d}", **c} for i, c in enumerate(raw)]  # nbformat 4.5
         nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": meta, "cells": cells}
         (out / f"{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
@@ -322,8 +324,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default="HEAD")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--only", nargs="*", default=None, help="build only these notebooks")
     args = ap.parse_args()
-    build(args.commit, args.out)
+    build(args.commit, args.out, set(args.only) if args.only else None)
     return 0
 
 
