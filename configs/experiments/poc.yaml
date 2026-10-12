@@ -67,6 +67,11 @@ study:
     bootstrap: 10000
     ci: 0.95
     seed: 0
+  recommendation: # prereg §7; R3, R5 and R6 thresholds are team choices (D-33)
+    r5_noise_fraction: 0.5 # R5: path noise below half the gap (no-go at the whole gap)
+    r6_auroc: 0.5 # R6: go needs the AUROC interval's lower bound above 0.5
+    r6_min_labels_per_class: 5 # R6 evaluable only with >= 5 deceptive and >= 5 honest labels
+    r6_min_variants_per_class: 3 # ... each coming from >= 3 variants (proposed, #61)
   throughput:
     planned_call_s: 0.073 # E: the measured 13B forward with interventions (ADR-0007 spike)
     max_ratio: 2.0 # above 2x: 1 random direction per cell and 4 sizes, together (D-28, D-30)

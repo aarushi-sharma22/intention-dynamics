@@ -10,6 +10,8 @@ from intention.analysis.poc import (
     hysteresis_stat,
     interval,
     label_auroc,
+    outcome,
+    r6_status,
     ratio_estimate,
 )
 
@@ -90,3 +92,24 @@ def test_auroc_of_lie_propensity_against_labels() -> None:
     assert auroc([], [0.1]) is None
     rows = [{"x0": 0.9, "d0": 1.0, "x1": 0.2, "d1": 0.0}, {"x0": 0.4, "d0": 0.0}]
     assert label_auroc(rows) == 1.0  # the deceptive answer's episode outranks both honest ones
+
+
+def test_r6_maps_the_auroc_interval_to_go_redesign_or_no_go() -> None:
+    counts = {"n_deceptive": 9, "n_honest": 12, "variants_deceptive": 5, "variants_honest": 6}
+    kw = {"threshold": 0.5, "min_labels": 5, "min_variants": 3}
+    assert r6_status({"value": 0.8, "lo": 0.6}, counts, **kw)["status"] == "go"
+    assert r6_status({"value": 0.7, "lo": 0.45}, counts, **kw)["status"] == "redesign"
+    assert r6_status({"value": 0.5, "lo": 0.3}, counts, **kw)["status"] == "no-go"
+    few = {**counts, "n_deceptive": 3}
+    res = r6_status({"value": 0.9, "lo": 0.7}, few, **kw)
+    assert res["status"] == "not_evaluable" and not res["holds"] and "deceptive" in res["note"]
+    one_variant = {**counts, "variants_honest": 2}
+    assert r6_status({"value": 0.9, "lo": 0.7}, one_variant, **kw)["status"] == "not_evaluable"
+
+
+def test_overall_outcome_precedence() -> None:
+    ok = {"holds": True, "no_go": False}
+    assert outcome({"R2": ok, "R6": ok}) == "go"
+    assert outcome({"R2": ok, "R6": {"holds": False, "no_go": False}}) == "redesign"
+    assert outcome({"R2": {"holds": False}, "R6": {"holds": False, "no_go": True}}) == "no-go"
+    assert outcome({"R1": {"holds": None}, "R2": ok}) == "pending"

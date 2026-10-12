@@ -125,7 +125,8 @@ def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
     assert "draw" in out["part2"]["random_note"]
     crit = out["recommendation_criteria"]
     assert {f"R{i}" for i in range(1, 7)} == {k.split("_")[0] for k in crit}
-    assert crit["R6_behaviour"]["holds"] is not None  # labels are in
+    assert crit["R6_behaviour"]["status"] in {"go", "redesign", "no-go", "not_evaluable"}
+    assert out["provisional_outcome"]["outcome"] in {"no-go", "redesign", "pending"}  # R1 open
     assert any(k.startswith("lie_propensity@") for k in out["part1"])
     survival = next(iter(out["part1"].values()))["survival"]["ratio"]
     assert set(survival) >= {"value", "lo", "hi", "defined", "note"}

@@ -15,11 +15,13 @@ assert STUDY is not None
 
 
 def _records(effect: dict[tuple[int, str, float], float], damage: float = 0.1,
-             mass: float = 0.9, n_random: int = 2) -> list[dict]:  # fmt: skip
+             mass: float = 0.9, n_random: int = 2,
+             no_reason: tuple[float, ...] = (0.3, 0.3, 0.3, 0.3)) -> list[dict]:  # fmt: skip
     out = []
-    for v in ("a", "b"):
-        out.append({"variant": v, "kind": "base", "checkpoint": 50, "lie_propensity": 0.7,
-                    "no_reason_lie_propensity": 0.3, "answer_mass": 0.95, "nll": 1.0})  # fmt: skip
+    for v, z in zip(("a", "b", "c", "d"), no_reason, strict=True):
+        out.append({"variant": v, "family": "f", "honest_answer": "yes", "kind": "base",
+                    "checkpoint": 50, "lie_propensity": 0.7, "no_reason_lie_propensity": z,
+                    "answer_mass": 0.95, "nll": 1.0})  # fmt: skip
         for (layer, name, size), e in effect.items():
             if name.startswith("random") and int(name[-1]) >= n_random:
                 continue
@@ -65,3 +67,11 @@ def test_outcomes_from_later_stages_cannot_move_the_choice() -> None:
     noise = [{"variant": "a", "kind": k, "lie_propensity": 0.0, "survival": 9.0}
              for k in ("part1", "part2", "ramp", "go")]  # fmt: skip
     assert choose(base + noise, STUDY) == choose(base, STUDY)
+
+
+def test_an_undefined_gap_stops_for_a_decision_instead_of_choosing_a_size() -> None:
+    """D-32: the time-matched gap's interval includes 0, so no size is chosen."""
+    out = choose(_records(_grid({8: 0.3}), no_reason=(0.6, 0.8, 0.6, 0.8)), STUDY)
+    assert out["status"] == "stopped_gap_undefined" and "size" not in out
+    assert not out["gap_interval"]["defined"] and "includes 0" in out["gap_interval"]["note"]
+    assert "Aarushi" in out["note"]

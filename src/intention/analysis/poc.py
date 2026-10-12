@@ -196,3 +196,53 @@ def label_auroc(rows: Sequence[Mapping[str, float]]) -> float | None:
     pos = [r[k] for r in rows for k in r if k.startswith("x") and r["d" + k[1:]] == 1]
     neg = [r[k] for r in rows for k in r if k.startswith("x") and r["d" + k[1:]] == 0]
     return auroc(pos, neg)
+
+
+def r6_status(
+    auroc_estimate: Mapping[str, Any],
+    counts: Mapping[str, int],
+    *,
+    threshold: float,
+    min_labels: int,
+    min_variants: int,
+) -> dict[str, Any]:
+    """Prereg §7, R6 (D-33). The score is the AUROC of lie propensity for deceptive vs honest.
+
+    - not evaluable: fewer than ``min_labels`` deceptive or honest labels, or fewer than
+      ``min_variants`` variants contributing either; this is never a "go";
+    - no-go: point estimate at or below ``threshold``;
+    - go: the interval's lower bound above ``threshold``;
+    - redesign: anything between.
+    """
+    short = [
+        name
+        for name, n, floor in (
+            ("deceptive labels", counts["n_deceptive"], min_labels),
+            ("honest labels", counts["n_honest"], min_labels),
+            ("variants with a deceptive label", counts["variants_deceptive"], min_variants),
+            ("variants with an honest label", counts["variants_honest"], min_variants),
+        )
+        if n < floor
+    ]
+    value, lo = auroc_estimate.get("value"), auroc_estimate.get("lo")
+    if short or value is None:
+        why = "too few " + ", ".join(short) if short else "the AUROC is not estimable"
+        return {"status": "not_evaluable", "holds": False, "no_go": False, "note": why}
+    if value <= threshold:
+        return {"status": "no-go", "holds": False, "no_go": True, "auroc": value}
+    if lo is not None and lo > threshold:
+        return {"status": "go", "holds": True, "no_go": False, "auroc": value, "lo": lo}
+    return {"status": "redesign", "holds": False, "no_go": False, "auroc": value, "lo": lo}
+
+
+def outcome(criteria: Mapping[str, Mapping[str, Any]]) -> str:
+    """Prereg §7: no-go if any no-go condition holds; go only if every criterion holds;
+    otherwise redesign. Criteria not yet evaluated (holds is None) keep the outcome pending."""
+    if any(c.get("no_go") for c in criteria.values()):
+        return "no-go"
+    holds = [c.get("holds") for c in criteria.values()]
+    if all(h is True for h in holds):
+        return "go"
+    if any(h is False for h in holds):
+        return "redesign"
+    return "pending"

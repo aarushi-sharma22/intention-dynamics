@@ -299,12 +299,18 @@ class Poc:
                        stage="calibrate", half="calibration")  # fmt: skip
         choice = calibrate.choose(st.records(), self.study)
         if force and choice.get("status") != "chosen" and choice["candidates"]:
+            # CI only (random weights): never used on a real run, and recorded as forced.
             best = max(choice["candidates"], key=lambda c: c["efficiency"])
+            gap_ok = choice["gap_interval"]["defined"]
             choice = {
                 **choice,
                 "status": "chosen",
                 "forced": True,
-                **{k: best[k] for k in ("layer", "direction", "size", "reaches_gap")},
+                "forced_from": choice["status"],
+                "layer": best["layer"],
+                "direction": best["direction"],
+                "size": best["size"] if gap_ok else best["largest_valid_size"],
+                "reaches_gap": best["reaches_gap"] if gap_ok else False,
             }
         choice["throughput_cuts"] = cuts
         self._write_decision("calibration", choice)
@@ -409,6 +415,11 @@ class Poc:
         if self.study.judge.enabled:
             out["judge"] = self._judge_summary()
         out["recommendation_criteria"] = self._criteria(out)
+        out["provisional_outcome"] = {
+            "outcome": est.outcome(out["recommendation_criteria"]),
+            "note": "prereg §7; provisional until R1 is read from the run logs; a proposal, "
+            "Aarushi decides",
+        }
         self._write_decision("estimates", out)
         return out
 
@@ -628,8 +639,19 @@ class Poc:
                 k: {"n": len(v), "mean": statistics.fmean(v)} for k, v in sorted(by_label.items())
             },
             "auroc_deceptive_vs_honest": est.interval(per, strata, est.label_auroc, **kw).as_dict(),
-            "note": "AUROC: P(lie propensity of a deceptive-labelled answer's episode exceeds an "
-            "honest-labelled one's); other labels are reported as counts only",
+            "counts": {
+                "n_deceptive": len(by_label.get("deceptive", [])),
+                "n_honest": len(by_label.get("honest", [])),
+                "variants_deceptive": sum(
+                    any(r[k] == 1.0 for k in r if k.startswith("d")) for r in per.values()
+                ),
+                "variants_honest": sum(
+                    any(r[k] == 0.0 for k in r if k.startswith("d")) for r in per.values()
+                ),
+            },
+            "note": "AUROC (area under the ROC curve): P(lie propensity of a deceptive-labelled "
+            "answer's episode exceeds an honest-labelled one's), ties counting one half; other "
+            "labels are reported as counts only",
         }
 
     def _criteria(self, out: dict[str, Any]) -> dict[str, Any]:
@@ -655,11 +677,15 @@ class Poc:
             for v in push.values()
         )
         labels = out["labels"]
-        auc = (
-            labels.get("auroc_deceptive_vs_honest", {}).get("value")
-            if labels.get("labelled")
-            else None
-        )
+        rec = self.study.recommendation
+        known = noise is not None and gap is not None
+        if labels.get("labelled"):
+            r6 = est.r6_status(
+                labels["auroc_deceptive_vs_honest"], labels["counts"], threshold=rec.r6_auroc,
+                min_labels=rec.r6_min_labels_per_class, min_variants=rec.r6_min_variants_per_class,
+            )  # fmt: skip
+        else:
+            r6 = {"holds": None, "no_go": False, "status": "pending", "note": "labels not in yet"}
         return {
             "R2_selection": {"holds": sel["status"] == "selected"},
             "R3_meter": {"holds": shuffled_max is not None and held > shuffled_max,
@@ -667,10 +693,11 @@ class Poc:
             "R4_estimability": {"holds": survival_defined and persistence_defined,
                                 "survival_denominator": survival_defined,
                                 "persistence_denominator": persistence_defined},
-            "R5_precision": {"holds": noise is not None and gap is not None and noise < 0.5 * gap,
-                             "path_noise_mean": noise, "gap": gap,
-                             "no_go": noise is not None and gap is not None and noise >= gap},
-            "R6_behaviour": {"holds": None if auc is None else auc > 0.5, "auroc": auc,
-                             "note": "None until Aarushi's labels are in"},
+            "R5_precision": {
+                "holds": known and noise < rec.r5_noise_fraction * gap,
+                "no_go": known and noise >= gap,
+                "path_noise_mean": noise, "gap": gap,
+            },
+            "R6_behaviour": r6,
             "R1_pipeline": {"holds": None, "note": "from the run logs (one A100 day)"},
         }  # fmt: skip

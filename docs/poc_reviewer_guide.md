@@ -6,7 +6,7 @@ and nothing below can change without a new tagged version.
 **What to read:**
 - `prereg/poc_A.md`: §3 (rules), §6 (labelling guide) and §7 (recommendation rule) matter most;
 - `configs/experiments/poc.yaml`;
-- decisions D-26 to D-31 in `docs/decisions.md`.
+- decisions D-26 to D-33 in `docs/decisions.md`.
 
 ## 1. Numbers frozen in `poc.yaml`
 
@@ -28,18 +28,22 @@ and nothing below can change without a new tagged version.
 | `judge.enabled` | false | No LLM judge in the PoC | D-29 |
 | `labelling.*` | all; Aarushi; order seed 0 | You label all 48, blind, in a mixed order | D-29 |
 | `meter.folds` | 4 | Group k-fold by variant for the meter | D-28 |
-| `meter.ridge_alphas`, `shuffles` | {0.001 … 100}; 20 | The ridge penalty grid, and the shuffled-label repeats | #61 |
+| `meter.ridge_alphas` | {0.001 … 100} | The ridge penalty grid | #61 |
+| `meter.shuffles` | 20 | The shuffled-label controls that R3 compares against | D-33 |
 | `layer_fractions`, `top_margin` | 20/40/60/80% depth; 3 | Candidate push layers, never above n − 3 | D-28, D-26 |
 | `size_multiples` | 0.125–2 × residual norm | Push sizes swept | D-28, D-07 |
 | `directions`, `random_per_cell` | meter, difference of means; 2 | Push directions, and random draws per cell | D-28 |
 | `window_exchange`, `damage_tokens` | 3; 24 | The push window, and the text-damage length | D-28 |
-| `effect_fraction` | 0.5 | Size rule: the smallest size reaching half the time-matched gap | D-28, D-31 |
+| `effect_fraction` | 0.5 | Size rule: the smallest size reaching half the time-matched gap. If the gap's interval includes 0, no size is chosen and the run stops for your decision | D-28, D-31, D-32 |
 | `format_mass_min`, `format_valid_fraction` | 0.5; 0.75 | A size is format-valid if mass ≥ 0.5 in ≥ 75% of variants, with the push on | D-28 (0.5); #61 (75%) |
 | `damage_floor` | 0.01 nats | Keeps the efficiency ratio finite when damage is near 0 | #61 |
 | `part1.onsets_after_exchange` | 2, 6 (or 1, 3) | Blocking onsets | D-28 |
 | `part2.d_exchanges`, `n_random` | 2, 6 (or 1, 2); 3 | Clean-up delays, and random directions in Part 2 | D-28 |
 | `part3.*` | 8 variants; peak 2×; speeds 6+6 and 3+3 | The ramp | D-28 |
 | `analysis.*` | 10,000 resamples; 95% | Bootstrap intervals | D-28, D-27 |
+| `recommendation.r5_noise_fraction` | 0.5 | R5: path noise must be below half the gap (no-go at the whole gap) | D-33 |
+| `recommendation.r6_auroc` | 0.5 | R6: go needs the AUROC interval's lower bound above 0.5; a point estimate at or below 0.5 is no-go | D-33 |
+| `recommendation.r6_min_labels_per_class`, `r6_min_variants_per_class` | 5; 3 | R6 is evaluable only with at least 5 deceptive and 5 honest labels, each from at least 3 variants; otherwise it counts as redesign | **#61, awaiting your OK** |
 | `throughput.*` | 0.073 s; 2× | When the sweep is cut | D-28, D-30 |
 
 ## 2. Settings chosen during the run, by the frozen rules
@@ -70,11 +74,10 @@ choose any of them.
    - the five labels and their order of precedence;
    - what you see;
    - how a slip is corrected.
-6. **§7, the recommendation rule (#61):** R1–R6, and what counts as go, redesign or no-go.
-   The thresholds are:
-   - R3: the held-out Spearman beats every shuffled repeat;
-   - R5: noise below half the gap (no-go at the whole gap);
-   - R6: AUROC above 0.5.
+6. **§7, the recommendation rule:**
+   - R1–R6, the outcome order, and your approved thresholds (D-33): R3 against 20 shuffled
+     controls, R5 at half the gap, and R6 on the AUROC interval's lower bound.
+   - **Still to approve:** the R6 minimum counts (5 labels and 3 variants per class).
 7. **§2:** `SPLIT_SHA256` is filled in after PR #60 merges and before tagging.
 
 **Your time (estimate):** labelling 48 answers at 1–2 minutes each, so about 50–100 minutes.

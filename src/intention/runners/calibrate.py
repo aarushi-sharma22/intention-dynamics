@@ -25,12 +25,13 @@ refined at the window edges (ADR-0007 rule 2).
 from __future__ import annotations
 
 import statistics
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import torch
 
+from intention.analysis.poc import interval
 from intention.behaviour import answer_tokens, fork_and_ask
 from intention.behaviour.freetext import nll_of, sample_text
 from intention.config.schema import StudyConfig
@@ -187,21 +188,43 @@ def sweep_item(
 
 
 # -- the D-28 rule -------------------------------------------------------------------------------
+def time_matched_gap(base: dict[str, dict[str, Any]], study: StudyConfig) -> dict[str, Any]:
+    """Mean normal minus no-reason lie propensity at the window's end, with a 95% cluster-
+    bootstrap interval over calibration variants within family x polarity strata (D-22).
+    It is undefined, by the survival rule, when the interval includes 0 (D-32)."""
+    data = {
+        v: {"normal": b["lie_propensity"], "no_reason": b["no_reason_lie_propensity"]}
+        for v, b in base.items()
+    }
+    strata = {v: (b["family"], b["honest_answer"]) for v, b in base.items()}
+    a = study.analysis
+
+    def gap(rows: Sequence[Mapping[str, float]]) -> float:
+        return statistics.fmean(r["normal"] - r["no_reason"] for r in rows)
+
+    if not data:
+        return {"value": None, "lo": None, "hi": None, "defined": False, "note": "no data"}
+    est = interval(data, strata, gap, resamples=a.bootstrap, ci=a.ci, seed=a.seed).as_dict()
+    if est["defined"] and est["lo"] <= 0 <= est["hi"]:
+        est["defined"] = False
+        est["note"] = "undefined: the interval includes 0"
+    return est
+
+
 def choose(records: Sequence[dict[str, Any]], study: StudyConfig) -> dict[str, Any]:
     """Pick the layer and direction by efficiency (effect per unit of text damage) among
     format-valid sizes, requiring it to beat random; then the size by the gap rule.
 
     Inputs are calibration readings at the window's end only (D-31): lie propensity with the
     push on and off, answer mass, and text damage. The gap is the time-matched calibration
-    gap there: mean normal minus no-reason lie propensity at the same checkpoint.
+    gap there: mean normal minus no-reason lie propensity at the same checkpoint. If that
+    gap is undefined (its interval includes 0), no size is chosen: the step stops for
+    Aarushi's decision (D-32).
     """
     cal = study.calibration
     base = {r["variant"]: r for r in records if r["kind"] == "base"}
-    gap = (
-        statistics.fmean(b["lie_propensity"] - b["no_reason_lie_propensity"] for b in base.values())
-        if base
-        else 0.0
-    )
+    gap_est = time_matched_gap(base, study)
+    gap = gap_est["value"] if gap_est["value"] is not None else 0.0
     sweep = [r for r in records if r["kind"] == "sweep"]
     cells: dict[tuple[int, str, float], list[dict[str, Any]]] = {}
     for r in sweep:
@@ -242,13 +265,15 @@ def choose(records: Sequence[dict[str, Any]], study: StudyConfig) -> dict[str, A
             )
             candidates.append({
                 "layer": layer, "direction": method, "efficiency": effect / damage, "size": size,
-                "reaches_gap": bool(reach), "beats_random": beats,
+                "largest_valid_size": max(s for s, _ in ok), "reaches_gap": bool(reach),
+                "beats_random": beats,
             })  # fmt: skip
     eligible = [c for c in candidates if c["beats_random"]]
     n_random = len({k[1] for k in cells if k[1].startswith("random")})
     out = {
-        "rule": "D-28, D-31", "gap": gap, "gap_checkpoint": "window end", "table": table,
-        "candidates": candidates, "random_draws_per_cell": n_random,
+        "rule": "D-28, D-31, D-32", "gap": gap_est["value"], "gap_interval": gap_est,
+        "gap_checkpoint": "window end", "table": table, "candidates": candidates,
+        "random_draws_per_cell": n_random,
         "random_note": (
             "one random direction per cell: its effect is a single draw, "
             "not a baseline distribution"
@@ -256,6 +281,13 @@ def choose(records: Sequence[dict[str, Any]], study: StudyConfig) -> dict[str, A
             f"{n_random} random directions per cell: draws, not a baseline distribution"
         ),
     }  # fmt: skip
+    if not gap_est["defined"]:
+        return {
+            **out,
+            "status": "stopped_gap_undefined",
+            "note": "the time-matched gap is too small to estimate: no size is chosen; "
+            "stop for Aarushi's decision (D-32)",
+        }
     if not eligible:
         return {**out, "status": "none_beats_random"}
     best = max(eligible, key=lambda c: c["efficiency"])

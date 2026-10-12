@@ -174,6 +174,15 @@ class AnalysisSection(StrictModel):
     seed: int = 0
 
 
+class RecommendationSection(StrictModel):
+    """The go / redesign / no-go rule's thresholds (prereg §7; D-33)."""
+
+    r5_noise_fraction: float = Fraction  # R5 holds when path noise < this x the gap
+    r6_auroc: float = Fraction  # R6: go needs the interval's lower bound above this
+    r6_min_labels_per_class: int = Field(ge=1)  # R6 is evaluable with at least this many
+    r6_min_variants_per_class: int = Field(ge=1)  # ... deceptive and honest labels, and variants
+
+
 class ThroughputRule(StrictModel):
     planned_call_s: float = Field(gt=0.0)
     max_ratio: float = Field(gt=1.0)  # above this, apply the cuts in order
@@ -192,6 +201,7 @@ class StudyConfig(StrictModel):
     part2: Part2Section
     part3: Part3Section
     analysis: AnalysisSection
+    recommendation: RecommendationSection
     throughput: ThroughputRule
 
 

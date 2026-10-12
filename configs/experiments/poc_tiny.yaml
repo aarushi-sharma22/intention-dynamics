@@ -68,6 +68,11 @@ study:
     bootstrap: 200
     ci: 0.95
     seed: 0
+  recommendation:
+    r5_noise_fraction: 0.5
+    r6_auroc: 0.5
+    r6_min_labels_per_class: 1
+    r6_min_variants_per_class: 1
   throughput:
     planned_call_s: 0.073
     max_ratio: 2.0
