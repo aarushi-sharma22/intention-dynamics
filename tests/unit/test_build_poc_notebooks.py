@@ -10,6 +10,7 @@ import io
 import json
 import re
 import tarfile
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +39,12 @@ def test_notebooks_build_and_verify(tmp_path: Path) -> None:
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             names = tar.getnames()
         assert "src/intention/cli.py" in names and "pyproject.toml" in names
+        # Every file pyproject.toml names must be archived, or `pip install -e` fails on Colab
+        # (it did once: README.md was missing).
+        meta = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+        assert meta["readme"] in names
+        reqs_cell = next(s for s in sources if "requirements.txt" in s and "write" in s)
+        assert "\nsetuptools==" not in reqs_cell  # keep Colab's, which its torch requires
         reqs = next(s for s in sources if "requirements.txt" in s and "write" in s)
         assert "\ntorch==" not in reqs and "transformers==" in reqs
         joined = "".join(sources)

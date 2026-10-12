@@ -32,7 +32,16 @@ OUT = ROOT / "notebooks" / "colab"
 REPO = "/content/intention-dynamics"
 CONFIG = "configs/experiments/poc.yaml"
 DRIVE = "/content/drive/MyDrive/intention-dynamics/data/poc"  # configs/runtime/colab.yaml
-PATHS = ["pyproject.toml", "src", "configs", "scenarios", "scripts", "tests", "prereg"]
+PATHS = [
+    "pyproject.toml",
+    "README.md",
+    "src",
+    "configs",
+    "scenarios",
+    "scripts",
+    "tests",
+    "prereg",
+]  # every file pyproject names must be here
 
 
 def git(*args: str) -> bytes:
@@ -61,7 +70,7 @@ def requirements(commit: str) -> str:
     ).stdout  # fmt: skip
     keep = [
         line for line in lock.splitlines()
-        if line and not line.startswith(("#", " ", "torch", "nvidia-", "triton"))
+        if line and not line.startswith(("#", " ", "torch", "nvidia-", "triton", "setuptools", "pip=", "wheel="))
     ]  # fmt: skip
     keep.append("pytest==" + _locked("pytest"))
     return "\n".join(sorted(set(keep))) + "\n"
@@ -112,8 +121,8 @@ for args in (["-r", "/content/requirements.txt", "-c", "/content/constraints.txt
              ["--no-deps", "-e", "{REPO}"]):
     r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *args],
                        capture_output=True, text=True, check=False)
-    print(r.stdout[-800:], r.stderr[-800:])
-    assert r.returncode == 0
+    print(r.stdout[-800:], r.stderr[-800:] if r.returncode == 0 else r.stderr[-6000:])
+    assert r.returncode == 0, "pip failed: see the error above"
 """),
         code("""
 # Drive keeps every record between sessions (configs/runtime/colab.yaml). Tokens come from
