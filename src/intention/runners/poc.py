@@ -120,10 +120,26 @@ class Poc:
         return self.sset.half("test")
 
     # -- session A ---------------------------------------------------------------------------------
+    def screened(self, name: str) -> bool:
+        """True when every screening unit of model ``name`` is already written."""
+        sc = self.study.scenarios
+        per_variant = 1 + len(sc.levels) * len(sc.delay_exchanges)  # belief + episodes
+        st = self.stage("screen")
+        return all(st.done(f"{name}__{vid}__belief") for vid in self.calibration_ids()) and (
+            sum(1 for r in st.records() if r.get("model") == name)
+            >= per_variant * len(self.calibration_ids())
+        )
+
     def screen(self) -> None:
+        """Screen each model in turn. A model whose units are all written is not loaded, and
+        this frame drops its references before the next model loads, so GPU memory is
+        actually freed (session A, 2026-10-12: the 13B stayed resident and the 7B was
+        refused by the memory check)."""
         st = self.stage("screen")
         st.write_provenance()
         for name in self.study.screening.models:
+            if self.screened(name):
+                continue
             model, tok, spec = self.model(name)
             screen.screen_model(
                 model,
@@ -134,7 +150,8 @@ class Poc:
                 study=self.study,
                 variants=self.calibration_ids(),
             )
-        self.release()
+            del model, tok
+            self.release()
 
     def select(self) -> dict[str, Any]:
         decision = screen.select(self.stage("screen").records(), self.study, self.calibration_ids())

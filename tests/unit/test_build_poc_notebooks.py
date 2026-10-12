@@ -24,7 +24,7 @@ def test_notebooks_build_and_verify(tmp_path: Path) -> None:
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
     builder.build("HEAD", tmp_path)
-    for name in ("poc_session_a", "poc_session_b"):
+    for name in ("poc_session_a", "poc_session_a2", "poc_session_b"):
         nb = json.loads((tmp_path / f"{name}.ipynb").read_text())
         sources = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
         for src in sources:  # shell lines aside, every cell is Python

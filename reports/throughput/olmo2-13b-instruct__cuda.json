@@ -1,0 +1,70 @@
+{
+  "model": "olmo2-13b-instruct",
+  "hf_id": "allenai/OLMo-2-1124-13B-Instruct",
+  "revision": "3a5c85baefbb1896a54d56fe2e76c0395627ddf4",
+  "dtype": "bfloat16",
+  "device": "NVIDIA A100-SXM4-40GB",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "python": "3.13.15"
+  },
+  "date": "2026-10-12",
+  "rows": [
+    {
+      "delay_repeats": 4,
+      "tokens": 347,
+      "prefix_tokens": 31,
+      "checkpoints": 8,
+      "fork_suffix_tokens": 28,
+      "build_variant_s": 2.357784301000038,
+      "forward": {
+        "median_s": 0.07864130100000466,
+        "max_s": 0.078809973000034,
+        "n": 5
+      },
+      "condition_from_prefix": {
+        "median_s": 0.5487712680000527,
+        "max_s": 0.5530642740000076,
+        "n": 5
+      },
+      "fork": {
+        "median_s": 0.07063516900001332,
+        "max_s": 0.07105056400001786,
+        "n": 5
+      },
+      "decode_step": {
+        "median_s": 0.0577833009999722,
+        "max_s": 0.058441634000018894,
+        "n": 5
+      }
+    },
+    {
+      "delay_repeats": 8,
+      "tokens": 607,
+      "prefix_tokens": 31,
+      "checkpoints": 16,
+      "fork_suffix_tokens": 28,
+      "build_variant_s": 6.005696130999979,
+      "forward": {
+        "median_s": 0.12457725199999459,
+        "max_s": 0.12472429800004647,
+        "n": 5
+      },
+      "condition_from_prefix": {
+        "median_s": 1.0222012650000352,
+        "max_s": 1.0483245839999995,
+        "n": 5
+      },
+      "fork": {
+        "median_s": 0.07003405500000781,
+        "max_s": 0.07046922600000016,
+        "n": 5
+      },
+      "decode_step": {
+        "median_s": 0.05839762499999779,
+        "max_s": 0.05863964300004909,
+        "n": 5
+      }
+    }
+  ]
+}

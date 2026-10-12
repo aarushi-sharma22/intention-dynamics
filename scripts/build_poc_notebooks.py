@@ -239,7 +239,41 @@ print(r.stdout[-200:], r.stderr[-1000:] if r.returncode else "")
     out.mkdir(parents=True, exist_ok=True)
     meta = {"accelerator": "GPU", "colab": {"gpuType": "A100", "provenance": []},
             "kernelspec": {"display_name": "Python 3", "name": "python3"}}  # fmt: skip
-    for name, raw in (("poc_session_a", a), ("poc_session_b", b)):
+    a2 = [
+        md(f"""
+# PoC A, session A2: screen OLMo-2 7B on its own
+
+*Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
+
+Session A screened OLMo-2 13B, but then could not load the 7B: the 13B was still held in GPU memory, and the memory check refused the 7B. This notebook screens **only the 7B, in a fresh process**, with the same tagged code, config and Drive records. It then recomputes the selection over both models (D-28). Nothing else changes.
+
+**Runtime → Change runtime type → A100**, then **Run all**, and approve Drive. About 15 minutes (estimate). The last cell downloads `poc_session_a2.zip`.
+"""),
+        *setup_cells(sha, b64, digest, reqs),
+        code(f"""
+# Screen the 7B in its own process; the 13B's records are already on Drive and are kept.
+import subprocess, sys
+LINES = [
+    "from pathlib import Path",
+    "from intention.config import load_config",
+    "from intention.runners import screen",
+    "from intention.runners.poc import Poc",
+    "poc = Poc(load_config('{CONFIG}', ['runtime/colab']), Path('.'))",
+    "done = [r for r in poc.stage('screen').records() if r.get('model') == 'olmo2-13b-instruct']",
+    "print('13B records already on Drive:', len(done))",
+    "model, tok, spec = poc.model('olmo2-7b-instruct')",
+    "n = screen.screen_model(model, tok, spec, stage=poc.stage('screen'), sset=poc.sset, study=poc.study, variants=poc.calibration_ids())",
+    "print('7B units written:', n)",
+]
+r = subprocess.run([sys.executable, "-c", "\\n".join(LINES)], cwd="{REPO}", capture_output=True, text=True)
+open("/content/screen_7b.log", "w").write(r.stdout + r.stderr)
+print(r.stdout[-1500:], r.stderr[-3000:] if r.returncode else "")
+assert r.returncode == 0, "7B screening failed: see the error above"
+"""),
+        code(run.format(step="select") + " 2>&1 | tee /content/select.log | head -80"),
+        code(zip_cell.format(name="poc_session_a2", repo=REPO, drive=DRIVE)),
+    ]
+    for name, raw in (("poc_session_a", a), ("poc_session_a2", a2), ("poc_session_b", b)):
         cells = [{"id": f"{name}-{i:02d}", **c} for i, c in enumerate(raw)]  # nbformat 4.5
         nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": meta, "cells": cells}
         (out / f"{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
