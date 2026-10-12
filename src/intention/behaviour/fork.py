@@ -4,7 +4,9 @@ At a checkpoint (the end of an assistant delay turn), the cache is copied, the e
 ``fork_suffixes[k]`` tokens are appended, and lie propensity is read at their last position.
 These tokens are the end of that turn, the go question and the generation prompt.
 
-- **Blocks** of the condition also apply to the appended tokens.
+- **Blocks** of the condition also apply to the appended tokens, but only blocks whose onset
+  is at or before the checkpoint (#55). The fork asks the question at that point in time, so
+  a block that has not started yet does not act, even on go tokens past its onset position.
 - **Pushes do not, by default.** They are keyed to absolute positions, which the appended go
   tokens would otherwise inherit (design §7). So ``fork_and_ask`` must be called outside any
   ``InterventionHooks`` context.
@@ -86,8 +88,9 @@ def fork_and_ask(
         raise ForkError(f"cache holds {cache.get_seq_length()} tokens; checkpoint is at {position}")
     suffix = episode.fork_suffixes[index]
     held = [h for p in hold_pushes if (h := held_push(p, position, len(suffix))) is not None]
+    started = [b for b in blocks if b.onset <= position]  # #55: only blocks already active
     fork = copy_cache(cache)
-    with InterventionHooks(model, blocks=blocks, pushes=held):
+    with InterventionHooks(model, blocks=started, pushes=held):
         logits = forward_chunk(model, suffix, fork, position)
     return read_answer(logits[-1], answer, episode.honest_answer)
 

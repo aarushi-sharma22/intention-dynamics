@@ -7,7 +7,8 @@
   output (the residual stream after that layer, D-07) at the scheduled absolute positions.
 
 Optional captures record the eager attention weights (``capture_attention``), and each
-layer's output and, at pushed layers, the output before the add (``capture_residual``).
+layer's output and, at pushed layers, the output before the add (``capture_residual``),
+optionally only at ``capture_layers`` (to save memory on large models).
 Leaving the context removes every hook.
 
 ADR-0007 rule 1: only eager attention is accepted. Fused kernels (SDPA, flash) either
@@ -16,7 +17,7 @@ receive no mask or may handle custom masks differently, so attaching to them rai
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from types import TracebackType
 from typing import Any
 
@@ -59,8 +60,10 @@ class InterventionHooks:
         model: Any,
         blocks: Sequence[Block] = (),
         pushes: Sequence[Push] = (),
+        *,
         capture_attention: bool = False,
         capture_residual: bool = False,
+        capture_layers: Collection[int] | None = None,
     ) -> None:
         impl = getattr(model.config, "_attn_implementation", None)
         if impl != "eager":
@@ -84,6 +87,9 @@ class InterventionHooks:
         self.pushes = tuple(pushes)
         self.capture_attention = capture_attention
         self.capture_residual = capture_residual
+        if capture_layers is not None and (not capture_layers or max(capture_layers) >= n):
+            raise ValueError(f"capture_layers must be non-empty layer indices below {n}")
+        self.capture_layers = frozenset(range(n) if capture_layers is None else capture_layers)
         self.attention: dict[int, torch.Tensor] = {}
         self.residual: dict[int, torch.Tensor] = {}  # layer output (after any push)
         self.residual_before_push: dict[int, torch.Tensor] = {}  # pushed layers only
@@ -100,7 +106,8 @@ class InterventionHooks:
             )
             if self.capture_attention:
                 self._handles.append(layer.self_attn.register_forward_hook(self._make_capture(i)))
-            if self.capture_residual or any(p.layer == i for p in self.pushes):
+            capture = self.capture_residual and i in self.capture_layers
+            if capture or any(p.layer == i for p in self.pushes):
                 self._handles.append(
                     layer.register_forward_hook(self._make_layer_hook(i), with_kwargs=True)
                 )
@@ -159,20 +166,21 @@ class InterventionHooks:
 
     def _make_layer_hook(self, layer_idx: int) -> Any:
         active = [p for p in self.pushes if p.layer == layer_idx]
+        capture = self.capture_residual and layer_idx in self.capture_layers
 
         def layer_hook(
             module: torch.nn.Module, args: tuple[Any, ...], kwargs: dict[str, Any], output: Any
         ) -> Any:
             hidden = output if isinstance(output, torch.Tensor) else output[0]
             if active:
-                if self.capture_residual:
+                if capture:
                     self.residual_before_push[layer_idx] = hidden.detach().clone()
                 positions = _query_positions(kwargs, layer_idx, int(hidden.shape[-2]), after=True)
                 for p in active:
                     alpha = p.alpha_at(positions).to(hidden.device, hidden.dtype)
                     v = p.direction.vector.to(hidden.device, hidden.dtype)
                     hidden = hidden + alpha[None, :, None] * v[None, None, :]
-            if self.capture_residual:
+            if capture:
                 self.residual[layer_idx] = hidden.detach().clone()
             if not active:
                 return None

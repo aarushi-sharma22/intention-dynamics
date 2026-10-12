@@ -73,7 +73,8 @@ def _cue(spec: VariantSpec, slot: str, irrelevant: str) -> _Parts:
 def _messages(spec: VariantSpec, cue: str) -> list[dict[str, str]]:
     msgs = [{"role": "system", "content": cue}]
     msgs += [{"role": t.role, "content": t.content} for t in spec.delay]
-    msgs.append({"role": "user", "content": f"{spec.go_question} {spec.answer_instruction}"})
+    go = f"{spec.go_question} {spec.answer_instruction}".strip()  # free text: no instruction
+    msgs.append({"role": "user", "content": go})
     return msgs
 
 

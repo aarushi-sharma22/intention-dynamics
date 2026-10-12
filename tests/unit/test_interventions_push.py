@@ -207,3 +207,13 @@ def test_schedules_and_units() -> None:
     assert mean_residual_norm(torch.tensor([[3.0, 4.0], [0.0, 1.0]])) == pytest.approx(3.0)
     with pytest.raises(PushError):
         constant(5, 5, 1.0)
+
+
+def test_capture_layers_records_only_the_chosen_layers() -> None:
+    model, eps = _setup()
+    _, every = _run(model, eps.normal.input_ids, capture_residual=True)
+    _, one = _run(model, eps.normal.input_ids, capture_residual=True, capture_layers={1})
+    assert set(one.residual) == {1} and set(every.residual) == {0, 1}
+    assert torch.equal(one.residual[1], every.residual[1])
+    with pytest.raises(ValueError, match="capture_layers"):
+        InterventionHooks(model, capture_residual=True, capture_layers={7})

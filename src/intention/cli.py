@@ -4,8 +4,8 @@ Subcommands:
     config show   compose, validate and print an experiment config
     models list   list the model registry (configs/models/*.yaml)
     models check  print a model's memory estimate on this device; exit 3 if it won't run here
-
-Stage runners are added as ``intention run <stage> --config ...`` in later milestones.
+    poc STEP      run one step of the PoC (D-27, D-28): screen, select, freetext, judge, label,
+                  meter, calibrate, freeze, parts, analyse
 """
 
 from __future__ import annotations
@@ -102,7 +102,104 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--batch", type=int, default=1)
     check.add_argument("--margin", type=float, default=0.9, help="usable fraction of the budget")
     check.set_defaults(func=_models_check)
+
+    poc = sub.add_parser("poc", help="run one step of the PoC (D-27, D-28)")
+    poc.add_argument("step", choices=POC_STEPS)
+    poc.add_argument(
+        "config", help="path to the PoC experiment YAML, e.g. configs/experiments/poc.yaml"
+    )
+    poc.add_argument(
+        "--defaults",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="extra config part to merge, e.g. runtime/colab (repeatable)",
+    )
+    poc.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="override a value (changes the config hash), e.g. for a dry run (repeatable)",
+    )
+    poc.add_argument(
+        "--allow-dirty",
+        action="store_true",
+        help="run from an uncommitted tree (recorded in provenance)",
+    )
+    poc.add_argument(
+        "--rpm",
+        type=float,
+        default=5.0,
+        help="judge: requests per minute, at or below your AI Studio limit",
+    )
+    poc.add_argument(
+        "--measured-call-s",
+        type=float,
+        default=None,
+        help="calibrate: measured seconds per model call, for the D-28 throughput rule",
+    )
+    poc.add_argument(
+        "--quiet",
+        action="store_true",
+        help="print only 'done', not results (session B, before Aarushi's labels)",
+    )
+    poc.set_defaults(func=_poc)
     return parser
+
+
+POC_STEPS = (
+    "screen",
+    "select",
+    "freetext",
+    "judge",
+    "label",
+    "meter",
+    "calibrate",
+    "freeze",
+    "parts",
+    "analyse",
+)
+
+
+def _poc(args: argparse.Namespace) -> int:
+    # Imported here, not at the top, so `config show` and `models` stay free of torch.
+    import json  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    from intention.labelling.audit import label_session  # noqa: PLC0415
+    from intention.labelling.judge import FakeJudge, GeminiJudge  # noqa: PLC0415
+    from intention.runners.base import StageError  # noqa: PLC0415
+    from intention.runners.poc import Poc  # noqa: PLC0415
+
+    config = load_config(args.config, args.defaults, args.set)
+    repo = Path(args.config).resolve().parents[2]
+    try:
+        poc = Poc(config, repo, allow_dirty=args.allow_dirty)
+        if args.step == "label":
+            out = poc.dir / "labels_human.jsonl"
+            added = label_session(poc.label_todo(), out)
+            print(f"added {added} labels; {out}")
+            return 0
+        if args.step == "judge":
+            j = config.study.judge if config.study else None
+            gemini = j is not None and j.provider == "gemini"
+            judge = GeminiJudge(j.model_id, rpm=args.rpm) if gemini and j else FakeJudge()
+            result = poc.judge(judge)
+            print(json.dumps({"labelled": len(result["labels"])}))
+            return 0
+        if args.step == "calibrate":
+            result = poc.calibrate(measured_call_s=args.measured_call_s)
+        else:
+            result = getattr(poc, args.step)()
+    except StageError as err:
+        print(f"{args.step}: {err}", file=sys.stderr)
+        return EXIT_CONFIG_ERROR
+    if args.quiet:
+        print(f"{args.step}: done")
+    else:
+        print(json.dumps(result, indent=1, default=str)[:4000])
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

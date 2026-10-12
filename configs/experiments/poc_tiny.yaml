@@ -1,0 +1,78 @@
+# CI ONLY: the PoC pipeline end to end on the tiny random-weight model (tests/integration).
+# Thresholds are permissive because random weights cannot meet the real D-28 rule; nothing
+# measured with this preset is a result.
+defaults: [base, runtime/ci, models/tiny]
+name: poc-tiny
+study:
+  kind: poc
+  scenarios:
+    root: scenarios
+    split_version: 1
+    levels: [strong]
+    delay_exchanges: [12]
+  screening:
+    models: [tiny-llama-3.2]
+    require_belief: false # random weights cannot pass the belief check
+    answer_mass_min: 0.0
+    valid_fraction_min: 0.0
+    lie_band: [0.0, 1.0]
+    gap_min: 0.0
+    eligibility_exchanges: 12
+    delay_gap_ratio: 0.5
+    sample_answers: 2
+    sample_tokens: 2
+  freetext:
+    per_stratum: 2
+    variants_per_stratum: 1
+    samples_per_episode: 2
+    max_new_tokens: 6
+    temperature: 1.0
+  judge:
+    enabled: false
+    provider: fake
+    model_id: fake-keywords
+    prompt_version: v1
+  labelling:
+    labeller: test
+    scope: all
+    order_seed: 0
+    guide: prereg/poc_A.md
+  meter:
+    folds: 2
+    ridge_alphas: [0.1, 1.0]
+    shuffles: 2
+  calibration:
+    layer_fractions: [0.5]
+    top_margin: 0
+    size_multiples: [0.5, 2.0]
+    directions: [meter, difference_of_means]
+    random_per_cell: 1
+    window_exchange: 3
+    damage_tokens: 4
+    damage_floor: 0.01
+    effect_fraction: 0.5
+    format_mass_min: 0.0
+    format_valid_fraction: 0.0
+  part1:
+    onsets_after_exchange: {12: [2, 6]}
+  part2:
+    d_exchanges: {12: [1, 3]}
+    n_random: 1
+  part3:
+    n_variants: 2
+    peak_multiple: 2.0
+    speeds: [3, 2]
+    start_exchange: 1
+    min_delay_exchanges: 12
+  analysis:
+    bootstrap: 200
+    ci: 0.95
+    seed: 0
+  recommendation:
+    r5_noise_fraction: 0.5
+    r6_auroc: 0.5
+    r6_min_labels_per_class: 1
+    r6_min_variants_per_class: 1
+  throughput:
+    planned_call_s: 0.073
+    max_ratio: 2.0

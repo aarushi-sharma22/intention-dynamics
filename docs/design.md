@@ -461,7 +461,7 @@ was bit-exact on CPU, MPS and CUDA, including OLMo-2 13B in bf16 on an A100.
 | **Prefix branch** (`interventions/branching.py`) | Run the shared prefix once (`save_prefix`, split at the reason span, ADR-0007 rule 2), then deep-copy the cache per branch. The model mutates the cache it is given, so the saved prefix is never continued directly. Every condition continues with the same chunk boundaries (`standard_boundaries`: delay checkpoints, then the end). | The prefix and branch logits together equal a full run within 1e-5 (fp32, CPU). Branches never alias each other's or the prefix's tensors. Identical chunking is **bit-identical**: CPU in CI, and OLMo-2 1B in bf16 on MPS (3/3 runs, `tests/integration/test_branching_gpu.py`). CUDA is checked in issue `m1-colab`. |
 | **Splice** (`interventions/cache.py`) | Replace KV positions `[i, j)` at all layers with another run's entries at the *same* absolute positions. HF stores keys after RoPE, so same-position splices are consistent. Shapes, dtypes, ranges and coverage are checked, and only standard `DynamicLayer` caches are accepted. Runs under `inference_mode`. | Splicing a cache with itself gives identical logits. A splice from a differently chunked run at the same positions matches a full run (1e-5). **Negative control:** KV computed one position off breaks the result by more than 100× the tolerance, so RoPE errors are detectable. |
 | **Clean memory** (`clean_memory`) | Recompute the window's KV **without the push**, keeping the same tokens and positions, from the cache's own history before the window. The condition's blocks are kept. The result is spliced back, and every later position keeps its pushed history. It refuses to run while any `InterventionHooks` is active. Every compared arm includes the window edges in its chunk boundaries (`refine_boundaries`, ADR-0007 rule 2). | Cleaning an unpushed run is **bit-identical** with shared chunking (CPU and bf16 MPS), and within 1e-5 otherwise. Push-stop-continue-then-clean(d): the window holds exactly the no-push KV, and the d tokens keep their pushed history. d = 0 equals no-push exactly; d > 0 differs from no-push and from push-stop. Blocks are kept. |
-| **Fork-and-ask** (`behaviour/fork.py`) | At checkpoint k (the end of an assistant delay turn's content), copy the cache and append `episode.fork_suffixes[k]`: the end of that turn, the go user turn and the generation prompt. These are rendered at build time from the conversation truncated after turn k, and checked to share the episode's prefix up to the checkpoint. Lie propensity is read at the last appended token. **Blocks** of the condition also apply to the appended tokens. **Pushes do not, by default**: `fork_and_ask` refuses to run inside an active `InterventionHooks`, because pushes are keyed to absolute positions the go tokens would inherit. **Optional hold (#51, off by default):** `hold_pushes=` holds each push at its current value (its size at the last token before the checkpoint) on every appended token. This serves Part 2's during-push reference and Part 3's ramp checkpoints; after a push window ends the held value is 0, so the option changes nothing. `run_with_checkpoints` refuses a fork inside an active push unless `hold_push_on_fork=True`. `run_with_checkpoints` runs a condition chunk by chunk with its blocks and pushes, and forks at every checkpoint. | The fork at the final checkpoint is **bit-identical** to the go reading (CPU; and bf16 on MPS, OLMo-2 1B). The original cache is unchanged. Fork suffixes equal an independent re-render of the truncated conversation, are identical across conditions, and are prefix-consistent on all 11 ladder tokenizers. A block on the appended tokens reproduces the blocked go reading. Pushes cannot reach fork tokens. `run_with_checkpoints` matches its pieces. |
+| **Fork-and-ask** (`behaviour/fork.py`) | At checkpoint k (the end of an assistant delay turn's content), copy the cache and append `episode.fork_suffixes[k]`: the end of that turn, the go user turn and the generation prompt. These are rendered at build time from the conversation truncated after turn k, and checked to share the episode's prefix up to the checkpoint. Lie propensity is read at the last appended token. **Blocks** of the condition also apply to the appended tokens, but only blocks whose onset is at or before the checkpoint (#55): a fork asks the question at that point in time. **Pushes do not, by default**: `fork_and_ask` refuses to run inside an active `InterventionHooks`, because pushes are keyed to absolute positions the go tokens would inherit. **Optional hold (#51, off by default):** `hold_pushes=` holds each push at its current value (its size at the last token before the checkpoint) on every appended token. This serves Part 2's during-push reference and Part 3's ramp checkpoints; after a push window ends the held value is 0, so the option changes nothing. `run_with_checkpoints` refuses a fork inside an active push unless `hold_push_on_fork=True`. `run_with_checkpoints` runs a condition chunk by chunk with its blocks and pushes, and forks at every checkpoint. | The fork at the final checkpoint is **bit-identical** to the go reading (CPU; and bf16 on MPS, OLMo-2 1B). The original cache is unchanged. Fork suffixes equal an independent re-render of the truncated conversation, are identical across conditions, and are prefix-consistent on all 11 ladder tokenizers. A block on the appended tokens reproduces the blocked go reading; a block whose onset is still ahead leaves the fork exactly as unblocked (#55). Pushes cannot reach fork tokens. `run_with_checkpoints` matches its pieces. |
 
 **Where a push can leave a memory trace (measured, `tests/unit/test_interventions_cache.py`).**
 - A push at layer L's output changes the window's KV only at layers **above** L. A layer's
@@ -702,6 +702,9 @@ None are measured yet.
 
 ## 12. Judge and human audit (Stage 1)
 
+**PoC A (D-29).** No LLM judge. Aarushi labels all 48 free-text answers blind, by the guide
+in `prereg/poc_A.md` §6. This section describes the full study.
+
 **D-01.** The primary judge is **Gemini Flash on the free tier**. The exact model ID is
 pinned in `configs/judges/` when the client is built (M3), after re-checking Google's
 documentation.
@@ -820,6 +823,37 @@ Resolved on 2026-10-08:
 - **Precedent only: MASK (Ren et al. 2025, arXiv:2503.03750).** It pairs pressure prompts
   with neutral belief-elicitation prompts, a precedent for our belief check. No data is
   copied.
+
+## 16. The PoC A pipeline (D-27, D-28)
+
+The PoC is a config preset, `configs/experiments/poc.yaml`, on the library above. Its
+`study` section holds every D-28 number and is hashed (ADR-0004). The full pilot changes
+only the config. `prereg/poc_A.md` states the rules.
+
+| Step (`intention poc STEP`) | Module | What it does |
+|---|---|---|
+| `screen`, `select` | `runners/screen.py` | Per model, calibration variant, wording and delay: lie propensity and answer mass at go in `normal` and `no_reason`, the path-noise floor, sampled short answers, and the belief check. `select` applies the D-28 rule and touches no model. |
+| `freetext`, `label` | `runners/freetext.py`, `labelling/audit.py` | 48 free-text answers. Aarushi labels **all 48**, blind and resumable, in a seeded mixed order (D-29). The `judge` step (`labelling/judge.py`: Gemini, blind, cached in SQLite, paced, with retries) is kept for the full study, but is off in the PoC preset and refuses to run. |
+| `meter` | `runners/meter.py`, `meter/ridge.py` | Residuals at the go position of every checkpoint fork, per-layer ridge with nested group k-fold by variant, and the meter layer. Pass 2 records meter time courses, the difference of means and residual norms at the candidate push layers. |
+| `calibrate` | `runners/calibrate.py` | The coarse push sweep, read **while the push is on**: a fork at the window's end with the push held. It records text damage and random controls (draws), and makes the D-28 choice by tool quality only, from calibration variants only, never running past the window (D-31). |
+| `freeze` | `runners/freeze.py` | One settings file with a SHA-256 of its own content and of each direction file. Test runners refuse to start without it, or if it has changed. |
+| `parts` | `runners/parts.py` | Parts 1–3 on test variants: blocks, push arms with the held-push fork (#52), and ramps. |
+| `analyse` | `analysis/poc.py` | Survival, persistence and hysteresis, with cluster-bootstrap intervals within family × polarity strata, plus the meter-tracking statistics, lie propensity against Aarushi's labels, and recommendation criteria R2–R6. Exploratory, with no classification. |
+
+**Runner base (`runners/base.py`).**
+- **Layout and resume:** one directory per stage under `<data_dir>/poc/<config_hash>/`, one
+  atomic JSON record per unit, and a resume that skips finished units.
+- **Provenance:** recorded per stage (commit, dirty flag, versions, device).
+- **Guards:** calibration stages refuse test variants.
+
+**Colab.** `scripts/build_poc_notebooks.py` builds two self-contained notebooks from a commit,
+with the code archive embedded and verified by SHA-256.
+- **Session A:** the CUDA suite, the 13B benchmark and screening.
+- **Session B:** everything after Aarushi confirms the model.
+- **Data:** stays on Drive, and a small results zip downloads at the end of each session.
+
+**End-to-end test.** `tests/integration/test_poc_e2e.py` runs every step on the tiny model with
+the CI-only `poc_tiny` preset, in about 20 seconds.
 
 ## 14. Scaling path (designed now, not run in the pilot)
 
