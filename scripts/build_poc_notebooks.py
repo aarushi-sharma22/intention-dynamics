@@ -32,6 +32,9 @@ OUT = ROOT / "notebooks" / "colab"
 REPO = "/content/intention-dynamics"
 CONFIG = "configs/experiments/poc.yaml"
 DRIVE = "/content/drive/MyDrive/intention-dynamics/data/poc"  # configs/runtime/colab.yaml
+V1_HASH = (
+    "dae89e1509d17c41"  # pragma: allowlist secret (v1 config hash; its screening is reused, D-36)
+)
 PATHS = [
     "pyproject.toml",
     "README.md",
@@ -205,7 +208,7 @@ shutil.copy("{REPO}/reports/throughput/olmo2-13b-instruct__cuda.json", "{DRIVE}/
 
 *Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
 
-Run this only after confirming the model from session A. **Runtime → Run all** (A100). It continues from session A's records on Drive. Each step resumes if the session drops: run all again.
+Built from **`prereg-pocA-v2`** (D-36). **Runtime → Run all** (A100). The first steps reuse sessions A and A2's screening records from Drive (v2 changed only the eligibility band, which screening never reads) and rerun the selection under v2. It should select OLMo-2 13B, strong wording, 12 exchanges. Every step resumes if the session drops: run all again.
 
 - **No external API calls (D-29).** There is no LLM judge in the PoC. The only network use is installing the locked packages and downloading the model weights from Hugging Face.
 - **Blind output.** Steps print only "done", not results or chosen settings, so your labels stay blind (D-29). Please don't open the zip: Claude extracts it, and you then label with `intention poc label`.
@@ -213,6 +216,41 @@ Run this only after confirming the model from session A. **Runtime → Run all**
 - The last cell downloads `poc_session_b.zip`.
 """),
         *setup_cells(sha, b64, digest, reqs),
+        code(f"""
+# v2 (D-36) changed only lie_band, which screening never reads, so the config hash changed but
+# the screening records did not. Reuse the v1 screening (config {V1_HASH}) under the v2 data
+# directory, keeping its provenance, then rerun the selection under v2.
+import json, shutil, subprocess, sys
+from pathlib import Path
+LINES = [
+    "from pathlib import Path",
+    "from intention.config import load_config",
+    "cfg = load_config('{CONFIG}', ['runtime/colab'])",
+    "print(Path(cfg.runtime.paths.data_dir) / 'poc' / cfg.config_hash())",
+]
+r = subprocess.run([sys.executable, "-c", "\\n".join(LINES)], cwd="{REPO}", capture_output=True, text=True, check=True)
+v2 = Path(r.stdout.strip())
+v1 = v2.parent / "{V1_HASH}"
+assert (v1 / "screen").exists(), f"v1 screening records not found at {{v1}}"
+if not (v2 / "screen").exists():
+    shutil.copytree(v1 / "screen", v2 / "screen")
+    (v2 / "screen" / "_provenance.json").rename(v2 / "screen" / "_provenance_v1.json")
+    (v2 / "screen" / "_reused_from.json").write_text(json.dumps({{
+        "from_config_hash": "{V1_HASH}", "reason": "D-36: v2 changed only lie_band, which screening does not read",
+    }}, indent=1))
+n = sum(1 for p in (v2 / "screen").glob("*.json") if not p.name.startswith("_"))
+print(f"screening records under v2: {{n}} (expected 160)")
+assert n == 160
+"""),
+        code(quiet.format(step="select") + " 2>&1 | tee /content/select_v2.log | tail -2"),
+        code("""
+# Show only the choice (D-28 as amended by D-36), nothing that could unblind the labels.
+import json
+from pathlib import Path
+sel = json.loads((v2 / "_selection.json").read_text())
+print(sel["status"], sel.get("model"), sel.get("level"), sel.get("delay_exchanges"))
+assert sel["status"] == "selected", "no model selected under v2: stop and tell Claude"
+"""),
         code(quiet.format(step="freetext") + " 2>&1 | tee /content/freetext.log | tail -2"),
         code(quiet.format(step="meter") + " 2>&1 | tee /content/meter.log | tail -2"),
         code(f"""
