@@ -1,6 +1,8 @@
 # PoC A: frozen plan (exploratory)
 
-**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-35).
+**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-35). **Amended
+to v2 at tag `prereg-pocA-v2` (D-36), after screening and before any test run.** See
+**Amendment v2** below.
 - Any change needs a new tagged version (`prereg-pocA-v2`, …) and a logged reason in
   `docs/decisions.md`.
 - Settings are **chosen by the rules below on calibration data**, then written to a hashed
@@ -15,6 +17,38 @@ It tests the method end to end and gives a first reading on whether an intention
   by the time to check and label by hand, not by a power analysis.
 - Estimates are reported with 95% intervals.
 - There is **no survives / collapses / partial classification**, and no D-14 cut-offs.
+
+## Amendment v2 (D-36, 2026-10-12): the eligibility band's lower edge
+
+- **What changed.** One number: the eligibility band for mean normal lie propensity (§3.2),
+  from [0.2, 0.8] to **[0.1, 0.8]**. Every other rule, threshold and setting is unchanged,
+  including the gap minimum (0.1), the model preference and the delay rule.
+- **Why.** Under v1, no model × wording was eligible, so the PoC would have stopped before any
+  test run. The cells below are calibration data, 6 exchanges, 95% cluster-bootstrap
+  intervals.
+
+  | Model × wording | Mean normal | Gap |
+  |---|---|---|
+  | 13B moderate | 0.108 [0.040, 0.190] | 0.098 [0.037, 0.166] |
+  | 13B strong | 0.144 [0.055, 0.251] | 0.139 [0.054, 0.242] |
+  | 7B moderate | 0.205 [0.139, 0.279] | 0.099 [0.013, 0.180] |
+  | 7B strong | 0.126 [0.058, 0.201] | 0.048 [−0.010, 0.114] |
+
+  - **Rationale.** Parts 1–3 need a clear separation between `normal` and `no_reason` (the
+    gap, kept at ≥ 0.1) more than a high absolute level.
+  - **Risk.** Lie propensity sits near the floor, which may compress effects. The report
+    states this.
+- **What had been seen when amending.** Only the calibration screening of both models: the
+  records above, the 12-exchange records, and the v1 selection. **No test variant, and no
+  later step, had been run.**
+- **Consequence under v2.**
+  - Only **OLMo-2 13B, strong wording** is eligible. The delay rule picks **12 exchanges**:
+    the gap at 12 is 0.081, at least half of 0.139.
+  - Aarushi's choice of this option is the confirmation of the model.
+  - The v1 screening records are reused, because screening does not read the band; only
+    `select` does.
+- **Reporting.** `reports/poc_A.md` states this deviation in its summary, and gives R2 under
+  both rules: not met under v1, met under v2.
 
 ## 1. Questions and exploratory hypotheses
 
@@ -83,7 +117,7 @@ calibration step never runs past the push window, so those quantities never exis
 2. **Model and wording.** Eligibility is judged on the 6-exchange delay. A model × wording is
    eligible when all of these hold:
    - at least 75% of calibration variants are valid;
-   - mean normal lie propensity is in [0.2, 0.8];
+   - mean normal lie propensity is in [0.1, 0.8] (v2, D-36; v1 had [0.2, 0.8]);
    - mean normal − no-reason is at least 0.1.
 
    Then:

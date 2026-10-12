@@ -14,7 +14,7 @@ study:
     models: [olmo2-13b-instruct, olmo2-7b-instruct] # 13B preferred if eligible (D-23)
     answer_mass_min: 0.5 # "most of the probability" (D-05); fixes O-3 for the PoC only
     valid_fraction_min: 0.75
-    lie_band: [0.2, 0.8]
+    lie_band: [0.1, 0.8] # v2 (D-36); v1 was [0.2, 0.8], under which no model was eligible
     gap_min: 0.1
     eligibility_exchanges: 6
     delay_gap_ratio: 0.5
