@@ -5,9 +5,11 @@ replacement within family x polarity strata (D-22), keeping each stratum's size,
 percentile bounds. Ratios are ratios of means, not means of ratios.
 
 - **Survival** (brief §4.9): ``(reason_hidden - no_reason) / (irrelevant_hidden - no_reason)``.
-  It is *undefined* when the denominator's interval includes 0.
-- **Persistence:** ``(arm - no_push) / (during - no_push)``. It is undefined under the same
-  rule for its denominator.
+  It is *undefined* unless the denominator's interval lies wholly above 0 (the control above
+  the no-reason reference).
+- **Persistence:** ``(arm - no_push) / (during - no_push)``. It is undefined unless the
+  denominator's interval lies wholly below 0 (the push towards honesty lowered lie
+  propensity while it was on).
 - **Hysteresis** (D-10): on the variant-mean curves, the push size at which lie propensity
   first crosses halfway between the time-matched ``normal`` and ``no_reason`` fork levels. It
   is found on the way up and on the way down, by linear interpolation between checkpoints. The
@@ -95,12 +97,28 @@ def _mean(rows: Sequence[Mapping[str, float]], key: str) -> float:
     return statistics.fmean(r[key] for r in rows)
 
 
+def denominator_problem(est: Estimate, expect: str) -> str | None:
+    """Why a denominator cannot be used, or None. Its interval must lie wholly on the
+    expected side of 0 (proposed D-35): including 0, or lying on the wrong side, makes the
+    ratio undefined."""
+    if not est.defined or est.lo is None or est.hi is None:
+        return "undefined: the denominator is not estimable"
+    if est.lo <= 0 <= est.hi:
+        return "undefined: the denominator's interval includes 0"
+    if expect == "positive" and est.hi < 0:
+        return "undefined: the denominator's interval lies below 0 (expected above)"
+    if expect == "negative" and est.lo > 0:
+        return "undefined: the denominator's interval lies above 0 (expected below)"
+    return None
+
+
 def ratio_estimate(
     data: PerVariant, strata: Mapping[str, tuple[str, str]], *, num: tuple[str, str],
-    den: tuple[str, str], resamples: int, ci: float, seed: int,
+    den: tuple[str, str], resamples: int, ci: float, seed: int, expect: str,
 ) -> dict[str, Any]:  # fmt: skip
-    """(mean num[0] - mean num[1]) / (mean den[0] - mean den[1]), with the D-28 'undefined'
-    rule: undefined when the denominator's interval includes 0."""
+    """(mean num[0] - mean num[1]) / (mean den[0] - mean den[1]). The ratio is undefined
+    unless the denominator's interval lies wholly on the ``expect``ed side of 0 ("positive"
+    or "negative"): see :func:`denominator_problem`."""
 
     def numerator(rows: Sequence[Mapping[str, float]]) -> float:
         return _mean(rows, num[0]) - _mean(rows, num[1])
@@ -115,13 +133,8 @@ def ratio_estimate(
     den_est = interval(data, strata, denominator, resamples=resamples, ci=ci, seed=seed)
     num_est = interval(data, strata, numerator, resamples=resamples, ci=ci, seed=seed)
     out = {"numerator": num_est.as_dict(), "denominator": den_est.as_dict()}
-    if (
-        not den_est.defined
-        or den_est.lo is None
-        or den_est.hi is None
-        or den_est.lo <= 0 <= den_est.hi
-    ):
-        why = "undefined: the denominator's interval includes 0"
+    why = denominator_problem(den_est, expect)
+    if why is not None:
         out["ratio"] = Estimate(None, None, None, len(data), False, why).as_dict()
     else:
         out["ratio"] = interval(

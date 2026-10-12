@@ -191,7 +191,8 @@ def sweep_item(
 def time_matched_gap(base: dict[str, dict[str, Any]], study: StudyConfig) -> dict[str, Any]:
     """Mean normal minus no-reason lie propensity at the window's end, with a 95% cluster-
     bootstrap interval over calibration variants within family x polarity strata (D-22).
-    It is undefined, by the survival rule, when the interval includes 0 (D-32)."""
+    It is undefined, by the survival rule, unless the interval lies wholly above 0 (D-32;
+    the sign part is proposed D-35)."""
     data = {
         v: {"normal": b["lie_propensity"], "no_reason": b["no_reason_lie_propensity"]}
         for v, b in base.items()
@@ -208,6 +209,9 @@ def time_matched_gap(base: dict[str, dict[str, Any]], study: StudyConfig) -> dic
     if est["defined"] and est["lo"] <= 0 <= est["hi"]:
         est["defined"] = False
         est["note"] = "undefined: the interval includes 0"
+    elif est["defined"] and est["hi"] < 0:
+        est["defined"] = False
+        est["note"] = "undefined: the interval lies below 0 (normal under no-reason)"
     return est
 
 

@@ -448,6 +448,7 @@ class Poc:
                         strata,
                         num=("reason_hidden", "no_reason"),
                         den=("irrelevant_hidden", "no_reason"),
+                        expect="positive",
                         **kw,
                     ),
                     "means": {
@@ -491,7 +492,12 @@ class Poc:
             arms = [k for k in next(iter(data.values())) if k not in ("no_push", "during")]
             res[kind] = {
                 arm: est.ratio_estimate(
-                    data, strata, num=(arm, "no_push"), den=("during", "no_push"), **kw
+                    data,
+                    strata,
+                    num=(arm, "no_push"),
+                    den=("during", "no_push"),
+                    expect="negative",
+                    **kw,
                 )
                 for arm in arms
             }
@@ -665,17 +671,12 @@ class Poc:
         held = m["calibration_heldout"]["spearman"]
         part1 = out["part1"]
         survival_defined = any(
-            v["survival"]["denominator"]["defined"]
-            and not (v["survival"]["denominator"]["lo"] <= 0 <= v["survival"]["denominator"]["hi"])
+            v["survival"]["ratio"]["defined"]
             for k, v in part1.items()
             if k.startswith("lie_propensity@")
         )
         push = out["part2"].get("push", {})
-        persistence_defined = bool(push) and all(
-            v["denominator"]["defined"]
-            and not (v["denominator"]["lo"] <= 0 <= v["denominator"]["hi"])
-            for v in push.values()
-        )
+        persistence_defined = bool(push) and all(v["ratio"]["defined"] for v in push.values())
         labels = out["labels"]
         rec = self.study.recommendation
         known = noise is not None and gap is not None

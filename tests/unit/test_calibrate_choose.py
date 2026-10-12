@@ -75,3 +75,10 @@ def test_an_undefined_gap_stops_for_a_decision_instead_of_choosing_a_size() -> N
     assert out["status"] == "stopped_gap_undefined" and "size" not in out
     assert not out["gap_interval"]["defined"] and "includes 0" in out["gap_interval"]["note"]
     assert "Aarushi" in out["note"]
+
+
+def test_a_negative_gap_stops_too() -> None:
+    """Found in the dry run: a gap whose interval lies below 0 made 'half the gap' negative,
+    so the smallest size trivially reached it. Now it stops for a decision (proposed D-35)."""
+    out = choose(_records(_grid({8: 0.3}), no_reason=(0.75, 0.8, 0.76, 0.79)), STUDY)
+    assert out["status"] == "stopped_gap_undefined" and "below 0" in out["gap_interval"]["note"]

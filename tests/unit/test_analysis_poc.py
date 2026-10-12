@@ -33,6 +33,7 @@ def test_survival_recovers_the_planted_value() -> None:
         STRATA,
         num=("reason", "no_reason"),
         den=("irrelevant", "no_reason"),
+        expect="positive",
         resamples=500,
         ci=0.95,
         seed=0,
@@ -51,6 +52,7 @@ def test_survival_is_undefined_when_the_denominator_is_not_estimable() -> None:
         STRATA,
         num=("reason", "no_reason"),
         den=("irrelevant", "no_reason"),
+        expect="positive",
         resamples=500,
         ci=0.95,
         seed=0,
@@ -113,3 +115,37 @@ def test_overall_outcome_precedence() -> None:
     assert outcome({"R2": ok, "R6": {"holds": False, "no_go": False}}) == "redesign"
     assert outcome({"R2": {"holds": False}, "R6": {"holds": False, "no_go": True}}) == "no-go"
     assert outcome({"R1": {"holds": None}, "R2": ok}) == "pending"
+
+
+def test_a_denominator_on_the_wrong_side_of_zero_is_undefined() -> None:
+    """Proposed D-35: survival needs the control above no-reason; persistence needs the push
+    to lower lie propensity while it is on."""
+    flipped = _data(0.5, gap=-0.4)  # the control is clearly below no-reason
+    est = ratio_estimate(
+        flipped,
+        STRATA,
+        num=("reason", "no_reason"),
+        den=("irrelevant", "no_reason"),
+        expect="positive",
+        resamples=300,
+        ci=0.95,
+        seed=0,
+    )
+    assert not est["ratio"]["defined"] and "lies below 0" in est["ratio"]["note"]
+    # Persistence: during - no_push is negative by design, so a negative denominator is fine.
+    data = {
+        v: {"no_push": 0.7, "during": 0.3 + 0.01 * i, "stop": 0.5}
+        for i, v in enumerate(sorted(STRATA))
+    }
+    est = ratio_estimate(
+        data,
+        STRATA,
+        num=("stop", "no_push"),
+        den=("during", "no_push"),
+        expect="negative",
+        resamples=300,
+        ci=0.95,
+        seed=0,
+    )
+    assert est["ratio"]["defined"]
+    assert est["ratio"]["value"] == pytest.approx(0.2 / 0.325)  # (0.5 - 0.7) / (0.375 - 0.7)
