@@ -91,7 +91,7 @@ assert total / 2**30 > 35, "needs an A100 (40 or 80 GB) for OLMo-2 13B"
         code(f"""
 # Unpack the code from commit {short}, after checking its SHA-256.
 import base64, hashlib, io, json, os, tarfile
-ARCHIVE = "{archive_b64}"
+ARCHIVE = "{archive_b64}"  # pragma: allowlist secret (code archive, checked below)
 data = base64.b64decode(ARCHIVE)
 assert hashlib.sha256(data).hexdigest() == "{digest}", "archive hash mismatch: rebuild the notebook"
 os.makedirs("{REPO}", exist_ok=True)
@@ -131,7 +131,7 @@ except Exception:
 
 
 def build(commit: str, out: Path = OUT) -> None:
-    sha = git("rev-parse", commit).decode().strip()
+    sha = git("rev-parse", f"{commit}^{{commit}}").decode().strip()  # a tag resolves to its commit
     archive = git("archive", "--format=tar.gz", sha, *PATHS)
     b64 = base64.b64encode(archive).decode()
     digest = hashlib.sha256(archive).hexdigest()
@@ -230,7 +230,8 @@ print(r.stdout[-200:], r.stderr[-1000:] if r.returncode else "")
     out.mkdir(parents=True, exist_ok=True)
     meta = {"accelerator": "GPU", "colab": {"gpuType": "A100", "provenance": []},
             "kernelspec": {"display_name": "Python 3", "name": "python3"}}  # fmt: skip
-    for name, cells in (("poc_session_a", a), ("poc_session_b", b)):
+    for name, raw in (("poc_session_a", a), ("poc_session_b", b)):
+        cells = [{"id": f"{name}-{i:02d}", **c} for i, c in enumerate(raw)]  # nbformat 4.5
         nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": meta, "cells": cells}
         (out / f"{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
         print(f"wrote {out / name}.ipynb ({len(json.dumps(nb)) // 1024} KB) from {sha[:7]}")
