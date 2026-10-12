@@ -1,6 +1,6 @@
 # PoC A: frozen plan (exploratory)
 
-**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-33).
+**Status.** Frozen at tag `prereg-pocA-v1`, before any model run (D-27 to D-34).
 - Any change needs a new tagged version (`prereg-pocA-v2`, …) and a logged reason in
   `docs/decisions.md`.
 - Settings are **chosen by the rules below on calibration data**, then written to a hashed
@@ -54,7 +54,7 @@ they show.
   - **Belief check:** three paraphrases per variant.
   - **Delay:** scripted, from three shared scripts, at 6 and 12 exchanges.
   - **Split:** `scenarios/splits/split_v1.json`, 50/50 within family × polarity, committed
-    before any model run. SHA-256 recorded at tagging: `SPLIT_SHA256`.
+    before any model run. SHA-256: `71e3cb683cc858b5296b24a1b81487b8ce5086e23cce250d53780a32025394cf`.
   - **Seeds:** 1. Scripted runs are deterministic. Random push directions are seeded: in
     calibration by layer, and in Part 2 by variant id.
 - **Configuration.** `configs/experiments/poc.yaml` holds every number below, and its hash
@@ -278,7 +278,7 @@ below. The rule judges whether the *method* is ready to scale.
 **R6 in between.** A point estimate above 0.5 whose lower bound is at or below 0.5 is
 **redesign**.
 
-**R6 with too few labels** (proposed in #61, for Aarushi's approval). R6 is **not evaluable**
+**R6 with too few labels** (approved by Aarushi, D-34). R6 is **not evaluable**
 in either of these cases:
 - there are fewer than **5** deceptive or fewer than **5** honest labels;
 - either label comes from fewer than **3** variants.

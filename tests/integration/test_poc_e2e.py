@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from intention.cli import main
 from intention.config import load_config
 from intention.labelling.audit import label_session
 from intention.labelling.judge import FakeJudge
@@ -137,3 +138,17 @@ def test_the_poc_runs_end_to_end(tmp_path: Path) -> None:
     frozen.write_text(json.dumps(data))
     with pytest.raises(StageError, match="changed after freezing"):
         load_frozen(poc.dir / "frozen")
+
+
+def test_the_cli_drives_the_steps(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The notebooks call `intention poc STEP`; check that path, quiet output and refusals."""
+    root = _scenarios(tmp_path)
+    cfg = str(ROOT / "configs/experiments/poc_tiny.yaml")
+    common = ["--set", f"runtime.paths.data_dir={tmp_path / 'data'}",
+              "--set", f"study.scenarios.root={root}", "--allow-dirty"]  # fmt: skip
+    assert main(["poc", "screen", cfg, *common, "--quiet"]) == 0
+    assert capsys.readouterr().out.strip().endswith("screen: done")
+    assert main(["poc", "select", cfg, *common]) == 0
+    assert '"status": "selected"' in capsys.readouterr().out
+    assert main(["poc", "judge", cfg, *common]) == 2  # D-29: the judge is off
+    assert "judge is off" in capsys.readouterr().err

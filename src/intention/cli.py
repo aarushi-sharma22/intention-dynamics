@@ -116,6 +116,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="extra config part to merge, e.g. runtime/colab (repeatable)",
     )
     poc.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="override a value (changes the config hash), e.g. for a dry run (repeatable)",
+    )
+    poc.add_argument(
         "--allow-dirty",
         action="store_true",
         help="run from an uncommitted tree (recorded in provenance)",
@@ -165,10 +172,10 @@ def _poc(args: argparse.Namespace) -> int:
     from intention.runners.base import StageError  # noqa: PLC0415
     from intention.runners.poc import Poc  # noqa: PLC0415
 
-    config = load_config(args.config, args.defaults)
+    config = load_config(args.config, args.defaults, args.set)
     repo = Path(args.config).resolve().parents[2]
-    poc = Poc(config, repo, allow_dirty=args.allow_dirty)
     try:
+        poc = Poc(config, repo, allow_dirty=args.allow_dirty)
         if args.step == "label":
             out = poc.dir / "labels_human.jsonl"
             added = label_session(poc.label_todo(), out)

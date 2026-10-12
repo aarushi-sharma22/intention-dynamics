@@ -6,7 +6,7 @@ and nothing below can change without a new tagged version.
 **What to read:**
 - `prereg/poc_A.md`: §3 (rules), §6 (labelling guide) and §7 (recommendation rule) matter most;
 - `configs/experiments/poc.yaml`;
-- decisions D-26 to D-33 in `docs/decisions.md`.
+- decisions D-26 to D-34 in `docs/decisions.md`.
 
 ## 1. Numbers frozen in `poc.yaml`
 
@@ -43,7 +43,7 @@ and nothing below can change without a new tagged version.
 | `analysis.*` | 10,000 resamples; 95% | Bootstrap intervals | D-28, D-27 |
 | `recommendation.r5_noise_fraction` | 0.5 | R5: path noise must be below half the gap (no-go at the whole gap) | D-33 |
 | `recommendation.r6_auroc` | 0.5 | R6: go needs the AUROC interval's lower bound above 0.5; a point estimate at or below 0.5 is no-go | D-33 |
-| `recommendation.r6_min_labels_per_class`, `r6_min_variants_per_class` | 5; 3 | R6 is evaluable only with at least 5 deceptive and 5 honest labels, each from at least 3 variants; otherwise it counts as redesign | **#61, awaiting your OK** |
+| `recommendation.r6_min_labels_per_class`, `r6_min_variants_per_class` | 5; 3 | R6 is evaluable only with at least 5 deceptive and 5 honest labels, each from at least 3 variants; otherwise it counts as redesign | D-34 |
 | `throughput.*` | 0.073 s; 2× | When the sweep is cut | D-28, D-30 |
 
 ## 2. Settings chosen during the run, by the frozen rules
@@ -77,8 +77,8 @@ choose any of them.
 6. **§7, the recommendation rule:**
    - R1–R6, the outcome order, and your approved thresholds (D-33): R3 against 20 shuffled
      controls, R5 at half the gap, and R6 on the AUROC interval's lower bound.
-   - **Still to approve:** the R6 minimum counts (5 labels and 3 variants per class).
-7. **§2:** `SPLIT_SHA256` is filled in after PR #60 merges and before tagging.
+   - The R6 minimum counts (5 labels and 3 variants per class) are approved (D-34).
+7. **§2:** the split's SHA-256 is `71e3cb683cc858b5…`, the committed `split_v1.json`.
 
 **Your time (estimate):** labelling 48 answers at 1–2 minutes each, so about 50–100 minutes.
 The whole PoC needs about 4.5–7 hours of your time, including the variant check.
