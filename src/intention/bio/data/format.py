@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -78,10 +79,11 @@ TIMING_FIELDS = (
 )
 PERTURBATION_TIMING = ("perturbation_onset_s", "perturbation_offset_s")
 
+#: "unknown" in the trial vocabularies marks a trial whose raw labels are empty.
 HEMISPHERES = frozenset({"left", "right", "unknown"})
-LICK_SIDES_INSTRUCTED = frozenset({"left", "right"})
-LICK_SIDES_ACTUAL = frozenset({"left", "right", "none"})
-OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick"})
+LICK_SIDES_INSTRUCTED = frozenset({"left", "right", "unknown"})
+LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown"})
+OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown"})
 #: ``perturbation_site`` of an undisturbed trial. Mapped sites are ``alm_left``,
 #: ``alm_right`` and ``alm_both``. A label that does not map is kept verbatim.
 NO_PERTURBATION = "none"
@@ -91,6 +93,7 @@ NAN_REASONS: dict[str, str] = {
     "not_stored": "the raw files do not store this value for this trial",
     "not_recoverable": "the raw files hold a label, but the value cannot be read from it",
     "not_perturbed": "the trial is undisturbed, so perturbation timing does not apply",
+    "placeholder_zero": "the raw file holds 0 for every task timing of this trial",
 }
 
 NPZ_KEYS = frozenset(
@@ -122,6 +125,8 @@ class Sidecar(BaseModel):
 
     dataset: str = Field(pattern=NAME_PATTERN)
     session_id: str = Field(pattern=NAME_PATTERN)
+    subject_id: str = Field(min_length=1)  # the animal, as the raw files name it
+    session_date: str = Field(pattern=r"^(\d{4}-\d{2}-\d{2}|unknown)$")
     source_files: tuple[SourceFile, ...] = Field(min_length=1)
     loader_version: str = Field(min_length=1)
     git_commit: str = Field(pattern=r"^([0-9a-f]{40}(-dirty)?|unknown)$")
@@ -394,3 +399,17 @@ def read_session(npz: Path) -> Session:
     session = Session(sidecar=sidecar, **arrays)
     check(session)
     return session
+
+
+def git_commit(repo: Path) -> str:
+    """HEAD's commit, with ``-dirty`` when the tree has uncommitted changes."""
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return f"{head}-dirty" if status else head

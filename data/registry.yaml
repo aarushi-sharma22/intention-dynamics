@@ -1,4 +1,23 @@
 # One entry per dataset (ADR-0010). The download scripts in scripts/bio/ write the
 # entries. local_path is relative to the repository root. Raw files are git-ignored, and
 # data/manifest.json records the SHA-256 and size of each one.
-datasets: {}
+datasets:
+  inagaki2019:
+    name: Discrete attractor dynamics underlies persistent activity in the frontal cortex
+    citation: Svoboda, Karel; Inagaki, Hidehiko (2019). Discrete attractor dynamics underlies persistent
+      activity in the frontal cortex. Janelia Research Campus. Dataset. https://doi.org/10.25378/janelia.7489253.v3
+    doi: 10.25378/janelia.7489253.v3
+    repository_url: https://janelia.figshare.com/articles/dataset/Discrete_attractor_dynamics_underlies_persistent_activity_in_the_frontal_cortex/7489253/3
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    date_downloaded: '2026-10-12'
+    downloaded_by: Aarushi Sharma
+    local_path: data/raw/inagaki2019
+    file_count: 60
+    total_bytes: 752093179
+    notes: 'figshare article 7489253 version 3. SiliconProbeData.zip was downloaded in a browser and copied
+      in with --from-local. Its file time gives the download date 2026-10-12. Each file''s size and MD5
+      matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). Extraction
+      left out 68 macOS folder-metadata entries (__MACOSX/, .DS_Store and ._ files). file_count and total_bytes
+      cover every manifest file of this dataset, so the zip and its extracted contents are both counted.
+      References listed by figshare: https://doi.org/10.1038/s41586-019-0919-7, https://doi.org/10.1523/JNEUROSCI.3152-17.2018.'

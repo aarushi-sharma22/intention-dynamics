@@ -1,0 +1,406 @@
+# Curated text for the Inagaki 2019 data card. scripts/bio/build_data_cards.py merges it
+# with numbers computed from the files. Every number in the card comes from the builder,
+# never from this file. The builder refuses to run when a raw field has no entry here, or
+# when an entry here names a field that no raw file has.
+dataset: inagaki2019
+title: "Inagaki, Fontolan, Romani and Svoboda 2019: silicon probe data"
+source_dir: SiliconProbeData
+documents:
+  docx: SiliconProbeData/SiliconProbeDataStructure.docx
+  fixed_code: SiliconProbeData/Example_code_to_plot_PSTH_of_fixed_delay_task.m
+  random_code: SiliconProbeData/Example_code_to_plot_PSTH_of_random_delay_task.m
+  si2: SiliconProbeData/FixedDelayTask/SI_table_2_bialteral_perturb.xlsx
+  si3: SiliconProbeData/RandomDelayTask/SI_table_3_random_delay_perturb.xlsx
+
+groups:
+  FixedDelayTask: "Fixed delay (folder FixedDelayTask)"
+  RandomDelayTask/withPerturbation: "Random delay (folder RandomDelayTask/withPerturbation)"
+  RandomDelayTask/withoutPerturbation: "Random delay (folder RandomDelayTask/withoutPerturbation)"
+
+experiment: |
+  Each of the {n_sessions} files holds one recording session from one of {n_subjects} mice.
+  Each mouse ran a delayed-response licking task while a silicon probe recorded {n_units}
+  units in total. Every trial passes through a sample epoch, a delay epoch and a go cue,
+  whose start times are stored per trial (`Sample_start`, `Delay_start`, `Cue_start`). The
+  trial type names the trial's side, left or right (`l_` or `r_`). The response label sorts
+  each trial into correct, incorrect, no response or early lick for that side (docx). The
+  files do not say what the sample stimulus was. The behaviour file names
+  (`data_@sound_delay_taskobj_...`) and the `_no_sound` labels are consistent with a
+  sound, which is an inference. On some trials light was shone on ALM. The trial type
+  names it as `Bstim` (both hemispheres, by the docx) or as `Lstim` or `Rstim` (inferred
+  to mean the left or right hemisphere). The SI tables name the genotype as PV-ires-Cre x
+  Ai32 or PV-ires-Cre. In the fixed-delay files, the delay measured as
+  `Cue_start - Delay_start` is {fixed_delay} over the {fixed_delay_n} correct and
+  incorrect trials. In the random-delay files, the same measure, rounded to 0.01 s, takes
+  the values {random_delays} on correct and incorrect trials.
+
+notes:
+  timeline: "Response window not stored. Silencing onset and offset not stored per trial (T-I04)."
+  timeline_caption: "The response window is not stored. The silencing window is not drawn, because its onset and offset are not stored per trial (T-I04)."
+  silencing_caption: "The site and power come from each trial-type label (loader decisions D6 and D7). Silencing onset and offset are not stored per trial, so no timing plot is possible (T-I04)."
+  unknown: "See T-I08."
+  conditions: "Both are read from the trial-type label (loader decisions D6 and D7). A power the label does not give, or gives with a token the files do not define, shows as \"power unknown\" (T-I11)."
+  spanning: "See T-I18."
+  hemisphere: "No file states it (T-I13)."
+  row_source: "The raw source of each row is `data/raw/inagaki2019/SiliconProbeData/<folder>/<session>_units.mat`."
+
+extra_column_notes:
+  "SI table units": "the \"All units\" column of SI table 2 or 3 for that session, read from the two xlsx files. It is the authors' count, quoted for comparison."
+
+fields:
+  - path: unit
+    units: "-"
+    meaning: "One element per sorted unit. Each file holds the units of one session."
+    source: documented
+    basis: 'docx: "Data is in “unit” structure. Each file contains data from each session."'
+  - path: unit.SpikeTimes
+    units: s
+    meaning: "The unit's spike times, on the clock of each spike's trial (T-I12)."
+    source: documented
+    basis: 'docx: "Spike time in s". The clock is inferred from the example code (T-I12).'
+  - path: unit.Trial_idx_of_spike
+    units: trial number, from 1
+    meaning: "The trial of each spike."
+    source: documented
+    basis: 'docx: "Trial # of each spike"'
+  - path: unit.Depth
+    units: µm
+    meaning: "Depth of the unit. The reference point is not stated."
+    source: documented
+    basis: 'docx: "Depth of cell (um)"'
+  - path: unit.SpikeWidth
+    units: ms
+    meaning: "Spike width, from the trough to the next positive peak or to where the spike ends."
+    source: documented
+    basis: 'docx: "Spike Width of this unit (ms) it is from bottom peak to next positive peak or time point spike terminates"'
+  - path: unit.FA
+    units: fraction
+    meaning: "False-alarm rate judged from inter-spike intervals, counting spikes within 2 ms of each other."
+    source: documented
+    basis: 'docx: "False alarm rate judged based on ISI (spikes in +-2 ms)"'
+  - path: unit.SNR
+    units: ratio
+    meaning: "Spike peak amplitude divided by the standard deviation of the mean-subtracted spikes."
+    source: documented
+    basis: 'docx: "SNR of spikes: Spike peak amplitude/std(mean subtracted spikes)"'
+  - path: unit.Trial_info
+    units: "-"
+    meaning: "Trial types and the unit's trial range. Apart from the range, it is identical in every unit of a file (checked by the loader)."
+    source: documented
+    basis: "docx lists the two documented subfields."
+  - path: unit.Trial_info.Trial_types
+    units: "-"
+    meaning: "One string per trial. `l_n` and `r_n` are unperturbed left and right trials. `l_s_<stimulus>` and `r_s_<stimulus>` are perturbed. Random-delay files append `_dd_<n>`, where n / 100 equals `delay_dur` in seconds (T-I17)."
+    source: documented
+    basis: 'docx: "r_n (right lick no stim trials), l_n (left lick no stim trials)". The `_dd_` reading is inferred from `delay_dur` (T-I17).'
+  - path: unit.Trial_info.Trial_range_to_analyze
+    units: trial numbers
+    meaning: "The first and last trial that contain a spike of this unit (T-I18)."
+    source: documented
+    basis: 'docx: "first and last trial containing spikes. Analyze between these 2 trias."'
+  - path: unit.Trial_info.Trial_onset_vector_original
+    units: samples (inferred)
+    meaning: "Not documented. It has one more entry than there are trials and increases strictly. This is consistent with trial onsets counted in recording samples (T-I21)."
+    source: inferred
+    basis: "Measured properties only (T-I21)."
+  - path: unit.Behavior
+    units: "-"
+    meaning: "Per-trial behaviour. It is identical in every unit of a file (checked by the loader)."
+    source: documented
+    basis: "docx lists its subfields."
+  - path: unit.Behavior.Trial_types_of_response
+    units: "-"
+    meaning: "One outcome label per trial: CR, CL, IR, IL, NR, NL, EL_CR, EL_CL, EL_IR or EL_IL, where C is correct, I incorrect, N no response, EL early lick, and R or L the trial's side. Some trials have an empty label (T-I08)."
+    source: documented
+    basis: 'docx: "CR: Correct R trials (ID=1)" and so on, "IR: Incorrect R trials (i.e. lick left for right trial)".'
+  - path: unit.Behavior.Trial_types_of_response_vector
+    units: code
+    meaning: "The outcome label as a number, 1 to 10 in the docx order, and 0 for an empty label. The example-code comments give other meanings for 5 to 10, and the files follow the docx (T-I06)."
+    source: documented
+    basis: "docx IDs, checked against the labels on every trial (T-I06)."
+  - path: unit.Behavior.stim_trial_vector
+    units: code
+    meaning: "Stimulation type of each trial, with 0 for no stimulation. Non-zero codes mean different stimuli in different files (T-I05)."
+    source: documented
+    basis: 'docx: "vector containing stimulation type of each trial", "0 : No stimulation".'
+  - path: unit.Behavior.Delay_start
+    units: s
+    meaning: "Start of the delay epoch on each trial."
+    source: documented
+    basis: 'docx: "vector containing delay epoch start time of each trial"'
+  - path: unit.Behavior.Cue_start
+    units: s
+    meaning: "Start of the go cue on each trial."
+    source: documented
+    basis: 'docx: "vector containing go cue start time of each trial"'
+  - path: unit.Behavior.First_lick
+    units: s
+    meaning: "Time of the first lick on each trial. Its side is not stored (T-I22)."
+    source: documented
+    basis: 'docx: "vector containing first lick time of each trial"'
+  - path: unit.Behavior.Sample_start
+    units: s
+    meaning: "Start of the sample epoch on each trial."
+    source: documented
+    basis: 'docx: "vector containing sample epoch start time of each trial"'
+  - path: unit.Behavior.delay_dur
+    units: s (inferred)
+    meaning: "The programmed delay of each trial, in random-delay files only. It equals the `_dd_` number of the trial type divided by 100 (T-I17)."
+    source: inferred
+    basis: "Not in the docx or the example code. Measured against the trial types (T-I17)."
+  - path: unit.Behavior.delay_dur_id
+    units: index
+    meaning: "Delay duration type of each trial, in random-delay files only. The same id means different durations in different files (T-I17)."
+    source: documented
+    basis: 'random example code: "delay duration type of each trial"'
+  - path: unit.Spike_shpe_info
+    units: "-"
+    meaning: "The unit's mean spike shape."
+    source: documented
+    basis: 'docx: "mean spike shape"'
+  - path: unit.Spike_shpe_info.SpikeShape
+    units: not stated
+    meaning: "Raw spike shape at the peak depth."
+    source: documented
+    basis: 'docx: "raw spike shape data at peak depth"'
+  - path: unit.Spike_shpe_info.SpikeShape_Per_Depth
+    units: not stated
+    meaning: "Mean peak amplitude at each depth."
+    source: documented
+    basis: 'docx: "mean peak amp at each depth"'
+  - path: unit.Spike_shpe_info.T_Axis_SpikeShape
+    units: s (inferred, the docx says ms)
+    meaning: "Time axis for plotting the spike shape (T-I20)."
+    source: documented
+    basis: 'docx: "t axis to plot spike data (ms)". The values are consistent with seconds (T-I20).'
+  - path: unit.Meta_data
+    units: "-"
+    meaning: "Parameters of the authors' processing pipeline."
+    source: documented
+    basis: 'docx: "record of parameters used in processing pipeline. Not important for analysis."'
+  - path: unit.Meta_data.parameters
+    units: "-"
+    meaning: "Spike-sorting and recording parameters. Its subfields are not documented one by one."
+    source: documented
+    basis: 'docx: "spike sorting/recording parameters"'
+  - path: unit.Meta_data.parameters.Data_foldername
+    units: "-"
+    meaning: "Name of the recording folder (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Good_ch_shank1
+    units: channel numbers
+    meaning: "Channels of shank 1 used for sorting (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Good_ch_shank2
+    units: channel numbers
+    meaning: "Channels of shank 2 used for sorting (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Behav_type
+    units: "-"
+    meaning: "Name of the behavioural protocol (inferred from the name and values)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.PSTH_StartTime
+    units: s (inferred)
+    meaning: "Start of the time window the pipeline used for PSTHs (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.PSTH_EndTime
+    units: s (inferred)
+    meaning: "End of the time window the pipeline used for PSTHs (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Depth_dir
+    units: "-"
+    meaning: "Not determinable from the files."
+    source: not determinable
+    basis: Not documented, and the name alone does not say which direction each value means.
+  - path: unit.Meta_data.parameters.Probe_name
+    units: "-"
+    meaning: "Probe name. Empty in every file."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Probe_type
+    units: "-"
+    meaning: "Probe type. Empty in every file."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.N_rig
+    units: "-"
+    meaning: "Rig number (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Sample_Rate
+    units: Hz (inferred)
+    meaning: "Sampling rate of the recording (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Voltage_Gain
+    units: "-"
+    meaning: "Amplifier gain (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.JRC
+    units: "-"
+    meaning: "Settings of the JRClust spike sorter (inferred from the name and from `base_folder_name`)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.JRC.feature
+    units: "-"
+    meaning: "Sorting feature setting. Not determinable beyond its name."
+    source: not determinable
+    basis: Not documented.
+  - path: unit.Meta_data.parameters.JRC.dc
+    units: "-"
+    meaning: "Sorting setting. Not determinable beyond its name."
+    source: not determinable
+    basis: Not documented.
+  - path: unit.Meta_data.parameters.JRC.cut
+    units: "-"
+    meaning: "Sorting setting. Not determinable beyond its name."
+    source: not determinable
+    basis: Not documented.
+  - path: unit.Meta_data.parameters.JRC.cut_thr
+    units: "-"
+    meaning: "Sorting threshold. Not determinable beyond its name."
+    source: not determinable
+    basis: Not documented.
+  - path: unit.Meta_data.parameters.base_folder_name
+    units: "-"
+    meaning: "A folder path on the authors' computers."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.save_matfile_name
+    units: "-"
+    meaning: "Name of a file the pipeline saved."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.save_figfile_name
+    units: "-"
+    meaning: "Path stem of figures the pipeline saved."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.Scale_In_uv
+    units: µV per step (inferred)
+    meaning: "Conversion from recorded values to microvolts (inferred from the name)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.T_Axis_Spike
+    units: s (inferred)
+    meaning: "Time axis for spike waveforms (inferred from the name and values)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.parameters.T_Axis_PSTH
+    units: s (inferred)
+    meaning: "Time axis for PSTHs (inferred from the name and values)."
+    source: inferred
+    basis: Field name and values.
+  - path: unit.Meta_data.data_matfile_name
+    units: "-"
+    meaning: "The data file used to analyse these units."
+    source: documented
+    basis: 'docx: "data matfile used to analyze these units"'
+  - path: unit.Meta_data.behav_matfile_name
+    units: "-"
+    meaning: "The behavioural data file used to analyse these units. Its name holds a date as YYMMDD (T-I15)."
+    source: documented
+    basis: 'docx: "behavioral data matfile used to analyze these units"'
+  - path: unit.channel
+    units: channel number
+    meaning: "The peak channel of the unit. Numbers restart on each shank (T-I19)."
+    source: documented
+    basis: 'docx: "the channel the unit has been recorded from (the peak channel)"'
+  - path: unit.shank
+    units: shank number
+    meaning: "The shank the unit was recorded from."
+    source: documented
+    basis: 'docx: "the shank the unit has been recorded from"'
+
+other_files:
+  - file: SiliconProbeData/SiliconProbeDataStructure.docx
+    holds: "The authors' description of the `unit` structure. It is the source of every field marked documented above."
+  - file: SiliconProbeData/Example_code_to_plot_PSTH_of_fixed_delay_task.m
+    holds: "The authors' MATLAB code to plot a raster and PSTH of one fixed-delay unit. Its outcome-code comments disagree with the docx (T-I06)."
+  - file: SiliconProbeData/Example_code_to_plot_PSTH_of_random_delay_task.m
+    holds: "The same for one random-delay unit. It uses `delay_dur_id` (T-I17)."
+  - file: SiliconProbeData/FixedDelayTask/SI_table_2_bialteral_perturb.xlsx
+    holds: "Per fixed-delay session: unit counts (all, RS, FS, selective RS), the units and trials the authors analysed, performance, animal name, genotype, date of birth and experiment date."
+  - file: SiliconProbeData/RandomDelayTask/SI_table_3_random_delay_perturb.xlsx
+    holds: "The same for the random-delay sessions, plus the proportion of trials at each delay."
+
+missing:
+  - id: T-I04
+    text: "Silencing onset and offset are not stored per trial. A rule to read them from the labels waits for Aarushi's ruling."
+  - id: T-I16
+    text: "The light waveform and any ramp-down are not stated in the files."
+  - id: T-I08
+    text: "Some trials have empty labels, and most of those have every timing equal to 0."
+  - id: T-I10
+    text: "Most sessions in the withoutPerturbation folder contain perturbed trials, and `_no_sound` is not documented."
+  - id: T-I11
+    text: "The power tokens 05mW, 10mW, 15mW and 3mW are not defined, so their power is NaN."
+  - id: T-I13
+    text: "The recording hemisphere is not stated."
+  - id: T-I18
+    text: "Units of one session were not all spiking over the same trials, so the number recorded together varies by trial."
+  - id: T-I15
+    text: "In some sessions the date in the file name and the date in the behaviour file name differ by one day."
+  - id: T-I19
+    text: "Channel numbers restart on each shank."
+  - id: T-I07
+    text: "Which lick made a trial an early-lick trial, and when, is not stored."
+  - id: T-I22
+    text: "The side of the first lick is not stored."
+  - id: T-I25
+    text: "The authors' code says not to analyse 0.05 mW trials. Excluding them is Aarushi's decision."
+  - id: T-I20
+    text: "The spike-shape time axis is documented in ms, but its values are consistent with seconds."
+  - id: T-I21
+    text: "`Trial_onset_vector_original` is not documented."
+
+glossary:
+  - term: ALM
+    text: "Anterior lateral motor cortex, an area of the mouse frontal cortex. Both Phase 1 datasets record from it."
+  - term: delayed-response task
+    text: "A task in which the animal receives an instruction, waits through a delay, and responds only after a go cue."
+  - term: sample period (sample epoch)
+    text: "The part of the trial in which the instruction is given. Here it runs from `Sample_start` to `Delay_start`."
+  - term: delay period (delay epoch)
+    text: "The wait between the end of the instruction and the go cue. Here it runs from `Delay_start` to `Cue_start`."
+  - term: go cue
+    text: "The signal that the animal may now respond. Here its start is `Cue_start`."
+  - term: response window
+    text: "The time after the go cue in which a lick counts as a response. Its length is not stored in these files."
+  - term: early lick
+    text: "A lick before the go cue. Trials with one carry an `EL_` label."
+  - term: photoinhibition (silencing)
+    text: "Reducing the activity of a brain area with light. The SI tables name the genotype PV-ires-Cre x Ai32. In that cross, light excites PV interneurons, which inhibit the neurons around them. This last sentence is background knowledge, not something the files state."
+  - term: phototagging
+    text: "Shining light to identify neurons that respond to it. The `tag` labels are read this way by the docx (\"tag: phototagging trial\")."
+  - term: unit
+    text: "The spikes that spike sorting assigned to one putative neuron."
+  - term: spike sorting
+    text: "Grouping recorded spikes by their shape and position into units."
+  - term: silicon probe and shank
+    text: "A probe with many recording sites along thin prongs. Each prong is a shank."
+  - term: raster
+    text: "A plot with one row per unit or trial and one tick per spike."
+  - term: firing rate
+    text: "Spikes per second, counted in time bins and averaged over trials."
+  - term: hemisphere
+    text: "The left or right half of the brain."
+  - term: RS and FS units
+    text: "Regular-spiking and fast-spiking units. The notes under SI tables 2 and 3 separate them by spike width, above 0.5 ms for RS and below 0.35 ms for FS."
+  - term: trial type and response label
+    text: "The trial type says what the trial was (side, perturbation, delay). The response label says what the mouse did."
+  - term: MAT file
+    text: "A MATLAB data file. These files are version 5.0."
+  - term: NWB
+    text: "Neurodata Without Borders, a standard file format for neurophysiology data. The Li 2016 data on DANDI uses it. These files do not."
+  - term: common trial format
+    text: "This repository's one format for both datasets (ADR-0010): units, trials and spikes per session."
+  - term: trap ledger
+    text: "docs/bio/traps.md, the list of every expectation about the data and what the files showed."

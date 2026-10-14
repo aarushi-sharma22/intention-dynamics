@@ -1,3 +1,244 @@
 {
-  "files": {}
+  "files": {
+    "inagaki2019/SiliconProbeData.zip": {
+      "sha256": "b58096ab5d88cbe543af60868c2cf044ff21c15e0b407dd03e1a15546ef6e38b",
+      "bytes": 367461814
+    },
+    "inagaki2019/SiliconProbeData/Example_code_to_plot_PSTH_of_fixed_delay_task.m": {
+      "sha256": "175cb9dfd5f59de32e7caf6f6d3f149a43b6a182849b4f066d154f5665ac7d33",
+      "bytes": 7970
+    },
+    "inagaki2019/SiliconProbeData/Example_code_to_plot_PSTH_of_random_delay_task.m": {
+      "sha256": "d2f16eb59df75610a7684477575b5854787d6a78bf9049d2902f56bd2d0e7107",
+      "bytes": 10803
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI124_020617_units.mat": {
+      "sha256": "02b7487a0801989da0b74b50fdf6f97b8711de4526226349f06a50b89f33c290",
+      "bytes": 3977790
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI124_020717_units.mat": {
+      "sha256": "7d9ae19e723949224a9518dfedf969d56e59f50e79e4a4dddb2dc038067bbf4b",
+      "bytes": 3166017
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI124_020817_units.mat": {
+      "sha256": "92a8d8be624231e3295ae79d932141092a5958324c1fc41652015538c9501c26",
+      "bytes": 2419107
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI124_020917_units.mat": {
+      "sha256": "b6b8b4dc21930216d5ec3546dc2f0231ac185601286e3cf6fe7ee5decbcd6309",
+      "bytes": 2919850
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI125_022817_units.mat": {
+      "sha256": "61e0fd59320a939b1e03aebe0f77356f107462828f891ea5379655e9ec57c212",
+      "bytes": 6438461
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI125_030117_units.mat": {
+      "sha256": "23aad0df7de7537a29420eb5001744a8a42c96bbccb674d522757b87219e6863",
+      "bytes": 4545931
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI125_030217_units.mat": {
+      "sha256": "bfc93b6f3cf4e5004557f129e45912fe107e46c3bf3545900d178469d5b2baf5",
+      "bytes": 6745819
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI125_030317_units.mat": {
+      "sha256": "1f71096e7d294b9ad4c54fdd7d2bd83fb382b3f800e85975eb7f4bc02d3f3fc6",
+      "bytes": 5772642
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI126_032117_units.mat": {
+      "sha256": "246c2252ff13f423bdab95254f7ba002ec70792ea0160334c4081e2c054960cf",
+      "bytes": 5891044
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI127_031317_units.mat": {
+      "sha256": "023c23ac7b3db326642d40a7a6181e47205082212cd061c3f5d6f186bbbe0846",
+      "bytes": 5329402
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI127_031417_units.mat": {
+      "sha256": "eab707eb13a06afb7c9e6d03ea9ea3d82f6e9e0e27fd0ba33ae1c406a2b0114c",
+      "bytes": 2190067
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI127_031517_units.mat": {
+      "sha256": "48f84bf05126ad9a7782b99fa5dac3fabd30b33ed0343cdc03180c5d36742487",
+      "bytes": 5957462
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI127_031617_units.mat": {
+      "sha256": "e07754406d9353784e1460b56fd13f1e58e94ce621e53cacaa43585c5708b5db",
+      "bytes": 5668430
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI129_040417_units.mat": {
+      "sha256": "c06886f171de55915167a6e651af46d3257a90fc8d442643ed7beb8c67293d9b",
+      "bytes": 7273891
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI129_040517_units.mat": {
+      "sha256": "770f49f46f13bc23adb39f58b1457c883f8070a8882a0aa756a18c3e890f03ee",
+      "bytes": 6463711
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI129_040617_units.mat": {
+      "sha256": "4fc5b474a8230877a6202fa680e06c0bf397f283d8960a8a747715a3213442df",
+      "bytes": 7255834
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI129_040717_units.mat": {
+      "sha256": "6c611a00d04e83ece8ceac669c0824fb88cb42d091c370b396fa03389d1e76e4",
+      "bytes": 9489703
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI130_050817_units.mat": {
+      "sha256": "fef181d9e4d3f6be76e0eefc79f2ec4c26569b8bf596480e194391ecb461f0aa",
+      "bytes": 6229490
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI130_050917_units.mat": {
+      "sha256": "e178c99f0ac9a666ca0c9ca633d7e4ee7b9baf3836b75d22cc2273be1866b34d",
+      "bytes": 4097666
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/HI130_051217_units.mat": {
+      "sha256": "71204fdf9a2c041069f9d8142914af40fa89c92b05d0bce97b82ba5692c55d32",
+      "bytes": 5013393
+    },
+    "inagaki2019/SiliconProbeData/FixedDelayTask/SI_table_2_bialteral_perturb.xlsx": {
+      "sha256": "683f61df7fd6a97e6d243acead81e23847ed29164afad15ffb52ffe837aa2b33",
+      "bytes": 40617
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/SI_table_3_random_delay_perturb.xlsx": {
+      "sha256": "a43c06901e7f48c65fa0dce989b6f9474329a0aaa0fcbfc06740fdf721b18017",
+      "bytes": 48175
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_051518_units.mat": {
+      "sha256": "ec174d1c08528644ec2ab518c56bac5476c5b994eaaf0783b475a0f2a5cf027e",
+      "bytes": 9684009
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_051618_units.mat": {
+      "sha256": "a2c5df4a6d143dea59b8225013a0e356bc9182ae3b6dcdbfdbd5e689d40b267c",
+      "bytes": 5746530
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_051718_units.mat": {
+      "sha256": "d3269fa258c29863e771b018b02c775e3935460060062bfce1c6bc5bfa23aa1c",
+      "bytes": 8704960
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_051818_units.mat": {
+      "sha256": "42ddef5bc6ae9443dcf3ec48fed9a95e29c31c8376c190bab08ad93d190e28bc",
+      "bytes": 8640490
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_051918_units.mat": {
+      "sha256": "1cf65d056a6d3cd5a9cfef5ca9d3dde08016356cbc732473021d2f0e9bfbf35a",
+      "bytes": 11353899
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_052018_units.mat": {
+      "sha256": "d8e28b19cca328394fc12c730ce2c31e358d0fd6eee7e2f32133f8d1b8da51ee",
+      "bytes": 4718404
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI147_052118_units.mat": {
+      "sha256": "b97b81aba0d81db2503bc58a353ae183bf8bc6be31f35f29e156e4e18d1b2acf",
+      "bytes": 11427518
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI148_051718_units.mat": {
+      "sha256": "b63b848d43837080c5a9cc20b3bad0cdcbeb642cd15d3203d589d41b6f9de9fd",
+      "bytes": 10457443
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI149_050818_units.mat": {
+      "sha256": "3b3d625355fcbfee9410f5d72f96d0e0110c247de24b5dcf7ff7509f44f14006",
+      "bytes": 8569545
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_061518_units.mat": {
+      "sha256": "4112f3224886bde1881abd228af5693540123d5b4e98e818df4f2332f8fd74c2",
+      "bytes": 9806630
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_061618_units.mat": {
+      "sha256": "3d322564c0e040f1207e92e66634964a6939aeb688a55ded318fde21cdf01153",
+      "bytes": 15064231
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_061718_units.mat": {
+      "sha256": "c14a371b3e65a5a4969928e604ab7a83885bd49f263c9c7ec32722532ad63435",
+      "bytes": 4678562
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_061818_units.mat": {
+      "sha256": "f0e54142fe1d53b609019a32651b36eb09a00595ab004dbb5a97be88cb12c12b",
+      "bytes": 12285905
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_061918_units.mat": {
+      "sha256": "3b3b373d161211de6e3a650b4acc0ec80d14ce67befbc21de1b18c9795a24e1a",
+      "bytes": 10106918
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI151_062018_units.mat": {
+      "sha256": "f67cdccc4811b30135f5f00905ced6535899446577197cebe6ae99801a355ee1",
+      "bytes": 9019150
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060218_units.mat": {
+      "sha256": "e1607990e8d3b67efd7796dd49aba1bdc58d20331ecc60b23d17910d5a41b07f",
+      "bytes": 8500096
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060318_units.mat": {
+      "sha256": "526545a3220e5d560ef493e35f6d392cdba62038cc2713709970068fddeb2f98",
+      "bytes": 10838778
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060418_units.mat": {
+      "sha256": "675b85373dd8a2597bf3de8743ef7ed5fda8aebd9560d8afe39ac0ca43443ef8",
+      "bytes": 7704429
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060518_units.mat": {
+      "sha256": "5ff2db5559b8e1e0ad53b2f9b918554e1ff39720bf472daf30d5fc49406541cc",
+      "bytes": 13545169
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060618_units.mat": {
+      "sha256": "1e94df24b5e0b4a3a9fac7a142bbe043bb682a8265b6039b8866688a8c007852",
+      "bytes": 13818013
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060718_units.mat": {
+      "sha256": "85aeef902c1f3e94be9e770fc2d777e75c1290462dc4c8562a25da5f4afb04be",
+      "bytes": 11446795
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060818_units.mat": {
+      "sha256": "6bd52fa3067bc4b07da636f6461b61b22f5070abea3c8c3db45a0e09b798b1a6",
+      "bytes": 13494804
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withPerturbation/HI152_060918_units.mat": {
+      "sha256": "c7c65c63f787c2534b75f1d3d9e5c4b82cd55675fe712428db730c9831047627",
+      "bytes": 6678107
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI102_082216_units.mat": {
+      "sha256": "3dd0d4fd5d3460f4b150e77ebbfc2150750db9fc897755baf80cb93068e44c80",
+      "bytes": 2523575
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI102_082316_units.mat": {
+      "sha256": "2a6f6aca656a85bd55c1b5af320671b379de5bc7e46ef6fcce8bc68d4ce858ff",
+      "bytes": 3621631
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI102_082416_units.mat": {
+      "sha256": "9288ca6678e35c17975f77bcf005fcc2c7bf920ce054dc88fc92890409cbf584",
+      "bytes": 4258695
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI107_083016_units.mat": {
+      "sha256": "88bdb78c35793643938bce374f946278ffa16d24530f75c427526052155508c9",
+      "bytes": 1588321
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI107_083116_units.mat": {
+      "sha256": "db42ea0a9cec78311a8f6f608c3099b04ea75c9353c462dee85e0e93ef518979",
+      "bytes": 2479704
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI134_062017_units.mat": {
+      "sha256": "4aebd19e32aadd13260fd8f22712d7f31632b1c3a04d4a5e0516313b49730a4f",
+      "bytes": 7489937
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI134_062117_units.mat": {
+      "sha256": "38fa0ee8a8010d700c49004665fcda9df43dccf5c63ad00fe2b47e52f7c2907c",
+      "bytes": 7176177
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI134_062217_units.mat": {
+      "sha256": "8b24863582d43c5c5cdcce261f9bda1353d5ddd247469064f5dee4b762e1c855",
+      "bytes": 7233137
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI134_062317_units.mat": {
+      "sha256": "92c202364f3087dc6bf0c9da01bd253e5411b346b4c3bbeca7b9e682109320d2",
+      "bytes": 8094548
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/HI134_062417_units.mat": {
+      "sha256": "3f771001d6ccff5387dd56fe8a070a35d6ea0d5d573d9f410c4423271397c313",
+      "bytes": 4992957
+    },
+    "inagaki2019/SiliconProbeData/RandomDelayTask/withoutPerturbation/MI7_101616_units.mat": {
+      "sha256": "0c0589cae6d2d682b8581bbdefe009facb0bac1d40593d8960c9a2d81efd1c96",
+      "bytes": 1760153
+    },
+    "inagaki2019/SiliconProbeData/SiliconProbeDataStructure.docx": {
+      "sha256": "e725a1966c6846fb6db6fce3b0db1e2d0397ee5791658863ff8cfea2f9f05fab",
+      "bytes": 168870
+    }
+  }
 }
