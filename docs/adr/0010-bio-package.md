@@ -1,0 +1,139 @@
+# ADR-0010: The bio package, its common trial format and its data rules
+
+- Status: Proposed
+- Date: 2026-10-14
+- Issue: #64 (milestone bio-phase1)
+
+## Context
+
+The repository gains a second arm, the bio model. Phase 1a loads two published mouse ALM
+datasets into one format and describes them in data cards. No modelling happens in
+Phase 1a.
+
+- Inagaki et al. 2019 comes from figshare 7489253 as MATLAB files.
+- Li et al. 2016 comes from DANDI 000011 as NWB files.
+
+Five facts shape the design.
+
+- The raw files range from hundreds of megabytes to tens of gigabytes.
+- They are third-party data.
+- The repository must stay small and private.
+- Two loaders read two different raw layouts. The data cards and the later phases should
+  read one structure.
+- A loader that read a damaged or substituted file would produce wrong numbers without any
+  warning.
+
+## Decision
+
+### Layout
+
+```
+src/intention/bio/
+  data/      format.py (common format and validator), registry.py (registry, manifest,
+             load guard), one loader per dataset
+  reports/   datacard.py and figures.py
+scripts/bio/ download_<dataset>.py, verify_manifest.py, build_data_cards.py
+data/        registry.yaml and manifest.json (committed), raw/ and processed/ (ignored)
+reports/data_cards/  one card per dataset, cross_dataset.md, the template, figures/
+docs/bio/    README.md and traps.md (the trap ledger)
+prereg/bio_phase1.md  the Phase 1 plan, an empty shell until Phase 1b
+tests/bio/   unit tests, and synthetic fixtures under fixtures/
+```
+
+The bio code lives in `intention.bio`, apart from the language-model arm. Nothing in
+`intention.bio` imports torch or transformers. The loaders' own dependencies (MATLAB and
+NWB readers, the DANDI client and matplotlib) arrive in the PRs that need them.
+
+### No data in git
+
+- `.gitignore` ignores everything under `data/` except `data/registry.yaml` and
+  `data/manifest.json`. This covers `data/raw/` and `data/processed/`.
+- A unit test fails when git tracks any other file under `data/`.
+- Data-card figures are derived summaries. Aarushi approved committing them as PNG under
+  `reports/data_cards/figures/` (D-37).
+- The synthetic fixtures under `tests/bio/fixtures/` are committed. They are tiny, their
+  values are invented, and they copy only the structure of the raw files.
+
+### Registry, manifest and the load guard
+
+- `data/registry.yaml` has one entry per dataset. Its fields are name, citation, DOI,
+  repository URL, licence, licence URL, date downloaded, downloaded by, local path, file
+  count, total bytes and notes. The download scripts write the entries.
+- `data/manifest.json` maps the path of every raw file to its SHA-256 and its size in
+  bytes. Each path is relative to `data/raw/`, and its first part is the dataset name.
+- `scripts/bio/verify_manifest.py` exits 1 when a listed file is missing or differs in
+  size or SHA-256. It reports files on disk that the manifest does not list.
+- Every loader calls `require_verified` with the raw files it is about to read. The call
+  raises `ManifestError` before any read when a file is unlisted, missing or different.
+  Sizes are compared first, so a wrong size costs no hashing.
+- The secret scan skips `data/manifest.json`, because SHA-256 digests look like secrets
+  to detect-secrets. The `Manifest` schema forbids every field except paths, digests and
+  sizes, and a unit test loads the committed file through that schema.
+
+### The common trial format
+
+Each session is `data/processed/<dataset>/<session_id>.npz` with a `.json` sidecar.
+
+- `units`, one row per unit: `unit_id`, `channel` (-1 when not stored), `depth_um` (NaN
+  when not stored), `hemisphere` (`left`, `right` or `unknown`) and `quality` (the
+  authors' string, or `unknown`).
+- `trials`, one row per trial: `trial_id`, `lick_side_instructed`, `lick_side_actual`,
+  `outcome`, the timings `t_sample_start`, `t_delay_start`, `t_go` and `delay_length_s`,
+  `perturbed`, `perturbation_site`, `perturbation_onset_s`, `perturbation_offset_s`,
+  `perturbation_power` and `perturbation_label_raw`. Times are seconds from trial start.
+- `nan_reasons`, one row per NaN trial timing: the trial, the field and a reason code
+  (`not_stored`, `not_recoverable` or `not_perturbed`). The brief requires a reason for
+  every NaN timing. A separate long table keeps `trials` to the fields the brief lists.
+- Spikes as three flat arrays: `spike_unit_index`, `spike_trial_id` and `spike_time_s`.
+- The tables are numpy structured arrays with fixed-width strings. The files therefore
+  load with `allow_pickle=False`, and loading runs no code.
+- The sidecar holds `dataset`, `session_id`, `source_files` (paths and SHA-256),
+  `loader_version`, `git_commit`, `created_at` (with a time zone) and `notes`.
+
+The validator in `format.py` checks these rules.
+
+- Each table has exactly its fields, in order, with the right kinds.
+- Unit and trial identifiers are unique, and every categorical field uses its vocabulary.
+- Every spike's trial exists, every spike's unit exists, and every spike time is finite.
+- `perturbed` equals `perturbation_site != "none"`.
+- Every trial timing is finite or NaN. Every NaN timing has exactly one reason, and no
+  stored timing has one.
+- `not_perturbed` is the reason for the perturbation timing of undisturbed trials, and
+  for nothing else.
+
+`write_session` validates before writing. It writes each file under a temporary name and
+renames it, and it writes the sidecar last. `read_session` validates after reading, so an
+invalid session is never returned. A field joins the format only when a loader needs it.
+The validator and this ADR change in the same PR as the field.
+
+### Markers and CI
+
+- The new pytest marker `data(dataset)` means a test needs `data/raw/<dataset>/`.
+  `tests/bio/conftest.py` skips the test when that folder is absent or empty.
+- Real-data smoke tests carry both `data` and `slow`.
+- A new CI job, `bio`, runs `pytest tests/bio -m "not data and not slow and not network"`.
+  Real-data tests never run in CI.
+- mypy checks `intention.bio` in strict mode, like the analysis code.
+- Branch protection is a process rule on this plan (ADR-0009). The rule "merge only with
+  green CI" therefore covers the new job with no settings change.
+
+## Alternatives
+
+- **NWB as the common format.** NWB is the field's standard, and Li 2016 already uses it.
+  Writing NWB requires devices, electrodes and interval tables, which is more than
+  Phase 1a needs. It would also make pynwb a dependency of every reader.
+- **Parquet tables.** These would add pyarrow for three small tables per session.
+- **pandas pickles.** Loading a pickle can run code.
+- **Git LFS or DVC.** Both place the third-party data, or pointers to a copy we would
+  host, under version control. The manifest gives the same integrity check without a
+  storage service, and figshare and DANDI stay the source.
+- **One verification per working session.** This is cheaper, but a file changed after the
+  check would still be read. Verifying on every read costs one SHA-256 pass over the
+  files the loader reads.
+
+## Consequences
+
+- Rebuilding a processed file needs the raw files from the original repository, the
+  download script and the commit named in the sidecar.
+- Every loader read hashes its input files.
+- The bio tests run without a model, a GPU or any raw data.

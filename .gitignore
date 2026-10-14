@@ -10,7 +10,11 @@ service_account*.json
 
 # --- Data, outputs and model caches -----------------------------------------
 # Anchored to the repo root so they never hide source folders.
-/data/
+/data/*
+# Committed: the bio dataset registry and raw-file checksum manifest (ADR-0010).
+# data/raw/ and data/processed/ stay ignored with everything else under data/.
+!/data/registry.yaml
+!/data/manifest.json
 /outputs/
 /runs/
 /artifacts/

@@ -1,0 +1,4 @@
+# One entry per dataset (ADR-0010). The download scripts in scripts/bio/ write the
+# entries. local_path is relative to the repository root. Raw files are git-ignored, and
+# data/manifest.json records the SHA-256 and size of each one.
+datasets: {}
