@@ -71,6 +71,57 @@ def test_the_page_builds_from_the_committed_files(page: ModuleType, tmp_path: Pa
     assert html.count('id="page-data"') == 1
 
 
+def test_an_unchanged_build_leaves_the_page_alone(
+    page: ModuleType, copy: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = copy / "index.html"
+    args = ["--project", "snapshot", "--out", str(out)]
+    assert page.main(args) == 0
+    first, stamp = out.read_bytes(), out.stat().st_mtime_ns
+    capsys.readouterr()
+    assert page.main(args) == 0
+    assert "unchanged" in capsys.readouterr().out
+    assert out.read_bytes() == first and out.stat().st_mtime_ns == stamp
+    note = copy / "docs" / "status" / "2099-01-01.md"
+    note.write_text("# Status: 2099-01-01\n\nA new note.\n", encoding="utf-8")
+    assert page.main(args) == 0
+    assert out.read_bytes() != first
+
+
+def test_a_snapshot_keeps_its_date_while_its_content_is_the_same(
+    page: ModuleType, copy: Path
+) -> None:
+    path = copy / "reports" / "progress" / "board.json"
+    data = {"issues": {"1": {"state": "OPEN"}}}
+    assert page.write_snapshot(path, data, "fetched_at", indent=1)
+    before = path.read_bytes()
+    assert not page.write_snapshot(path, dict(data), "fetched_at", indent=1)
+    assert path.read_bytes() == before
+    assert page.write_snapshot(path, {"issues": {"1": {"state": "CLOSED"}}}, "fetched_at", 1)
+
+
+def test_moving_a_card_does_not_change_the_board_snapshot(
+    page: ModuleType, copy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item = {"content": {"type": "Issue", "number": 5, "title": "t"}, "phase": "LM M1"}
+    replies: dict[str, Any] = {
+        "api": [{"title": "M1", "state": "open", "open_issues": 1, "closed_issues": 0}],
+        "project": {"items": [{**item, "status": "Backlog"}]},
+        "issue": [{"number": 5, "state": "OPEN"}],
+    }
+    monkeypatch.setattr(page, "_gh", lambda *args: replies[args[0]])
+    snapshot = copy / "reports" / "progress" / "project.json"
+    page.refresh_project("r", "o", "1")
+    before = snapshot.read_bytes()
+    replies["project"]["items"][0]["status"] = "In progress"
+    replies["api"][0]["open_issues"] = 2
+    page.refresh_project("r", "o", "1")
+    assert snapshot.read_bytes() == before
+    replies["issue"][0]["state"] = "CLOSED"
+    page.refresh_project("r", "o", "1")
+    assert snapshot.read_bytes() != before
+
+
 def test_the_committed_summaries_stay_under_the_size_limit() -> None:
     for name in ("recordings.json", "project.json", "index.html"):
         assert (REPO_ROOT / "reports" / "progress" / name).stat().st_size < LIMIT

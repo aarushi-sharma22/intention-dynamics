@@ -13,6 +13,11 @@ The page is built from those two JSON files, the charter, the registry, the prer
 the trap ledger, the decision log and the status notes. It stops with an error naming the
 file when a source is missing, instead of filling a gap.
 
+The build is deterministic, so the page is committed only when an input changes. The two
+JSON files keep only what the page shows and are rewritten, with a new date, only when
+that content changes. The page carries no build time and is not rewritten when the new
+build is identical to the file on disk.
+
     uv run python scripts/bio/build_progress_page.py --refresh-recordings
     uv run python scripts/bio/build_progress_page.py --project snapshot
 """
@@ -223,18 +228,31 @@ def refresh_recordings() -> None:
     li = ROOT / "data" / "processed" / "li2016"
     datasets["li2016"] = None if not any(li.glob("*.npz")) else "processed but not yet summarised"
     meta = {
-        "built_at": datetime.now(tz=UTC).isoformat(timespec="seconds"),
         "raster_bin_s": RASTER_BIN_S,
         "raster_trials_per_session": RASTER_TRIALS,
         "pca_bin_s": PCA_BIN_S,
         "pca_trials_per_side": PCA_TRIALS_PER_SIDE,
         "pca_window_s": list(PCA_WINDOW_S),
     }
-    OUT.mkdir(parents=True, exist_ok=True)
-    RECORDINGS.write_text(
-        json.dumps({"meta": meta, "datasets": datasets}, separators=(",", ":")) + "\n"
-    )
-    print(f"wrote {RECORDINGS.relative_to(ROOT)}, {RECORDINGS.stat().st_size:,} B")
+    write_snapshot(RECORDINGS, {"meta": meta, "datasets": datasets}, "summarised_at", indent=None)
+
+
+def write_snapshot(path: Path, data: dict[str, Any], stamp_key: str, indent: int | None) -> bool:
+    """Write ``data`` to ``path`` with today's time under ``stamp_key``, unless the file
+    already holds the same data. Returns whether it wrote. Keeping the old file keeps its
+    date, so the date says when the content last changed."""
+    if path.is_file():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        old.pop(stamp_key, None)
+        if old == json.loads(json.dumps(data)):
+            print(f"{path.relative_to(ROOT)} unchanged")
+            return False
+    stamped = {stamp_key: datetime.now(tz=UTC).isoformat(timespec="seconds"), **data}
+    separators = (",", ":") if indent is None else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(stamped, indent=indent, separators=separators) + "\n")
+    print(f"wrote {path.relative_to(ROOT)}, {path.stat().st_size:,} B")
+    return True
 
 
 # --- stage 1: project ------------------------------------------------------------------------
@@ -246,7 +264,9 @@ def _gh(*args: str) -> Any:
 
 
 def refresh_project(repo: str, owner: str, number: str) -> None:
-    """Write the board items, milestones and issue states to PROJECT. Raises if gh fails."""
+    """Write the fields of the board, milestones and issues that the page shows to PROJECT.
+    Board status and issue counts are left out, so moving a card does not change the file.
+    Raises if gh fails."""
     milestones = _gh("api", f"repos/{repo}/milestones?state=all&per_page=100")
     items = _gh(
         "project", "item-list", number, "--owner", owner, "--format", "json", "--limit", "1000"
@@ -261,36 +281,28 @@ def refresh_project(repo: str, owner: str, number: str) -> None:
         "--limit",
         "1000",
         "--json",
-        "number,state,title",
+        "number,state",
     )
     snapshot = {
-        "fetched_at": datetime.now(tz=UTC).isoformat(timespec="seconds"),
-        "milestones": [
-            {
-                "title": m["title"],
-                "state": m["state"],
-                "open": m["open_issues"],
-                "closed": m["closed_issues"],
-            }
-            for m in milestones
-        ],
-        "items": [
-            {
-                "number": i["content"].get("number"),
-                "title": i["content"].get("title"),
-                "phase": i.get("phase"),
-                "arm": i.get("arm"),
-                "part": i.get("part"),
-                "status": i.get("status"),
-            }
-            for i in items
-            if i.get("content", {}).get("type") == "Issue"
-        ],
-        "issues": {str(i["number"]): {"state": i["state"], "title": i["title"]} for i in issues},
+        "milestones": sorted(
+            ({"title": m["title"], "state": m["state"]} for m in milestones),
+            key=lambda m: m["title"],
+        ),
+        "items": sorted(
+            (
+                {
+                    "number": i["content"]["number"],
+                    "title": i["content"].get("title"),
+                    "phase": i.get("phase"),
+                }
+                for i in items
+                if i.get("content", {}).get("type") == "Issue"
+            ),
+            key=lambda i: i["number"],
+        ),
+        "issues": {str(i["number"]): {"state": i["state"]} for i in issues},
     }
-    OUT.mkdir(parents=True, exist_ok=True)
-    PROJECT.write_text(json.dumps(snapshot, indent=1) + "\n")
-    print(f"wrote {PROJECT.relative_to(ROOT)}")
+    write_snapshot(PROJECT, snapshot, "fetched_at", indent=1)
 
 
 # --- stage 2: parsing the sources ------------------------------------------------------------
@@ -499,19 +511,6 @@ def page_data() -> dict[str, Any]:
     }
 
 
-def git_commit() -> str:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-
-
 def render(data: dict[str, Any]) -> str:
     template = need(Path(__file__).with_name("progress_page_template.html"))
     ch = data["charter"]
@@ -536,14 +535,13 @@ def render(data: dict[str, Any]) -> str:
         "notes": data["notes"],
         "gloss": GLOSS,
     }
-    built = datetime.now(tz=UTC).strftime("%Y-%m-%d %H:%M UTC")
     return (
         template.replace("{{PLOTLY}}", PLOTLY)
         .replace("{{QUESTION}}", gloss(ch["question"]))
         .replace(
             "{{BUILT}}",
-            f"Built {built} from commit {git_commit()}. Project data fetched "
-            f"{html.escape(data['project']['fetched_at'][:10])}.",
+            f"Board snapshot taken {html.escape(data['project']['fetched_at'][:10])}. "
+            f"Recordings summarised {html.escape(rec['summarised_at'][:10])}.",
         )
         .replace("{{DATA}}", json.dumps(payload, separators=(",", ":")).replace("</", "<\\/"))
     )
@@ -570,6 +568,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise SourceError(f"GitHub could not be read: {err}") from err
             print(f"GitHub could not be read ({type(err).__name__}), using the snapshot")
     page = render(page_data())
+    if args.out.is_file() and args.out.read_text(encoding="utf-8") == page:
+        print(f"{args.out} unchanged")
+        return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")
     print(f"wrote {args.out}, {args.out.stat().st_size:,} B")

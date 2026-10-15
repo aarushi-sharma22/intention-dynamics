@@ -757,12 +757,13 @@ issues:
     estimate: "1.5d"
     goal: >
       A self-contained HTML page at reports/progress/index.html, built by
-      scripts/bio/build_progress_page.py from files in the repository and rebuilt by CI on
-      main. It shows the question, the model, the phases, the data, interactive views of
+      scripts/bio/build_progress_page.py from files in the repository and committed only
+      when one of those files changes. It shows the question, the model, the phases, the data, interactive views of
       the recordings, the open decisions and a change log. The same pull request adds
       docs/charter.md, which the page reads.
     acceptance:
       - "The build script fails when a source file it needs is missing"
       - "The page holds binned summaries only and loads in under three seconds"
-      - "A CI step on main rebuilds the page and fails when the build fails"
+      - "A CI step builds the page without committing it, and fails when a source is broken"
+      - "A build with unchanged inputs leaves the committed page untouched"
       - "Aarushi has seen a screenshot of each section before approving"

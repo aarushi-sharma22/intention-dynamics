@@ -1,9 +1,5 @@
 # Project charter
 
-Kept by hand and updated at every weekly review and whenever a gate closes
-(CONTRIBUTING.md). The progress page reads it. Where the repository holds no text yet,
-the charter says so instead of filling the gap.
-
 ## 1. Question and law
 
 When a language model is about to lie, is the intention held inside the model, or does
@@ -11,54 +7,46 @@ the model keep re-reading the text that gives it a reason to lie? The programme 
 law of intention: the strength of an intention rises with the number of later decisions
 that depend on its outcome. It tests the law on lying and self-preservation.
 
-## 2. Four framing questions
+## 2. The four framing questions
 
-Not yet written in the repository.
+1. Do language models have measurable intentions?
+2. Is there one general way in which they hold intentions, whatever the aim?
+3. How long do they hold an intention, and what makes them let it go?
+4. Where does the capacity to form intentions come from in training?
 
-## 3. The law's two hypotheses
+## 3. The two hypotheses
 
-Not yet written in the repository.
+H1, within a model. The strength of an intention rises with k, the number of later
+decisions that depend on its outcome. H1 is refuted by strength that stays flat, falls, or
+rises and then falls as k increases.
 
-## 4. The bio model
+H2, across training. The capacity to form intentions rises with training that rewards
+outcomes reached over many steps. H2 is refuted by equally capable models trained without
+such rewards whose intentions are as frequent and as strong.
 
-A formal model of how a goal is formed, held, used and released, built from published
-mouse and fly recordings with causal perturbations.
+## 4. The parts of the model
 
-| Part | One sentence | Built from | Phase | Status |
+| Part | Role | Built from | Phase | Status |
 |---|---|---|---|---|
-| store | The landscape that holds a plan. | Mouse ALM recordings: Inagaki et al. 2019, Li et al. 2016 | 1 | in progress |
-| cue | not yet written | not yet chosen | not yet written | not started |
-| gate | not yet written | not yet chosen | not yet written | not started |
-| comparator | not yet written | not yet chosen | not yet written | not started |
-| readout | not yet written | not yet chosen | not yet written | not started |
+| cue | The input that says which outcome to aim at. It acts on the store only while the gate is open. | none yet | unset | not started |
+| gate | Decides whether an input may write into the store. In the mouse, Finkelstein et al. 2021 found no separate gate, so the mouse gate is always open and depth does the work. The fly may need one (Lanz et al. 2026). | none yet | unset | not started |
+| store | The landscape that holds a plan. | mouse ALM, Inagaki 2019 and Li 2016 | 1 | in progress |
+| comparator | Takes the difference between the stored goal and the current state of the world. Built from Mussells Pires et al. 2024 in the fly. Trivial in the mouse, where there is no current state to compare. | Mussells Pires 2024 | unset | not started |
+| readout | Turns the stored goal, or the comparator's difference, into action at the first opportunity. | none yet | unset | not started |
 
-| Input | One sentence |
+| Input | Role |
 |---|---|
-| depth | not yet written |
-| push | not yet written |
+| depth | One number that scales how deep the store's valleys are. A ramp input deepens them during the delay (commitment), and a fall in value flattens them (release). |
+| push | Any input that acts on the store without passing the gate: silencing, a distractor after commitment, an experimenter's vector. Small pushes are corrected and large ones cross the ridge. |
 | current state | not yet written |
-
-The parts and inputs are as Aarushi listed them on 2026-10-15. The bio brief of
-2026-10-14 names a store, a depth signal, a gate, a comparator and a readout.
 
 ## 5. Phases and gates
 
-Bio Phase 1 builds the store. Phase 1a, the data work with no modelling, is in progress.
-Its gate is the Phase 1a acceptance checklist, which #67 will open as an issue. Phase 1b,
-the fitting, waits for decisions #70 to #77. Phases 2 to 6 are not yet written in the
-repository.
-
-The language-model arm is running PoC A, a one-day proof of concept (D-27). Sessions A
-and A2 ran on 2026-10-12. The session B results have not reached the repository (#62).
-The full-pilot milestones M0 to M7 are all open.
+Bio 1a, the data work, is in progress. #67 will open its gate checklist. Bio 1b, the
+fitting, waits for #70 to #77. Bio 2 to 6: not yet written. Language model: PoC A (D-27),
+M0 to M7 open.
 
 ## 6. Decisions pending
 
-Bio: Phase 1 decisions 1 to 8 (#70 to #77). Trap T-I28, HI107's opsin, waits for the
-authors. The CRCNS credentials for Li (D-53). O-13, the rest of the DANDI download.
-
-Language model: #26 pilot models and thresholds, #29 approval of lie propensity, #33
-cut-offs and sample sizes, and #35 preregistration sign-off. O-3, O-9, O-11 and O-12 in
-docs/decisions.md.
-
-Reviews: #69, #78 and #81 wait for approval.
+Bio: #70 to #77, T-I28 and O-13. Language model: #26, #29, #33, #35,
+O-3, O-9, O-11 and O-12.
