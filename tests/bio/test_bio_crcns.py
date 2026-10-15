@@ -53,13 +53,24 @@ class FakeCrcns(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _refused(self) -> bool:
+        # Cloudflare in front of CRCNS refuses Python's default User-Agent.
+        if self.headers.get("User-Agent", "").startswith("Python-urllib"):
+            self._send(b"Forbidden", 403)
+            return True
+        return False
+
     def do_POST(self) -> None:
+        if self._refused():
+            return
         length = int(self.headers.get("Content-Length", 0))
         form = urllib.parse.parse_qs(self.rfile.read(length).decode())
         ok = form.get("__ac_name") == [USER] and form.get("__ac_password") == [PASSWORD]
         self._send(b"<html>" + b"x" * 2000, headers={"Set-Cookie": "__ac=ok; Path=/"} if ok else {})
 
     def do_GET(self) -> None:
+        if self._refused():
+            return
         logged_in = "__ac=ok" in self.headers.get("Cookie", "")
         path = urllib.parse.urlparse(self.path).path
         if path == "/alm-3":
