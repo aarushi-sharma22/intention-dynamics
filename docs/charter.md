@@ -38,15 +38,14 @@ such rewards whose intentions are as frequent and as strong.
 |---|---|
 | depth | One number that scales how deep the store's valleys are. A ramp input deepens them during the delay (commitment), and a fall in value flattens them (release). |
 | push | Any input that acts on the store without passing the gate: silencing, a distractor after commitment, an experimenter's vector. Small pushes are corrected and large ones cross the ridge. |
-| current state | not yet written |
+| current state | What the world is doing now, which the comparator sets against the goal. |
 
 ## 5. Phases and gates
 
-Bio 1a, the data work, is in progress. #67 will open its gate checklist. Bio 1b, the
-fitting, waits for #70 to #77. Bio 2 to 6: not yet written. Language model: PoC A (D-27),
-M0 to M7 open.
+Bio 1a (data) is in progress. #67 opens its gate checklist. Bio 1b (fitting) waits
+for #70 to #77. Bio 2 to 6: not yet written. Language model: PoC A, M0 to M7 open.
 
 ## 6. Decisions pending
 
-Bio: #70 to #77, T-I28 and O-13. Language model: #26, #29, #33, #35,
+Bio: #70 to #77 and T-I28. Language model: #26, #29, #33, #35,
 O-3, O-9, O-11 and O-12.
