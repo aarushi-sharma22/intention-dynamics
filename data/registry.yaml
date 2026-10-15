@@ -17,6 +17,7 @@ datasets:
     total_bytes: 752093179
     repository_bytes: 13069797572
     sessions_fetched: null
+    additional_sources: []
     notes: 'figshare article 7489253 version 3. SiliconProbeData.zip was downloaded in a browser and copied
       in with --from-local. Its file time gives the download date 2026-10-12. Each file''s size and MD5
       matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). The figshare
@@ -37,13 +38,32 @@ datasets:
     date_downloaded: '2026-10-15'
     downloaded_by: Aarushi Sharma
     local_path: data/raw/li2016
-    file_count: 3
-    total_bytes: 767940328
+    file_count: 8
+    total_bytes: 890073189
     repository_bytes: 32435325542
     sessions_fetched:
     - li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb
     - li2016/sub-255200/sub-255200_ses-20140911_behavior+ecephys+ogen.nwb
     - li2016/sub-255200/sub-255200_ses-20140912_behavior+ecephys+ogen.nwb
+    additional_sources:
+    - name: CRCNS alm-3
+      citation: 'Li, Daie, Svoboda, Druckmann (2016). Data and simulations related to: Robust neuronal
+        dynamics in premotor cortex during motor planning. CRCNS.org. http://dx.doi.org/10.6080/K0RB72JW'
+      doi: 10.6080/K0RB72JW
+      repository_url: https://crcns.org/data-sets/motor-cortex/alm-3
+      licence: CRCNS.org terms of use
+      licence_url: https://crcns.org/terms
+      date_downloaded: '2026-10-15'
+      downloaded_by: Aarushi Sharma
+      files:
+      - li2016/crcns/alm-3/checksums.md5
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140910.mat
+      - li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.pdf
+      - li2016/crcns/alm-3/docs/crcns_alm-3_data_description.pdf
+      - li2016/crcns/alm-3/filelist.txt
+      notes: Fetched by scripts/bio/download_li2016_crcns.py with a CRCNS account. Each data file's size
+        and MD5 matched CRCNS's checksums.md5. The CRCNS terms allow use for scientific purposes only
+        and forbid redistribution except to direct collaborators.
     notes: DANDI dandiset 000011 version 0.220126.1907, fetched with the dandi client by scripts/bio/download_li2016.py.
       Each file's size and SHA-256 matched the digest DANDI lists. 3 of the 91 session files (_behavior+ecephys+ogen.nwb)
       are fetched so far, listed in sessions_fetched. The dandiset also holds 1 other file(s), not fetched.

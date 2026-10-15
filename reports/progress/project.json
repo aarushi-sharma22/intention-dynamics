@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-15T21:45:30+00:00",
+ "fetched_at": "2026-10-15T21:57:41+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -354,7 +354,7 @@
    "state": "OPEN"
   },
   "80": {
-   "state": "OPEN"
+   "state": "CLOSED"
   },
   "79": {
    "state": "CLOSED"

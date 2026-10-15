@@ -240,6 +240,26 @@
       "sha256": "e725a1966c6846fb6db6fce3b0db1e2d0397ee5791658863ff8cfea2f9f05fab",
       "bytes": 168870
     },
+    "li2016/crcns/alm-3/checksums.md5": {
+      "sha256": "c694eab656ac2813ae224ed9dde9af3fc7a80f57f83a93ac9e27eada20663296",
+      "bytes": 18289
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140910.mat": {
+      "sha256": "9ffff9bc551b0e85d585efd3d6d2eecb181cd4bea49e3a963e07545a17aa1960",
+      "bytes": 121860578
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.pdf": {
+      "sha256": "143e323c62e555f5869554dc4704b07cfc5e4ba091bc5b157fc80b83ed37c029",
+      "bytes": 39714
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_data_description.pdf": {
+      "sha256": "ab63d4cb1bfb5c7d74cea977bd1816e88989d122712e80d43da8f6b3dbb92303",
+      "bytes": 198472
+    },
+    "li2016/crcns/alm-3/filelist.txt": {
+      "sha256": "c6c400955f4bda572831367d443f28119c8392ebbd8763f67739f592f490b3ae",
+      "bytes": 15808
+    },
     "li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb": {
       "sha256": "0c5124edd6f65ef9c340d4af6bb4f1535a1b19ab3ece84634f5b054e3796c3dd",
       "bytes": 228487504
