@@ -39,9 +39,10 @@ jobs:
       - run: uv sync --only-group dev --no-install-project
       - name: Scan for secrets against the committed baseline
         # Pinned model revisions are public 40-hex commit SHAs, not secrets.
+        # data/manifest.json holds SHA-256 checksums only, and tests/bio checks its schema.
         run: |
           git ls-files -z | xargs -0 uv run --no-sync detect-secrets-hook \
-            --baseline .secrets.baseline --exclude-files 'uv\.lock' \
+            --baseline .secrets.baseline --exclude-files 'uv\.lock|data/manifest\.json' \
             --exclude-lines '^\s*\W?(revision|spike_commit)\W?:\s*\W?[0-9a-f]{40}\W?,?\s*(#.*)?$'
 
   typecheck:
@@ -88,3 +89,15 @@ jobs:
       - run: uv sync
       - name: End-to-end smoke test on a tiny model
         run: uv run --no-sync pytest tests/integration -m "smoke and not gpu"
+
+  bio:
+    # Bio model unit tests on synthetic fixtures only. Tests marked `data` need raw files
+    # under data/raw/, which never exist in CI, so they are deselected here (ADR-0010).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run --no-sync pytest tests/bio -m "not data and not slow and not network"

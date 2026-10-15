@@ -22,7 +22,7 @@ repos:
       - id: detect-secrets
         # Pinned model revisions are public 40-hex commit SHAs, not secrets.
         args: [--baseline, .secrets.baseline, --exclude-lines, '^\s*\W?(revision|spike_commit)\W?:\s*\W?[0-9a-f]{40}\W?,?\s*(#.*)?$']
-        exclude: uv\.lock
+        exclude: uv\.lock|data/manifest\.json  # checksums only, schema checked in tests/bio
 
   - repo: https://github.com/kynan/nbstripout
     rev: 0.9.1

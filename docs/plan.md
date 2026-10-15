@@ -112,3 +112,14 @@ Exploratory end-to-end run before the full pilot (D-27, D-28): OLMo-2 7B/13B scr
 | `poc-scenarios` | PoC: two scenario families, 32 checked variants, delay scripts, neutral pool and split_v1 | type:infra, stage:0, priority:high | `m1-episode` | 1d |
 | `poc-pipeline` | PoC pipeline: runners, judge, meter, calibration, Parts 1-3, analysis, Colab notebooks, poc preset, prereg | type:infra, priority:high | `poc-scenarios` | 2d |
 | `poc-run` | PoC run day and reports/poc_A.md (meter validity, Parts 1-3 estimates, go/no-go/redesign) | type:experiment, type:analysis, priority:high | `poc-pipeline` | 1d |
+
+## bio-phase1
+
+Bio model Phase 1, the store, from mouse ALM recordings. Phase 1a builds the package, downloads Inagaki 2019 and Li 2016, loads both into one common trial format and writes data cards. It does no modelling.
+
+| Key | Issue | Labels | Depends on | Estimate |
+|---|---|---|---|---|
+| `bio-1a-skeleton` | Bio 1a: package skeleton, ADR-0010, data marker, CI job, registry and manifest code | type:infra, area:bio, priority:high | - | 0.5d |
+| `bio-1a-inagaki` | Bio 1a: Inagaki 2019 download, loader, processed sessions and data card | type:infra, area:bio, priority:high | `bio-1a-skeleton` | 1d |
+| `bio-1a-li` | Bio 1a: Li 2016 download from DANDI, loader, processed sessions and data card | type:infra, area:bio, priority:high | `bio-1a-inagaki` | 1d |
+| `bio-1a-cross` | Bio 1a: cross-dataset page, prereg shell, decision issues, docs/bio/README.md and gate issue | type:docs, area:bio, priority:high | `bio-1a-li` | 0.5d |

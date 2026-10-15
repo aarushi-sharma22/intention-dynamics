@@ -89,7 +89,12 @@ plugins = ["pydantic.mypy"]
 
 # Strict where correctness of numbers matters most (brief §6.3).
 [[tool.mypy.overrides]]
-module = ["intention.interventions.*", "intention.behaviour.*", "intention.analysis.*"]
+module = [
+    "intention.interventions.*",
+    "intention.behaviour.*",
+    "intention.analysis.*",
+    "intention.bio.*",
+]
 strict = true
 
 [[tool.mypy.overrides]]
@@ -106,6 +111,7 @@ markers = [
     "slow: longer tests not run by default in CI",
     "gpu: requires an MPS or CUDA device; skipped when absent",
     "network: needs network access (model download or API)",
+    "data(dataset): needs raw data under data/raw/<dataset>, skipped when absent and never run in CI",
 ]
 filterwarnings = ["error::DeprecationWarning:intention.*"]
 

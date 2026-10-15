@@ -20,6 +20,7 @@ labels:
   - { name: "priority:medium", color: "fbca04", description: "" }
   - { name: "priority:low", color: "c2e0c6", description: "" }
   - { name: "needs-decision", color: "d93f0b", description: "Blocked on a human decision" }
+  - { name: "area:bio", color: "006b75", description: "The bio model arm (docs/bio/)" }
 
 milestones:
   - title: "M0 Design and setup"
@@ -40,6 +41,9 @@ milestones:
     description: "Survival, persistence, hysteresis with ranges; reports/pilot_A.md regenerable by one command."
   - title: "PoC A: one-day proof of concept"
     description: "Exploratory end-to-end run before the full pilot (D-27, D-28): OLMo-2 7B/13B screening, scripted mode, two families, coarse calibration, Parts 1-3, small judge check. Sized to one A100 day, not to power."
+
+  - title: "bio-phase1"
+    description: "Bio model Phase 1, the store, from mouse ALM recordings. Phase 1a builds the package, downloads Inagaki 2019 and Li 2016, loads both into one common trial format and writes data cards. It does no modelling."
 
 issues:
   # ---------------------------------------------------------------- M0
@@ -648,3 +652,63 @@ issues:
       labels, then reports/poc_A.md with exploratory estimates and 95% intervals.
     acceptance:
       - "reports/poc_A.md answers the three questions and states that sizes were set by the budget, not by power"
+
+  # ---------------------------------------------------------------- Bio Phase 1a
+  - key: bio-1a-skeleton
+    title: "Bio 1a: package skeleton, ADR-0010, data marker, CI job, registry and manifest code"
+    milestone: "bio-phase1"
+    labels: ["type:infra", "area:bio", "priority:high"]
+    estimate: "0.5d"
+    goal: >
+      Create src/intention/bio/ with the common trial format and its validator, the registry
+      and manifest code, scripts/bio/verify_manifest.py, data/registry.yaml and
+      data/manifest.json. Record the layout, the format, the no-data-in-git rule and the marker
+      scheme in ADR-0010. Add the data marker and a CI job that runs the bio unit tests on
+      synthetic fixtures only.
+    acceptance:
+      - "The validator rejects every rule break listed in the brief (unit tests)"
+      - "A manifest mismatch or a missing file makes the verifier exit non-zero and the load guard refuse (unit tests)"
+      - "The bio CI job runs tests/bio on synthetic fixtures only"
+      - "git ls-files lists no file under data/raw/ or data/processed/"
+  - key: bio-1a-inagaki
+    title: "Bio 1a: Inagaki 2019 download, loader, processed sessions and data card"
+    milestone: "bio-phase1"
+    labels: ["type:infra", "area:bio", "priority:high"]
+    estimate: "1d"
+    depends_on: [bio-1a-skeleton]
+    goal: >
+      Fetch the figshare 7489253 probe data with a resumable script, write its manifest and
+      registry entry, open one session, start the trap ledger, write the loader, process every
+      session and build reports/data_cards/inagaki2019.md. Aarushi reads the card before Li
+      starts.
+    acceptance:
+      - "The manifest verifies on Aarushi's Mac"
+      - "Every number in the card names the file it came from"
+      - "A real-data smoke test (data, slow) matches one sessions-table row against counts computed in the test"
+  - key: bio-1a-li
+    title: "Bio 1a: Li 2016 download from DANDI, loader, processed sessions and data card"
+    milestone: "bio-phase1"
+    labels: ["type:infra", "area:bio", "priority:high"]
+    estimate: "1d"
+    depends_on: [bio-1a-inagaki]
+    goal: >
+      Fetch a few DANDI 000011 sessions with --sessions, inspect them, write the loader and the
+      trap-ledger entries, then fetch the rest after Aarushi confirms the size. Process every
+      session and build reports/data_cards/li2016.md.
+    acceptance:
+      - "The registry records which sessions were fetched"
+      - "The manifest verifies on Aarushi's Mac"
+      - "A real-data smoke test (data, slow) matches one sessions-table row against counts computed in the test"
+  - key: bio-1a-cross
+    title: "Bio 1a: cross-dataset page, prereg shell, decision issues, docs/bio/README.md and gate issue"
+    milestone: "bio-phase1"
+    labels: ["type:docs", "area:bio", "priority:high"]
+    estimate: "0.5d"
+    depends_on: [bio-1a-li]
+    goal: >
+      Write reports/data_cards/cross_dataset.md, prereg/bio_phase1.md as an empty shell with the
+      held-out lock placeholder, one decision request per open Phase 1b decision,
+      docs/bio/README.md and the Phase 1a gate issue.
+    acceptance:
+      - "Each of the five Phase 1b decisions is an open issue linked from the prereg shell"
+      - "The gate issue carries the Phase 1a acceptance checklist"
