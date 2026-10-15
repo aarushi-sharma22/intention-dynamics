@@ -101,3 +101,16 @@ jobs:
           enable-cache: true
       - run: uv sync
       - run: uv run --no-sync pytest tests/bio -m "not data and not slow and not network"
+
+  progress-page:
+    # Rebuilds reports/progress/index.html from committed files, and fails when a source the
+    # page needs is missing. The phases come from the committed snapshot, because a workflow
+    # token cannot read a user's project board. The built page is not committed from CI.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+        with:
+          enable-cache: true
+      - run: uv sync
+      - run: uv run --no-sync python scripts/bio/build_progress_page.py --project snapshot --out "$RUNNER_TEMP/index.html"

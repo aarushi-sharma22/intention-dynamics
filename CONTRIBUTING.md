@@ -20,6 +20,8 @@
    `prereg-pilotA-vN`.
 6. **End each work session with a dated status note** in `docs/status/YYYY-MM-DD.md`:
    done, blocked, decisions needed, next steps.
+7. Update `docs/charter.md` at every weekly review and whenever a gate closes. It stays
+   under 500 words, and the progress page (`reports/progress/index.html`) reads it.
 
 ## Local checks
 

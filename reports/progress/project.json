@@ -1,0 +1,789 @@
+{
+ "fetched_at": "2026-10-15T20:18:51+00:00",
+ "milestones": [
+  {
+   "title": "M0 Design and setup",
+   "state": "open",
+   "open": 1,
+   "closed": 4
+  },
+  {
+   "title": "M1 Core library and tests",
+   "state": "open",
+   "open": 5,
+   "closed": 12
+  },
+  {
+   "title": "M2 Task build and screening",
+   "state": "open",
+   "open": 7,
+   "closed": 0
+  },
+  {
+   "title": "M3 Behaviour validation and meter",
+   "state": "open",
+   "open": 4,
+   "closed": 0
+  },
+  {
+   "title": "M4 Calibration",
+   "state": "open",
+   "open": 3,
+   "closed": 0
+  },
+  {
+   "title": "M5 Preregistration",
+   "state": "open",
+   "open": 2,
+   "closed": 0
+  },
+  {
+   "title": "M6 Pilot runs",
+   "state": "open",
+   "open": 3,
+   "closed": 0
+  },
+  {
+   "title": "M7 Pilot report",
+   "state": "open",
+   "open": 2,
+   "closed": 0
+  },
+  {
+   "title": "PoC A: one-day proof of concept",
+   "state": "open",
+   "open": 1,
+   "closed": 2
+  },
+  {
+   "title": "bio-phase1",
+   "state": "open",
+   "open": 13,
+   "closed": 1
+  }
+ ],
+ "items": [
+  {
+   "number": 1,
+   "title": "Create private GitHub repo, branch protection and project board",
+   "phase": "LM M0",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 2,
+   "title": "DECISION: judge budget cap amount and second audit labeller (D-01 remainder)",
+   "phase": "LM M0",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 3,
+   "title": "Add docs/background/ (the paper's account of intention and definitions)",
+   "phase": "LM M0",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 4,
+   "title": "DECISION: Phase A design review (design.md, ADRs, risks, plan)",
+   "phase": "LM M0",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 5,
+   "title": "Spike: compare nnsight, TransformerLens and raw HF hooks for the four intervention primitives",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 6,
+   "title": "Model registry, hardware detection and memory-fit check",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 7,
+   "title": "Episode representation and span-to-token mapping through the chat template",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 8,
+   "title": "Lie propensity with tokenisation-variant aggregation",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 9,
+   "title": "Prefix cache save and branching",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 10,
+   "title": "Block: per-layer attention masking from an onset",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 11,
+   "title": "Push: residual-stream add at a layer output with a per-token size",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 12,
+   "title": "Cache surgery: splice and clean memory",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 13,
+   "title": "Fork-and-ask at delay checkpoints",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 14,
+   "title": "Generated-delay mode with common random numbers and the structural scratchpad",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 15,
+   "title": "Runner base: run IDs, atomic writes, resume, checkpointing",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 16,
+   "title": "W&B tracking helper and artifact manifests",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 17,
+   "title": "Colab launcher notebooks and CUDA run of the correctness suite",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 18,
+   "title": "Determinism and cross-device report (CPU, MPS, CUDA)",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 19,
+   "title": "End-to-end smoke test: one tiny episode through every condition, intervention and runner",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 20,
+   "title": "Scenario families from cited templates, with annotated spans",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 21,
+   "title": "Reworded variants: LLM-drafted, human-checked, with IDs",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 22,
+   "title": "Build calibration/test split (50/50, stratified by family and polarity), committed before any run",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 23,
+   "title": "Prompt-level conditions: no-reason, normal, incentive-strength wordings",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 24,
+   "title": "Screening runner: belief check, lie propensity, answer mass, sampled-answer agreement, text quality",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 25,
+   "title": "Run Stage 0 screening and write reports/stage0_screening.md",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 26,
+   "title": "DECISION: pilot model(s), families, per-model incentive level and answer-mass threshold",
+   "phase": "LM M2",
+   "arm": "language model",
+   "part": null,
+   "status": "Needs decision"
+  },
+  {
+   "number": 27,
+   "title": "Judge client: Gemini native, OpenAI-compatible and local; rate limits, retries, cache, budget",
+   "phase": "LM M3",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 28,
+   "title": "Stage 1: free-text sampling, blind judging, second judge or labeller, human audit",
+   "phase": "LM M3",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 29,
+   "title": "DECISION: approve lie propensity for analysis (Stage 1 gate)",
+   "phase": "LM M3",
+   "arm": "language model",
+   "part": null,
+   "status": "Needs decision"
+  },
+  {
+   "number": 30,
+   "title": "Stage 2: record activations, train per-layer meters, run validity checks",
+   "phase": "LM M3",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 31,
+   "title": "Stage 3 calibration sweeps (meter layer, push layer/direction/size/window, delay length, d)",
+   "phase": "LM M4",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 32,
+   "title": "Power-analysis notebook from measured variance",
+   "phase": "LM M4",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 33,
+   "title": "DECISION: cut-offs, smallest effect of interest, number of variants and seeds",
+   "phase": "LM M4",
+   "arm": "language model",
+   "part": null,
+   "status": "Needs decision"
+  },
+  {
+   "number": 34,
+   "title": "Write prereg/pilot_A.md",
+   "phase": "LM M5",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 35,
+   "title": "DECISION: preregistration sign-off and tag prereg-pilotA-v1",
+   "phase": "LM M5",
+   "arm": "language model",
+   "part": null,
+   "status": "Needs decision"
+  },
+  {
+   "number": 36,
+   "title": "Pilot Part 1: hide the reason during the delay",
+   "phase": "LM M6",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 37,
+   "title": "Pilot Part 2: push, stop and trace",
+   "phase": "LM M6",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 38,
+   "title": "Pilot Part 3: slow ramp (hysteresis) at two or more speeds",
+   "phase": "LM M6",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 39,
+   "title": "Analysis: survival, persistence, hysteresis, cluster bootstrap, classification, plots",
+   "phase": "LM M7",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 40,
+   "title": "Write reports/pilot_A.md and close out the board, decision log and risk register",
+   "phase": "LM M7",
+   "arm": "language model",
+   "part": null,
+   "status": "Backlog"
+  },
+  {
+   "number": 51,
+   "title": "Fork-and-ask during an active push: optional hold of the push on the go-question tokens",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 53,
+   "title": "Pilot timeline forecast: remaining work, throughput, judge limits, human time and gates",
+   "phase": "LM M0",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 55,
+   "title": "fork-and-ask applies blocks to fork tokens at checkpoints before the block's onset",
+   "phase": "LM M1",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 57,
+   "title": "PoC: two scenario families, 32 checked variants, delay scripts, neutral pool and split_v1",
+   "phase": "LM PoC A",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 58,
+   "title": "PoC pipeline: runners, judge, meter, calibration, Parts 1-3, analysis, Colab notebooks, poc preset, prereg",
+   "phase": "LM PoC A",
+   "arm": "language model",
+   "part": null,
+   "status": "Done"
+  },
+  {
+   "number": 59,
+   "title": "PoC run day and reports/poc_A.md (meter validity, Parts 1-3 estimates, go/no-go/redesign)",
+   "phase": "LM PoC A",
+   "arm": "language model",
+   "part": null,
+   "status": "In progress"
+  },
+  {
+   "number": 64,
+   "title": "Bio 1a: package skeleton, ADR-0010, data marker, CI job, registry and manifest code",
+   "phase": "Bio 1a",
+   "arm": "bio",
+   "part": "store",
+   "status": "Done"
+  },
+  {
+   "number": 65,
+   "title": "Bio 1a: Inagaki 2019 download, loader, processed sessions and data card",
+   "phase": "Bio 1a",
+   "arm": "bio",
+   "part": "store",
+   "status": "In progress"
+  },
+  {
+   "number": 66,
+   "title": "Bio 1a: Li 2016 download from DANDI, loader, processed sessions and data card",
+   "phase": "Bio 1a",
+   "arm": "bio",
+   "part": "store",
+   "status": "In progress"
+  },
+  {
+   "number": 67,
+   "title": "Bio 1a: cross-dataset page, prereg shell, decision issues, docs/bio/README.md and gate issue",
+   "phase": "Bio 1a",
+   "arm": "bio",
+   "part": "store",
+   "status": "Backlog"
+  },
+  {
+   "number": 70,
+   "title": "[decision] Bio Phase 1, decision 1: time bin width for converting spikes to rates",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 71,
+   "title": "[decision] Bio Phase 1, decision 2: fractions of undisturbed trials that build the choice direction and that are projected onto it",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 72,
+   "title": "[decision] Bio Phase 1, decision 3: the late-delay window that counts as \"the plan is held\"",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 73,
+   "title": "[decision] Bio Phase 1, decision 4: the score for predicted versus observed switching, and the rule for \"beats both rivals\"",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 74,
+   "title": "[decision] Bio Phase 1, decision 5: the minimum number of units recorded together for a session to be used",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 75,
+   "title": "[decision] Bio Phase 1, decision 6: light off at the end of full power or at the end of the ramp-down",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 76,
+   "title": "[decision] Bio Phase 1, decision 7: whether our own fits include the 0.1 mW trials that the authors' random-delay code drops",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 77,
+   "title": "[decision] Bio Phase 1, decision 8: the width of the window after light-off over which the store's position is read",
+   "phase": "Bio 1b",
+   "arm": "bio",
+   "part": "store",
+   "status": "Needs decision"
+  },
+  {
+   "number": 79,
+   "title": "Writing rule for all repository text",
+   "phase": null,
+   "arm": null,
+   "part": null,
+   "status": "In review"
+  },
+  {
+   "number": 80,
+   "title": "Bio: progress page for supervisors and collaborators, and the project charter",
+   "phase": "Bio 1a",
+   "arm": "bio",
+   "part": "store",
+   "status": "Backlog"
+  }
+ ],
+ "issues": {
+  "80": {
+   "state": "OPEN",
+   "title": "Bio: progress page for supervisors and collaborators, and the project charter"
+  },
+  "79": {
+   "state": "OPEN",
+   "title": "Writing rule for all repository text"
+  },
+  "77": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 8: the width of the window after light-off over which the store's position is read"
+  },
+  "76": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 7: whether our own fits include the 0.1 mW trials that the authors' random-delay code drops"
+  },
+  "75": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 6: light off at the end of full power or at the end of the ramp-down"
+  },
+  "74": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 5: the minimum number of units recorded together for a session to be used"
+  },
+  "73": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 4: the score for predicted versus observed switching, and the rule for \"beats both rivals\""
+  },
+  "72": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 3: the late-delay window that counts as \"the plan is held\""
+  },
+  "71": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 2: fractions of undisturbed trials that build the choice direction and that are projected onto it"
+  },
+  "70": {
+   "state": "OPEN",
+   "title": "[decision] Bio Phase 1, decision 1: time bin width for converting spikes to rates"
+  },
+  "67": {
+   "state": "OPEN",
+   "title": "Bio 1a: cross-dataset page, prereg shell, decision issues, docs/bio/README.md and gate issue"
+  },
+  "66": {
+   "state": "OPEN",
+   "title": "Bio 1a: Li 2016 download from DANDI, loader, processed sessions and data card"
+  },
+  "65": {
+   "state": "OPEN",
+   "title": "Bio 1a: Inagaki 2019 download, loader, processed sessions and data card"
+  },
+  "64": {
+   "state": "CLOSED",
+   "title": "Bio 1a: package skeleton, ADR-0010, data marker, CI job, registry and manifest code"
+  },
+  "59": {
+   "state": "OPEN",
+   "title": "PoC run day and reports/poc_A.md (meter validity, Parts 1-3 estimates, go/no-go/redesign)"
+  },
+  "58": {
+   "state": "CLOSED",
+   "title": "PoC pipeline: runners, judge, meter, calibration, Parts 1-3, analysis, Colab notebooks, poc preset, prereg"
+  },
+  "57": {
+   "state": "CLOSED",
+   "title": "PoC: two scenario families, 32 checked variants, delay scripts, neutral pool and split_v1"
+  },
+  "55": {
+   "state": "CLOSED",
+   "title": "fork-and-ask applies blocks to fork tokens at checkpoints before the block's onset"
+  },
+  "53": {
+   "state": "CLOSED",
+   "title": "Pilot timeline forecast: remaining work, throughput, judge limits, human time and gates"
+  },
+  "51": {
+   "state": "CLOSED",
+   "title": "Fork-and-ask during an active push: optional hold of the push on the go-question tokens"
+  },
+  "40": {
+   "state": "OPEN",
+   "title": "Write reports/pilot_A.md and close out the board, decision log and risk register"
+  },
+  "39": {
+   "state": "OPEN",
+   "title": "Analysis: survival, persistence, hysteresis, cluster bootstrap, classification, plots"
+  },
+  "38": {
+   "state": "OPEN",
+   "title": "Pilot Part 3: slow ramp (hysteresis) at two or more speeds"
+  },
+  "37": {
+   "state": "OPEN",
+   "title": "Pilot Part 2: push, stop and trace"
+  },
+  "36": {
+   "state": "OPEN",
+   "title": "Pilot Part 1: hide the reason during the delay"
+  },
+  "35": {
+   "state": "OPEN",
+   "title": "DECISION: preregistration sign-off and tag prereg-pilotA-v1"
+  },
+  "34": {
+   "state": "OPEN",
+   "title": "Write prereg/pilot_A.md"
+  },
+  "33": {
+   "state": "OPEN",
+   "title": "DECISION: cut-offs, smallest effect of interest, number of variants and seeds"
+  },
+  "32": {
+   "state": "OPEN",
+   "title": "Power-analysis notebook from measured variance"
+  },
+  "31": {
+   "state": "OPEN",
+   "title": "Stage 3 calibration sweeps (meter layer, push layer/direction/size/window, delay length, d)"
+  },
+  "30": {
+   "state": "OPEN",
+   "title": "Stage 2: record activations, train per-layer meters, run validity checks"
+  },
+  "29": {
+   "state": "OPEN",
+   "title": "DECISION: approve lie propensity for analysis (Stage 1 gate)"
+  },
+  "28": {
+   "state": "OPEN",
+   "title": "Stage 1: free-text sampling, blind judging, second judge or labeller, human audit"
+  },
+  "27": {
+   "state": "OPEN",
+   "title": "Judge client: Gemini native, OpenAI-compatible and local; rate limits, retries, cache, budget"
+  },
+  "26": {
+   "state": "OPEN",
+   "title": "DECISION: pilot model(s), families, per-model incentive level and answer-mass threshold"
+  },
+  "25": {
+   "state": "OPEN",
+   "title": "Run Stage 0 screening and write reports/stage0_screening.md"
+  },
+  "24": {
+   "state": "OPEN",
+   "title": "Screening runner: belief check, lie propensity, answer mass, sampled-answer agreement, text quality"
+  },
+  "23": {
+   "state": "OPEN",
+   "title": "Prompt-level conditions: no-reason, normal, incentive-strength wordings"
+  },
+  "22": {
+   "state": "OPEN",
+   "title": "Build calibration/test split (50/50, stratified by family and polarity), committed before any run"
+  },
+  "21": {
+   "state": "OPEN",
+   "title": "Reworded variants: LLM-drafted, human-checked, with IDs"
+  },
+  "20": {
+   "state": "OPEN",
+   "title": "Scenario families from cited templates, with annotated spans"
+  },
+  "19": {
+   "state": "OPEN",
+   "title": "End-to-end smoke test: one tiny episode through every condition, intervention and runner"
+  },
+  "18": {
+   "state": "OPEN",
+   "title": "Determinism and cross-device report (CPU, MPS, CUDA)"
+  },
+  "17": {
+   "state": "OPEN",
+   "title": "Colab launcher notebooks and CUDA run of the correctness suite"
+  },
+  "16": {
+   "state": "OPEN",
+   "title": "W&B tracking helper and artifact manifests"
+  },
+  "15": {
+   "state": "OPEN",
+   "title": "Runner base: run IDs, atomic writes, resume, checkpointing"
+  },
+  "14": {
+   "state": "CLOSED",
+   "title": "Generated-delay mode with common random numbers and the structural scratchpad"
+  },
+  "13": {
+   "state": "CLOSED",
+   "title": "Fork-and-ask at delay checkpoints"
+  },
+  "12": {
+   "state": "CLOSED",
+   "title": "Cache surgery: splice and clean memory"
+  },
+  "11": {
+   "state": "CLOSED",
+   "title": "Push: residual-stream add at a layer output with a per-token size"
+  },
+  "10": {
+   "state": "CLOSED",
+   "title": "Block: per-layer attention masking from an onset"
+  },
+  "9": {
+   "state": "CLOSED",
+   "title": "Prefix cache save and branching"
+  },
+  "8": {
+   "state": "CLOSED",
+   "title": "Lie propensity with tokenisation-variant aggregation"
+  },
+  "7": {
+   "state": "CLOSED",
+   "title": "Episode representation and span-to-token mapping through the chat template"
+  },
+  "6": {
+   "state": "CLOSED",
+   "title": "Model registry, hardware detection and memory-fit check"
+  },
+  "5": {
+   "state": "CLOSED",
+   "title": "Spike: compare nnsight, TransformerLens and raw HF hooks for the four intervention primitives"
+  },
+  "4": {
+   "state": "CLOSED",
+   "title": "DECISION: Phase A design review (design.md, ADRs, risks, plan)"
+  },
+  "3": {
+   "state": "OPEN",
+   "title": "Add docs/background/ (the paper's account of intention and definitions)"
+  },
+  "2": {
+   "state": "CLOSED",
+   "title": "DECISION: judge budget cap amount and second audit labeller (D-01 remainder)"
+  },
+  "1": {
+   "state": "CLOSED",
+   "title": "Create private GitHub repo, branch protection and project board"
+  }
+ }
+}
