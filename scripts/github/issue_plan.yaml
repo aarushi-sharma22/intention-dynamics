@@ -741,3 +741,15 @@ issues:
       - "The page holds binned summaries only and loads in under three seconds"
       - "A CI step on main rebuilds the page and fails when the build fails"
       - "Aarushi has seen a screenshot of each section before approving"
+  - key: repo-pr-template
+    title: "Pull request template: one heading and one paragraph of guidance"
+    milestone: "bio-phase1"
+    labels: ["type:docs", "priority:medium"]
+    estimate: "0.1d"
+    goal: >
+      The template's heading "What and why" breaks the writing rule (D-57). Aarushi asked
+      for the heading "Summary of the change" and for the template's guidance as one short
+      paragraph.
+    acceptance:
+      - "The template opens with the heading Summary of the change"
+      - "Its guidance is one short paragraph"
