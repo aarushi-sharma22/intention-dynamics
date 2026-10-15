@@ -8,11 +8,16 @@ field paths, MATLAB classes and label grammar. Every value is invented and means
 
 from __future__ import annotations
 
+import sys
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from pynwb import NWBHDF5IO, NWBFile, TimeSeries
+from pynwb.behavior import BehavioralEvents
+from pynwb.file import Subject
 from scipy.io import savemat
 
 HERE = Path(__file__).resolve().parent
@@ -193,24 +198,73 @@ def write_xlsx(path: Path, rows: list[list[str | float]]) -> None:
             zf.writestr(info, text)
 
 
-def main() -> None:
-    fixed_session()
-    random_session()
-    write_xlsx(
-        ROOT / "FixedDelayTask" / "SI_table_2_bialteral_perturb.xlsx",
-        [
-            ["Session name", "Number of total units", "Genotype"],
-            ["TS001_010120", 2, "PV-ires-Cre x Ai32"],
-        ],
-    )
-    write_xlsx(
-        ROOT / "RandomDelayTask" / "SI_table_3_random_delay_perturb.xlsx",
-        [
-            ["Session name", "Number of total units", "Genotype"],
-            ["TS002_010220", 2, "PV-ires-cre"],
-        ],
-    )
+def li_session() -> None:
+    """A Li-style NWB session: six trials (two non-performing), two units on one shank."""
+
+    nwb = NWBFile(
+        session_description="synthetic", identifier="ANM000001_2020-01-01_1",
+        session_start_time=datetime(2020, 1, 1, tzinfo=UTC),
+        subject=Subject(subject_id="000001", genotype="PV-ires-Cre x rosa-Cag-lsl-ReaChR-mCitrine",
+                        species="Mus musculus", sex="M"),
+    )  # fmt: skip
+    device = nwb.create_device(name="probe")
+    group = nwb.create_electrode_group("g0", description="shank", location="ALM", device=device)
+    where = '{"ml_location": "-1500.00", "brain_regions": "left ALM"}'
+    nwb.add_electrode_column(name="note", description="unused")
+    for _ in range(4):
+        nwb.add_electrode(group=group, location=where, note="")
+    for name, desc in (("outcome", "o"), ("trial_instruction", "i"), ("early_lick", "e")):
+        nwb.add_trial_column(name=name, description=desc)
+    trials = [  # start, outcome, instruction, early
+        (0.0, "non-performing", "non-performing", "no early"),
+        (10.0, "hit", "left", "no early"),
+        (20.0, "miss", "right", "no early"),
+        (30.0, "ignore", "left", "no early"),
+        (40.0, "hit", "right", "early"),
+        (50.0, "non-performing", "non-performing", "no early"),
+    ]
+    for start, outcome, instruction, early in trials:
+        nwb.add_trial(start_time=start, stop_time=start + 5.5, outcome=outcome,
+                      trial_instruction=instruction, early_lick=early)  # fmt: skip
+    events = BehavioralEvents(name="BehavioralEvents")
+    performing = [10.0, 20.0, 30.0, 40.0]
+    for name, offset in (("sample", 0.5), ("delay", 1.8), ("go", 3.1)):
+        stamps = [t + offset for t in performing]
+        events.add_timeseries(
+            TimeSeries(name=name, data=np.ones(4), unit="a.u.", timestamps=stamps)
+        )
+    nwb.add_acquisition(events)
+    nwb.add_unit_column(name="quality", description="q")
+    nwb.add_unit(spike_times=[10.6, 12.0, 21.0, 45.0, 57.0], electrodes=[1], quality="good")
+    nwb.add_unit(spike_times=[11.0, 31.0, 41.0], electrodes=[3], quality="fair")
+    path = HERE / "li2016" / "sub-000001" / "sub-000001_ses-20200101_behavior+ecephys+ogen.nwb"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NWBHDF5IO(path, "w") as io:
+        io.write(nwb)
+
+
+def main(which: str = "all") -> None:
+    """Write the fixtures. ``which`` is "inagaki", "li" or "all"."""
+    if which in ("inagaki", "all"):
+        fixed_session()
+        random_session()
+        write_xlsx(
+            ROOT / "FixedDelayTask" / "SI_table_2_bialteral_perturb.xlsx",
+            [
+                ["Session name", "Number of total units", "Genotype"],
+                ["TS001_010120", 2, "PV-ires-Cre x Ai32"],
+            ],
+        )
+        write_xlsx(
+            ROOT / "RandomDelayTask" / "SI_table_3_random_delay_perturb.xlsx",
+            [
+                ["Session name", "Number of total units", "Genotype"],
+                ["TS002_010220", 2, "PV-ires-cre"],
+            ],
+        )
+    if which in ("li", "all"):
+        li_session()
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "all")

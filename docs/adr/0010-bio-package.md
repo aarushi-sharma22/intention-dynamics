@@ -193,3 +193,18 @@ The first loader needed four additions, all made in the PR that adds it.
   download script and the commit named in the sidecar.
 - Every loader read hashes its input files.
 - The bio tests run without a model, a GPU or any raw data.
+
+## Addendum, 2026-10-15: Li 2016 has two sources
+
+The DANDI copy of Li 2016 holds spikes, trials and task events but no per-trial silencing
+record, so the silencing labels will come from the CRCNS alm-3 copy (D-53). Both copies
+sit under `data/raw/li2016/`, the DANDI files at their DANDI paths and the CRCNS files under
+`crcns/alm-3/`, and the manifest lists both. A registry entry can now name a second
+repository in `additional_sources`, with its own citation, licence and list of files.
+
+`intention.bio.data.li2016` reads the DANDI files with h5py and maps everything except
+the perturbation fields. `intention.bio.data.crcns` logs in to CRCNS with credentials from
+the environment or `.env`, which it never prints, and downloads with resumption and an MD5
+check against CRCNS's own checksum file. Its tests run against a local fake of the CRCNS
+protocol, because CI has no account. The NWB reader and the DANDI client sit in a `bio`
+dependency group that `uv sync` installs by default and that Colab's pip skips.

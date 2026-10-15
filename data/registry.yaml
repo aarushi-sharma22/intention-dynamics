@@ -16,6 +16,7 @@ datasets:
     file_count: 60
     total_bytes: 752093179
     repository_bytes: 13069797572
+    sessions_fetched: null
     notes: 'figshare article 7489253 version 3. SiliconProbeData.zip was downloaded in a browser and copied
       in with --from-local. Its file time gives the download date 2026-10-12. Each file''s size and MD5
       matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). The figshare
@@ -25,3 +26,25 @@ datasets:
       files). file_count and total_bytes cover every manifest file of this dataset, so the zip and its
       extracted contents are both counted. References listed by figshare: https://doi.org/10.1038/s41586-019-0919-7,
       https://doi.org/10.1523/JNEUROSCI.3152-17.2018.'
+  li2016:
+    name: Robust neuronal dynamics in premotor cortex during motor planning
+    citation: Li, Nuo; Daie, Kayvon; Svoboda, Karel; Druckmann, Shaul (2022) Robust neuronal dynamics
+      in premotor cortex during motor planning (Version 0.220126.1907) [Data set]. DANDI archive. https://doi.org/10.48324/dandi.000011/0.220126.1907
+    doi: 10.48324/dandi.000011/0.220126.1907
+    repository_url: https://dandiarchive.org/dandiset/000011/0.220126.1907
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    date_downloaded: '2026-10-15'
+    downloaded_by: Aarushi Sharma
+    local_path: data/raw/li2016
+    file_count: 3
+    total_bytes: 767940328
+    repository_bytes: 32435325542
+    sessions_fetched:
+    - li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb
+    - li2016/sub-255200/sub-255200_ses-20140911_behavior+ecephys+ogen.nwb
+    - li2016/sub-255200/sub-255200_ses-20140912_behavior+ecephys+ogen.nwb
+    notes: DANDI dandiset 000011 version 0.220126.1907, fetched with the dandi client by scripts/bio/download_li2016.py.
+      Each file's size and SHA-256 matched the digest DANDI lists. 3 of the 91 session files (_behavior+ecephys+ogen.nwb)
+      are fetched so far, listed in sessions_fetched. The dandiset also holds 1 other file(s), not fetched.
+      repository_bytes is the size of every asset of this version, as the DANDI API lists it.

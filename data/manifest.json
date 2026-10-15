@@ -239,6 +239,18 @@
     "inagaki2019/SiliconProbeData/SiliconProbeDataStructure.docx": {
       "sha256": "e725a1966c6846fb6db6fce3b0db1e2d0397ee5791658863ff8cfea2f9f05fab",
       "bytes": 168870
+    },
+    "li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb": {
+      "sha256": "0c5124edd6f65ef9c340d4af6bb4f1535a1b19ab3ece84634f5b054e3796c3dd",
+      "bytes": 228487504
+    },
+    "li2016/sub-255200/sub-255200_ses-20140911_behavior+ecephys+ogen.nwb": {
+      "sha256": "7badce14809f3bbf2c7080203c889bb41ca84d677e4f47858d40d0ca9e08ddf4",
+      "bytes": 271133824
+    },
+    "li2016/sub-255200/sub-255200_ses-20140912_behavior+ecephys+ogen.nwb": {
+      "sha256": "c4e5cbe5263f1410297a65a91576c5da6c02fafefbe16bc0258040e7344009df",
+      "bytes": 268319000
     }
   }
 }
