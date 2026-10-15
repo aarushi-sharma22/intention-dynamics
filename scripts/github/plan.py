@@ -10,6 +10,13 @@ Subcommands (all idempotent; ``--dry-run`` prints what would happen):
                                      "Backlog"
     sync       --repo OWNER/REPO     update the title, body and labels of existing issues
                                      to match the plan (milestones and state are untouched)
+    fields     --project-number N --project-owner OWNER
+                                     create the plan's custom project fields and views when
+                                     missing. The API cannot set a view's grouping, so the
+                                     command prints that step for doing by hand
+    set-fields --repo OWNER/REPO --project-number N --project-owner OWNER
+                                     set Arm, Phase and Part on every issue on the board,
+                                     from the plan's field_rules
 
 Existing issues are matched by the plan key in their footer, falling back to the exact
 title, so retitling an issue in the plan never creates a duplicate.
@@ -231,9 +238,103 @@ def sync_issues(plan: dict[str, Any], repo: str, dry_run: bool) -> None:
             print(f"updated  #{current['number']:>4}  {issue['title']}")
 
 
+# --- project fields --------------------------------------------------------------------------
+
+
+def _graphql(query: str, dry_run: bool, **variables: str) -> dict[str, Any]:
+    args = ["api", "graphql", "-f", f"query={query}"]
+    for key, value in variables.items():
+        args += ["-f", f"{key}={value}"]
+    out = gh(*args, dry_run=dry_run)
+    return json.loads(out) if out else {}
+
+
+def apply_fields(plan: dict[str, Any], number: str, owner: str, dry_run: bool) -> None:
+    view = json.loads(gh("project", "view", number, "--owner", owner, "--format", "json"))
+    fields = json.loads(gh("project", "field-list", number, "--owner", owner, "--format", "json"))
+    existing = {f["name"]: f for f in fields["fields"]}
+    for name, options in plan.get("project_fields", {}).items():
+        if name not in existing:
+            gh("project", "field-create", number, "--owner", owner, "--name", name,
+               "--data-type", "SINGLE_SELECT", "--single-select-options", ",".join(options),
+               dry_run=dry_run)  # fmt: skip
+            print(f"created  field {name}")
+            continue
+        have = {o["name"] for o in existing[name].get("options", [])}
+        missing = [o for o in options if o not in have]
+        print(f"exists   field {name}" + (f" (missing options {missing})" if missing else ""))
+    query = (
+        "query($id: ID!) { node(id: $id) { ... on ProjectV2 { views(first: 50) "
+        "{ nodes { name } } } } }"
+    )
+    views = _graphql(query, False, id=view["id"])
+    have_views = {v["name"] for v in views["data"]["node"]["views"]["nodes"]}
+    for spec in plan.get("project_views", []):
+        if spec["name"] not in have_views:
+            _graphql(
+                "mutation($p: ID!, $n: String!, $l: ProjectV2ViewLayout!) { createProjectV2View("
+                "input: {projectId: $p, name: $n, layout: $l}) { projectV2View { name } } }",
+                dry_run, p=view["id"], n=spec["name"], l=spec["layout"],
+            )  # fmt: skip
+            print(f"created  view {spec['name']}")
+        else:
+            print(f"exists   view {spec['name']}")
+        if spec.get("group_by"):
+            print(f"         by hand: open the view, View options, Group by: {spec['group_by']}")
+
+
+def wanted_fields(plan: dict[str, Any], milestone: str, labels: set[str]) -> dict[str, str]:
+    """Field values for one issue: every matching rule applies in plan order."""
+    out: dict[str, str] = {}
+    for rule in plan.get("field_rules", []):
+        if rule.get("milestone") not in (None, milestone):
+            continue
+        if rule.get("label") and rule["label"] not in labels:
+            continue
+        out.update(rule["set"])
+    return out
+
+
+def apply_field_values(
+    plan: dict[str, Any], repo: str, number: str, owner: str, dry_run: bool
+) -> None:
+    board = ProjectBoard(number, owner)
+    fields = json.loads(gh("project", "field-list", number, "--owner", owner, "--format", "json"))
+    options = {
+        f["name"]: {o["name"]: o["id"] for o in f.get("options", [])}
+        for f in fields["fields"] if f["name"] in plan.get("project_fields", {})
+    }  # fmt: skip
+    ids = {f["name"]: f["id"] for f in fields["fields"]}
+    issues = json.loads(gh("issue", "list", "--repo", repo, "--state", "all", "--limit", "1000",
+                           "--json", "number,milestone,labels"))  # fmt: skip
+    meta = {
+        i["number"]: ((i.get("milestone") or {}).get("title", ""), {x["name"] for x in i["labels"]})
+        for i in issues
+    }
+    items = json.loads(gh("project", "item-list", number, "--owner", owner, "--format", "json",
+                          "--limit", "1000"))["items"]  # fmt: skip
+    changed = 0
+    for item in items:
+        content = item.get("content", {})
+        if content.get("type") != "Issue" or content.get("number") not in meta:
+            continue
+        milestone, labels = meta[content["number"]]
+        for field, value in wanted_fields(plan, milestone, labels).items():
+            if item.get(field.lower()) == value:
+                continue
+            gh("project", "item-edit", "--id", item["id"], "--project-id", board.project_id,
+               "--field-id", ids[field], "--single-select-option-id", options[field][value],
+               dry_run=dry_run)  # fmt: skip
+            changed += 1
+    print(f"set {changed} field values")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("command", choices=["markdown", "labels", "milestones", "issues", "sync"])
+    ap.add_argument(
+        "command",
+        choices=["markdown", "labels", "milestones", "issues", "sync", "fields", "set-fields"],
+    )
     ap.add_argument("--repo", help="OWNER/REPO")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--project-number")
@@ -244,6 +345,9 @@ def main() -> int:
     if args.command == "markdown":
         sys.stdout.write(render_markdown(plan))
         return 0
+    if args.command == "fields":
+        apply_fields(plan, args.project_number, args.project_owner, args.dry_run)
+        return 0
     if not args.repo:
         ap.error("--repo is required")
     if args.command == "labels":
@@ -252,6 +356,8 @@ def main() -> int:
         apply_milestones(plan, args.repo, args.dry_run)
     elif args.command == "sync":
         sync_issues(plan, args.repo, args.dry_run)
+    elif args.command == "set-fields":
+        apply_field_values(plan, args.repo, args.project_number, args.project_owner, args.dry_run)
     else:
         board = None
         if args.project_number and args.project_owner and not args.dry_run:

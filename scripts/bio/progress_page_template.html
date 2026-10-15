@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intention dynamics: progress</title>
+<script src="{{PLOTLY}}" charset="utf-8"></script>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d2129; --muted: #5f6673; --line: #d9dde3; --card: #f6f7f9;
+  --accent: #2f6fb3; --left: #c0392b; --right: #2f6fb3; --grey: #a7adb7; --ok: #2e7d4f;
+  --shade: rgba(240, 160, 60, 0.18); --sample: rgba(120, 160, 220, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d; --fg: #e6e8ec; --muted: #a2a9b4; --line: #343944; --card: #1f2229;
+    --accent: #7fb0e8; --left: #ef7b6c; --right: #7fb0e8; --grey: #5d6470; --ok: #6cc28f;
+    --shade: rgba(240, 160, 60, 0.22); --sample: rgba(120, 160, 220, 0.2);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 64px; }
+header h1 { font-size: 24px; margin: 0 0 4px; }
+header p { color: var(--muted); margin: 0 0 24px; font-size: 13px; }
+section { border-top: 1px solid var(--line); padding: 20px 0 8px; }
+section h2 { font-size: 19px; margin: 0 0 6px; }
+.intro { margin: 0 0 12px; max-width: 760px; }
+.small { color: var(--muted); font-size: 13px; }
+abbr { text-decoration: underline dotted; cursor: help; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--accent); }
+a { color: var(--accent); }
+td.nowrap { white-space: nowrap; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.stats { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 14px; margin: 8px 0; }
+.stats b { font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; font-size: 13px; }
+td, th { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.scroll { overflow-x: auto; max-height: 420px; }
+.lanes { display: grid; gap: 10px; }
+.lane { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lane .name { width: 130px; font-weight: 600; }
+.chip { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: var(--card); min-width: 92px; }
+.chip .p { font-weight: 600; }
+.chip.notstarted { color: var(--grey); }
+.gate { font-size: 12px; }
+.gate.closed { color: var(--ok); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; align-items: center; }
+select, input[type=range] { font: inherit; }
+.plot { width: 100%; height: 420px; }
+#model-info { min-height: 64px; }
+#pca { height: 500px; }
+.li::before { content: "\2022  "; color: var(--muted); }
+.mini td { border: 0; padding: 1px 6px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Intention dynamics: progress</h1>
+  <p>{{BUILT}} Hover over a dotted word for its meaning.</p>
+</header>
+
+<section id="question">
+  <h2>The question</h2>
+  <p class="intro">{{QUESTION}}</p>
+  <p class="small">From docs/charter.md, section 1.</p>
+</section>
+
+<section id="model">
+  <h2>The model</h2>
+  <p class="intro">The bio model is a circuit of named parts. Click a part to read what it does and which recordings it is built from. Parts whose phase has not started are grey.</p>
+  <svg id="model-svg" viewBox="0 0 900 250" width="100%" role="img" aria-label="Parts of the bio model"></svg>
+  <div id="model-info" class="card"></div>
+  <p class="small">Parts are drawn in the order the charter lists them. The wiring between parts is not yet written.</p>
+</section>
+
+<section id="phases">
+  <h2>The phases</h2>
+  <p class="intro">Each arm of the project moves through phases, and a phase ends when its gate closes. Every gate is still open.</p>
+  <div id="phase-lanes" class="lanes"></div>
+  <details><summary>How this is built</summary><p class="small">From the GitHub project's Phase field and each milestone's state, in the snapshot fetched on the date at the top of the page. A gate counts as closed when its milestone is closed. Bio phases 2 to 6 have no issues yet.</p></details>
+</section>
+
+<section id="data">
+  <h2>The data</h2>
+  <p class="intro">Two published mouse datasets feed Phase 1. Each card counts what is on disk and how many trials the named exclusion rules keep out of analyses.</p>
+  <div id="data-cards" class="cards"></div>
+</section>
+
+<section id="explore">
+  <h2>Explore the recordings</h2>
+  <p class="intro">Pick a session and a trial to see every unit's spikes. The other two views show one session's population activity over time and how many units each session recorded together.</p>
+  <h3>One trial</h3>
+  <div class="controls">
+    <label>Session <select id="r-session"></select></label>
+    <label>Trial <select id="r-trial"></select></label>
+  </div>
+  <div id="raster" class="plot"></div>
+  <p id="raster-note" class="small"></p>
+  <h3>Population activity over time</h3>
+  <div class="controls">
+    <label>Session <select id="p-session"></select></label>
+    <label>Time <input id="p-time" type="range" min="1" value="1"></label>
+    <span id="p-time-label" class="small"></span>
+  </div>
+  <div id="pca" class="plot"></div>
+  <p id="pca-note" class="small"></p>
+  <h3>Units recorded together</h3>
+  <div id="units" class="plot"></div>
+  <p id="units-note" class="small">Units in the session file, and the fewest units recording on any one trial. A unit counts as recording on a trial that lies between its first and last spike trials.</p>
+</section>
+
+<section id="decisions">
+  <h2>Decisions and open questions</h2>
+  <p class="intro">Eight decisions must be fixed before any fitting in Phase 1b. Some questions about the data stay open, and two wait on a reply from the authors.</p>
+  <div id="decision-table" class="scroll"></div>
+  <details><summary>Open questions about the data</summary><div id="open-traps"></div></details>
+  <details><summary>Waiting on the authors</summary><div id="authors"></div></details>
+</section>
+
+<section id="changelog">
+  <h2>Change log</h2>
+  <p class="intro">The latest decisions and the latest status notes. Click one to read it.</p>
+  <h3>Decisions</h3><div id="log"></div>
+  <h3>Status notes</h3><div id="notes"></div>
+</section>
+</main>
+
+<script id="page-data" type="application/json">{{DATA}}</script>
+<script>
+const D = JSON.parse(document.getElementById("page-data").textContent);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ISSUE = "https://github.com/aarushi-sharma22/intention-dynamics/issues/";
+
+function gloss(text) {
+  let out = esc(text);
+  for (const [term, note] of Object.entries(D.gloss)) {
+    const re = new RegExp("(^|[^\\w-])(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\w-])");
+    out = out.replace(re, (m, pre, word) => `${pre}<abbr title="${esc(note)}">${word}</abbr>`);
+  }
+  return out;
+}
+
+function axis(extra) {
+  return Object.assign({gridcolor: css("--line"), linecolor: css("--line"), zerolinecolor: css("--line")}, extra);
+}
+function layout(extra) {
+  return Object.assign({
+    paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: {color: css("--fg"), size: 12}, margin: {l: 50, r: 20, t: 20, b: 45},
+    xaxis: axis({}), yaxis: axis({}),
+  }, extra);
+}
+const CONFIG = {displaylogo: false, responsive: true};
+
+// Only one section, for screenshots: ?only=<section id>
+const only = new URLSearchParams(location.search).get("only");
+if (only) {
+  document.querySelectorAll("main > section, main > header").forEach((el) => {
+    if (el.id !== only) el.classList.add("hidden");
+  });
+}
+
+// The model
+(function () {
+  const svg = document.getElementById("model-svg");
+  const parts = D.model, inputs = D.inputs;
+  const w = 150, gap = 22, x0 = (900 - (parts.length * w + (parts.length - 1) * gap)) / 2;
+  let s = `<rect x="${x0 - 14}" y="110" width="${parts.length * w + (parts.length - 1) * gap + 28}" height="110" rx="12" fill="none" stroke="${css("--line")}" stroke-dasharray="5 4"/>`;
+  s += `<text x="${x0 - 6}" y="104" fill="${css("--muted")}" font-size="12">goal circuit</text>`;
+  inputs.forEach((inp, i) => {
+    const cx = 900 / (inputs.length + 1) * (i + 1);
+    s += `<g class="node" data-kind="input" data-i="${i}" style="cursor:pointer"><rect x="${cx - 60}" y="18" width="120" height="40" rx="20" fill="${css("--card")}" stroke="${css("--line")}"/>`;
+    s += `<text x="${cx}" y="43" text-anchor="middle" fill="${css("--fg")}" font-size="14">${esc(inp.input)}</text></g>`;
+    s += `<line x1="${cx}" y1="58" x2="${cx}" y2="106" stroke="${css("--muted")}" marker-end="url(#arrow)"/>`;
+  });
+  parts.forEach((p, i) => {
+    const x = x0 + i * (w + gap), grey = p.status === "not started";
+    s += `<g class="node" data-kind="part" data-i="${i}" style="cursor:pointer"><rect x="${x}" y="135" width="${w}" height="60" rx="8" fill="${css("--card")}" stroke="${grey ? css("--grey") : css("--accent")}" stroke-width="${grey ? 1 : 2}"/>`;
+    s += `<text x="${x + w / 2}" y="170" text-anchor="middle" font-size="16" fill="${grey ? css("--grey") : css("--fg")}">${esc(p.part)}</text></g>`;
+  });
+  s = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${css("--muted")}"/></marker></defs>` + s;
+  svg.innerHTML = s;
+  const info = document.getElementById("model-info");
+  function show(kind, i) {
+    if (kind === "part") {
+      const p = parts[i];
+      info.innerHTML = `<strong>${esc(p.part)}</strong>. ${gloss(p.sentence)}<br><span class="small">Built from: ${esc(p.dataset)}. Phase: ${esc(p.phase)}. Status: ${esc(p.status)}.</span>`;
+    } else {
+      const p = inputs[i];
+      info.innerHTML = `<strong>${esc(p.input)}</strong> (an input). ${gloss(p.sentence)}`;
+    }
+  }
+  svg.querySelectorAll(".node").forEach((n) => n.addEventListener("click", () => show(n.dataset.kind, +n.dataset.i)));
+  show("part", Math.max(0, parts.findIndex((p) => p.status !== "not started")));
+})();
+
+// The phases
+(function () {
+  const items = D.project.items, issues = D.project.issues;
+  const ms = Object.fromEntries(D.project.milestones.map((m) => [m.title, m]));
+  const lanes = [
+    ["Bio", ["Bio 1a", "Bio 1b", "Bio 2", "Bio 3", "Bio 4", "Bio 5", "Bio 6"], {"Bio 1a": "bio-phase1", "Bio 1b": "bio-phase1"}],
+    ["Language model", ["LM PoC A", "LM M0", "LM M1", "LM M2", "LM M3", "LM M4", "LM M5", "LM M6", "LM M7"],
+      {"LM PoC A": "PoC A: one-day proof of concept", "LM M0": "M0 Design and setup", "LM M1": "M1 Core library and tests",
+       "LM M2": "M2 Task build and screening", "LM M3": "M3 Behaviour validation and meter", "LM M4": "M4 Calibration",
+       "LM M5": "M5 Preregistration", "LM M6": "M6 Pilot runs", "LM M7": "M7 Pilot report"}],
+  ];
+  let s = "";
+  for (const [name, phases, milestones] of lanes) {
+    s += `<div class="lane"><span class="name">${esc(name)}</span>`;
+    for (const ph of phases) {
+      const mine = items.filter((it) => it.phase === ph);
+      const done = mine.filter((it) => (issues[String(it.number)] || {}).state === "CLOSED").length;
+      const m = ms[milestones[ph]];
+      const started = mine.length > 0;
+      const gate = m ? (m.state === "closed" ? "gate closed" : "gate open") : "no gate yet";
+      s += `<div class="chip ${started ? "" : "notstarted"}" title="${esc(mine.map((it) => "#" + it.number + " " + it.title).join("\n"))}">`;
+      s += `<div class="p">${esc(ph.replace("LM ", ""))}</div><div class="small">${started ? done + " of " + mine.length + " issues done" : "not started"}</div>`;
+      s += `<div class="gate ${m && m.state === "closed" ? "closed" : ""}"><abbr title="${esc(D.gloss.gate)}">${gate}</abbr></div></div>`;
+    }
+    s += "</div>";
+  }
+  document.getElementById("phase-lanes").innerHTML = s;
+})();
+
+// The data
+(function () {
+  let s = "";
+  for (const c of D.cards) {
+    const e = c.entry, sum = c.summary;
+    s += `<div class="card"><h3>${esc(c.key)}</h3><div class="small">${esc(e.citation)}</div>`;
+    s += `<div class="small">Licence ${esc(e.licence)}. Downloaded ${esc(e.date_downloaded || "not yet")}.</div>`;
+    if (sum && typeof sum === "object") {
+      s += `<div class="stats"><span>Sessions</span><b>${sum.sessions}</b><span>Units</span><b>${sum.units.toLocaleString()}</b>`;
+      s += `<span>Trials</span><b>${sum.trials.toLocaleString()}</b><span>Silenced trials</span><b>${sum.perturbed.toLocaleString()}</b></div>`;
+      s += `<div class="small">Excluded from analyses by rule:</div><table>`;
+      for (const [rule, n] of Object.entries(sum.exclusions)) s += `<tr><td>${esc(rule)}</td><td>${n}</td><td>${esc(sum.exclusion_rules[rule] || "")}</td></tr>`;
+      s += `</table><details><summary>Sessions table</summary><div class="scroll"><table><tr><th>session</th><th>mouse</th><th>date</th><th>units</th><th>fewest units on a trial</th><th>trials</th><th>silenced</th>${Object.keys(sum.exclusions).map((r) => "<th>" + r + "</th>").join("")}<th>opsin</th></tr>`;
+      for (const r of sum.sessions_table) s += `<tr><td>${esc(r.session)}</td><td>${esc(r.mouse)}</td><td>${esc(r.date)}</td><td>${r.units}</td><td>${r.units_min}</td><td>${r.trials}</td><td>${r.perturbed}</td>${Object.keys(sum.exclusions).map((k) => "<td>" + r[k] + "</td>").join("")}<td>${esc(r.opsin)}</td></tr>`;
+      s += `</table></div></details>`;
+    } else {
+      s += `<p>No processed sessions yet. The per-trial silencing labels come from the CRCNS copy first (D-53).</p>`;
+      s += `<details><summary>Registry notes</summary><p class="small">${esc(e.notes || "")}</p></details>`;
+    }
+    s += "</div>";
+  }
+  document.getElementById("data-cards").innerHTML = s;
+})();
+
+// One trial
+(function () {
+  const ds = Object.keys(D.raster)[0];
+  if (!ds) return;
+  const sessions = D.raster[ds];
+  const sSel = document.getElementById("r-session"), tSel = document.getElementById("r-trial");
+  sSel.innerHTML = Object.keys(sessions).map((k) => `<option>${esc(k)}</option>`).join("");
+  function fillTrials() {
+    const trials = sessions[sSel.value].trials;
+    tSel.innerHTML = trials.map((t, i) => `<option value="${i}">trial ${t.id}: ${esc(t.side)}, ${esc(t.outcome)}${t.perturbed ? ", silenced" : ""}</option>`).join("");
+    draw();
+  }
+  function draw() {
+    const sess = sessions[sSel.value], t = sess.trials[+tSel.value];
+    const x = [], y = [];
+    t.spikes.forEach((bins, unit) => bins.forEach((b) => { y.push(unit); x.push((b + 0.5) * D.meta.raster_bin_s); }));
+    const shapes = [], top = sess.units - 0.5;
+    if (t.sample !== null && t.delay !== null) shapes.push({type: "rect", x0: t.sample, x1: t.delay, y0: -0.5, y1: top, fillcolor: css("--sample"), line: {width: 0}, layer: "below"});
+    if (t.delay !== null && t.go !== null) shapes.push({type: "rect", x0: t.delay, x1: t.go, y0: -0.5, y1: top, fillcolor: css("--shade"), line: {width: 0}, layer: "below"});
+    if (t.go !== null) shapes.push({type: "line", x0: t.go, x1: t.go, y0: -0.5, y1: top, line: {color: css("--fg"), width: 1}});
+    let note = "Blue band: sample. Orange band: delay. Thin line: go cue. ";
+    if (t.stored) {
+      shapes.push({type: "rect", x0: t.stored[0], x1: t.stored[1], y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
+      note += "Bar above the spikes: silencing, known from the times stored in the file. ";
+    } else if (t.inferred) {
+      const [on, full, ramp] = t.inferred;
+      shapes.push({type: "rect", x0: on, x1: on + full, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
+      shapes.push({type: "rect", x0: on + full, x1: on + full + ramp, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), opacity: 0.4, line: {width: 0}});
+      note += "Bar above the spikes: silencing, inferred from the label (D-38), with the ramp-down lighter. ";
+    } else if (t.perturbed) {
+      note += "This trial was silenced, but its timing is not stored and was not inferred. ";
+    }
+    note += `Label: ${t.label || "none"}. A tick marks a ${D.meta.raster_bin_s * 1000} ms bin with at least one spike, display only. `;
+    note += `To keep the page small it holds up to ${D.meta.raster_trials_per_session} trials per session: two correct undisturbed trials per side, two silenced trials with inferred timing and two other silenced trials, where the session has them.`;
+    document.getElementById("raster-note").textContent = note;
+    Plotly.react("raster", [{x, y, type: "scatter", mode: "markers", marker: {symbol: "line-ns-open", size: 6, color: css("--fg")}, hoverinfo: "skip"}],
+      layout({shapes, showlegend: false, xaxis: axis({title: "time from trial start (s)", zeroline: false}), yaxis: axis({title: "unit", range: [-1, sess.units + 1.5]})}), CONFIG);
+  }
+  sSel.addEventListener("change", fillTrials);
+  tSel.addEventListener("change", draw);
+  fillTrials();
+})();
+
+// Population activity over time
+(function () {
+  const ds = Object.keys(D.pca)[0];
+  if (!ds) return;
+  const sessions = D.pca[ds];
+  const sSel = document.getElementById("p-session"), slider = document.getElementById("p-time");
+  sSel.innerHTML = Object.keys(sessions).map((k) => `<option>${esc(k)}</option>`).join("");
+  // Open on the session with the most trials on its rarer side, so both colours show.
+  const rarer = (k) => Math.min(...["left", "right"].map((side) => sessions[k].trials.filter((tr) => tr.side === side).length));
+  sSel.value = Object.keys(sessions).reduce((a, b) => (rarer(b) > rarer(a) ? b : a));
+  function draw() {
+    const v = sessions[sSel.value], n = +slider.value;
+    slider.max = v.t.length;
+    const traces = v.trials.map((tr) => ({
+      type: "scatter3d", mode: "lines", x: v.t.slice(0, n), y: tr.pc1.slice(0, n), z: tr.pc2.slice(0, n),
+      line: {color: tr.side === "left" ? css("--left") : css("--right"), width: 3}, opacity: 0.6,
+      name: tr.side, legendgroup: tr.side, showlegend: false, hoverinfo: "skip",
+    }));
+    traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--left")}, name: "lick-left correct"});
+    traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--right")}, name: "lick-right correct"});
+    document.getElementById("p-time-label").textContent = `up to ${v.t[n - 1].toFixed(2)} s from the go cue`;
+    document.getElementById("pca-note").textContent =
+      `${v.trials_used} undisturbed correct trials in this session had every unit recording. The components are fitted on all of them and ${v.trials.length} are drawn` +
+      (v.trials.length < v.trials_used ? `, the first ${D.meta.pca_trials_per_side} per side in the file. ` : ". ") +
+      `The two axes after time are the first two principal components of binned firing (${(v.explained[0] * 100).toFixed(0)}% and ${(v.explained[1] * 100).toFixed(0)}% of the variance). ` +
+      `Display only: no preregistered setting, and no choice direction is computed. Bin width ${D.meta.pca_bin_s} s, display only.`;
+    const scene = {xaxis: axis({title: "time from go cue (s)", range: [v.t[0], v.t[v.t.length - 1]]}), yaxis: axis({title: "PC1"}), zaxis: axis({title: "PC2"})};
+    Plotly.react("pca", traces, layout({margin: {l: 0, r: 0, t: 0, b: 0},
+      scene: Object.assign(scene, {aspectratio: {x: 2, y: 1, z: 1}, camera: {eye: {x: 0.4, y: -2.2, z: 0.9}}}),
+      legend: {x: 0, y: 1}}), CONFIG);
+  }
+  sSel.addEventListener("change", () => { slider.value = sessions[sSel.value].t.length; draw(); });
+  slider.addEventListener("input", draw);
+  slider.value = sessions[sSel.value].t.length;
+  draw();
+})();
+
+// Units recorded together
+(function () {
+  const card = D.cards.find((c) => c.summary && typeof c.summary === "object");
+  if (!card) return;
+  const rows = card.summary.sessions_table;
+  Plotly.newPlot("units", [
+    {type: "bar", name: "units in file", x: rows.map((r) => r.session), y: rows.map((r) => r.units), marker: {color: css("--accent")}},
+    {type: "bar", name: "fewest on one trial", x: rows.map((r) => r.session), y: rows.map((r) => r.units_min), marker: {color: css("--grey")}},
+  ], layout({barmode: "group", xaxis: axis({tickangle: -60, tickfont: {size: 9}}), yaxis: axis({title: "units"}), margin: {l: 50, r: 10, t: 10, b: 110}, legend: {orientation: "h", y: 1.1}}), CONFIG);
+  const none = rows.filter((r) => r.units_min === 0).map((r) => r.session);
+  if (none.length) document.getElementById("units-note").textContent += ` In ${none.join(", ")} at least one trial has no unit recording, so the grey bar is zero.`;
+})();
+
+// Decisions and open questions
+(function () {
+  let s = "<table><tr><th>#</th><th>Decision</th><th>Status</th><th>Issue</th></tr>";
+  for (const d of D.decisions) {
+    const n = d.issue.replace("#", "");
+    s += `<tr><td>${esc(d.n)}</td><td>${gloss(d.decision)}</td><td class="nowrap">${esc(d.status)}</td><td class="nowrap"><a href="${ISSUE}${n}">${esc(d.issue)}</a> (${esc(d.state.toLowerCase())})</td></tr>`;
+  }
+  document.getElementById("decision-table").innerHTML = s + "</table>";
+  const trapList = (list) => list.map((t) => `<details><summary>${esc(t.id)}: ${esc(t.field.replace(/`/g, ""))}</summary><p class="small">${esc(t.resolution)}</p></details>`).join("");
+  document.getElementById("open-traps").innerHTML = trapList(D.open_traps);
+  document.getElementById("authors").innerHTML = trapList(D.authors);
+})();
+
+// Change log
+(function () {
+  document.getElementById("log").innerHTML = D.log.map((d) =>
+    `<details><summary>${esc(d.id)}, ${esc(d.date)}: ${esc(d.title)}</summary><p class="small">${esc(d.text)}</p></details>`).join("");
+  document.getElementById("notes").innerHTML = D.notes.map((n) =>
+    `<details><summary>${esc(n.title)}</summary><div class="small">${n.html}</div></details>`).join("");
+})();
+</script>
+</body>
+</html>

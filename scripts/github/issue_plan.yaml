@@ -45,6 +45,31 @@ milestones:
   - title: "bio-phase1"
     description: "Bio model Phase 1, the store, from mouse ALM recordings. Phase 1a builds the package, downloads Inagaki 2019 and Li 2016, loads both into one common trial format and writes data cards. It does no modelling."
 
+# Custom fields on the project board (#67, #80). Values are set by field_rules below, in
+# order, so a later rule overrides an earlier one. Bio phases 2 to 6 carry numbers only,
+# because their parts are not yet written (docs/charter.md).
+project_fields:
+  Arm: ["bio", "language model"]
+  Phase: ["Bio 1a", "Bio 1b", "Bio 2", "Bio 3", "Bio 4", "Bio 5", "Bio 6",
+          "LM M0", "LM M1", "LM M2", "LM M3", "LM M4", "LM M5", "LM M6", "LM M7", "LM PoC A"]
+  Part: ["store", "cue", "gate", "comparator", "readout"]
+
+project_views:
+  - { name: "Roadmap by phase", layout: "ROADMAP_LAYOUT", group_by: "Phase" }
+
+field_rules:
+  - { milestone: "M0 Design and setup", set: { Arm: "language model", Phase: "LM M0" } }
+  - { milestone: "M1 Core library and tests", set: { Arm: "language model", Phase: "LM M1" } }
+  - { milestone: "M2 Task build and screening", set: { Arm: "language model", Phase: "LM M2" } }
+  - { milestone: "M3 Behaviour validation and meter", set: { Arm: "language model", Phase: "LM M3" } }
+  - { milestone: "M4 Calibration", set: { Arm: "language model", Phase: "LM M4" } }
+  - { milestone: "M5 Preregistration", set: { Arm: "language model", Phase: "LM M5" } }
+  - { milestone: "M6 Pilot runs", set: { Arm: "language model", Phase: "LM M6" } }
+  - { milestone: "M7 Pilot report", set: { Arm: "language model", Phase: "LM M7" } }
+  - { milestone: "PoC A: one-day proof of concept", set: { Arm: "language model", Phase: "LM PoC A" } }
+  - { milestone: "bio-phase1", label: "area:bio", set: { Arm: "bio", Phase: "Bio 1a", Part: "store" } }
+  - { milestone: "bio-phase1", label: "type:decision", set: { Phase: "Bio 1b" } }
+
 issues:
   # ---------------------------------------------------------------- M0
   - key: m0-repo
@@ -732,12 +757,13 @@ issues:
     estimate: "1.5d"
     goal: >
       A self-contained HTML page at reports/progress/index.html, built by
-      scripts/bio/build_progress_page.py from files in the repository and rebuilt by CI on
-      main. It shows the question, the model, the phases, the data, interactive views of
+      scripts/bio/build_progress_page.py from files in the repository and committed only
+      when one of those files changes. It shows the question, the model, the phases, the data, interactive views of
       the recordings, the open decisions and a change log. The same pull request adds
       docs/charter.md, which the page reads.
     acceptance:
       - "The build script fails when a source file it needs is missing"
       - "The page holds binned summaries only and loads in under three seconds"
-      - "A CI step on main rebuilds the page and fails when the build fails"
+      - "A CI step builds the page without committing it, and fails when a source is broken"
+      - "A build with unchanged inputs leaves the committed page untouched"
       - "Aarushi has seen a screenshot of each section before approving"
