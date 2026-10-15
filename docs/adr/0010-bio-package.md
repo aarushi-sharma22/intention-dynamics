@@ -41,8 +41,9 @@ tests/bio/   unit tests, and synthetic fixtures under fixtures/
 ```
 
 The bio code lives in `intention.bio`, apart from the language-model arm. Nothing in
-`intention.bio` imports torch or transformers. The loaders' own dependencies (MATLAB and
-NWB readers, the DANDI client and matplotlib) arrive in the PRs that need them.
+`intention.bio` imports torch or transformers. The loaders' own dependencies arrive in the
+PRs that need them. The Inagaki PR adds scipy (to read MATLAB 5.0 files) and matplotlib
+(for the card figures) to the project dependencies.
 
 ### No data in git
 
@@ -78,17 +79,19 @@ Each session is `data/processed/<dataset>/<session_id>.npz` with a `.json` sidec
   when not stored), `hemisphere` (`left`, `right` or `unknown`) and `quality` (the
   authors' string, or `unknown`).
 - `trials`, one row per trial: `trial_id`, `lick_side_instructed`, `lick_side_actual`,
-  `outcome`, the timings `t_sample_start`, `t_delay_start`, `t_go` and `delay_length_s`,
+  `outcome`, the timings `t_sample_start`, `t_delay_start`, `t_go` and `delay_length_s`
+  (= `t_go - t_delay_start`, measured per trial),
   `perturbed`, `perturbation_site`, `perturbation_onset_s`, `perturbation_offset_s`,
   `perturbation_power` and `perturbation_label_raw`. Times are seconds from trial start.
 - `nan_reasons`, one row per NaN trial timing: the trial, the field and a reason code
-  (`not_stored`, `not_recoverable` or `not_perturbed`). The brief requires a reason for
+  (`not_stored`, `not_recoverable`, `not_perturbed` or `placeholder_zero`). The brief requires a reason for
   every NaN timing. A separate long table keeps `trials` to the fields the brief lists.
 - Spikes as three flat arrays: `spike_unit_index`, `spike_trial_id` and `spike_time_s`.
 - The tables are numpy structured arrays with fixed-width strings. The files therefore
   load with `allow_pickle=False`, and loading runs no code.
-- The sidecar holds `dataset`, `session_id`, `source_files` (paths and SHA-256),
-  `loader_version`, `git_commit`, `created_at` (with a time zone) and `notes`.
+- The sidecar holds `dataset`, `session_id`, `subject_id`, `session_date` (ISO date or
+  `unknown`), `source_files` (paths and SHA-256), `loader_version`, `git_commit`,
+  `created_at` (with a time zone) and `notes`.
 
 The validator in `format.py` checks these rules.
 
@@ -105,6 +108,59 @@ The validator in `format.py` checks these rules.
 renames it, and it writes the sidecar last. `read_session` validates after reading, so an
 invalid session is never returned. A field joins the format only when a loader needs it.
 The validator and this ADR change in the same PR as the field.
+
+### Changes made for the Inagaki loader (#65)
+
+The first loader needed four additions, all made in the PR that adds it.
+
+- `lick_side_instructed`, `lick_side_actual` and `outcome` accept `unknown`. Some
+  Inagaki trials have empty labels (trap T-I08), and dropping them would be an exclusion
+  decision that belongs to Aarushi.
+- A reason code marks a timing whose trial holds 0 for every task timing in the raw file
+  (T-I08). It was first named `placeholder_zero`, and was renamed `zero_in_file` on
+  2026-10-15 so the name records an observation, not an explanation (D-39).
+- The sidecar gains `subject_id` and `session_date`, because the sessions table needs the
+  mouse and the date for every dataset.
+- `delay_length_s` is defined as `t_go - t_delay_start`, measured per trial (T-I09).
+
+### Changes made for Aarushi's Inagaki rulings (2026-10-15, D-38 to D-43)
+
+- The trials table gains three inferred fields after `perturbation_offset_s`:
+  `perturbation_onset_s_inferred` (seconds from trial start),
+  `perturbation_full_power_s_inferred` and `perturbation_ramp_s_inferred` (durations).
+  They hold values the raw files do not store, filled by a rule Aarushi approved (D-38).
+  They never replace the stored fields beside them.
+- The sidecar gains `inferred_fields`, which maps every `*_inferred` field to the rule
+  that filled it and the rule's sources. The validator refuses a session whose sidecar
+  misses one or names none.
+- A NaN `perturbation_power` now needs a reason code, like every NaN timing (D-42).
+  `REASONED_FIELDS` names the fields this applies to: the timings, the inferred fields and
+  the power.
+- `not_perturbed` covers every perturbation field of an undisturbed trial, and an
+  undisturbed trial may fill none of them.
+- New reason codes:
+  - `early_lick_reference_unknown`, for inferred timing on early-lick trials
+  - `protocol_not_described`, for inferred timing on labels no source describes
+  - `power_token_undefined`, for a power token no source defines
+  - `no_power_token`, for a label without a power token.
+- Analysis-time exclusions are not a format field. Every trial stays in the processed
+  files. `analysis_exclusions` in the loader gives each rule's mask (D-39 to D-41).
+- The loader runs the cross-check of numeric codes against text labels that loader
+  decision D1 describes, and refuses a file that fails it (D-43).
+- `DatasetEntry` in the registry gains `repository_bytes`: the size of every file of the
+  repository record, as its API reports it (D-44).
+- Loader version 2 rewrote all 54 processed sessions.
+
+### Changes made for the HI107 and E4 rulings (2026-10-15, D-49 and D-50)
+
+- The sidecar gains `opsin_status`: whether the mouse expresses the opsin, as the
+  dataset's own files state it. For Inagaki it comes from the genotype in the session's
+  SI table row.
+- An Inagaki sidecar's `source_files` now lists the session file and the SI table the
+  loader read for it. The load guard verifies both before reading.
+- Rule E4 (sample-period stimulation, out of Phase 1 scope) joins the analysis-time
+  exclusions. It stays separate from E2.
+- Loader version 3 rewrote all 54 processed sessions.
 
 ### Markers and CI
 

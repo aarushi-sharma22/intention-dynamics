@@ -9,13 +9,19 @@ The ``.npz`` holds three tables and three flat spike arrays:
     One row per trial: the instructed and actual lick side, the outcome, the task timing,
     and the perturbation (silencing) site, timing, power and the authors' label verbatim.
 ``nan_reasons``
-    One row for each trial timing that is NaN, giving the trial, the field and a reason
-    code from ``NAN_REASONS``.
+    One row for each NaN in a field of ``REASONED_FIELDS`` (the trial timings and the
+    perturbation power), giving the trial, the field and a reason code from
+    ``NAN_REASONS``.
 ``spike_unit_index``, ``spike_trial_id``, ``spike_time_s``
     One entry per spike. Times are in seconds from the start of the spike's trial.
 
-The sidecar records provenance: the dataset, the session id, the source files with their
-SHA-256, the loader version, the git commit, the creation time and the loader's notes.
+The sidecar records provenance: the dataset, the session, the source files with their
+SHA-256, the loader version, the git commit, the creation time, the loader's notes, and
+the source of every inferred field (``inferred_fields``).
+
+Fields whose names end in ``_inferred`` hold values the raw files do not store, filled by
+a rule Aarushi approved, with the rule and its sources named in the sidecar. They never
+replace the stored fields beside them.
 
 ``problems`` lists every rule a session breaks. ``write_session`` refuses to write an
 invalid session and ``read_session`` refuses to return one.
@@ -25,6 +31,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -62,11 +69,21 @@ TRIAL_FIELDS: dict[str, Kind] = {
     "perturbation_site": "str",
     "perturbation_onset_s": "float",
     "perturbation_offset_s": "float",
+    "perturbation_onset_s_inferred": "float",
+    "perturbation_full_power_s_inferred": "float",
+    "perturbation_ramp_s_inferred": "float",
     "perturbation_power": "float",
     "perturbation_label_raw": "str",
 }
 NAN_REASON_FIELDS: dict[str, Kind] = {"trial_id": "int", "field": "str", "reason": "str"}
 
+#: Inferred perturbation timing (D-38): onset in seconds from trial start, then the
+#: durations at full power and of the ramp-down.
+INFERRED_FIELDS = (
+    "perturbation_onset_s_inferred",
+    "perturbation_full_power_s_inferred",
+    "perturbation_ramp_s_inferred",
+)
 #: Trial timings. Each is finite, or NaN with a row in ``nan_reasons``.
 TIMING_FIELDS = (
     "t_sample_start",
@@ -75,22 +92,39 @@ TIMING_FIELDS = (
     "delay_length_s",
     "perturbation_onset_s",
     "perturbation_offset_s",
+    *INFERRED_FIELDS,
 )
-PERTURBATION_TIMING = ("perturbation_onset_s", "perturbation_offset_s")
+#: Fields whose every NaN needs a reason code: the timings and the power (D-42).
+REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power")
+#: Fields that only a perturbed trial may fill.
+PERTURBATION_FIELDS = (
+    "perturbation_onset_s",
+    "perturbation_offset_s",
+    *INFERRED_FIELDS,
+    "perturbation_power",
+)
 
+#: "unknown" in the trial vocabularies marks a trial whose raw labels are empty.
 HEMISPHERES = frozenset({"left", "right", "unknown"})
-LICK_SIDES_INSTRUCTED = frozenset({"left", "right"})
-LICK_SIDES_ACTUAL = frozenset({"left", "right", "none"})
-OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick"})
+LICK_SIDES_INSTRUCTED = frozenset({"left", "right", "unknown"})
+LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown"})
+OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown"})
 #: ``perturbation_site`` of an undisturbed trial. Mapped sites are ``alm_left``,
 #: ``alm_right`` and ``alm_both``. A label that does not map is kept verbatim.
 NO_PERTURBATION = "none"
 
-#: Why a trial timing is NaN. Add a code only when a loader needs it.
+#: Why a value in ``REASONED_FIELDS`` is NaN. Add a code only when a loader needs it.
 NAN_REASONS: dict[str, str] = {
     "not_stored": "the raw files do not store this value for this trial",
     "not_recoverable": "the raw files hold a label, but the value cannot be read from it",
-    "not_perturbed": "the trial is undisturbed, so perturbation timing does not apply",
+    "not_perturbed": "the trial is undisturbed, so perturbation fields do not apply",
+    "zero_in_file": "the raw file holds 0 for every task timing of this trial, unexplained",
+    "early_lick_reference_unknown": (
+        "an early-lick trial, where no source states that the delay start marks the light"
+    ),
+    "protocol_not_described": "no source read describes the stimulation protocol of this label",
+    "power_token_undefined": "the label holds a power token that no source defines",
+    "no_power_token": "the label holds no power token",
 }
 
 NPZ_KEYS = frozenset(
@@ -122,11 +156,17 @@ class Sidecar(BaseModel):
 
     dataset: str = Field(pattern=NAME_PATTERN)
     session_id: str = Field(pattern=NAME_PATTERN)
+    subject_id: str = Field(min_length=1)  # the animal, as the raw files name it
+    session_date: str = Field(pattern=r"^(\d{4}-\d{2}-\d{2}|unknown)$")
+    #: Whether the mouse expresses the opsin, as the dataset's own files state it (D-49).
+    opsin_status: str = Field(min_length=1)
     source_files: tuple[SourceFile, ...] = Field(min_length=1)
     loader_version: str = Field(min_length=1)
     git_commit: str = Field(pattern=r"^([0-9a-f]{40}(-dirty)?|unknown)$")
     created_at: AwareDatetime
     notes: str = ""
+    #: Every ``*_inferred`` trial field -> the rule that filled it and its sources.
+    inferred_fields: dict[str, str]
 
 
 @dataclass(frozen=True, eq=False)
@@ -244,18 +284,19 @@ def _trial_problems(trials: Table) -> list[str]:
             "trials: perturbed disagrees with perturbation_site "
             f'(perturbed must equal site != "{NO_PERTURBATION}") on trials {_sample(disagree)}'
         )
-    power = trials["perturbation_power"]
-    if np.any(np.isinf(power)) or np.any(power < 0):
-        out.append("trials.perturbation_power: infinite or negative values")
-    for field in TIMING_FIELDS:
+    for field in REASONED_FIELDS:
         inf = ids[np.isinf(trials[field])]
         if inf.size:
             out.append(f"trials.{field}: infinite on trials {_sample(inf)}")
+    for field in ("perturbation_power", *INFERRED_FIELDS[1:]):
+        negative = ids[trials[field] < 0]
+        if negative.size:
+            out.append(f"trials.{field}: negative on trials {_sample(negative)}")
     return out
 
 
 def _nan_reason_problems(trials: Table, reasons: Table) -> list[str]:
-    out = _vocabulary("nan_reasons.field", reasons["field"], frozenset(TIMING_FIELDS))
+    out = _vocabulary("nan_reasons.field", reasons["field"], frozenset(REASONED_FIELDS))
     out += _vocabulary("nan_reasons.reason", reasons["reason"], frozenset(NAN_REASONS))
     keys = list(zip(reasons["trial_id"].tolist(), reasons["field"].tolist(), strict=True))
     dup = sorted(k for k, n in Counter(keys).items() if n > 1)
@@ -266,7 +307,7 @@ def _nan_reason_problems(trials: Table, reasons: Table) -> list[str]:
     unknown = sorted({t for t, _ in given if t not in row})
     if unknown:
         out.append(f"nan_reasons: trial ids not in trials: {_sample(unknown)}")
-    for field in TIMING_FIELDS:
+    for field in REASONED_FIELDS:
         values = trials[field]
         nan_ids = [int(t) for t in trials["trial_id"][np.isnan(values)]]
         uncoded = [t for t in nan_ids if (t, field) not in given]
@@ -280,13 +321,13 @@ def _nan_reason_problems(trials: Table, reasons: Table) -> list[str]:
         if t not in row:
             continue
         undisturbed = not perturbed[t]
-        if (reason == "not_perturbed") != (undisturbed and field in PERTURBATION_TIMING):
+        if (reason == "not_perturbed") != (undisturbed and field in PERTURBATION_FIELDS):
             out.append(
                 f"nan_reasons: trial {t} {field} has reason {reason!r}. "
-                '"not_perturbed" is the reason for, and only for, the perturbation timing '
+                '"not_perturbed" is the reason for, and only for, the perturbation fields '
                 "of undisturbed trials"
             )
-    for field in PERTURBATION_TIMING:
+    for field in PERTURBATION_FIELDS:
         timed = trials["trial_id"][~trials["perturbed"] & ~np.isnan(trials[field])]
         if timed.size:
             out.append(f"trials.{field}: set on undisturbed trials {_sample(timed)}")
@@ -331,6 +372,21 @@ def problems(session: Session) -> list[str]:
     out += _trial_problems(session.trials)
     out += _nan_reason_problems(session.trials, session.nan_reasons)
     out += _spike_problems(session, len(session.units), session.trials["trial_id"])
+    out += _sidecar_problems(session.sidecar)
+    return out
+
+
+def _sidecar_problems(sidecar: Sidecar) -> list[str]:
+    named = set(sidecar.inferred_fields)
+    missing, extra = set(INFERRED_FIELDS) - named, named - set(INFERRED_FIELDS)
+    out = []
+    if missing or extra:
+        out.append(
+            f"sidecar.inferred_fields: missing {sorted(missing)}, unexpected {sorted(extra)}"
+        )
+    empty = sorted(k for k, v in sidecar.inferred_fields.items() if not v.strip())
+    if empty:
+        out.append(f"sidecar.inferred_fields: no source given for {empty}")
     return out
 
 
@@ -394,3 +450,17 @@ def read_session(npz: Path) -> Session:
     session = Session(sidecar=sidecar, **arrays)
     check(session)
     return session
+
+
+def git_commit(repo: Path) -> str:
+    """HEAD's commit, with ``-dirty`` when the tree has uncommitted changes."""
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return f"{head}-dirty" if status else head
