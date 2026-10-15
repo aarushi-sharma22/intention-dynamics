@@ -198,11 +198,17 @@ def main() -> None:
     random_session()
     write_xlsx(
         ROOT / "FixedDelayTask" / "SI_table_2_bialteral_perturb.xlsx",
-        [["Session name", "Number of total units"], ["TS001_010120", 2]],
+        [
+            ["Session name", "Number of total units", "Genotype"],
+            ["TS001_010120", 2, "PV-ires-Cre x Ai32"],
+        ],
     )
     write_xlsx(
         ROOT / "RandomDelayTask" / "SI_table_3_random_delay_perturb.xlsx",
-        [["Session name", "Number of total units"], ["TS002_010220", 2]],
+        [
+            ["Session name", "Number of total units", "Genotype"],
+            ["TS002_010220", 2, "PV-ires-cre"],
+        ],
     )
 
 

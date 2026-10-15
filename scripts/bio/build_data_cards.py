@@ -62,7 +62,7 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
         "raw_fields": raw,
         "extra_columns": {
             "SI table units": si_text,
-            "excluded E1 / E2 / E3": excluded_text(sessions),
+            EXCLUDED_COLUMN: excluded_text(sessions),
         },
         "extra_sections": [
             exclusions_section(sessions),
@@ -75,6 +75,9 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
             "random_delays": ", ".join(f"{v:g}" for v in random_values) + " s",
         },
     }
+
+
+EXCLUDED_COLUMN = "excluded " + " / ".join(inagaki2019.ANALYSIS_EXCLUSIONS)
 
 
 def excluded_text(sessions: list[Session]) -> dict[str, str]:
@@ -97,7 +100,7 @@ def exclusions_section(sessions: list[Session]) -> tuple[str, str]:
     ]
     body = (
         "These trials stay in the processed files. Every analysis set excludes them, by the "
-        'rule named, and reports the count. The column "excluded E1 / E2 / E3" in the '
+        f'rule named, and reports the count. The column "{EXCLUDED_COLUMN}" in the '
         "sessions table gives the count per session. Source: "
         "`intention.bio.data.inagaki2019.analysis_exclusions` on the processed sessions.\n\n"
         + datacard.markdown_table(

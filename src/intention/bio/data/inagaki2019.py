@@ -16,7 +16,7 @@ import re
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from xml.etree import ElementTree
 
@@ -45,7 +45,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "2"
+LOADER_VERSION = "3"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).
@@ -98,7 +98,16 @@ ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
     "E1": ("D-39", "outcome unknown, because the raw labels are empty (T-I08)"),
     "E2": ("D-40", "the stimulus part of the label is exactly _no_sound (T-I10)"),
     "E3": ("D-41", "power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25)"),
+    "E4": ("D-50", "sample-period stimulation, out of Phase 1 scope (T-I10)"),
 }
+
+#: The authors' SI tables, by the folder whose sessions they list (relative to SOURCE_DIR).
+SI_TABLES: dict[str, str] = {
+    "FixedDelayTask": "FixedDelayTask/SI_table_2_bialteral_perturb.xlsx",
+    "RandomDelayTask": "RandomDelayTask/SI_table_3_random_delay_perturb.xlsx",
+}
+#: opsin_status of a session whose SI table genotype names Ai32 (D-49).
+AI32 = "Ai32 per SI tables"
 
 DECISIONS = (
     "D1. The trial type (Trial_info.Trial_types) gives the instructed side from its first "
@@ -404,7 +413,8 @@ def load_session(
     repo: Path = REPO_ROOT,
 ) -> Session:
     """Verify one session file against the manifest, then convert it."""
-    require_verified([relative], manifest_path=manifest_path, raw_root=raw_root)
+    paths = source_paths(relative)
+    require_verified(paths, manifest_path=manifest_path, raw_root=raw_root)
     info = describe(relative)
     units = read_units(raw_root / relative)
     first = units[0]
@@ -436,7 +446,8 @@ def load_session(
         session_id=info.session_id,
         subject_id=info.subject_id,
         session_date=info.date_from_name.isoformat(),
-        source_files=(SourceFile(path=relative, sha256=manifest.files[relative].sha256),),
+        opsin_status=opsin_status(info.session_id, paths[1], raw_root),
+        source_files=tuple(SourceFile(path=p, sha256=manifest.files[p].sha256) for p in paths),
         loader_version=LOADER_VERSION,
         git_commit=git_commit(repo),
         created_at=datetime.now(tz=UTC),
@@ -468,6 +479,7 @@ def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
         "E1": t["outcome"] == "unknown",
         "E2": stimulus == "_no_sound",
         "E3": np.isclose(t["perturbation_power"], DOCUMENTED_POWER["005mW"]),
+        "E4": np.char.find(stimulus.astype(str), "ALM_sample") >= 0,
     }
     return masks
 
@@ -575,6 +587,45 @@ def raw_fields(
             )
         )
     return out
+
+
+def si_table_of(relative: str) -> str:
+    """The manifest path of the SI table that lists this session file's folder."""
+    folder = PurePosixPath(relative).relative_to(SOURCE_DIR).parts[0]
+    return f"{SOURCE_DIR}/{SI_TABLES[folder]}"
+
+
+def source_paths(relative: str) -> list[str]:
+    """Every raw file the loader reads for one session: the session file, then its SI table."""
+    return [relative, si_table_of(relative)]
+
+
+def si_genotypes(table: str, raw_root: Path = RAW_ROOT) -> dict[str, str]:
+    """Session name -> the genotype cell of its row in one SI table (D-49, trap T-I28)."""
+    out: dict[str, str] = {}
+    for row in read_xlsx(raw_root / table):
+        name = row.get("A", "")
+        if re.fullmatch(r"[A-Z]+\d+_\d{6}", name):
+            cells = [v for v in row.values() if re.search(r"(?i)ires-cre", v)]
+            out[name] = cells[0] if cells else ""
+    return out
+
+
+def opsin_status(session_id: str, table: str, raw_root: Path = RAW_ROOT) -> str:
+    """The session's opsin status as its SI table states it (D-49).
+
+    The caller verifies ``table`` against the manifest before this reads it.
+    """
+    genotype = si_genotypes(table, raw_root).get(session_id)
+    number = re.search(r"SI_table_(\d+)", table)
+    which = f"SI table {number.group(1)}" if number else "the SI table"
+    if genotype is None:
+        return f"not determinable: {which} has no row for this session"
+    if not genotype:
+        return f"not determinable: {which} gives no genotype for this session"
+    if "ai32" in genotype.lower():
+        return AI32
+    return f"unclear: {which} lists {genotype} without Ai32"
 
 
 def si_unit_counts(

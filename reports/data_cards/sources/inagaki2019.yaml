@@ -42,11 +42,12 @@ notes:
   conditions: "Both are read from the trial-type label (loader decisions D6 and D7). A label without a power token, or with a token no source defines, shows as \"power unknown\". Its power is NaN with a reason code, and no label is converted (D-42, T-I11)."
   spanning: "See T-I18."
   hemisphere: "No file states it, so it is unknown for every session (T-I13, D-45). The paper's value, quoted for comparison and not used: the preprint's Methods state \"A small craniotomy (diameter, 0.5 mm) was made over the left ALM hemisphere one day prior to the recording session\" (bioRxiv 10.1101/203448 v3, posted 16 October 2017, Methods, Extracellular electrophysiology). The preprint predates every session dated 2018 in the date column, which are the sessions of the RandomDelayTask/withPerturbation folder."
+  opsin: "It reads \"Ai32 per SI tables\" when the session's SI table row names Ai32 in its genotype, and otherwise says what the table lists (D-49, T-I28)."
   row_source: "The raw source of each row is `data/raw/inagaki2019/SiliconProbeData/<folder>/<session>_units.mat`."
 
 extra_column_notes:
   "SI table units": "the \"All units\" column of SI table 2 or 3 for that session, read from the two xlsx files. It is the authors' count, quoted for comparison."
-  "excluded E1 / E2 / E3": "trials each analysis-time exclusion rule removes from that session (D-39, D-40, D-41). The trials stay in the files."
+  "excluded E1 / E2 / E3 / E4": "trials each analysis-time rule removes from that session's analysis sets (D-39, D-40, D-41, D-50). The trials stay in the files."
 
 fields:
   - path: unit
@@ -340,9 +341,9 @@ missing:
   - id: T-I08
     text: "Some trials have empty labels, and most of those have every timing equal to 0, which nothing explains. They are kept and excluded from analysis sets (D-39)."
   - id: T-I10
-    text: "Most sessions in the withoutPerturbation folder contain perturbed trials, and `_no_sound` is not documented. All 11 sessions are included, each trial's label decides whether it is perturbed, and `_no_sound` trials are excluded from analysis sets (D-40)."
+    text: "Most sessions in the withoutPerturbation folder contain perturbed trials, and `_no_sound` is not documented. All 11 sessions are included, and each trial's label decides whether it is perturbed. Trials whose whole label is `_no_sound` are excluded from analysis sets by E2 (D-40), and sample-period stimulation trials are out of Phase 1 scope by E4 (D-50)."
   - id: T-I28
-    text: "SI table 3 lists mouse HI107 as PV-ires-cre without Ai32, yet both HI107 sessions carry stimulated labels. Open."
+    text: "SI table 3 lists mouse HI107 as PV-ires-cre without Ai32, yet both HI107 sessions carry stimulated labels. Both sessions are kept, with opsin status unclear, pending the authors' reply (D-49). Rules E2 and E4 keep every HI107 stimulated trial out of analysis sets."
   - id: T-I11
     text: "The power tokens 05mW, 10mW, 15mW and 3mW are not defined, so their power is NaN with a reason code (D-42). 15mW matches the preprint's 1.5 mW per spot, while the docx's leading-zero convention would read it as 15 mW."
   - id: T-I13

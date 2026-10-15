@@ -42,6 +42,7 @@ class Row:
     delays: list[float]
     hemispheres: list[str]
     spanning: tuple[int, float, int]  # units spanning each trial: min, median, max
+    opsin_status: str = ""
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -93,6 +94,7 @@ def summarise(session: Session, group: str) -> Row:
         delays=sorted({round(float(d), 2) for d in trials["delay_length_s"][regular]}),
         hemispheres=sorted(set(session.units["hemisphere"].tolist())),
         spanning=(int(span.min()), float(np.median(span)), int(span.max())),
+        opsin_status=session.sidecar.opsin_status,
     )
 
 
@@ -116,7 +118,7 @@ def sessions_table(rows: Sequence[Row], extra: Sequence[str] = ()) -> str:
         "session", "folder", "mouse", "date", "units", "trials",
         "correct L", "correct R", "incorrect L", "incorrect R", "early lick", "no response",
         "unknown", "perturbed", "conditions (trials)", "delay lengths (s)",
-        "units spanning a trial (min / median / max)", "hemisphere", *extra,
+        "units spanning a trial (min / median / max)", "hemisphere", "opsin status", *extra,
     ]  # fmt: skip
     out = []
     for r in rows:
@@ -132,7 +134,7 @@ def sessions_table(rows: Sequence[Row], extra: Sequence[str] = ()) -> str:
             "<br>".join(f"{c} ({n})" for c, n in sorted(r.conditions.items())) or "none",
             ", ".join(f"{d:g}" for d in r.delays),
             f"{r.spanning[0]} / {r.spanning[1]:g} / {r.spanning[2]}",
-            ", ".join(r.hemispheres),
+            ", ".join(r.hemispheres), r.opsin_status,
             *[r.extra.get(k, "") for k in extra],
         ])  # fmt: skip
     return markdown_table(header, out)
@@ -427,6 +429,7 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
         "spike trials enclose it, and gives the minimum, median and maximum over trials. "
         f"{spec['notes']['spanning']}",
         f'- "Hemisphere" comes from the units table. {spec["notes"]["hemisphere"]}',
+        f'- "Opsin status" comes from each sidecar. {spec["notes"]["opsin"]}',
     ]
     for name, note in spec.get("extra_column_notes", {}).items():
         md.append(f'- "{name}": {note}')

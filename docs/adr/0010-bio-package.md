@@ -151,6 +151,17 @@ The first loader needed four additions, all made in the PR that adds it.
   repository record, as its API reports it (D-44).
 - Loader version 2 rewrote all 54 processed sessions.
 
+### Changes made for the HI107 and E4 rulings (2026-10-15, D-49 and D-50)
+
+- The sidecar gains `opsin_status`: whether the mouse expresses the opsin, as the
+  dataset's own files state it. For Inagaki it comes from the genotype in the session's
+  SI table row.
+- An Inagaki sidecar's `source_files` now lists the session file and the SI table the
+  loader read for it. The load guard verifies both before reading.
+- Rule E4 (sample-period stimulation, out of Phase 1 scope) joins the analysis-time
+  exclusions. It stays separate from E2.
+- Loader version 3 rewrote all 54 processed sessions.
+
 ### Markers and CI
 
 - The new pytest marker `data(dataset)` means a test needs `data/raw/<dataset>/`.

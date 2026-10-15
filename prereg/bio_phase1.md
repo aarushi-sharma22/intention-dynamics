@@ -63,6 +63,7 @@ below are the ones it gives on the processed Inagaki sessions, as reported in
 | E1 | D-39 | Trials whose raw labels are empty, so their outcome is `unknown` (T-I08) | 18 | 5 |
 | E2 | D-40 | Trials whose stimulus label is exactly `_no_sound`, until the authors explain them (T-I10) | 160 | 5 |
 | E3 | D-41 | Trials at 0.05 mW (token `005mW`) (T-I25) | 51 | 3 |
+| E4 | D-50 | Sample-period stimulation, out of Phase 1 scope (T-I10) | 156 | 5 |
 
 Rule E3 follows the authors. In their judgement the light was ineffective at that
 power. Both example code files in the archive say: "don't analyze 0.05mW it was too weak
@@ -80,6 +81,7 @@ return those trials to anything except the final comparison step.
 
 ## 6. Related plans
 
-`docs/bio/README.md`, under "Planned for Phase 1b", records how the silencing window
-will be measured from the recorded activity (D-48). That measurement bears on decisions
-6 and 8.
+`docs/bio/phase1b_plan.md` holds the Phase 1b plan (D-48, D-51, D-52). It records how the
+silencing window will be measured from the recorded activity, which bears on decisions 6
+and 8. It also records two proposals awaiting Charlie's review: two routes to the store's
+variable, and scoring against four outcome classes, which bears on decision 4.

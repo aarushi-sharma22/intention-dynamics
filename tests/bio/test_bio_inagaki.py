@@ -147,8 +147,21 @@ def test_analysis_exclusions_follow_the_rulings(raw: dict[str, Path]) -> None:
         masks = inagaki2019.analysis_exclusions(s)
         return {k: s.trials["trial_id"][m].tolist() for k, m in masks.items()}
 
-    assert excluded(FIXED) == {"E1": [5], "E2": [], "E3": [6]}
-    assert excluded(RANDOM) == {"E1": [4], "E2": [5], "E3": []}
+    assert excluded(FIXED) == {"E1": [5], "E2": [], "E3": [6], "E4": []}
+    assert excluded(RANDOM) == {"E1": [4], "E2": [5], "E3": [], "E4": [6]}
+
+
+def test_opsin_status_comes_from_the_si_tables(raw: dict[str, Path]) -> None:
+    """D-49: a genotype without Ai32 is reported as unclear, quoting the table."""
+    fixed, rand = _load(raw, FIXED), _load(raw, RANDOM)
+    assert fixed.sidecar.opsin_status == "Ai32 per SI tables"
+    assert rand.sidecar.opsin_status == "unclear: SI table 3 lists PV-ires-cre without Ai32"
+    assert [f.path for f in fixed.sidecar.source_files] == [
+        FIXED, "inagaki2019/SiliconProbeData/FixedDelayTask/SI_table_2_bialteral_perturb.xlsx",
+    ]  # fmt: skip
+    table = inagaki2019.si_table_of(FIXED)
+    status = inagaki2019.opsin_status("ZZ999_010120", table, raw["root"])
+    assert status == "not determinable: SI table 2 has no row for this session"
 
 
 @pytest.mark.parametrize(

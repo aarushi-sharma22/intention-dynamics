@@ -1,0 +1,61 @@
+# Bio model, Phase 1b plan
+
+This page holds what Phase 1b will do with the Phase 1a data, recorded before any
+silenced trial is analysed. Nothing on it is implemented in Phase 1a. The decisions that
+must be fixed before fitting are in `prereg/bio_phase1.md`.
+
+## Measuring the silencing window from activity
+
+This plan is on record before any silenced trial is analysed (D-48). Nothing below is
+implemented in Phase 1a.
+
+The per-trial laser timing is not in the files (trap T-I04). It can be measured from the
+recording itself. Silencing drives the recorded units towards zero, so the population
+firing rate shows a dip, and the dip's edges mark light onset and offset. Phase 1b will
+take six steps.
+
+1. Before running, define a method that locates the dip edges from the session-averaged
+   population firing rate on silenced trials. The method uses firing rate alone, never
+   lick side or outcome.
+2. Test the method first on the toy mouse, where the true onset and offset are known.
+   Report the error as a range.
+3. Test it second on the `half_delay` trials, where the preprint describes the timing.
+   Report the gap between the measured and the described timing.
+4. Write the measured edges into new fields, `perturbation_onset_s_measured` and
+   `perturbation_offset_s_measured`. They never overwrite the label-derived or inferred
+   fields.
+5. Use the measured values as the model's timing. The reported error is carried into
+   the read window (preregistration decision 8).
+6. Replace them with the authors' logged timing, should the authors supply it. The
+   measured values are then kept as a check.
+
+The measured dip also bears on three open questions.
+- The ramp-down shape bears on T-I04 and decision 6.
+- HI107 is a mouse that the SI tables list without the opsin, so it should show no dip
+  (T-I28).
+- The unexplained labels bear on it too. Sample trials whose dip sits inside the sample
+  period classify themselves.
+
+Charlie reviews the method before it runs.
+
+## Proposals for Charlie's review, not fixed (D-52)
+
+### (a) Two routes to the store's variable
+
+Phase 1b carries two routes to the store's variable from the start:
+
+1. projection onto the coding direction
+2. a direct fit to spikes with NeuralFlow (github.com/engellab/neuralflow, "The
+   framework for inferring Langevin dynamics from spike data").
+
+The toy mouse decides which route recovers the known landscape at real neuron counts.
+
+### (b) Four outcome classes for silenced trials
+
+Predicted outcomes on silenced trials are scored against four classes, not two:
+recover, switch, pause and rewind. The classes are as Aarushi named them, citing Yang et
+al. 2025. Its bibliographic details were checked on Crossref: "Integrator dynamics in the
+cortico-basal ganglia loop for flexible motor timing", Nature 649, 1244-1253,
+doi:10.1038/s41586-025-09778-2, published online 19 November 2025. The paper's text was
+not read, because it is paywalled. This proposal bears on decision 4 (#73), the score for
+comparing predicted and observed switching.

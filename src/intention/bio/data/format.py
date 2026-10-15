@@ -158,6 +158,8 @@ class Sidecar(BaseModel):
     session_id: str = Field(pattern=NAME_PATTERN)
     subject_id: str = Field(min_length=1)  # the animal, as the raw files name it
     session_date: str = Field(pattern=r"^(\d{4}-\d{2}-\d{2}|unknown)$")
+    #: Whether the mouse expresses the opsin, as the dataset's own files state it (D-49).
+    opsin_status: str = Field(min_length=1)
     source_files: tuple[SourceFile, ...] = Field(min_length=1)
     loader_version: str = Field(min_length=1)
     git_commit: str = Field(pattern=r"^([0-9a-f]{40}(-dirty)?|unknown)$")

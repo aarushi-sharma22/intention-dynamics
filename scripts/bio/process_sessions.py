@@ -23,14 +23,14 @@ from intention.bio.data.registry import MANIFEST_PATH, PROCESSED_ROOT, RAW_ROOT,
 LOADERS = {"inagaki2019": inagaki2019}
 
 
-def up_to_date(sidecar: Path, source_sha: str, version: str) -> bool:
+def up_to_date(sidecar: Path, source_shas: list[str], version: str) -> bool:
     if not sidecar.exists():
         return False
     try:
         old = Sidecar.model_validate_json(sidecar.read_text(encoding="utf-8"))
     except ValidationError:
         return False  # written under an older format, so rewrite it
-    return old.loader_version == version and [f.sha256 for f in old.source_files] == [source_sha]
+    return old.loader_version == version and [f.sha256 for f in old.source_files] == source_shas
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,8 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     for relative in files:
         session_id = loader.describe(relative).session_id
         _, sidecar = session_paths(out, session_id)
-        sha = manifest.files[relative].sha256
-        if not args.force and up_to_date(sidecar, sha, loader.LOADER_VERSION):
+        shas = [manifest.files[p].sha256 for p in loader.source_paths(relative)]
+        if not args.force and up_to_date(sidecar, shas, loader.LOADER_VERSION):
             skipped += 1
             continue
         session = loader.load_session(relative, raw_root=args.raw_root, manifest_path=args.manifest)
