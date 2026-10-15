@@ -62,3 +62,29 @@ Open a **Decision request** issue for these. Record the outcome in `docs/decisio
 - Never print, log or commit a secret. detect-secrets runs in pre-commit and CI, and
   nbstripout removes notebook outputs.
 - `.env.example` lists the variable names only.
+
+## Writing
+
+Write as a careful researcher writes for colleagues. Use plain sentences that say what
+changed and why it matters, in the words a person would use in a lab notebook. This
+applies to commit messages, pull request titles and descriptions, review comments, issue
+text, README and docs prose, code comments and docstrings, and the progress page.
+
+Do not use any of the following.
+
+- Headings or bullets inside a commit message, beyond a short list of the files touched.
+- Bold labels such as "What", "Why", "Summary" or "Context".
+- The words comprehensive, robust, leverage, seamless, streamline, ensure, delve and
+  crucial.
+- Emoji and exclamation marks.
+- Sentences that announce what the next sentence will say.
+- Closing lines that offer further help.
+- Three-item rhetorical lists.
+- Em dashes and semicolons.
+- Notes addressed to yourself or to a future model.
+
+A comment in code explains a non-obvious decision to the next reader and nothing else. A
+docstring states what a function takes, returns and assumes.
+
+Before every commit and every pull request description, reread the text and remove
+anything a reader would recognise as generated.

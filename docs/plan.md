@@ -123,3 +123,5 @@ Bio model Phase 1, the store, from mouse ALM recordings. Phase 1a builds the pac
 | `bio-1a-inagaki` | Bio 1a: Inagaki 2019 download, loader, processed sessions and data card | type:infra, area:bio, priority:high | `bio-1a-skeleton` | 1d |
 | `bio-1a-li` | Bio 1a: Li 2016 download from DANDI, loader, processed sessions and data card | type:infra, area:bio, priority:high | `bio-1a-inagaki` | 1d |
 | `bio-1a-cross` | Bio 1a: cross-dataset page, prereg shell, decision issues, docs/bio/README.md and gate issue | type:docs, area:bio, priority:high | `bio-1a-li` | 0.5d |
+| `repo-writing-rule` | Writing rule for all repository text | type:docs, priority:high | - | 0.1d |
+| `bio-progress-page` | Bio: progress page for supervisors and collaborators, and the project charter | type:docs, area:bio, priority:high | - | 1.5d |
