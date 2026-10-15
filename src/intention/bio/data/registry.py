@@ -65,6 +65,8 @@ class DatasetEntry(BaseModel):
     total_bytes: int | None = Field(default=None, ge=0)  # the manifest files of this dataset
     #: Every file of the repository record, as the repository's API reports it (D-44).
     repository_bytes: int | None = Field(default=None, ge=0)
+    #: For a dataset fetched in parts: the manifest paths of the session files fetched.
+    sessions_fetched: list[str] | None = None
     notes: str = ""
 
     @field_validator("local_path")

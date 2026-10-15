@@ -21,6 +21,10 @@ dependencies = [
 intention = "intention.cli:main"
 
 [dependency-groups]
+bio = [
+    "dandi>=0.63",
+    "pynwb>=2.8",
+]
 dev = [
     "detect-secrets>=1.5",
     "mypy>=1.11",
@@ -44,7 +48,9 @@ packages = ["src/intention"]
 # Colab installs with pip, which ignores this table and keeps Colab's CUDA torch.
 # A CUDA extra for uv-managed clusters is a documented scaling step (ADR-0003).
 [tool.uv]
-default-groups = ["dev"]
+# "bio" holds the NWB reader and the DANDI client (ADR-0010). Colab installs with pip,
+# which ignores dependency groups, so the language-model notebooks never install them.
+default-groups = ["dev", "bio"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
@@ -100,7 +106,17 @@ module = [
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["transformers.*", "huggingface_hub.*", "wandb.*", "nnsight.*", "scipy.*"]
+module = [
+    "transformers.*",
+    "huggingface_hub.*",
+    "wandb.*",
+    "nnsight.*",
+    "scipy.*",
+    "pynwb.*",
+    "hdmf.*",
+    "h5py.*",
+    "dandi.*",
+]
 ignore_missing_imports = true
 
 # --- pytest ------------------------------------------------------------------
