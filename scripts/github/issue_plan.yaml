@@ -712,3 +712,32 @@ issues:
     acceptance:
       - "Each of the five Phase 1b decisions is an open issue linked from the prereg shell"
       - "The gate issue carries the Phase 1a acceptance checklist"
+  - key: repo-writing-rule
+    title: "Writing rule for all repository text"
+    milestone: "bio-phase1"
+    labels: ["type:docs", "priority:high"]
+    estimate: "0.1d"
+    goal: >
+      Aarushi set one writing rule for commit messages, pull requests, review comments,
+      issues, docs, code comments, docstrings and the progress page. It goes into
+      CONTRIBUTING.md under Writing. The descriptions of #69 and #78 are rewritten to it as
+      its first test.
+    acceptance:
+      - "CONTRIBUTING.md has a Writing section holding the rule"
+      - "The descriptions of #69 and #78 follow the rule"
+  - key: bio-progress-page
+    title: "Bio: progress page for supervisors and collaborators, and the project charter"
+    milestone: "bio-phase1"
+    labels: ["type:docs", "area:bio", "priority:high"]
+    estimate: "1.5d"
+    goal: >
+      A self-contained HTML page at reports/progress/index.html, built by
+      scripts/bio/build_progress_page.py from files in the repository and rebuilt by CI on
+      main. It shows the question, the model, the phases, the data, interactive views of
+      the recordings, the open decisions and a change log. The same pull request adds
+      docs/charter.md, which the page reads.
+    acceptance:
+      - "The build script fails when a source file it needs is missing"
+      - "The page holds binned summaries only and loads in under three seconds"
+      - "A CI step on main rebuilds the page and fails when the build fails"
+      - "Aarushi has seen a screenshot of each section before approving"
