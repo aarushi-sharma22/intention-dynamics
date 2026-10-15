@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -59,13 +60,90 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
     si_text = {k: f"{v} ({'equal' if units.get(k) == v else 'differs'})" for k, v in si.items()}
     return {
         "raw_fields": raw,
-        "extra_columns": {"SI table units": si_text},
+        "extra_columns": {
+            "SI table units": si_text,
+            "excluded E1 / E2 / E3": excluded_text(sessions),
+        },
+        "extra_sections": [
+            exclusions_section(sessions),
+            inferred_section(sessions),
+            labels_section(sessions),
+        ],
         "prose": {
             "fixed_delay": fixed_text,
             "fixed_delay_n": f"{fixed.size:,}",
             "random_delays": ", ".join(f"{v:g}" for v in random_values) + " s",
         },
     }
+
+
+def excluded_text(sessions: list[Session]) -> dict[str, str]:
+    out = {}
+    for s in sessions:
+        masks = inagaki2019.analysis_exclusions(s)
+        out[s.sidecar.session_id] = " / ".join(str(int(m.sum())) for m in masks.values())
+    return out
+
+
+def exclusions_section(sessions: list[Session]) -> tuple[str, str]:
+    totals = {rule: [0, 0] for rule in inagaki2019.ANALYSIS_EXCLUSIONS}
+    for s in sessions:
+        for rule, mask in inagaki2019.analysis_exclusions(s).items():
+            totals[rule][0] += int(mask.sum())
+            totals[rule][1] += int(mask.any())
+    rows = [
+        [rule, decision, what, totals[rule][0], totals[rule][1]]
+        for rule, (decision, what) in inagaki2019.ANALYSIS_EXCLUSIONS.items()
+    ]
+    body = (
+        "These trials stay in the processed files. Every analysis set excludes them, by the "
+        'rule named, and reports the count. The column "excluded E1 / E2 / E3" in the '
+        "sessions table gives the count per session. Source: "
+        "`intention.bio.data.inagaki2019.analysis_exclusions` on the processed sessions.\n\n"
+        + datacard.markdown_table(
+            ["rule", "decision", "excludes", "trials", "sessions with any"], rows
+        )
+    )
+    return "Analysis exclusions ruled by Aarushi", body
+
+
+def inferred_section(sessions: list[Session]) -> tuple[str, str]:
+    counts: Counter[str] = Counter()
+    for s in sessions:
+        t = s.trials
+        reasons = {
+            int(trial): reason
+            for trial, field, reason in s.nan_reasons.tolist()
+            if field == "perturbation_onset_s_inferred"
+        }
+        for trial in t["trial_id"][t["perturbed"]]:
+            counts[reasons.get(int(trial), "filled by rule D-38")] += 1
+    rows = [[status, n] for status, n in sorted(counts.items())]
+    source = sessions[0].sidecar.inferred_fields["perturbation_onset_s_inferred"]
+    body = (
+        "Silencing onset and offset are not stored per trial, so `perturbation_onset_s` and "
+        "`perturbation_offset_s` stay NaN on every perturbed trial. The three `*_inferred` "
+        "fields hold the timing Aarushi ruled in D-38. Perturbed trials by the state of "
+        "`perturbation_onset_s_inferred` (the other two inferred fields follow it):\n\n"
+        + datacard.markdown_table(["state", "perturbed trials"], rows)
+        + f"\n\nThe rule and its sources, as every sidecar records them: {source}"
+    )
+    return "Inferred silencing timing (D-38)", body
+
+
+def labels_section(sessions: list[Session]) -> tuple[str, str]:
+    rows = []
+    for s in sessions:
+        t = s.trials
+        labels = Counter(str(x) for x in t["perturbation_label_raw"][t["perturbed"]])
+        cell = "<br>".join(f"`{label}` ({n})" for label, n in sorted(labels.items()))
+        rows.append([s.sidecar.session_id, cell or "none"])
+    body = (
+        "Perturbed trials per raw trial-type label, verbatim, per session (D-42). No power "
+        "label is converted beyond the four the docx defines.\n\n"
+        + datacard.markdown_table(["session", "raw label (trials)"], rows)
+    )
+    return "Perturbed trials per raw label", body
 
 
 HOOKS = {"inagaki2019": inagaki_inputs}

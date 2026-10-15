@@ -100,13 +100,14 @@ def write_session(
 
 
 def fixed_session() -> None:
-    types = ["l_n", "r_n", "r_s_Bstim_ALM_half_delay_03mW_dur1000_8spots", "l_n", "",
+    types = ["l_n", "r_n", "r_s_Bstim_ALM_half_delay_03mW_dur1000_8spots",
+             "l_s_Bstim_ALM_half_delay_02mW_dur1000_8spots", "",
              "l_s_Bstim_ALM_half_delay_005mW_dur1000_8spots"]  # fmt: skip
     responses = ["CL", "CR", "IR", "EL_CL", "", "NL"]
     behavior = {
         "Trial_types_of_response": cell(responses),
         "Trial_types_of_response_vector": row([2, 1, 3, 8, 0, 6]),
-        "stim_trial_vector": row([0, 0, 4, 0, 0, 1]),
+        "stim_trial_vector": row([0, 0, 4, 3, 0, 1]),
         "Delay_start": row([2.35, 2.35, 2.35, 2.35, 0, 2.35]),
         "Cue_start": row([4.35, 4.35, 4.35, 5.10, 0, 4.35]),
         "First_lick": row([4.6, 4.5, 4.7, 5.3, 0, NAN]),
@@ -125,23 +126,29 @@ def fixed_session() -> None:
 
 def random_session() -> None:
     types = ["l_n_dd_50", "r_n_dd_200", "r_s_Bstim_ALM_half_delay_01mW_dur1000_8spots_dd_200",
-             "l_s_Lstim_ALM_tag_dd_200"]  # fmt: skip
+             "l_s_Lstim_ALM_tag_dd_200", "r_s__no_sound_dd_60",
+             "l_s__no_soundL_Lstim_ALM_sample_dur600_10mW_dd_60",
+             "l_s_Bstim_ALM_half_delay_latter_15mW_dur1000_8spots_dd_200",
+             "r_s_Bstim_ALM_half_delay_05mW_dur800_dd_180"]  # fmt: skip
     behavior = {
-        "Trial_types_of_response": cell(["CL", "CR", "CR", ""]),
-        "Trial_types_of_response_vector": row([2, 1, 1, 0]),
-        "stim_trial_vector": row([0, 0, 1, 10]),
-        "Delay_start": row([2.6, 2.6, 2.6, 2.6]),
-        "Cue_start": row([3.1, 4.6, 4.6, NAN]),
-        "First_lick": row([3.3, 4.8, 4.9, NAN]),
-        "delay_dur": row([0.5, 2.0, 2.0, 2.0]),
-        "delay_dur_id": row([2, 6, 6, 6]),
-        "Sample_start": row([1.47, 1.47, 1.47, 1.47]),
+        "Trial_types_of_response": cell(["CL", "CR", "CR", "", "CR", "CL", "CL", "CR"]),
+        "Trial_types_of_response_vector": row([2, 1, 1, 0, 1, 2, 2, 1]),
+        "stim_trial_vector": row([0, 0, 1, 10, 2, 1, NAN, 2]),
+        "Delay_start": row([2.6] * 8),
+        "Cue_start": row([3.1, 4.6, 4.6, NAN, 3.2, 3.2, 4.6, 4.4]),
+        "First_lick": row([3.3, 4.8, 4.9, NAN, 3.4, 3.5, 4.8, 4.6]),
+        "delay_dur": row([0.5, 2.0, 2.0, 2.0, 0.6, 0.6, 2.0, 1.8]),
+        "delay_dur_id": row([2, 6, 6, 6, 3, 3, 6, 5]),
+        "Sample_start": row([1.47] * 8),
     }
     trial_info = {
         "Trial_types": cell(types),
-        "Trial_onset_vector_original": np.asarray([10.0, 200, 400, 600, 800]).reshape(-1, 1),
+        "Trial_onset_vector_original": np.arange(9, dtype=float).reshape(-1, 1) * 200 + 10,
     }
-    spikes = [([0.3, 2.9, 3.0, 4.0], [1, 1, 2, 3]), ([1.0, 1.1], [2, 4])]
+    spikes = [
+        ([0.3, 2.9, 3.0, 4.0, 1.2, 2.2, 3.3, 0.9], [1, 1, 2, 3, 5, 6, 7, 8]),
+        ([1.0, 1.1, 2.0], [2, 4, 7]),
+    ]
     write_session(
         ROOT / "RandomDelayTask" / "withPerturbation" / "TS002_010220_units.mat",
         session="TS002_010220", behav_date="TS002_200102", behav_type="random_long_delay_bi_inact",

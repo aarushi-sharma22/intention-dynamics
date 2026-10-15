@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 
 from intention.bio.data.format import (
+    INFERRED_FIELDS,
     NAN_REASON_FIELDS,
     TRIAL_FIELDS,
     UNIT_FIELDS,
@@ -25,6 +26,7 @@ from intention.bio.data.format import (
 from intention.bio.data.registry import RAW_ROOT
 
 NAN = float("nan")
+LATER_FIELDS = [*INFERRED_FIELDS, "perturbation_power"]
 
 # Four trials: two undisturbed, one silenced with known timing, one silenced with a label
 # whose timing cannot be read. Values are invented for the tests and mean nothing.
@@ -49,11 +51,15 @@ BASE: dict[str, Any] = {
         "perturbation_site": ["none", "none", "alm_both", "label X"],
         "perturbation_onset_s": [NAN, NAN, 1.8, NAN],
         "perturbation_offset_s": [NAN, NAN, 2.8, NAN],
+        "perturbation_onset_s_inferred": [NAN, NAN, 1.8, NAN],
+        "perturbation_full_power_s_inferred": [NAN, NAN, 0.6, NAN],
+        "perturbation_ramp_s_inferred": [NAN, NAN, 0.4, NAN],
         "perturbation_power": [NAN, NAN, 1.5, NAN],
         "perturbation_label_raw": ["", "", "both 1.5", "label X"],
     },
+    # Rows 0 to 6 are the ones the rule-break tests edit by index. The rest follow.
     "nan_reasons": {
-        "trial_id": [1, 1, 2, 2, 4, 4, 4],
+        "trial_id": [1, 1, 2, 2, 4, 4, 4, *[1] * 4, *[2] * 4, *[4] * 4],
         "field": [
             "perturbation_onset_s",
             "perturbation_offset_s",
@@ -62,6 +68,7 @@ BASE: dict[str, Any] = {
             "t_go",
             "perturbation_onset_s",
             "perturbation_offset_s",
+            *(LATER_FIELDS * 3),
         ],
         "reason": [
             "not_perturbed",
@@ -71,6 +78,9 @@ BASE: dict[str, Any] = {
             "not_stored",
             "not_recoverable",
             "not_recoverable",
+            *["not_perturbed"] * 8,
+            *["protocol_not_described"] * 3,
+            "no_power_token",
         ],
     },
     "spikes": {
@@ -88,6 +98,7 @@ BASE: dict[str, Any] = {
         "git_commit": "unknown",
         "created_at": datetime(2026, 10, 14, tzinfo=UTC),
         "notes": "",
+        "inferred_fields": {name: "a test rule, no source" for name in INFERRED_FIELDS},
     },
 }
 

@@ -116,11 +116,40 @@ The first loader needed four additions, all made in the PR that adds it.
 - `lick_side_instructed`, `lick_side_actual` and `outcome` accept `unknown`. Some
   Inagaki trials have empty labels (trap T-I08), and dropping them would be an exclusion
   decision that belongs to Aarushi.
-- The reason code `placeholder_zero` marks a timing whose trial holds 0 for every task
-  timing in the raw file (T-I08).
+- A reason code marks a timing whose trial holds 0 for every task timing in the raw file
+  (T-I08). It was first named `placeholder_zero`, and was renamed `zero_in_file` on
+  2026-10-15 so the name records an observation, not an explanation (D-39).
 - The sidecar gains `subject_id` and `session_date`, because the sessions table needs the
   mouse and the date for every dataset.
 - `delay_length_s` is defined as `t_go - t_delay_start`, measured per trial (T-I09).
+
+### Changes made for Aarushi's Inagaki rulings (2026-10-15, D-38 to D-43)
+
+- The trials table gains three inferred fields after `perturbation_offset_s`:
+  `perturbation_onset_s_inferred` (seconds from trial start),
+  `perturbation_full_power_s_inferred` and `perturbation_ramp_s_inferred` (durations).
+  They hold values the raw files do not store, filled by a rule Aarushi approved (D-38).
+  They never replace the stored fields beside them.
+- The sidecar gains `inferred_fields`, which maps every `*_inferred` field to the rule
+  that filled it and the rule's sources. The validator refuses a session whose sidecar
+  misses one or names none.
+- A NaN `perturbation_power` now needs a reason code, like every NaN timing (D-42).
+  `REASONED_FIELDS` names the fields this applies to: the timings, the inferred fields and
+  the power.
+- `not_perturbed` covers every perturbation field of an undisturbed trial, and an
+  undisturbed trial may fill none of them.
+- New reason codes:
+  - `early_lick_reference_unknown`, for inferred timing on early-lick trials
+  - `protocol_not_described`, for inferred timing on labels no source describes
+  - `power_token_undefined`, for a power token no source defines
+  - `no_power_token`, for a label without a power token.
+- Analysis-time exclusions are not a format field. Every trial stays in the processed
+  files. `analysis_exclusions` in the loader gives each rule's mask (D-39 to D-41).
+- The loader runs the cross-check of numeric codes against text labels that loader
+  decision D1 describes, and refuses a file that fails it (D-43).
+- `DatasetEntry` in the registry gains `repository_bytes`: the size of every file of the
+  repository record, as its API reports it (D-44).
+- Loader version 2 rewrote all 54 processed sessions.
 
 ### Markers and CI
 

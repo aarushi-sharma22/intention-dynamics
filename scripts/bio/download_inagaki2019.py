@@ -53,7 +53,13 @@ def article() -> dict[str, Any]:
     return data
 
 
+def repository_bytes(meta: dict[str, Any]) -> int:
+    """The size of every file of the article, as the figshare API lists them."""
+    return sum(int(f["size"]) for f in meta["files"])
+
+
 def notes(meta: dict[str, Any], skipped: int, local: Path | None, when: date) -> str:
+    bundle = repository_bytes(meta)
     refs = ", ".join(meta.get("references", []))
     how = (
         f"{', '.join(WANTED)} was downloaded in a browser and copied in with --from-local. "
@@ -65,6 +71,9 @@ def notes(meta: dict[str, Any], skipped: int, local: Path | None, when: date) ->
         f"figshare article 7489253 version {meta['version']}. {how} "
         "Each file's size and MD5 matched the figshare API listing. "
         "WholeCellData.zip is out of scope for Phase 1a (D-37). "
+        f"The figshare bundle, every file of the article, is {bundle:,} B by the API "
+        "(repository_bytes). The brief gave this dataset's size as 367 MB, which was wrong "
+        "for the bundle: it matches SiliconProbeData.zip alone (D-44). "
         f"Extraction left out {skipped} macOS folder-metadata entries "
         "(__MACOSX/, .DS_Store and ._ files). "
         "file_count and total_bytes cover every manifest file of this dataset, so the zip "
@@ -124,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         local_path=f"data/raw/{DATASET}",
         file_count=len(mine),
         total_bytes=sum(manifest.files[p].bytes for p in mine),
+        repository_bytes=repository_bytes(meta),
         notes=notes(meta, skipped, args.from_local, when),
     )
     save_registry(registry, args.registry)

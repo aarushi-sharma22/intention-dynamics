@@ -248,6 +248,8 @@ class CardInputs:
     raw_fields: Sequence[Any]  # RawField-like objects, see inagaki2019.raw_fields
     extra_columns: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     prose: Mapping[str, str] = field(default_factory=dict)  # dataset-specific placeholders
+    #: (heading, Markdown) blocks added at the end of section 3, in order.
+    extra_sections: Sequence[tuple[str, str]] = ()
     manifest_files: int = 0
 
 
@@ -429,19 +431,35 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     for name, note in spec.get("extra_column_notes", {}).items():
         md.append(f'- "{name}": {note}')
     md += ["", sessions_table(rows, list(inputs.extra_columns)), ""]
+    span_min = [r.spanning[0] for r in rows]
     span_max = [r.spanning[2] for r in rows]
     md += [
-        'Sessions by size. "Units in file" counts the units in the session file. "Most '
-        'units spanning one trial" is the maximum over trials of the spanning count above.',
+        'Sessions by size. "Units in file" counts the units in the session file. "Fewest" '
+        'and "most units spanning one trial" are the minimum and the maximum over trials of '
+        "the spanning count above.",
         "",
         markdown_table(
-            ["at least", "sessions by units in file", "sessions by most units spanning one trial"],
             [
-                [k, sum(r.n_units >= k for r in rows), sum(m >= k for m in span_max)]
+                "at least",
+                "sessions by units in file",
+                "by fewest units spanning one trial",
+                "by most units spanning one trial",
+            ],
+            [
+                [
+                    k,
+                    sum(r.n_units >= k for r in rows),
+                    sum(m >= k for m in span_min),
+                    sum(m >= k for m in span_max),
+                ]
                 for k in (5, 10, 15, 20)
             ],
         ),
         "",
+    ]
+    for heading, body in inputs.extra_sections:
+        md += [f"### {heading}", "", body, ""]
+    md += [
         "## 4. One session in detail",
         "",
         f"The first 20 trials of `{did}` (the first session file in path order, "

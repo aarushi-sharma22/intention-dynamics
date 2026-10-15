@@ -13,6 +13,7 @@ import pytest
 from pydantic import ValidationError
 
 from intention.bio.data.format import (
+    INFERRED_FIELDS,
     TRIAL_FIELDS,
     FormatError,
     Session,
@@ -113,6 +114,31 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
     ("empty quality", [("units.quality", 0, "")], "units.quality"),
     ("empty site", [("trials.perturbation_site", 0, "")], "perturbation_site: empty"),
     ("negative power", [("trials.perturbation_power", 2, -1.0)], "perturbation_power"),
+    (
+        "negative inferred ramp",
+        [("trials.perturbation_ramp_s_inferred", 2, -0.4)],
+        "perturbation_ramp_s_inferred: negative",
+    ),
+    (
+        "power NaN without a reason",
+        [("trials.perturbation_power", 2, NAN)],
+        "perturbation_power: NaN without a reason code",
+    ),
+    (
+        "power on an undisturbed trial",
+        [("trials.perturbation_power", 0, 0.3)],
+        "perturbation_power: set on undisturbed trials",
+    ),
+    (
+        "inferred onset on an undisturbed trial",
+        [("trials.perturbation_onset_s_inferred", 1, 1.8)],
+        "perturbation_onset_s_inferred: set on undisturbed trials",
+    ),
+    (
+        "inferred onset NaN without a reason",
+        [("trials.perturbation_onset_s_inferred", 2, NAN)],
+        "perturbation_onset_s_inferred: NaN without a reason code",
+    ),
 ]
 
 
@@ -240,3 +266,19 @@ def test_read_refuses_unexpected_arrays(
     np.savez_compressed(npz, **keep, extra=np.zeros(1))
     with pytest.raises(FormatError, match="arrays must be"):
         read_session(npz)
+
+
+@pytest.mark.parametrize(
+    ("sources", "expected"),
+    [
+        ({"perturbation_onset_s_inferred": "rule"}, "missing"),
+        ({**{n: "rule" for n in INFERRED_FIELDS}, "other_inferred": "x"}, "unexpected"),
+        ({n: " " for n in INFERRED_FIELDS}, "no source given"),
+    ],
+    ids=["missing", "extra", "blank"],
+)
+def test_every_inferred_field_names_its_source(
+    columns: dict[str, Any], build: Build, sources: dict[str, str], expected: str
+) -> None:
+    columns["sidecar"]["inferred_fields"] = sources
+    assert any(expected in p for p in problems(build(columns)))

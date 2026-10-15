@@ -1,0 +1,85 @@
+# Bio model Phase 1, the store: preregistration shell
+
+**Status.** Shell, not frozen. A decision below is fixed only where this file says so and
+names the entry in `docs/decisions.md`. Fitting starts only after three things are true.
+- Every decision in section 1 is fixed.
+- The held-out lock in section 5 is in place.
+- This file is frozen at a tag (`prereg-bio1-v1`).
+
+After freezing, any change needs a new tagged version and a logged reason in
+`docs/decisions.md`.
+
+Phase 1a, which built this shell, does no modelling. It computes no choice direction, no
+projection, no fit and no bin width. It analyses silenced trials only by counting them
+and recording their timing and labels.
+
+## 1. Decisions that must be fixed before fitting
+
+| # | Decision | Status | Issue |
+|---|---|---|---|
+| 1 | Time bin width for converting spikes to rates | not yet fixed | #70 |
+| 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | not yet fixed | #71 |
+| 3 | The late-delay window that counts as "the plan is held" | not yet fixed | #72 |
+| 4 | The score for comparing predicted and observed switching on held-out silenced trials, and the rule for "beats both rivals" | not yet fixed | #73 |
+| 5 | The minimum number of units recorded together for a session to be used | not yet fixed | #74 |
+| 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed | #75 |
+| 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed | #76 |
+| 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed | #77 |
+
+## 2. Fixed so far
+
+- **The reproduction step copies the authors' selection exactly (D-46).** This holds
+  whatever decision 7 settles. The authors' selection is the one their two example `.m`
+  files make in the Inagaki archive:
+  - trials within each unit's `Trial_range_to_analyze`
+  - outcome codes 1 to 4
+  - unperturbed trials where `stim_trial_vector` is 0, and perturbed trials where it is
+    greater than 1
+  - in the random-delay files, the panels by trial type use only trials where
+    `delay_dur_id` is 6.
+
+  The reproduction step uses the codes as the authors' code reads them, even where
+  T-I05 shows the codes mean different powers in different files.
+
+## 3. Silencing as a model input
+
+Standing rule (D-47):
+- Silencing enters the model as an input whose strength is the power label.
+- Every power level is its own condition.
+- Power levels are never pooled.
+- The per-power switching curve, predicted and observed, is a reported figure in its own
+  right.
+
+## 4. Exclusions from every analysis set
+
+These trials stay in the processed files. Every analysis set excludes them by the rule
+named, applied at analysis time, and reports the count it excluded.
+`intention.bio.data.inagaki2019.analysis_exclusions` implements the rules. The counts
+below are the ones it gives on the processed Inagaki sessions, as reported in
+`reports/data_cards/inagaki2019.md`.
+
+| Rule | Decision | Excludes | Trials | Sessions |
+|---|---|---|---|---|
+| E1 | D-39 | Trials whose raw labels are empty, so their outcome is `unknown` (T-I08) | 18 | 5 |
+| E2 | D-40 | Trials whose stimulus label is exactly `_no_sound`, until the authors explain them (T-I10) | 160 | 5 |
+| E3 | D-41 | Trials at 0.05 mW (token `005mW`) (T-I25) | 51 | 3 |
+
+Rule E3 follows the authors. In their judgement the light was ineffective at that
+power. Both example code files in the archive say: "don't analyze 0.05mW it was too weak
+to have any behavioral effect".
+
+## 5. Held-out lock
+
+A committed file will list the identifier of every silenced trial: dataset, session and
+trial. Its SHA-256 will be recorded here before any fitting. The loaders will refuse to
+return those trials to anything except the final comparison step.
+
+- List file: not yet written.
+- SHA-256: not yet recorded.
+- The lock is not implemented in Phase 1a. This section is its placeholder.
+
+## 6. Related plans
+
+`docs/bio/README.md`, under "Planned for Phase 1b", records how the silencing window
+will be measured from the recorded activity (D-48). That measurement bears on decisions
+6 and 8.

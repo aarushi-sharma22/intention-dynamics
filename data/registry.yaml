@@ -15,9 +15,13 @@ datasets:
     local_path: data/raw/inagaki2019
     file_count: 60
     total_bytes: 752093179
+    repository_bytes: 13069797572
     notes: 'figshare article 7489253 version 3. SiliconProbeData.zip was downloaded in a browser and copied
       in with --from-local. Its file time gives the download date 2026-10-12. Each file''s size and MD5
-      matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). Extraction
-      left out 68 macOS folder-metadata entries (__MACOSX/, .DS_Store and ._ files). file_count and total_bytes
-      cover every manifest file of this dataset, so the zip and its extracted contents are both counted.
-      References listed by figshare: https://doi.org/10.1038/s41586-019-0919-7, https://doi.org/10.1523/JNEUROSCI.3152-17.2018.'
+      matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). The figshare
+      bundle, every file of the article, is 13,069,797,572 B by the API (repository_bytes). The brief
+      gave this dataset''s size as 367 MB, which was wrong for the bundle: it matches SiliconProbeData.zip
+      alone (D-44). Extraction left out 68 macOS folder-metadata entries (__MACOSX/, .DS_Store and ._
+      files). file_count and total_bytes cover every manifest file of this dataset, so the zip and its
+      extracted contents are both counted. References listed by figshare: https://doi.org/10.1038/s41586-019-0919-7,
+      https://doi.org/10.1523/JNEUROSCI.3152-17.2018.'

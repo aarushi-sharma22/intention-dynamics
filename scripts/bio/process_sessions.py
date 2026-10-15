@@ -14,6 +14,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from intention.bio.data import inagaki2019
 from intention.bio.data.format import Sidecar, session_paths, write_session
 from intention.bio.data.registry import MANIFEST_PATH, PROCESSED_ROOT, RAW_ROOT, load_manifest
@@ -24,7 +26,10 @@ LOADERS = {"inagaki2019": inagaki2019}
 def up_to_date(sidecar: Path, source_sha: str, version: str) -> bool:
     if not sidecar.exists():
         return False
-    old = Sidecar.model_validate_json(sidecar.read_text(encoding="utf-8"))
+    try:
+        old = Sidecar.model_validate_json(sidecar.read_text(encoding="utf-8"))
+    except ValidationError:
+        return False  # written under an older format, so rewrite it
     return old.loader_version == version and [f.sha256 for f in old.source_files] == [source_sha]
 
 

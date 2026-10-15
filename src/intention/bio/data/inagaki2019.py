@@ -25,6 +25,7 @@ import numpy.typing as npt
 from scipy.io import loadmat
 
 from intention.bio.data.format import (
+    INFERRED_FIELDS,
     NAN_REASON_FIELDS,
     NO_PERTURBATION,
     TRIAL_FIELDS,
@@ -44,7 +45,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "1"
+LOADER_VERSION = "2"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).
@@ -55,31 +56,76 @@ RESPONSES: dict[str, tuple[str, str]] = {
     "I": ("incorrect", "other"),
     "N": ("no_response", "none"),
 }
+#: The docx's numeric ID of each response label. An empty label carries 0 (T-I06).
+RESPONSE_CODES: dict[str, int] = {
+    "CR": 1, "CL": 2, "IR": 3, "IL": 4, "NR": 5, "NL": 6,
+    "EL_CR": 7, "EL_CL": 8, "EL_IR": 9, "EL_IL": 10, "": 0,
+}  # fmt: skip
 #: Laser power tokens whose value the docx states, in mW.
 DOCUMENTED_POWER: dict[str, float] = {"005mW": 0.05, "01mW": 0.1, "02mW": 0.2, "03mW": 0.3}
 SITES = (("Bstim_ALM", "alm_both"), ("Lstim_ALM", "alm_left"), ("Rstim_ALM", "alm_right"))
 
+#: Inferred perturbation timing, ruled in D-38 (trap T-I04). The numbers are the paper's,
+#: quoted from the two sources below, and apply only to half_delay labels with dur1000.
+FULL_POWER_S = 0.6
+RAMP_S = 0.4
+LATTER_ONSET_S = 1.0  # half_delay_latter starts this long after Delay_start
+_SOURCES = (
+    'Sources: bioRxiv 10.1101/203448 v3, Methods, Photoinhibition ("we photostimulated for '
+    "0.6 s (40 Hz photostimulation with a sinusoidal temporal profile) with 0.4 s ramping "
+    "down, starting at the beginning of the delay epoch or 1.0 s after the beginning of the "
+    'delay epoch"), and Nature 566, 212-217, Extended Data Fig. 7a ("Photoinhibition '
+    "started at the onset of the delay epoch (-2 s to the go cue) or at the middle of the "
+    "delay epoch (-1 s to the go cue) and lasted for 600 ms with additional 400 ms ramping "
+    'down").'
+)
+_TRIALS_RULED = (
+    "on trials whose label holds half_delay and dur1000 and whose outcome is not early_lick. "
+    "Every other perturbed trial is NaN with a reason code."
+)
+INFERRED_SOURCES: dict[str, str] = {
+    "perturbation_onset_s_inferred": (
+        "Rule D-38: Delay_start for half_delay labels and Delay_start + 1.0 s for "
+        f"half_delay_latter labels, {_TRIALS_RULED} {_SOURCES}"
+    ),
+    "perturbation_full_power_s_inferred": f"Rule D-38: 0.6 s, {_TRIALS_RULED} {_SOURCES}",
+    "perturbation_ramp_s_inferred": f"Rule D-38: 0.4 s, {_TRIALS_RULED} {_SOURCES}",
+}
+
+#: Trials kept in the processed files but excluded from every analysis set, applied at
+#: analysis time by ``analysis_exclusions``. Rule id -> (decision, what it excludes).
+ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
+    "E1": ("D-39", "outcome unknown, because the raw labels are empty (T-I08)"),
+    "E2": ("D-40", "the stimulus part of the label is exactly _no_sound (T-I10)"),
+    "E3": ("D-41", "power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25)"),
+}
+
 DECISIONS = (
     "D1. The trial type (Trial_info.Trial_types) gives the instructed side from its first "
     "letter and marks perturbed trials with _s_. The response label "
-    "(Behavior.Trial_types_of_response) gives the outcome. Numeric codes are cross-checked "
-    "against both and never used alone, because the authors' two documents disagree on "
-    "codes 5 to 10 (trap T-I06).",
+    "(Behavior.Trial_types_of_response) gives the outcome. The numeric codes are never used "
+    "alone. The loader refuses a file where Trial_types_of_response_vector differs from the "
+    "docx ID of any label, or where stim_trial_vector is 0 on a trial with _s_ or non-zero "
+    "on a trial without it (traps T-I05 and T-I06).",
     "D2. An early-lick trial (EL_ prefix) has outcome early_lick, and lick_side_actual is "
     "the side the label's C or I implies (trap T-I07).",
     "D3. A trial whose labels are empty has instructed side, actual side and outcome "
     "unknown (trap T-I08).",
     "D4. A trial whose Sample_start, Delay_start and Cue_start are all exactly 0 gets NaN "
-    "timings with reason placeholder_zero (trap T-I08).",
+    "timings with reason zero_in_file. The zeros are an observation, and the files do not "
+    "explain them (trap T-I08, D-39).",
     "D5. delay_length_s = t_go - t_delay_start, measured per trial. On early-lick trials it "
     "exceeds the programmed delay (trap T-I09).",
     "D6. perturbation_site comes from the stimulus part of the trial type: Bstim_ALM is "
     "alm_both, Lstim_ALM alm_left, Rstim_ALM alm_right. A stimulus part without one of these "
     "is kept verbatim (trap T-I10).",
     "D7. perturbation_power is set only for the four power tokens the docx defines (005mW, "
-    "01mW, 02mW, 03mW). Other tokens give NaN (trap T-I11).",
+    "01mW, 02mW, 03mW). Any other token gives NaN with reason power_token_undefined, and a "
+    "label without a token gives NaN with reason no_power_token. No label is converted "
+    "(trap T-I11, D-42).",
     "D8. Perturbation onset and offset are not stored per trial. They are NaN with reason "
-    "not_recoverable on every perturbed trial (trap T-I04).",
+    "not_recoverable on every perturbed trial. The three *_inferred fields hold the timing "
+    "ruled in D-38, and their sources are in the sidecar's inferred_fields (trap T-I04).",
     "D9. Spike times and task timings are used as stored, in seconds on each trial's own "
     "clock, which the format calls time from trial start (trap T-I12).",
     "D10. Units get hemisphere unknown and quality unknown, because the files state neither "
@@ -179,9 +225,66 @@ def _site(stimulus: str) -> str:
     return stimulus
 
 
-def _power(stimulus: str) -> float:
+def _power(stimulus: str) -> tuple[float, str | None]:
+    """The power in mW and, for NaN, its reason code (D-42)."""
     found = re.search(r"_(\d+mW)", stimulus)
-    return DOCUMENTED_POWER.get(found.group(1), float("nan")) if found else float("nan")
+    if found is None:
+        return float("nan"), "no_power_token"
+    if found.group(1) not in DOCUMENTED_POWER:
+        return float("nan"), "power_token_undefined"
+    return DOCUMENTED_POWER[found.group(1)], None
+
+
+def _inferred(stimulus: str, outcome: str, delay_start: float) -> tuple[float, ...] | str:
+    """(onset, full power, ramp) by rule D-38, or the reason code for NaN."""
+    if "half_delay" not in stimulus or "dur1000" not in stimulus:
+        return "protocol_not_described"
+    if outcome == "early_lick":
+        return "early_lick_reference_unknown"
+    if np.isnan(delay_start):
+        return "not_stored"
+    onset = delay_start + (LATTER_ONSET_S if "half_delay_latter" in stimulus else 0.0)
+    return onset, FULL_POWER_S, RAMP_S
+
+
+def stimulus_of(trial_type: str) -> str:
+    """The stimulus part of a perturbed trial type, or "" for an undisturbed one."""
+    return _stimulus(trial_type) if "_s_" in trial_type else ""
+
+
+def cross_check(behavior: Any, trial_types: list[str]) -> str:
+    """Loader decision D1: check the numeric codes against the text labels.
+
+    Raises ``InagakiError`` on any disagreement and returns a note for the sidecar.
+    """
+    responses = _labels(behavior.Trial_types_of_response)
+    codes = _vector(behavior.Trial_types_of_response_vector).astype(float)
+    stim = _vector(behavior.stim_trial_vector).astype(float)
+    if not (len(responses) == codes.size == stim.size == len(trial_types)):
+        raise InagakiError("trial fields differ in length")
+    bad_response = [
+        i + 1
+        for i, (label, code) in enumerate(zip(responses, codes, strict=True))
+        if label not in RESPONSE_CODES or RESPONSE_CODES[label] != code
+    ]
+    # A perturbed trial needs a code other than 0 (NaN counts as other than 0).
+    bad_stim = [
+        i + 1
+        for i, (kind, code) in enumerate(zip(trial_types, stim, strict=True))
+        if ("_s_" in kind) == (code == 0)
+    ]
+    if bad_response or bad_stim:
+        raise InagakiError(
+            "numeric codes disagree with the labels: Trial_types_of_response_vector on "
+            f"trials {bad_response[:10]}, stim_trial_vector on trials {bad_stim[:10]}"
+        )
+    nan_codes = int(np.isnan(stim).sum())
+    return (
+        f"D1 cross-check passed on {len(trial_types)} trials. Every "
+        "Trial_types_of_response_vector equals the docx ID of its label, and "
+        "stim_trial_vector is 0 on exactly the trials without _s_. "
+        f"{nan_codes} perturbed trials carry a NaN stim_trial_vector."
+    )
 
 
 def _outcome(response: str, instructed: str) -> tuple[str, str]:
@@ -201,6 +304,65 @@ def _outcome(response: str, instructed: str) -> tuple[str, str]:
     return ("early_lick" if early else outcome), actual
 
 
+class _Reasons:
+    """Collects one nan_reasons row for every NaN the loader writes."""
+
+    def __init__(self) -> None:
+        self.cols: dict[str, list[Any]] = {name: [] for name in NAN_REASON_FIELDS}
+
+    def nan(self, trial: int, field: str, reason: str) -> float:
+        self.cols["trial_id"].append(trial)
+        self.cols["field"].append(field)
+        self.cols["reason"].append(reason)
+        return float("nan")
+
+
+def _task_timing(trial: int, raw: tuple[float, float, float], why: _Reasons) -> dict[str, float]:
+    """t_sample_start, t_delay_start, t_go and delay_length_s for one trial."""
+    names = ("t_sample_start", "t_delay_start", "t_go")
+    zeros = all(v == 0 for v in raw)
+    out: dict[str, float] = {}
+    for name, value in zip(names, raw, strict=True):
+        if zeros:
+            out[name] = why.nan(trial, name, "zero_in_file")
+        elif np.isnan(value):
+            out[name] = why.nan(trial, name, "not_stored")
+        else:
+            out[name] = float(value)
+    if np.isnan(out["t_go"]) or np.isnan(out["t_delay_start"]):
+        reason = "zero_in_file" if zeros else "not_stored"
+        out["delay_length_s"] = why.nan(trial, "delay_length_s", reason)
+    else:
+        out["delay_length_s"] = out["t_go"] - out["t_delay_start"]
+    return out
+
+
+def _perturbation(
+    trial: int, trial_type: str, outcome: str, delay_start: float, why: _Reasons
+) -> dict[str, Any]:
+    """The perturbation fields of one trial (D6, D7, D8 and D-38)."""
+    stimulus = stimulus_of(trial_type)
+    if not stimulus:
+        absent = ("perturbation_onset_s", "perturbation_offset_s", *INFERRED_FIELDS)
+        out: dict[str, Any] = {name: why.nan(trial, name, "not_perturbed") for name in absent}
+        out["perturbation_power"] = why.nan(trial, "perturbation_power", "not_perturbed")
+        return {**out, "perturbed": False, "perturbation_site": NO_PERTURBATION}
+    out = {
+        "perturbed": True,
+        "perturbation_site": _site(stimulus),
+        "perturbation_onset_s": why.nan(trial, "perturbation_onset_s", "not_recoverable"),
+        "perturbation_offset_s": why.nan(trial, "perturbation_offset_s", "not_recoverable"),
+    }
+    rule = _inferred(stimulus, outcome, delay_start)
+    for k, name in enumerate(INFERRED_FIELDS):
+        out[name] = why.nan(trial, name, rule) if isinstance(rule, str) else float(rule[k])
+    power, power_reason = _power(stimulus)
+    if power_reason is not None:
+        power = why.nan(trial, "perturbation_power", power_reason)
+    out["perturbation_power"] = power
+    return out
+
+
 def build_trials(
     behavior: Any, trial_types: list[str]
 ) -> tuple[dict[str, list[Any]], dict[str, list[Any]]]:
@@ -208,59 +370,27 @@ def build_trials(
     sample = _vector(behavior.Sample_start).astype(float)
     delay = _vector(behavior.Delay_start).astype(float)
     cue = _vector(behavior.Cue_start).astype(float)
-    n = len(trial_types)
-    if not (len(responses) == sample.size == delay.size == cue.size == n):
+    if not (len(responses) == sample.size == delay.size == cue.size == len(trial_types)):
         raise InagakiError("trial fields differ in length")
     cols: dict[str, list[Any]] = {name: [] for name in TRIAL_FIELDS}
-    reasons: dict[str, list[Any]] = {name: [] for name in NAN_REASON_FIELDS}
-
-    def nan(trial: int, field: str, reason: str) -> float:
-        reasons["trial_id"].append(trial)
-        reasons["field"].append(field)
-        reasons["reason"].append(reason)
-        return float("nan")
-
+    why = _Reasons()
     for i, trial_type in enumerate(trial_types):
         trial = i + 1  # the authors' 1-based trial number, as in Trial_idx_of_spike
         instructed = _side(trial_type[0]) if trial_type else "unknown"
         outcome, actual = _outcome(responses[i], instructed)
-        perturbed = "_s_" in trial_type
-        stimulus = _stimulus(trial_type) if perturbed else ""
-        placeholder = sample[i] == 0 and delay[i] == 0 and cue[i] == 0
-        timing: dict[str, float] = {}
-        for field, value in (
-            ("t_sample_start", sample[i]),
-            ("t_delay_start", delay[i]),
-            ("t_go", cue[i]),
-        ):
-            if placeholder:
-                timing[field] = nan(trial, field, "placeholder_zero")
-            elif np.isnan(value):
-                timing[field] = nan(trial, field, "not_stored")
-            else:
-                timing[field] = float(value)
-        if np.isnan(timing["t_go"]) or np.isnan(timing["t_delay_start"]):
-            reason = "placeholder_zero" if placeholder else "not_stored"
-            timing["delay_length_s"] = nan(trial, "delay_length_s", reason)
-        else:
-            timing["delay_length_s"] = timing["t_go"] - timing["t_delay_start"]
-        why = "not_recoverable" if perturbed else "not_perturbed"
+        timing = _task_timing(trial, (sample[i], delay[i], cue[i]), why)
         row = {
             "trial_id": trial,
             "lick_side_instructed": instructed,
             "lick_side_actual": actual,
             "outcome": outcome,
             **timing,
-            "perturbed": perturbed,
-            "perturbation_site": _site(stimulus) if perturbed else NO_PERTURBATION,
-            "perturbation_onset_s": nan(trial, "perturbation_onset_s", why),
-            "perturbation_offset_s": nan(trial, "perturbation_offset_s", why),
-            "perturbation_power": _power(stimulus) if perturbed else float("nan"),
+            **_perturbation(trial, trial_type, outcome, timing["t_delay_start"], why),
             "perturbation_label_raw": trial_type,
         }
         for name in TRIAL_FIELDS:
             cols[name].append(row[name])
-    return cols, reasons
+    return cols, why.cols
 
 
 # --- one session ----------------------------------------------------------------------------
@@ -279,6 +409,7 @@ def load_session(
     units = read_units(raw_root / relative)
     first = units[0]
     trial_types = _labels(first.Trial_info.Trial_types)
+    checked = cross_check(first.Behavior, trial_types)
     trials, reasons = build_trials(first.Behavior, trial_types)
 
     unit_cols: dict[str, list[Any]] = {name: [] for name in UNIT_FIELDS}
@@ -309,7 +440,8 @@ def load_session(
         loader_version=LOADER_VERSION,
         git_commit=git_commit(repo),
         created_at=datetime.now(tz=UTC),
-        notes=" ".join(DECISIONS),
+        notes=" ".join((*DECISIONS, checked)),
+        inferred_fields=INFERRED_SOURCES,
     )
     return Session(
         units=table(UNIT_FIELDS, unit_cols),
@@ -320,6 +452,24 @@ def load_session(
         spike_time_s=np.concatenate(times),
         sidecar=sidecar,
     )
+
+
+# --- analysis-time exclusions ---------------------------------------------------------------
+
+
+def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
+    """Each rule in ``ANALYSIS_EXCLUSIONS`` -> the trials it excludes from analysis sets.
+
+    The processed files keep every trial. Analyses apply these masks and report the counts.
+    """
+    t = session.trials
+    stimulus = np.array([stimulus_of(str(label)) for label in t["perturbation_label_raw"]])
+    masks: dict[str, npt.NDArray[np.bool_]] = {
+        "E1": t["outcome"] == "unknown",
+        "E2": stimulus == "_no_sound",
+        "E3": np.isclose(t["perturbation_power"], DOCUMENTED_POWER["005mW"]),
+    }
+    return masks
 
 
 # --- describing the raw files (for the data card) -------------------------------------------

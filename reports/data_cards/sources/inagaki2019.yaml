@@ -36,16 +36,17 @@ experiment: |
 
 notes:
   timeline: "Response window not stored. Silencing onset and offset not stored per trial (T-I04)."
-  timeline_caption: "The response window is not stored. The silencing window is not drawn, because its onset and offset are not stored per trial (T-I04)."
-  silencing_caption: "The site and power come from each trial-type label (loader decisions D6 and D7). Silencing onset and offset are not stored per trial, so no timing plot is possible (T-I04)."
-  unknown: "See T-I08."
-  conditions: "Both are read from the trial-type label (loader decisions D6 and D7). A power the label does not give, or gives with a token the files do not define, shows as \"power unknown\" (T-I11)."
+  timeline_caption: "The response window is not stored. The silencing window is not drawn, because its onset and offset are not stored per trial. The inferred timing of D-38 is summarised in section 3 (T-I04)."
+  silencing_caption: "The site and power come from each trial-type label (loader decisions D6 and D7). Silencing onset and offset are not stored per trial, so no measured timing plot is possible. The inferred timing of D-38 is summarised in section 3 (T-I04)."
+  unknown: "These trials stay in the files and are excluded from every analysis set by rule E1 (D-39, T-I08)."
+  conditions: "Both are read from the trial-type label (loader decisions D6 and D7). A label without a power token, or with a token no source defines, shows as \"power unknown\". Its power is NaN with a reason code, and no label is converted (D-42, T-I11)."
   spanning: "See T-I18."
-  hemisphere: "No file states it (T-I13)."
+  hemisphere: "No file states it, so it is unknown for every session (T-I13, D-45). The paper's value, quoted for comparison and not used: the preprint's Methods state \"A small craniotomy (diameter, 0.5 mm) was made over the left ALM hemisphere one day prior to the recording session\" (bioRxiv 10.1101/203448 v3, posted 16 October 2017, Methods, Extracellular electrophysiology). The preprint predates every session dated 2018 in the date column, which are the sessions of the RandomDelayTask/withPerturbation folder."
   row_source: "The raw source of each row is `data/raw/inagaki2019/SiliconProbeData/<folder>/<session>_units.mat`."
 
 extra_column_notes:
   "SI table units": "the \"All units\" column of SI table 2 or 3 for that session, read from the two xlsx files. It is the authors' count, quoted for comparison."
+  "excluded E1 / E2 / E3": "trials each analysis-time exclusion rule removes from that session (D-39, D-40, D-41). The trials stay in the files."
 
 fields:
   - path: unit
@@ -333,17 +334,19 @@ other_files:
 
 missing:
   - id: T-I04
-    text: "Silencing onset and offset are not stored per trial. A rule to read them from the labels waits for Aarushi's ruling."
+    text: "Silencing onset and offset are not stored per trial and stay NaN. Three inferred fields hold the timing ruled in D-38, for half_delay and half_delay_latter labels with dur1000 on trials without an early lick."
   - id: T-I16
-    text: "The light waveform and any ramp-down are not stated in the files."
+    text: "The light waveform and any ramp-down are not stated in the files. The inferred fields take them from the preprint and Extended Data Fig. 7a."
   - id: T-I08
-    text: "Some trials have empty labels, and most of those have every timing equal to 0."
+    text: "Some trials have empty labels, and most of those have every timing equal to 0, which nothing explains. They are kept and excluded from analysis sets (D-39)."
   - id: T-I10
-    text: "Most sessions in the withoutPerturbation folder contain perturbed trials, and `_no_sound` is not documented."
+    text: "Most sessions in the withoutPerturbation folder contain perturbed trials, and `_no_sound` is not documented. All 11 sessions are included, each trial's label decides whether it is perturbed, and `_no_sound` trials are excluded from analysis sets (D-40)."
+  - id: T-I28
+    text: "SI table 3 lists mouse HI107 as PV-ires-cre without Ai32, yet both HI107 sessions carry stimulated labels. Open."
   - id: T-I11
-    text: "The power tokens 05mW, 10mW, 15mW and 3mW are not defined, so their power is NaN."
+    text: "The power tokens 05mW, 10mW, 15mW and 3mW are not defined, so their power is NaN with a reason code (D-42). 15mW matches the preprint's 1.5 mW per spot, while the docx's leading-zero convention would read it as 15 mW."
   - id: T-I13
-    text: "The recording hemisphere is not stated."
+    text: "The recording hemisphere is not stated in the files."
   - id: T-I18
     text: "Units of one session were not all spiking over the same trials, so the number recorded together varies by trial."
   - id: T-I15
@@ -355,7 +358,9 @@ missing:
   - id: T-I22
     text: "The side of the first lick is not stored."
   - id: T-I25
-    text: "The authors' code says not to analyse 0.05 mW trials. Excluding them is Aarushi's decision."
+    text: "The authors' code says not to analyse 0.05 mW trials. They are kept and excluded from analysis sets (D-41)."
+  - id: T-I05
+    text: "The authors' random-delay example code selects stimulated trials by code, which in the withPerturbation files drops the 0.1 mW trials. Whether our fits include them is open (Phase 1 decision 7)."
   - id: T-I20
     text: "The spike-shape time axis is documented in ms, but its values are consistent with seconds."
   - id: T-I21

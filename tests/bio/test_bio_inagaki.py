@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import shutil
 from pathlib import Path
 from types import ModuleType
@@ -12,7 +13,7 @@ import numpy as np
 import pytest
 
 from intention.bio.data import inagaki2019
-from intention.bio.data.format import Session, problems
+from intention.bio.data.format import INFERRED_FIELDS, Session, problems
 from intention.bio.data.registry import (
     REPO_ROOT,
     DatasetEntry,
@@ -63,6 +64,10 @@ def _reasons(session: Session, trial: int) -> dict[str, str]:
     return {f: r for t, f, r in session.nan_reasons.tolist() if t == trial}
 
 
+def _inferred(row: dict[str, Any]) -> tuple[float, ...]:
+    return tuple(row[name] for name in INFERRED_FIELDS)
+
+
 def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     s = _load(raw, FIXED)
     assert problems(s) == []
@@ -85,18 +90,25 @@ def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     assert _reasons(s, 3) == {
         "perturbation_onset_s": "not_recoverable", "perturbation_offset_s": "not_recoverable",
     }  # fmt: skip
-    early = _row(s, 4)
+    assert _inferred(wrong) == pytest.approx((2.35, 0.6, 0.4))  # D-38: onset = Delay_start
+    early = _row(s, 4)  # an early-lick trial silenced at 0.2 mW
     assert (early["outcome"], early["lick_side_actual"]) == ("early_lick", "left")
     assert early["delay_length_s"] == pytest.approx(2.75)
+    assert early["perturbation_power"] == pytest.approx(0.2)
+    assert {_reasons(s, 4)[f] for f in INFERRED_FIELDS} == {"early_lick_reference_unknown"}
     blank = _row(s, 5)  # empty labels and all-zero timings (T-I08)
     assert (blank["outcome"], blank["lick_side_instructed"], blank["perturbed"]) == (
         "unknown", "unknown", False,
     )  # fmt: skip
-    assert _reasons(s, 5)["t_go"] == "placeholder_zero"
-    assert _reasons(s, 5)["delay_length_s"] == "placeholder_zero"
+    assert _reasons(s, 5)["t_go"] == "zero_in_file"
+    assert _reasons(s, 5)["delay_length_s"] == "zero_in_file"
+    assert _reasons(s, 5)["perturbation_power"] == "not_perturbed"
     weak = _row(s, 6)
     assert (weak["outcome"], weak["lick_side_actual"]) == ("no_response", "none")
     assert weak["perturbation_power"] == pytest.approx(0.05)
+    assert _inferred(weak) == pytest.approx((2.35, 0.6, 0.4))
+    assert set(s.sidecar.inferred_fields) == set(INFERRED_FIELDS)
+    assert "D1 cross-check passed on 6 trials" in s.sidecar.notes
 
 
 def test_the_random_delay_session_keeps_unmapped_values_as_nan(raw: dict[str, Path]) -> None:
@@ -109,6 +121,63 @@ def test_the_random_delay_session_keeps_unmapped_values_as_nan(raw: dict[str, Pa
     )  # fmt: skip
     assert np.isnan(tag["perturbation_power"])
     assert _reasons(s, 4)["t_go"] == "not_stored"
+    assert _reasons(s, 4)["perturbation_power"] == "no_power_token"
+    assert _inferred(_row(s, 3)) == pytest.approx((2.6, 0.6, 0.4))
+    assert _row(s, 3)["perturbation_power"] == pytest.approx(0.1)
+    latter = _row(s, 7)  # half_delay_latter: onset = Delay_start + 1.0 s (D-38)
+    assert _inferred(latter) == pytest.approx((3.6, 0.6, 0.4))
+    expected = {  # trial -> (site, power reason, inferred reason)
+        4: ("alm_left", "no_power_token", "protocol_not_described"),
+        5: ("_no_sound", "no_power_token", "protocol_not_described"),
+        6: ("alm_left", "power_token_undefined", "protocol_not_described"),
+        7: ("alm_both", "power_token_undefined", None),
+        8: ("alm_both", "power_token_undefined", "protocol_not_described"),
+    }
+    for trial, (site, power_reason, timing_reason) in expected.items():
+        why = _reasons(s, trial)
+        assert _row(s, trial)["perturbation_site"] == site
+        assert why["perturbation_power"] == power_reason
+        assert why.get("perturbation_onset_s_inferred") == timing_reason
+    assert "1 perturbed trials carry a NaN stim_trial_vector" in s.sidecar.notes
+
+
+def test_analysis_exclusions_follow_the_rulings(raw: dict[str, Path]) -> None:
+    def excluded(relative: str) -> dict[str, list[int]]:
+        s = _load(raw, relative)
+        masks = inagaki2019.analysis_exclusions(s)
+        return {k: s.trials["trial_id"][m].tolist() for k, m in masks.items()}
+
+    assert excluded(FIXED) == {"E1": [5], "E2": [], "E3": [6]}
+    assert excluded(RANDOM) == {"E1": [4], "E2": [5], "E3": []}
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        ("Trial_types_of_response_vector", 2, 2.0, "Trial_types_of_response_vector on trials [2]"),
+        ("stim_trial_vector", 3, 0.0, "stim_trial_vector on trials [3]"),
+        ("stim_trial_vector", 1, 4.0, "stim_trial_vector on trials [1]"),
+    ],
+    ids=["response code", "perturbed with code 0", "undisturbed with a code"],
+)
+def test_the_loader_refuses_codes_that_disagree_with_labels(
+    raw: dict[str, Path], monkeypatch: pytest.MonkeyPatch, case: tuple[str, int, float, str]
+) -> None:
+    """Loader decision D1: the numeric codes are cross-checked against the text labels."""
+    field, trial, value, which = case
+    real = inagaki2019.loadmat
+
+    def tampered(*args: Any, **kwargs: Any) -> Any:
+        data = real(*args, **kwargs)
+        for unit in data["unit"]:  # every unit, so the units still agree with each other
+            codes = np.array(getattr(unit.Behavior, field), dtype=float)
+            codes[trial - 1] = value
+            setattr(unit.Behavior, field, codes)
+        return data
+
+    monkeypatch.setattr(inagaki2019, "loadmat", tampered)
+    with pytest.raises(inagaki2019.InagakiError, match=re.escape(which)):
+        _load(raw, FIXED)
 
 
 def test_the_loader_refuses_a_file_that_differs_from_the_manifest(
