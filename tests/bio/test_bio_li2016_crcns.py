@@ -1,0 +1,145 @@
+"""The Li 2016 CRCNS loader, on a synthetic session written by make_fixtures.py."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from intention.bio.data import li2016
+from intention.bio.data.format import DERIVED_FIELDS, Session, problems
+from intention.bio.data.registry import Manifest, record_files, save_manifest
+
+FIXTURES = Path(__file__).parent / "fixtures" / "li2016"
+SESSION = f"{li2016.SESSION_DIR}/data_structure_ANM000001_20200101.mat"
+
+
+@pytest.fixture
+def raw(tmp_path: Path) -> dict[str, Path]:
+    root = tmp_path / "raw"
+    shutil.copytree(FIXTURES / "crcns", root / "li2016" / "crcns")
+    manifest = tmp_path / "manifest.json"
+    save_manifest(record_files(Manifest(), root, li2016.source_paths(SESSION)), manifest)
+    return {"root": root, "manifest": manifest}
+
+
+def _load(raw: dict[str, Path]) -> Session:
+    return li2016.load_session(SESSION, raw_root=raw["root"], manifest_path=raw["manifest"])
+
+
+def _row(s: Session, trial: int) -> dict[str, Any]:
+    t = s.trials
+    i = int(np.flatnonzero(t["trial_id"] == trial)[0])
+    return {name: t[name][i].item() for name in t.dtype.names or ()}
+
+
+def _reasons(s: Session, trial: int) -> dict[str, str]:
+    return {f: r for t, f, r in s.nan_reasons.tolist() if t == trial}
+
+
+def test_the_session_is_valid_and_names_its_sources(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert problems(s) == []
+    sc = s.sidecar
+    assert (sc.session_id, sc.subject_id, sc.session_date) == (
+        "ANM000001_20200101", "ANM000001", "2020-01-01",
+    )  # fmt: skip
+    assert sc.opsin_status == "VGAT-ChR2 per the CRCNS metadata (VGAT-ChR2-EYFP)"
+    assert [f.path for f in sc.source_files] == li2016.source_paths(SESSION)
+    assert set(sc.derived_fields) == set(DERIVED_FIELDS)
+    assert "1 units have spikes on more than one channel, 1 spikes" in sc.notes
+    assert "1 spikes name a trial that trialIds does not hold" in sc.notes
+
+
+def test_units_take_the_main_channel_and_the_cell_type(raw: dict[str, Path]) -> None:
+    u = _load(raw).units
+    assert u["channel"].tolist() == [3, 7]
+    assert u["cell_type"].tolist() == ["pyramidal", "unclassified"]
+    assert u["hemisphere"].tolist() == ["left", "left"]
+    assert np.isnan(u["depth_um"]).all()
+
+
+def test_outcomes_follow_the_rows_and_performing_follows_good_trials(
+    raw: dict[str, Path],
+) -> None:
+    t = _load(raw).trials
+    assert t["outcome"].tolist() == [
+        "correct", "early_lick", "incorrect", "no_response", "unknown", "correct", "correct",
+    ]  # fmt: skip
+    assert t["lick_side_actual"].tolist() == [
+        "right", "left", "left", "none", "unknown", "right", "left",
+    ]  # fmt: skip
+    assert t["performing"].tolist() == ["yes", "yes", "yes", "yes", "no", "no", "yes"]
+
+
+def test_sites_come_from_the_code_descriptions(raw: dict[str, Path]) -> None:
+    t = _load(raw).trials
+    assert t["perturbation_site"].tolist() == [
+        "none", "alm_left", "alm_both", "alm_left", "none", "alm_right", "alm_right",
+    ]  # fmt: skip
+    assert str(t["perturbation_label_raw"][6]).startswith('"9"--  Right ALM (ipsilateral)')
+
+
+def test_a_step_with_a_ramp_gives_onset_full_power_ramp_and_peak(raw: dict[str, Path]) -> None:
+    row = _row(_load(raw), 2)
+    derived = [row[name] for name in DERIVED_FIELDS]
+    # Full power 1.805 to 2.205 s, then a linear ramp to 0 over 0.1 s (1 kHz samples):
+    # 90% of the peak is passed 0.01 s into the ramp and 10% at 0.09 s.
+    assert derived == pytest.approx([1.805, 0.41, 0.08, 4.0], abs=0.0015)
+
+
+def test_modulated_light_is_followed_to_within_one_cycle(raw: dict[str, Path]) -> None:
+    row = _row(_load(raw), 3)
+    onset, full, ramp, peak = (row[name] for name in DERIVED_FIELDS)
+    assert 1.8 <= onset <= 1.805
+    assert 2.375 <= onset + full <= 2.4  # the last crest of a 40 Hz sinusoid ending at 2.4 s
+    assert ramp < 0.025 and peak == pytest.approx(12.0, abs=0.05)
+
+
+def test_missing_and_infinite_traces_get_reasons(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert {_reasons(s, 4)[name] for name in DERIVED_FIELDS} == {"trace_missing"}
+    assert {_reasons(s, 6)[name] for name in DERIVED_FIELDS} == {"trace_not_finite"}
+    assert _reasons(s, 2)["perturbation_power"] == "no_power_token"
+    assert _reasons(s, 2)["perturbation_onset_s_inferred"] == "derived_instead"
+    assert _reasons(s, 5)["t_sample_start"] == "not_stored"
+
+
+def test_spikes_are_timed_from_their_trial_start(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert s.spike_trial_id.tolist() == [1, 1, 2, 2, 3, 5, 6]
+    assert s.spike_time_s == pytest.approx([0.6, 2.0, 0.6, 2.0, 1.0, 0.5, -0.02])
+
+
+def test_exclusions_e5_and_e6(raw: dict[str, Path]) -> None:
+    masks = li2016.analysis_exclusions(_load(raw))
+    assert np.flatnonzero(masks["E5"]).tolist() == [4, 5]  # rows of trials 5 and 6
+    assert np.flatnonzero(masks["E6"]).tolist() == [3]  # trial 4, code -2
+
+
+@pytest.mark.parametrize(
+    ("rel", "power", "expected"),
+    [
+        (np.empty(0), np.empty(0), "trace_missing"),
+        (np.arange(3.0), np.full(3, np.nan), "trace_not_finite"),
+        (np.arange(3.0), np.array([0.0, 0.05, 0.0]), "no_light_in_trace"),
+        (np.arange(5.0), np.array([0.0, 2.0, 2.0, 1.0, 0.0]), (1.0, 1.0, 1.0, 2.0)),
+    ],
+    ids=["no samples", "not finite", "below the floor", "a short step"],
+)
+def test_derive_light(rel: Any, power: Any, expected: Any) -> None:
+    assert li2016.derive_light(rel, power) == expected
+
+
+def test_parse_codes_reads_sites_and_keeps_lines() -> None:
+    codes = li2016.parse_codes(np.array([
+        '"0"--non-stimulation trials;',
+        '"7"--  Bilateral; Early delay; 1 spot, 800ms (200ms ramp offset);',
+        '"11"-- CCX, Right ALM (contralateral); Early delay; 1 spot, 800ms (200ms ramp offset);',
+        '"NaN and others"--discard',
+    ]))  # fmt: skip
+    assert {c: site for c, (site, _) in codes.items()} == {7: "alm_both", 11: "alm_right"}
+    assert li2016.code_of(codes[11][1]) == 11 and li2016.code_of("") == 0

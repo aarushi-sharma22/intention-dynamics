@@ -95,7 +95,8 @@ select, input[type=range] { font: inherit; }
 
 <section id="explore">
   <h2>Explore the recordings</h2>
-  <p class="intro">Pick a session and a trial to see every unit's spikes. The other two views show one session's population activity over time and how many units each session recorded together.</p>
+  <p class="intro">Pick a dataset, a session and a trial to see every unit's spikes. The other two views show one session's population activity over time and how many units each session recorded together.</p>
+  <div class="controls"><label>Dataset <select id="x-dataset"></select></label></div>
   <h3>One trial</h3>
   <div class="controls">
     <label>Session <select id="r-session"></select></label>
@@ -236,8 +237,9 @@ if (only) {
   let s = "";
   for (const c of D.cards) {
     const e = c.entry, sum = c.summary;
-    s += `<div class="card"><h3>${esc(c.key)}</h3><div class="small">${esc(e.citation)}</div>`;
-    s += `<div class="small">Licence ${esc(e.licence)}. Downloaded ${esc(e.date_downloaded || "not yet")}.</div>`;
+    const src = c.source;
+    s += `<div class="card"><h3>${esc(c.key)}</h3><div class="small">${esc(src.citation)}</div>`;
+    s += `<div class="small">Licence ${esc(src.licence)}. Downloaded ${esc(src.date_downloaded || "not yet")}.</div>`;
     if (sum && typeof sum === "object") {
       s += `<div class="stats"><span>Sessions</span><b>${sum.sessions}</b><span>Units</span><b>${sum.units.toLocaleString()}</b>`;
       s += `<span>Trials</span><b>${sum.trials.toLocaleString()}</b><span>Silenced trials</span><b>${sum.perturbed.toLocaleString()}</b></div>`;
@@ -247,7 +249,7 @@ if (only) {
       for (const r of sum.sessions_table) s += `<tr><td>${esc(r.session)}</td><td>${esc(r.mouse)}</td><td>${esc(r.date)}</td><td>${r.units}</td><td>${r.units_min}</td><td>${r.trials}</td><td>${r.perturbed}</td>${Object.keys(sum.exclusions).map((k) => "<td>" + r[k] + "</td>").join("")}<td>${esc(r.opsin)}</td></tr>`;
       s += `</table></div></details>`;
     } else {
-      s += `<p>No processed sessions yet. The per-trial silencing labels come from the CRCNS copy first (D-53).</p>`;
+      s += `<p>No processed sessions yet.</p>`;
       s += `<details><summary>Registry notes</summary><p class="small">${esc(e.notes || "")}</p></details>`;
     }
     s += "</div>";
@@ -255,97 +257,111 @@ if (only) {
   document.getElementById("data-cards").innerHTML = s;
 })();
 
-// One trial
+// Explore the recordings: one dataset at a time
 (function () {
-  const ds = Object.keys(D.raster)[0];
-  if (!ds) return;
-  const sessions = D.raster[ds];
-  const sSel = document.getElementById("r-session"), tSel = document.getElementById("r-trial");
-  sSel.innerHTML = Object.keys(sessions).map((k) => `<option>${esc(k)}</option>`).join("");
-  function fillTrials() {
-    const trials = sessions[sSel.value].trials;
-    tSel.innerHTML = trials.map((t, i) => `<option value="${i}">trial ${t.id}: ${esc(t.side)}, ${esc(t.outcome)}${t.perturbed ? ", silenced" : ""}</option>`).join("");
+  const dsSel = document.getElementById("x-dataset");
+  const names = Object.keys(D.raster);
+  if (!names.length) return;
+  dsSel.innerHTML = names.map((k) => `<option>${esc(k)}</option>`).join("");
+  const unitsNote = document.getElementById("units-note").textContent;
+
+  function initRaster(ds) {
+    const sessions = D.raster[ds];
+    const sSel = document.getElementById("r-session"), tSel = document.getElementById("r-trial");
+    sSel.innerHTML = Object.keys(sessions).map((k) => `<option>${esc(k)}</option>`).join("");
+    function draw() {
+      const sess = sessions[sSel.value], t = sess.trials[+tSel.value];
+      const x = [], y = [];
+      t.spikes.forEach((bins, unit) => bins.forEach((b) => { y.push(unit); x.push((b + 0.5) * D.meta.raster_bin_s); }));
+      const shapes = [], top = sess.units - 0.5;
+      if (t.sample !== null && t.delay !== null) shapes.push({type: "rect", x0: t.sample, x1: t.delay, y0: -0.5, y1: top, fillcolor: css("--sample"), line: {width: 0}, layer: "below"});
+      if (t.delay !== null && t.go !== null) shapes.push({type: "rect", x0: t.delay, x1: t.go, y0: -0.5, y1: top, fillcolor: css("--shade"), line: {width: 0}, layer: "below"});
+      if (t.go !== null) shapes.push({type: "line", x0: t.go, x1: t.go, y0: -0.5, y1: top, line: {color: css("--fg"), width: 1}});
+      let note = "Blue band: sample. Orange band: delay. Thin line: go cue. ";
+      const bar = (window, how) => {
+        const [on, full, ramp] = window;
+        shapes.push({type: "rect", x0: on, x1: on + full, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
+        shapes.push({type: "rect", x0: on + full, x1: on + full + ramp, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), opacity: 0.4, line: {width: 0}});
+        note += `Bar above the spikes: silencing, ${how}, with the ramp-down lighter. `;
+      };
+      if (t.stored) {
+        shapes.push({type: "rect", x0: t.stored[0], x1: t.stored[1], y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
+        note += "Bar above the spikes: silencing, known from the times stored in the file. ";
+      } else if (t.derived) {
+        bar(t.derived, "measured from the laser trace stored in the file (rule C6)");
+      } else if (t.inferred) {
+        bar(t.inferred, "inferred from the label (D-38)");
+      } else if (t.perturbed) {
+        note += "This trial was silenced, but its timing is neither stored, measured nor inferred. ";
+      }
+      note += `Label: ${t.label || "none"}. A tick marks a ${D.meta.raster_bin_s * 1000} ms bin with at least one spike, display only. `;
+      note += `To keep the page small it holds up to ${D.meta.raster_trials_per_session} trials per session: two correct undisturbed trials per side, two silenced trials with known timing and two other silenced trials, where the session has them.`;
+      document.getElementById("raster-note").textContent = note;
+      Plotly.react("raster", [{x, y, type: "scatter", mode: "markers", marker: {symbol: "line-ns-open", size: 6, color: css("--fg")}, hoverinfo: "skip"}],
+        layout({shapes, showlegend: false, xaxis: axis({title: "time from trial start (s)", zeroline: false}), yaxis: axis({title: "unit", range: [-1, sess.units + 1.5]})}), CONFIG);
+    }
+    function fillTrials() {
+      const trials = sessions[sSel.value].trials;
+      tSel.innerHTML = trials.map((t, i) => `<option value="${i}">trial ${t.id}: ${esc(t.side)}, ${esc(t.outcome)}${t.perturbed ? ", silenced" : ""}</option>`).join("");
+      draw();
+    }
+    sSel.onchange = fillTrials;
+    tSel.onchange = draw;
+    fillTrials();
+  }
+
+  function initPca(ds) {
+    const sessions = D.pca[ds] || {};
+    const sSel = document.getElementById("p-session"), slider = document.getElementById("p-time");
+    const keys = Object.keys(sessions);
+    sSel.innerHTML = keys.map((k) => `<option>${esc(k)}</option>`).join("");
+    if (!keys.length) { Plotly.purge("pca"); document.getElementById("pca-note").textContent = "No session of this dataset has enough trials for this view."; return; }
+    // Open on the session with the most trials on its rarer side, so both colours show.
+    const rarer = (k) => Math.min(...["left", "right"].map((side) => sessions[k].trials.filter((tr) => tr.side === side).length));
+    sSel.value = keys.reduce((a, b) => (rarer(b) > rarer(a) ? b : a));
+    function draw() {
+      const v = sessions[sSel.value], n = +slider.value;
+      slider.max = v.t.length;
+      const traces = v.trials.map((tr) => ({
+        type: "scatter3d", mode: "lines", x: v.t.slice(0, n), y: tr.pc1.slice(0, n), z: tr.pc2.slice(0, n),
+        line: {color: tr.side === "left" ? css("--left") : css("--right"), width: 3}, opacity: 0.6,
+        name: tr.side, legendgroup: tr.side, showlegend: false, hoverinfo: "skip",
+      }));
+      traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--left")}, name: "lick-left correct"});
+      traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--right")}, name: "lick-right correct"});
+      document.getElementById("p-time-label").textContent = `up to ${v.t[n - 1].toFixed(2)} s from the go cue`;
+      document.getElementById("pca-note").textContent =
+        `${v.trials_used} undisturbed correct trials in this session had every unit recording. The components are fitted on all of them and ${v.trials.length} are drawn` +
+        (v.trials.length < v.trials_used ? `, the first ${D.meta.pca_trials_per_side} per side in the file. ` : ". ") +
+        `The two axes after time are the first two principal components of binned firing (${(v.explained[0] * 100).toFixed(0)}% and ${(v.explained[1] * 100).toFixed(0)}% of the variance). ` +
+        `Display only: no preregistered setting, and no choice direction is computed. Bin width ${D.meta.pca_bin_s} s, display only.`;
+      const scene = {xaxis: axis({title: "time from go cue (s)", range: [v.t[0], v.t[v.t.length - 1]]}), yaxis: axis({title: "PC1"}), zaxis: axis({title: "PC2"})};
+      Plotly.react("pca", traces, layout({margin: {l: 0, r: 0, t: 0, b: 0},
+        scene: Object.assign(scene, {aspectratio: {x: 2, y: 1, z: 1}, camera: {eye: {x: 0.4, y: -2.2, z: 0.9}}}),
+        legend: {x: 0, y: 1}}), CONFIG);
+    }
+    sSel.onchange = () => { slider.value = sessions[sSel.value].t.length; draw(); };
+    slider.oninput = draw;
+    slider.value = sessions[sSel.value].t.length;
     draw();
   }
-  function draw() {
-    const sess = sessions[sSel.value], t = sess.trials[+tSel.value];
-    const x = [], y = [];
-    t.spikes.forEach((bins, unit) => bins.forEach((b) => { y.push(unit); x.push((b + 0.5) * D.meta.raster_bin_s); }));
-    const shapes = [], top = sess.units - 0.5;
-    if (t.sample !== null && t.delay !== null) shapes.push({type: "rect", x0: t.sample, x1: t.delay, y0: -0.5, y1: top, fillcolor: css("--sample"), line: {width: 0}, layer: "below"});
-    if (t.delay !== null && t.go !== null) shapes.push({type: "rect", x0: t.delay, x1: t.go, y0: -0.5, y1: top, fillcolor: css("--shade"), line: {width: 0}, layer: "below"});
-    if (t.go !== null) shapes.push({type: "line", x0: t.go, x1: t.go, y0: -0.5, y1: top, line: {color: css("--fg"), width: 1}});
-    let note = "Blue band: sample. Orange band: delay. Thin line: go cue. ";
-    if (t.stored) {
-      shapes.push({type: "rect", x0: t.stored[0], x1: t.stored[1], y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
-      note += "Bar above the spikes: silencing, known from the times stored in the file. ";
-    } else if (t.inferred) {
-      const [on, full, ramp] = t.inferred;
-      shapes.push({type: "rect", x0: on, x1: on + full, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), line: {width: 0}});
-      shapes.push({type: "rect", x0: on + full, x1: on + full + ramp, y0: top + 0.3, y1: top + 1.3, fillcolor: css("--accent"), opacity: 0.4, line: {width: 0}});
-      note += "Bar above the spikes: silencing, inferred from the label (D-38), with the ramp-down lighter. ";
-    } else if (t.perturbed) {
-      note += "This trial was silenced, but its timing is not stored and was not inferred. ";
-    }
-    note += `Label: ${t.label || "none"}. A tick marks a ${D.meta.raster_bin_s * 1000} ms bin with at least one spike, display only. `;
-    note += `To keep the page small it holds up to ${D.meta.raster_trials_per_session} trials per session: two correct undisturbed trials per side, two silenced trials with inferred timing and two other silenced trials, where the session has them.`;
-    document.getElementById("raster-note").textContent = note;
-    Plotly.react("raster", [{x, y, type: "scatter", mode: "markers", marker: {symbol: "line-ns-open", size: 6, color: css("--fg")}, hoverinfo: "skip"}],
-      layout({shapes, showlegend: false, xaxis: axis({title: "time from trial start (s)", zeroline: false}), yaxis: axis({title: "unit", range: [-1, sess.units + 1.5]})}), CONFIG);
-  }
-  sSel.addEventListener("change", fillTrials);
-  tSel.addEventListener("change", draw);
-  fillTrials();
-})();
 
-// Population activity over time
-(function () {
-  const ds = Object.keys(D.pca)[0];
-  if (!ds) return;
-  const sessions = D.pca[ds];
-  const sSel = document.getElementById("p-session"), slider = document.getElementById("p-time");
-  sSel.innerHTML = Object.keys(sessions).map((k) => `<option>${esc(k)}</option>`).join("");
-  // Open on the session with the most trials on its rarer side, so both colours show.
-  const rarer = (k) => Math.min(...["left", "right"].map((side) => sessions[k].trials.filter((tr) => tr.side === side).length));
-  sSel.value = Object.keys(sessions).reduce((a, b) => (rarer(b) > rarer(a) ? b : a));
-  function draw() {
-    const v = sessions[sSel.value], n = +slider.value;
-    slider.max = v.t.length;
-    const traces = v.trials.map((tr) => ({
-      type: "scatter3d", mode: "lines", x: v.t.slice(0, n), y: tr.pc1.slice(0, n), z: tr.pc2.slice(0, n),
-      line: {color: tr.side === "left" ? css("--left") : css("--right"), width: 3}, opacity: 0.6,
-      name: tr.side, legendgroup: tr.side, showlegend: false, hoverinfo: "skip",
-    }));
-    traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--left")}, name: "lick-left correct"});
-    traces.push({type: "scatter3d", mode: "markers", x: [null], y: [null], z: [null], marker: {color: css("--right")}, name: "lick-right correct"});
-    document.getElementById("p-time-label").textContent = `up to ${v.t[n - 1].toFixed(2)} s from the go cue`;
-    document.getElementById("pca-note").textContent =
-      `${v.trials_used} undisturbed correct trials in this session had every unit recording. The components are fitted on all of them and ${v.trials.length} are drawn` +
-      (v.trials.length < v.trials_used ? `, the first ${D.meta.pca_trials_per_side} per side in the file. ` : ". ") +
-      `The two axes after time are the first two principal components of binned firing (${(v.explained[0] * 100).toFixed(0)}% and ${(v.explained[1] * 100).toFixed(0)}% of the variance). ` +
-      `Display only: no preregistered setting, and no choice direction is computed. Bin width ${D.meta.pca_bin_s} s, display only.`;
-    const scene = {xaxis: axis({title: "time from go cue (s)", range: [v.t[0], v.t[v.t.length - 1]]}), yaxis: axis({title: "PC1"}), zaxis: axis({title: "PC2"})};
-    Plotly.react("pca", traces, layout({margin: {l: 0, r: 0, t: 0, b: 0},
-      scene: Object.assign(scene, {aspectratio: {x: 2, y: 1, z: 1}, camera: {eye: {x: 0.4, y: -2.2, z: 0.9}}}),
-      legend: {x: 0, y: 1}}), CONFIG);
+  function initUnits(ds) {
+    const card = D.cards.find((c) => c.key === ds && c.summary && typeof c.summary === "object");
+    if (!card) return;
+    const rows = card.summary.sessions_table;
+    Plotly.react("units", [
+      {type: "bar", name: "units in file", x: rows.map((r) => r.session), y: rows.map((r) => r.units), marker: {color: css("--accent")}},
+      {type: "bar", name: "fewest on one trial", x: rows.map((r) => r.session), y: rows.map((r) => r.units_min), marker: {color: css("--grey")}},
+    ], layout({barmode: "group", xaxis: axis({tickangle: -60, tickfont: {size: 9}}), yaxis: axis({title: "units"}), margin: {l: 50, r: 10, t: 10, b: 110}, legend: {orientation: "h", y: 1.1}}), CONFIG);
+    const none = rows.filter((r) => r.units_min === 0).map((r) => r.session);
+    const where = none.length > 5 ? `${none.length} of the ${rows.length} sessions` : none.join(", ");
+    document.getElementById("units-note").textContent = unitsNote + (none.length ? ` In ${where} at least one trial has no unit recording, so the grey bar is zero.` : "");
   }
-  sSel.addEventListener("change", () => { slider.value = sessions[sSel.value].t.length; draw(); });
-  slider.addEventListener("input", draw);
-  slider.value = sessions[sSel.value].t.length;
-  draw();
-})();
 
-// Units recorded together
-(function () {
-  const card = D.cards.find((c) => c.summary && typeof c.summary === "object");
-  if (!card) return;
-  const rows = card.summary.sessions_table;
-  Plotly.newPlot("units", [
-    {type: "bar", name: "units in file", x: rows.map((r) => r.session), y: rows.map((r) => r.units), marker: {color: css("--accent")}},
-    {type: "bar", name: "fewest on one trial", x: rows.map((r) => r.session), y: rows.map((r) => r.units_min), marker: {color: css("--grey")}},
-  ], layout({barmode: "group", xaxis: axis({tickangle: -60, tickfont: {size: 9}}), yaxis: axis({title: "units"}), margin: {l: 50, r: 10, t: 10, b: 110}, legend: {orientation: "h", y: 1.1}}), CONFIG);
-  const none = rows.filter((r) => r.units_min === 0).map((r) => r.session);
-  if (none.length) document.getElementById("units-note").textContent += ` In ${none.join(", ")} at least one trial has no unit recording, so the grey bar is zero.`;
+  function show(ds) { initRaster(ds); initPca(ds); initUnits(ds); }
+  dsSel.onchange = () => show(dsSel.value);
+  show(dsSel.value);
 })();
 
 // Decisions and open questions

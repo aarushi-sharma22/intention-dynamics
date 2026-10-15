@@ -38,7 +38,7 @@ from typing import Any
 import numpy as np
 import yaml
 
-from intention.bio.data import inagaki2019
+from intention.bio.data import inagaki2019, li2016
 from intention.bio.data.format import read_session
 from intention.bio.reports.datacard import group_of, spanning
 
@@ -71,16 +71,34 @@ def need(path: Path) -> str:
 # --- stage 1: recordings ---------------------------------------------------------------------
 
 
+#: Each dataset's loader module and the folder its session files sit in, under its raw folder.
+DATASETS = {
+    "inagaki2019": (inagaki2019, "SiliconProbeData"),
+    "li2016": (li2016, "crcns/alm-3/data"),
+}
+#: The registry source each dataset's processed sessions come from, when not its main entry.
+PROCESSED_FROM = {"li2016": "CRCNS alm-3"}
+
+
+def _timed(t: Any) -> Any:
+    """Perturbed trials whose silencing window is known: inferred by a rule or derived from
+    a laser trace."""
+    return t["perturbed"] & (
+        np.isfinite(t["perturbation_onset_s_inferred"])
+        | np.isfinite(t["perturbation_onset_s_derived"])
+    )
+
+
 def _pick_raster_trials(session: Any) -> list[int]:
     """Up to RASTER_TRIALS rows: two correct undisturbed trials per side, two perturbed trials
-    with inferred timing, then two other perturbed trials, filled from the start."""
+    with a known window, then two other perturbed trials, filled from the start."""
     t = session.trials
     regular = ~t["perturbed"] & (t["outcome"] == "correct") & np.isfinite(t["t_go"])
     groups = [
         np.flatnonzero(regular & (t["lick_side_instructed"] == "left")),
         np.flatnonzero(regular & (t["lick_side_instructed"] == "right")),
-        np.flatnonzero(t["perturbed"] & np.isfinite(t["perturbation_onset_s_inferred"])),
-        np.flatnonzero(t["perturbed"] & ~np.isfinite(t["perturbation_onset_s_inferred"])),
+        np.flatnonzero(_timed(t)),
+        np.flatnonzero(t["perturbed"] & ~_timed(t)),
     ]
     rows: list[int] = []
     for g in groups:
@@ -127,6 +145,13 @@ def _raster(session: Any) -> dict[str, Any]:
                     _num(t["perturbation_onset_s_inferred"][row]),
                     _num(t["perturbation_full_power_s_inferred"][row]),
                     _num(t["perturbation_ramp_s_inferred"][row]),
+                ],
+                "derived": None
+                if not np.isfinite(t["perturbation_onset_s_derived"][row])
+                else [
+                    _num(t["perturbation_onset_s_derived"][row]),
+                    _num(t["perturbation_full_power_s_derived"][row]),
+                    _num(t["perturbation_ramp_s_derived"][row]),
                 ],
                 "spikes": spikes,
             }
@@ -181,24 +206,24 @@ def _pca(session: Any, spanning: np.ndarray) -> dict[str, Any] | None:
     }
 
 
-def refresh_recordings() -> None:
-    datasets: dict[str, Any] = {}
-    folder = ROOT / "data" / "processed" / "inagaki2019"
-    files = sorted(folder.glob("*.npz"))
+def _summarise(name: str) -> dict[str, Any] | None:
+    """The card counts, sessions table, raster trials and PCA views of one dataset, or None
+    when it has no processed sessions."""
+    module, source_dir = DATASETS[name]
+    files = sorted((ROOT / "data" / "processed" / name).glob("*.npz"))
     if not files:
-        raise SourceError(f"{folder.relative_to(ROOT)} holds no processed sessions")
+        return None
     rows, raster, pca = [], {}, {}
     totals: Counter[str] = Counter()
     for path in files:
         s = read_session(path)
         sid = s.sidecar.session_id
         span = spanning(s)
-        masks = inagaki2019.analysis_exclusions(s)
-        excluded = {k: int(m.sum()) for k, m in masks.items()}
+        excluded = {k: int(m.sum()) for k, m in module.analysis_exclusions(s).items()}
         rows.append(
             {
                 "session": sid,
-                "folder": group_of(s, "inagaki2019", "SiliconProbeData"),
+                "folder": group_of(s, name, source_dir),
                 "mouse": s.sidecar.subject_id,
                 "date": s.sidecar.session_date,
                 "units": len(s.units),
@@ -214,19 +239,23 @@ def refresh_recordings() -> None:
         view = _pca(s, span)
         if view is not None:
             pca[sid] = view
-    datasets["inagaki2019"] = {
+    return {
         "sessions": len(rows),
         "units": sum(r["units"] for r in rows),
         "trials": sum(r["trials"] for r in rows),
         "perturbed": sum(r["perturbed"] for r in rows),
         "exclusions": dict(totals),
-        "exclusion_rules": {k: v[1] for k, v in inagaki2019.ANALYSIS_EXCLUSIONS.items()},
+        "exclusion_rules": {k: v[1] for k, v in module.ANALYSIS_EXCLUSIONS.items()},
         "sessions_table": rows,
         "raster": raster,
         "pca": pca,
     }
-    li = ROOT / "data" / "processed" / "li2016"
-    datasets["li2016"] = None if not any(li.glob("*.npz")) else "processed but not yet summarised"
+
+
+def refresh_recordings() -> None:
+    datasets = {name: _summarise(name) for name in DATASETS}
+    if not any(datasets.values()):
+        raise SourceError("data/processed holds no processed sessions")
     meta = {
         "raster_bin_s": RASTER_BIN_S,
         "raster_trials_per_session": RASTER_TRIALS,
@@ -480,7 +509,17 @@ def registry_cards(recordings: dict[str, Any]) -> list[dict[str, Any]]:
         summary = recordings["datasets"][key]
         if isinstance(summary, dict):  # the views below carry raster and PCA themselves
             summary = {k: v for k, v in summary.items() if k not in ("raster", "pca")}
-        cards.append({"key": key, "entry": entry, "summary": summary})
+        source = entry
+        if key in PROCESSED_FROM:
+            named = [
+                x for x in entry.get("additional_sources") or [] if x["name"] == PROCESSED_FROM[key]
+            ]
+            if not named:
+                raise SourceError(
+                    f"data/registry.yaml lists no source {PROCESSED_FROM[key]!r} for {key}"
+                )
+            source = named[0]
+        cards.append({"key": key, "entry": entry, "source": source, "summary": summary})
     return cards
 
 

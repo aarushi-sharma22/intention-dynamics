@@ -13,6 +13,7 @@ import pytest
 from pydantic import ValidationError
 
 from intention.bio.data.format import (
+    DERIVED_FIELDS,
     INFERRED_FIELDS,
     TRIAL_FIELDS,
     FormatError,
@@ -138,6 +139,28 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
         "inferred onset NaN without a reason",
         [("trials.perturbation_onset_s_inferred", 2, NAN)],
         "perturbation_onset_s_inferred: NaN without a reason code",
+    ),
+    ("unknown cell type", [("units.cell_type", 0, "interneuron")], "units.cell_type"),
+    ("bad performing flag", [("trials.performing", 0, "maybe")], "trials.performing"),
+    (
+        "negative derived ramp",
+        [("trials.perturbation_ramp_s_derived", 2, -0.08)],
+        "perturbation_ramp_s_derived: negative",
+    ),
+    (
+        "negative derived power",
+        [("trials.perturbation_power_derived", 2, -3.5)],
+        "perturbation_power_derived: negative",
+    ),
+    (
+        "derived onset on an undisturbed trial",
+        [("trials.perturbation_onset_s_derived", 0, 1.8)],
+        "perturbation_onset_s_derived: set on undisturbed trials",
+    ),
+    (
+        "derived power NaN without a reason",
+        [("trials.perturbation_power_derived", 2, NAN)],
+        "perturbation_power_derived: NaN without a reason code",
     ),
 ]
 
@@ -282,3 +305,20 @@ def test_every_inferred_field_names_its_source(
 ) -> None:
     columns["sidecar"]["inferred_fields"] = sources
     assert any(expected in p for p in problems(build(columns)))
+
+
+@pytest.mark.parametrize(
+    ("rules", "expected"),
+    [
+        ({"perturbation_onset_s_derived": "rule"}, "missing"),
+        ({**{n: "rule" for n in DERIVED_FIELDS}, "other_derived": "x"}, "unexpected"),
+        ({n: " " for n in DERIVED_FIELDS}, "no source given"),
+    ],
+    ids=["missing", "extra", "blank"],
+)
+def test_every_derived_field_names_its_rule(
+    columns: dict[str, Any], build: Build, rules: dict[str, str], expected: str
+) -> None:
+    columns["sidecar"]["derived_fields"] = rules
+    found = problems(build(columns))
+    assert any(p.startswith("sidecar.derived_fields") and expected in p for p in found), found

@@ -4,6 +4,7 @@ Writes reports/data_cards/<dataset>.md and its figures under reports/data_cards/
 Every raw file it reads is verified against data/manifest.json first.
 
     uv run python scripts/bio/build_data_cards.py inagaki2019
+    uv run python scripts/bio/build_data_cards.py li2016
 """
 
 from __future__ import annotations
@@ -13,11 +14,12 @@ import os
 import sys
 from collections import Counter
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import numpy as np
 
-from intention.bio.data import inagaki2019
+from intention.bio.data import inagaki2019, li2016
 from intention.bio.data.format import Session, read_session
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -62,10 +64,10 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
         "raw_fields": raw,
         "extra_columns": {
             "SI table units": si_text,
-            EXCLUDED_COLUMN: excluded_text(sessions),
+            EXCLUDED_COLUMN: excluded_text(sessions, inagaki2019),
         },
         "extra_sections": [
-            exclusions_section(sessions),
+            exclusions_section(sessions, inagaki2019),
             inferred_section(sessions),
             labels_section(sessions),
         ],
@@ -77,32 +79,36 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
     }
 
 
-EXCLUDED_COLUMN = "excluded " + " / ".join(inagaki2019.ANALYSIS_EXCLUSIONS)
+def excluded_column(module: ModuleType) -> str:
+    return "excluded " + " / ".join(module.ANALYSIS_EXCLUSIONS)
 
 
-def excluded_text(sessions: list[Session]) -> dict[str, str]:
+EXCLUDED_COLUMN = excluded_column(inagaki2019)
+
+
+def excluded_text(sessions: list[Session], module: ModuleType) -> dict[str, str]:
     out = {}
     for s in sessions:
-        masks = inagaki2019.analysis_exclusions(s)
+        masks = module.analysis_exclusions(s)
         out[s.sidecar.session_id] = " / ".join(str(int(m.sum())) for m in masks.values())
     return out
 
 
-def exclusions_section(sessions: list[Session]) -> tuple[str, str]:
-    totals = {rule: [0, 0] for rule in inagaki2019.ANALYSIS_EXCLUSIONS}
+def exclusions_section(sessions: list[Session], module: ModuleType) -> tuple[str, str]:
+    totals = {rule: [0, 0] for rule in module.ANALYSIS_EXCLUSIONS}
     for s in sessions:
-        for rule, mask in inagaki2019.analysis_exclusions(s).items():
+        for rule, mask in module.analysis_exclusions(s).items():
             totals[rule][0] += int(mask.sum())
             totals[rule][1] += int(mask.any())
     rows = [
         [rule, decision, what, totals[rule][0], totals[rule][1]]
-        for rule, (decision, what) in inagaki2019.ANALYSIS_EXCLUSIONS.items()
+        for rule, (decision, what) in module.ANALYSIS_EXCLUSIONS.items()
     ]
     body = (
         "These trials stay in the processed files. Every analysis set excludes them, by the "
-        f'rule named, and reports the count. The column "{EXCLUDED_COLUMN}" in the '
+        f'rule named, and reports the count. The column "{excluded_column(module)}" in the '
         "sessions table gives the count per session. Source: "
-        "`intention.bio.data.inagaki2019.analysis_exclusions` on the processed sessions.\n\n"
+        f"`{module.__name__}.analysis_exclusions` on the processed sessions.\n\n"
         + datacard.markdown_table(
             ["rule", "decision", "excludes", "trials", "sessions with any"], rows
         )
@@ -149,7 +155,213 @@ def labels_section(sessions: list[Session]) -> tuple[str, str]:
     return "Perturbed trials per raw label", body
 
 
-HOOKS = {"inagaki2019": inagaki_inputs}
+# --- Li 2016 --------------------------------------------------------------------------------
+
+
+def li_condition(session: Session) -> list[str]:
+    """Site and code of each perturbed trial, such as "alm_left, code 4"."""
+    t = session.trials
+    return [
+        f"{site}, code {li2016.code_of(str(label))}"
+        for site, label in zip(
+            t["perturbation_site"][t["perturbed"]],
+            t["perturbation_label_raw"][t["perturbed"]],
+            strict=True,
+        )
+    ]
+
+
+def li_codes_section(sessions: list[Session]) -> tuple[str, str]:
+    lines: dict[int, str] = {}
+    counts: Counter[tuple[int, str]] = Counter()
+    where: dict[int, set[str]] = {}
+    for s in sessions:
+        t = s.trials
+        for label, perf in zip(
+            t["perturbation_label_raw"][t["perturbed"]], t["performing"][t["perturbed"]],
+            strict=True,
+        ):  # fmt: skip
+            code = li2016.code_of(str(label))
+            lines[code] = str(label)
+            counts[code, str(perf)] += 1
+            where.setdefault(code, set()).add(s.sidecar.session_id)
+    rows = [
+        [code, f"`{lines[code]}`", counts[code, "yes"] + counts[code, "no"], counts[code, "yes"],
+         len(where[code])]
+        for code in sorted(lines, key=lambda c: (c < 0, abs(c)))
+    ]  # fmt: skip
+    body = (
+        "Each silencing code that occurs, with its line from the file's own description of "
+        "`PhotostimulationType`, verbatim (T-L13, T-L18). Codes 10 to 12 come from mice "
+        "with a cut corpus callosum (CCX). Negative codes are excluded by E6 (D-62).\n\n"
+        + datacard.markdown_table(
+            ["code", "description in the file", "trials", "performing trials", "sessions"], rows
+        )
+    )
+    return "Silencing codes", body
+
+
+def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
+    state: Counter[tuple[str, str]] = Counter()
+    per_code: dict[int, dict[str, list[float]]] = {}
+    for s in sessions:
+        t = s.trials
+        why = {
+            int(trial): r
+            for trial, f, r in s.nan_reasons.tolist()
+            if f == "perturbation_onset_s_derived"
+        }
+        for i in np.flatnonzero(t["perturbed"]):
+            trial = int(t["trial_id"][i])
+            reason = why.get(trial, "derived by rule C6")
+            state[reason, str(t["performing"][i])] += 1
+            if reason != "derived by rule C6":
+                continue
+            code = li2016.code_of(str(t["perturbation_label_raw"][i]))
+            d = per_code.setdefault(code, {"onset": [], "full": [], "ramp": [], "peak": []})
+            d["onset"].append(float(t["perturbation_onset_s_derived"][i] - t["t_delay_start"][i]))
+            d["full"].append(float(t["perturbation_full_power_s_derived"][i]))
+            d["ramp"].append(float(t["perturbation_ramp_s_derived"][i]))
+            d["peak"].append(float(t["perturbation_power_derived"][i]))
+
+    def spread(v: list[float], digits: int = 3) -> str:
+        a = np.asarray(v)
+        return f"{np.median(a):.{digits}f} ({a.min():.{digits}f} to {a.max():.{digits}f})"
+
+    state_rows = [[r, state[r, "yes"], state[r, "no"]] for r in sorted({k for k, _ in state})]
+    code_rows = [
+        [code, len(d["onset"]), spread(d["onset"]), spread(d["full"]), spread(d["ramp"]),
+         spread(d["peak"], 2)]
+        for code, d in sorted(per_code.items(), key=lambda kv: (kv[0] < 0, abs(kv[0])))
+    ]  # fmt: skip
+    rule = sessions[0].sidecar.derived_fields["perturbation_onset_s_derived"]
+    body = (
+        "The CRCNS files store the laser power on every trial as a trace (T-L14), so the four "
+        "`*_derived` fields hold the silencing timing and power measured from it. The stored "
+        "onset and offset, and the `*_inferred` fields, are NaN with a reason code (loader "
+        "decision C5). Silenced trials by the state of `perturbation_onset_s_derived` and "
+        "by `performing` (the other derived fields follow it):\n\n"
+        + datacard.markdown_table(["state", "performing", "not performing"], state_rows)
+        + "\n\nPer code, over the trials with derived timing: onset relative to the delay "
+        "start (`PoleOutTime`), the time at full power, the ramp-down and the peak, as median "
+        "(minimum to maximum).\n\n"
+        + datacard.markdown_table(
+            [
+                "code",
+                "trials",
+                "onset - delay start (s)",
+                "full power (s)",
+                "ramp (s)",
+                "peak (mW)",
+            ],
+            code_rows,
+        )
+        + f"\n\nThe rule, as every sidecar records it: {rule}"
+    )
+    return "Silencing timing derived from the laser trace (rule C6)", body
+
+
+def li_role_section(sessions: list[Session]) -> tuple[str, str]:
+    sites = ("alm_left", "alm_right", "alm_both")
+    per: list[dict[str, int]] = []
+    for s in sessions:
+        t = s.trials
+        ok = t["perturbed"] & (t["performing"] == "yes")
+        codes = np.array([li2016.code_of(str(x)) for x in t["perturbation_label_raw"]])
+        ok &= (codes > 0) & (codes < 10)
+        per.append({site: int((ok & (t["perturbation_site"] == site)).sum()) for site in sites})
+    rows = []
+    for n in (10, 20, 40):
+        one = sum(max(r["alm_left"], r["alm_right"]) >= n and r["alm_both"] >= n for r in per)
+        rows.append([f"at least {n}", *[sum(r[site] >= n for r in per) for site in sites], one])
+    body = (
+        "Li's Phase 1 role needs one-sided and two-sided silencing in the same sessions "
+        "(D-62). A silenced trial counts here when its code is positive and below 10 (not "
+        "CCX) and the mouse is performing. Sessions by such trials per site, from the "
+        "processed files. `reports/data_cards/li2016_silencing_counts.md` gives the same "
+        "count from the raw files, per session and per epoch, with the CCX sessions.\n\n"
+        + datacard.markdown_table(
+            ["threshold", "alm_left", "alm_right", "alm_both", "one-sided and bilateral"], rows
+        )
+    )
+    return "Sessions for Li's Phase 1 role", body
+
+
+def li_waveform_section(sessions: list[Session], pulses: dict[str, list[int]]) -> tuple[str, str]:
+    kinds: Counter[tuple[str, str]] = Counter()
+    for s in sessions:
+        counts = pulses.get(s.sidecar.session_id, [])
+        if not counts:
+            continue
+        kind = "1 to 5 rises" if float(np.median(counts)) <= 5 else "more than 5 rises"
+        kinds[kind, s.sidecar.opsin_status.split(" per ")[0]] += 1
+    opsins = sorted({o for _, o in kinds})
+    rows = [[k, *[kinds[k, o] for o in opsins]] for k in ("1 to 5 rises", "more than 5 rises")]
+    body = (
+        "How the light is delivered, read from the raw laser trace by "
+        "`intention.bio.data.li2016.light_pulses`: for each silenced trial with derived "
+        "timing, the number of times the power rises to 10% of the trial's peak. Sessions by "
+        "the median of that number. A step gives 1, and many rises mean modulated light "
+        "(T-L20). "
+        'The column "light pulses per trial" in the sessions table gives the median per '
+        "session.\n\n" + datacard.markdown_table(["median rises per trial", *opsins], rows)
+    )
+    return "Light waveform", body
+
+
+def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[str, Any]:
+    files = li2016.session_files(args.raw_root, args.manifest)
+    raw = li2016.raw_fields(files, raw_root=args.raw_root, manifest_path=args.manifest)
+    pulses = {
+        li2016.describe(f).session_id: li2016.light_pulses(
+            f, raw_root=args.raw_root, manifest_path=args.manifest
+        )
+        for f in files
+    }
+    regular: list[float] = []
+    for s in sessions:
+        t = s.trials
+        keep = np.isin(t["outcome"], datacard.REGULAR) & np.isfinite(t["delay_length_s"])
+        regular += t["delay_length_s"][keep].tolist()
+    cells = {
+        s.sidecar.session_id: " / ".join(
+            str(int((s.units["cell_type"] == c).sum())) for c in ("pyramidal", "FS", "unclassified")
+        )
+        for s in sessions
+    }
+    ccx = sum("surgicalManipulation Callosotomy" in s.sidecar.notes for s in sessions)
+    opsins = Counter(s.sidecar.opsin_status.split(" per ")[0] for s in sessions)
+    registry = load_registry(args.registry).datasets["li2016"]
+    crcns = next(x for x in registry.additional_sources if x.name == "CRCNS alm-3")
+    return {
+        # The processed sessions come from the CRCNS copy (D-53), so the card cites it.
+        "registry_entry": crcns.model_dump(mode="json"),
+        "raw_fields": raw,
+        "condition_of": li_condition,
+        "extra_columns": {
+            "units pyramidal / FS / unclassified": cells,
+            "light pulses per trial": {
+                k: f"{np.median(v):g}" if v else "none" for k, v in pulses.items()
+            },
+            excluded_column(li2016): excluded_text(sessions, li2016),
+        },
+        "extra_sections": [
+            exclusions_section(sessions, li2016),
+            li_codes_section(sessions),
+            li_derived_section(sessions),
+            li_waveform_section(sessions, pulses),
+            li_role_section(sessions),
+        ],
+        "prose": {
+            "n_vgat": str(opsins["VGAT-ChR2"]),
+            "n_reachr": str(opsins["ReaChR"]),
+            "n_ccx": str(ccx),
+            "delays": ", ".join(f"{v:g}" for v in sorted({round(x, 2) for x in regular})) + " s",
+        },
+    }
+
+
+HOOKS = {"inagaki2019": inagaki_inputs, "li2016": li_inputs}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -172,6 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     entry = load_registry(args.registry).datasets[args.dataset].model_dump(mode="json")
     n_files = len(load_manifest(args.manifest).dataset_files(args.dataset))
     hooks = HOOKS[args.dataset](spec, sessions, args)
+    entry = hooks.pop("registry_entry", entry)
     inputs = datacard.CardInputs(
         spec=spec, registry_entry=entry, sessions=sessions, manifest_files=n_files, **hooks
     )

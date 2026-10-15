@@ -208,3 +208,22 @@ the environment or `.env`, which it never prints, and downloads with resumption 
 check against CRCNS's own checksum file. Its tests run against a local fake of the CRCNS
 protocol, because CI has no account. The NWB reader and the DANDI client sit in a `bio`
 dependency group that `uv sync` installs by default and that Colab's pip skips.
+
+## Addendum, 2026-10-16: the format grows three kinds of field
+
+The processed Li sessions come from the CRCNS copy alone (D-63), and three things it holds
+had no place in the format.
+
+- Four `*_derived` trial fields hold the silencing onset, the time at full power, the
+  ramp-down and the peak power, measured from a laser trace by a stated rule (D-53). The
+  sidecar names the rule for each in `derived_fields`, as it names the rule behind each
+  `*_inferred` field. A dataset without a trace leaves them NaN with reason `no_trace`.
+- The trial field `performing` keeps the authors' flag for whether the mouse was doing the
+  task, as `yes`, `no` or `not_stored`. Li's flag and its outcome labels disagree on a few
+  trials (T-L21), so rule E5 reads the flag rather than the outcome.
+- The unit field `cell_type` keeps the authors' class, `pyramidal`, `FS`, `unclassified`,
+  or `unknown` where a dataset states none (T-L19).
+
+Five reason codes cover the derived fields: `derived_instead`, `no_trace`,
+`trace_missing`, `trace_not_finite` and `no_light_in_trace`. The Inagaki loader moved to
+version 4 to write the new fields, with no other change to its output.

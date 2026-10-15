@@ -66,18 +66,25 @@ def spanning(session: Session) -> npt.NDArray[np.int64]:
     return counts
 
 
-def summarise(session: Session, group: str) -> Row:
+def summarise(
+    session: Session, group: str, condition_of: Callable[[Session], list[str]] | None = None
+) -> Row:
+    """One sessions-table row. ``condition_of`` names each perturbed trial's condition, and
+    defaults to site and power."""
     trials = session.trials
     outcomes: Counter[tuple[str, str]] = Counter(
         zip(trials["outcome"].tolist(), trials["lick_side_instructed"].tolist(), strict=True)
     )
     hit = trials["perturbed"]
-    conditions = Counter(
-        condition(s, p)
-        for s, p in zip(
-            trials["perturbation_site"][hit], trials["perturbation_power"][hit], strict=True
+    if condition_of is not None:
+        conditions = Counter(condition_of(session))
+    else:
+        conditions = Counter(
+            condition(s, p)
+            for s, p in zip(
+                trials["perturbation_site"][hit], trials["perturbation_power"][hit], strict=True
+            )
         )
-    )
     regular = np.isin(trials["outcome"], REGULAR) & np.isfinite(trials["delay_length_s"])
     span = spanning(session)
     return Row(
@@ -253,6 +260,8 @@ class CardInputs:
     #: (heading, Markdown) blocks added at the end of section 3, in order.
     extra_sections: Sequence[tuple[str, str]] = ()
     manifest_files: int = 0
+    #: The condition of each perturbed trial, for datasets that do not use site and power.
+    condition_of: Callable[[Session], list[str]] | None = None
 
 
 def load_spec(path: Path) -> dict[str, Any]:
@@ -269,6 +278,18 @@ def check_dictionary(spec: Mapping[str, Any], raw: Sequence[Any]) -> None:
             f"missing from the spec {sorted(found - curated)}, "
             f"not in any raw file {sorted(curated - found)}"
         )
+
+
+#: Raw names of the three task timings, for datasets whose spec does not give its own.
+TIMING_NAMES = {"sample": "Sample_start", "delay": "Delay_start", "go": "Cue_start"}
+DICTIONARY_INTRO = (
+    "Every field of the `unit` struct in the {n} session files. "
+    '"Files" counts the files that contain the field. "Values seen" lists the distinct '
+    "values over every unit of every file, for one-element fields with at most 6 of them. "
+    'The example comes from the file named in the last column. "Source" says whether '
+    "the meaning is documented by the authors or inferred here. Inferred meanings are "
+    "marked inferred."
+)
 
 
 def draw(
@@ -324,7 +345,9 @@ def draw(
     for r in rows:
         totals.update(r.conditions)
     figures.condition_counts(
-        dict(sorted(totals.items())), "Perturbed trials by condition (site, power)", names["d2"]
+        dict(sorted(totals.items())),
+        spec.get("conditions_title", "Perturbed trials by condition (site, power)"),
+        names["d2"],
     )
 
     return {
@@ -339,7 +362,12 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     dataset, source_dir = spec["dataset"], spec["source_dir"]
     check_dictionary(spec, inputs.raw_fields)
     groups = {s.sidecar.session_id: group_of(s, dataset, source_dir) for s in sessions}
-    rows = [summarise(s, groups[s.sidecar.session_id]) for s in sessions]
+    rows = [summarise(s, groups[s.sidecar.session_id], inputs.condition_of) for s in sessions]
+    tn = spec.get("timing_names", TIMING_NAMES)
+    unknown_def = spec.get("unknown_definition", "counts trials whose raw labels are empty.")
+    conditions_def = spec.get(
+        "conditions_definition", "lists perturbation site and power with trial counts."
+    )
     for r in rows:
         r.extra = {k: v.get(r.session_id, "not listed") for k, v in inputs.extra_columns.items()}
     processed = f"data/processed/{dataset}/"
@@ -379,20 +407,15 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
         f"![Trial timeline]({link(names['timeline'])})",
         "",
         "*Timeline of one trial, by folder. Bars show the median start of the sample epoch "
-        "(`Sample_start`), the median sample duration (`Delay_start - Sample_start`) and the "
-        "median delay (`Cue_start - Delay_start`). The trials used are the correct and "
+        f"(`{tn['sample']}`), the median sample duration (`{tn['delay']} - {tn['sample']}`) and "
+        f"the median delay (`{tn['go']} - {tn['delay']}`). The trials used are the correct and "
         "incorrect trials with all three timings stored: "
         + ", ".join(f"{timeline_n[g]:,} in {g}" for g in by_group)
         + f". {spec['notes']['timeline_caption']} Source: `{processed}`.*",
         "",
         "## 2. The data dictionary",
         "",
-        f"Every field of the `unit` struct in the {len(sessions)} session files. "
-        '"Files" counts the files that contain the field. "Values seen" lists the distinct '
-        "values over every unit of every file, for one-element fields with at most 6 of them. "
-        'The example comes from the file named in the last column. "Source" says whether '
-        "the meaning is documented by the authors or inferred here. Inferred meanings are "
-        "marked inferred.",
+        spec.get("dictionary_intro", DICTIONARY_INTRO).format(n=len(sessions)),
         "",
     ]
     spec_fields = {f["path"]: f for f in spec["fields"]}
@@ -420,9 +443,8 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
         f"{spec['notes']['row_source']}",
         "",
         "- Correct and incorrect counts are by the trial's side (`lick_side_instructed`).",
-        f'- "Unknown" counts trials whose raw labels are empty. {spec["notes"]["unknown"]}',
-        f'- "Conditions" lists perturbation site and power with trial counts. '
-        f"{spec['notes']['conditions']}",
+        f'- "Unknown" {unknown_def} {spec["notes"]["unknown"]}',
+        f'- "Conditions" {conditions_def} {spec["notes"]["conditions"]}',
         '- "Delay lengths" lists the distinct values of round(`t_go - t_delay_start`, 2) over '
         "correct and incorrect trials.",
         '- "Units spanning a trial" counts, for each trial, the units whose first and last '
@@ -477,7 +499,7 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
         "",
         f"*(a) Spikes of all {len(detail.units)} units of `{did}` in trial {trial}, the first "
         "trial of the session that is correct, unperturbed and has every task timing stored. "
-        f"Dotted lines mark `Sample_start`, `Delay_start` and `Cue_start`. Source: `{dsrc}`, "
+        f"Dotted lines mark `{tn['sample']}`, `{tn['delay']}` and `{tn['go']}`. Source: `{dsrc}`, "
         f"via `{processed}{did}.npz`.*",
         "",
         f"![Figure b]({link(names['b'])})",
