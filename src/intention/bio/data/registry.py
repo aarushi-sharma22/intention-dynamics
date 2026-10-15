@@ -49,6 +49,23 @@ class ManifestError(RuntimeError):
 # --- registry -------------------------------------------------------------------------------
 
 
+class AdditionalSource(BaseModel):
+    """A second repository holding another copy of the same dataset, such as CRCNS for Li."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1)
+    citation: str = Field(min_length=1)
+    doi: str = Field(min_length=1)
+    repository_url: str = Field(pattern=r"^https://")
+    licence: str = Field(min_length=1)
+    licence_url: str = Field(pattern=r"^https://")
+    date_downloaded: date | None = None
+    downloaded_by: str | None = None
+    files: list[str] = Field(default_factory=list)  # manifest paths fetched from this source
+    notes: str = ""
+
+
 class DatasetEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -67,6 +84,7 @@ class DatasetEntry(BaseModel):
     repository_bytes: int | None = Field(default=None, ge=0)
     #: For a dataset fetched in parts: the manifest paths of the session files fetched.
     sessions_fetched: list[str] | None = None
+    additional_sources: list[AdditionalSource] = Field(default_factory=list)
     notes: str = ""
 
     @field_validator("local_path")
