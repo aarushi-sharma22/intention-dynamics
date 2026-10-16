@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T09:52:05+00:00",
+ "fetched_at": "2026-10-16T10:04:21+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -367,11 +367,19 @@
    "number": 94,
    "title": "Bio: scout Chen 2021 (CRCNS alm-7) before fetching it",
    "phase": null
+  },
+  {
+   "number": 96,
+   "title": "Bio: two more Chen expectations, and silencing as an input with a shape",
+   "phase": null
   }
  ],
  "issues": {
-  "94": {
+  "96": {
    "state": "OPEN"
+  },
+  "94": {
+   "state": "CLOSED"
   },
   "92": {
    "state": "OPEN"
