@@ -48,6 +48,16 @@ Charlie reviews the method before it runs.
   on Chen in a way that one-sided against two-sided silencing explains. Until then it is
   out of scope.
 
+## Silencing as an input with a site, a strength and a shape (D-76)
+
+Silencing enters the model as an input with three properties. The site comes from the
+label or the code. The strength is the power label or the measured peak (D-47, D-70,
+D-71). The shape comes from the laser trace where one exists: a step, a ramp-down, or
+modulated light. Chen's one-sided silencing is a 40 Hz sinusoid and its bilateral
+silencing constant light, so its conditions differ in shape as well as site (T-C13). The
+common format should record the shape per trial from the trace. It records onset, time at
+full power, ramp and peak today, but no shape.
+
 ## Proposals for Charlie's review, not fixed (D-52)
 
 ### (a) Two routes to the store's variable
