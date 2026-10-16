@@ -1,0 +1,689 @@
+{
+ "what": "Noise on Li 2016's laser traces, from the laser channel of the raw CRCNS files only, for the toy mouse's fake laser (D-85).",
+ "rule": "Pre-onset noise: standard deviation of the finite samples in the 0.1 s that end 0.01 s before the rule C6 onset, on every silenced trial whose trace holds the whole light. The gap keeps a sinusoid's rise below the 10% line out of the window. Plateau noise: standard deviation of the finite samples from 0.05 s after onset to 0.05 s before the end of full power, on every such trial whose light rises once, and that standard deviation over the plateau's mean. Powers in mW.",
+ "toy_default_noise_mw": 0.0005685590107123435,
+ "toy_sweep_noise_mw": 0.1886293547313893,
+ "pre_onset_sd_mw": {
+  "n": 8886,
+  "min": 8.344222033243112e-05,
+  "p5": 0.00026650443763975227,
+  "p25": 0.0003908015416886309,
+  "p50": 0.0005685590107123435,
+  "p75": 0.0011723688893471346,
+  "p95": 0.003158982942995953,
+  "max": 0.0052976361319003315
+ },
+ "plateau_sd_mw": {
+  "n": 3072,
+  "min": 0.007295200205239304,
+  "p5": 0.011242752043149836,
+  "p25": 0.02661959673664018,
+  "p50": 0.043814203091261675,
+  "p75": 0.08065999494166012,
+  "p95": 0.1886293547313893,
+  "max": 0.26765767071517527
+ },
+ "plateau_sd_share_of_mean": {
+  "n": 3072,
+  "min": 0.0005827533441722752,
+  "p5": 0.001750195806454477,
+  "p25": 0.002216899356385773,
+  "p50": 0.004210635624484536,
+  "p75": 0.009573431168060295,
+  "p95": 0.02569666374538503,
+  "max": 0.05193656589943375
+ },
+ "pre_onset_sd_histogram": {
+  "edges_mw": [
+   0.0001,
+   0.00017782794100389227,
+   0.00031622776601683794,
+   0.0005623413251903491,
+   0.001,
+   0.0017782794100389228,
+   0.0031622776601683794,
+   0.005623413251903491,
+   0.01,
+   0.01778279410038923,
+   0.03162277660168379,
+   0.05623413251903491,
+   0.1,
+   0.1778279410038923,
+   0.31622776601683794,
+   0.5623413251903491,
+   1.0
+  ],
+  "counts": [
+   152,
+   806,
+   3379,
+   1408,
+   2114,
+   553,
+   440,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "below_first_edge": 34
+ },
+ "pre_onset_sd_mw_by_code": {
+  "-3": {
+   "n": 111,
+   "min": 0.0003871654491219751,
+   "p5": 0.00039288274007060435,
+   "p25": 0.00039980986415267064,
+   "p50": 0.0004047302882463541,
+   "p75": 0.00044947537337551173,
+   "p95": 0.00045379661445172487,
+   "max": 0.0004560551898673926
+  },
+  "-2": {
+   "n": 92,
+   "min": 0.0003881757517041646,
+   "p5": 0.00039091931314418825,
+   "p25": 0.00039973802678092477,
+   "p50": 0.00040480038767687885,
+   "p75": 0.0004480376693519472,
+   "p95": 0.00045281490053236505,
+   "max": 0.0004543356456440011
+  },
+  "-1": {
+   "n": 110,
+   "min": 0.0003912514434367159,
+   "p5": 0.0003919489801983008,
+   "p25": 0.00040144233411604777,
+   "p50": 0.0004069917727423158,
+   "p75": 0.000450610274122556,
+   "p95": 0.00045352870387800343,
+   "max": 0.0004561500882599689
+  },
+  "1": {
+   "n": 591,
+   "min": 0.00029642450215387615,
+   "p5": 0.00030902300650920784,
+   "p25": 0.0004815456116132925,
+   "p50": 0.000518196374819553,
+   "p75": 0.0010944458301178992,
+   "p95": 0.0013979948501078943,
+   "max": 0.0021661613732900215
+  },
+  "2": {
+   "n": 592,
+   "min": 0.0002995497218031902,
+   "p5": 0.0003338648946187047,
+   "p25": 0.00048357368704905106,
+   "p50": 0.0005194914317164475,
+   "p75": 0.0010963735400694795,
+   "p95": 0.0014684438155291065,
+   "max": 0.0020827471532456955
+  },
+  "3": {
+   "n": 618,
+   "min": 0.00029689711206022575,
+   "p5": 0.00031221961573735924,
+   "p25": 0.00048353419818148705,
+   "p50": 0.0005197309634995973,
+   "p75": 0.0010942370951721085,
+   "p95": 0.001480520608883311,
+   "max": 0.002000840092824312
+  },
+  "4": {
+   "n": 903,
+   "min": 0.00026025623375387075,
+   "p5": 0.00028209059547336336,
+   "p25": 0.00037728135074510726,
+   "p50": 0.0005540703630425452,
+   "p75": 0.0012437217013814479,
+   "p95": 0.003511361922115852,
+   "max": 0.004828216048863284
+  },
+  "5": {
+   "n": 878,
+   "min": 0.0002615000178230993,
+   "p5": 0.000276645712784014,
+   "p25": 0.000362370602130028,
+   "p50": 0.0005475335043855293,
+   "p75": 0.0012590788223446516,
+   "p95": 0.003819208155221822,
+   "max": 0.0052976361319003315
+  },
+  "6": {
+   "n": 1210,
+   "min": 0.0002668344788537766,
+   "p5": 0.00029714159704206797,
+   "p25": 0.0003350254038916336,
+   "p50": 0.0005288162523263472,
+   "p75": 0.0010312059582830364,
+   "p95": 0.0030182589318448285,
+   "max": 0.005164933934974299
+  },
+  "7": {
+   "n": 481,
+   "min": 0.00018746697394757516,
+   "p5": 0.00019432840225508223,
+   "p25": 0.0002839785039076286,
+   "p50": 0.0008607478271385836,
+   "p75": 0.0017202891386713457,
+   "p95": 0.004085213844554098,
+   "max": 0.004381976919393852
+  },
+  "8": {
+   "n": 224,
+   "min": 0.00018220826271697418,
+   "p5": 0.00018670468664669674,
+   "p25": 0.0008585166491294283,
+   "p50": 0.0015408741939658996,
+   "p75": 0.0017712701598216107,
+   "p95": 0.004200288568301402,
+   "max": 0.004434813978889565
+  },
+  "9": {
+   "n": 194,
+   "min": 0.00018091216441636359,
+   "p5": 0.00018606706588031771,
+   "p25": 0.0005315218615283016,
+   "p50": 0.0014877736709018761,
+   "p75": 0.0017442286548557608,
+   "p95": 0.004129717108664758,
+   "max": 0.00431851244348801
+  },
+  "10": {
+   "n": 983,
+   "min": 0.00010114401267519965,
+   "p5": 0.00017832507604052033,
+   "p25": 0.00042750946925427386,
+   "p50": 0.0007112732175777906,
+   "p75": 0.0011283457655392067,
+   "p95": 0.003233304631568071,
+   "max": 0.0038656306569622182
+  },
+  "11": {
+   "n": 931,
+   "min": 0.00010007061845346523,
+   "p5": 0.0001668819223036656,
+   "p25": 0.0004934177009256089,
+   "p50": 0.0007404214711412816,
+   "p75": 0.0011213084524809487,
+   "p95": 0.0031529591243669454,
+   "max": 0.0038067728080235542
+  },
+  "12": {
+   "n": 968,
+   "min": 8.344222033243112e-05,
+   "p5": 0.00013921569463876845,
+   "p25": 0.0004208044190261014,
+   "p50": 0.0007177880876074194,
+   "p75": 0.001109672027916566,
+   "p95": 0.00316967394061375,
+   "max": 0.0037211411209929473
+  }
+ },
+ "sessions": {
+  "ANM255200_20140910": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.00039664982835668907
+  },
+  "ANM255200_20140911": {
+   "trials": 109,
+   "median_pre_sd_mw": 0.00040492858463220174
+  },
+  "ANM255200_20140912": {
+   "trials": 107,
+   "median_pre_sd_mw": 0.0004509623125364734
+  },
+  "ANM255200_20140913": {
+   "trials": 153,
+   "median_pre_sd_mw": 0.0005193648066752987
+  },
+  "ANM255200_20140914": {
+   "trials": 147,
+   "median_pre_sd_mw": 0.0005028062721578532
+  },
+  "ANM255200_20140915": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.0005073299200024087
+  },
+  "ANM255200_20140916": {
+   "trials": 149,
+   "median_pre_sd_mw": 0.00048238443432509844
+  },
+  "ANM255201_20141120": {
+   "trials": 129,
+   "median_pre_sd_mw": 0.00035810037465068545
+  },
+  "ANM255201_20141121": {
+   "trials": 90,
+   "median_pre_sd_mw": 0.0018613702297668815
+  },
+  "ANM255201_20141122": {
+   "trials": 132,
+   "median_pre_sd_mw": 0.0010921356128782201
+  },
+  "ANM255201_20141123": {
+   "trials": 76,
+   "median_pre_sd_mw": 0.0011920863996665921
+  },
+  "ANM255201_20141124": {
+   "trials": 110,
+   "median_pre_sd_mw": 0.0010649459073858762
+  },
+  "ANM255201_20141125": {
+   "trials": 70,
+   "median_pre_sd_mw": 0.001278227513813874
+  },
+  "ANM255203_20141112": {
+   "trials": 53,
+   "median_pre_sd_mw": 0.0006712200425359755
+  },
+  "ANM255203_20141113": {
+   "trials": 30,
+   "median_pre_sd_mw": 0.000536816870226193
+  },
+  "ANM255203_20141114": {
+   "trials": 99,
+   "median_pre_sd_mw": 0.0005216716052218811
+  },
+  "ANM255203_20141115": {
+   "trials": 71,
+   "median_pre_sd_mw": 0.0005171116694038353
+  },
+  "ANM255203_20141116": {
+   "trials": 103,
+   "median_pre_sd_mw": 0.0003080863555121069
+  },
+  "ANM257636_20150330": {
+   "trials": 72,
+   "median_pre_sd_mw": 0.0037179012733341015
+  },
+  "ANM257636_20150331": {
+   "trials": 95,
+   "median_pre_sd_mw": 0.001544519648711937
+  },
+  "ANM257636_20150401": {
+   "trials": 76,
+   "median_pre_sd_mw": 0.001939968833664707
+  },
+  "ANM257636_20150403": {
+   "trials": 107,
+   "median_pre_sd_mw": 0.0017371495301600262
+  },
+  "ANM257636_20150404": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.0017088559501950305
+  },
+  "ANM257637_20141222": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.00416863291442233
+  },
+  "ANM257637_20141223": {
+   "trials": 69,
+   "median_pre_sd_mw": 0.0011300422263681516
+  },
+  "ANM257637_20141224": {
+   "trials": 111,
+   "median_pre_sd_mw": 0.0007157392763393768
+  },
+  "ANM257772_20141120": {
+   "trials": 126,
+   "median_pre_sd_mw": 0.00044109716699313383
+  },
+  "ANM257772_20141121": {
+   "trials": 132,
+   "median_pre_sd_mw": 0.0012848540675547218
+  },
+  "ANM257772_20141122": {
+   "trials": 122,
+   "median_pre_sd_mw": 0.001354881391484662
+  },
+  "ANM257772_20141123": {
+   "trials": 133,
+   "median_pre_sd_mw": 0.0011888901787808189
+  },
+  "ANM257772_20141124": {
+   "trials": 99,
+   "median_pre_sd_mw": 0.0015752772629582911
+  },
+  "ANM257772_20141125": {
+   "trials": 111,
+   "median_pre_sd_mw": 0.0013524842124339304
+  },
+  "ANM258250_20141201": {
+   "trials": 103,
+   "median_pre_sd_mw": 0.0005490175397107097
+  },
+  "ANM258250_20141202": {
+   "trials": 84,
+   "median_pre_sd_mw": 0.0005582332659792924
+  },
+  "ANM258250_20141203": {
+   "trials": 94,
+   "median_pre_sd_mw": 0.0005294713401043233
+  },
+  "ANM258250_20141205": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.0005527908154959154
+  },
+  "ANM263808_20150121": {
+   "trials": 86,
+   "median_pre_sd_mw": 0.00037985185710874043
+  },
+  "ANM263808_20150122": {
+   "trials": 71,
+   "median_pre_sd_mw": 0.0003657085320126178
+  },
+  "ANM263808_20150123": {
+   "trials": 113,
+   "median_pre_sd_mw": 0.0003889953086974244
+  },
+  "ANM263808_20150124": {
+   "trials": 116,
+   "median_pre_sd_mw": 0.00035725469927505257
+  },
+  "ANM263808_20150125": {
+   "trials": 92,
+   "median_pre_sd_mw": 0.00032467663829382473
+  },
+  "ANM263808_20150126": {
+   "trials": 96,
+   "median_pre_sd_mw": 0.00032189346772702916
+  },
+  "ANM263810_20150121": {
+   "trials": 116,
+   "median_pre_sd_mw": 0.0005705759537378088
+  },
+  "ANM263810_20150122": {
+   "trials": 113,
+   "median_pre_sd_mw": 0.00035781204983543525
+  },
+  "ANM263810_20150123": {
+   "trials": 76,
+   "median_pre_sd_mw": 0.000361508906457768
+  },
+  "ANM263810_20150124": {
+   "trials": 129,
+   "median_pre_sd_mw": 0.00035415016395996075
+  },
+  "ANM263810_20150125": {
+   "trials": 132,
+   "median_pre_sd_mw": 0.0003310370605934371
+  },
+  "ANM263810_20150126": {
+   "trials": 96,
+   "median_pre_sd_mw": 0.00027640800635265984
+  },
+  "ANM264411_20141222": {
+   "trials": 114,
+   "median_pre_sd_mw": 0.0030303509569853866
+  },
+  "ANM264411_20141223": {
+   "trials": 77,
+   "median_pre_sd_mw": 0.0010065421754465907
+  },
+  "ANM264411_20141224": {
+   "trials": 131,
+   "median_pre_sd_mw": 0.001007535625830475
+  },
+  "ANM270337_20150303": {
+   "trials": 139,
+   "median_pre_sd_mw": 0.0002726633827068508
+  },
+  "ANM270337_20150304": {
+   "trials": 102,
+   "median_pre_sd_mw": 0.00028449446969946003
+  },
+  "ANM270337_20150306": {
+   "trials": 126,
+   "median_pre_sd_mw": 0.00018958730811621132
+  },
+  "ANM270340_20150619": {
+   "trials": 93,
+   "median_pre_sd_mw": 0.00010322855436088212
+  },
+  "ANM270340_20150620": {
+   "trials": 48,
+   "median_pre_sd_mw": 0.00022026055919049996
+  },
+  "ANM270340_20150621": {
+   "trials": 64,
+   "median_pre_sd_mw": 0.00021334554185765503
+  },
+  "ANM270340_20150623": {
+   "trials": 96,
+   "median_pre_sd_mw": 0.00016505184593887802
+  },
+  "ANM273657_20150321": {
+   "trials": 119,
+   "median_pre_sd_mw": 0.000848387505838179
+  },
+  "ANM273657_20150322": {
+   "trials": 119,
+   "median_pre_sd_mw": 0.0040767911744637965
+  },
+  "ANM273657_20150323": {
+   "trials": 94,
+   "median_pre_sd_mw": 0.0014711026356224147
+  },
+  "ANM273657_20150325": {
+   "trials": 100,
+   "median_pre_sd_mw": 0.00046992359360628345
+  },
+  "ANM278733_20150528": {
+   "trials": 110,
+   "median_pre_sd_mw": 0.0005115791332865602
+  },
+  "ANM278733_20150530": {
+   "trials": 120,
+   "median_pre_sd_mw": 0.0005772884871604229
+  },
+  "ANM278733_20150531": {
+   "trials": 113,
+   "median_pre_sd_mw": 0.0005578760733666314
+  },
+  "ANM278733_20150601": {
+   "trials": 76,
+   "median_pre_sd_mw": 0.00039395593385027237
+  },
+  "ANM278733_20150602": {
+   "trials": 124,
+   "median_pre_sd_mw": 0.00038761900400136084
+  },
+  "ANM278733_20150603": {
+   "trials": 107,
+   "median_pre_sd_mw": 0.000385622169831835
+  },
+  "ANM291063_20150902": {
+   "trials": 108,
+   "median_pre_sd_mw": 0.0011331290062152437
+  },
+  "ANM291063_20150904": {
+   "trials": 106,
+   "median_pre_sd_mw": 0.0014111831969102935
+  },
+  "ANM291063_20150906": {
+   "trials": 64,
+   "median_pre_sd_mw": 0.0018334633266635157
+  },
+  "ANM291063_20150907": {
+   "trials": 98,
+   "median_pre_sd_mw": 0.00327862771789002
+  },
+  "ANM291064_20150906": {
+   "trials": 87,
+   "median_pre_sd_mw": 0.002383932121446411
+  },
+  "ANM291064_20150907": {
+   "trials": 8,
+   "median_pre_sd_mw": 0.0027886002520259496
+  },
+  "ANM291064_20150908": {
+   "trials": 135,
+   "median_pre_sd_mw": 0.002662594223919477
+  },
+  "ANM291064_20150909": {
+   "trials": 54,
+   "median_pre_sd_mw": 0.003560367035267561
+  },
+  "ANM297634_20150907": {
+   "trials": 97,
+   "median_pre_sd_mw": 0.0006917809256851437
+  },
+  "ANM297634_20150908": {
+   "trials": 74,
+   "median_pre_sd_mw": 0.0004869117100981677
+  },
+  "ANM297634_20150909": {
+   "trials": 108,
+   "median_pre_sd_mw": 0.0005790455012965603
+  },
+  "ANM297634_20150910": {
+   "trials": 55,
+   "median_pre_sd_mw": 0.0010679903069058373
+  },
+  "ANM297634_20150911": {
+   "trials": 74,
+   "median_pre_sd_mw": 0.00034338670907887374
+  },
+  "ANM298738_20150724": {
+   "trials": 126,
+   "median_pre_sd_mw": 0.0008452329700434291
+  },
+  "ANM298738_20150725": {
+   "trials": 103,
+   "median_pre_sd_mw": 0.0011073498866700233
+  },
+  "ANM298738_20150727": {
+   "trials": 92,
+   "median_pre_sd_mw": 0.0008537092880905406
+  },
+  "ANM298738_20150728": {
+   "trials": 89,
+   "median_pre_sd_mw": 0.0007296480210350838
+  },
+  "ANM298738_20150729": {
+   "trials": 65,
+   "median_pre_sd_mw": 0.0007962372714376047
+  },
+  "ANM298740_20150723": {
+   "trials": 69,
+   "median_pre_sd_mw": 0.001001448140831171
+  },
+  "ANM298740_20150724": {
+   "trials": 118,
+   "median_pre_sd_mw": 0.0006876262810044196
+  },
+  "ANM298740_20150726": {
+   "trials": 127,
+   "median_pre_sd_mw": 0.0011009923349413874
+  },
+  "ANM298740_20150729": {
+   "trials": 74,
+   "median_pre_sd_mw": 0.0008077721537209255
+  }
+ },
+ "provenance": {
+  "script": "scripts/bio/measure_li2016_laser_noise.py",
+  "revision": "888b9900e77379f536c06422b17d07d47889bbd9",
+  "created_at": "2026-10-16T15:17:22+00:00",
+  "manifest": "Each source file was checked against data/manifest.json at this revision, which holds its SHA-256.",
+  "source_files": [
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140910.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140911.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140912.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140913.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140914.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140915.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140916.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141120.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141121.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141122.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141123.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141124.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141125.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141112.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141113.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141114.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141115.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141116.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150330.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150331.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150401.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150403.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150404.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141222.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141223.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141224.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141120.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141121.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141122.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141123.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141124.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141125.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141201.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141202.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141203.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141205.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150121.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150122.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150123.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150124.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150125.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150126.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150121.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150122.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150123.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150124.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150125.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150126.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141222.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141223.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141224.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150303.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150304.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150306.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150618.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150619.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150620.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150621.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150623.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150321.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150322.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150323.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150325.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150528.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150530.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150531.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150601.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150602.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150603.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150902.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150904.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150906.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150907.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150906.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150907.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150908.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150909.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150907.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150908.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150909.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150910.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150911.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150724.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150725.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150727.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150728.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150729.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150723.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150724.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150726.mat",
+   "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150729.mat"
+  ]
+ }
+}
