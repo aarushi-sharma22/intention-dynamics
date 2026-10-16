@@ -236,3 +236,15 @@ version 4 to write the new fields, with no other change to its output.
   first to their last spike trial, covers the trial (D-72). Decision 5 is applied per
   trial using it. The validator recomputes it from the spikes and refuses a session where
   the stored column differs.
+
+## Addendum, 2026-10-16, last: the light's waveform per trial
+
+Two derived trial fields record the waveform of the light without naming it (D-77).
+`light_rises_derived` counts the times the laser power goes from below to at or above 10%
+of the trial's peak. `modulation_hz_derived` divides that count by the time from onset to
+light off. It is NaN with the new reason `no_modulation` when the light rises at most
+once. Both come from the laser trace by the rule each sidecar records, and a dataset
+without a trace leaves them NaN with reason `no_trace`. The validator refuses a rise count
+that is not a whole number, and a rate set where the light rose at most once or missing
+where it rose more often. The Inagaki loader moved to version 7 and the Li loader to
+version 4.

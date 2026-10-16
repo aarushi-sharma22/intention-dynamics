@@ -85,6 +85,8 @@ TRIAL_FIELDS: dict[str, Kind] = {
     "perturbation_full_power_s_derived": "float",
     "perturbation_ramp_s_derived": "float",
     "perturbation_power_derived": "float",
+    "light_rises_derived": "float",
+    "modulation_hz_derived": "float",
     "perturbation_label_raw": "str",
 }
 NAN_REASON_FIELDS: dict[str, Kind] = {"trial_id": "int", "field": "str", "reason": "str"}
@@ -96,13 +98,17 @@ INFERRED_FIELDS = (
     "perturbation_full_power_s_inferred",
     "perturbation_ramp_s_inferred",
 )
-#: Derived perturbation timing and power (D-53): onset in seconds from trial start, the
-#: durations at full power and of the ramp-down, and the full-power level in mW.
+#: Derived perturbation timing, power and waveform (D-53, D-77): onset in seconds from
+#: trial start, the durations at full power and of the ramp-down, the peak in mW, the number
+#: of times the light rises, and the rise rate in Hz. A whole number is held as a float so
+#: that it can be NaN with a reason.
 DERIVED_FIELDS = (
     "perturbation_onset_s_derived",
     "perturbation_full_power_s_derived",
     "perturbation_ramp_s_derived",
     "perturbation_power_derived",
+    "light_rises_derived",
+    "modulation_hz_derived",
 )
 #: Trial timings. Each is finite, or NaN with a row in ``nan_reasons``.
 TIMING_FIELDS = (
@@ -116,7 +122,7 @@ TIMING_FIELDS = (
     *DERIVED_FIELDS[:3],
 )
 #: Fields whose every NaN needs a reason code: the timings and the powers (D-42).
-REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power", "perturbation_power_derived")
+REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power", *DERIVED_FIELDS[3:])
 #: Fields that only a perturbed trial may fill.
 PERTURBATION_FIELDS = (
     "perturbation_onset_s",
@@ -162,6 +168,7 @@ NAN_REASONS: dict[str, str] = {
     "trace_missing": "the laser trace holds no samples for this trial",
     "trace_not_finite": "the laser trace holds no finite sample for this trial",
     "no_light_in_trace": "the laser trace for this trial never rises above the rule's floor",
+    "no_modulation": "the light rises at most once on this trial, so no rise rate is defined",
 }
 
 NPZ_KEYS = frozenset(
@@ -335,6 +342,19 @@ def _trial_problems(trials: Table) -> list[str]:
         negative = ids[trials[field] < 0]
         if negative.size:
             out.append(f"trials.{field}: negative on trials {_sample(negative)}")
+    rises, rate = trials["light_rises_derived"], trials["modulation_hz_derived"]
+    counted = np.isfinite(rises)
+    fractional = ids[counted & (rises != np.round(rises))]
+    if fractional.size:
+        out.append(
+            f"trials.light_rises_derived: not a whole number on trials {_sample(fractional)}"
+        )
+    mismatch = ids[np.isfinite(rate) != (counted & (rises >= 2))]
+    if mismatch.size:
+        out.append(
+            "trials.modulation_hz_derived: must be set exactly where light_rises_derived is 2 "
+            f"or more, not on trials {_sample(mismatch)}"
+        )
     return out
 
 

@@ -85,16 +85,23 @@ def test_sites_come_from_the_code_descriptions(raw: dict[str, Path]) -> None:
 
 def test_a_step_with_a_ramp_gives_onset_full_power_ramp_and_peak(raw: dict[str, Path]) -> None:
     row = _row(_load(raw), 2)
-    derived = [row[name] for name in DERIVED_FIELDS]
+    derived = [row[name] for name in DERIVED_FIELDS[:4]]
     # Full power 1.805 to 2.205 s, then a linear ramp to 0 over 0.1 s (1 kHz samples):
     # 90% of the peak is passed 0.01 s into the ramp and 10% at 0.09 s.
     assert derived == pytest.approx([1.805, 0.41, 0.08, 4.0], abs=0.0015)
+    # A step rises once, so no rise rate is defined (D-77).
+    assert row["light_rises_derived"] == 1.0 and np.isnan(row["modulation_hz_derived"])
+    s = _load(raw)
+    assert _reasons(s, 2)["modulation_hz_derived"] == "no_modulation"
 
 
 def test_modulated_light_is_followed_to_within_one_cycle(raw: dict[str, Path]) -> None:
     row = _row(_load(raw), 3)
-    onset, full, ramp, peak = (row[name] for name in DERIVED_FIELDS)
+    onset, full, ramp, peak, rises, rate = (row[name] for name in DERIVED_FIELDS)
     assert 1.8 <= onset <= 1.805
+    # 0.6 s of a 40 Hz sinusoid rises 24 times. Over the window from onset to light off,
+    # which ends a little before 2.4 s, the rate comes out near 40 Hz.
+    assert rises == 24.0 and rate == pytest.approx(40.0, abs=1.0)
     assert 2.375 <= onset + full <= 2.4  # the last crest of a 40 Hz sinusoid ending at 2.4 s
     assert ramp < 0.025 and peak == pytest.approx(12.0, abs=0.05)
 
@@ -135,12 +142,25 @@ def test_a_callosotomy_session_is_excluded_by_s1(raw: dict[str, Path]) -> None:
         (np.empty(0), np.empty(0), "trace_missing"),
         (np.arange(3.0), np.full(3, np.nan), "trace_not_finite"),
         (np.arange(3.0), np.array([0.0, 0.05, 0.0]), "no_light_in_trace"),
-        (np.arange(5.0), np.array([0.0, 2.0, 2.0, 1.0, 0.0]), (1.0, 1.0, 1.0, 2.0)),
     ],
-    ids=["no samples", "not finite", "below the floor", "a short step"],
+    ids=["no samples", "not finite", "below the floor"],
 )
-def test_derive_light(rel: Any, power: Any, expected: Any) -> None:
+def test_derive_light_gives_a_reason_when_there_is_no_light(
+    rel: Any, power: Any, expected: Any
+) -> None:
     assert li2016.derive_light(rel, power) == expected
+
+
+def test_derive_light_on_a_short_step_and_on_pulses() -> None:
+    step = li2016.derive_light(np.arange(5.0), np.array([0.0, 2.0, 2.0, 1.0, 0.0]))
+    assert not isinstance(step, str)
+    assert step[:5] == (1.0, 1.0, 1.0, 2.0, 1.0) and np.isnan(step[5])
+    t = np.arange(0, 1, 0.001)
+    on = (t >= 0.2) & (t < 0.7)
+    power = np.where(on, 3.0 * (0.5 - 0.5 * np.cos(2 * np.pi * 20 * (t - 0.2))), 0.0)
+    pulses = li2016.derive_light(t, power)
+    assert not isinstance(pulses, str)
+    assert pulses[4] == 10.0 and pulses[5] == pytest.approx(20.0, abs=1.0)
 
 
 def test_parse_codes_reads_sites_and_keeps_lines() -> None:

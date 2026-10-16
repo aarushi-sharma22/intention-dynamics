@@ -274,7 +274,7 @@ def read_dandi(
 
 # --- the CRCNS alm-3 copy -> processed sessions -----------------------------------------------
 
-LOADER_VERSION = "3"
+LOADER_VERSION = "4"
 CRCNS_DIR = f"{DATASET}/crcns/alm-3/data"
 SESSION_DIR = f"{CRCNS_DIR}/data_structure_files"
 META_ZIP = f"{CRCNS_DIR}/meta_data_files.zip"
@@ -306,6 +306,14 @@ _WHAT = {
     "perturbation_full_power_s_derived": "the end of full power minus the onset",
     "perturbation_ramp_s_derived": "light off minus the end of full power",
     "perturbation_power_derived": "the peak, in mW",
+    "light_rises_derived": (
+        "the number of times the power goes from below to at or above 10% of the peak, "
+        "counting the first sample when it is already at or above"
+    ),
+    "modulation_hz_derived": (
+        "the rises divided by the time from onset to light off, in Hz. It is NaN with "
+        "reason no_modulation when the light rises once or not at all (D-77)"
+    ),
 }
 DERIVED_SOURCES: dict[str, str] = {
     name: f"{_RULE} This field is {what}." for name, what in _WHAT.items()
@@ -339,7 +347,9 @@ CRCNS_DECISIONS = (
     "reason no_power_token, because the code's line names no power.",
     "C6. The *_derived fields come from the laser trace by the rule in the sidecar's "
     "derived_fields (T-L14, T-L20). A trial without samples gets reason trace_missing, one "
-    "with no finite sample trace_not_finite, and one below the floor no_light_in_trace.",
+    "with no finite sample trace_not_finite, and one below the floor no_light_in_trace. "
+    "light_rises_derived and modulation_hz_derived record the waveform without naming it "
+    "(D-77), and the rate is NaN with reason no_modulation when the light rises at most once.",
     "C7. Units keep the file's order. channel is the per-spike channel that holds most of "
     "the unit's spikes, and the notes count units with spikes on other channels (T-L22). "
     "depth_um is NaN (T-L11, T-L17). hemisphere is left, because the code descriptions call "
@@ -418,10 +428,12 @@ def code_of(label: str) -> int:
 def derive_light(
     rel: npt.NDArray[np.float64], power: npt.NDArray[np.float64]
 ) -> tuple[float, ...] | str:
-    """Onset, full-power duration, ramp duration and peak of one trial's laser trace.
+    """Onset, full-power duration, ramp duration, peak, rises and rise rate of one trial's
+    laser trace, by rule C6 and D-77.
 
     Takes the trial's sample times in seconds from trial start, sorted, and the laser power
-    in mW. Returns the four values of rule C6, or the reason code when there are none.
+    in mW. Returns the six values, with the rise rate NaN when the light rises at most once,
+    or the reason code when the trace yields none of them.
     """
     if rel.size == 0:
         return "trace_missing"
@@ -432,10 +444,13 @@ def derive_light(
     peak = float(p.max())
     if peak < FLOOR_MW:
         return "no_light_in_trace"
-    on = t[p >= EDGE_FRACTION * peak]
+    lit = p >= EDGE_FRACTION * peak
+    on = t[lit]
     full = t[p >= FULL_FRACTION * peak]
     onset, full_end, off = float(on[0]), float(full[-1]), float(on[-1])
-    return onset, full_end - onset, off - full_end, peak
+    rises = int(np.sum(np.diff(lit.astype(np.int8)) == 1) + int(lit[0]))
+    rate = rises / (off - onset) if rises >= 2 and off > onset else float("nan")
+    return onset, full_end - onset, off - full_end, peak, float(rises), rate
 
 
 def _struct(path: Path) -> Any:
@@ -514,6 +529,19 @@ def _trace_by_trial(obj: Any) -> tuple[dict[int, tuple[Any, Any]], int]:
     return out, int((~np.isfinite(power)).sum())
 
 
+def _derived_row(trial: int, light: tuple[float, ...] | str, why: _Reasons) -> dict[str, float]:
+    """The *_derived fields of one perturbed trial from ``derive_light``'s result."""
+    out: dict[str, float] = {}
+    for k, name in enumerate(DERIVED_FIELDS):
+        if isinstance(light, str):
+            out[name] = why.nan(trial, name, light)
+        elif np.isnan(light[k]):
+            out[name] = why.nan(trial, name, "no_modulation")
+        else:
+            out[name] = float(light[k])
+    return out
+
+
 def _trial_columns(
     ids: npt.NDArray[np.int64],
     *,
@@ -560,10 +588,7 @@ def _trial_columns(
             row.update({name: why.nan(trial, name, "derived_instead") for name in INFERRED_FIELDS})
             row["perturbation_power"] = why.nan(trial, "perturbation_power", "no_power_token")
             light = derive_light(*trace.get(trial, (np.empty(0), np.empty(0))))
-            for k, name in enumerate(DERIVED_FIELDS):
-                row[name] = (
-                    why.nan(trial, name, light) if isinstance(light, str) else float(light[k])
-                )
+            row.update(_derived_row(trial, light, why))
         for name in TRIAL_FIELDS:
             if name != "units_recording":  # filled from the spikes once they are read
                 cols[name].append(row[name])
@@ -842,10 +867,7 @@ def light_pulses(
     trace, _ = _trace_by_trial(obj)
     out = []
     for trial, c in zip(np.asarray(obj.trialIds).astype(int).tolist(), code.tolist(), strict=True):
-        if c == 0 or trial not in trace or isinstance(derive_light(*trace[trial]), str):
-            continue
-        power = trace[trial][1]
-        finite = np.where(np.isfinite(power), power, 0.0)
-        on = finite >= EDGE_FRACTION * float(finite.max())
-        out.append(int(np.sum(np.diff(on.astype(np.int8)) == 1) + int(on[0])))
+        light = derive_light(*trace[trial]) if c != 0 and trial in trace else "not_perturbed"
+        if not isinstance(light, str):
+            out.append(int(light[4]))  # the rises, the same count as light_rises_derived
     return out
