@@ -62,6 +62,12 @@ OUTCOMES: dict[str, str] = {
 ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
     "E5": ("D-55", "non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)"),
     "E6": ("D-62", "abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)"),
+    "E7": ("D-67", "a silencing code but no light measured in the trace (T-L23)"),
+}
+#: Whole sessions excluded from every analysis set, applied at analysis time by
+#: ``session_exclusions``. Rule id -> (decision, what it excludes).
+SESSION_EXCLUSIONS: dict[str, tuple[str, str]] = {
+    "S1": ("D-68", "callosotomy, out of Phase 1 scope (T-L24)"),
 }
 
 DECISIONS = (
@@ -267,7 +273,7 @@ def read_dandi(
 
 # --- the CRCNS alm-3 copy -> processed sessions -----------------------------------------------
 
-LOADER_VERSION = "1"
+LOADER_VERSION = "2"
 CRCNS_DIR = f"{DATASET}/crcns/alm-3/data"
 SESSION_DIR = f"{CRCNS_DIR}/data_structure_files"
 META_ZIP = f"{CRCNS_DIR}/meta_data_files.zip"
@@ -341,8 +347,9 @@ CRCNS_DECISIONS = (
     "C8. Spike times are eventTimes minus the trialStartTimes of eventTrials. Every spike is "
     "kept, including those on non-performing trials (T-L16), except spikes whose eventTrials "
     "names no trial in trialIds, which the notes count (T-L22).",
-    "C9. opsin_status comes from animalGeneModification in the session's metadata, and the "
-    "notes quote its surgicalManipulation, which records a callosotomy (T-L24).",
+    "C9. opsin_status comes from animalGeneModification in the session's metadata. surgery "
+    "is callosotomy where the metadata's surgicalManipulation reads Callosotomy, and none "
+    "where the metadata hold no such field (T-L24).",
 )
 
 
@@ -656,13 +663,14 @@ def load_session(
     unit_cols, spikes, unit_notes = _unit_columns(obj, ids, info.session_id)
 
     genotype = " x ".join(str(g) for g in np.atleast_1d(meta.animalGeneModification))
-    surgery = str(getattr(meta, "surgicalManipulation", "") or "none")
+    surgery = str(getattr(meta, "surgicalManipulation", "") or "")
+    if surgery not in ("", "Callosotomy"):
+        raise LiError(f"{relative}: surgicalManipulation reads {surgery!r} (C9)")
     manifest = load_manifest(manifest_path)
     notes = (
         *CRCNS_DECISIONS,
         f"The laser trace holds {nonfinite} non-finite power samples, ignored by rule C6.",
         *unit_notes,
-        f"The metadata record surgicalManipulation {surgery} (T-L24).",
     )
     sidecar = Sidecar(
         dataset=DATASET,
@@ -670,6 +678,7 @@ def load_session(
         subject_id=info.subject_id,
         session_date=info.session_date.isoformat(),
         opsin_status=opsin_status(genotype, "the CRCNS metadata"),
+        surgery="callosotomy" if surgery == "Callosotomy" else "none",
         source_files=tuple(SourceFile(path=p, sha256=manifest.files[p].sha256) for p in paths),
         loader_version=LOADER_VERSION,
         git_commit=git_commit(repo),
@@ -696,7 +705,14 @@ def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
     """
     t = session.trials
     codes = np.array([code_of(str(label)) for label in t["perturbation_label_raw"]])
-    return {"E5": t["performing"] == "no", "E6": codes < 0}
+    no_light = t["perturbed"] & (t["performing"] == "yes")
+    no_light &= ~np.isfinite(t["perturbation_onset_s_derived"])
+    return {"E5": t["performing"] == "no", "E6": codes < 0, "E7": no_light}
+
+
+def session_exclusions(session: Session) -> dict[str, bool]:
+    """Each rule in ``SESSION_EXCLUSIONS`` -> whether it excludes the whole session."""
+    return {"S1": session.sidecar.surgery == "callosotomy"}
 
 
 # --- describing the raw files (for the data card) -------------------------------------------

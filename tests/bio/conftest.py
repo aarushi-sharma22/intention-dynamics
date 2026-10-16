@@ -102,6 +102,7 @@ BASE: dict[str, Any] = {
         "subject_id": "m1",
         "session_date": "2026-10-14",
         "opsin_status": "Ai32 per SI tables",
+        "surgery": "none",
         "source_files": [{"path": "synthetic/s1.mat", "sha256": "0" * 64}],
         "loader_version": "test",
         "git_commit": "unknown",

@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-15T22:12:05+00:00",
+ "fetched_at": "2026-10-16T08:41:55+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -347,9 +347,25 @@
    "number": 83,
    "title": "Pull request template: one heading and one paragraph of guidance",
    "phase": null
+  },
+  {
+   "number": 88,
+   "title": "[decision] Bio Phase 1, decision 9: the thresholds of rule C6 for Li's derived silencing timing",
+   "phase": "Bio 1b"
+  },
+  {
+   "number": 89,
+   "title": "[decision] Bio Phase 1, decision 10: which cell types enter the store's variable in our own fits",
+   "phase": "Bio 1b"
   }
  ],
  "issues": {
+  "89": {
+   "state": "OPEN"
+  },
+  "88": {
+   "state": "OPEN"
+  },
   "83": {
    "state": "CLOSED"
   },

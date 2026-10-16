@@ -376,6 +376,7 @@ def crcns_session() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     savemat(folder / f"data_structure_{CRCNS_SESSION}.mat", {"obj": obj}, do_compression=True)
     meta = {"meta_data": {"animalGeneModification": cell(["VGAT-ChR2-EYFP"]),
+                          "surgicalManipulation": "Callosotomy",
                           "photostim": {"photostimWavelength": 473.0}}}  # fmt: skip
     member = HERE / f"meta_data_{CRCNS_SESSION}.mat"
     savemat(member, meta)

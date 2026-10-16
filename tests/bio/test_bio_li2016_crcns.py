@@ -114,10 +114,19 @@ def test_spikes_are_timed_from_their_trial_start(raw: dict[str, Path]) -> None:
     assert s.spike_time_s == pytest.approx([0.6, 2.0, 0.6, 2.0, 1.0, 0.5, -0.02])
 
 
-def test_exclusions_e5_and_e6(raw: dict[str, Path]) -> None:
+def test_exclusions_e5_e6_and_e7(raw: dict[str, Path]) -> None:
     masks = li2016.analysis_exclusions(_load(raw))
     assert np.flatnonzero(masks["E5"]).tolist() == [4, 5]  # rows of trials 5 and 6
     assert np.flatnonzero(masks["E6"]).tolist() == [3]  # trial 4, code -2
+    # Trial 4 is performing, carries a code and has no trace: no measured light (D-67).
+    # Trial 6 has no finite trace too, but it is not performing, so E5 holds it.
+    assert np.flatnonzero(masks["E7"]).tolist() == [3]
+
+
+def test_a_callosotomy_session_is_excluded_by_s1(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert s.sidecar.surgery == "callosotomy"
+    assert li2016.session_exclusions(s) == {"S1": True}
 
 
 @pytest.mark.parametrize(

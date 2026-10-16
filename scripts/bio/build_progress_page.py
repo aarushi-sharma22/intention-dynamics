@@ -215,11 +215,13 @@ def _summarise(name: str) -> dict[str, Any] | None:
         return None
     rows, raster, pca = [], {}, {}
     totals: Counter[str] = Counter()
+    session_totals: Counter[str] = Counter()
     for path in files:
         s = read_session(path)
         sid = s.sidecar.session_id
         span = spanning(s)
         excluded = {k: int(m.sum()) for k, m in module.analysis_exclusions(s).items()}
+        whole = {k: int(v) for k, v in module.session_exclusions(s).items()}
         rows.append(
             {
                 "session": sid,
@@ -232,9 +234,11 @@ def _summarise(name: str) -> dict[str, Any] | None:
                 "perturbed": int(s.trials["perturbed"].sum()),
                 "opsin": s.sidecar.opsin_status,
                 **excluded,
+                **whole,
             }
         )
         totals.update(excluded)
+        session_totals.update(whole)
         raster[sid] = _raster(s)
         view = _pca(s, span)
         if view is not None:
@@ -246,6 +250,8 @@ def _summarise(name: str) -> dict[str, Any] | None:
         "perturbed": sum(r["perturbed"] for r in rows),
         "exclusions": dict(totals),
         "exclusion_rules": {k: v[1] for k, v in module.ANALYSIS_EXCLUSIONS.items()},
+        "session_exclusions": {k: session_totals[k] for k in module.SESSION_EXCLUSIONS},
+        "session_exclusion_rules": {k: v[1] for k, v in module.SESSION_EXCLUSIONS.items()},
         "sessions_table": rows,
         "raster": raster,
         "pca": pca,

@@ -25,6 +25,8 @@ and recording their timing and labels.
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed | #77 |
+| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Working defaults, used to build the Li card: 10%, 90% and 0.1 mW (D-66) | not yet fixed | #88 |
+| 10 | Which cell types enter the store's variable in our own fits (D-69) | not yet fixed | #89 |
 
 ## 2. Fixed so far
 
@@ -40,11 +42,21 @@ and recording their timing and labels.
 
   The reproduction step uses the codes as the authors' code reads them, even where
   T-I05 shows the codes mean different powers in different files.
+- **For Li 2016 the reproduction step copies the authors' unit selection (D-69).** Their
+  coding direction uses units whose `cellType` includes pyramidal and not FS and whose
+  spike trials run from trial 50 to the 50th trial from the end
+  (`analyses_scripts/analysis_compile_all_data_bilateral_activityModes.m`, line 171,
+  T-L19). This holds whatever decision 10 settles.
 
 ## 3. Silencing as a model input
 
-Standing rule (D-47):
-- Silencing enters the model as an input whose strength is the power label.
+Standing rule (D-47, amended by D-70):
+- Silencing enters the model as an input whose strength is the measured peak power where
+  a laser trace exists, and the power label where it does not. Li 2016 uses the measured
+  peak (rule C6) and Inagaki 2019 the power label.
+- Inagaki's labels and Li's measured peaks are not comparable in milliwatts, because the
+  silencing methods and opsins differ. The model's push units are therefore relative to
+  each system's own separation between options.
 - Every power level is its own condition.
 - Power levels are never pooled.
 - The per-power switching curve, predicted and observed, is a reported figure in its own
@@ -68,6 +80,20 @@ below are the ones it gives on the processed Inagaki sessions, as reported in
 Rule E3 follows the authors. In their judgement the light was ineffective at that
 power. Both example code files in the archive say: "don't analyze 0.05mW it was too weak
 to have any behavioral effect".
+
+For Li 2016, `intention.bio.data.li2016.analysis_exclusions` implements the trial rules
+and `session_exclusions` the session rule. The counts are the ones they give on the
+processed Li sessions, as reported in `reports/data_cards/li2016.md`.
+
+| Rule | Decision | Excludes | Trials | Sessions |
+|---|---|---|---|---|
+| E5 | D-55 | Non-performing trials, `GoodTrials` 0 in the CRCNS file (T-L15, T-L21) | 5,505 | 91 |
+| E6 | D-62 | Trials with a negative silencing code: abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13) | 331 | 3 |
+| E7 | D-67 | Performing trials with a silencing code but no light measured in the trace, excluded from both the silenced and the undisturbed sets (T-L23) | 159 | 42 |
+
+| Session rule | Decision | Excludes | Sessions | Trials in them |
+|---|---|---|---|---|
+| S1 | D-68 | Callosotomy sessions, out of Phase 1 scope, because Li's Phase 1 role is one-sided against two-sided silencing in an intact brain (T-L24) | 33 | 9,939 |
 
 ## 5. Held-out lock
 

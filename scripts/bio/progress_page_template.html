@@ -119,7 +119,7 @@ select, input[type=range] { font: inherit; }
 
 <section id="decisions">
   <h2>Decisions and open questions</h2>
-  <p class="intro">Eight decisions must be fixed before any fitting in Phase 1b. Some questions about the data stay open, and two wait on a reply from the authors.</p>
+  <p class="intro">The decisions below must be fixed before any fitting in Phase 1b. Some questions about the data stay open, and some wait on a reply from the authors.</p>
   <div id="decision-table" class="scroll"></div>
   <details><summary>Open questions about the data</summary><div id="open-traps"></div></details>
   <details><summary>Waiting on the authors</summary><div id="authors"></div></details>
@@ -245,8 +245,15 @@ if (only) {
       s += `<span>Trials</span><b>${sum.trials.toLocaleString()}</b><span>Silenced trials</span><b>${sum.perturbed.toLocaleString()}</b></div>`;
       s += `<div class="small">Excluded from analyses by rule:</div><table>`;
       for (const [rule, n] of Object.entries(sum.exclusions)) s += `<tr><td>${esc(rule)}</td><td>${n}</td><td>${esc(sum.exclusion_rules[rule] || "")}</td></tr>`;
-      s += `</table><details><summary>Sessions table</summary><div class="scroll"><table><tr><th>session</th><th>mouse</th><th>date</th><th>units</th><th>fewest units on a trial</th><th>trials</th><th>silenced</th>${Object.keys(sum.exclusions).map((r) => "<th>" + r + "</th>").join("")}<th>opsin</th></tr>`;
-      for (const r of sum.sessions_table) s += `<tr><td>${esc(r.session)}</td><td>${esc(r.mouse)}</td><td>${esc(r.date)}</td><td>${r.units}</td><td>${r.units_min}</td><td>${r.trials}</td><td>${r.perturbed}</td>${Object.keys(sum.exclusions).map((k) => "<td>" + r[k] + "</td>").join("")}<td>${esc(r.opsin)}</td></tr>`;
+      s += `</table>`;
+      const whole = Object.entries(sum.session_exclusions || {});
+      if (whole.length) {
+        s += `<div class="small">Whole sessions excluded by rule:</div><table>`;
+        for (const [rule, n] of whole) s += `<tr><td>${esc(rule)}</td><td>${n} sessions</td><td>${esc(sum.session_exclusion_rules[rule] || "")}</td></tr>`;
+        s += `</table>`;
+      }
+      s += `<details><summary>Sessions table</summary><div class="scroll"><table><tr><th>session</th><th>mouse</th><th>date</th><th>units</th><th>fewest units on a trial</th><th>trials</th><th>silenced</th>${Object.keys(sum.exclusions).map((r) => "<th>" + r + "</th>").join("")}${Object.keys(sum.session_exclusions || {}).map((r) => "<th>" + r + "</th>").join("")}<th>opsin</th></tr>`;
+      for (const r of sum.sessions_table) s += `<tr><td>${esc(r.session)}</td><td>${esc(r.mouse)}</td><td>${esc(r.date)}</td><td>${r.units}</td><td>${r.units_min}</td><td>${r.trials}</td><td>${r.perturbed}</td>${Object.keys(sum.exclusions).map((k) => "<td>" + r[k] + "</td>").join("")}${Object.keys(sum.session_exclusions || {}).map((k) => "<td>" + (r[k] ? "yes" : "") + "</td>").join("")}<td>${esc(r.opsin)}</td></tr>`;
       s += `</table></div></details>`;
     } else {
       s += `<p>No processed sessions yet.</p>`;
