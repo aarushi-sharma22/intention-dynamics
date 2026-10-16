@@ -47,7 +47,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "6"
+LOADER_VERSION = "7"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).

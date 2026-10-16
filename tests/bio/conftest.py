@@ -63,11 +63,13 @@ BASE: dict[str, Any] = {
         "perturbation_full_power_s_derived": [NAN, NAN, 0.7, NAN],
         "perturbation_ramp_s_derived": [NAN, NAN, 0.08, NAN],
         "perturbation_power_derived": [NAN, NAN, 3.5, NAN],
+        "light_rises_derived": [NAN, NAN, 1.0, NAN],
+        "modulation_hz_derived": [NAN, NAN, NAN, NAN],
         "perturbation_label_raw": ["", "", "both 1.5", "label X"],
     },
     # Rows 0 to 6 are the ones the rule-break tests edit by index. The rest follow.
     "nan_reasons": {
-        "trial_id": [1, 1, 2, 2, 4, 4, 4, *[1] * 8, *[2] * 8, *[4] * 8],
+        "trial_id": [1, 1, 2, 2, 4, 4, 4, *[1] * 10, *[2] * 10, *[4] * 10, 3],
         "field": [
             "perturbation_onset_s",
             "perturbation_offset_s",
@@ -77,6 +79,7 @@ BASE: dict[str, Any] = {
             "perturbation_onset_s",
             "perturbation_offset_s",
             *(LATER_FIELDS * 3),
+            "modulation_hz_derived",
         ],
         "reason": [
             "not_perturbed",
@@ -86,10 +89,11 @@ BASE: dict[str, Any] = {
             "not_stored",
             "not_recoverable",
             "not_recoverable",
-            *["not_perturbed"] * 16,
+            *["not_perturbed"] * 20,
             *["protocol_not_described"] * 3,
             "no_power_token",
-            *["trace_missing"] * 4,
+            *["trace_missing"] * 6,
+            "no_modulation",
         ],
     },
     "spikes": {

@@ -143,6 +143,21 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
     ("unknown cell type", [("units.cell_type", 0, "interneuron")], "units.cell_type"),
     ("bad performing flag", [("trials.performing", 0, "maybe")], "trials.performing"),
     (
+        "a fractional rise count",
+        [("trials.light_rises_derived", 2, 1.5)],
+        "light_rises_derived: not a whole number",
+    ),
+    (
+        "a rise rate where the light rose once",
+        [("trials.modulation_hz_derived", 2, 40.0)],
+        "modulation_hz_derived: must be set exactly where",
+    ),
+    (
+        "no rise rate where the light rose often",
+        [("trials.light_rises_derived", 2, 24.0)],
+        "modulation_hz_derived: must be set exactly where",
+    ),
+    (
         "units_recording disagrees with the spikes",
         [("trials.units_recording", 2, 3)],
         "trials.units_recording: differs from the spikes",
