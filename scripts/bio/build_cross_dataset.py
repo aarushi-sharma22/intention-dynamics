@@ -117,7 +117,7 @@ def summarise(name: str, sessions: list[Session]) -> dict[str, str]:
         "mice by opsin": ", ".join(f"{k} {len(v)}" for k, v in sorted(mice_by_opsin.items())),
         "analysis exclusions": rules,
         "sessions excluded whole": whole_text,
-        "units spanning a trial, median over sessions of the median": (
+        "units recording a trial (units_recording), median over sessions of the median": (
             f"{float(np.median(span_median)):g}"
         ),
     }

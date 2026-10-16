@@ -21,7 +21,7 @@ and recording their timing and labels.
 | 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | not yet fixed | #71 |
 | 3 | The late-delay window that counts as "the plan is held" | not yet fixed | #72 |
 | 4 | The score for comparing predicted and observed switching on held-out silenced trials, and the rule for "beats both rivals" | not yet fixed | #73 |
-| 5 | The minimum number of units recorded together for a session to be used | not yet fixed | #74 |
+| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | not yet fixed | #74 |
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed | #77 |
@@ -57,7 +57,10 @@ Standing rule (D-47, amended by D-70):
 - Inagaki's labels and Li's measured peaks are not comparable in milliwatts, because the
   silencing methods and opsins differ. The model's push units are therefore relative to
   each system's own separation between options.
-- Every power level is its own condition.
+- Every power level is its own condition. For Inagaki a power level is the power label.
+  For Li a condition is the silencing code, which fixes site and protocol (D-71). The
+  measured peak stays per trial as the input's strength, and the Li card reports the
+  spread of measured peaks within each code.
 - Power levels are never pooled.
 - The per-power switching curve, predicted and observed, is a reported figure in its own
   right.

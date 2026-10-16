@@ -38,6 +38,7 @@ from intention.bio.data.format import (
     SourceFile,
     git_commit,
     table,
+    units_recording,
 )
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -273,7 +274,7 @@ def read_dandi(
 
 # --- the CRCNS alm-3 copy -> processed sessions -----------------------------------------------
 
-LOADER_VERSION = "2"
+LOADER_VERSION = "3"
 CRCNS_DIR = f"{DATASET}/crcns/alm-3/data"
 SESSION_DIR = f"{CRCNS_DIR}/data_structure_files"
 META_ZIP = f"{CRCNS_DIR}/meta_data_files.zip"
@@ -350,6 +351,8 @@ CRCNS_DECISIONS = (
     "C9. opsin_status comes from animalGeneModification in the session's metadata. surgery "
     "is callosotomy where the metadata's surgicalManipulation reads Callosotomy, and none "
     "where the metadata hold no such field (T-L24).",
+    "C10. units_recording counts, for each trial, the units whose first and last stored "
+    "spike trials enclose it (D-72).",
 )
 
 
@@ -562,7 +565,8 @@ def _trial_columns(
                     why.nan(trial, name, light) if isinstance(light, str) else float(light[k])
                 )
         for name in TRIAL_FIELDS:
-            cols[name].append(row[name])
+            if name != "units_recording":  # filled from the spikes once they are read
+                cols[name].append(row[name])
     return cols, why
 
 
@@ -687,6 +691,9 @@ def load_session(
         inferred_fields=INFERRED_SOURCES,
         derived_fields=DERIVED_SOURCES,
     )
+    cols["units_recording"] = units_recording(
+        np.asarray(cols["trial_id"]), spikes[0], spikes[1], len(unit_cols["unit_id"])
+    ).tolist()
     return Session(
         units=table(UNIT_FIELDS, unit_cols),
         trials=table(TRIAL_FIELDS, cols),

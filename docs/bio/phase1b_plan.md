@@ -49,6 +49,10 @@ Phase 1b carries two routes to the store's variable from the start:
    framework for inferring Langevin dynamics from spike data").
 
 The toy mouse decides which route recovers the known landscape at real neuron counts.
+It must be run at Li's unit counts as well as Inagaki's (D-73). Li's sessions record fewer
+units per trial than Inagaki's. Each card gives the distribution of `units_recording`,
+and the Li card gives it both over all trials and over the analysable set left after S1,
+E5, E6 and E7, to which decision 5 applies.
 
 ### (b) Four outcome classes for silenced trials
 

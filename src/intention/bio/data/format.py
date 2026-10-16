@@ -8,8 +8,9 @@ The ``.npz`` holds three tables and three flat spike arrays:
     ``cell_type``.
 ``trials``
     One row per trial: the instructed and actual lick side, the outcome, whether the
-    authors flag the mouse as performing, the task timing, and the perturbation (silencing)
-    site, timing, power and the authors' label verbatim.
+    authors flag the mouse as performing, the number of units recording on the trial
+    (``units_recording``, D-72), the task timing, and the perturbation (silencing) site,
+    timing, power and the authors' label verbatim.
 ``nan_reasons``
     One row for each NaN in a field of ``REASONED_FIELDS`` (the trial timings and the
     perturbation power), giving the trial, the field and a reason code from
@@ -67,6 +68,7 @@ TRIAL_FIELDS: dict[str, Kind] = {
     "lick_side_actual": "str",
     "outcome": "str",
     "performing": "str",
+    "units_recording": "int",
     "t_sample_start": "float",
     "t_delay_start": "float",
     "t_go": "float",
@@ -375,6 +377,27 @@ def _nan_reason_problems(trials: Table, reasons: Table) -> list[str]:
     return out
 
 
+def units_recording(
+    trial_ids: npt.NDArray[Any],
+    spike_unit_index: npt.NDArray[np.int64],
+    spike_trial_id: npt.NDArray[np.int64],
+    n_units: int,
+) -> npt.NDArray[np.int64]:
+    """For each trial id, the units whose recording span covers it (D-72).
+
+    A unit's recording span runs from the first to the last trial holding one of its
+    spikes, inclusive, on the trial ids as numbers. Takes the trial ids in table order, the
+    spike arrays of the format and the number of units, and returns one count per trial.
+    """
+    ids = np.asarray(trial_ids)
+    counts = np.zeros(ids.size, dtype=np.int64)
+    for u in range(n_units):
+        mine = spike_trial_id[spike_unit_index == u]
+        if mine.size:
+            counts += (ids >= mine.min()) & (ids <= mine.max())
+    return counts
+
+
 def _spike_problems(session: Session, n_units: int, trial_ids: npt.NDArray[Any]) -> list[str]:
     arrays = {
         "spike_unit_index": (session.spike_unit_index, "i"),
@@ -399,6 +422,12 @@ def _spike_problems(session: Session, n_units: int, trial_ids: npt.NDArray[Any])
         out.append(f"spike_trial_id: trial ids not in trials: {_sample(orphan)}")
     if not np.all(np.isfinite(session.spike_time_s)):
         out.append("spike_time_s: non-finite spike times")
+    if out:
+        return out
+    want = units_recording(trial_ids, session.spike_unit_index, session.spike_trial_id, n_units)
+    wrong = trial_ids[session.trials["units_recording"] != want]
+    if wrong.size:
+        out.append(f"trials.units_recording: differs from the spikes on trials {_sample(wrong)}")
     return out
 
 

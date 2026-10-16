@@ -46,6 +46,7 @@ BASE: dict[str, Any] = {
         "lick_side_actual": ["left", "left", "right", "none"],
         "outcome": ["correct", "incorrect", "correct", "no_response"],
         "performing": ["yes", "yes", "no", "not_stored"],
+        "units_recording": [1, 1, 2, 2],
         "t_sample_start": [0.5, 0.5, 0.5, 0.5],
         "t_delay_start": [1.8, 1.8, 1.8, 1.8],
         "t_go": [3.0, 3.0, 3.0, NAN],

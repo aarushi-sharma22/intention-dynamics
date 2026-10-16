@@ -143,6 +143,11 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
     ("unknown cell type", [("units.cell_type", 0, "interneuron")], "units.cell_type"),
     ("bad performing flag", [("trials.performing", 0, "maybe")], "trials.performing"),
     (
+        "units_recording disagrees with the spikes",
+        [("trials.units_recording", 2, 3)],
+        "trials.units_recording: differs from the spikes",
+    ),
+    (
         "negative derived ramp",
         [("trials.perturbation_ramp_s_derived", 2, -0.08)],
         "perturbation_ramp_s_derived: negative",

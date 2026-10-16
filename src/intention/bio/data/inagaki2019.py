@@ -36,6 +36,7 @@ from intention.bio.data.format import (
     SourceFile,
     git_commit,
     table,
+    units_recording,
 )
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -46,7 +47,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "5"
+LOADER_VERSION = "6"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).
@@ -148,6 +149,8 @@ DECISIONS = (
     "because the files hold no laser trace to derive them from. performing is not_stored, "
     "because the files hold no performing flag.",
     "D12. surgery is not_stored, because the files state no surgery (D-68).",
+    "D13. units_recording counts, for each trial, the units whose first and last spike "
+    "trials enclose it (D-72).",
 )
 
 
@@ -411,7 +414,8 @@ def build_trials(
             "perturbation_label_raw": trial_type,
         }
         for name in TRIAL_FIELDS:
-            cols[name].append(row[name])
+            if name != "units_recording":  # filled from the spikes once they are read
+                cols[name].append(row[name])
     return cols, why.cols
 
 
@@ -470,6 +474,12 @@ def load_session(
         inferred_fields=INFERRED_SOURCES,
         derived_fields=DERIVED_SOURCES,
     )
+    trials["units_recording"] = units_recording(
+        np.asarray(trials["trial_id"]),
+        np.concatenate(idx),
+        np.concatenate(trial_ids),
+        len(unit_cols["unit_id"]),
+    ).tolist()
     return Session(
         units=table(UNIT_FIELDS, unit_cols),
         trials=table(TRIAL_FIELDS, trials),

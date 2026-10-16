@@ -227,3 +227,12 @@ had no place in the format.
 Five reason codes cover the derived fields: `derived_instead`, `no_trace`,
 `trace_missing`, `trace_not_finite` and `no_light_in_trace`. The Inagaki loader moved to
 version 4 to write the new fields, with no other change to its output.
+
+## Addendum, 2026-10-16, later: surgery and units recording a trial
+
+- The sidecar field `surgery` records surgery before recording, as `callosotomy`, `none`
+  or `not_stored`, so that a session-level rule such as S1 can read it (D-68).
+- The trial field `units_recording` counts the units whose recording span, from their
+  first to their last spike trial, covers the trial (D-72). Decision 5 is applied per
+  trial using it. The validator recomputes it from the spikes and refuses a session where
+  the stored column differs.

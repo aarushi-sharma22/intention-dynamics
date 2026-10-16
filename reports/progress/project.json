@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T08:41:55+00:00",
+ "fetched_at": "2026-10-16T09:31:02+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -357,9 +357,17 @@
    "number": 89,
    "title": "[decision] Bio Phase 1, decision 10: which cell types enter the store's variable in our own fits",
    "phase": "Bio 1b"
+  },
+  {
+   "number": 92,
+   "title": "[decision] Bio Phase 1a gate: the acceptance checklist",
+   "phase": "Bio 1a"
   }
  ],
  "issues": {
+  "92": {
+   "state": "OPEN"
+  },
   "89": {
    "state": "OPEN"
   },
