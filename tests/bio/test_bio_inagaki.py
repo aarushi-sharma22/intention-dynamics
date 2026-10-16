@@ -98,8 +98,8 @@ def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     assert (early["outcome"], early["lick_side_actual"]) == ("early_lick", "left")
     assert early["delay_length_s"] == pytest.approx(2.75)
     assert early["perturbation_power"] == pytest.approx(0.2)
-    assert {_reasons(s, 4)[f] for f in INFERRED_FIELDS[:3]} == {"early_lick_reference_unknown"}
-    assert early["modulation_hz_inferred"] == 40.0  # the label's protocol, not its timing (D-79)
+    # Every inferred field on an early-lick trial follows one rule (D-82).
+    assert {_reasons(s, 4)[f] for f in INFERRED_FIELDS} == {"early_lick_reference_unknown"}
     blank = _row(s, 5)  # empty labels and all-zero timings (T-I08)
     assert (blank["outcome"], blank["lick_side_instructed"], blank["perturbed"]) == (
         "unknown", "unknown", False,

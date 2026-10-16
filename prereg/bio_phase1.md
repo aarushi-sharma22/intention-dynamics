@@ -25,7 +25,7 @@ and recording their timing and labels.
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed | #77 |
-| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Working defaults, used to build the Li card: 10%, 90% and 0.1 mW (D-66), and a rise counts only after 2 ms below the 10% line (T-L25) | not yet fixed | #88 |
+| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Since D-81 a fourth: the time below the 10% line that a rise needs. Working defaults, used to build the Li card: 10%, 90%, 0.1 mW (D-66) and 2 ms (D-81, T-L25). The toy mouse tests all four on synthetic traces with noise at the real level | not yet fixed | #88 |
 | 10 | Which cell types enter the store's variable in our own fits (D-69) | not yet fixed | #89 |
 
 ## 2. Fixed so far
@@ -96,6 +96,7 @@ processed Li sessions, as reported in `reports/data_cards/li2016.md`.
 | E5 | D-55 | Non-performing trials, `GoodTrials` 0 in the CRCNS file (T-L15, T-L21) | 5,505 | 91 |
 | E6 | D-62 | Trials with a negative silencing code: abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13) | 331 | 3 |
 | E7 | D-67 | Performing trials with a silencing code but no light measured in the trace, excluded from both the silenced and the undisturbed sets (T-L23) | 159 | 42 |
+| E8 | D-80 | Silenced trials whose laser trace ends before the light does, so their light-off is not measured, excluded from the silenced set (T-L26) | 52 | 29 |
 
 | Session rule | Decision | Excludes | Sessions | Trials in them |
 |---|---|---|---|---|

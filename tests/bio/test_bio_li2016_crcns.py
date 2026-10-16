@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,13 @@ import numpy as np
 import pytest
 
 from intention.bio.data import li2016
-from intention.bio.data.format import DERIVED_FIELDS, Session, problems
+from intention.bio.data.format import (
+    DERIVED_FIELDS,
+    NAN_REASON_FIELDS,
+    Session,
+    problems,
+    table,
+)
 from intention.bio.data.registry import Manifest, record_files, save_manifest
 
 FIXTURES = Path(__file__).parent / "fixtures" / "li2016"
@@ -128,6 +135,22 @@ def test_exclusions_e5_e6_and_e7(raw: dict[str, Path]) -> None:
     # Trial 4 is performing, carries a code and has no trace: no measured light (D-67).
     # Trial 6 has no finite trace too, but it is not performing, so E5 holds it.
     assert np.flatnonzero(masks["E7"]).tolist() == [3]
+
+
+def test_e8_excludes_a_trace_that_ends_before_the_light(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert not li2016.analysis_exclusions(s)["E8"].any()
+    # Trial 7 as if its trace stopped before its light did (T-L26, D-80).
+    rows = [
+        *s.nan_reasons.tolist(),
+        (7, "perturbation_full_power_s_derived", "trace_ends_before_off"),
+    ]
+    reasons = table(
+        NAN_REASON_FIELDS, {k: [r[i] for r in rows] for i, k in enumerate(NAN_REASON_FIELDS)}
+    )
+    s = dataclasses.replace(s, nan_reasons=reasons)
+    assert np.flatnonzero(li2016.analysis_exclusions(s)["E8"]).tolist() == [6]
+    assert li2016.ANALYSIS_EXCLUSIONS["E8"][0] == "D-80"
 
 
 def test_a_callosotomy_session_is_excluded_by_s1(raw: dict[str, Path]) -> None:

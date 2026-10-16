@@ -355,7 +355,7 @@ def li_waveform_section(sessions: list[Session], pulses: dict[str, list[int]]) -
 
 
 def li_analysable(session: Session) -> npt.NDArray[np.bool_]:
-    """Trials left for analysis after the session rule S1 and the trial rules E5 to E7."""
+    """Trials left for analysis after the session rule S1 and the trial rules E5 to E8."""
     if any(li2016.session_exclusions(session).values()):
         return np.zeros(len(session.trials), dtype=bool)
     keep = np.ones(len(session.trials), dtype=bool)
@@ -392,7 +392,7 @@ def li_recording_section(sessions: list[Session]) -> tuple[str, str]:
         ])  # fmt: skip
     body = (
         "Decision 5 will be applied per trial to the analysable set (D-72, D-73): the "
-        "trials left after session rule S1 and trial rules E5, E6 and E7. The table counts "
+        "trials left after session rule S1 and trial rules E5 to E8. The table counts "
         "sessions by their median `units_recording` and trials by their own, over all "
         f"trials ({every.size:,} trials in {len(sessions)} sessions) and over the analysable "
         f"set ({pooled.size:,} trials in {len(kept_sessions)} sessions). The column "

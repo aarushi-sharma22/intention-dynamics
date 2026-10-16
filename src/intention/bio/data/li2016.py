@@ -64,6 +64,7 @@ ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
     "E5": ("D-55", "non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)"),
     "E6": ("D-62", "abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)"),
     "E7": ("D-67", "a silencing code but no light measured in the trace (T-L23)"),
+    "E8": ("D-80", "a laser trace that ends before the light does, so no light-off (T-L26)"),
 }
 #: Whole sessions excluded from every analysis set, applied at analysis time by
 #: ``session_exclusions``. Rule id -> (decision, what it excludes).
@@ -757,7 +758,17 @@ def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
     codes = np.array([code_of(str(label)) for label in t["perturbation_label_raw"]])
     no_light = t["perturbed"] & (t["performing"] == "yes")
     no_light &= ~np.isfinite(t["perturbation_onset_s_derived"])
-    return {"E5": t["performing"] == "no", "E6": codes < 0, "E7": no_light}
+    cut = [
+        trial
+        for trial, field, reason in session.nan_reasons.tolist()
+        if field == "perturbation_full_power_s_derived" and reason == "trace_ends_before_off"
+    ]
+    return {
+        "E5": t["performing"] == "no",
+        "E6": codes < 0,
+        "E7": no_light,
+        "E8": np.isin(t["trial_id"], cut),
+    }
 
 
 def session_exclusions(session: Session) -> dict[str, bool]:

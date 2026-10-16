@@ -252,9 +252,9 @@ version 4.
 ## Addendum, 2026-10-16, after the waveform: a paper's light protocol, and two trace fixes
 
 A fourth inferred field, `modulation_hz_inferred`, holds the light's modulation rate as a
-paper states it (D-79). Inagaki's is 40 Hz on every perturbed trial whose label holds
-`half_delay` and `dur1000`, from the preprint's Methods. Li's is NaN with reason
-`derived_instead`. The field is not a timing, so the timing groups take the first three
+paper states it (D-79). Inagaki's is 40 Hz, from the preprint's Methods, on the trials
+whose timing D-38 infers, and it shares that rule's reason codes elsewhere, early-lick
+trials included (D-82). Li's is NaN with reason `derived_instead`. The field is not a timing, so the timing groups take the first three
 inferred fields only, and it joins the fields whose every NaN needs a reason. The
 validator now refuses a trial that holds both inferred and derived values, so a paper's
 number and a trace's number never sit on the same trial.
@@ -267,5 +267,6 @@ some trials the light had not finished by then, so the last lit sample was the e
 the trace, or a trough just before it, and not light off. Light off now counts only when
 the trace then stays below the line for longer than the light paused between rises on
 that trial. Otherwise the trial keeps its onset, and its other derived fields are NaN
-with the new reason `trace_ends_before_off` (T-L26). The Inagaki loader moved to version
-8 and the Li loader to version 5.
+with the new reason `trace_ends_before_off` (T-L26), and rule E8 excludes the trial from
+the silenced analysis set (D-80). The Inagaki loader moved to version 8 and the Li loader
+to version 5.

@@ -72,7 +72,8 @@ SITES = (("Bstim_ALM", "alm_both"), ("Lstim_ALM", "alm_left"), ("Rstim_ALM", "al
 FULL_POWER_S = 0.6
 RAMP_S = 0.4
 LATTER_ONSET_S = 1.0  # half_delay_latter starts this long after Delay_start
-#: The light's modulation rate as the preprint states it for the same labels (D-79).
+#: The light's modulation rate as the preprint states it, on the trials D-38 times (D-79,
+#: D-82).
 MODULATION_HZ = 40.0
 _SOURCES = (
     'Sources: bioRxiv 10.1101/203448 v3, Methods, Photoinhibition ("we photostimulated for '
@@ -95,11 +96,10 @@ INFERRED_SOURCES: dict[str, str] = {
     "perturbation_full_power_s_inferred": f"Rule D-38: 0.6 s, {_TRIALS_RULED} {_SOURCES}",
     "perturbation_ramp_s_inferred": f"Rule D-38: 0.4 s, {_TRIALS_RULED} {_SOURCES}",
     "modulation_hz_inferred": (
-        "Rule D-79: 40 Hz, the rate of the light's sinusoidal profile as the paper states it, "
-        "on every perturbed trial whose label holds half_delay and dur1000, whatever the "
-        "outcome, because the rate belongs to the label's protocol and not to its timing. "
-        "Every other perturbed trial is NaN with reason protocol_not_described. It is never "
-        "taken from or written to the *_derived fields. The same Methods paragraph states "
+        "Rule D-79, amended by D-82: 40 Hz, the rate of the light's sinusoidal profile as the "
+        f"paper states it, {_TRIALS_RULED} It follows the D-38 timing on every trial, so "
+        "every inferred field on an early-lick trial follows one rule. It is never taken from "
+        "or written to the *_derived fields. The same Methods paragraph states "
         'how the light was spread: "We photostimulatd four spots in each hemisphere, '
         "centered on ALM (AP 2.5 mm; ML 1.5 mm) with 1 mm spacing (in total eight spots "
         "bilaterally) using scanning Galvo mirrors. We photoinhibited each spot sequentially "
@@ -168,9 +168,8 @@ DECISIONS = (
     "D13. units_recording counts, for each trial, the units whose first and last spike "
     "trials enclose it (D-72).",
     "D14. modulation_hz_inferred is 40 Hz, the rate the preprint's Methods state for "
-    "bilateral early and late delay silencing, on every perturbed trial whose label holds "
-    "half_delay and dur1000, early-lick trials included. Every other perturbed trial is NaN "
-    "with reason protocol_not_described (D-79).",
+    "bilateral early and late delay silencing, on the trials whose timing D-38 infers. On "
+    "every other perturbed trial it is NaN with the same reason as the timing (D-79, D-82).",
 )
 
 
@@ -277,7 +276,8 @@ def _power(stimulus: str) -> tuple[float, str | None]:
 
 
 def _inferred(stimulus: str, outcome: str, delay_start: float) -> tuple[float, ...] | str:
-    """(onset, full power, ramp) by rule D-38, or the reason code for NaN."""
+    """(onset, full power, ramp, modulation rate) by rules D-38 and D-79, or the reason code
+    for NaN, shared by all four (D-82)."""
     if "half_delay" not in stimulus or "dur1000" not in stimulus:
         return "protocol_not_described"
     if outcome == "early_lick":
@@ -285,14 +285,7 @@ def _inferred(stimulus: str, outcome: str, delay_start: float) -> tuple[float, .
     if np.isnan(delay_start):
         return "not_stored"
     onset = delay_start + (LATTER_ONSET_S if "half_delay_latter" in stimulus else 0.0)
-    return onset, FULL_POWER_S, RAMP_S
-
-
-def _modulation(stimulus: str) -> float | str:
-    """The light's modulation rate the paper states (D-79), or the reason code for NaN."""
-    if "half_delay" not in stimulus or "dur1000" not in stimulus:
-        return "protocol_not_described"
-    return MODULATION_HZ
+    return onset, FULL_POWER_S, RAMP_S, MODULATION_HZ
 
 
 def stimulus_of(trial_type: str) -> str:
@@ -405,12 +398,8 @@ def _perturbation(
         **{name: why.nan(trial, name, "no_trace") for name in DERIVED_FIELDS},
     }
     rule = _inferred(stimulus, outcome, delay_start)
-    for k, name in enumerate(INFERRED_FIELDS[:3]):
+    for k, name in enumerate(INFERRED_FIELDS):
         out[name] = why.nan(trial, name, rule) if isinstance(rule, str) else float(rule[k])
-    rate = _modulation(stimulus)
-    out["modulation_hz_inferred"] = (
-        why.nan(trial, "modulation_hz_inferred", rate) if isinstance(rate, str) else rate
-    )
     power, power_reason = _power(stimulus)
     if power_reason is not None:
         power = why.nan(trial, "perturbation_power", power_reason)

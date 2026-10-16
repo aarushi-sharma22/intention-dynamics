@@ -189,7 +189,9 @@ DIFFERENCES = """\
   session rule S1 excludes them (D-68). No Inagaki session has one.
 - Silencing without measured light. Li trials whose code says silenced but whose trace
   shows no light belong to neither the silenced nor the undisturbed set, and rule E7
-  excludes them (D-67). Inagaki stores no trace, so the question does not arise there.
+  excludes them (D-67). Li trials whose trace ends before the light does have no measured
+  light-off, which the model reads the store's position at, and rule E8 excludes them
+  from the silenced set (D-80). Inagaki stores no trace, so neither question arises there.
 """
 
 
