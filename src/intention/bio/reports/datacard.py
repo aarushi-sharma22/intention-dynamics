@@ -41,7 +41,8 @@ class Row:
     conditions: Counter[str]
     delays: list[float]
     hemispheres: list[str]
-    spanning: tuple[int, float, int]  # units spanning each trial: min, median, max
+    #: units_recording over the session's trials: min, quartiles, median and max (D-72)
+    spanning: tuple[float, float, float, float, float]
     opsin_status: str = ""
     extra: dict[str, str] = field(default_factory=dict)
 
@@ -56,13 +57,8 @@ def condition(site: str, power: float) -> str:
 
 
 def spanning(session: Session) -> npt.NDArray[np.int64]:
-    """Units spanning each trial: units whose first and last spike trials enclose it."""
-    ids = session.trials["trial_id"]
-    counts = np.zeros(ids.size, dtype=np.int64)
-    for u in range(len(session.units)):
-        mine = session.spike_trial_id[session.spike_unit_index == u]
-        if mine.size:
-            counts += (ids >= mine.min()) & (ids <= mine.max())
+    """Units recording each trial, the stored ``units_recording`` column (D-72)."""
+    counts: npt.NDArray[np.int64] = session.trials["units_recording"].astype(np.int64)
     return counts
 
 
@@ -87,6 +83,7 @@ def summarise(
         )
     regular = np.isin(trials["outcome"], REGULAR) & np.isfinite(trials["delay_length_s"])
     span = spanning(session)
+    q = np.percentile(span, [0, 25, 50, 75, 100])
     return Row(
         session_id=session.sidecar.session_id,
         group=group,
@@ -100,7 +97,7 @@ def summarise(
         conditions=conditions,
         delays=sorted({round(float(d), 2) for d in trials["delay_length_s"][regular]}),
         hemispheres=sorted(set(session.units["hemisphere"].tolist())),
-        spanning=(int(span.min()), float(np.median(span)), int(span.max())),
+        spanning=(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4])),
         opsin_status=session.sidecar.opsin_status,
     )
 
@@ -125,7 +122,8 @@ def sessions_table(rows: Sequence[Row], extra: Sequence[str] = ()) -> str:
         "session", "folder", "mouse", "date", "units", "trials",
         "correct L", "correct R", "incorrect L", "incorrect R", "early lick", "no response",
         "unknown", "perturbed", "conditions (trials)", "delay lengths (s)",
-        "units spanning a trial (min / median / max)", "hemisphere", "opsin status", *extra,
+        "units recording a trial (min / 25% / median / 75% / max)", "hemisphere",
+        "opsin status", *extra,
     ]  # fmt: skip
     out = []
     for r in rows:
@@ -140,7 +138,7 @@ def sessions_table(rows: Sequence[Row], extra: Sequence[str] = ()) -> str:
             r.perturbed,
             "<br>".join(f"{c} ({n})" for c, n in sorted(r.conditions.items())) or "none",
             ", ".join(f"{d:g}" for d in r.delays),
-            f"{r.spanning[0]} / {r.spanning[1]:g} / {r.spanning[2]}",
+            " / ".join(f"{q:g}" for q in r.spanning),
             ", ".join(r.hemispheres), r.opsin_status,
             *[r.extra.get(k, "") for k in extra],
         ])  # fmt: skip
@@ -447,35 +445,37 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
         f'- "Conditions" {conditions_def} {spec["notes"]["conditions"]}',
         '- "Delay lengths" lists the distinct values of round(`t_go - t_delay_start`, 2) over '
         "correct and incorrect trials.",
-        '- "Units spanning a trial" counts, for each trial, the units whose first and last '
-        "spike trials enclose it, and gives the minimum, median and maximum over trials. "
-        f"{spec['notes']['spanning']}",
+        '- "Units recording a trial" summarises `units_recording`, the trials-table column '
+        "that counts, for each trial, the units whose first and last spike trials enclose it "
+        "(D-72). It gives the minimum, the quartiles, the median and the maximum over the "
+        f"session's trials. {spec['notes']['spanning']}",
         f'- "Hemisphere" comes from the units table. {spec["notes"]["hemisphere"]}',
         f'- "Opsin status" comes from each sidecar. {spec["notes"]["opsin"]}',
     ]
     for name, note in spec.get("extra_column_notes", {}).items():
         md.append(f'- "{name}": {note}')
     md += ["", sessions_table(rows, list(inputs.extra_columns)), ""]
-    span_min = [r.spanning[0] for r in rows]
-    span_max = [r.spanning[2] for r in rows]
+    medians = [r.spanning[2] for r in rows]
+    recording = np.concatenate([spanning(s) for s in sessions])
     md += [
-        'Sessions by size. "Units in file" counts the units in the session file. "Fewest" '
-        'and "most units spanning one trial" are the minimum and the maximum over trials of '
-        "the spanning count above.",
+        'Sessions and trials by size. "Units in file" counts the units in the session file. '
+        '"Median units recording" is the median of `units_recording` over the session\'s '
+        'trials. "Trials" counts the trials of all sessions by their own `units_recording`, '
+        "which is how decision 5 will be applied (D-72).",
         "",
         markdown_table(
             [
                 "at least",
                 "sessions by units in file",
-                "by fewest units spanning one trial",
-                "by most units spanning one trial",
+                "sessions by median units recording",
+                f"trials, of {recording.size:,}",
             ],
             [
                 [
                     k,
                     sum(r.n_units >= k for r in rows),
-                    sum(m >= k for m in span_min),
-                    sum(m >= k for m in span_max),
+                    sum(m >= k for m in medians),
+                    f"{int((recording >= k).sum()):,} ({(recording >= k).mean():.1%})",
                 ]
                 for k in (5, 10, 15, 20)
             ],

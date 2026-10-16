@@ -57,6 +57,7 @@ extra_column_notes:
   "units pyramidal / FS / unclassified": "units by the file's `cellType`. A unit with an empty cell type is unclassified (T-L19)."
   "light pulses per trial": "the median, over the session's silenced trials with derived timing, of the number of times the laser power rises to 10% of the trial's peak. 1 is a step, and larger values mean modulated light (T-L20)."
   "excluded E5 / E6 / E7": "trials each analysis-time rule removes from that session's analysis sets (D-55, D-62, D-67). The trials stay in the files."
+  "units recording an analysable trial (min / 25% / median / 75% / max)": "the distribution of `units_recording` over the session's trials left after rules E5, E6 and E7, or none for a session S1 excludes (D-72, D-73)."
   "session rule": "the session rule that excludes the whole session from analysis sets, S1 for a callosotomy (D-68), or none."
 
 fields:

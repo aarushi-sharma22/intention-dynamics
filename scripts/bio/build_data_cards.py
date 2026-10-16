@@ -18,6 +18,7 @@ from types import ModuleType
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from intention.bio.data import inagaki2019, li2016
 from intention.bio.data.format import Session, read_session
@@ -258,7 +259,7 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
     state_rows = [[r, state[r, "yes"], state[r, "no"]] for r in sorted({k for k, _ in state})]
     code_rows = [
         [code, len(d["onset"]), spread(d["onset"]), spread(d["full"]), spread(d["ramp"]),
-         spread(d["peak"], 2)]
+         spread(d["peak"], 2), f"{np.std(d['peak'], ddof=1) if len(d['peak']) > 1 else 0.0:.3f}"]
         for code, d in sorted(per_code.items(), key=lambda kv: (kv[0] < 0, abs(kv[0])))
     ]  # fmt: skip
     rule = sessions[0].sidecar.derived_fields["perturbation_onset_s_derived"]
@@ -271,7 +272,9 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
         + datacard.markdown_table(["state", "performing", "not performing"], state_rows)
         + "\n\nPer code, over the trials with derived timing: onset relative to the delay "
         "start (`PoleOutTime`), the time at full power, the ramp-down and the peak, as median "
-        "(minimum to maximum).\n\n"
+        "(minimum to maximum), and the standard deviation of the peak. A condition is the "
+        "code, and the measured peak stays per trial as the input's strength, so the last two "
+        "columns show the jitter within each condition (D-71).\n\n"
         + datacard.markdown_table(
             [
                 "code",
@@ -280,6 +283,7 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
                 "full power (s)",
                 "ramp (s)",
                 "peak (mW)",
+                "peak SD (mW)",
             ],
             code_rows,
         )
@@ -337,6 +341,64 @@ def li_waveform_section(sessions: list[Session], pulses: dict[str, list[int]]) -
     return "Light waveform", body
 
 
+def li_analysable(session: Session) -> npt.NDArray[np.bool_]:
+    """Trials left for analysis after the session rule S1 and the trial rules E5 to E7."""
+    if any(li2016.session_exclusions(session).values()):
+        return np.zeros(len(session.trials), dtype=bool)
+    keep = np.ones(len(session.trials), dtype=bool)
+    for mask in li2016.analysis_exclusions(session).values():
+        keep &= ~mask
+    return keep
+
+
+def li_recording_text(sessions: list[Session]) -> dict[str, str]:
+    out = {}
+    for s in sessions:
+        v = datacard.spanning(s)[li_analysable(s)]
+        out[s.sidecar.session_id] = (
+            " / ".join(f"{q:g}" for q in np.percentile(v, [0, 25, 50, 75, 100]))
+            if v.size
+            else "none"
+        )
+    return out
+
+
+def li_recording_section(sessions: list[Session]) -> tuple[str, str]:
+    rows = []
+    every = np.concatenate([datacard.spanning(s) for s in sessions])
+    kept = [datacard.spanning(s)[li_analysable(s)] for s in sessions]
+    kept_sessions = [v for v in kept if v.size]
+    pooled = np.concatenate(kept_sessions)
+    for k in (5, 10, 15, 20):
+        rows.append([
+            k,
+            sum(float(np.median(datacard.spanning(s))) >= k for s in sessions),
+            f"{int((every >= k).sum()):,} ({(every >= k).mean():.1%})",
+            sum(float(np.median(v)) >= k for v in kept_sessions),
+            f"{int((pooled >= k).sum()):,} ({(pooled >= k).mean():.1%})",
+        ])  # fmt: skip
+    body = (
+        "Decision 5 will be applied per trial to the analysable set (D-72, D-73): the "
+        "trials left after session rule S1 and trial rules E5, E6 and E7. The table counts "
+        "sessions by their median `units_recording` and trials by their own, over all "
+        f"trials ({every.size:,} trials in {len(sessions)} sessions) and over the analysable "
+        f"set ({pooled.size:,} trials in {len(kept_sessions)} sessions). The column "
+        '"units recording an analysable trial" in the sessions table gives each session\'s '
+        "distribution over its analysable trials.\n\n"
+        + datacard.markdown_table(
+            [
+                "at least",
+                "sessions, all trials",
+                "trials, all",
+                "sessions, analysable set",
+                "trials, analysable set",
+            ],
+            rows,
+        )
+    )
+    return "Units recording a trial, over the analysable set", body
+
+
 def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[str, Any]:
     files = li2016.session_files(args.raw_root, args.manifest)
     raw = li2016.raw_fields(files, raw_root=args.raw_root, manifest_path=args.manifest)
@@ -373,6 +435,9 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
             },
             excluded_column(li2016): excluded_text(sessions, li2016),
             "session rule": session_rule_text(sessions, li2016),
+            "units recording an analysable trial (min / 25% / median / 75% / max)": (
+                li_recording_text(sessions)
+            ),
         },
         "extra_sections": [
             exclusions_section(sessions, li2016),
@@ -380,6 +445,7 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
             li_derived_section(sessions),
             li_waveform_section(sessions, pulses),
             li_role_section(sessions),
+            li_recording_section(sessions),
         ],
         "prose": {
             "n_vgat": str(opsins["VGAT-ChR2"]),

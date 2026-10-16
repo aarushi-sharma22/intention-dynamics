@@ -152,3 +152,9 @@ def test_parse_codes_reads_sites_and_keeps_lines() -> None:
     ]))  # fmt: skip
     assert {c: site for c, (site, _) in codes.items()} == {7: "alm_both", 11: "alm_right"}
     assert li2016.code_of(codes[11][1]) == 11 and li2016.code_of("") == 0
+
+
+def test_units_recording_counts_the_units_spanning_each_trial(raw: dict[str, Path]) -> None:
+    # Unit 1 spans trials 1 to 2 (its spike past the last trial is dropped) and unit 2
+    # spans trials 3 to 6, so trial 7 has no unit recording.
+    assert _load(raw).trials["units_recording"].tolist() == [1, 1, 1, 1, 1, 1, 0]
