@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T10:04:21+00:00",
+ "fetched_at": "2026-10-16T11:27:30+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -372,11 +372,27 @@
    "number": 96,
    "title": "Bio: two more Chen expectations, and silencing as an input with a shape",
    "phase": null
+  },
+  {
+   "number": 98,
+   "title": "Bio: per-trial light rises and modulation rate from the laser trace",
+   "phase": null
+  },
+  {
+   "number": 100,
+   "title": "Bio: checks on Li's light rate, and Inagaki's paper-stated light protocol",
+   "phase": null
   }
  ],
  "issues": {
-  "96": {
+  "100": {
    "state": "OPEN"
+  },
+  "98": {
+   "state": "CLOSED"
+  },
+  "96": {
+   "state": "CLOSED"
   },
   "94": {
    "state": "CLOSED"

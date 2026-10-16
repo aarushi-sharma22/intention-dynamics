@@ -24,7 +24,7 @@ detail: `reports/data_cards/inagaki2019.md` and `reports/data_cards/li2016.md`.
 | silencing window inferred from a label | 3,622 trials | 0 trials |
 | silencing window measured from a laser trace | 0 trials | 8,938 trials |
 | power from the label | 3,925 trials | 0 trials |
-| power measured from the laser trace | 0 trials | 8,938 trials |
+| power measured from the laser trace | 0 trials | 8,886 trials |
 | sessions by opsin | Ai32 52, unclear: SI table 3 lists PV-ires-cre without Ai32 2 | ReaChR 44, VGAT-ChR2 47 |
 | mice by opsin | Ai32 14, unclear: SI table 3 lists PV-ires-cre without Ai32 1 | ReaChR 8, VGAT-ChR2 11 |
 | analysis exclusions | E1, 18 trials: outcome unknown, because the raw labels are empty (T-I08)<br>E2, 160 trials: the stimulus part of the label is exactly _no_sound (T-I10)<br>E3, 51 trials: power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25)<br>E4, 156 trials: sample-period stimulation, out of Phase 1 scope (T-I10) | E5, 5,505 trials: non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)<br>E6, 331 trials: abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)<br>E7, 159 trials: a silencing code but no light measured in the trace (T-L23) |

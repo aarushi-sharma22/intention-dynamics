@@ -26,7 +26,8 @@ Fields whose names end in ``_inferred`` hold values the raw files do not store, 
 a rule Aarushi approved, with the rule and its sources named in the sidecar. Fields whose
 names end in ``_derived`` hold values computed by a stated rule from a time series the raw
 files do store, such as a laser power trace (D-53), with the rule and the series named in
-the sidecar's ``derived_fields``. Neither kind replaces the stored fields beside them.
+the sidecar's ``derived_fields``. Neither kind replaces the stored fields beside them, and
+no trial holds both kinds (D-79).
 
 ``problems`` lists every rule a session breaks. ``write_session`` refuses to write an
 invalid session and ``read_session`` refuses to return one.
@@ -80,6 +81,7 @@ TRIAL_FIELDS: dict[str, Kind] = {
     "perturbation_onset_s_inferred": "float",
     "perturbation_full_power_s_inferred": "float",
     "perturbation_ramp_s_inferred": "float",
+    "modulation_hz_inferred": "float",
     "perturbation_power": "float",
     "perturbation_onset_s_derived": "float",
     "perturbation_full_power_s_derived": "float",
@@ -92,11 +94,13 @@ TRIAL_FIELDS: dict[str, Kind] = {
 NAN_REASON_FIELDS: dict[str, Kind] = {"trial_id": "int", "field": "str", "reason": "str"}
 
 #: Inferred perturbation timing (D-38): onset in seconds from trial start, then the
-#: durations at full power and of the ramp-down.
+#: durations at full power and of the ramp-down. Then the light's modulation rate in Hz as
+#: the paper states it (D-79), kept apart from the rate a laser trace gives (D-77).
 INFERRED_FIELDS = (
     "perturbation_onset_s_inferred",
     "perturbation_full_power_s_inferred",
     "perturbation_ramp_s_inferred",
+    "modulation_hz_inferred",
 )
 #: Derived perturbation timing, power and waveform (D-53, D-77): onset in seconds from
 #: trial start, the durations at full power and of the ramp-down, the peak in mW, the number
@@ -118,11 +122,17 @@ TIMING_FIELDS = (
     "delay_length_s",
     "perturbation_onset_s",
     "perturbation_offset_s",
-    *INFERRED_FIELDS,
+    *INFERRED_FIELDS[:3],
     *DERIVED_FIELDS[:3],
 )
-#: Fields whose every NaN needs a reason code: the timings and the powers (D-42).
-REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power", *DERIVED_FIELDS[3:])
+#: Fields whose every NaN needs a reason code: the timings, the powers and the waveform
+#: (D-42, D-77, D-79).
+REASONED_FIELDS = (
+    *TIMING_FIELDS,
+    "perturbation_power",
+    *INFERRED_FIELDS[3:],
+    *DERIVED_FIELDS[3:],
+)
 #: Fields that only a perturbed trial may fill.
 PERTURBATION_FIELDS = (
     "perturbation_onset_s",
@@ -161,13 +171,17 @@ NAN_REASONS: dict[str, str] = {
     "power_token_undefined": "the label holds a power token that no source defines",
     "no_power_token": "the label holds no power token",
     "derived_instead": (
-        "the dataset stores a laser trace, so the timing is derived from it in the "
-        "*_derived fields, not inferred from a label"
+        "the dataset stores a laser trace, so the value is derived from it in the "
+        "*_derived fields, not inferred from a label or a paper"
     ),
     "no_trace": "the dataset stores no laser trace to derive this from",
     "trace_missing": "the laser trace holds no samples for this trial",
     "trace_not_finite": "the laser trace holds no finite sample for this trial",
     "no_light_in_trace": "the laser trace for this trial never rises above the rule's floor",
+    "trace_ends_before_off": (
+        "the laser trace for this trial stops before the light is known to be off, so a value "
+        "that needs the light's end cannot be read from it"
+    ),
     "no_modulation": "the light rises at most once on this trial, so no rise rate is defined",
 }
 
@@ -354,6 +368,14 @@ def _trial_problems(trials: Table) -> list[str]:
         out.append(
             "trials.modulation_hz_derived: must be set exactly where light_rises_derived is 2 "
             f"or more, not on trials {_sample(mismatch)}"
+        )
+    inferred = np.column_stack([np.isfinite(trials[f]) for f in INFERRED_FIELDS]).any(axis=1)
+    derived = np.column_stack([np.isfinite(trials[f]) for f in DERIVED_FIELDS]).any(axis=1)
+    mixed = ids[inferred & derived]
+    if mixed.size:
+        out.append(
+            "trials: both *_inferred and *_derived values, which are never mixed (D-79), "
+            f"on trials {_sample(mixed)}"
         )
     return out
 

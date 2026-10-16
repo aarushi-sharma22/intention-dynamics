@@ -144,17 +144,17 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
     ("bad performing flag", [("trials.performing", 0, "maybe")], "trials.performing"),
     (
         "a fractional rise count",
-        [("trials.light_rises_derived", 2, 1.5)],
+        [("trials.light_rises_derived", 4, 1.5)],
         "light_rises_derived: not a whole number",
     ),
     (
         "a rise rate where the light rose once",
-        [("trials.modulation_hz_derived", 2, 40.0)],
+        [("trials.modulation_hz_derived", 4, 40.0)],
         "modulation_hz_derived: must be set exactly where",
     ),
     (
         "no rise rate where the light rose often",
-        [("trials.light_rises_derived", 2, 24.0)],
+        [("trials.light_rises_derived", 4, 24.0)],
         "modulation_hz_derived: must be set exactly where",
     ),
     (
@@ -164,12 +164,12 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
     ),
     (
         "negative derived ramp",
-        [("trials.perturbation_ramp_s_derived", 2, -0.08)],
+        [("trials.perturbation_ramp_s_derived", 4, -0.08)],
         "perturbation_ramp_s_derived: negative",
     ),
     (
         "negative derived power",
-        [("trials.perturbation_power_derived", 2, -3.5)],
+        [("trials.perturbation_power_derived", 4, -3.5)],
         "perturbation_power_derived: negative",
     ),
     (
@@ -178,8 +178,23 @@ RULE_BREAKS: list[tuple[str, list[tuple[str, int, Any]], str]] = [
         "perturbation_onset_s_derived: set on undisturbed trials",
     ),
     (
+        "inferred and derived values on one trial",
+        [("trials.perturbation_power_derived", 2, 3.5)],
+        "never mixed",
+    ),
+    (
+        "paper-stated rate NaN without a reason",
+        [("trials.modulation_hz_inferred", 2, NAN)],
+        "modulation_hz_inferred: NaN without a reason code",
+    ),
+    (
+        "negative paper-stated rate",
+        [("trials.modulation_hz_inferred", 2, -40.0)],
+        "modulation_hz_inferred: negative",
+    ),
+    (
         "derived power NaN without a reason",
-        [("trials.perturbation_power_derived", 2, NAN)],
+        [("trials.perturbation_power_derived", 4, NAN)],
         "perturbation_power_derived: NaN without a reason code",
     ),
 ]

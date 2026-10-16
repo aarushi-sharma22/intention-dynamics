@@ -25,7 +25,7 @@ and recording their timing and labels.
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed | #77 |
-| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Working defaults, used to build the Li card: 10%, 90% and 0.1 mW (D-66) | not yet fixed | #88 |
+| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Working defaults, used to build the Li card: 10%, 90% and 0.1 mW (D-66), and a rise counts only after 2 ms below the 10% line (T-L25) | not yet fixed | #88 |
 | 10 | Which cell types enter the store's variable in our own fits (D-69) | not yet fixed | #89 |
 
 ## 2. Fixed so far
@@ -64,6 +64,9 @@ Standing rule (D-47, amended by D-70):
 - Power levels are never pooled.
 - The per-power switching curve, predicted and observed, is a reported figure in its own
   right.
+- The light's waveform is descriptive metadata only (D-78). Li's `light_rises_derived` and
+  `modulation_hz_derived` and Inagaki's paper-stated `modulation_hz_inferred` (D-79) are
+  neither a model input nor a criterion for selecting trials without a separate decision.
 
 ## 4. Exclusions from every analysis set
 

@@ -81,11 +81,11 @@ PROCESSED_FROM = {"li2016": "CRCNS alm-3"}
 
 
 def _timed(t: Any) -> Any:
-    """Perturbed trials whose silencing window is known: inferred by a rule or derived from
-    a laser trace."""
+    """Perturbed trials whose whole silencing window is known: inferred by a rule or derived
+    from a laser trace. A trace that stops before light off gives an onset only (T-L26)."""
     return t["perturbed"] & (
-        np.isfinite(t["perturbation_onset_s_inferred"])
-        | np.isfinite(t["perturbation_onset_s_derived"])
+        np.isfinite(t["perturbation_ramp_s_inferred"])
+        | np.isfinite(t["perturbation_ramp_s_derived"])
     )
 
 
@@ -147,7 +147,7 @@ def _raster(session: Any) -> dict[str, Any]:
                     _num(t["perturbation_ramp_s_inferred"][row]),
                 ],
                 "derived": None
-                if not np.isfinite(t["perturbation_onset_s_derived"][row])
+                if not np.isfinite(t["perturbation_ramp_s_derived"][row])
                 else [
                     _num(t["perturbation_onset_s_derived"][row]),
                     _num(t["perturbation_full_power_s_derived"][row]),
