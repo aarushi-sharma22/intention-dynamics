@@ -195,6 +195,12 @@ def _scored(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
             "side_drift": {str(s): v for s, v in fit.side_drift.items()},
             "pooled_noise": fit.pooled_noise,
             "axis_map": list(mapping),
+            "bins": {
+                "centres": fit.centres.tolist(),
+                "drift": fit.drift.tolist(),
+                "noise": fit.noise.tolist(),
+                "pairs": fit.pairs.tolist(),
+            },
         },
         "recovery": score.recovery(fit.stable, fit.ridges, truth, mapping, ctx.plan.tolerances),
     }
