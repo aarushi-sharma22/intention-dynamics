@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T15:18:15+00:00",
+ "fetched_at": "2026-10-16T16:01:13+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -397,14 +397,22 @@
    "number": 106,
    "title": "Bio: Li laser-trace noise for the toy mouse",
    "phase": "Bio 1b"
+  },
+  {
+   "number": 108,
+   "title": "Bio 1b, Stage 1: toy mouse landscapes, simulator, cells and fake laser",
+   "phase": "Bio 1b"
   }
  ],
  "issues": {
-  "106": {
+  "108": {
    "state": "OPEN"
   },
+  "106": {
+   "state": "CLOSED"
+  },
   "104": {
-   "state": "OPEN"
+   "state": "CLOSED"
   },
   "102": {
    "state": "CLOSED"

@@ -3,7 +3,8 @@
 A step holds ``step_peak_mw`` from onset to the end of full power, then falls linearly to
 zero over the ramp. A sinusoid is a raised cosine, peak (1 - cos(2 pi f (t - onset))) / 2
 at ``sinusoid_hz`` from onset, whose amplitude falls linearly to zero over the ramp. Each
-sample gains Gaussian noise of a stated standard deviation. The trace is sampled at
+sample gains Gaussian noise whose standard deviation grows with the power,
+sigma(t) = sigma0 + kappa P(t), where P is the noiseless power (D-87). The trace is sampled at
 ``sample_rate_hz`` from sample onset to ``trace_end_s``.
 
 The protocol gives the true values: the onset, the end of full power, light off, the peak,
@@ -15,7 +16,7 @@ with any thresholds, and each error is the measured value minus the true one.
 from __future__ import annotations
 
 import json
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from itertools import product
 from typing import Any
 
@@ -31,10 +32,32 @@ KINDS = ("step", "sinusoid")
 MEASURES = ("onset_s", "full_end_s", "off_s", "peak_mw", "rises")
 
 
-def noise_levels(config: ToyConfig) -> tuple[float, float]:
-    """(default, sweep) noise in mW, from the Li laser-noise lookup (D-85)."""
+@dataclass(frozen=True)
+class Noise:
+    """Laser noise that grows with power: a standard deviation of sigma0_mw + kappa P(t)
+    mW on a sample whose noiseless power is P(t) mW."""
+
+    sigma0_mw: float
+    kappa: float
+
+    def sd(self, power: Array) -> Array:
+        return self.sigma0_mw + self.kappa * power
+
+
+def noise_models(config: ToyConfig) -> tuple[Noise, Noise]:
+    """(default, stress) noise from the Li laser-noise lookup (D-85, D-87).
+
+    sigma0 is Li's median standard deviation before light onset. kappa is derived as
+    kappa = (plateau - sigma0) / step_peak_mw, so the noise on a constant-light plateau at
+    the step's peak equals ``plateau``: Li's plateau median for the default, and its
+    plateau 95th percentile for the stress level of the threshold sweep.
+    """
     data = json.loads(repo_path(config.laser.noise_json).read_text(encoding="utf-8"))
-    return float(data["toy_default_noise_mw"]), float(data["toy_sweep_noise_mw"])
+    sigma0 = float(data["toy_default_noise_mw"])
+    peak = config.laser.step_peak_mw
+    median = float(data["plateau_sd_mw"]["p50"])
+    stress = float(data["toy_sweep_noise_mw"])
+    return Noise(sigma0, (median - sigma0) / peak), Noise(sigma0, (stress - sigma0) / peak)
 
 
 def peak_of(kind: str, config: ToyConfig) -> float:
@@ -55,10 +78,10 @@ def clean_trace(kind: str, light: Light, config: ToyConfig) -> tuple[Array, Arra
 
 
 def fake_trace(
-    kind: str, light: Light, config: ToyConfig, noise_mw: float, rng: np.random.Generator
+    kind: str, light: Light, config: ToyConfig, noise: Noise, rng: np.random.Generator
 ) -> tuple[Array, Array]:
     t, p = clean_trace(kind, light, config)
-    return t, p + rng.normal(0.0, noise_mw, t.size)
+    return t, p + rng.standard_normal(t.size) * noise.sd(p)
 
 
 def true_values(kind: str, light: Light, config: ToyConfig, edge: float) -> dict[str, float]:
@@ -107,7 +130,7 @@ def sweep(
     config: ToyConfig,
     light: Light,
     *,
-    noise_mw: float,
+    noise: Noise,
     traces: int,
     seed: int,
     grid: list[laser_rule.Thresholds] | None = None,
@@ -118,7 +141,7 @@ def sweep(
     rows = []
     for kind in KINDS:
         rng = np.random.default_rng([seed, KINDS.index(kind)])
-        noisy = [fake_trace(kind, light, config, noise_mw, rng) for _ in range(traces)]
+        noisy = [fake_trace(kind, light, config, noise, rng) for _ in range(traces)]
         for th in grid or threshold_grid(config):
             truth = true_values(kind, light, config, th.edge)
             errors: dict[str, list[float]] = {m: [] for m in MEASURES}
@@ -130,7 +153,12 @@ def sweep(
                     continue
                 for m in MEASURES:
                     errors[m].append(got[m] - truth[m])
-            row: dict[str, Any] = {"kind": kind, "noise_mw": noise_mw, **vars(replace(th))}
+            row: dict[str, Any] = {
+                "kind": kind,
+                "sigma0_mw": noise.sigma0_mw,
+                "kappa": noise.kappa,
+                **vars(replace(th)),
+            }
             row["no_whole_light"] = failed
             for m in MEASURES:
                 e = np.abs(np.asarray(errors[m]))

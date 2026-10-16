@@ -276,7 +276,8 @@ to version 5.
 Phase 1b's toy mouse lives in `intention.bio.toy`, with every setting in
 `configs/bio/toy_mouse.yaml` and every run recording its seed, commit and configuration
 hash. It may read two values from real data, both from committed files: the per-unit rate
-table on the Inagaki card and `reports/toy/laser_noise_li2016.json` (D-85). It imports
+table on the Inagaki card and `reports/toy/laser_noise_li2016.json` (D-85), from which it
+derives laser noise that grows with power (D-87). It imports
 nothing from the Inagaki or Li loaders, and a test checks that in a fresh interpreter.
 
 Rule C6 moved from the Li loader to `intention.bio.laser_rule`, with its four thresholds

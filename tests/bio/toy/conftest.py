@@ -36,7 +36,14 @@ def config(tmp_path: Path) -> ToyConfig:
     card.write_text(CARD, encoding="utf-8")
     noise = tmp_path / "noise.json"
     noise.write_text(
-        json.dumps({"toy_default_noise_mw": 0.001, "toy_sweep_noise_mw": 0.2}), encoding="utf-8"
+        json.dumps(
+            {
+                "toy_default_noise_mw": 0.001,
+                "toy_sweep_noise_mw": 0.241,
+                "plateau_sd_mw": {"p50": 0.061},
+            }
+        ),
+        encoding="utf-8",
     )
     base = load_config()
     return base.model_copy(

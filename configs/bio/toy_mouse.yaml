@@ -56,6 +56,8 @@ laser:
   # Not stated in the brief: the fake trace runs from trial start to 1.0 s after the go
   # cue, so that the late protocol's light ends inside it.
   trace_end_s: 4.0
+  # Noise grows with power, sigma(t) = sigma0 + kappa P(t). sigma0 and kappa are derived
+  # from this lookup and step_peak_mw by intention.bio.toy.laser.noise_models (D-87).
   noise_json: reports/toy/laser_noise_li2016.json
   sweep:
     edge: [0.05, 0.1, 0.2]
