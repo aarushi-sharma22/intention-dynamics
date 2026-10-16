@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T14:52:07+00:00",
+ "fetched_at": "2026-10-16T15:18:15+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -392,9 +392,17 @@
    "number": 104,
    "title": "Bio: per-unit mean firing rate on the Inagaki card",
    "phase": "Bio 1b"
+  },
+  {
+   "number": 106,
+   "title": "Bio: Li laser-trace noise for the toy mouse",
+   "phase": "Bio 1b"
   }
  ],
  "issues": {
+  "106": {
+   "state": "OPEN"
+  },
   "104": {
    "state": "OPEN"
   },
