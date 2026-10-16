@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T11:27:30+00:00",
+ "fetched_at": "2026-10-16T14:08:51+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -382,11 +382,19 @@
    "number": 100,
    "title": "Bio: checks on Li's light rate, and Inagaki's paper-stated light protocol",
    "phase": null
+  },
+  {
+   "number": 102,
+   "title": "Bio: record the Phase 1a gate (D-83)",
+   "phase": "Bio 1a"
   }
  ],
  "issues": {
-  "100": {
+  "102": {
    "state": "OPEN"
+  },
+  "100": {
+   "state": "CLOSED"
   },
   "98": {
    "state": "CLOSED"

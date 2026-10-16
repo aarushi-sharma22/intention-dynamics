@@ -14,16 +14,17 @@ The model is built in phases, one part per phase.
 
 | Phase | Part | Data | Status |
 |---|---|---|---|
-| 1 | store, the landscape that holds a plan | mouse ALM: Inagaki 2019, Li 2016 | in progress |
+| 1 | store, the landscape that holds a plan | mouse ALM: Inagaki 2019, Li 2016 | 1a passed its gate, 1b not started |
 | 2 to 6 | cue, gate, comparator, readout, in an order not yet written | not yet chosen | not started |
 
 The charter, `docs/charter.md`, gives each part's role.
 
 ## The current phase
 
-Phase 1a, the data work, has loaded both datasets into one common format and described
-them. It does no modelling, and its gate issue holds the acceptance checklist. Phase 1b,
-the fitting, waits for the ten decisions in the prereg shell (#70 to #77, #88, #89).
+Phase 1a, the data work, loaded both datasets into one common format and described
+them, without modelling. It passed its gate on 16 October 2026 (D-83), and its gate issue
+holds the acceptance checklist. Phase 1b, the fitting, waits for the ten decisions in the
+prereg shell (#70 to #77, #88, #89).
 
 ## Where things live
 
