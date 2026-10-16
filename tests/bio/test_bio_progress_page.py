@@ -67,7 +67,7 @@ def test_the_page_builds_from_the_committed_files(page: ModuleType, tmp_path: Pa
     for section in ("question", "model", "phases", "data", "explore", "decisions", "changelog"):
         assert f'<section id="{section}">' in html
     data = _payload(html)
-    assert len(data["decisions"]) == 8 and len(data["log"]) == 10 and len(data["notes"]) == 5
+    assert len(data["decisions"]) == 10 and len(data["log"]) == 10 and len(data["notes"]) == 5
     assert html.count('id="page-data"') == 1
 
 
@@ -196,7 +196,7 @@ def test_traps_and_prereg_decisions_parse(page: ModuleType) -> None:
     ids = [t["id"] for t in page.traps()]
     assert any(i.startswith("T-I") for i in ids) and any(i.startswith("T-L") for i in ids)
     decisions = page.prereg_decisions()
-    assert [d["n"] for d in decisions] == [str(n) for n in range(1, 9)]
+    assert [d["n"] for d in decisions] == [str(n) for n in range(1, 11)]
     assert all(re.fullmatch(r"#\d+", d["issue"]) for d in decisions)
 
 

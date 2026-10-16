@@ -113,7 +113,34 @@ def exclusions_section(sessions: list[Session], module: ModuleType) -> tuple[str
             ["rule", "decision", "excludes", "trials", "sessions with any"], rows
         )
     )
+    session_rules = getattr(module, "SESSION_EXCLUSIONS", {})
+    if session_rules:
+        hit: dict[str, list[Session]] = {rule: [] for rule in session_rules}
+        for s in sessions:
+            for rule, excluded in module.session_exclusions(s).items():
+                if excluded:
+                    hit[rule].append(s)
+        session_rows = [
+            [rule, decision, what, len(hit[rule]), sum(len(s.trials) for s in hit[rule])]
+            for rule, (decision, what) in session_rules.items()
+        ]
+        body += (
+            "\n\nWhole sessions are excluded by session rules, applied the same way. The "
+            'column "session rule" in the sessions table names the rule that excludes each '
+            f"session. Source: `{module.__name__}.session_exclusions`.\n\n"
+            + datacard.markdown_table(
+                ["rule", "decision", "excludes", "sessions", "trials in them"], session_rows
+            )
+        )
     return "Analysis exclusions ruled by Aarushi", body
+
+
+def session_rule_text(sessions: list[Session], module: ModuleType) -> dict[str, str]:
+    out = {}
+    for s in sessions:
+        rules = [r for r, excluded in module.session_exclusions(s).items() if excluded]
+        out[s.sidecar.session_id] = ", ".join(rules) or "none"
+    return out
 
 
 def inferred_section(sessions: list[Session]) -> tuple[str, str]:
@@ -276,8 +303,9 @@ def li_role_section(sessions: list[Session]) -> tuple[str, str]:
         rows.append([f"at least {n}", *[sum(r[site] >= n for r in per) for site in sites], one])
     body = (
         "Li's Phase 1 role needs one-sided and two-sided silencing in the same sessions "
-        "(D-62). A silenced trial counts here when its code is positive and below 10 (not "
-        "CCX) and the mouse is performing. Sessions by such trials per site, from the "
+        "(D-62). A silenced trial counts here when its code is positive and below 10, so "
+        "not from a callosotomy session, which S1 excludes (D-68), and the mouse is "
+        "performing. Sessions by such trials per site, from the "
         "processed files. `reports/data_cards/li2016_silencing_counts.md` gives the same "
         "count from the raw files, per session and per epoch, with the CCX sessions.\n\n"
         + datacard.markdown_table(
@@ -329,7 +357,7 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
         )
         for s in sessions
     }
-    ccx = sum("surgicalManipulation Callosotomy" in s.sidecar.notes for s in sessions)
+    ccx = sum(s.sidecar.surgery == "callosotomy" for s in sessions)
     opsins = Counter(s.sidecar.opsin_status.split(" per ")[0] for s in sessions)
     registry = load_registry(args.registry).datasets["li2016"]
     crcns = next(x for x in registry.additional_sources if x.name == "CRCNS alm-3")
@@ -344,6 +372,7 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
                 k: f"{np.median(v):g}" if v else "none" for k, v in pulses.items()
             },
             excluded_column(li2016): excluded_text(sessions, li2016),
+            "session rule": session_rule_text(sessions, li2016),
         },
         "extra_sections": [
             exclusions_section(sessions, li2016),

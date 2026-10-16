@@ -322,3 +322,9 @@ def test_every_derived_field_names_its_rule(
     columns["sidecar"]["derived_fields"] = rules
     found = problems(build(columns))
     assert any(p.startswith("sidecar.derived_fields") and expected in p for p in found), found
+
+
+def test_the_surgery_must_be_a_known_value(columns: dict[str, Any], build: Build) -> None:
+    columns["sidecar"]["surgery"] = "craniotomy"
+    found = problems(build(columns))
+    assert any(p.startswith("sidecar.surgery") for p in found), found

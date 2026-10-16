@@ -131,6 +131,8 @@ LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown"})
 OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown"})
 #: The authors' flag for whether the mouse was performing the task on a trial.
 PERFORMING = frozenset({"yes", "no", "not_stored"})
+#: Surgery on the mouse before recording, at session level (D-68).
+SURGERIES = frozenset({"callosotomy", "none", "not_stored"})
 #: The authors' cell types. "unclassified" is a unit the authors left without a type,
 #: "unknown" a dataset that states no type.
 CELL_TYPES = frozenset({"pyramidal", "FS", "unclassified", "unknown"})
@@ -193,6 +195,8 @@ class Sidecar(BaseModel):
     session_date: str = Field(pattern=r"^(\d{4}-\d{2}-\d{2}|unknown)$")
     #: Whether the mouse expresses the opsin, as the dataset's own files state it (D-49).
     opsin_status: str = Field(min_length=1)
+    #: Surgery before recording, as the dataset's own files state it (D-68).
+    surgery: str = Field(min_length=1)
     source_files: tuple[SourceFile, ...] = Field(min_length=1)
     loader_version: str = Field(min_length=1)
     git_commit: str = Field(pattern=r"^([0-9a-f]{40}(-dirty)?|unknown)$")
@@ -415,6 +419,8 @@ def problems(session: Session) -> list[str]:
 
 def _sidecar_problems(sidecar: Sidecar) -> list[str]:
     out = []
+    if sidecar.surgery not in SURGERIES:
+        out.append(f"sidecar.surgery: {sidecar.surgery!r} is not one of {sorted(SURGERIES)}")
     for name, given, wanted in (
         ("inferred_fields", sidecar.inferred_fields, INFERRED_FIELDS),
         ("derived_fields", sidecar.derived_fields, DERIVED_FIELDS),

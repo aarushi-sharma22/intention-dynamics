@@ -56,7 +56,8 @@ notes:
 extra_column_notes:
   "units pyramidal / FS / unclassified": "units by the file's `cellType`. A unit with an empty cell type is unclassified (T-L19)."
   "light pulses per trial": "the median, over the session's silenced trials with derived timing, of the number of times the laser power rises to 10% of the trial's peak. 1 is a step, and larger values mean modulated light (T-L20)."
-  "excluded E5 / E6": "trials each analysis-time rule removes from that session's analysis sets (D-55, D-62). The trials stay in the files."
+  "excluded E5 / E6 / E7": "trials each analysis-time rule removes from that session's analysis sets (D-55, D-62, D-67). The trials stay in the files."
+  "session rule": "the session rule that excludes the whole session from analysis sets, S1 for a callosotomy (D-68), or none."
 
 fields:
   - path: obj
@@ -507,13 +508,15 @@ missing:
   - id: T-L13
     text: "Negative silencing codes, marked DO NOT ANALYZE by the authors, occur in the three sessions shared with DANDI. Rule E6 excludes them (D-62)."
   - id: T-L20
-    text: "The light is modulated in most sessions. Rule C6 measures timing against each trial's peak, so it follows the envelope to within one cycle. The rule's thresholds are chosen here and not yet ruled."
+    text: "The light is modulated in most sessions. Rule C6 measures timing against each trial's peak, so it follows the envelope to within one cycle. Its thresholds are the working defaults of prereg decision 9, not yet fixed (D-66)."
   - id: T-L23
-    text: "149 performing trials carry a silencing code but a laser trace that never reaches 0.1 mW, and 10 performing silenced trials have no trace samples. Whether they count as silenced is not yet ruled."
+    text: "Some performing trials carry a silencing code but a laser trace that shows no light or holds no samples, counted in section 3. The code and the trace disagree, so rule E7 excludes them from every analysis set (D-67)."
+  - id: T-L24
+    text: "The metadata record a callosotomy in some sessions, counted in section 3. They are out of Phase 1 scope and rule S1 excludes them whole (D-68)."
   - id: T-L21
-    text: "The authors' performing flag and the outcome rows disagree on 26 trials. E5 reads the flag."
+    text: "The authors' performing flag and the outcome rows disagree on a few trials. E5 reads the flag."
   - id: T-L19
-    text: "36 units have no cell type, and DANDI omits them. Whether FS and unclassified units enter analyses is not yet ruled."
+    text: "Some units have no cell type, and DANDI omits them. Every unit is kept with its cell type. The authors' coding direction uses pyramidal units only, and which types enter our own fits is prereg decision 10, not yet fixed (D-69)."
   - id: T-L17
     text: "No unit depth is stored. The metadata hold probe site coordinates with unstated units, which the loader does not use."
   - id: T-L22

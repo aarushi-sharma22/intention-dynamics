@@ -80,6 +80,16 @@ def summarise(name: str, sessions: list[Session]) -> dict[str, str]:
         if len(shown) <= 8
         else f"{len(shown)} distinct values from {shown[0]:g} to {shown[-1]:g} s"
     )
+    whole_counts = Counter(
+        rule for s in sessions for rule, hit in module.session_exclusions(s).items() if hit
+    )
+    whole_text = (
+        "<br>".join(
+            f"{rule}, {whole_counts[rule]:,} sessions: {what}"
+            for rule, (_, what) in module.SESSION_EXCLUSIONS.items()
+        )
+        or "none"
+    )
     rules = "<br>".join(
         f"{rule}, {excluded[rule]:,} trials: {what}"
         for rule, (_, what) in module.ANALYSIS_EXCLUSIONS.items()
@@ -106,6 +116,7 @@ def summarise(name: str, sessions: list[Session]) -> dict[str, str]:
         "sessions by opsin": _counts(opsins),
         "mice by opsin": ", ".join(f"{k} {len(v)}" for k, v in sorted(mice_by_opsin.items())),
         "analysis exclusions": rules,
+        "sessions excluded whole": whole_text,
         "units spanning a trial, median over sessions of the median": (
             f"{float(np.median(span_median)):g}"
         ),
@@ -158,17 +169,27 @@ DIFFERENCES = """\
   both, and Li's measured windows show how far a stated duration and the light differ.
 - Silencing power. Inagaki's power comes from labels and is NaN where a token is
   undefined (D-42). Li's is the measured peak, which depends on the number of spots.
-  The standing rule "Silencing as a model input" (D-47) names the power label as the
-  input's strength. Li has no power label, so applying D-47 to Li needs a ruling.
+  By the amended rule "Silencing as a model input" (D-47, D-70), the input's strength is
+  the measured peak where a laser trace exists, so for Li, and the power label where it
+  does not, so for Inagaki. Inagaki's labels and Li's measured peaks are not comparable in
+  milliwatts, because the two datasets silence ALM with different methods and opsins.
+  For that reason the model's push units are relative to each system's own separation
+  between options, and no milliwatt value is carried from one dataset to the other.
 - Sites. Li holds left, right and bilateral silencing in the same sessions, which is its
   Phase 1 role (D-62). The table gives each dataset's silenced trials by site.
 - Performing. Li's authors flag non-performing trials and E5 reads the flag (D-55,
   T-L21). Inagaki's files hold no such flag, and E1 excludes trials whose labels are empty.
 - Cell types. Li's files classify units as pyramidal, FS or unclassified (T-L19).
-  Inagaki's files state no cell type.
+  Inagaki's files state no cell type. The authors' Li coding direction uses pyramidal
+  units only, which the reproduction step matches. Which types enter our own fits is
+  decision 10 of the prereg shell, not yet fixed (D-69).
 - Callosotomy. Some Li sessions come from mice with a cut corpus callosum, recorded in the
-  metadata and in the CCX codes 10 to 12 (T-L24). No Inagaki session has one, and no rule
-  excludes them yet.
+  metadata and in the CCX codes 10 to 12 (T-L24). They are out of Phase 1 scope, because
+  Li's Phase 1 role is one-sided against two-sided silencing in an intact brain, and
+  session rule S1 excludes them (D-68). No Inagaki session has one.
+- Silencing without measured light. Li trials whose code says silenced but whose trace
+  shows no light belong to neither the silenced nor the undisturbed set, and rule E7
+  excludes them (D-67). Inagaki stores no trace, so the question does not arise there.
 """
 
 

@@ -46,7 +46,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "4"
+LOADER_VERSION = "5"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).
@@ -147,6 +147,7 @@ DECISIONS = (
     "D11. The *_derived fields are NaN with reason no_trace on every perturbed trial, "
     "because the files hold no laser trace to derive them from. performing is not_stored, "
     "because the files hold no performing flag.",
+    "D12. surgery is not_stored, because the files state no surgery (D-68).",
 )
 
 
@@ -460,6 +461,7 @@ def load_session(
         subject_id=info.subject_id,
         session_date=info.date_from_name.isoformat(),
         opsin_status=opsin_status(info.session_id, paths[1], raw_root),
+        surgery="not_stored",
         source_files=tuple(SourceFile(path=p, sha256=manifest.files[p].sha256) for p in paths),
         loader_version=LOADER_VERSION,
         git_commit=git_commit(repo),
@@ -480,6 +482,14 @@ def load_session(
 
 
 # --- analysis-time exclusions ---------------------------------------------------------------
+
+#: Whole sessions excluded from every analysis set. Inagaki 2019 has none.
+SESSION_EXCLUSIONS: dict[str, tuple[str, str]] = {}
+
+
+def session_exclusions(session: Session) -> dict[str, bool]:
+    """Each rule in ``SESSION_EXCLUSIONS`` -> whether it excludes the whole session."""
+    return {}
 
 
 def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
