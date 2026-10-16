@@ -38,6 +38,16 @@ The measured dip also bears on three open questions.
 
 Charlie reviews the method before it runs.
 
+## Chen 2021 (D-74, D-75)
+
+- Chen 2021 is loaded after the toy mouse and the Inagaki fit, into the same common format,
+  with its own card. `docs/bio/scouting_chen2021.md` records what is known before then.
+- Chen's modularity question, whether each hemisphere holds the plan alone and the two
+  restore each other, is the first candidate for a second store variable in the mouse
+  model. It is opened only if the one-variable store fails its preregistered held-out test
+  on Chen in a way that one-sided against two-sided silencing explains. Until then it is
+  out of scope.
+
 ## Proposals for Charlie's review, not fixed (D-52)
 
 ### (a) Two routes to the store's variable
