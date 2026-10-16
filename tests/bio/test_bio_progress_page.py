@@ -194,7 +194,7 @@ def test_the_phases_fall_back_to_the_snapshot(
 
 def test_traps_and_prereg_decisions_parse(page: ModuleType) -> None:
     ids = [t["id"] for t in page.traps()]
-    assert any(i.startswith("T-I") for i in ids) and any(i.startswith("T-L") for i in ids)
+    assert all(any(i.startswith(p) for i in ids) for p in ("T-I", "T-L", "T-C"))
     decisions = page.prereg_decisions()
     assert [d["n"] for d in decisions] == [str(n) for n in range(1, 11)]
     assert all(re.fullmatch(r"#\d+", d["issue"]) for d in decisions)

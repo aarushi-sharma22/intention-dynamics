@@ -42,5 +42,6 @@ the fitting, waits for the ten decisions in the prereg shell (#70 to #77, #88, #
 | Decisions and open items | `docs/decisions.md` |
 | Preregistration shell | `prereg/bio_phase1.md` |
 | Phase 1b plan | [phase1b_plan.md](phase1b_plan.md) |
+| Scouting note for Chen 2021, not yet fetched | `docs/bio/scouting_chen2021.md` |
 | Progress page | `reports/progress/index.html` |
 | Tests, on synthetic fixtures | `tests/bio/` |
