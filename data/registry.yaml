@@ -17,6 +17,7 @@ datasets:
     total_bytes: 752093179
     repository_bytes: 13069797572
     sessions_fetched: null
+    additional_sources: []
     notes: 'figshare article 7489253 version 3. SiliconProbeData.zip was downloaded in a browser and copied
       in with --from-local. Its file time gives the download date 2026-10-12. Each file''s size and MD5
       matched the figshare API listing. WholeCellData.zip is out of scope for Phase 1a (D-37). The figshare
@@ -37,13 +38,154 @@ datasets:
     date_downloaded: '2026-10-15'
     downloaded_by: Aarushi Sharma
     local_path: data/raw/li2016
-    file_count: 3
-    total_bytes: 767940328
+    file_count: 128
+    total_bytes: 13243846112
     repository_bytes: 32435325542
     sessions_fetched:
     - li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb
     - li2016/sub-255200/sub-255200_ses-20140911_behavior+ecephys+ogen.nwb
     - li2016/sub-255200/sub-255200_ses-20140912_behavior+ecephys+ogen.nwb
+    additional_sources:
+    - name: CRCNS alm-3
+      citation: 'Li, Daie, Svoboda, Druckmann (2016). Data and simulations related to: Robust neuronal
+        dynamics in premotor cortex during motor planning. CRCNS.org. http://dx.doi.org/10.6080/K0RB72JW'
+      doi: 10.6080/K0RB72JW
+      repository_url: https://crcns.org/data-sets/motor-cortex/alm-3
+      licence: CRCNS.org terms of use
+      licence_url: https://crcns.org/terms
+      date_downloaded: '2026-10-15'
+      downloaded_by: Aarushi Sharma
+      files:
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateralCCX.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateralCCX_FR.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_FR.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_activityModes.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_activityModesCCX.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_predictBehavior.mat
+      - li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_unilateral.mat
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateralCCX.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateralCCX_FR.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_FR.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_activityModes.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_activityModesCCX.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_predictBehavior.m
+      - li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_unilateral.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/Gram_Schmidt_process.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/basis_col.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/func_discriminant.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/func_getPSTH.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/func_getPSTH_smallBin.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/func_plot_mean_and_sem.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/is_orthogonal_set.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/is_orthonormal_set.m
+      - li2016/crcns/alm-3/analyses_scripts/helper_functions/ref.m
+      - li2016/crcns/alm-3/checksums.md5
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140910.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140911.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140912.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140913.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140914.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140915.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140916.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141120.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141121.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141122.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141123.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141124.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141125.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141112.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141113.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141114.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141115.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141116.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150330.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150331.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150401.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150403.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150404.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141222.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141223.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141224.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141120.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141121.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141122.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141123.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141124.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141125.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141201.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141202.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141203.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141205.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150121.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150122.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150123.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150124.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150125.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150126.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150121.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150122.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150123.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150124.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150125.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150126.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141222.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141223.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141224.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150303.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150304.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150306.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150618.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150619.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150620.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150621.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150623.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150321.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150322.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150323.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150325.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150528.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150530.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150531.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150601.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150602.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150603.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150902.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150904.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150906.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150907.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150906.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150907.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150908.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150909.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150907.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150908.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150909.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150910.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150911.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150724.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150725.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150727.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150728.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150729.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150723.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150724.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150726.mat
+      - li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150729.mat
+      - li2016/crcns/alm-3/data/meta_data_files.zip
+      - li2016/crcns/alm-3/docs/Demo_get_performance.m
+      - li2016/crcns/alm-3/docs/Demo_get_trial_aligned_raster_PSTH.m
+      - li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.docx
+      - li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.pdf
+      - li2016/crcns/alm-3/docs/crcns_alm-3_data_description.docx
+      - li2016/crcns/alm-3/docs/crcns_alm-3_data_description.pdf
+      - li2016/crcns/alm-3/filelist.txt
+      notes: Fetched by scripts/bio/download_li2016_crcns.py with a CRCNS account. Each data file's size
+        and MD5 matched CRCNS's checksums.md5. The CRCNS terms allow use for scientific purposes only
+        and forbid redistribution except to direct collaborators. The raw voltage traces (data/RawVoltageTraces/,
+        83 files, 571,409,899,520 B) exist on CRCNS and are not fetched, because spike sorting is the
+        authors' and the project does not re-sort (D-64).
     notes: DANDI dandiset 000011 version 0.220126.1907, fetched with the dandi client by scripts/bio/download_li2016.py.
       Each file's size and SHA-256 matched the digest DANDI lists. 3 of the 91 session files (_behavior+ecephys+ogen.nwb)
       are fetched so far, listed in sessions_fetched. The dandiset also holds 1 other file(s), not fetched.

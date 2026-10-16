@@ -21,6 +21,8 @@ from pathlib import Path
 CHUNK = 1 << 20
 SITE = "https://crcns.org"
 DOWNLOAD = "https://download.crcns.org"
+# CRCNS sits behind Cloudflare, which answers Python's default User-Agent with 403.
+USER_AGENT = "intention-dynamics/0.1 (research download; python urllib)"
 _FILE_LINE = re.compile(r"^[ +]\s*(\S+)\s+(\d+)")
 _CHECKSUM_LINE = re.compile(r"^([0-9a-f]{32})\s+\*?(\S+)\s*$")
 
@@ -89,7 +91,9 @@ class Client:
         self.dataset, self._creds = dataset, creds
         self.site, self.base = site.rstrip("/"), f"{download.rstrip('/')}/{dataset}"
         self._jar = http.cookiejar.CookieJar()
-        self._open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self._jar)).open
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self._jar))
+        opener.addheaders = [("User-Agent", USER_AGENT)]
+        self._open = opener.open
 
     def _get(self, url: str, data: dict[str, str] | None = None) -> str:
         body = urllib.parse.urlencode(data).encode() if data is not None else None

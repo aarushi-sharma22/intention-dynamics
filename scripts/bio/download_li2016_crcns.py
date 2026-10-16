@@ -45,6 +45,7 @@ from intention.bio.data.registry import (
 DATASET, CRCNS_ID = "li2016", "alm-3"
 FOLDER = f"crcns/{CRCNS_ID}"  # under data/raw/li2016/
 LIMIT_BYTES = 5_000_000_000
+RAW_TRACES = "data/RawVoltageTraces/"
 SOURCE = {
     "name": "CRCNS alm-3",
     "citation": "Li, Daie, Svoboda, Druckmann (2016). Data and simulations related to: Robust "
@@ -108,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     entry = registry.datasets[DATASET]
     fetched = sorted({*(s for src in entry.additional_sources for s in src.files), *paths})
     others = [s for s in entry.additional_sources if s.name != SOURCE["name"]]
+    raw = {n: b for n, b in sizes.items() if n.startswith(RAW_TRACES)}
     entry.additional_sources = [
         *others,
         AdditionalSource(
@@ -118,7 +120,9 @@ def main(argv: list[str] | None = None) -> int:
             notes="Fetched by scripts/bio/download_li2016_crcns.py with a CRCNS account. "
             "Each data file's size and MD5 matched CRCNS's checksums.md5. The CRCNS terms "
             "allow use for scientific purposes only and forbid redistribution except to "
-            "direct collaborators.",
+            f"direct collaborators. The raw voltage traces ({RAW_TRACES}, {len(raw)} files, "
+            f"{sum(raw.values()):,} B) exist on CRCNS and are not fetched, because spike "
+            "sorting is the authors' and the project does not re-sort (D-64).",
         ),
     ]
     mine = manifest.dataset_files(DATASET)

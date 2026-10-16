@@ -240,6 +240,506 @@
       "sha256": "e725a1966c6846fb6db6fce3b0db1e2d0397ee5791658863ff8cfea2f9f05fab",
       "bytes": 168870
     },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral.mat": {
+      "sha256": "9c4e5f934e724defa481eb513669337560a7d35df1b7da5fa6d751d54196fc0c",
+      "bytes": 49223137
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateralCCX.mat": {
+      "sha256": "a1c03acfcbfbb232c5ec2ebb227871bca854cda419eb70acd643ce6815900ebb",
+      "bytes": 41246824
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateralCCX_FR.mat": {
+      "sha256": "19aadfb6f85d9b5cd840bc7b90458bb9c02e8b363ebb34af2d694453688abbb9",
+      "bytes": 32421918
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_FR.mat": {
+      "sha256": "440b0e27a468303029383113e643cc944533ceaf06c112c49db6c2787e0c6752",
+      "bytes": 35164479
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_activityModes.mat": {
+      "sha256": "1247d2e563959484c146c8c7a34bab8e44386da354abda900883ad7afba3a216",
+      "bytes": 6192530
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_activityModesCCX.mat": {
+      "sha256": "0dba57504bcbf6d4c6f46ebc2d8033dcca1b94cbd015e876a775829a5c9447d9",
+      "bytes": 9017638
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_bilateral_predictBehavior.mat": {
+      "sha256": "859d2fd1f4cf3fa2b4d8c85d9a83ea89f3962c23ceb134029d0ce71463973894",
+      "bytes": 7767156
+    },
+    "li2016/crcns/alm-3/analyses_scripts/ALM_compiled_all_data_unilateral.mat": {
+      "sha256": "b34d1e6955acb96954f24c368ab9eefad1930a03dbf90857cfb3db88a6bf84b9",
+      "bytes": 30624878
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral.m": {
+      "sha256": "ad818311bd84b3652163f2151820ada7af1e3a29a33c9c973deccd50563d82cb",
+      "bytes": 45152
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateralCCX.m": {
+      "sha256": "7cb93b4812daa253e7f9c50c287978af2635cf4b70297b7a6fac386757774aa6",
+      "bytes": 45184
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateralCCX_FR.m": {
+      "sha256": "b9feaa255afa2312651ec2cceb02ba7d4f47a9d25e1f9c8250b1853254f2009b",
+      "bytes": 35172
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_FR.m": {
+      "sha256": "440065e17ebc9723681fc8c8651716115c4f31dceedf1fcc3a029a8422144b6b",
+      "bytes": 43253
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_activityModes.m": {
+      "sha256": "153cf2866cf3494a7922d740508e4fb6f4a137585c1138de1875494c2a6e0a2a",
+      "bytes": 63055
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_activityModesCCX.m": {
+      "sha256": "52fa04f1c23a185733036d0aeeb74a7242a08ecc396c85eab50b271d717c1668",
+      "bytes": 22659
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_bilateral_predictBehavior.m": {
+      "sha256": "3f5d00aae5f54ff35dfc9d58d48b23bc4284e1a7431db722e9fa82a09dc9c380",
+      "bytes": 28392
+    },
+    "li2016/crcns/alm-3/analyses_scripts/analysis_compile_all_data_unilateral.m": {
+      "sha256": "86a33d522f88aa4ff5d135c5568b9763b9054b1f419fe98b3fc01309ce0c4649",
+      "bytes": 45871
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/Gram_Schmidt_process.m": {
+      "sha256": "dfd715470000ef23dd1eb05f09db3ddd9dc1245745d58711424d3229d251d85e",
+      "bytes": 1704
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/basis_col.m": {
+      "sha256": "6f94d4dd7cd5afc97d03427a0d0aeb3b4cf7ca6a252467139d1782d2e3a4f552",
+      "bytes": 1488
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/func_discriminant.m": {
+      "sha256": "ba05613e39f564b71b524ac755a5045c8595151e30134289ec200d7b7670958f",
+      "bytes": 745
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/func_getPSTH.m": {
+      "sha256": "ee43aad65cc35d5aa7589acb77046bd0fe64f7acdb7bdf9ab30164d0188fbdc6",
+      "bytes": 780
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/func_getPSTH_smallBin.m": {
+      "sha256": "19816422f34a93b5a9785ed54572bf457418111da57351feab00ba6466167920",
+      "bytes": 527
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/func_plot_mean_and_sem.m": {
+      "sha256": "f2be7e4d94d7dd8b0f335a176892021f2887e8d2e05557107dd0ead132d96597",
+      "bytes": 961
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/is_orthogonal_set.m": {
+      "sha256": "d472c1d6042da67576588153d28bc527bfef18f19ac23f53602e8b344ba52f48",
+      "bytes": 1110
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/is_orthonormal_set.m": {
+      "sha256": "8affd660407c8feb3e909f62398d2edbcc90264527034c30eac42b5ce9ac536c",
+      "bytes": 1363
+    },
+    "li2016/crcns/alm-3/analyses_scripts/helper_functions/ref.m": {
+      "sha256": "f1a90f405d5eaee8aa94b25ca2501249fbebc4cc1cbb4d7925c1ac1c6201d555",
+      "bytes": 1774
+    },
+    "li2016/crcns/alm-3/checksums.md5": {
+      "sha256": "c694eab656ac2813ae224ed9dde9af3fc7a80f57f83a93ac9e27eada20663296",
+      "bytes": 18289
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140910.mat": {
+      "sha256": "9ffff9bc551b0e85d585efd3d6d2eecb181cd4bea49e3a963e07545a17aa1960",
+      "bytes": 121860578
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140911.mat": {
+      "sha256": "6333b69fba09aa2be5e6e3ade4aee6676b1be63bbbe891e13b71120299615a99",
+      "bytes": 133309058
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140912.mat": {
+      "sha256": "8c7a1de2335653c81e3cfe9bc0020f1278b3a24ed383537623c554976c77ff44",
+      "bytes": 143885676
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140913.mat": {
+      "sha256": "a6d841672a02c2f011c2f3926bde38be78c8293883ecff4d02851cd416b9ca46",
+      "bytes": 165973667
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140914.mat": {
+      "sha256": "fc003adbd1abf9c072059369805a6fef239e8c1ad9725d41e7685215ea3e19ee",
+      "bytes": 161679898
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140915.mat": {
+      "sha256": "3d70632f7a632e8dff25bfaa77998ff69dd9bf7982efcee05171a129a9f40dfc",
+      "bytes": 111550910
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255200_20140916.mat": {
+      "sha256": "fc21bdc658e784d878a4ed2c94611b438105b5a307d640261b89375eca817774",
+      "bytes": 150818514
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141120.mat": {
+      "sha256": "b9dd086a4b6c9f714710dd227ae2707618be2704dcaeda0548d1a65474aabfa2",
+      "bytes": 142998779
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141121.mat": {
+      "sha256": "f733ffac9ea6e739629a2e9b20320fd79b8c1c52f0bf0a58c3ee461ffeb9a433",
+      "bytes": 143388785
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141122.mat": {
+      "sha256": "cb0536ce8b09f29c84749d25f59dd219e42def071353cc6c9ac11a73ed843126",
+      "bytes": 154263428
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141123.mat": {
+      "sha256": "d2133819392ad7ab838272866889959310c76a7de2bbcef6151e358e73e80fc2",
+      "bytes": 130782890
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141124.mat": {
+      "sha256": "ff994ce398ed1726bd275e22f17f0863da5439b67a96b4edd92fac65d2acc42a",
+      "bytes": 147814975
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255201_20141125.mat": {
+      "sha256": "7d4cd258e50fe9412b1951cc34c2c9963099371f7dae95c8be0dbba96f128577",
+      "bytes": 114123723
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141112.mat": {
+      "sha256": "be6d2c96a88cd2911095ee5aad3558d69375d71cce11f1ababb24bb036863277",
+      "bytes": 103870066
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141113.mat": {
+      "sha256": "068defc19c4a0388e267334ef57068490da3c89b79d78650d0bb4c2796bd72ba",
+      "bytes": 97326799
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141114.mat": {
+      "sha256": "daae394e933d832549f3ec67730a3a66196f365e38212f80308486a125e78cfb",
+      "bytes": 131184710
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141115.mat": {
+      "sha256": "7c6dbd2a41bcffc9e1b593ed7f3f8bd3cf5988c5660c9f09838fd96e030c3aa5",
+      "bytes": 127219895
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM255203_20141116.mat": {
+      "sha256": "e3506f1260f13b1097265473f01caa67849ce0a5e249cb816a0ddf92485423ca",
+      "bytes": 121067981
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150330.mat": {
+      "sha256": "d26a70707c6138e850fede868bf84336003f58272c261ec64c822419069824cf",
+      "bytes": 116789080
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150331.mat": {
+      "sha256": "8603cdb5ba39cb147df0dedd08d90cbba17561bdf17820fc9bcc26ec6fe1ae0f",
+      "bytes": 119963778
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150401.mat": {
+      "sha256": "ea44284feebf6ab4ad7d2edb1e7334aff523f665a9f93c16246653c41e062e60",
+      "bytes": 99666284
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150403.mat": {
+      "sha256": "063eeb29fca23cbb217f9e20f95be7208f38145b685c5b6f39f50359e9197076",
+      "bytes": 119945198
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257636_20150404.mat": {
+      "sha256": "727c4860e89e77825d54599da71511b3a3e65826384e77b5f12207ce74b77755",
+      "bytes": 129079215
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141222.mat": {
+      "sha256": "ecc930ec354a8f6f91669bd57258a06edc462089f7523cc319b4bacd2090bf29",
+      "bytes": 141473539
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141223.mat": {
+      "sha256": "7630caf39ef805b7b82d41de49824f7181f912739ddd92485c3e29831a917ac8",
+      "bytes": 104038185
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257637_20141224.mat": {
+      "sha256": "f855999e32886f44f110e804333498310fabbe63431819daf1c7120df5a22640",
+      "bytes": 127363845
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141120.mat": {
+      "sha256": "d36ce9baa3aa3ba11541f564ae896693b02e8b15bbb6760289267906d260a05a",
+      "bytes": 159655977
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141121.mat": {
+      "sha256": "78174b79728426f65d31d9a862c552c9b92aa9a94359bdef480f9e70ea366e87",
+      "bytes": 202882489
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141122.mat": {
+      "sha256": "cbca7abef4b9d506ca1cb052dd55a4ff3edf4e8dd80396cf711097cf1f400ddb",
+      "bytes": 184757805
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141123.mat": {
+      "sha256": "7fb5a14cfc40775a0d02375c6af223763ac07713abaca3ba66e71d9bd4e279ee",
+      "bytes": 170572996
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141124.mat": {
+      "sha256": "e46a157a7ef979be72afc61b3ff413aa000ff798f1e4d853761d9125bfe8a4f4",
+      "bytes": 168753797
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM257772_20141125.mat": {
+      "sha256": "303ff25d7b4b8a0e5c0dbac0791607ecf9f04cdb44072457e721d00182e2646f",
+      "bytes": 154113327
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141201.mat": {
+      "sha256": "129a38685dd4462a3d9ee590799780986be0038a7e9b8010df135a8a58a19c0e",
+      "bytes": 129630017
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141202.mat": {
+      "sha256": "3c2de520e18042f740e34a4bd3b17f9c26235b0beb245eae302ade410be1f320",
+      "bytes": 96771884
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141203.mat": {
+      "sha256": "4be174760c2b5677fbdde26981b029c756ee712041b75664c3b355696f3edb18",
+      "bytes": 111395418
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM258250_20141205.mat": {
+      "sha256": "a4e72db8d3acf805476910eb4ec925810bcbc5145a2bc45e0a10bd9becac8ce1",
+      "bytes": 109636078
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150121.mat": {
+      "sha256": "9dd2409031a6c63c794d3a9695831ff1a7edf80fdb6a5ca11894f260120a96e0",
+      "bytes": 171563446
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150122.mat": {
+      "sha256": "42b2fee5f24a77b91a2434a97e6f476a6521da419bdd0773d4959b6c9ee11f05",
+      "bytes": 141511678
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150123.mat": {
+      "sha256": "af7c3add17b9e48b6bbdc26ab064287b05fe0b4b41638e71b5431c549d1a6dba",
+      "bytes": 132244454
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150124.mat": {
+      "sha256": "8bee8c3a13b1715750a452776ad9d70d851a8b1cc9b338cc1c0ae71ccf962b77",
+      "bytes": 126862041
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150125.mat": {
+      "sha256": "3ea0d9e1f4ffa9e3cdc64142ab951b279a4e62600989e8fb10461be985931f6f",
+      "bytes": 106460305
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263808_20150126.mat": {
+      "sha256": "6de722631a052078b9efe84a7ae7cf34282487399b094e511192efeeaa80b68a",
+      "bytes": 113809081
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150121.mat": {
+      "sha256": "65764a4fa2cd00da4a328562362b8e6812fe0da7ef20988ac4aa4e14bef3e412",
+      "bytes": 155697853
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150122.mat": {
+      "sha256": "b196addb31d44aa70d343431ff27f4e27fdf62d7446ed05efa4aaae087cffe1e",
+      "bytes": 164476438
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150123.mat": {
+      "sha256": "bdd7362ef5ea157be08b03631181b275e25d76c41e8b07501af96b2e9c4adc23",
+      "bytes": 98846217
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150124.mat": {
+      "sha256": "c58d5546a2a0133b5d3849d1d9e7d2851be7873c051baf71b32b8d95350945c2",
+      "bytes": 154280882
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150125.mat": {
+      "sha256": "ec9ce34a3bd5e72e58e6bbcdceca8e65292c640c18557d86c281af9b547d9558",
+      "bytes": 165382046
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM263810_20150126.mat": {
+      "sha256": "156eea344cd49f70d2e7137a8b68e2a50ee941b140c98b617b46f0474ac7031e",
+      "bytes": 125954113
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141222.mat": {
+      "sha256": "c8bc19c2e0ad532bba2fedf8e1d53778052bca638ee0220b354ed7275ad73479",
+      "bytes": 172724438
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141223.mat": {
+      "sha256": "26f5abd9d0a3edad153d79cb8aaab7099a2d5031d54a97a1e5da41dd94ca41ef",
+      "bytes": 115872866
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM264411_20141224.mat": {
+      "sha256": "6ef08e4dc9edfcd99226397522f77462c61a0594dfcfb0a0e11d7d04f67dd7df",
+      "bytes": 167576524
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150303.mat": {
+      "sha256": "a2797404108e75d566b97486d06295293d100c8cacededb9cf001b9624b1a7db",
+      "bytes": 168085740
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150304.mat": {
+      "sha256": "7cb7815dfdbd2629f71079da117a038c90e0d8c99c3781f120811ab8c059b83e",
+      "bytes": 136179260
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270337_20150306.mat": {
+      "sha256": "e6e67fc05662b65f81f0c57af864d6b61ccc1711a4bf6447287105251d340299",
+      "bytes": 145828950
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150618.mat": {
+      "sha256": "2897db1fb504636ae5ab50d5e1aebb3cd56e491e9f7c3b37b9bd148abc64a031",
+      "bytes": 95379246
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150619.mat": {
+      "sha256": "8c3d8ab6184a324ca616c9d4588f3680ca1ec4037162acc484b5429388c61693",
+      "bytes": 123114306
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150620.mat": {
+      "sha256": "32e2e4a0df223499768051d1263798eba775cb83fd39b4ddcd6cf02e32142593",
+      "bytes": 81885967
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150621.mat": {
+      "sha256": "bcbf48eafc8548c73b54276ec4fc8c62002a34e4658ffbd27ed473ae6763deae",
+      "bytes": 94048663
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM270340_20150623.mat": {
+      "sha256": "ee77c513d5f32c06c35f6630f6e15c47aa35866053be2c2ba9bb29620628584c",
+      "bytes": 128277037
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150321.mat": {
+      "sha256": "4ed4fbaf44a8373ae56ae76df24dbbb268885f35059932d2bc77fe046d5e8888",
+      "bytes": 142087028
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150322.mat": {
+      "sha256": "feb7af5787e74a17010952e3dfd6b1814894e8ca9f388a828996a254c081000f",
+      "bytes": 173775286
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150323.mat": {
+      "sha256": "4470b86057ed75dc00d68dd6d468093926c1cd2cf0b5e15b5a67b1a37217df7e",
+      "bytes": 141776465
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM273657_20150325.mat": {
+      "sha256": "9f03cfcb8225065f928b6d186fe3fd830a53e138e22a022e457353bbcfdb3c0e",
+      "bytes": 121102790
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150528.mat": {
+      "sha256": "7466bd6dba265c55988bd580e0ff9a02a1e56054cc05fd46bf166f359f12abf1",
+      "bytes": 143747230
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150530.mat": {
+      "sha256": "3bf0454d8a4d30d70a72c7fb5d5e7439e697b3deab749df96e11b7d2258af2ae",
+      "bytes": 181175552
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150531.mat": {
+      "sha256": "d8bc2d2d64a73c46ba07662ba6aa7bc46d47e7600fa49714e9c1ef17a2794e1f",
+      "bytes": 116905345
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150601.mat": {
+      "sha256": "0b594b8f1841eb5921986135bb42894724379d3ccdebe4caebfed519702098d8",
+      "bytes": 122708526
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150602.mat": {
+      "sha256": "c3f2cfc8781a3226beab83e52e42ed2f15b975d117a578c392f9979a3fa59356",
+      "bytes": 138567214
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM278733_20150603.mat": {
+      "sha256": "65aafbf4ec521199d51744bec45355cbbc263267d525741bccb7a8fc73c8659d",
+      "bytes": 125539622
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150902.mat": {
+      "sha256": "06cbef31027a883070636d8bd4ad8090240812f6bc69997ae179839373614db5",
+      "bytes": 140923244
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150904.mat": {
+      "sha256": "611425e78c794979013dc47d1340b4f37f1bbf92149b20694376515b8c8228cf",
+      "bytes": 140723218
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150906.mat": {
+      "sha256": "485feb5341ba446aa1bcb8f0ea13ec2cc39b90c86837577ea73712f0fdd5c4ec",
+      "bytes": 88230012
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291063_20150907.mat": {
+      "sha256": "d4fed4bdb1512373118acd910845e8f61c9b4fcae0ed895a6f81a73fc3e3eb3c",
+      "bytes": 131206781
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150906.mat": {
+      "sha256": "874f23117673ed9615c6d6c2778b4c2cc13f105c829963f166d2deea533045cc",
+      "bytes": 136177247
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150907.mat": {
+      "sha256": "ef3b0076c4a1a1151ceea32a02041cd9000337dd699ed63d7c9298939481194a",
+      "bytes": 49487484
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150908.mat": {
+      "sha256": "683d21149f6e4b0e188eca53ee9150cfbd682ca3f5b7f243e786c0a159385a55",
+      "bytes": 193429950
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM291064_20150909.mat": {
+      "sha256": "23e834a7562d091322b2982b326a4cb3144c9825a154b1f3848b61802b95cf4f",
+      "bytes": 100795041
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150907.mat": {
+      "sha256": "a0e3db821bb4cd2b7a9a2bf5d1ea61668f9f3eaa8954eec7a7df1589287d9c51",
+      "bytes": 155926783
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150908.mat": {
+      "sha256": "5ae88ae106906988f26126a01a5e35473d03b15f0f851456a3a23364dc18e48a",
+      "bytes": 136393113
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150909.mat": {
+      "sha256": "a525d4fe0b218dbc05aa38578165a2589341f32a01e8a6b61ba0c353b8934008",
+      "bytes": 135276230
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150910.mat": {
+      "sha256": "dedd8edd60992e221f4332220e48ac5056a0bdc743c67f20a59e56d66e959b0f",
+      "bytes": 160752959
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM297634_20150911.mat": {
+      "sha256": "067ccf43e66e5a23b358715a73922b64a83d101f3f63e3b22af33c6bb9e5b781",
+      "bytes": 115484419
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150724.mat": {
+      "sha256": "7cba7da46b373858c5db8f9a6c4fdfb99610f31ff25f3abd13b9065b1eb46901",
+      "bytes": 166871798
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150725.mat": {
+      "sha256": "32575835ff9f482b8cd75b3709ee158c23533a260a89e8e5a82de17f73a3e1a4",
+      "bytes": 171888083
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150727.mat": {
+      "sha256": "e5ac907b2db6cf90185efaf5f4df9c78c271786e9b73c457deec19d914766b6f",
+      "bytes": 120833146
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150728.mat": {
+      "sha256": "50c238b89a6a151bfe50cc4d1c74b0e897a8fa51738a142efd3291d76ce972d1",
+      "bytes": 121111390
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298738_20150729.mat": {
+      "sha256": "cc8821bc347a7037fadb56a08f238b4797dd67f1c1b0e6b7742ccbf6458fbf70",
+      "bytes": 105966818
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150723.mat": {
+      "sha256": "70c52b691d64374df261f6d4c05f992aaac860bfcc6d945af96ede72b21401a7",
+      "bytes": 120596993
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150724.mat": {
+      "sha256": "19527cb8a0931cb4f22c00843c8a3a716a05df8d633d0965cc1196227c86a418",
+      "bytes": 152184260
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150726.mat": {
+      "sha256": "e24922b156a4342b2fa0bce0139d7342ba9cd77c9b186f56fa56de8a7584d0e5",
+      "bytes": 157700443
+    },
+    "li2016/crcns/alm-3/data/data_structure_files/data_structure_ANM298740_20150729.mat": {
+      "sha256": "9a1505aad291ed1cc87435552386fc2b6891df69a53dca8f8b06250973eccd9b",
+      "bytes": 118309571
+    },
+    "li2016/crcns/alm-3/data/meta_data_files.zip": {
+      "sha256": "04ffeea58a7e61db7ed79360cbadf0619a89ba5f0c3f88bfcbc74d88266d9a47",
+      "bytes": 173427
+    },
+    "li2016/crcns/alm-3/docs/Demo_get_performance.m": {
+      "sha256": "293be6dd4f624db3eb256f9c8ed2960279f49c2d9a629d3deb9cf2216c7cc138",
+      "bytes": 3485
+    },
+    "li2016/crcns/alm-3/docs/Demo_get_trial_aligned_raster_PSTH.m": {
+      "sha256": "2877b41298ff27775d8e738ff0b6f22bd018a2808026cb1e254dfa088ebf2e62",
+      "bytes": 4216
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.docx": {
+      "sha256": "b922e94236d7d261be52071749beea10716ab203cdba0f9c813f3d8d661ffbf8",
+      "bytes": 90125
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_FAQ.pdf": {
+      "sha256": "143e323c62e555f5869554dc4704b07cfc5e4ba091bc5b157fc80b83ed37c029",
+      "bytes": 39714
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_data_description.docx": {
+      "sha256": "d64f2abc7cf83ba815ca5322304e607f4e14117366d82d2486b3ac170ef39a75",
+      "bytes": 39662
+    },
+    "li2016/crcns/alm-3/docs/crcns_alm-3_data_description.pdf": {
+      "sha256": "ab63d4cb1bfb5c7d74cea977bd1816e88989d122712e80d43da8f6b3dbb92303",
+      "bytes": 198472
+    },
+    "li2016/crcns/alm-3/filelist.txt": {
+      "sha256": "c6c400955f4bda572831367d443f28119c8392ebbd8763f67739f592f490b3ae",
+      "bytes": 15808
+    },
     "li2016/sub-255200/sub-255200_ses-20140910_behavior+ecephys+ogen.nwb": {
       "sha256": "0c5124edd6f65ef9c340d4af6bb4f1535a1b19ab3ece84634f5b054e3796c3dd",
       "bytes": 228487504
