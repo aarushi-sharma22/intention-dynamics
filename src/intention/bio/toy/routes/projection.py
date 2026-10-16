@@ -1,0 +1,245 @@
+"""Route A, the projection (Stage 1 brief, section 3.1, D-89).
+
+Spike counts are binned at width dt and smoothed along time within each trial by a
+Gaussian whose standard deviation is one bin. A training fraction of the undisturbed
+correct trials, drawn at random and equal by side, builds the coding direction: per cell,
+the mean rate on right trials minus left trials over the late-delay window, normalised to
+unit length. Every trial is projected onto it, and the projection is rescaled by the
+affine map that puts the training trials' mean over the last 100 ms of the delay at +1 on
+right trials and -1 on left trials.
+
+The training trials are never reused for the drift fit. Drift and noise come from the
+other undisturbed trials, correct and incorrect: the pairs (z_t, z_t+1 - z_t) inside the
+late-delay window, binned by z_t into equal-width bins across the 1st to 99th percentile
+of z_t. A bin with too few pairs is dropped. Drift is the mean step over dt and noise the
+standard deviation of the step over sqrt(dt). A cubic smoothing spline gives the drift,
+weighted by the inverse standard error of each bin's drift, sqrt(n) dt over the step's
+standard deviation, with the smoothing factor equal to the number of bins kept. Its
+zero crossings are stable points where its slope is negative and ridges where it is
+positive, and the landscape is minus its integral.
+
+The two rivals are fitted from the same pairs. single_well is a drift -k z through the
+origin, by least squares weighted by n over the step variance in each bin. cue_driven is
+one constant drift per trial side, the mean step of that side's pairs over dt. Both use
+the noise of all pairs pooled.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+import numpy.typing as npt
+from scipy.interpolate import UnivariateSpline
+from scipy.ndimage import gaussian_filter1d
+from scipy.optimize import brentq
+
+from intention.bio.toy.cells import BASE_BIN_S, coarsen
+
+Array = npt.NDArray[np.float64]
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Route A's settings. The first three are candidates for prereg decisions 1 to 3."""
+
+    bin_s: float = 0.05
+    train_fraction: float = 0.5
+    window_s: float = 0.6
+    end_s: float = 0.1  # the end of the delay whose mean the rescaling sets to +-1
+    bins: int = 25
+    min_pairs: int = 20
+    smooth_bins: float = 1.0
+    grid: int = 4001  # points for finding the spline's zero crossings
+
+
+@dataclass(frozen=True)
+class Fit:
+    """One Route A fit. ``failure`` names the step that failed, or is empty."""
+
+    settings: Settings
+    failure: str = ""
+    train: npt.NDArray[np.int64] = field(default_factory=lambda: np.zeros(0, np.int64))
+    drift_trials: npt.NDArray[np.int64] = field(default_factory=lambda: np.zeros(0, np.int64))
+    direction: Array = field(default_factory=lambda: np.zeros(0))
+    scale: tuple[float, float] = (np.nan, np.nan)  # z = a * projection + b
+    z: Array = field(default_factory=lambda: np.zeros((0, 0)))  # trials x bins
+    centres: Array = field(default_factory=lambda: np.zeros(0))
+    drift: Array = field(default_factory=lambda: np.zeros(0))
+    noise: Array = field(default_factory=lambda: np.zeros(0))
+    pairs: npt.NDArray[np.int64] = field(default_factory=lambda: np.zeros(0, np.int64))
+    spline: UnivariateSpline | None = None
+    lo: float = np.nan
+    hi: float = np.nan
+    stable: tuple[float, ...] = ()
+    ridges: tuple[float, ...] = ()
+    wall_bowls: tuple[float, ...] = ()
+    single_k: float = np.nan
+    pooled_noise: float = np.nan
+    side_drift: dict[int, float] = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return not self.failure
+
+    def drift_at(self, z: Array) -> Array:
+        """The spline drift, held at its edge values outside [lo, hi]."""
+        assert self.spline is not None
+        return np.asarray(self.spline(np.clip(z, self.lo, self.hi)), dtype=float)
+
+    def noise_at(self, z: Array) -> Array:
+        """Noise interpolated between bin centres, held at the ends."""
+        return np.interp(z, self.centres, self.noise)
+
+    def landscape(self, z: Array) -> Array:
+        """Minus the integral of the drift from lo, on sorted z inside [lo, hi]."""
+        assert self.spline is not None
+        return -np.array([self.spline.integral(self.lo, v) for v in z])
+
+
+def split(
+    side: npt.NDArray[np.int8],
+    usable: npt.NDArray[np.bool_],
+    fraction: float,
+    seed: int,
+) -> npt.NDArray[np.int64]:
+    """Training rows: ``fraction`` of the usable trials of each side, drawn at random."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for s in (1, -1):
+        pool = np.flatnonzero(usable & (side == s))
+        rows.append(rng.choice(pool, size=round(fraction * pool.size), replace=False))
+    return np.sort(np.concatenate(rows)).astype(np.int64)
+
+
+def _project(
+    rates: Array,
+    side: npt.NDArray[np.int8],
+    train: npt.NDArray[np.int64],
+    window: npt.NDArray[np.bool_],
+    end: npt.NDArray[np.bool_],
+) -> tuple[Array, Array, tuple[float, float]] | str:
+    """The unit coding direction, the rescaled projection and its affine map, or the name
+    of the step that failed."""
+    late = rates[:, :, window].mean(axis=2)  # cells x trials
+    right, left = train[side[train] == 1], train[side[train] == -1]
+    direction = late[:, right].mean(axis=1) - late[:, left].mean(axis=1)
+    norm = float(np.linalg.norm(direction))
+    if not np.isfinite(norm) or norm == 0:
+        return "coding direction"
+    direction = direction / norm
+    projection = np.einsum("c,ctb->tb", direction, rates)
+    tail = projection[:, end].mean(axis=1)
+    m_right, m_left = float(tail[right].mean()), float(tail[left].mean())
+    if m_right == m_left:
+        return "rescaling"
+    a = 2.0 / (m_right - m_left)
+    b = -(m_right + m_left) / (m_right - m_left)
+    return direction, a * projection + b, (a, b)
+
+
+def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array, Array]:
+    """Bin centres, drift, noise and pair counts of the bins with enough pairs."""
+    lo_q, hi_q = np.percentile(now, [1, 99])
+    edges = np.linspace(lo_q, hi_q, st.bins + 1)
+    which = np.clip(np.digitize(now, edges) - 1, 0, st.bins - 1)
+    inside = (now >= lo_q) & (now <= hi_q)
+    rows = []
+    for k in range(st.bins):
+        mine = inside & (which == k)
+        if mine.sum() >= st.min_pairs:
+            rows.append(
+                (
+                    (edges[k] + edges[k + 1]) / 2,
+                    float(step[mine].mean()) / st.bin_s,
+                    float(step[mine].std(ddof=1)) / np.sqrt(st.bin_s),
+                    int(mine.sum()),
+                )
+            )
+    if not rows:
+        return np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0)
+    c, d, n, p = (np.asarray(v, dtype=float) for v in zip(*rows, strict=True))
+    return c, d, n, p
+
+
+def fit(
+    counts: npt.NDArray[np.int32],
+    side: npt.NDArray[np.int8],
+    correct: npt.NDArray[np.bool_],
+    silenced: npt.NDArray[np.bool_],
+    *,
+    sample_s: float,
+    delay_s: float,
+    settings: Settings,
+    split_seed: int,
+) -> Fit:
+    """Fit Route A to base-bin counts of shape (cells, trials, bins), with each trial's
+    side (+1 right, -1 left), whether it was correct and whether it was silenced."""
+    st = settings
+    rates = coarsen(counts, round(st.bin_s / BASE_BIN_S)) / st.bin_s
+    rates = gaussian_filter1d(rates.astype(float), st.smooth_bins, axis=2, mode="nearest")
+    starts = np.arange(rates.shape[2]) * st.bin_s
+    go = sample_s + delay_s
+    window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+    end = (starts >= go - st.end_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+
+    train = split(side, ~silenced & correct, st.train_fraction, split_seed)
+    drift_trials = np.setdiff1d(np.flatnonzero(~silenced), train)
+    projected = _project(rates, side, train, window, end)
+    if isinstance(projected, str):
+        return Fit(st, failure=projected, train=train, drift_trials=drift_trials)
+    direction, z, scale = projected
+
+    cols = np.flatnonzero(window)
+    now = z[np.ix_(drift_trials, cols[:-1])].ravel()
+    step = (z[np.ix_(drift_trials, cols[1:])] - z[np.ix_(drift_trials, cols[:-1])]).ravel()
+    owner = np.repeat(side[drift_trials], cols.size - 1)
+    if now.size < st.min_pairs:
+        return Fit(st, failure="too few pairs", train=train, drift_trials=drift_trials)
+    c, d, n, p = _binned(now, step, st)
+    common = {
+        "train": train,
+        "drift_trials": drift_trials,
+        "direction": direction,
+        "scale": scale,
+        "z": z,
+        "pooled_noise": float(step.std(ddof=1)) / np.sqrt(st.bin_s),
+        "side_drift": {s: float(step[owner == s].mean()) / st.bin_s for s in (1, -1)},
+        "centres": c,
+        "drift": d,
+        "noise": n,
+        "pairs": p.astype(np.int64),
+    }
+    if c.size < 4 or np.any(n <= 0):  # a cubic spline needs four points
+        return Fit(st, failure="too few bins", **common)
+    standard_error = n * np.sqrt(st.bin_s) / np.sqrt(p) / st.bin_s
+    spline = UnivariateSpline(c, d, w=1.0 / standard_error, k=3, s=float(c.size))
+    lo, hi = float(c[0]), float(c[-1])
+    stable, ridges = _crossings(spline, lo, hi, st.grid)
+    weights = 1.0 / standard_error**2
+    edge = spline(np.array([lo, hi]))
+    walls = tuple(w for w, v in ((lo, edge[0]), (hi, edge[1])) if (v < 0 if w == lo else v > 0))
+    return Fit(
+        st,
+        spline=spline,
+        lo=lo,
+        hi=hi,
+        stable=stable,
+        ridges=ridges,
+        wall_bowls=walls,
+        single_k=-float(np.sum(weights * c * d) / np.sum(weights * c**2)),
+        **common,
+    )
+
+
+def _crossings(
+    spline: UnivariateSpline, lo: float, hi: float, points: int
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    z = np.linspace(lo, hi, points)
+    d = spline(z)
+    stable: list[float] = []
+    ridges: list[float] = []
+    for i in np.flatnonzero(np.sign(d[:-1]) * np.sign(d[1:]) < 0):
+        root = float(brentq(lambda x: float(spline(x)), z[i], z[i + 1]))
+        (stable if d[i] > 0 else ridges).append(root)
+    return tuple(stable), tuple(ridges)

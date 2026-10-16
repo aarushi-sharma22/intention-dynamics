@@ -166,3 +166,15 @@ def sweep(
                 row[f"{m}_max_abs_error"] = float(e.max()) if e.size else float("nan")
             rows.append(row)
     return rows
+
+
+def measured_lights(
+    kind: str, light: Light, config: ToyConfig, noise: Noise, seeds: list[int]
+) -> list[dict[str, float] | str]:
+    """Rule C6's reading, with its default thresholds, of one fake trace per seed: one per
+    silenced trial in a toy session."""
+    out: list[dict[str, float] | str] = []
+    for seed in seeds:
+        t, p = fake_trace(kind, light, config, noise, np.random.default_rng(seed))
+        out.append(measure(t, p, laser_rule.DEFAULTS))
+    return out

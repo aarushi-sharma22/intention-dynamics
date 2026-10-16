@@ -122,12 +122,15 @@ def load_config(path: Path = CONFIG_PATH) -> ToyConfig:
     return ToyConfig.model_validate(data)
 
 
-def run_record(config: ToyConfig, seed: int, **settings: Any) -> dict[str, Any]:
+def run_record(
+    config: ToyConfig, seed: int, *, commit: str | None = None, **settings: Any
+) -> dict[str, Any]:
     """What every toy run records: the seed, the commit, the configuration's hash and the
-    run's own settings, such as the landscape, the noise and the cell count."""
+    run's own settings, such as the landscape, the noise and the cell count. A long run
+    passes the commit it read at its start, before its own output made the tree dirty."""
     return {
         "seed": seed,
-        "commit": git_commit(REPO_ROOT),
+        "commit": commit or git_commit(REPO_ROOT),
         "config_hash": config.config_hash(),
         **settings,
     }
