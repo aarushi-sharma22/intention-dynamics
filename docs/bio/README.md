@@ -1,14 +1,46 @@
 # The bio model
 
-The bio model is a formal model of how a goal is formed, held, used and released. It is
-built from published mouse and fly recordings with causal perturbations. Phase 1 builds
-the store, the landscape that holds a plan, from mouse ALM recordings. Phase 1a, the
-current phase, loads the data and describes it. It does no modelling.
+The bio model is a formal model of how a goal is formed, held, used and released, built
+from published mouse and fly recordings with causal perturbations. It is a circuit with
+named parts (a store, a depth signal, a gate, a comparator, a readout), one shared
+equation, and shared quantities (margin, lifetime). It is the object the formalisation is
+written in and the object the language-model experiments are built from. Each part is
+grounded in a published causal result, and the model is ours. It is not a calibration
+exercise and it is not new neuroscience.
 
-The rest of this page (the phases by part, and where every artefact lives) arrives with
-issue #67.
+## The phases, by part
 
-## Plans
+The model is built in phases, one part per phase.
 
-- [Phase 1b plan](phase1b_plan.md): how the silencing window will be measured from
-  activity, and two proposals awaiting Charlie's review.
+| Phase | Part | Data | Status |
+|---|---|---|---|
+| 1 | store, the landscape that holds a plan | mouse ALM: Inagaki 2019, Li 2016 | in progress |
+| 2 to 6 | cue, gate, comparator, readout, in an order not yet written | not yet chosen | not started |
+
+The charter, `docs/charter.md`, gives each part's role.
+
+## The current phase
+
+Phase 1a, the data work, has loaded both datasets into one common format and described
+them. It does no modelling, and its gate issue holds the acceptance checklist. Phase 1b,
+the fitting, waits for the ten decisions in the prereg shell (#70 to #77, #88, #89).
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Loaders, common format, registry, CRCNS client | `src/intention/bio/data/` |
+| Data card and figure builders | `src/intention/bio/reports/` |
+| Download, verification, processing and report scripts | `scripts/bio/` |
+| Raw files, not in git, checked against the manifest | `data/raw/<dataset>/`, `data/manifest.json` |
+| Dataset citations, licences and sources | `data/registry.yaml` |
+| Processed sessions, not in git | `data/processed/<dataset>/` |
+| The common format and the no-data-in-git rule | `docs/adr/0010-bio-package.md` |
+| Data cards and the cross-dataset page | `reports/data_cards/` |
+| Silenced trials per Li session | `reports/data_cards/li2016_silencing_counts.md` |
+| Trap ledger | `docs/bio/traps.md` |
+| Decisions and open items | `docs/decisions.md` |
+| Preregistration shell | `prereg/bio_phase1.md` |
+| Phase 1b plan | [phase1b_plan.md](phase1b_plan.md) |
+| Progress page | `reports/progress/index.html` |
+| Tests, on synthetic fixtures | `tests/bio/` |
