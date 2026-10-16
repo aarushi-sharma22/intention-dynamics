@@ -25,6 +25,7 @@ import numpy.typing as npt
 from scipy.io import loadmat
 
 from intention.bio.data.format import (
+    DERIVED_FIELDS,
     INFERRED_FIELDS,
     NAN_REASON_FIELDS,
     NO_PERTURBATION,
@@ -45,7 +46,7 @@ from intention.bio.data.registry import (
 )
 
 DATASET = "inagaki2019"
-LOADER_VERSION = "3"
+LOADER_VERSION = "4"
 SOURCE_DIR = f"{DATASET}/SiliconProbeData"
 
 #: Response labels in ``Behavior.Trial_types_of_response`` (documented in the docx).
@@ -90,6 +91,10 @@ INFERRED_SOURCES: dict[str, str] = {
     ),
     "perturbation_full_power_s_inferred": f"Rule D-38: 0.6 s, {_TRIALS_RULED} {_SOURCES}",
     "perturbation_ramp_s_inferred": f"Rule D-38: 0.4 s, {_TRIALS_RULED} {_SOURCES}",
+}
+#: Inagaki 2019 stores no laser trace, so nothing is derived (D-53 applies to Li 2016).
+DERIVED_SOURCES: dict[str, str] = {
+    name: "Not derived. Inagaki 2019 stores no laser trace (T-I04)." for name in DERIVED_FIELDS
 }
 
 #: Trials kept in the processed files but excluded from every analysis set, applied at
@@ -138,7 +143,10 @@ DECISIONS = (
     "D9. Spike times and task timings are used as stored, in seconds on each trial's own "
     "clock, which the format calls time from trial start (trap T-I12).",
     "D10. Units get hemisphere unknown and quality unknown, because the files state neither "
-    "(traps T-I13 and T-I14).",
+    "(traps T-I13 and T-I14). Cell type is unknown, because the files state none.",
+    "D11. The *_derived fields are NaN with reason no_trace on every perturbed trial, "
+    "because the files hold no laser trace to derive them from. performing is not_stored, "
+    "because the files hold no performing flag.",
 )
 
 
@@ -352,15 +360,18 @@ def _perturbation(
     """The perturbation fields of one trial (D6, D7, D8 and D-38)."""
     stimulus = stimulus_of(trial_type)
     if not stimulus:
-        absent = ("perturbation_onset_s", "perturbation_offset_s", *INFERRED_FIELDS)
+        absent = (
+            "perturbation_onset_s", "perturbation_offset_s", *INFERRED_FIELDS,
+            "perturbation_power", *DERIVED_FIELDS,
+        )  # fmt: skip
         out: dict[str, Any] = {name: why.nan(trial, name, "not_perturbed") for name in absent}
-        out["perturbation_power"] = why.nan(trial, "perturbation_power", "not_perturbed")
         return {**out, "perturbed": False, "perturbation_site": NO_PERTURBATION}
     out = {
         "perturbed": True,
         "perturbation_site": _site(stimulus),
         "perturbation_onset_s": why.nan(trial, "perturbation_onset_s", "not_recoverable"),
         "perturbation_offset_s": why.nan(trial, "perturbation_offset_s", "not_recoverable"),
+        **{name: why.nan(trial, name, "no_trace") for name in DERIVED_FIELDS},
     }
     rule = _inferred(stimulus, outcome, delay_start)
     for k, name in enumerate(INFERRED_FIELDS):
@@ -393,6 +404,7 @@ def build_trials(
             "lick_side_instructed": instructed,
             "lick_side_actual": actual,
             "outcome": outcome,
+            "performing": "not_stored",
             **timing,
             **_perturbation(trial, trial_type, outcome, timing["t_delay_start"], why),
             "perturbation_label_raw": trial_type,
@@ -432,6 +444,7 @@ def load_session(
         unit_cols["depth_um"].append(float(unit.Depth))
         unit_cols["hemisphere"].append("unknown")
         unit_cols["quality"].append("unknown")
+        unit_cols["cell_type"].append("unknown")
         spike_t = _vector(unit.SpikeTimes).astype(np.float64)
         spike_tr = _vector(unit.Trial_idx_of_spike)
         if spike_tr.size != spike_t.size or not np.all(spike_tr == np.round(spike_tr)):
@@ -453,6 +466,7 @@ def load_session(
         created_at=datetime.now(tz=UTC),
         notes=" ".join((*DECISIONS, checked)),
         inferred_fields=INFERRED_SOURCES,
+        derived_fields=DERIVED_SOURCES,
     )
     return Session(
         units=table(UNIT_FIELDS, unit_cols),

@@ -16,11 +16,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from intention.bio.data import inagaki2019
+from intention.bio.data import inagaki2019, li2016
 from intention.bio.data.format import Sidecar, session_paths, write_session
 from intention.bio.data.registry import MANIFEST_PATH, PROCESSED_ROOT, RAW_ROOT, load_manifest
 
-LOADERS = {"inagaki2019": inagaki2019}
+LOADERS = {"inagaki2019": inagaki2019, "li2016": li2016}
 
 
 def up_to_date(sidecar: Path, source_shas: list[str], version: str) -> bool:

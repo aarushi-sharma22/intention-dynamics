@@ -243,8 +243,149 @@ def li_session() -> None:
         io.write(nwb)
 
 
+CRCNS_SESSION = "ANM000001_20200101"
+CRCNS_DIR = HERE / "li2016" / "crcns" / "alm-3" / "data"
+#: The code lines as the CRCNS files write them, including code 9's "(ipsilateral)" (T-L18).
+CODE_LINES = [
+    '"0"--non-stimulation trials;',
+    '"2"--  Left ALM (ipsilateral); Early delay; 1 spot, 500ms (100ms ramp offset);',
+    '"-2"-- Left ALM (ipsilateral); Early delay; 1 spot, 500ms (No ramp offset, DO NOT ANALYZE);',
+    '"5"--  Right ALM (contralateral); Early delay; 1 spot, 800ms (200ms ramp offset);',
+    '"6"--  Bilateral; Early delay; 4 spot, 800ms (200ms ramp offset);',
+    '"9"--  Right ALM (ipsilateral); Early delay; 4 spot, 800ms (200ms ramp offset);',
+    '"NaN and others"--discard (stimulation configuration for other purposes, should not analyze)',
+]
+
+
+def objects(items: list[Any]) -> np.ndarray:
+    out = np.empty((1, len(items)), dtype=object)
+    for i, item in enumerate(items):
+        out[0, i] = item
+    return out
+
+
+def crcns_power(rel: np.ndarray, trial: int) -> np.ndarray:
+    """Laser power in mW on one trial's samples: a step with a linear ramp-down (trial 2), a
+    40 Hz sinusoid (trial 3), an abrupt step (trial 7), all infinite (trial 6), else 0."""
+    p = np.zeros_like(rel)
+    if trial == 2:
+        p[(rel >= 1.805) & (rel < 2.205)] = 4.0
+        ramp = (rel >= 2.205) & (rel < 2.305)
+        p[ramp] = 4.0 * (1 - (rel[ramp] - 2.205) / 0.1)
+    elif trial == 3:
+        on = (rel >= 1.8) & (rel < 2.4)
+        p[on] = 12.0 * (0.5 - 0.5 * np.cos(2 * np.pi * 40 * (rel[on] - 1.8)))
+    elif trial == 7:
+        p[(rel >= 1.8) & (rel < 2.6)] = 3.0
+    elif trial == 6:
+        p[:] = np.inf
+    return p
+
+
+def crcns_session() -> None:
+    """One CRCNS alm-3 session file and a metadata archive (loader decisions C1 to C9)."""
+    ids = np.arange(1, 8)
+    starts = 10.0 + 5.0 * (ids - 1)
+    names = ["HitR", "HitL", "ErrR", "ErrL", "NoLickR", "NoLickL", "LickEarly", "StimTrials"]
+    rows = {1: ["HitR"], 2: ["HitL", "LickEarly", "StimTrials"], 3: ["ErrR", "StimTrials"],
+            4: ["NoLickL"], 5: [], 6: ["HitR"], 7: ["HitL", "StimTrials"]}  # fmt: skip
+    mat = np.zeros((len(names), ids.size), dtype=np.uint8)
+    for t, hit in rows.items():
+        for name in hit:
+            mat[names.index(name), t - 1] = 1
+    good = row([1, 1, 1, 1, 0, 0, 1])
+    code = row([0, 2, 6, -2, 0, 5, 9])
+    pole_in = row([0.5, 0.5, 0.5, 0.5, NAN, NAN, 0.5])
+    pole_out = row([1.8, 1.8, 1.8, 1.8, NAN, NAN, 1.8])
+    cue = row([3.0, 3.0, 3.0, 3.0, NAN, NAN, 3.0])
+    time, trial, power = [], [], []
+    for t, start in zip(ids.tolist(), starts.tolist(), strict=True):
+        if t == 4:
+            continue  # trial 4 has no trace samples
+        rel = np.arange(5000) / 1000.0
+        time.append(start + rel)
+        trial.append(np.full(rel.size, t))
+        power.append(crcns_power(rel, t))
+    t_all, p_all = np.concatenate(time), np.concatenate(power)
+    series = {
+        "id": row([1, 2, 3]),
+        "idStr": cell(["lick_trace", "aom_input_trace", "laser_power"]),
+        "idStrDetailed": cell(["licking", "voltage input to AOM", "laser power (mW)"]),
+        "timeUnit": 2.0,
+        "time": t_all.reshape(-1, 1),
+        "trial": np.concatenate(trial).astype(float).reshape(-1, 1),
+        "valueMatrix": np.column_stack([np.zeros_like(p_all), p_all / 4, p_all]),
+    }
+    unit1 = {  # pyramidal, one stray spike on channel 4, one spike after the last trial
+        "timeUnit": 2.0,
+        "eventTimes": row([10.6, 12.0, 15.6, 17.0, 46.0]).T,
+        "eventTrials": row([1, 1, 2, 2, 8]).T,
+        "waveforms": np.zeros((5, 29)),
+        "channel": row([3, 3, 4, 3, 3]).T,
+        "cellType": "pyramidal",
+    }
+    unit2 = {  # unclassified, spikes on a non-performing trial and before trial 6 starts
+        "timeUnit": 2.0,
+        "eventTimes": row([21.0, 30.5, 34.98]).T,
+        "eventTrials": row([3, 5, 6]).T,
+        "waveforms": np.zeros((3, 29)),
+        "channel": row([7, 7, 7]).T,
+        "cellType": np.zeros((0, 0)),
+    }
+    obj = {
+        "timeUnitIds": row([1, 2, 3, 4, 5]),
+        "timeUnitNames": cell(["millisecond", "second", "minute", "hour", "day"]),
+        "descrHash": {
+            "keyNames": cell(["Raw voltage trace data"]),
+            "descr": cell(["voltage traces"]),
+            "value": cell(["raw.mat"]),
+        },
+        "trialTimeUnit": 2.0,
+        "trialTypeStr": cell(names),
+        "trialIds": ids.reshape(1, -1).astype(float),
+        "trialStartTimes": starts.reshape(1, -1),
+        "trialTypeMat": mat,
+        "trialPropertiesHash": {
+            "keyNames": cell(
+                ["PoleInTime", "PoleOutTime", "CueTime", "GoodTrials", "PhotostimulationType"]
+            ),
+            "descr": objects(
+                [
+                    "Start of Sample period",
+                    "Start of Delay period",
+                    "Start of Response period",
+                    "0 for trials in which mice are not performing",
+                    cell(CODE_LINES),
+                ]
+            ),
+            "value": objects([pole_in, pole_out, cue, good, code]),
+        },
+        "timeSeriesHash": np.zeros((0, 0)),
+        "timeSeriesArrayHash": {
+            "keyNames": "EphusVars",
+            "descr": "Ephus channels",
+            "value": series,
+        },
+        "eventSeriesHash": {
+            "keyNames": cell(["unit1", "unit2"]),
+            "descr": cell(["single unit 1", "single unit 2"]),
+            "value": objects([unit1, unit2]),
+        },
+    }
+    folder = CRCNS_DIR / "data_structure_files"
+    folder.mkdir(parents=True, exist_ok=True)
+    savemat(folder / f"data_structure_{CRCNS_SESSION}.mat", {"obj": obj}, do_compression=True)
+    meta = {"meta_data": {"animalGeneModification": cell(["VGAT-ChR2-EYFP"]),
+                          "photostim": {"photostimWavelength": 473.0}}}  # fmt: skip
+    member = HERE / f"meta_data_{CRCNS_SESSION}.mat"
+    savemat(member, meta)
+    with zipfile.ZipFile(CRCNS_DIR / "meta_data_files.zip", "w") as z:
+        z.write(member, f"meta_data_files/meta_data_{CRCNS_SESSION}.mat")
+    member.unlink()
+
+
 def main(which: str = "all") -> None:
-    """Write the fixtures. ``which`` is "inagaki", "li" or "all"."""
+    """Write the fixtures. ``which`` is "inagaki", "li", "crcns" or "all"."""
     if which in ("inagaki", "all"):
         fixed_session()
         random_session()
@@ -264,6 +405,8 @@ def main(which: str = "all") -> None:
         )
     if which in ("li", "all"):
         li_session()
+    if which in ("crcns", "all"):
+        crcns_session()
 
 
 if __name__ == "__main__":

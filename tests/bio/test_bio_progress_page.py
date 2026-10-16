@@ -135,7 +135,7 @@ def test_the_raster_holds_binned_spikes_only() -> None:
             for trial in session["trials"]:
                 assert set(trial) == {
                     "id", "outcome", "side", "perturbed", "label",
-                    "sample", "delay", "go", "stored", "inferred", "spikes",
+                    "sample", "delay", "go", "stored", "inferred", "derived", "spikes",
                 }  # fmt: skip
 
 

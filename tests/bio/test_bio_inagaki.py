@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from intention.bio.data import inagaki2019
-from intention.bio.data.format import INFERRED_FIELDS, Session, problems
+from intention.bio.data.format import DERIVED_FIELDS, INFERRED_FIELDS, Session, problems
 from intention.bio.data.registry import (
     REPO_ROOT,
     DatasetEntry,
@@ -89,7 +89,10 @@ def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     assert wrong["perturbation_power"] == pytest.approx(0.3)
     assert _reasons(s, 3) == {
         "perturbation_onset_s": "not_recoverable", "perturbation_offset_s": "not_recoverable",
+        **{name: "no_trace" for name in DERIVED_FIELDS},
     }  # fmt: skip
+    assert s.units["cell_type"].tolist() == ["unknown", "unknown"]
+    assert set(s.sidecar.derived_fields) == set(DERIVED_FIELDS)
     assert _inferred(wrong) == pytest.approx((2.35, 0.6, 0.4))  # D-38: onset = Delay_start
     early = _row(s, 4)  # an early-lick trial silenced at 0.2 mW
     assert (early["outcome"], early["lick_side_actual"]) == ("early_lick", "left")

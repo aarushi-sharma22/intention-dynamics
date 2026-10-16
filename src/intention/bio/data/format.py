@@ -4,10 +4,12 @@ A session is an ``.npz`` file and a ``.json`` sidecar with the same stem, the se
 The ``.npz`` holds three tables and three flat spike arrays:
 
 ``units``
-    One row per unit: ``unit_id``, ``channel``, ``depth_um``, ``hemisphere``, ``quality``.
+    One row per unit: ``unit_id``, ``channel``, ``depth_um``, ``hemisphere``, ``quality``,
+    ``cell_type``.
 ``trials``
-    One row per trial: the instructed and actual lick side, the outcome, the task timing,
-    and the perturbation (silencing) site, timing, power and the authors' label verbatim.
+    One row per trial: the instructed and actual lick side, the outcome, whether the
+    authors flag the mouse as performing, the task timing, and the perturbation (silencing)
+    site, timing, power and the authors' label verbatim.
 ``nan_reasons``
     One row for each NaN in a field of ``REASONED_FIELDS`` (the trial timings and the
     perturbation power), giving the trial, the field and a reason code from
@@ -20,8 +22,10 @@ SHA-256, the loader version, the git commit, the creation time, the loader's not
 the source of every inferred field (``inferred_fields``).
 
 Fields whose names end in ``_inferred`` hold values the raw files do not store, filled by
-a rule Aarushi approved, with the rule and its sources named in the sidecar. They never
-replace the stored fields beside them.
+a rule Aarushi approved, with the rule and its sources named in the sidecar. Fields whose
+names end in ``_derived`` hold values computed by a stated rule from a time series the raw
+files do store, such as a laser power trace (D-53), with the rule and the series named in
+the sidecar's ``derived_fields``. Neither kind replaces the stored fields beside them.
 
 ``problems`` lists every rule a session breaks. ``write_session`` refuses to write an
 invalid session and ``read_session`` refuses to return one.
@@ -55,12 +59,14 @@ UNIT_FIELDS: dict[str, Kind] = {
     "depth_um": "float",
     "hemisphere": "str",
     "quality": "str",
+    "cell_type": "str",
 }
 TRIAL_FIELDS: dict[str, Kind] = {
     "trial_id": "int",
     "lick_side_instructed": "str",
     "lick_side_actual": "str",
     "outcome": "str",
+    "performing": "str",
     "t_sample_start": "float",
     "t_delay_start": "float",
     "t_go": "float",
@@ -73,6 +79,10 @@ TRIAL_FIELDS: dict[str, Kind] = {
     "perturbation_full_power_s_inferred": "float",
     "perturbation_ramp_s_inferred": "float",
     "perturbation_power": "float",
+    "perturbation_onset_s_derived": "float",
+    "perturbation_full_power_s_derived": "float",
+    "perturbation_ramp_s_derived": "float",
+    "perturbation_power_derived": "float",
     "perturbation_label_raw": "str",
 }
 NAN_REASON_FIELDS: dict[str, Kind] = {"trial_id": "int", "field": "str", "reason": "str"}
@@ -84,6 +94,14 @@ INFERRED_FIELDS = (
     "perturbation_full_power_s_inferred",
     "perturbation_ramp_s_inferred",
 )
+#: Derived perturbation timing and power (D-53): onset in seconds from trial start, the
+#: durations at full power and of the ramp-down, and the full-power level in mW.
+DERIVED_FIELDS = (
+    "perturbation_onset_s_derived",
+    "perturbation_full_power_s_derived",
+    "perturbation_ramp_s_derived",
+    "perturbation_power_derived",
+)
 #: Trial timings. Each is finite, or NaN with a row in ``nan_reasons``.
 TIMING_FIELDS = (
     "t_sample_start",
@@ -93,15 +111,17 @@ TIMING_FIELDS = (
     "perturbation_onset_s",
     "perturbation_offset_s",
     *INFERRED_FIELDS,
+    *DERIVED_FIELDS[:3],
 )
-#: Fields whose every NaN needs a reason code: the timings and the power (D-42).
-REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power")
+#: Fields whose every NaN needs a reason code: the timings and the powers (D-42).
+REASONED_FIELDS = (*TIMING_FIELDS, "perturbation_power", "perturbation_power_derived")
 #: Fields that only a perturbed trial may fill.
 PERTURBATION_FIELDS = (
     "perturbation_onset_s",
     "perturbation_offset_s",
     *INFERRED_FIELDS,
     "perturbation_power",
+    *DERIVED_FIELDS,
 )
 
 #: "unknown" in the trial vocabularies marks a trial whose raw labels are empty.
@@ -109,6 +129,11 @@ HEMISPHERES = frozenset({"left", "right", "unknown"})
 LICK_SIDES_INSTRUCTED = frozenset({"left", "right", "unknown"})
 LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown"})
 OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown"})
+#: The authors' flag for whether the mouse was performing the task on a trial.
+PERFORMING = frozenset({"yes", "no", "not_stored"})
+#: The authors' cell types. "unclassified" is a unit the authors left without a type,
+#: "unknown" a dataset that states no type.
+CELL_TYPES = frozenset({"pyramidal", "FS", "unclassified", "unknown"})
 #: ``perturbation_site`` of an undisturbed trial. Mapped sites are ``alm_left``,
 #: ``alm_right`` and ``alm_both``. A label that does not map is kept verbatim.
 NO_PERTURBATION = "none"
@@ -125,6 +150,14 @@ NAN_REASONS: dict[str, str] = {
     "protocol_not_described": "no source read describes the stimulation protocol of this label",
     "power_token_undefined": "the label holds a power token that no source defines",
     "no_power_token": "the label holds no power token",
+    "derived_instead": (
+        "the dataset stores a laser trace, so the timing is derived from it in the "
+        "*_derived fields, not inferred from a label"
+    ),
+    "no_trace": "the dataset stores no laser trace to derive this from",
+    "trace_missing": "the laser trace holds no samples for this trial",
+    "trace_not_finite": "the laser trace holds no finite sample for this trial",
+    "no_light_in_trace": "the laser trace for this trial never rises above the rule's floor",
 }
 
 NPZ_KEYS = frozenset(
@@ -167,6 +200,8 @@ class Sidecar(BaseModel):
     notes: str = ""
     #: Every ``*_inferred`` trial field -> the rule that filled it and its sources.
     inferred_fields: dict[str, str]
+    #: Every ``*_derived`` trial field -> the rule that computed it and the series it read.
+    derived_fields: dict[str, str]
 
 
 @dataclass(frozen=True, eq=False)
@@ -264,6 +299,7 @@ def _unit_problems(units: Table) -> list[str]:
         out.append("units.depth_um: infinite values (use NaN when the depth is not stored)")
     if np.any(units["quality"] == ""):
         out.append('units.quality: empty strings (use "unknown" when not stored)')
+    out += _vocabulary("units.cell_type", units["cell_type"], CELL_TYPES)
     return out
 
 
@@ -275,6 +311,7 @@ def _trial_problems(trials: Table) -> list[str]:
     )
     out += _vocabulary("trials.lick_side_actual", trials["lick_side_actual"], LICK_SIDES_ACTUAL)
     out += _vocabulary("trials.outcome", trials["outcome"], OUTCOMES)
+    out += _vocabulary("trials.performing", trials["performing"], PERFORMING)
     site = trials["perturbation_site"]
     if np.any(site == ""):
         out.append(f'trials.perturbation_site: empty strings (use "{NO_PERTURBATION}")')
@@ -288,7 +325,7 @@ def _trial_problems(trials: Table) -> list[str]:
         inf = ids[np.isinf(trials[field])]
         if inf.size:
             out.append(f"trials.{field}: infinite on trials {_sample(inf)}")
-    for field in ("perturbation_power", *INFERRED_FIELDS[1:]):
+    for field in ("perturbation_power", *INFERRED_FIELDS[1:], *DERIVED_FIELDS[1:]):
         negative = ids[trials[field] < 0]
         if negative.size:
             out.append(f"trials.{field}: negative on trials {_sample(negative)}")
@@ -377,16 +414,17 @@ def problems(session: Session) -> list[str]:
 
 
 def _sidecar_problems(sidecar: Sidecar) -> list[str]:
-    named = set(sidecar.inferred_fields)
-    missing, extra = set(INFERRED_FIELDS) - named, named - set(INFERRED_FIELDS)
     out = []
-    if missing or extra:
-        out.append(
-            f"sidecar.inferred_fields: missing {sorted(missing)}, unexpected {sorted(extra)}"
-        )
-    empty = sorted(k for k, v in sidecar.inferred_fields.items() if not v.strip())
-    if empty:
-        out.append(f"sidecar.inferred_fields: no source given for {empty}")
+    for name, given, wanted in (
+        ("inferred_fields", sidecar.inferred_fields, INFERRED_FIELDS),
+        ("derived_fields", sidecar.derived_fields, DERIVED_FIELDS),
+    ):
+        missing, extra = set(wanted) - set(given), set(given) - set(wanted)
+        if missing or extra:
+            out.append(f"sidecar.{name}: missing {sorted(missing)}, unexpected {sorted(extra)}")
+        empty = sorted(k for k, v in given.items() if not v.strip())
+        if empty:
+            out.append(f"sidecar.{name}: no source given for {empty}")
     return out
 
 
