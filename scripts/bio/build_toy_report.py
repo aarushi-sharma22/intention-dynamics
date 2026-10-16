@@ -1,6 +1,6 @@
 """Build the toy mouse report from the run records (Stage 1 brief, section 5).
 
-Reads reports/toy/runs/grid_<tag>.jsonl and laser_sweep_<tag>.jsonl and writes
+Reads reports/toy/runs/grid_<tag>.jsonl.gz and laser_sweep_<tag>.jsonl.gz and writes
 reports/toy/toy_mouse_report.md, with figures under reports/toy/figures/. Every number
 comes from the records, which name their seed, commit and configuration hash. Figures are
 committed only after Aarushi has seen them (D-37).
@@ -11,6 +11,7 @@ committed only after Aarushi has seen them (D-37).
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -20,9 +21,12 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy import report
+from intention.bio.toy.config import load_config
+from intention.bio.toy.landscapes import make
 from intention.bio.toy.predict import MODELS
 
 RUNS = REPO_ROOT / "reports" / "toy" / "runs"
@@ -33,7 +37,8 @@ DEFAULTS = {"edge": 0.1, "full": 0.9, "floor_mw": 0.1, "min_dip_s": 0.002}
 
 
 def _load(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
 
 
 def _calibration_figure(records: list[dict[str, Any]], path: Path, caption: str) -> None:
@@ -61,9 +66,37 @@ def _calibration_figure(records: list[dict[str, Any]], path: Path, caption: str)
     plt.close(fig)
 
 
+def _drift_figure(records: list[dict[str, Any]], path: Path, caption: str) -> None:
+    """Fitted drift bins on two_wells at the largest cell count, each session in its own
+    marker, against the true drift mapped onto the projection's axis."""
+    land = make("two_wells", load_config())
+    k = max(r["cells"] for r in records)
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    fig.patch.set_facecolor(SURFACE)
+    ax.set_facecolor(SURFACE)
+    ax.axhline(0, color=MUTED, lw=0.8)
+    for r in (r for r in records if r["cells"] == k and "fit" in r):
+        alpha, beta = r["fit"]["axis_map"]
+        bins = r["fit"]["bins"]
+        ax.plot(bins["centres"], bins["drift"], "o", ms=4, color=SERIES[0], alpha=0.6)
+        z = np.linspace(-1.5, 1.5, 301)
+        ax.plot(alpha + beta * z, beta * land.drift(z), color=SERIES[1], lw=1, alpha=0.6)
+    ax.set_xlabel("position on the projection's axis", color=INK, fontsize=9)
+    ax.set_ylabel("drift per second", color=INK, fontsize=9)
+    ax.set_ylim(-6, 6)
+    ax.grid(color=GRID, lw=0.5)
+    ax.tick_params(colors=MUTED, labelsize=8)
+    for spine in ax.spines.values():
+        spine.set_color(GRID)
+    ax.set_title(caption, fontsize=8, color=INK)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def build(tag: str) -> str:
-    records = _load(RUNS / f"grid_{tag}.jsonl")
-    sweep = _load(RUNS / f"laser_sweep_{tag}.jsonl")
+    records = _load(RUNS / f"grid_{tag}.jsonl.gz")
+    sweep = _load(RUNS / f"laser_sweep_{tag}.jsonl.gz")
     first = records[0]
     seeds = sorted({r["seed"] for r in records})
     commits = sorted({r["commit"] for r in records})
@@ -83,7 +116,9 @@ def build(tag: str) -> str:
     figures.mkdir(parents=True, exist_ok=True)
     two_wells = [r for r in records if r["landscape"] == "two_wells"]
     calibration_png = figures / f"calibration_{tag}.png"
-    _calibration_figure(two_wells, calibration_png, f"two_wells, all cell counts pooled. {stamp}")
+    _calibration_figure(two_wells, calibration_png, f"two_wells, all cell counts pooled.\n{stamp}")
+    drift_png = figures / f"drift_two_wells_{tag}.png"
+    _drift_figure(two_wells, drift_png, f"two_wells, blue fitted bins, orange truth.\n{stamp}")
 
     sessions = {(r["landscape"], r["trials"], r["sigma"]): r["cap"] for r in records}
     cells = sum(c["cells"] for c in sessions.values())
@@ -134,8 +169,8 @@ def build(tag: str) -> str:
         "",
         "Each cell gives, over the sessions of that landscape and cell count, the fits that "
         "found the right number of stable points / invented a stable point / missed one / "
-        "found the ridges exactly. Wall bowls and neutral stretches are not counted. The "
-        "headline tolerance is 0.25.",
+        "found every true ridge and invented none. Wall bowls and neutral stretches are not "
+        "counted. The headline tolerance is 0.25.",
         "",
     ]
     for tol in sorted(tolerances, key=lambda t: (t != 0.25, t)):  # the headline first
@@ -146,8 +181,21 @@ def build(tag: str) -> str:
         "",
         report.errors_table(records, 0.25),
         f"Between tolerances {min(tolerances):g} and {max(tolerances):g}, the share of fits "
-        f"that invented or missed a stable point changes by at most {shift:.2f} for any "
-        "landscape and cell count.",
+        f"that invented or missed a stable point changes by up to {shift:.2f}. The "
+        "observations below say where.",
+        "",
+        "### Where the undisturbed data reach",
+        "",
+        "Drift is estimated only where undisturbed trials in the late-delay window put the "
+        "projection. Each cell gives the median, over sessions, of the widest stretch inside "
+        "a fit's binned range that holds no kept bin, in projection units, and then the fits "
+        "whose mapped true ridge lies inside that stretch, where the spline's drift is "
+        "interpolation.",
+        "",
+        report.coverage_table(records),
+        f"![Fitted drift bins on two_wells at the largest cell count, one marker per session, "
+        f"against the true drift mapped onto the projection's axis. {stamp}.]"
+        f"(figures/{drift_png.name})",
         "",
         "### Silenced trials by outcome",
         "",
@@ -156,9 +204,15 @@ def build(tag: str) -> str:
         report.outcomes_table(records),
         "## Margin and lifetime",
         "",
-        "Margins are a bottom's distance to the ridge over the bottom-to-bottom distance, so "
-        "the true margin of both landscapes is 0.5. Lifetimes are the median first-passage "
-        "time between the bottoms over 1,000 runs from each, capped at 60 s.",
+        "A margin is a bottom's distance to the ridge over the bottom-to-bottom distance, so "
+        "the true margins of both landscapes are 0.5. Each cell gives the narrower fitted "
+        "margin, median over sessions, with the number of fits that had two bottoms and a "
+        "ridge between them.",
+        "",
+        report.margin_table(records),
+        "Lifetimes are the median first-passage time between the bottoms over 1,000 runs from "
+        "each, capped at 60 s. Each cell gives the fitted lifetime, median over the three "
+        "trial counts, with the number of fits that had two bottoms.",
         "",
         report.lifetime_table(records),
         "## Switching prediction on two_wells",
@@ -167,6 +221,9 @@ def build(tag: str) -> str:
         f"![Calibration of the predicted switch probability on two_wells, store and both "
         f"rivals. {stamp}.](figures/{calibration_png.name})",
         "",
+        "The same calibration as a table:",
+        "",
+        report.calibration_table(two_wells),
         "## Laser threshold sweep",
         "",
         f"Rule C6 on {sweep[0]['traces']} noisy fake traces per kind and noise level. At its "
@@ -177,6 +234,10 @@ def build(tag: str) -> str:
         "",
         report.rise_wait_table(sweep, DEFAULTS),
         *[f"{note}\n" for note in report.SWEEP_NOTES],
+        "## Observations on this draft",
+        "",
+        *[f"- {line}" for line in report.observations(records, sweep)],
+        "",
         "## Decision recommendations",
         "",
         report.decisions_markdown(),

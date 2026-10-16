@@ -6,8 +6,8 @@ report. Without it, every seed of the configured grid runs, and the script print
 number of sessions and needs --confirm before it starts, because the full grid is a long
 job (Stage 1 brief, section 7). Each session is simulated once and scored at every cell
 count. The script reads the commit once, refuses a tree with uncommitted changes, and
-writes records to reports/toy/runs/ as JSON lines, each with its seed, that commit and the
-configuration's hash.
+writes records to reports/toy/runs/ as gzipped JSON lines, each with its seed, that commit
+and the configuration's hash.
 
     uv run python scripts/bio/run_toy_grid.py --small --jobs 8
 """
@@ -15,6 +15,7 @@ configuration's hash.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 import time
@@ -80,14 +81,17 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    grid_path = args.out / f"grid_{tag}.jsonl"
-    with grid_path.open("w", encoding="utf-8") as out, ProcessPoolExecutor(args.jobs) as pool:
+    grid_path = args.out / f"grid_{tag}.jsonl.gz"
+    with (
+        gzip.open(grid_path, "wt", encoding="utf-8") as out,
+        ProcessPoolExecutor(args.jobs) as pool,
+    ):
         for done, records in enumerate(pool.map(_session, jobs), start=1):
             for record in records:
                 out.write(json.dumps(record) + "\n")
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
-    sweep_path = args.out / f"laser_sweep_{tag}.jsonl"
-    with sweep_path.open("w", encoding="utf-8") as out:
+    sweep_path = args.out / f"laser_sweep_{tag}.jsonl.gz"
+    with gzip.open(sweep_path, "wt", encoding="utf-8") as out:
         for row in laser_sweep(0, args.laser_traces, commit):
             out.write(json.dumps(row) + "\n")
     print(f"wrote {grid_path} and {sweep_path} in {time.time() - started:.0f} s")

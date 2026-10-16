@@ -123,13 +123,15 @@ def errors_table(records: list[dict[str, Any]], tolerance: float) -> str:
     return table(["landscape", *[f"{k} cells" for k in cells]], rows)
 
 
-def tolerance_shift(records: list[dict[str, Any]], tolerances: tuple[float, ...]) -> float:
-    """The largest change, over landscapes and cell counts, in the share of fits that
-    invented or missed a stable point, between the smallest and largest tolerance."""
+def tolerance_shifts(
+    records: list[dict[str, Any]], tolerances: tuple[float, ...]
+) -> list[tuple[str, int, str, float, float]]:
+    """For each landscape, cell count and measure (a stable point invented, or missed), the
+    share of fits at the smallest and the largest tolerance."""
     lo, hi = min(tolerances), max(tolerances)
-    largest = 0.0
-    for name in {r["landscape"] for r in records}:
-        for k in {r["cells"] for r in records}:
+    out = []
+    for name in [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]:
+        for k in _order(records, "cells"):
             scored = [
                 r["recovery"]
                 for r in records
@@ -137,13 +139,58 @@ def tolerance_shift(records: list[dict[str, Any]], tolerances: tuple[float, ...]
             ]
             if not scored:
                 continue
-            for field_name in ("stable_invented", "stable_missed"):
+            for measure in ("stable_invented", "stable_missed"):
                 share = [
-                    sum(s[f"tol_{t:g}"][field_name] > 0 for s in scored) / len(scored)
+                    sum(s[f"tol_{t:g}"][measure] > 0 for s in scored) / len(scored)
                     for t in (lo, hi)
                 ]
-                largest = max(largest, abs(share[1] - share[0]))
-    return largest
+                out.append((name, k, measure, share[0], share[1]))
+    return out
+
+
+def tolerance_shift(records: list[dict[str, Any]], tolerances: tuple[float, ...]) -> float:
+    """The largest change in any share given by ``tolerance_shifts``."""
+    return max((abs(b - a) for *_, a, b in tolerance_shifts(records, tolerances)), default=0.0)
+
+
+def empty_stretch(record: dict[str, Any]) -> tuple[float, bool | None]:
+    """The widest stretch inside a fit's binned range that holds no kept bin, in
+    projection units, and whether the mapped true ridge lies in it (None without a ridge)."""
+    centres = np.asarray(record["fit"]["bins"]["centres"])
+    if centres.size < 2:  # a stretch needs two bins
+        return float("nan"), None
+    steps = np.diff(centres)
+    width = float(steps.min())
+    i = int(np.argmax(steps))
+    stretch = float(steps[i] - width)
+    stretch = 0.0 if stretch < 1e-9 else stretch  # equal steps differ only by rounding
+    ridges = record["recovery"]["true_ridges_mapped"]
+    if not ridges:
+        return stretch, None
+    inside = stretch > 0 and any(centres[i] < r < centres[i + 1] for r in ridges)
+    return stretch, bool(inside)
+
+
+def coverage_table(records: list[dict[str, Any]]) -> str:
+    """Per landscape and cell count: the median widest empty stretch in the binned range,
+    and how many fits have the true ridge inside it."""
+    landscapes = [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]
+    cells = _order(records, "cells")
+    rows = []
+    for name in landscapes:
+        row: list[Any] = [name]
+        for k in cells:
+            mine = [
+                empty_stretch(r)
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "recovery" in r
+            ]
+            widths = [w for w, _ in mine if np.isfinite(w)]
+            flags = [f for _, f in mine if f is not None]
+            ridge = f" / {sum(flags)} of {len(flags)}" if flags else ""
+            row.append(f"{_median(widths)}{ridge}")
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in cells]], rows)
 
 
 def outcomes_table(records: list[dict[str, Any]]) -> str:
@@ -164,30 +211,42 @@ def outcomes_table(records: list[dict[str, Any]]) -> str:
     )
 
 
-def lifetime_table(records: list[dict[str, Any]]) -> str:
-    """Fitted against true margins and lifetimes, per landscape and cell count."""
+def margin_table(records: list[dict[str, Any]]) -> str:
+    """The narrower of the two fitted margins, median over sessions, per cell count."""
     rows = []
     for name in ("two_wells", "two_wells_deepening"):
+        row: list[Any] = [name]
         for k in _order(records, "cells"):
-            mine = [
-                r for r in records if r["landscape"] == name and r["cells"] == k and "lifetime" in r
-            ]
-            if not mine:
-                continue
-            fitted_m = [m for r in mine for m in r["margins"]["fitted"] if np.isfinite(m)]
-            fitted_l = [
-                r["lifetime"]["fitted_median_s"] for r in mine if "fitted_median_s" in r["lifetime"]
-            ]
-            true_l = [r["lifetime"]["true_median_s"] for r in mine]
-            rows.append([
-                name, k, len(mine), _median(fitted_m), 0.5,
-                f"{len(fitted_l)} of {len(mine)}", _median(fitted_l), _median(true_l),
-            ])  # fmt: skip
-    return table(
-        ["landscape", "cells", "sessions", "fitted margin, median", "true margin",
-         "fits with two bottoms", "fitted lifetime, median s", "true lifetime, median s"],
-        rows,
-    )  # fmt: skip
+            narrow = [
+                min(r["margins"]["fitted"])
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "margins" in r
+                and all(np.isfinite(r["margins"]["fitted"]))
+            ]  # fmt: skip
+            row.append(f"{_median(narrow)} ({len(narrow)})")
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in _order(records, "cells")]], rows)
+
+
+def lifetime_table(records: list[dict[str, Any]]) -> str:
+    """Fitted lifetime, median over trial counts, per landscape, noise and cell count,
+    against the true lifetime."""
+    rows = []
+    for name in ("two_wells", "two_wells_deepening"):
+        for sigma in _order(records, "sigma"):
+            mine = [r for r in records if r["landscape"] == name and r["sigma"] == sigma]
+            true = [r["lifetime"]["true_median_s"] for r in mine if "lifetime" in r]
+            row: list[Any] = [name, sigma, _median(true)]
+            for k in _order(records, "cells"):
+                fitted = [
+                    r["lifetime"]["fitted_median_s"]
+                    for r in mine
+                    if r["cells"] == k and "fitted_median_s" in r.get("lifetime", {})
+                ]
+                row.append(f"{_median(fitted)} ({len(fitted)})")
+            rows.append(row)
+    cells = _order(records, "cells")
+    return table(["landscape", "sigma", "true", *[f"{k} cells" for k in cells]], rows)
 
 
 def switching_table(records: list[dict[str, Any]]) -> str:
@@ -233,6 +292,16 @@ def calibration(records: list[dict[str, Any]], model: str) -> list[tuple[float, 
     ]
 
 
+def calibration_table(records: list[dict[str, Any]]) -> str:
+    """The calibration figure as a table: per model and decile of the prediction, the mean
+    prediction, the observed switch fraction and the number of trials."""
+    rows = []
+    for model in MODELS:
+        for i, (p, y, n) in enumerate(calibration(records, model), start=1):
+            rows.append([model, i, f"{p:.2f}", f"{y:.2f}", n])
+    return table(["model", "decile", "mean prediction", "observed switch fraction", "trials"], rows)
+
+
 def laser_table(rows: list[dict[str, Any]], defaults: dict[str, float]) -> str:
     """Rule C6's median absolute errors at its default thresholds, by trace kind and noise."""
     keep = [r for r in rows if all(abs(r[k] - v) < 1e-12 for k, v in defaults.items())]
@@ -257,6 +326,101 @@ def rise_wait_table(rows: list[dict[str, Any]], defaults: dict[str, float]) -> s
             mine = {r["min_dip_s"]: r for r in keep if r["level"] == level and r["kind"] == kind}
             out.append([level, kind, *[f"{mine[w]['rises_median_abs_error']:.3g}" for w in waits]])
     return table(["noise", "kind", *[f"{w * 1000:g} ms" for w in waits]], out)
+
+
+def observations(records: list[dict[str, Any]], sweep: list[dict[str, Any]]) -> list[str]:
+    """What the run shows, each with its numbers from the records. Interpretations are
+    marked as proposals."""
+    cells = _order(records, "cells")
+    out = []
+
+    def clean(name: str, k: int) -> tuple[int, int]:
+        at = [
+            r["recovery"]["tol_0.25"]
+            for r in records
+            if r["landscape"] == name and r["cells"] == k and "recovery" in r
+        ]
+        ok = sum(
+            a["stable_found"] == len(r_t) and a["stable_invented"] == 0
+            for a, r_t in zip(
+                at,
+                [r["truth"]["stable"] for r in records
+                 if r["landscape"] == name and r["cells"] == k and "recovery" in r],
+                strict=True,
+            )
+        )  # fmt: skip
+        return ok, len(at)
+
+    two = [clean("two_wells", k) for k in cells]
+    out.append(
+        "At the headline tolerance, Route A found every bottom of two_wells and invented none "
+        f"in {', '.join(f'{a} of {b}' for a, b in two)} sessions at "
+        f"{', '.join(map(str, cells))} cells."
+    )
+    for name in ("cue_driven", "line", "slope_barrier"):
+        at = [
+            r["recovery"]["tol_0.25"] for r in records if r["landscape"] == name and "recovery" in r
+        ]
+        if at:
+            invented = sum(a["stable_invented"] > 0 for a in at)
+            out.append(
+                f"On {name}, Route A invented at least one stable point in {invented} of "
+                f"{len(at)} fits across all cell counts."
+            )
+    out.append(
+        "A proposal: the rescaled projection of the rivals' undisturbed trials ends in two "
+        "clusters, one per side, and the binned drift reads each cluster as a well, while a "
+        "wall the ball rests against looks the same as an interior stable point."
+    )
+    for k in cells[-2:]:
+        flags = [
+            flag
+            for r in records
+            if r["landscape"] == "two_wells" and r["cells"] == k and "recovery" in r
+            and (flag := empty_stretch(r)[1]) is not None
+        ]  # fmt: skip
+        out.append(
+            f"At {k} cells, the true ridge of two_wells lies in the widest empty stretch of "
+            f"the binned range in {sum(flags)} of {len(flags)} sessions, so the fitted ridge "
+            "and the drift around it are the spline's interpolation."
+        )
+    worse = [
+        k
+        for k in cells
+        if (rows := [r["switching"] for r in records if r["cells"] == k and "switching" in r])
+        and sum(x["store"]["log_likelihood"] for x in rows)
+        < min(sum(x[m]["log_likelihood"] for x in rows) for m in MODELS[1:])
+    ]
+    if worse:
+        out.append(
+            "On two_wells the store's switching log-likelihood is below both rivals' at "
+            f"{', '.join(map(str, worse))} cells. A proposal: this is consistent with the "
+            "empty stretch around the ridge, where the switch is decided, and with reading "
+            "light off at the end of full power while the toy's push goes on through the "
+            "ramp. The full grid compares the end of the ramp (decision 6)."
+        )
+    shifts = tolerance_shifts(records, (0.15, 0.35))
+    big = [x for x in shifts if abs(x[4] - x[3]) >= 0.2]  # the cut stated in the text
+    out.append(
+        f"The rates move a lot across the match tolerances: {len(big)} of {len(shifts)} "
+        "landscape, cell count and measure combinations change by 0.2 or more between 0.15 "
+        "and 0.35. A proposal: the fit often places a point between 0.15 and 0.35 from the "
+        "truth, so how sharply it locates points is itself a result of this stage."
+    )
+    defaults = {"edge": 0.1, "full": 0.9, "floor_mw": 0.1}
+    sine = [
+        r for r in sweep
+        if r["kind"] == "sinusoid" and r["level"] == "default"
+        and all(abs(r[k] - v) < 1e-12 for k, v in defaults.items())
+    ]  # fmt: skip
+    exact = sorted(r["min_dip_s"] * 1000 for r in sine if r["rises_median_abs_error"] == 0)
+    if exact:
+        out.append(
+            "On the fake sinusoid at the default noise, the rise count is exact for rise waits "
+            f"of {', '.join(f'{w:g}' for w in exact)} ms and merges cycles from "
+            f"{min(r['min_dip_s'] for r in sine if r['rises_median_abs_error'] > 0) * 1000:g} ms."
+        )
+    return out
 
 
 def decisions_markdown() -> str:
