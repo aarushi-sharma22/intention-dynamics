@@ -174,6 +174,11 @@ def test_decision_titles_stop_at_the_first_sentence(page: ModuleType, copy: Path
     assert "**" not in log[1]["text"]
 
 
+def test_an_escaped_pipe_in_a_cell_stays_in_its_cell(page: ModuleType) -> None:
+    rows = page.table_rows("| ID | Text |\n|---|---|\n| D-1 | U = 0 for \\|z\\| < 1. |\n")
+    assert rows == [["ID", "Text"], ["D-1", "U = 0 for |z| < 1."]]
+
+
 def test_the_phases_fall_back_to_the_snapshot(
     page: ModuleType,
     copy: Path,

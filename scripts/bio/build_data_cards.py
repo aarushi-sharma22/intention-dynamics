@@ -70,6 +70,7 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
         "extra_sections": [
             exclusions_section(sessions, inagaki2019),
             inferred_section(sessions),
+            rate_section(sessions),
             labels_section(sessions),
         ],
         "prose": {
@@ -177,6 +178,43 @@ def inferred_section(sessions: list[Session]) -> tuple[str, str]:
         + sources["modulation_hz_inferred"]
     )
     return "Inferred silencing timing (D-38) and light protocol (D-79)", body
+
+
+def rate_section(sessions: list[Session]) -> tuple[str, str]:
+    rates = np.concatenate([datacard.unit_mean_rates(s) for s in sessions])
+    known = rates[np.isfinite(rates)]
+    q1, median, q3 = np.percentile(known, [25, 50, 75])
+    body = (
+        "Each unit's mean firing rate is its spikes from the sample start to the go cue, "
+        "divided by the summed length of that window, over the trials within its first and "
+        "last spike trial whose sample start and go cue are both stored. Silenced trials "
+        "count like any other. Source: `intention.bio.reports.datacard.unit_mean_rates` on "
+        "the processed sessions. The toy mouse of Phase 1b reads its baseline rates from "
+        "this table.\n\n"
+        + datacard.markdown_table(
+            [
+                "units with a rate",
+                "units without",
+                "median (Hz)",
+                "25th percentile (Hz)",
+                "75th percentile (Hz)",
+                "minimum (Hz)",
+                "maximum (Hz)",
+            ],
+            [
+                [
+                    f"{known.size:,}",
+                    f"{rates.size - known.size:,}",
+                    f"{median:.2f}",
+                    f"{q1:.2f}",
+                    f"{q3:.2f}",
+                    f"{known.min():.2f}",
+                    f"{known.max():.2f}",
+                ]
+            ],
+        )
+    )
+    return "Per-unit mean firing rate", body
 
 
 def labels_section(sessions: list[Session]) -> tuple[str, str]:
