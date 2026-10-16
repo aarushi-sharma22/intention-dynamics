@@ -42,10 +42,11 @@ such rewards whose intentions are as frequent and as strong.
 
 ## 5. Phases and gates
 
-Bio 1a (data) is in progress. #67 opens its gate checklist. Bio 1b (fitting) waits
-for #70 to #77. Bio 2 to 6: not yet written. Language model: PoC A, M0 to M7 open.
+Bio 1a (data) passed its gate on 16 October 2026 (D-83). Bio 1b (fitting) is in
+progress at Stage 1, the toy mouse, and fits no real data until #70 to #77, #88 and #89
+are fixed. Bio 2 to 6: not yet written. Language model: PoC A, M0 to M7 open.
 
 ## 6. Decisions pending
 
-Bio: #70 to #77 and T-I28. Language model: #26, #29, #33, #35,
+Bio: #70 to #77, #88, #89 and T-I28. Language model: #26, #29, #33, #35,
 O-3, O-9, O-11 and O-12.

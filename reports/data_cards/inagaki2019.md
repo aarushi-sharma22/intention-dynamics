@@ -198,6 +198,14 @@ The rule and its sources, as every sidecar records them: Rule D-38: Delay_start 
 
 Its rule and sources, as every sidecar records them: Rule D-79, amended by D-82: 40 Hz, the rate of the light's sinusoidal profile as the paper states it, on trials whose label holds half_delay and dur1000 and whose outcome is not early_lick. Every other perturbed trial is NaN with a reason code. It follows the D-38 timing on every trial, so every inferred field on an early-lick trial follows one rule. It is never taken from or written to the *_derived fields. The same Methods paragraph states how the light was spread: "We photostimulatd four spots in each hemisphere, centered on ALM (AP 2.5 mm; ML 1.5 mm) with 1 mm spacing (in total eight spots bilaterally) using scanning Galvo mirrors. We photoinhibited each spot sequentially at the rate of 5 ms per step. The laser power noted in the figures and text indicates the mean laser power per spot." Sources: bioRxiv 10.1101/203448 v3, Methods, Photoinhibition ("we photostimulated for 0.6 s (40 Hz photostimulation with a sinusoidal temporal profile) with 0.4 s ramping down, starting at the beginning of the delay epoch or 1.0 s after the beginning of the delay epoch"), and Nature 566, 212-217, Extended Data Fig. 7a ("Photoinhibition started at the onset of the delay epoch (-2 s to the go cue) or at the middle of the delay epoch (-1 s to the go cue) and lasted for 600 ms with additional 400 ms ramping down").
 
+### Per-unit mean firing rate
+
+Each unit's mean firing rate is its spikes from the sample start to the go cue, divided by the summed length of that window, over the trials within its first and last spike trial whose sample start and go cue are both stored. Silenced trials count like any other. Source: `intention.bio.reports.datacard.unit_mean_rates` on the processed sessions. The toy mouse of Phase 1b reads its baseline rates from this table.
+
+| units with a rate | units without | median (Hz) | 25th percentile (Hz) | 75th percentile (Hz) | minimum (Hz) | maximum (Hz) |
+|---|---|---|---|---|---|---|
+| 2,062 | 0 | 3.69 | 1.40 | 9.47 | 0.04 | 93.20 |
+
 ### Perturbed trials per raw label
 
 Perturbed trials per raw trial-type label, verbatim, per session (D-42). No power label is converted beyond the four the docx defines.

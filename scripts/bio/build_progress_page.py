@@ -354,11 +354,13 @@ def sections(markdown: str) -> dict[str, str]:
 
 
 def table_rows(markdown: str) -> list[list[str]]:
-    """Every body row of every Markdown table, as stripped cells."""
+    """Every body row of every Markdown table, as stripped cells. A pipe escaped inside a
+    cell, as in an absolute value, comes back unescaped."""
     rows = []
     for line in markdown.splitlines():
         if line.startswith("|") and not re.match(r"^\|[-| :]+\|$", line):
-            rows.append([c.strip() for c in line.strip().strip("|").split(" | ")])
+            cells = line.strip().strip("|").split(" | ")
+            rows.append([c.strip().replace("\\|", "|") for c in cells])
     return rows
 
 

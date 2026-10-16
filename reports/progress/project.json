@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-10-16T14:08:51+00:00",
+ "fetched_at": "2026-10-16T14:52:07+00:00",
  "milestones": [
   {
    "title": "M0 Design and setup",
@@ -387,11 +387,19 @@
    "number": 102,
    "title": "Bio: record the Phase 1a gate (D-83)",
    "phase": "Bio 1a"
+  },
+  {
+   "number": 104,
+   "title": "Bio: per-unit mean firing rate on the Inagaki card",
+   "phase": "Bio 1b"
   }
  ],
  "issues": {
-  "102": {
+  "104": {
    "state": "OPEN"
+  },
+  "102": {
+   "state": "CLOSED"
   },
   "100": {
    "state": "CLOSED"

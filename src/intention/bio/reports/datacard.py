@@ -62,6 +62,36 @@ def spanning(session: Session) -> npt.NDArray[np.int64]:
     return counts
 
 
+def unit_mean_rates(session: Session) -> npt.NDArray[np.float64]:
+    """Each unit's mean firing rate in Hz, in unit order.
+
+    The rate is the unit's spikes from the sample start to the go cue, divided by the
+    summed length of that window, over the trials whose ids lie within the unit's first
+    and last spike trial and whose sample start and go cue are both stored. A unit with no
+    such trial gets NaN.
+    """
+    t = session.trials
+    ids, start, go = t["trial_id"], t["t_sample_start"], t["t_go"]
+    timed = np.isfinite(start) & np.isfinite(go)
+    order = np.argsort(ids)
+    pos = np.clip(np.searchsorted(ids[order], session.spike_trial_id), 0, ids.size - 1)
+    row = order[pos]
+    known = ids[row] == session.spike_trial_id
+    time = session.spike_time_s
+    inside = known & timed[row] & (time >= start[row]) & (time < go[row])
+    rates = np.full(len(session.units), np.nan)
+    for u in range(len(session.units)):
+        mine = session.spike_unit_index == u
+        if not mine.any():
+            continue
+        trials = session.spike_trial_id[mine]
+        span = timed & (ids >= trials.min()) & (ids <= trials.max())
+        length = float((go[span] - start[span]).sum())
+        if length > 0:
+            rates[u] = int((inside & mine & span[row]).sum()) / length
+    return rates
+
+
 def summarise(
     session: Session, group: str, condition_of: Callable[[Session], list[str]] | None = None
 ) -> Row:
