@@ -299,7 +299,7 @@ if (only) {
       } else if (t.inferred) {
         bar(t.inferred, "inferred from the label (D-38)");
       } else if (t.perturbed) {
-        note += "This trial was silenced, but its timing is neither stored, measured nor inferred. ";
+        note += "This trial was silenced, but its whole silencing window is neither stored, measured nor inferred. ";
       }
       note += `Label: ${t.label || "none"}. A tick marks a ${D.meta.raster_bin_s * 1000} ms bin with at least one spike, display only. `;
       note += `To keep the page small it holds up to ${D.meta.raster_trials_per_session} trials per session: two correct undisturbed trials per side, two silenced trials with known timing and two other silenced trials, where the session has them.`;

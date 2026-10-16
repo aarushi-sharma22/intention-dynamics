@@ -64,6 +64,7 @@ ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
     "E5": ("D-55", "non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)"),
     "E6": ("D-62", "abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)"),
     "E7": ("D-67", "a silencing code but no light measured in the trace (T-L23)"),
+    "E8": ("D-80", "a laser trace that ends before the light does, so no light-off (T-L26)"),
 }
 #: Whole sessions excluded from every analysis set, applied at analysis time by
 #: ``session_exclusions``. Rule id -> (decision, what it excludes).
@@ -274,7 +275,7 @@ def read_dandi(
 
 # --- the CRCNS alm-3 copy -> processed sessions -----------------------------------------------
 
-LOADER_VERSION = "4"
+LOADER_VERSION = "5"
 CRCNS_DIR = f"{DATASET}/crcns/alm-3/data"
 SESSION_DIR = f"{CRCNS_DIR}/data_structure_files"
 META_ZIP = f"{CRCNS_DIR}/meta_data_files.zip"
@@ -292,6 +293,7 @@ OUTCOME_ROWS: dict[str, tuple[str, str]] = {
 EDGE_FRACTION = 0.1  # light counts as on at or above this share of the trial's peak
 FULL_FRACTION = 0.9  # and at full power at or above this share
 FLOOR_MW = 0.1  # a trial whose peak stays below this holds no light
+MIN_DIP_S = 0.002  # a rise counts only after at least this long below the 10% line (T-L25)
 _RULE = (
     "Rule C6, read from the laser_power channel (mW) of timeSeriesArrayHash.value, sampled "
     "at 10 kHz with a trial number per sample, on the samples of the trial, timed from "
@@ -299,17 +301,20 @@ _RULE = (
     "of full power the last sample at or above 90% of the peak, and light off the last "
     "sample at or above 10%. A trial whose peak stays below 0.1 mW holds no light. "
     "Non-finite samples are ignored. In most sessions the light is modulated, so these times "
-    "follow the envelope to within one cycle (T-L20)."
+    "follow the envelope to within one cycle (T-L20). A rise is a sample at or above 10% of "
+    "the peak after at least 2 ms below it, or the first sample when it is already at or "
+    "above, so noise around the 10% line is not counted (T-L25). Light off counts only when "
+    "the trace then stays below 10% for longer than the longest pause between rises on the "
+    "trial, or for any time at all when the light rises once. Otherwise the trace stops "
+    "before the light is known to be off, the trial keeps its onset, and every other field "
+    "is NaN with reason trace_ends_before_off (T-L26)."
 )
 _WHAT = {
     "perturbation_onset_s_derived": "the onset, in seconds from trial start",
     "perturbation_full_power_s_derived": "the end of full power minus the onset",
     "perturbation_ramp_s_derived": "light off minus the end of full power",
     "perturbation_power_derived": "the peak, in mW",
-    "light_rises_derived": (
-        "the number of times the power goes from below to at or above 10% of the peak, "
-        "counting the first sample when it is already at or above"
-    ),
+    "light_rises_derived": ("the number of rises, as defined above"),
     "modulation_hz_derived": (
         "the rises divided by the time from onset to light off, in Hz. It is NaN with "
         "reason no_modulation when the light rises once or not at all (D-77)"
@@ -319,8 +324,8 @@ DERIVED_SOURCES: dict[str, str] = {
     name: f"{_RULE} This field is {what}." for name, what in _WHAT.items()
 }
 INFERRED_SOURCES: dict[str, str] = {
-    name: "Not inferred. Li 2016's CRCNS copy stores a laser trace, so the timing is in the "
-    "*_derived fields (D-53)."
+    name: "Not inferred. Li 2016's CRCNS copy stores a laser trace, so the timing and the "
+    "waveform are in the *_derived fields (D-53, D-77)."
     for name in INFERRED_FIELDS
 }
 
@@ -349,7 +354,10 @@ CRCNS_DECISIONS = (
     "derived_fields (T-L14, T-L20). A trial without samples gets reason trace_missing, one "
     "with no finite sample trace_not_finite, and one below the floor no_light_in_trace. "
     "light_rises_derived and modulation_hz_derived record the waveform without naming it "
-    "(D-77), and the rate is NaN with reason no_modulation when the light rises at most once.",
+    "(D-77), and the rate is NaN with reason no_modulation when the light rises at most once. "
+    "They are descriptive only (D-78). A rise needs at least 2 ms below the 10% line before "
+    "it (T-L25). A trace that stops before the light is known to be off keeps only its "
+    "onset, and the other derived fields get reason trace_ends_before_off (T-L26).",
     "C7. Units keep the file's order. channel is the per-spike channel that holds most of "
     "the unit's spikes, and the notes count units with spikes on other channels (T-L22). "
     "depth_um is NaN (T-L11, T-L17). hemisphere is left, because the code descriptions call "
@@ -432,8 +440,9 @@ def derive_light(
     laser trace, by rule C6 and D-77.
 
     Takes the trial's sample times in seconds from trial start, sorted, and the laser power
-    in mW. Returns the six values, with the rise rate NaN when the light rises at most once,
-    or the reason code when the trace yields none of them.
+    in mW. Returns the six values, with the rise rate NaN when the light rises at most once
+    and all but the onset NaN when the trace stops before the light is known to be off, or
+    the reason code when the trace yields none of them.
     """
     if rel.size == 0:
         return "trace_missing"
@@ -446,9 +455,18 @@ def derive_light(
         return "no_light_in_trace"
     lit = p >= EDGE_FRACTION * peak
     on = t[lit]
+    step = np.diff(lit.astype(np.int8))
+    up, down = t[1:][step == 1], t[1:][step == -1]
+    before = np.searchsorted(down, up) - 1  # the last fall before each rise, or -1
+    below = np.full(up.size, np.inf)  # time below the line before each rise
+    below[before >= 0] = up[before >= 0] - down[before[before >= 0]]
+    counted = below >= MIN_DIP_S
+    pause = float(below[counted & np.isfinite(below)].max(initial=0.0))
+    if lit[-1] or t[-1] - on[-1] <= pause:  # the trace may stop between two rises
+        return float(on[0]), *(float("nan"),) * 5
     full = t[p >= FULL_FRACTION * peak]
     onset, full_end, off = float(on[0]), float(full[-1]), float(on[-1])
-    rises = int(np.sum(np.diff(lit.astype(np.int8)) == 1) + int(lit[0]))
+    rises = int(counted.sum() + int(lit[0]))
     rate = rises / (off - onset) if rises >= 2 and off > onset else float("nan")
     return onset, full_end - onset, off - full_end, peak, float(rises), rate
 
@@ -536,7 +554,8 @@ def _derived_row(trial: int, light: tuple[float, ...] | str, why: _Reasons) -> d
         if isinstance(light, str):
             out[name] = why.nan(trial, name, light)
         elif np.isnan(light[k]):
-            out[name] = why.nan(trial, name, "no_modulation")
+            reason = "trace_ends_before_off" if np.isnan(light[1]) else "no_modulation"
+            out[name] = why.nan(trial, name, reason)
         else:
             out[name] = float(light[k])
     return out
@@ -739,7 +758,17 @@ def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
     codes = np.array([code_of(str(label)) for label in t["perturbation_label_raw"]])
     no_light = t["perturbed"] & (t["performing"] == "yes")
     no_light &= ~np.isfinite(t["perturbation_onset_s_derived"])
-    return {"E5": t["performing"] == "no", "E6": codes < 0, "E7": no_light}
+    cut = [
+        trial
+        for trial, field, reason in session.nan_reasons.tolist()
+        if field == "perturbation_full_power_s_derived" and reason == "trace_ends_before_off"
+    ]
+    return {
+        "E5": t["performing"] == "no",
+        "E6": codes < 0,
+        "E7": no_light,
+        "E8": np.isin(t["trial_id"], cut),
+    }
 
 
 def session_exclusions(session: Session) -> dict[str, bool]:
@@ -857,8 +886,9 @@ def raw_fields(
 def light_pulses(
     relative: str, *, raw_root: Path = RAW_ROOT, manifest_path: Path = MANIFEST_PATH
 ) -> list[int]:
-    """For each silenced trial with a derivable trace, the number of times the laser power
-    rises to 10% of the trial's peak (rule C6). A step gives 1, modulated light many."""
+    """For each silenced trial whose trace holds the whole light, the number of times the
+    laser power rises to 10% of the trial's peak (rule C6). A step gives 1, modulated light
+    many."""
     require_verified([relative], manifest_path=manifest_path, raw_root=raw_root)
     obj = _struct(raw_root / relative)
     props = obj.trialPropertiesHash
@@ -868,6 +898,6 @@ def light_pulses(
     out = []
     for trial, c in zip(np.asarray(obj.trialIds).astype(int).tolist(), code.tolist(), strict=True):
         light = derive_light(*trace[trial]) if c != 0 and trial in trace else "not_perturbed"
-        if not isinstance(light, str):
+        if not isinstance(light, str) and np.isfinite(light[4]):
             out.append(int(light[4]))  # the rises, the same count as light_rises_derived
     return out

@@ -145,27 +145,38 @@ def session_rule_text(sessions: list[Session], module: ModuleType) -> dict[str, 
 
 
 def inferred_section(sessions: list[Session]) -> tuple[str, str]:
-    counts: Counter[str] = Counter()
+    timing: Counter[str] = Counter()
+    rate: Counter[str] = Counter()
     for s in sessions:
         t = s.trials
-        reasons = {
-            int(trial): reason
-            for trial, field, reason in s.nan_reasons.tolist()
-            if field == "perturbation_onset_s_inferred"
-        }
-        for trial in t["trial_id"][t["perturbed"]]:
-            counts[reasons.get(int(trial), "filled by rule D-38")] += 1
-    rows = [[status, n] for status, n in sorted(counts.items())]
-    source = sessions[0].sidecar.inferred_fields["perturbation_onset_s_inferred"]
+        reasons = {(int(trial), field): reason for trial, field, reason in s.nan_reasons.tolist()}
+        for trial in t["trial_id"][t["perturbed"]].tolist():
+            timing[
+                reasons.get((trial, "perturbation_onset_s_inferred"), "filled by rule D-38")
+            ] += 1
+            rate[reasons.get((trial, "modulation_hz_inferred"), "40 Hz by rule D-79")] += 1
+    sources = sessions[0].sidecar.inferred_fields
     body = (
         "Silencing onset and offset are not stored per trial, so `perturbation_onset_s` and "
-        "`perturbation_offset_s` stay NaN on every perturbed trial. The three `*_inferred` "
+        "`perturbation_offset_s` stay NaN on every perturbed trial. Three `*_inferred` "
         "fields hold the timing Aarushi ruled in D-38. Perturbed trials by the state of "
-        "`perturbation_onset_s_inferred` (the other two inferred fields follow it):\n\n"
-        + datacard.markdown_table(["state", "perturbed trials"], rows)
-        + f"\n\nThe rule and its sources, as every sidecar records them: {source}"
+        "`perturbation_onset_s_inferred` (the other two timing fields follow it):\n\n"
+        + datacard.markdown_table(
+            ["state", "perturbed trials"], [[k, n] for k, n in sorted(timing.items())]
+        )
+        + "\n\nThe rule and its sources, as every sidecar records them: "
+        + sources["perturbation_onset_s_inferred"]
+        + "\n\n`modulation_hz_inferred` holds the light's modulation rate as the paper "
+        "states it (D-79). The files hold no laser trace, so the `*_derived` fields stay NaN "
+        "and no trial holds both. The rate is descriptive only (D-78). Perturbed trials by "
+        "its state:\n\n"
+        + datacard.markdown_table(
+            ["state", "perturbed trials"], [[k, n] for k, n in sorted(rate.items())]
+        )
+        + "\n\nIts rule and sources, as every sidecar records them: "
+        + sources["modulation_hz_inferred"]
     )
-    return "Inferred silencing timing (D-38)", body
+    return "Inferred silencing timing (D-38) and light protocol (D-79)", body
 
 
 def labels_section(sessions: list[Session]) -> tuple[str, str]:
@@ -237,7 +248,7 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
         why = {
             int(trial): r
             for trial, f, r in s.nan_reasons.tolist()
-            if f == "perturbation_onset_s_derived"
+            if f == "perturbation_full_power_s_derived"
         }
         for i in np.flatnonzero(t["perturbed"]):
             trial = int(t["trial_id"][i])
@@ -264,11 +275,13 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
     ]  # fmt: skip
     rule = sessions[0].sidecar.derived_fields["perturbation_onset_s_derived"]
     body = (
-        "The CRCNS files store the laser power on every trial as a trace (T-L14), so the four "
-        "`*_derived` fields hold the silencing timing and power measured from it. The stored "
-        "onset and offset, and the `*_inferred` fields, are NaN with a reason code (loader "
-        "decision C5). Silenced trials by the state of `perturbation_onset_s_derived` and "
-        "by `performing` (the other derived fields follow it):\n\n"
+        "The CRCNS files store the laser power on every trial as a trace (T-L14), so the "
+        "`*_derived` fields hold the silencing timing, power and waveform measured from it. "
+        "The stored onset and offset, and the `*_inferred` fields, are NaN with a reason code "
+        "(loader decision C5). Silenced trials by the state of "
+        "`perturbation_full_power_s_derived` and by `performing`. The other derived fields "
+        "follow it, except that a trace which stops before the light is known to be off "
+        "keeps its onset (T-L26):\n\n"
         + datacard.markdown_table(["state", "performing", "not performing"], state_rows)
         + "\n\nPer code, over the trials with derived timing: onset relative to the delay "
         "start (`PoleOutTime`), the time at full power, the ramp-down and the peak, as median "
@@ -332,9 +345,9 @@ def li_waveform_section(sessions: list[Session], pulses: dict[str, list[int]]) -
     body = (
         "How the light is delivered, read from the raw laser trace by "
         "`intention.bio.data.li2016.light_pulses`: for each silenced trial with derived "
-        "timing, the number of times the power rises to 10% of the trial's peak. Sessions by "
-        "the median of that number. A step gives 1, and many rises mean modulated light "
-        "(T-L20). "
+        "timing, the number of times the power rises to 10% of the trial's peak after at "
+        "least 2 ms below it (T-L25). Sessions by the median of that number. A step gives 1, "
+        "and many rises mean modulated light (T-L20). The count is descriptive only (D-78). "
         'The column "light pulses per trial" in the sessions table gives the median per '
         "session.\n\n" + datacard.markdown_table(["median rises per trial", *opsins], rows)
     )
@@ -342,7 +355,7 @@ def li_waveform_section(sessions: list[Session], pulses: dict[str, list[int]]) -
 
 
 def li_analysable(session: Session) -> npt.NDArray[np.bool_]:
-    """Trials left for analysis after the session rule S1 and the trial rules E5 to E7."""
+    """Trials left for analysis after the session rule S1 and the trial rules E5 to E8."""
     if any(li2016.session_exclusions(session).values()):
         return np.zeros(len(session.trials), dtype=bool)
     keep = np.ones(len(session.trials), dtype=bool)
@@ -379,7 +392,7 @@ def li_recording_section(sessions: list[Session]) -> tuple[str, str]:
         ])  # fmt: skip
     body = (
         "Decision 5 will be applied per trial to the analysable set (D-72, D-73): the "
-        "trials left after session rule S1 and trial rules E5, E6 and E7. The table counts "
+        "trials left after session rule S1 and trial rules E5 to E8. The table counts "
         "sessions by their median `units_recording` and trials by their own, over all "
         f"trials ({every.size:,} trials in {len(sessions)} sessions) and over the analysable "
         f"set ({pooled.size:,} trials in {len(kept_sessions)} sessions). The column "

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,13 @@ import numpy as np
 import pytest
 
 from intention.bio.data import li2016
-from intention.bio.data.format import DERIVED_FIELDS, Session, problems
+from intention.bio.data.format import (
+    DERIVED_FIELDS,
+    NAN_REASON_FIELDS,
+    Session,
+    problems,
+    table,
+)
 from intention.bio.data.registry import Manifest, record_files, save_manifest
 
 FIXTURES = Path(__file__).parent / "fixtures" / "li2016"
@@ -130,6 +137,22 @@ def test_exclusions_e5_e6_and_e7(raw: dict[str, Path]) -> None:
     assert np.flatnonzero(masks["E7"]).tolist() == [3]
 
 
+def test_e8_excludes_a_trace_that_ends_before_the_light(raw: dict[str, Path]) -> None:
+    s = _load(raw)
+    assert not li2016.analysis_exclusions(s)["E8"].any()
+    # Trial 7 as if its trace stopped before its light did (T-L26, D-80).
+    rows = [
+        *s.nan_reasons.tolist(),
+        (7, "perturbation_full_power_s_derived", "trace_ends_before_off"),
+    ]
+    reasons = table(
+        NAN_REASON_FIELDS, {k: [r[i] for r in rows] for i, k in enumerate(NAN_REASON_FIELDS)}
+    )
+    s = dataclasses.replace(s, nan_reasons=reasons)
+    assert np.flatnonzero(li2016.analysis_exclusions(s)["E8"]).tolist() == [6]
+    assert li2016.ANALYSIS_EXCLUSIONS["E8"][0] == "D-80"
+
+
 def test_a_callosotomy_session_is_excluded_by_s1(raw: dict[str, Path]) -> None:
     s = _load(raw)
     assert s.sidecar.surgery == "callosotomy"
@@ -161,6 +184,52 @@ def test_derive_light_on_a_short_step_and_on_pulses() -> None:
     pulses = li2016.derive_light(t, power)
     assert not isinstance(pulses, str)
     assert pulses[4] == 10.0 and pulses[5] == pytest.approx(20.0, abs=1.0)
+
+
+def test_noise_at_the_ten_percent_line_is_not_counted_as_rises() -> None:
+    t = np.arange(0, 1, 0.0001)  # 10 kHz, as in the CRCNS files (T-L25)
+    step = np.where((t >= 0.2) & (t < 0.6), 4.0, 0.0)
+    ramp = (t >= 0.6) & (t < 0.7)
+    step[ramp] = 4.0 * (0.7 - t[ramp]) / 0.1
+    near = np.flatnonzero((t >= 0.689) & (t < 0.691))  # where the ramp crosses 10%
+    step[near] = np.where(np.arange(near.size) % 2, 0.3, 0.5)
+    light = li2016.derive_light(t, step)
+    assert not isinstance(light, str)
+    assert light[4] == 1.0 and np.isnan(light[5])
+    on = (t >= 0.2) & (t < 0.8)
+    sine = np.where(on, 4.0 * (0.5 - 0.5 * np.cos(2 * np.pi * 40 * (t - 0.2))), 0.0)
+    sine += np.where(on, 0.2 * (-1.0) ** np.arange(t.size), 0.0)  # chatter on every edge
+    light = li2016.derive_light(t, sine)
+    assert not isinstance(light, str)
+    assert light[4] == 24.0 and light[5] == pytest.approx(40.0, abs=1.0)
+
+
+@pytest.mark.parametrize(("gap_s", "rises"), [(0.0019, 1.0), (0.0021, 2.0)])
+def test_a_rise_needs_two_ms_below_the_line_before_it(gap_s: float, rises: float) -> None:
+    t = np.arange(0, 0.1, 0.0001)
+    power = np.where((t >= 0.02) & (t < 0.04), 4.0, 0.0)
+    power[(t >= 0.04 + gap_s - 1e-9) & (t < 0.06)] = 4.0
+    light = li2016.derive_light(t, power)
+    assert not isinstance(light, str) and light[4] == rises
+
+
+def test_a_trace_that_stops_with_the_light_on_keeps_only_its_onset() -> None:
+    t = np.arange(0, 1, 0.001)
+    light = li2016.derive_light(t, np.where(t >= 0.5, 4.0, 0.0))
+    assert not isinstance(light, str)
+    assert light[0] == pytest.approx(0.5) and all(np.isnan(v) for v in light[1:])
+    why = li2016._Reasons()
+    row = li2016._derived_row(7, light, why)
+    assert row["perturbation_onset_s_derived"] == pytest.approx(0.5)
+    assert set(why.cols["reason"]) == {"trace_ends_before_off"} and len(why.cols["reason"]) == 5
+    # A sinusoid cut off in a trough: the trace is below the line at its end, but for less
+    # time than the light paused between rises, so light off is not known.
+    t = np.arange(0, 0.5, 0.0001)
+    sine = np.where(t >= 0.2, 4.0 * (0.5 - 0.5 * np.cos(2 * np.pi * 40 * (t - 0.2))), 0.0)
+    cut = li2016.derive_light(t[t < 0.4985], sine[t < 0.4985])
+    assert not isinstance(cut, str) and all(np.isnan(v) for v in cut[1:])
+    whole = li2016.derive_light(t, np.where(t < 0.45, sine, 0.0))
+    assert not isinstance(whole, str) and whole[4] == 10.0
 
 
 def test_parse_codes_reads_sites_and_keeps_lines() -> None:

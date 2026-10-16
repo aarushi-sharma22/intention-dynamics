@@ -24,10 +24,10 @@ detail: `reports/data_cards/inagaki2019.md` and `reports/data_cards/li2016.md`.
 | silencing window inferred from a label | 3,622 trials | 0 trials |
 | silencing window measured from a laser trace | 0 trials | 8,938 trials |
 | power from the label | 3,925 trials | 0 trials |
-| power measured from the laser trace | 0 trials | 8,938 trials |
+| power measured from the laser trace | 0 trials | 8,886 trials |
 | sessions by opsin | Ai32 52, unclear: SI table 3 lists PV-ires-cre without Ai32 2 | ReaChR 44, VGAT-ChR2 47 |
 | mice by opsin | Ai32 14, unclear: SI table 3 lists PV-ires-cre without Ai32 1 | ReaChR 8, VGAT-ChR2 11 |
-| analysis exclusions | E1, 18 trials: outcome unknown, because the raw labels are empty (T-I08)<br>E2, 160 trials: the stimulus part of the label is exactly _no_sound (T-I10)<br>E3, 51 trials: power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25)<br>E4, 156 trials: sample-period stimulation, out of Phase 1 scope (T-I10) | E5, 5,505 trials: non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)<br>E6, 331 trials: abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)<br>E7, 159 trials: a silencing code but no light measured in the trace (T-L23) |
+| analysis exclusions | E1, 18 trials: outcome unknown, because the raw labels are empty (T-I08)<br>E2, 160 trials: the stimulus part of the label is exactly _no_sound (T-I10)<br>E3, 51 trials: power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25)<br>E4, 156 trials: sample-period stimulation, out of Phase 1 scope (T-I10) | E5, 5,505 trials: non-performing trials, GoodTrials 0 in the CRCNS file (T-L15, T-L21)<br>E6, 331 trials: abrupt laser offset, marked DO NOT ANALYZE by the authors (T-L13)<br>E7, 159 trials: a silencing code but no light measured in the trace (T-L23)<br>E8, 52 trials: a laser trace that ends before the light does, so no light-off (T-L26) |
 | sessions excluded whole | none | S1, 33 sessions: callosotomy, out of Phase 1 scope (T-L24) |
 | units recording a trial (units_recording), median over sessions of the median | 37.5 | 14 |
 | time base | Spike times and task timings are stored on each trial's own clock (loader decision D9, T-I12). | Spike times are stored from the session start and the loader subtracts each trial's start. Task timings are stored from the trial start (loader decisions C3, C8). |
@@ -77,4 +77,6 @@ light waveform counts the sessions of each kind.
   session rule S1 excludes them (D-68). No Inagaki session has one.
 - Silencing without measured light. Li trials whose code says silenced but whose trace
   shows no light belong to neither the silenced nor the undisturbed set, and rule E7
-  excludes them (D-67). Inagaki stores no trace, so the question does not arise there.
+  excludes them (D-67). Li trials whose trace ends before the light does have no measured
+  light-off, which the model reads the store's position at, and rule E8 excludes them
+  from the silenced set (D-80). Inagaki stores no trace, so neither question arises there.

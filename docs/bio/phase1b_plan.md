@@ -55,8 +55,13 @@ label or the code. The strength is the power label or the measured peak (D-47, D
 D-71). The shape comes from the laser trace where one exists: a step, a ramp-down, or
 modulated light. Chen's one-sided silencing is a 40 Hz sinusoid and its bilateral
 silencing constant light, so its conditions differ in shape as well as site (T-C13). The
-common format should record the shape per trial from the trace. It records onset, time at
-full power, ramp and peak today, but no shape.
+common format should record the shape per trial from the trace. Since D-77 it records the
+light's rises and rise rate per trial, which stay descriptive until a separate decision
+(D-78).
+
+The toy mouse tests all four thresholds of rule C6, which reads Li's laser trace, on
+synthetic traces with noise at the real level: 10% and 90% of the trial's peak, the
+0.1 mW floor, and 2 ms below the 10% line before a rise counts (D-81).
 
 ## Proposals for Charlie's review, not fixed (D-52)
 
@@ -71,8 +76,8 @@ Phase 1b carries two routes to the store's variable from the start:
 The toy mouse decides which route recovers the known landscape at real neuron counts.
 It must be run at Li's unit counts as well as Inagaki's (D-73). Li's sessions record fewer
 units per trial than Inagaki's. Each card gives the distribution of `units_recording`,
-and the Li card gives it both over all trials and over the analysable set left after S1,
-E5, E6 and E7, to which decision 5 applies.
+and the Li card gives it both over all trials and over the analysable set left after S1
+and E5 to E8, to which decision 5 applies.
 
 ### (b) Four outcome classes for silenced trials
 

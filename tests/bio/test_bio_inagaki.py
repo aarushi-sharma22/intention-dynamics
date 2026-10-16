@@ -93,11 +93,12 @@ def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     }  # fmt: skip
     assert s.units["cell_type"].tolist() == ["unknown", "unknown"]
     assert set(s.sidecar.derived_fields) == set(DERIVED_FIELDS)
-    assert _inferred(wrong) == pytest.approx((2.35, 0.6, 0.4))  # D-38: onset = Delay_start
+    assert _inferred(wrong) == pytest.approx((2.35, 0.6, 0.4, 40.0))  # D-38: onset = Delay_start
     early = _row(s, 4)  # an early-lick trial silenced at 0.2 mW
     assert (early["outcome"], early["lick_side_actual"]) == ("early_lick", "left")
     assert early["delay_length_s"] == pytest.approx(2.75)
     assert early["perturbation_power"] == pytest.approx(0.2)
+    # Every inferred field on an early-lick trial follows one rule (D-82).
     assert {_reasons(s, 4)[f] for f in INFERRED_FIELDS} == {"early_lick_reference_unknown"}
     blank = _row(s, 5)  # empty labels and all-zero timings (T-I08)
     assert (blank["outcome"], blank["lick_side_instructed"], blank["perturbed"]) == (
@@ -109,7 +110,7 @@ def test_the_fixed_delay_session_maps_every_label(raw: dict[str, Path]) -> None:
     weak = _row(s, 6)
     assert (weak["outcome"], weak["lick_side_actual"]) == ("no_response", "none")
     assert weak["perturbation_power"] == pytest.approx(0.05)
-    assert _inferred(weak) == pytest.approx((2.35, 0.6, 0.4))
+    assert _inferred(weak) == pytest.approx((2.35, 0.6, 0.4, 40.0))
     assert set(s.sidecar.inferred_fields) == set(INFERRED_FIELDS)
     assert "D1 cross-check passed on 6 trials" in s.sidecar.notes
 
@@ -125,10 +126,10 @@ def test_the_random_delay_session_keeps_unmapped_values_as_nan(raw: dict[str, Pa
     assert np.isnan(tag["perturbation_power"])
     assert _reasons(s, 4)["t_go"] == "not_stored"
     assert _reasons(s, 4)["perturbation_power"] == "no_power_token"
-    assert _inferred(_row(s, 3)) == pytest.approx((2.6, 0.6, 0.4))
+    assert _inferred(_row(s, 3)) == pytest.approx((2.6, 0.6, 0.4, 40.0))
     assert _row(s, 3)["perturbation_power"] == pytest.approx(0.1)
     latter = _row(s, 7)  # half_delay_latter: onset = Delay_start + 1.0 s (D-38)
-    assert _inferred(latter) == pytest.approx((3.6, 0.6, 0.4))
+    assert _inferred(latter) == pytest.approx((3.6, 0.6, 0.4, 40.0))
     expected = {  # trial -> (site, power reason, inferred reason)
         4: ("alm_left", "no_power_token", "protocol_not_described"),
         5: ("_no_sound", "no_power_token", "protocol_not_described"),
@@ -141,6 +142,7 @@ def test_the_random_delay_session_keeps_unmapped_values_as_nan(raw: dict[str, Pa
         assert _row(s, trial)["perturbation_site"] == site
         assert why["perturbation_power"] == power_reason
         assert why.get("perturbation_onset_s_inferred") == timing_reason
+        assert why.get("modulation_hz_inferred") == timing_reason
     assert "1 perturbed trials carry a NaN stim_trial_vector" in s.sidecar.notes
 
 
