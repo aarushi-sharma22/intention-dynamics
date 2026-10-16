@@ -26,6 +26,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.io import loadmat
 
+from intention.bio import laser_rule
 from intention.bio.data.format import (
     DERIVED_FIELDS,
     INFERRED_FIELDS,
@@ -294,6 +295,7 @@ EDGE_FRACTION = 0.1  # light counts as on at or above this share of the trial's 
 FULL_FRACTION = 0.9  # and at full power at or above this share
 FLOOR_MW = 0.1  # a trial whose peak stays below this holds no light
 MIN_DIP_S = 0.002  # a rise counts only after at least this long below the 10% line (T-L25)
+THRESHOLDS = laser_rule.Thresholds(EDGE_FRACTION, FULL_FRACTION, FLOOR_MW, MIN_DIP_S)
 _RULE = (
     "Rule C6, read from the laser_power channel (mW) of timeSeriesArrayHash.value, sampled "
     "at 10 kHz with a trial number per sample, on the samples of the trial, timed from "
@@ -437,38 +439,12 @@ def derive_light(
     rel: npt.NDArray[np.float64], power: npt.NDArray[np.float64]
 ) -> tuple[float, ...] | str:
     """Onset, full-power duration, ramp duration, peak, rises and rise rate of one trial's
-    laser trace, by rule C6 and D-77.
+    laser trace, by rule C6 with Li's thresholds (D-77, T-L25, T-L26).
 
     Takes the trial's sample times in seconds from trial start, sorted, and the laser power
-    in mW. Returns the six values, with the rise rate NaN when the light rises at most once
-    and all but the onset NaN when the trace stops before the light is known to be off, or
-    the reason code when the trace yields none of them.
+    in mW, and returns what ``laser_rule.derive_light`` returns.
     """
-    if rel.size == 0:
-        return "trace_missing"
-    finite = np.isfinite(power)
-    if not finite.any():
-        return "trace_not_finite"
-    t, p = rel[finite], power[finite]
-    peak = float(p.max())
-    if peak < FLOOR_MW:
-        return "no_light_in_trace"
-    lit = p >= EDGE_FRACTION * peak
-    on = t[lit]
-    step = np.diff(lit.astype(np.int8))
-    up, down = t[1:][step == 1], t[1:][step == -1]
-    before = np.searchsorted(down, up) - 1  # the last fall before each rise, or -1
-    below = np.full(up.size, np.inf)  # time below the line before each rise
-    below[before >= 0] = up[before >= 0] - down[before[before >= 0]]
-    counted = below >= MIN_DIP_S
-    pause = float(below[counted & np.isfinite(below)].max(initial=0.0))
-    if lit[-1] or t[-1] - on[-1] <= pause:  # the trace may stop between two rises
-        return float(on[0]), *(float("nan"),) * 5
-    full = t[p >= FULL_FRACTION * peak]
-    onset, full_end, off = float(on[0]), float(full[-1]), float(on[-1])
-    rises = int(counted.sum() + int(lit[0]))
-    rate = rises / (off - onset) if rises >= 2 and off > onset else float("nan")
-    return onset, full_end - onset, off - full_end, peak, float(rises), rate
+    return laser_rule.derive_light(rel, power, THRESHOLDS)
 
 
 def _struct(path: Path) -> Any:

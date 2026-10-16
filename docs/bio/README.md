@@ -45,4 +45,6 @@ prereg shell (#70 to #77, #88, #89).
 | Phase 1b plan | [phase1b_plan.md](phase1b_plan.md) |
 | Scouting note for Chen 2021, not yet fetched | `docs/bio/scouting_chen2021.md` |
 | Progress page | `reports/progress/index.html` |
+| Toy mouse: package, settings and outputs | `src/intention/bio/toy/`, `configs/bio/toy_mouse.yaml`, `reports/toy/` |
+| Rule C6, shared by the Li loader and the toy | `src/intention/bio/laser_rule.py` |
 | Tests, on synthetic fixtures | `tests/bio/` |
