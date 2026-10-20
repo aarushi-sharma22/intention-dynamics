@@ -580,6 +580,12 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     if args.gpu_run:
         gpu = json.loads((Path(args.gpu_run) / "timing.json").read_text(encoding="utf-8"))
     meta = [str(m) for m in d["meta"]]
+    deviation = [
+        f"Stated deviation for this run: {line.split(chr(9), 1)[1]}. Its results answer the "
+        "diagnostic's question only.\n"
+        for line in (run / "epochs.tsv").read_text(encoding="utf-8").splitlines()
+        if line.startswith("# deviation\t")
+    ]
     # A full commit hash reads as a secret to the repository's scanner, so the report
     # names the short form.
     meta[1] = " ".join(
@@ -594,8 +600,14 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "elements, no line search on C, C out of Adam's update, the line search on D at the "
         f"package example's epochs, {timing['epochs']} epochs and the example's "
         "feature-consistency settings. Both halves run one after the other in one process, "
-        "with no other fit running.",
+        + (
+            "with no other fit running."
+            if args.concurrent == 1
+            else f"with {args.concurrent} fits running at once on the machine, so its times are "
+            "not a clean timing."
+        ),
         "",
+        *deviation,
         f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2].removeprefix('seeds ')}. Report built at "
         f"{git_commit(REPO_ROOT)[:7]}. NeuralFlow at 508cf7b.",
         "",
@@ -637,6 +649,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gpu-run", type=Path)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--record", type=Path, default=RUNS / "route_b_timed")
+    ap.add_argument("--concurrent", type=int, default=1, help="fits running at once")
     args = ap.parse_args(argv)
     text, summary = build(args)
     args.out.parent.mkdir(parents=True, exist_ok=True)
