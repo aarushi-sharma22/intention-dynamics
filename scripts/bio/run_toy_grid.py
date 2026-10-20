@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -92,15 +93,18 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    grid_path = args.out / f"grid_{tag}.jsonl.gz"
-    with (
-        gzip.open(grid_path, "wt", encoding="utf-8") as out,
-        ProcessPoolExecutor(args.jobs) as pool,
-    ):
+    # One file per variant keeps each under the repository's 1 MB file limit.
+    paths = {v: args.out / f"grid_{tag}_{v[0]}_{v[1]}.jsonl.gz" for v in VARIANTS}
+    with ExitStack() as stack, ProcessPoolExecutor(args.jobs) as pool:
+        outs = {
+            v: stack.enter_context(gzip.open(path, "wt", encoding="utf-8"))
+            for v, path in paths.items()
+        }
         for done, records in enumerate(pool.map(_session, jobs), start=1):
             for record in records:
-                out.write(json.dumps(record) + "\n")
+                outs[record["route"], record["light_off"]].write(json.dumps(record) + "\n")
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
+    grid_path = args.out / f"grid_{tag}_*.jsonl.gz"
     sweep_path = args.out / f"laser_sweep_{tag}.jsonl.gz"
     with gzip.open(sweep_path, "wt", encoding="utf-8") as out:
         for row in laser_sweep(0, args.laser_traces, commit):

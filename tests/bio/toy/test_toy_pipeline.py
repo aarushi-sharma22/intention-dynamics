@@ -44,3 +44,8 @@ def test_the_report_tables_build_from_the_records(records: list[dict[str, Any]])
     assert "log-likelihood, store" in report.switching_table(records)
     assert report.tolerance_shift(records, (0.15, 0.35)) >= 0
     assert "pending the full grid" in report.decisions_markdown()
+    lines = report.observations(records, [], "Route A")
+    assert lines[0].startswith("At the headline tolerance, Route A found every bottom")
+    lean = report.overprediction(records)
+    assert set(lean) == {"store", "single_well", "cue_driven", "observed", "rewind_or_pause"}
+    assert all(report.ridge_covered(r) in (True, False) for r in records if "recovery" in r)

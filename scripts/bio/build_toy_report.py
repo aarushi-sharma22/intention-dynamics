@@ -1,6 +1,7 @@
-"""Build the toy mouse report from the run records (Stage 1 brief, section 5).
+"""Build the toy mouse report from the run records (Stage 1 brief, section 5, D-90).
 
-Reads reports/toy/runs/grid_<tag>.jsonl.gz and laser_sweep_<tag>.jsonl.gz and writes
+Reads reports/toy/runs/grid_<tag>_*.jsonl.gz, one file per variant, and
+laser_sweep_<tag>.jsonl.gz, and writes
 reports/toy/toy_mouse_report.md, with figures under reports/toy/figures/. Every number
 comes from the records, which name their seed, commit and configuration hash. Figures are
 committed only after Aarushi has seen them (D-37).
@@ -34,6 +35,13 @@ OUT = REPO_ROOT / "reports" / "toy"
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 SERIES = ("#2a78d6", "#eb6834", "#1baf7a")  # palette slots 1 to 3
 DEFAULTS = {"edge": 0.1, "full": 0.9, "floor_mw": 0.1, "min_dip_s": 0.002}
+LIGHT = {"full_end_s": "the end of full power", "off_s": "the end of the ramp"}
+#: The distinct fits. Route A does not read the light, so one of its variants stands for it.
+FITS = (
+    ("A", "full_end_s", "Route A"),
+    ("A-plus", "full_end_s", "A-plus, light off at the end of full power"),
+    ("A-plus", "off_s", "A-plus, light off at the end of the ramp"),
+)
 
 
 def _load(path: Path) -> list[dict[str, Any]]:
@@ -41,61 +49,112 @@ def _load(path: Path) -> list[dict[str, Any]]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def _calibration_figure(records: list[dict[str, Any]], path: Path, caption: str) -> None:
-    fig, ax = plt.subplots(figsize=(5.2, 4.6))
-    fig.patch.set_facecolor(SURFACE)
+def _of(records: list[dict[str, Any]], route: str, light_off: str) -> list[dict[str, Any]]:
+    return [r for r in records if r["route"] == route and r["light_off"] == light_off]
+
+
+def _variants(records: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    seen = {(r["route"], r["light_off"]) for r in records}
+    order = [("A", "full_end_s"), ("A", "off_s"), ("A-plus", "full_end_s"), ("A-plus", "off_s")]
+    return [v for v in order if v in seen]
+
+
+def _style(ax: Any) -> None:
     ax.set_facecolor(SURFACE)
-    ax.plot([0, 1], [0, 1], color=MUTED, lw=0.8, ls="--")
-    for model, colour in zip(MODELS, SERIES, strict=True):
-        bins = report.calibration(records, model)
-        if bins:
-            xs, ys, _ = zip(*bins, strict=True)
-            ax.plot(xs, ys, "o-", color=colour, lw=2, ms=8, label=model)
-    ax.set_xlabel("predicted switch probability, decile mean", color=INK, fontsize=9)
-    ax.set_ylabel("observed switch fraction", color=INK, fontsize=9)
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.02, 1.02)
     ax.grid(color=GRID, lw=0.5)
-    ax.tick_params(colors=MUTED, labelsize=8)
+    ax.tick_params(colors=MUTED, labelsize=7)
     for spine in ax.spines.values():
         spine.set_color(GRID)
-    ax.legend(frameon=False, fontsize=8, labelcolor=INK)
-    ax.set_title(caption, fontsize=8, color=INK)
+
+
+def _calibration_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> None:
+    variants = _variants(records)
+    fig, axes = plt.subplots(1, len(variants), figsize=(3.6 * len(variants), 3.9), sharey=True)
+    fig.patch.set_facecolor(SURFACE)
+    for ax, (route, light_off) in zip(np.atleast_1d(axes), variants, strict=True):
+        _style(ax)
+        ax.plot([0, 1], [0, 1], color=MUTED, lw=0.8, ls="--")
+        mine = _of(records, route, light_off)
+        for model, colour in zip(MODELS, SERIES, strict=True):
+            bins = report.calibration(mine, model)
+            if bins:
+                xs, ys, _ = zip(*bins, strict=True)
+                ax.plot(xs, ys, "o-", color=colour, lw=2, ms=6, label=model)
+        ax.set_title(f"{route}, light off at\n{LIGHT[light_off]}", fontsize=8, color=INK)
+        ax.set_xlabel("predicted switch probability", color=INK, fontsize=8)
+        ax.set_xlim(-0.02, 1.02)
+        ax.set_ylim(-0.02, 1.02)
+    np.atleast_1d(axes)[0].set_ylabel("observed switch fraction", color=INK, fontsize=8)
+    np.atleast_1d(axes)[0].legend(frameon=False, fontsize=7, labelcolor=INK)
+    fig.suptitle(f"two_wells, all cell counts pooled. {stamp}", fontsize=8, color=INK)
     fig.tight_layout()
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
 
 
-def _drift_figure(records: list[dict[str, Any]], path: Path, caption: str) -> None:
-    """Fitted drift bins on two_wells at the largest cell count, each session in its own
-    marker, against the true drift mapped onto the projection's axis."""
+def _drift_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> None:
+    """Fitted drift bins on two_wells at the largest cell count, against the true drift
+    mapped onto the projection's axis, for each distinct fit."""
     land = make("two_wells", load_config())
     k = max(r["cells"] for r in records)
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    fig, axes = plt.subplots(1, len(FITS), figsize=(4.0 * len(FITS), 3.9), sharey=True)
     fig.patch.set_facecolor(SURFACE)
-    ax.set_facecolor(SURFACE)
-    ax.axhline(0, color=MUTED, lw=0.8)
-    for r in (r for r in records if r["cells"] == k and "fit" in r):
-        alpha, beta = r["fit"]["axis_map"]
-        bins = r["fit"]["bins"]
-        ax.plot(bins["centres"], bins["drift"], "o", ms=4, color=SERIES[0], alpha=0.6)
-        z = np.linspace(-1.5, 1.5, 301)
-        ax.plot(alpha + beta * z, beta * land.drift(z), color=SERIES[1], lw=1, alpha=0.6)
-    ax.set_xlabel("position on the projection's axis", color=INK, fontsize=9)
-    ax.set_ylabel("drift per second", color=INK, fontsize=9)
-    ax.set_ylim(-6, 6)
-    ax.grid(color=GRID, lw=0.5)
-    ax.tick_params(colors=MUTED, labelsize=8)
-    for spine in ax.spines.values():
-        spine.set_color(GRID)
-    ax.set_title(caption, fontsize=8, color=INK)
+    z = np.linspace(-1.5, 1.5, 301)
+    for ax, (route, light_off, label) in zip(axes, FITS, strict=True):
+        _style(ax)
+        ax.axhline(0, color=MUTED, lw=0.8)
+        for r in (r for r in _of(records, route, light_off) if r["cells"] == k and "fit" in r):
+            alpha, beta = r["fit"]["axis_map"]
+            bins = r["fit"]["bins"]
+            ax.plot(bins["centres"], bins["drift"], "o", ms=3.5, color=SERIES[0], alpha=0.6)
+            ax.plot(alpha + beta * z, beta * land.drift(z), color=SERIES[1], lw=1, alpha=0.6)
+        ax.set_title(label, fontsize=8, color=INK)
+        ax.set_xlabel("position on the projection's axis", color=INK, fontsize=8)
+        ax.set_ylim(-6, 6)
+    axes[0].set_ylabel("drift per second", color=INK, fontsize=8)
+    fig.suptitle(
+        f"two_wells at {k} cells, blue fitted bins, orange truth. {stamp}", fontsize=8, color=INK
+    )
     fig.tight_layout()
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
+
+
+def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:
+    """For two_wells at the two largest cell counts: per variant, the sessions whose true
+    ridge lies inside the data, and the summed log-likelihoods against the rivals."""
+    rows = []
+    for k in report.cell_counts(records)[-2:]:
+        for route, light_off in _variants(records):
+            mine = [
+                r
+                for r in _of(records, route, light_off)
+                if r["landscape"] == "two_wells" and r["cells"] == k
+            ]
+            covered = [c for r in mine if (c := report.ridge_covered(r)) is not None]
+            sw = [r["switching"] for r in mine if "switching" in r]
+            lls = [round(sum(s[m]["log_likelihood"] for s in sw), 1) for m in MODELS]
+            beats = "yes" if lls[0] > max(lls[1:]) else "no"
+            rows.append(
+                [k, route, LIGHT[light_off], f"{sum(covered)} of {len(covered)}", *lls, beats]
+            )
+    return [
+        report.table(
+            [
+                "cells",
+                "route",
+                "light off",
+                "ridge inside the data",
+                *[f"log-likelihood, {m}" for m in MODELS],
+                "store beats both",
+            ],
+            rows,
+        )
+    ]
 
 
 def build(tag: str) -> str:
-    records = _load(RUNS / f"grid_{tag}.jsonl.gz")
+    records = [r for path in sorted(RUNS.glob(f"grid_{tag}_*.jsonl.gz")) for r in _load(path)]
     sweep = _load(RUNS / f"laser_sweep_{tag}.jsonl.gz")
     first = records[0]
     seeds = sorted({r["seed"] for r in records})
@@ -103,9 +162,10 @@ def build(tag: str) -> str:
     hashes = sorted({r["config_hash"] for r in records})
     st = first["settings"]
     tolerances = tuple(
-        float(k.split("_", 1)[1]) for k in next(r for r in records if "recovery" in r)["recovery"]
+        float(k.split("_", 1)[1])
+        for k in next(r for r in records if "recovery" in r)["recovery"]
         if k.startswith("tol_")
-    )  # fmt: skip
+    )
     seed_text = (
         f"grid seed {seeds[0]}" if len(seeds) == 1 else f"grid seeds {seeds[0]} to {seeds[-1]}"
     )
@@ -115,16 +175,16 @@ def build(tag: str) -> str:
     figures = OUT / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     two_wells = [r for r in records if r["landscape"] == "two_wells"]
-    calibration_png = figures / f"calibration_{tag}.png"
-    _calibration_figure(two_wells, calibration_png, f"two_wells, all cell counts pooled.\n{stamp}")
-    drift_png = figures / f"drift_two_wells_{tag}.png"
-    _drift_figure(two_wells, drift_png, f"two_wells, blue fitted bins, orange truth.\n{stamp}")
+    calibration_png = figures / f"calibration_variants_{tag}.png"
+    _calibration_figure(two_wells, calibration_png, stamp)
+    drift_png = figures / f"drift_variants_{tag}.png"
+    _drift_figure(two_wells, drift_png, stamp)
 
-    sessions = {(r["landscape"], r["trials"], r["sigma"]): r["cap"] for r in records}
+    route_a = _of(records, "A", "full_end_s")
+    sessions = {(r["landscape"], r["trials"], r["sigma"]): r["cap"] for r in route_a}
     cells = sum(c["cells"] for c in sessions.values())
     above = sum(c["baseline_above_cap"] for c in sessions.values())
     reach = sum(c["rate_reaches_cap"] for c in sessions.values())
-    shift = report.tolerance_shift(records, tolerances)
     source = (
         "draft comes from the --small run" if tag == "small" else "report comes from the full grid"
     )
@@ -133,11 +193,16 @@ def build(tag: str) -> str:
         "",
         report.OPENING,
         "",
-        f"This {source}: "
-        f"{len(sessions)} sessions, one per landscape, trial count and noise level, each scored "
-        f"at {len(report.cell_counts(records))} cell counts, {stamp}. Route A only. Route B "
-        "and the full sweep of decision candidates come later, so no decision is recommended "
-        "yet. Built by `scripts/bio/build_toy_report.py` from `reports/toy/runs/`.",
+        f"This {source}: {len(sessions)} sessions, one per landscape, trial count and noise "
+        f"level, each scored at {len(report.cell_counts(records))} cell counts, {stamp}. It "
+        "covers Route A and A-plus, each with light off read at the end of full power and at "
+        "the end of the ramp (D-90). Route B and the full sweep of decision candidates come "
+        "later, so no decision is recommended yet. Built by `scripts/bio/build_toy_report.py` "
+        "from `reports/toy/runs/`.",
+        "",
+        "Route A's invented wells, its unobserved ridge and its weak switching prediction, "
+        "below, are findings about the method, not bugs (T-T01 to T-T03, D-90). A-plus and "
+        "Route B are the two responses to the unobserved ridge.",
         "",
         "## Methods",
         "",
@@ -159,12 +224,26 @@ def build(tag: str) -> str:
         "projection's axis by a line fitted to the true z, used for scoring only. On "
         "two_wells_deepening the truth is the landscape at the middle of the fit's window.",
         "",
+        "A-plus adds to the drift fit the recovery phase of every silenced trial, the pairs "
+        "from the first bin that starts at or after its measured light off to the go cue, "
+        "from positions only. A test shows its drift estimate is unchanged when the silenced "
+        "trials' simulated outcomes are shuffled. The silenced trials that A-plus scores are "
+        "the same trials whose recovery phases enter its drift estimate, so its switching "
+        "numbers are in sample. The real-data test will need those trials split.",
+        "",
         "The switching prediction gives each silenced trial a fake raised-cosine trace at the "
         "default noise, reads it with rule C6, takes the fitted position over the 50 ms after "
-        "the end of full power, and runs 1,000 forward runs to the go cue under each model. A "
-        "trial's predicted probability is the fraction of runs that end across the reference "
-        "from its position at light onset.",
+        "the measured light off, and runs 1,000 forward runs from there to the go cue under "
+        "each model. A trial's predicted probability is the fraction of runs that end across "
+        "the reference from its position at light onset.",
         "",
+        "## The ridge and the switching prediction on two_wells",
+        "",
+        "Per variant, at the two largest cell counts: the sessions whose true ridge lies inside "
+        "the fit's binned range and outside its widest empty stretch, and the summed "
+        "log-likelihood of the silenced trials' outcomes under the store and both rivals.",
+        "",
+        *_ridge_answer(records),
         "## Recovery",
         "",
         "Each cell gives, over the sessions of that landscape and cell count, the fits that "
@@ -173,57 +252,64 @@ def build(tag: str) -> str:
         "counted. The headline tolerance is 0.25.",
         "",
     ]
-    for tol in sorted(tolerances, key=lambda t: (t != 0.25, t)):  # the headline first
-        parts += [f"### Match tolerance {tol:g}", "", report.recovery_table(records, tol)]
+    for route, light_off, label in FITS:
+        mine = _of(records, route, light_off)
+        shift = report.tolerance_shift(mine, tolerances)
+        parts += [f"### {label}", ""]
+        for tol in sorted(tolerances, key=lambda t: (t != 0.25, t)):  # the headline first
+            parts += [f"Match tolerance {tol:g}:", "", report.recovery_table(mine, tol)]
+        parts += [
+            "Median absolute error of the found bottoms / ridges at the headline tolerance:",
+            "",
+            report.errors_table(mine, 0.25),
+            f"Between tolerances {min(tolerances):g} and {max(tolerances):g}, the share of "
+            f"fits that invented or missed a stable point changes by up to {shift:.2f}.",
+            "",
+            "Where the data reach: the median widest empty stretch of the binned range, and "
+            "the fits whose mapped true ridge lies inside it.",
+            "",
+            report.coverage_table(mine),
+        ]
     parts += [
-        "Median absolute error of the found bottoms / ridges, on the projection's axis, at the "
-        "headline tolerance:",
+        f"![Fitted drift bins on two_wells at the largest cell count against the true drift, "
+        f"for each fit. {stamp}.](figures/{drift_png.name})",
         "",
-        report.errors_table(records, 0.25),
-        f"Between tolerances {min(tolerances):g} and {max(tolerances):g}, the share of fits "
-        f"that invented or missed a stable point changes by up to {shift:.2f}. The "
-        "observations below say where.",
-        "",
-        "### Where the undisturbed data reach",
-        "",
-        "Drift is estimated only where undisturbed trials in the late-delay window put the "
-        "projection. Each cell gives the median, over sessions, of the widest stretch inside "
-        "a fit's binned range that holds no kept bin, in projection units, and then the fits "
-        "whose mapped true ridge lies inside that stretch, where the spline's drift is "
-        "interpolation.",
-        "",
-        report.coverage_table(records),
-        f"![Fitted drift bins on two_wells at the largest cell count, one marker per session, "
-        f"against the true drift mapped onto the projection's axis. {stamp}.]"
-        f"(figures/{drift_png.name})",
-        "",
-        "### Silenced trials by outcome",
+        "## Silenced trials by outcome",
         "",
         "Pause and rewind as the simple store produces them on the toy, per session (D-89).",
         "",
-        report.outcomes_table(records),
+        report.outcomes_table(route_a),
         "## Margin and lifetime",
         "",
         "A margin is a bottom's distance to the ridge over the bottom-to-bottom distance, so "
         "the true margins of both landscapes are 0.5. Each cell gives the narrower fitted "
         "margin, median over sessions, with the number of fits that had two bottoms and a "
-        "ridge between them.",
+        "ridge between them. Lifetimes are the median first-passage time between the bottoms "
+        "over 1,000 runs from each, capped at 60 s, as the median over the three trial counts "
+        "with the number of fits that had two bottoms.",
         "",
-        report.margin_table(records),
-        "Lifetimes are the median first-passage time between the bottoms over 1,000 runs from "
-        "each, capped at 60 s. Each cell gives the fitted lifetime, median over the three "
-        "trial counts, with the number of fits that had two bottoms.",
-        "",
-        report.lifetime_table(records),
-        "## Switching prediction on two_wells",
-        "",
-        report.switching_table(two_wells),
+    ]
+    for route, light_off, label in FITS:
+        mine = _of(records, route, light_off)
+        parts += [
+            f"### {label}",
+            "",
+            report.margin_table(mine),
+            report.lifetime_table(mine),
+        ]
+    parts += ["## Switching prediction on two_wells", ""]
+    for route, light_off in _variants(two_wells):
+        mine = _of(two_wells, route, light_off)
+        parts += [
+            f"### {route}, light off at {LIGHT[light_off]}",
+            "",
+            report.switching_table(mine),
+            report.calibration_table(mine),
+        ]
+    parts += [
         f"![Calibration of the predicted switch probability on two_wells, store and both "
-        f"rivals. {stamp}.](figures/{calibration_png.name})",
+        f"rivals, per variant. {stamp}.](figures/{calibration_png.name})",
         "",
-        "The same calibration as a table:",
-        "",
-        report.calibration_table(two_wells),
         "## Laser threshold sweep",
         "",
         f"Rule C6 on {sweep[0]['traces']} noisy fake traces per kind and noise level. At its "
@@ -236,15 +322,40 @@ def build(tag: str) -> str:
         *[f"{note}\n" for note in report.SWEEP_NOTES],
         "## Observations on this draft",
         "",
-        *[f"- {line}" for line in report.observations(records, sweep)],
+    ]
+    for route, light_off, label in FITS:
+        lines = report.observations(
+            _of(records, route, light_off), sweep, label, explain=route == "A"
+        )
+        parts += [f"### {label}", "", *[f"- {line}" for line in lines], ""]
+    parts += [
+        "Between the fits: A-plus puts the ridge of two_wells inside the data, but at 10 to 40 "
+        "cells it finds both bottoms in fewer sessions than Route A, and it still invents "
+        "wells on the rivals. On switching, the cue_driven rival is refitted on the same "
+        "pooled pairs as the store, and the silenced trials' recovery phases drift towards "
+        "their cued side, which a drift by side describes. Both are proposals.",
         "",
+    ]
+    lean = [report.overprediction(_of(two_wells, r, o)) for r, o in _variants(two_wells)]
+    means = [v for x in lean for m, v in x.items() if m in MODELS]
+    parts += [
+        "Every model over-predicts switching on two_wells. Over the silenced trials, the mean "
+        f"predicted probability lies between {min(means):.2f} and {max(means):.2f} across "
+        f"models and variants, against an observed switch fraction of {lean[0]['observed']:.2f}. "
+        "A proposal: a forward run counts as a switch whenever it ends across the reference, "
+        "while the true class excludes the trials that end within 0.2 of their start or of "
+        f"zero, the rewind and pause trials, which are {lean[0]['rewind_or_pause']:.0%} of "
+        "the silenced trials here.",
+        "",
+    ]
+    parts += [
         "## Decision recommendations",
         "",
         report.decisions_markdown(),
         "## Route comparison",
         "",
-        "Route B is not built yet. It comes in the third pull request, after its boundary "
-        "conditions are recorded in the ledger.",
+        "Route B is not built yet. It comes next, after its boundary conditions are recorded "
+        "in the ledger.",
         "",
         "## Known limits",
         "",
@@ -253,6 +364,8 @@ def build(tag: str) -> str:
         f"{above:,} ({above / cells:.1%}) have a baseline above the cap and {reach:,} "
         f"({reach / cells:.1%}) reach it somewhere on [-1.5, 1.5], where the cap flattens "
         "their tuning.",
+        "- A-plus's switching numbers are in sample, because the silenced trials it scores "
+        "also feed its drift estimate.",
         "",
     ]
     return "\n".join(parts)
