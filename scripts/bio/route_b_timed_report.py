@@ -27,6 +27,7 @@ from typing import Any
 import neuralflow
 import numpy as np
 from neuralflow.gradients import Grads
+from neuralflow.settings import MINIMUM_D
 from neuralflow.viterbi import Viterbi
 
 from intention.bio.data.format import git_commit
@@ -193,6 +194,8 @@ def half_summary(
         and ridge_check["error"] is not None
         and ridge_check["error"] <= RIDGE_TOLERANCE
     )
+    d_path = [float(np.ravel(v)[0]) for v in res["D"]]
+    at_floor = next((e for e, v in enumerate(d_path) if v <= MINIMUM_D * (1 + 1e-9)), None)
     fr = np.asarray(res["fr"][idx])[0]
     line = {"a": float(a), "b": float(b), "z": z}
     rows = tuning_rows(ctx["drawn"], ctx["chosen"], fr, ctx["x_grid"], line)
@@ -206,6 +209,7 @@ def half_summary(
         "ridges_z": ridges_z,
         "recovery": recovery,
         "ridge_check": ridge_check,
+        "D_first_at_floor": at_floor,
         "rows": rows,
     }
 
@@ -329,7 +333,21 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
     thres, n = fc["JS_thres"], len(fc["min_inds_1"])
     above = [i for i in range(n) if js[i] > thres and ep1[i] >= fc["epoch_offset"]]
     first_above = ep1[above[0]] if above else None
-    below_from = next((ep1[i] for i in range(n) if all(v <= thres for v in js[i:n])), None)
+    spans: list[list[int]] = []
+    for i in range(n):
+        if js[i] > thres:
+            if spans and spans[-1][1] == ep1[i - 1]:
+                spans[-1][1] = ep1[i]
+            else:
+                spans.append([ep1[i], ep1[i]])
+    above_text = (
+        "The smoothed divergence was above the threshold at epochs "
+        + ", ".join(f"{a} to {b}" if a != b else f"{a}" for a, b in spans)
+        + f" and at or below it at every other epoch up to {ep1[-1]}."
+        if spans
+        else "The smoothed divergence was at or below the threshold at every epoch up to "
+        f"{ep1[-1]}."
+    )
     if first_above is not None:
         verdict = (
             f"The divergence first exceeded the threshold at epoch {first_above}, so the check "
@@ -354,7 +372,7 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
         f"{fc['epoch_offset']} epochs. Settings are the package example's, with terminal time "
         f"{fc['terminal_time']}.",
         "",
-        f"Agreement from epoch {below_from} onwards. {verdict} Selected epochs: "
+        f"{above_text} {verdict} Selected epochs: "
         f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. Half 1 "
         f"{'is' if fc['invert_half1'] else 'is not'} the mirror image of half 0.",
         "",
@@ -393,6 +411,29 @@ def _ridge_section(d: Any, halves: list[dict[str, Any]]) -> list[str]:
         out.append(
             f"| {h} | {lo:.3f} to {hi:.3f} | {ridge} | {'yes' if c['inside'] else 'no'} | "
             f"{err} | {visits} | {c['true_near_true']:.3f} | {'yes' if c['off'] else 'no'} |"
+        )
+    return out
+
+
+def _noise_section(d: Any, halves: list[dict[str, Any]]) -> list[str]:
+    """The fitted noise D against NeuralFlow's floor and the truth's equivalent."""
+    sigma = float(str(d["meta"][0]).split("sigma=")[1].split()[0])
+    out = [
+        "## Noise",
+        "",
+        "NeuralFlow's latent moves as dx = D F(x) dt + sqrt(2 D) dW, and the toy's ball as "
+        f"dz = drift dt + sigma dW with sigma {sigma:g}. Through a half's map z = a + b x, the "
+        "truth's noise corresponds to D = (sigma / b) squared / 2. NeuralFlow clips D at "
+        f"{MINIMUM_D:g} (its settings.MINIMUM_D).",
+        "",
+        "| Half | D at the selected epoch | First epoch at the floor | Truth's equivalent D |",
+        "|---|---|---|---|",
+    ]
+    for h, half in enumerate(halves):
+        first = half["D_first_at_floor"]
+        equivalent = (sigma / half["b"]) ** 2 / 2
+        out.append(
+            f"| {h} | {half['D']:.4f} | {'never' if first is None else first} | {equivalent:.4f} |"
         )
     return out
 
@@ -512,6 +553,8 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         *_ridge_section(d, halves),
         "",
         *_fit_sections(d, halves),
+        "",
+        *_noise_section(d, halves),
         "",
         *_tuning_section(halves, cmp),
         "",
