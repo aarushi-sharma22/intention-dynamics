@@ -1,0 +1,17 @@
+{
+ "device": "CPU",
+ "epochs": 50,
+ "half0": {
+  "trials": 76,
+  "spikes": 40100,
+  "seed": 1062175658,
+  "seconds": 1222.4209189414978
+ },
+ "half1": {
+  "trials": 75,
+  "spikes": 39392,
+  "seed": 4013098096,
+  "seconds": 1292.8656833171844
+ },
+ "total_seconds": 2515.2866022586823
+}
