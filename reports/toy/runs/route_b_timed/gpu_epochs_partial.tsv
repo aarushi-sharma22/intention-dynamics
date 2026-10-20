@@ -1,0 +1,16 @@
+# Copied by Aarushi from the Colab A100 run of 20 October and pasted into chat (separators restored as tabs). The run was stopped during epoch 10 of half 0 (T-T08).
+# input	landscape=two_wells trials=400 sigma=0.3 grid_seed=0 k=100	revision=d9a3bda1aba5cba03591d8144fc388995ceed650 config_hash=aab70fa2b78d259e	seeds session=789687700 cells=2744794161 subsample=3943522603 split=3011236523 minibatch=[1062175658, 4013098096]
+# device	GPU	Linux-6.6.122+-x86_64-with-glibc2.39	epochs=50	grid {'Np': 8, 'Ne': 16}	params ['F', 'F0', 'D', 'Fr']	C line search off	D line search epochs [0, 1, 5, 30]	minibatch seeds [1062175658, 4013098096]
+# gpu	NVIDIA A100-SXM4-40GB
+half	epochs_done	neg_loglik	seconds_since_half_start	clock
+# half 0: 76 trials, 40100 spikes, seed 1062175658
+0	0	-88438.517	26.0	15:06:40
+0	1	-88502.542	410.0	15:13:04
+0	2	-88708.091	454.1	15:13:48
+0	3	-88919.189	496.1	15:14:30
+0	4	-89070.374	540.1	15:15:14
+0	5	-89189.346	966.1	15:22:20
+0	6	-89281.258	1008.1	15:23:02
+0	7	-89363.077	1052.1	15:23:46
+0	8	-89448.865	1094.1	15:24:28
+0	9	-89534.105	1136.1	15:25:10
