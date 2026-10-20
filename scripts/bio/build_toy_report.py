@@ -175,9 +175,9 @@ def build(tag: str) -> str:
     figures = OUT / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     two_wells = [r for r in records if r["landscape"] == "two_wells"]
-    calibration_png = figures / f"calibration_variants_{tag}.png"
+    calibration_png = figures / f"calibration_matched_{tag}.png"
     _calibration_figure(two_wells, calibration_png, stamp)
-    drift_png = figures / f"drift_variants_{tag}.png"
+    drift_png = figures / f"drift_held_out_{tag}.png"
     _drift_figure(two_wells, drift_png, stamp)
 
     route_a = _of(records, "A", "full_end_s")
@@ -346,6 +346,9 @@ def build(tag: str) -> str:
         "",
     ]
     lean = [report.overprediction(_of(two_wells, r, o)) for r, o in _variants(two_wells)]
+    shares = [report.middle_share(_of(two_wells, r, o)) for r, o in _variants(two_wells)]
+    mid = [v for x in shares for m, v in x.items() if m in MODELS]
+    true_mid = shares[0]["true"]
     means = [v for x in lean for m, v in x.items() if m in MODELS]
     parts += [
         "With the runs classified like the truth, the mean predicted switch probability on "
@@ -354,6 +357,13 @@ def build(tag: str) -> str:
         "scored trials. In the run at dd6f1d6, before D-91, every run that ended across the "
         "reference counted as a switch, and the predictions lay between 0.44 and 0.49 against "
         "0.26.",
+        "",
+        "The models rarely name rewind or pause as a trial's most likely class: across "
+        "variants and cell counts, they predict it for "
+        f"{min(mid):.0%} to {max(mid):.0%} of the scored trials, while "
+        f"{true_mid:.0%} of them truly ended so. A proposal: runs that start near the middle "
+        "spread out over the second before the go cue, so few of them stay within 0.2 of the "
+        "start or of zero.",
         "",
     ]
     parts += [
