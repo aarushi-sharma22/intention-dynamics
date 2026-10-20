@@ -9,8 +9,11 @@ of 200 epochs. The parts:
     part1  two_wells at 400 cells, grid seed 0, stop hook on
     part3  the other five landscapes at 100 cells, grid seed 0, stop hook on
 
-Fits start in the order given while fewer than three fits run on the machine, counting fits
-started elsewhere. A fit whose fc.json exists is skipped. Each fit writes to
+Every input is built first, from a clean tree, and the runner stops if any build fails. A fit
+whose input has a cell with no spikes in either half is held, since NeuralFlow starts such a
+cell's rate at zero and the fit fails on its logarithm, until that case is ruled on. Fits then
+start in the order given while fewer than three fits run on the machine, counting fits started
+elsewhere. A fit whose fc.json exists is skipped. Each fit writes to
 outputs/toy/route_b/<name>/, and the runner logs starts and ends to outputs/toy/route_b/runner.log.
 
     uv run --group toy python scripts/bio/run_route_b_subset.py seeds small
@@ -22,6 +25,9 @@ import argparse
 import subprocess
 import sys
 import time
+from pathlib import Path
+
+import numpy as np
 
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy.landscapes import NAMES
@@ -59,13 +65,27 @@ def name_of(job: dict[str, object]) -> str:
 
 
 def running_fits() -> int:
-    """Fits running on the machine: Python processes whose command runs the fit script."""
-    ps = subprocess.run(["ps", "-Ao", "comm=,args="], capture_output=True, text=True, check=True)
+    """Fits running on the machine: processes whose executable, the first word of the full
+    command since ps cuts the short name to 16 characters, is a Python and whose command runs
+    the fit script."""
+    ps = subprocess.run(["ps", "-Ao", "args="], capture_output=True, text=True, check=True)
     return sum(
         1
         for line in ps.stdout.splitlines()
-        if "route_b_fit_halves.py" in line and line.split()[0].lower().endswith("python")
+        if "route_b_fit_halves.py" in line
+        and Path(line.split()[0]).name.lower().startswith("python")
     )
+
+
+def silent_cells(source: object) -> list[int]:
+    """How many cells have no spikes in each half of an input."""
+    d = np.load(str(source))
+    counts = []
+    for h in (0, 1):
+        sel = np.isin(d["trial"], np.flatnonzero(d["half"] == h))
+        per_cell = np.bincount(d["unit"][sel], minlength=int(d["k"]))
+        counts.append(int(np.sum(per_cell == 0)))
+    return counts
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,40 +105,49 @@ def main(argv: list[str] | None = None) -> int:
             print(line, flush=True)
 
         note(f"queue of {len(queue)} fits: {', '.join(name_of(j) for j in queue)}")
-        while queue or children:
+        ready = []
+        for job in queue:
+            name = name_of(job)
+            run = OUT / name
+            if (run / "fc.json").exists():
+                note(f"skip {name}, already done")
+                continue
+            run.mkdir(parents=True, exist_ok=True)
+            source = run / "input.npz"
+            build = [
+                sys.executable, "-I", str(SCRIPTS / "route_b_timed_input.py"),
+                "--landscape", str(job["landscape"]), "--trials", str(job["trials"]),
+                "--sigma", str(job["sigma"]), "--seed", str(job["seed"]),
+                "--cells", str(job["cells"]), "--out", str(source),
+            ]  # fmt: skip
+            built = subprocess.run(build, capture_output=True, text=True, check=False)
+            if built.returncode:
+                tail = (built.stdout + built.stderr)[-300:]
+                note(f"input failed for {name}, stopping: {tail}")
+                return 1
+            silent = silent_cells(source)
+            if any(silent):
+                note(f"hold {name}: cells with no spikes in halves 0 and 1: {silent}")
+                continue
+            ready.append((name, source, job))
+        note(f"{len(ready)} fits ready to run")
+        while ready or children:
             for name, proc in list(children):
                 if proc.poll() is not None:
                     note(f"end {name}, exit {proc.returncode}")
                     children.remove((name, proc))
-            if queue and running_fits() < MAX_FITS:
-                job = queue.pop(0)
-                name = name_of(job)
-                run = OUT / name
-                if (run / "fc.json").exists():
-                    note(f"skip {name}, already done")
-                    continue
-                run.mkdir(parents=True, exist_ok=True)
-                source = run / "input.npz"
-                build = [
-                    sys.executable, "-I", str(SCRIPTS / "route_b_timed_input.py"),
-                    "--landscape", str(job["landscape"]), "--trials", str(job["trials"]),
-                    "--sigma", str(job["sigma"]), "--seed", str(job["seed"]),
-                    "--cells", str(job["cells"]), "--out", str(source),
-                ]  # fmt: skip
-                built = subprocess.run(build, capture_output=True, text=True, check=False)
-                if built.returncode:
-                    note(f"input failed for {name}: {built.stdout[-300:]} {built.stderr[-300:]}")
-                    continue
+            if ready and running_fits() < MAX_FITS:
+                name, source, job = ready.pop(0)
                 fit = [
                     sys.executable, "-I", "-u", str(SCRIPTS / "route_b_fit_halves.py"),
-                    str(source), str(run), "CPU", str(CAP),
+                    str(source), str(OUT / name), "CPU", str(CAP),
                     *([] if job["stop"] else ["--no-stop"]),
                 ]  # fmt: skip
-                with (run / "fit.out").open("w") as out:
+                with (OUT / name / "fit.out").open("w") as out:
                     proc = subprocess.Popen(fit, stdout=out, stderr=subprocess.STDOUT)
                 children.append((name, proc))
                 note(f"start {name}")
-                time.sleep(5)
+                time.sleep(10)
                 continue
             time.sleep(30)
         note("all fits done")
