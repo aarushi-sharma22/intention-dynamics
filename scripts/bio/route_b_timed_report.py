@@ -2,10 +2,11 @@
 consistency, the recovery of two_wells, and each cell's fitted rate curve against its true
 tuning function, by tuning type, which measures the cost of freezing C.
 
-For each half, the model is taken at the epoch feature consistency selects. That half's trials
-are decoded with NeuralFlow's most-likely-path decoder, and a least-squares line from the
-decoded latent x to the true z at the decoded times maps the fit onto the truth (Route B
-setting 6). The truth is used for scoring only.
+For each half, the fit's result is the model at the epoch the stopping rule picks (D-98), and
+feature consistency is reported as a diagnostic that selects nothing. That half's trials are
+decoded with NeuralFlow's most-likely-path decoder, and a least-squares line from the decoded
+latent x to the true z at the decoded times maps the fit onto the truth (Route B setting 6).
+The truth is used for scoring, and on the toy for the mirror decision (T-T09).
 
     uv run --group toy python scripts/bio/route_b_timed_report.py --input INPUT.npz \
         --run RUN_DIR [--gpu-run GPU_RUN_DIR] [--out reports/toy/route_b_timed_fit.md]
@@ -25,9 +26,7 @@ from typing import Any
 
 import neuralflow
 import numpy as np
-from neuralflow.gradients import Grads
 from neuralflow.settings import MINIMUM_D
-from neuralflow.viterbi import Viterbi
 
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
@@ -59,36 +58,6 @@ def _fit_module() -> Any:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def model_at(res: dict[str, Any], epoch: int, grid: Any) -> tuple[Any, int]:
-    """The model a half had after ``epoch`` epochs, and its index in the results."""
-    idx = int(np.flatnonzero(np.asarray(res["iter_num"]) == epoch)[0])
-    model = neuralflow.model(
-        peq=np.asarray(res["peq"][idx]),
-        p0=np.asarray(res["p0"][idx]),
-        D=np.asarray(res["D"][idx]),
-        fr=np.asarray(res["fr"][idx]),
-        params_size={"peq": 1, "D": 1, "fr": 1, "p0": 1},
-        grid=grid,
-    )
-    return model, idx
-
-
-def decode(fit: Any, d: Any, which: int, model: Any) -> tuple[np.ndarray, np.ndarray]:
-    """Decoded latent x and true z at each decoded time, over the half's trials."""
-    sd, _, _ = fit.spike_data(d, which)
-    grad = Grads(fit.GRID, fit.BOUNDARY, num_neuron=int(d["k"]), with_trial_end=True)
-    paths, _ = Viterbi(grad).run_viterbi(sd, model)
-    rows = np.flatnonzero(d["half"] == which)
-    z_window, dt = d["z_window"], float(d["dt_s"])
-    xs, zs = [], []
-    for j, row in enumerate(rows):
-        times = np.concatenate(([0.0], np.cumsum(sd.data[j][0])))
-        steps = np.minimum(np.round(times / dt).astype(int), z_window.shape[1] - 1)
-        xs.append(np.asarray(paths[j], dtype=float))
-        zs.append(z_window[row, steps].astype(float))
-    return np.concatenate(xs), np.concatenate(zs)
 
 
 def extrema(values: np.ndarray, x: np.ndarray) -> tuple[list[float], list[float]]:
@@ -158,8 +127,8 @@ def points_at(
 ) -> dict[str, Any]:
     """One half's model after ``epoch`` epochs: its map onto the true z, its stable points
     and ridges on that axis, and how many of the truth's it finds."""
-    model, idx = model_at(res, epoch, ctx["grid"])
-    x, z = decode(fit, d, h, model)
+    model, idx = fit.model_at(res, epoch, ctx["grid"])
+    x, z = fit.decode(d, h, model)
     b, a = np.polyfit(x, z, 1)
     r2 = 1 - np.sum((z - (a + b * x)) ** 2) / np.sum((z - z.mean()) ** 2)
     diffusion = float(np.ravel(res["D"][idx])[0])
@@ -188,13 +157,12 @@ def points_at(
 
 
 def half_summary(
-    fit: Any, d: Any, h: int, *, res: dict[str, Any], fc: dict[str, Any], ctx: dict[str, Any]
+    fit: Any, d: Any, h: int, *, res: dict[str, Any], epoch: int, ctx: dict[str, Any]
 ) -> dict[str, Any]:
-    """Map, recovery, ridge check and tuning rows of one half at its selected epoch, and its
+    """Map, recovery, ridge check and tuning rows of one half at its stopping epoch, and its
     map and recovery at the last epoch."""
     last = int(np.asarray(res["iter_num"])[-1])
-    epoch = fc[f"selected_epoch_half{h}"]
-    sel = points_at(fit, d, h, res=res, epoch=last if epoch is None else epoch, ctx=ctx)
+    sel = points_at(fit, d, h, res=res, epoch=epoch, ctx=ctx)
     final = sel if sel["epoch"] == last else points_at(fit, d, h, res=res, epoch=last, ctx=ctx)
     a, b, x, z = sel["a"], sel["b"], sel["x"], sel["z"]
     z_decoded = a + b * x  # each decoded position on the true axis
@@ -289,11 +257,39 @@ def _timing_section(ctx: dict[str, Any]) -> list[str]:
     return out
 
 
-def _loss_section(losses: list[dict[int, float]]) -> list[str]:
+def _loss_section(losses: list[dict[int, float]], stop: dict[str, Any]) -> list[str]:
+    rule, stops = stop["rule"], stop["epochs"]
+    w, frac = rule["window"], rule["fraction"]
     out = [
-        "## (1) Loss by epoch",
+        "## (1) Loss by epoch and the stopping rule",
         "",
-        "NeuralFlow's training loss, the negative log-likelihood, after each epoch.",
+        "The stopping rule, proposed for Charlie's review and not yet fixed (D-98), takes each "
+        f"half's result at the first epoch where its loss moved by less than {100 * frac:g}% of "
+        f"its change since epoch 0 over the last {w} epochs, with a cap of {rule['cap']} epochs. "
+        "NeuralFlow's loop has no stop hook, so the fit runs to the epochs given and the rule "
+        "picks the epoch.",
+        "",
+    ]
+    for h in (0, 1):
+        e, loss = stops[h], losses[h]
+        if e >= w and e in loss and e - w in loss:
+            moved, whole = loss[e] - loss[e - w], loss[e] - loss[0]
+            met = abs(moved) < frac * abs(whole)
+            out.append(
+                f"- Half {h}: epoch {e}. "
+                + (
+                    f"Over epochs {e - w} to {e} the loss moved by {moved:.1f}, "
+                    f"{100 * abs(moved) / abs(whole):.2f}% of its change of {whole:.1f}."
+                    if met
+                    else f"The rule was not met by epoch {e}, the last epoch run."
+                )
+            )
+    out += [
+        "",
+        "Everything below is at each half's stopping epoch unless it is marked last.",
+        "",
+        "",
+        "NeuralFlow's training loss, the negative log-likelihood, after each epoch:",
         "",
         "| Epochs done | Half 0 | Half 1 |",
         "|---|---|---|",
@@ -339,7 +335,7 @@ def _fit_sections(d: Any, halves: list[dict[str, Any]]) -> list[str]:
             ]
             stable = ", ".join(f"{v:.3f}" for v in pt["stable_z"]) or "none"
             ridges = ", ".join(f"{v:.3f}" for v in pt["ridges_z"]) or "none"
-            label = "selected" if pt is half else "last"
+            label = "stop" if pt is half else "last"
             out.append(
                 f"| {h} | {pt['epoch']} ({label}) | {pt['a']:.3f} + {pt['b']:.3f} x | "
                 f"{pt['r2']:.3f} | {stable} | {ridges} | " + " | ".join(found) + " |"
@@ -371,30 +367,22 @@ def fc_reading(fc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def mirror_check(
-    fc: dict[str, Any], results: list[dict[str, Any]], halves: list[dict[str, Any]], x: np.ndarray
-) -> dict[str, Any]:
-    """The evidence behind the package's mirror check (fc_base.py, NeedToReflect): each half's
-    p0 peaks on either side at the saved model it compares, and the signs of the two halves'
-    decoded maps at the last epoch. A flip against maps of the same sign is suspect."""
+def mirror_evidence(results: list[dict[str, Any]], x: np.ndarray) -> dict[str, Any]:
+    """What the package's mirror check (fc_base.py, NeedToReflect) looks at: each half's p0
+    peaks on either side of the centre at the saved model it compares (T-T09)."""
     idx = min(500, int(results[0]["iter_num"][-1]) - 1, int(results[1]["iter_num"][-1]) - 1)
     peaks = []
     for res in results:
         p0 = np.asarray(res["p0"][idx])[0]
         peaks.append({"left": float(p0[x < 0].max()), "right": float(p0[x > 0].max())})
-    slopes = [half["final"]["b"] for half in halves]
-    suspect = bool(fc["invert_half1"]) and bool(np.sign(slopes[0]) == np.sign(slopes[1]))
-    return {"index": idx, "peaks": peaks, "slopes": slopes, "suspect": suspect}
+    return {"index": idx, "peaks": peaks}
 
 
-def _agreement_section(
-    fc: dict[str, Any], halves: list[dict[str, Any]], mirror: dict[str, Any]
-) -> list[str]:
-    """When the two halves' potentials agreed under the package's feature-consistency check."""
+def _agreement_section(fc: dict[str, Any], evidence: dict[str, Any]) -> list[str]:
+    """The package's feature-consistency comparison, as a diagnostic that selects nothing."""
     js, ep1, ep2 = fc["JS"], fc["min_inds_1"], fc["min_inds_2"]
     thres, n = fc["JS_thres"], len(fc["min_inds_1"])
-    reading = fc_reading(fc)
-    spans, first_above = reading["spans"], reading["first_above"]
+    spans = fc_reading(fc)["spans"]
     above_text = (
         "The smoothed divergence was above the threshold at "
         + ("epoch " if len(spans) == 1 and spans[0][0] == spans[0][1] else "epochs ")
@@ -404,55 +392,35 @@ def _agreement_section(
         else "The smoothed divergence was at or below the threshold at every epoch up to "
         f"{ep1[-1]}."
     )
-    if first_above is None:
-        verdict = (
-            "The divergence never exceeded the threshold, so the halves never parted and the "
-            "check returns the last model, as the package does when its threshold is not crossed."
-        )
-    else:
-        verdict = (
-            f"The divergence first exceeded the threshold at epoch {first_above}, so the check "
-            "selects the model just before it."
-        )
-    if mirror["suspect"]:
-        (p, q), (b0, b1) = mirror["peaks"], mirror["slopes"]
-        verdict += (
-            " The package's mirror check flipped half 1 before comparing. It compares where each "
-            f"half's p0 peaks at saved model {mirror['index']}. There p0 has two peaks, left and "
-            f"right, of {p['left']:.3f} and {p['right']:.3f} in half 0 and {q['left']:.3f} and "
-            f"{q['right']:.3f} in half 1, so the taller one lies on opposite sides by a small "
-            "margin. The decoded maps of both halves have the same sign at the last epoch "
-            f"(slopes {b0:.3f} and {b1:.3f}), so by their decoded paths the halves are not mirror "
-            "images. The curve therefore compares half 0 with a flipped half 1, and neither its "
-            "crossings nor the selected epochs test the halves' agreement, so the transient "
-            "reading does not apply."
-        )
-    elif reading["transient"]:
-        verdict += (
-            " The divergence then fell back below the threshold, so the check selected an epoch "
-            "before a transient divergence. The package's rule assumes a single divergence. For "
-            "information only, the last epoch below the threshold is "
-            f"{reading['last_below']}, which the rule proposed for Charlie's review would select "
-            "(D-95). The package's rule is unchanged."
-        )
+    ours = fc["our_mirror"]
+    (p, q) = evidence["peaks"]
     out = [
-        "## (2) When the two halves' potentials agreed",
+        "## (2) Feature consistency, as a diagnostic",
         "",
-        "The package's feature-consistency check compares each saved model of half 0 with the "
-        f"half-1 models of nearby feature complexity (stride {fc['FC_stride']}) and keeps the "
-        "smallest Jensen-Shannon divergence between them, smoothed over "
-        f"{fc['smoothing_kernel']} models. The halves count as agreeing while the divergence "
-        f"stays at or below {thres}. Both halves start from the same initial model, so they "
-        "agree from the first comparison, and the check selects the last model before the "
-        "divergence first exceeds the threshold, ignoring the first "
-        f"{fc['epoch_offset']} epochs. Settings are the package example's, with terminal time "
+        "Under D-98 the package's feature-consistency check is computed and reported but selects "
+        "nothing. It compares each saved model of half 0 with the half-1 models of nearby "
+        f"feature complexity (stride {fc['FC_stride']}) and keeps the smallest Jensen-Shannon "
+        f"divergence between them, smoothed over {fc['smoothing_kernel']} models, against a "
+        f"threshold of {thres}. Settings are the package example's, with terminal time "
         f"{fc['terminal_time']}. The package's smoothing leaves the last "
-        f"{fc['smoothing_kernel'] // 2} values unsmoothed (fc_base.py, moving_average), so a "
-        "crossing there rests on single models.",
+        f"{fc['smoothing_kernel'] // 2} values unsmoothed (fc_base.py, moving_average).",
         "",
-        f"{above_text} {verdict} Selected epochs: "
-        f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. The package's "
-        f"mirror check {'flipped' if fc['invert_half1'] else 'did not flip'} half 1.",
+        "Our script decides the mirror before the comparison, from the signs of the halves' "
+        "decoded maps onto the true z at their stopping epochs, and the comparison runs without "
+        "the package's own mirror check (D-98, T-T09). Map slopes "
+        f"{ours['slopes'][0]:.3f} and {ours['slopes'][1]:.3f} at epochs {ours['epochs'][0]} and "
+        f"{ours['epochs'][1]}, so half 1 {'is' if ours['mirror'] else 'is not'} flipped. The "
+        f"package's check, which compares where each half's p0 peaks at saved model "
+        f"{evidence['index']}, would {'' if fc['package_mirror'] else 'not '}have flipped it. "
+        f"There p0's left and right peaks are {p['left']:.3f} and {p['right']:.3f} in half 0 and "
+        f"{q['left']:.3f} and {q['right']:.3f} in half 1.",
+        "",
+        f"{above_text} The package's own rule would pick epoch {fc['fc_epoch_half0']} for half 0 "
+        f"and {fc['fc_epoch_half1']} for half 1, which is reported and not used. The comparison "
+        "pairs models of similar feature complexity, which assumes it grows through the run. "
+        "Half 0's feature complexity at epochs "
+        + ", ".join(f"{ep1[i]}: {fc['FCs1'][i]:.3f}" for i in sorted({*range(0, n, 30), n - 1}))
+        + ".",
         "",
         "The full curve, one row per saved epoch:",
         "",
@@ -590,7 +558,6 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     d = np.load(args.input)
     run = Path(args.run)
     timing = json.loads((run / "timing.json").read_text(encoding="utf-8"))
-    fc = json.loads((run / "fc.json").read_text(encoding="utf-8"))
     results = []
     for h in (0, 1):
         with (run / f"results_half{h}.pkl").open("rb") as f:
@@ -608,9 +575,14 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "drawn": cells.draw_cells(load_config(), seed=int(d["cells_seed"])),
         "chosen": np.asarray(d["chosen"]),
     }
-    halves = [half_summary(fit, d, h, res=results[h], fc=fc, ctx=ctx) for h in (0, 1)]
+    # Recomputed here from the saved results, so runs fitted before D-98 get the same reading.
+    stops = [fit.stop_epoch(np.asarray(r["logliks"])[0]) for r in results]
+    mirror = fit.mirror_decision(d, results, stops, grid)
+    fc = fit.feature_consistency(fit.initial_model(int(d["k"]), grid), results, mirror)
+    fc["stop"] = {"rule": fit.STOP, "epochs": stops}
+    halves = [half_summary(fit, d, h, res=results[h], epoch=stops[h], ctx=ctx) for h in (0, 1)]
     cmp = compare_groups(halves)
-    mirror = mirror_check(fc, results, halves, ctx["x_grid"])
+    evidence = mirror_evidence(results, ctx["x_grid"])
     gpu = None
     if args.gpu_run:
         gpu = json.loads((Path(args.gpu_run) / "timing.json").read_text(encoding="utf-8"))
@@ -633,8 +605,9 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "Draft for Aarushi. This is the toy mouse, not a result about any mouse. The run fits "
         f"NeuralFlow to two_wells at {int(d['k'])} cells under D-92 and D-93: a grid of 16 "
         "elements, no line search on C, C out of Adam's update, the line search on D at the "
-        f"package example's epochs, {timing['epochs']} epochs and the example's "
-        "feature-consistency settings. Both halves run one after the other in one process, "
+        f"package example's epochs and {timing['epochs']} epochs, with each half's result taken by "
+        "the stopping rule and feature consistency as a diagnostic (D-98). Both halves run one "
+        "after the other in one process, "
         + (
             "with no other fit running."
             if args.concurrent == 1
@@ -646,9 +619,9 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2].removeprefix('seeds ')}. Report built at "
         f"{git_commit(REPO_ROOT)[:7]}. NeuralFlow at 508cf7b.",
         "",
-        *_loss_section(losses),
+        *_loss_section(losses, fc["stop"]),
         "",
-        *_agreement_section(fc, halves, mirror),
+        *_agreement_section(fc, evidence),
         "",
         *_ridge_section(d, halves),
         "",
@@ -672,7 +645,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "fc": {k: v for k, v in fc.items() if not isinstance(v, list)},
         "ratios": cmp["ratios"],
         "flagged": cmp["flagged"],
-        "mirror": mirror,
+        "mirror_evidence": evidence,
         "halves": halves,
     }
     return "\n".join(lines) + "\n", summary

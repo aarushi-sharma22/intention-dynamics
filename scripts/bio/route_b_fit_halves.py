@@ -1,5 +1,6 @@
 """Fit NeuralFlow to both halves of a Route B input, one after the other in one process,
-log every epoch, then run the package's feature-consistency analysis (D-91 to D-93).
+log every epoch, pick each half's result by the stopping rule, and run the package's
+feature-consistency analysis as a diagnostic (D-91 to D-93, D-98).
 
 Settings: Route B settings 3 to 5 (D-91), with a grid of 16 elements and no line search on C
 (D-92), and C out of Adam's update, so each cell's rate at the left edge of the latent stays
@@ -19,7 +20,13 @@ the epoch file's header. It is not Route B's setting.
 
 OUT_DIR gets epochs.tsv (a line per half and epoch, written as each epoch ends),
 iterations.log (NeuralFlow's per-iteration debug lines with times), timing.json, fc.json and
-results_half0.pkl and results_half1.pkl.
+results_half0.pkl and results_half1.pkl. The stopping rule, proposed for Charlie's review and
+not yet fixed (D-98), takes each half's result at the first epoch where its loss moved by less
+than 0.5% of its change since epoch 0 over the last 10 epochs, or at the cap of 200. NeuralFlow's
+loop has no stop hook, so the fit runs to the epochs given and the rule picks the epoch. Our
+script decides whether half 1 is the mirror image of half 0 from the signs of the halves'
+decoded maps onto the true z (toy only, T-T09), and the feature-consistency comparison runs
+after that decision, without the package's own mirror check.
 """
 
 from __future__ import annotations
@@ -38,6 +45,8 @@ from typing import Any
 import neuralflow
 import numpy as np
 from neuralflow.feature_complexity.fc_base import FC_tools
+from neuralflow.gradients import Grads
+from neuralflow.viterbi import Viterbi
 
 GRID = {"Np": 8, "Ne": 16}  # D-92
 BOUNDARY = "reflecting"  # T-T04
@@ -49,6 +58,8 @@ LINE_SEARCH = {
 #: The package example's feature-consistency settings (Route B setting 5).
 FC = {"JS_thres": 0.0015, "FC_stride": 5, "smoothing_kernel": 10, "epoch_offset": 4}
 TERMINAL_TIME = 1.0
+#: The stopping rule, proposed for Charlie's review and not yet fixed (D-98).
+STOP = {"window": 10, "fraction": 0.005, "cap": 200}
 
 Say = Callable[..., None]
 
@@ -149,21 +160,96 @@ def fit_half(
     return opt.results, timing
 
 
-def feature_consistency(init: Any, results: list[dict[str, Any]]) -> dict[str, Any]:
-    """The package's feature-consistency analysis at its example's settings."""
+def stop_epoch(losses: Any) -> int:
+    """The epoch the stopping rule picks from one half's losses, indexed by epochs done: the
+    first where the loss moved by less than the fraction of its change since epoch 0 over the
+    last window of epochs, or the last epoch run."""
+    loss = np.asarray(losses, dtype=float)
+    w = STOP["window"]
+    for e in range(w, loss.size):
+        if abs(loss[e] - loss[e - w]) < STOP["fraction"] * abs(loss[e] - loss[0]):
+            return e
+    return loss.size - 1
+
+
+def model_at(res: dict[str, Any], epoch: int, grid: Any) -> tuple[Any, int]:
+    """The CPU model a half had after ``epoch`` epochs, and its index in the results."""
+    idx = int(np.flatnonzero(np.asarray(res["iter_num"]) == epoch)[0])
+    model = neuralflow.model(
+        peq=np.asarray(res["peq"][idx]),
+        p0=np.asarray(res["p0"][idx]),
+        D=np.asarray(res["D"][idx]),
+        fr=np.asarray(res["fr"][idx]),
+        params_size={"peq": 1, "D": 1, "fr": 1, "p0": 1},
+        grid=grid,
+    )
+    return model, idx
+
+
+def decode(d: Any, which: int, model: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Each decoded latent x of the half's trials, from NeuralFlow's most-likely-path
+    decoder, and the true z at the same time (toy only)."""
+    sd, _, _ = spike_data(d, which)
+    grad = Grads(GRID, BOUNDARY, num_neuron=int(d["k"]), with_trial_end=True)
+    paths, _ = Viterbi(grad).run_viterbi(sd, model)
+    rows = np.flatnonzero(d["half"] == which)
+    z_window, dt = d["z_window"], float(d["dt_s"])
+    xs, zs = [], []
+    for j, row in enumerate(rows):
+        times = np.concatenate(([0.0], np.cumsum(sd.data[j][0])))
+        steps = np.minimum(np.round(times / dt).astype(int), z_window.shape[1] - 1)
+        xs.append(np.asarray(paths[j], dtype=float))
+        zs.append(z_window[row, steps].astype(float))
+    return np.concatenate(xs), np.concatenate(zs)
+
+
+def mirror_decision(
+    d: Any, results: list[dict[str, Any]], epochs: list[int], grid: Any
+) -> dict[str, Any]:
+    """Whether half 1 is the mirror image of half 0, decided from the signs of the halves'
+    decoded maps onto the true z at their stopping epochs (toy only, D-98, T-T09)."""
+    slopes = []
+    for h in (0, 1):
+        model, _ = model_at(results[h], epochs[h], grid)
+        x, z = decode(d, h, model)
+        b, _a = np.polyfit(x, z, 1)
+        slopes.append(float(b))
+    mirror = bool(np.sign(slopes[0]) != np.sign(slopes[1]))
+    return {"epochs": [int(e) for e in epochs], "slopes": slopes, "mirror": mirror}
+
+
+def flipped(res: dict[str, Any]) -> dict[str, Any]:
+    """A copy of one half's results with every saved potential, p0 and rate curve reversed
+    along the latent."""
+    out = dict(res)
+    out["peq"] = [np.asarray(m)[..., ::-1] for m in res["peq"]]
+    out["p0"] = [np.asarray(m)[..., ::-1] for m in res["p0"]]
+    out["fr"] = [np.asarray(m)[:, ::-1, :] for m in res["fr"]]
+    return out
+
+
+def feature_consistency(
+    init: Any, results: list[dict[str, Any]], mirror: dict[str, Any]
+) -> dict[str, Any]:
+    """The package's feature-consistency analysis at its example's settings, as a diagnostic
+    that selects nothing (D-98). Our mirror decision is applied first, and half 1 goes in
+    without its rate curves, which the comparison does not read, so the package's own mirror
+    check is not applied (T-T09). That check's answer is recorded beside ours."""
     start = time.time()
     fc = FC_tools(
         non_equilibrium=True, model=init, boundary_mode=BOUNDARY, terminal_time=TERMINAL_TIME
     )
+    second = flipped(results[1]) if mirror["mirror"] else dict(results[1])
+    second.pop("fr")
     fcs1, min1, _fcs2, min2, js, best = fc.FeatureConsistencyAnalysis(
         results[0],
-        results[1],
+        second,
         FC["JS_thres"],
         FC["FC_stride"],
         FC["smoothing_kernel"],
         epoch_offset=FC["epoch_offset"],
     )
-    invert = fc.NeedToReflect(results[0], results[1])
+    package_mirror = bool(fc.NeedToReflect(results[0], results[1]))
     saved, matched = np.asarray(min1), np.asarray(min2)
     # The package ignores threshold breaks before epoch_offset, and returns the last model
     # when the threshold is never crossed.
@@ -177,11 +263,12 @@ def feature_consistency(init: Any, results: list[dict[str, Any]]) -> dict[str, A
     return {
         **FC,
         "terminal_time": TERMINAL_TIME,
-        "selected_index": int(best),
-        "selected_epoch_half0": epoch_of(results[0], saved),
-        "selected_epoch_half1": epoch_of(results[1], matched),
+        "our_mirror": mirror,
+        "package_mirror": package_mirror,
+        "fc_index": int(best),
+        "fc_epoch_half0": epoch_of(results[0], saved),
+        "fc_epoch_half1": epoch_of(results[1], matched),
         "threshold_crossed": crossed,
-        "invert_half1": bool(invert),
         "FCs1": np.asarray(fcs1).tolist(),
         "JS": np.asarray(js).tolist(),
         "min_inds_1": saved.tolist(),
@@ -213,7 +300,7 @@ def main(argv: list[str]) -> int:
         d_floor = float(argv[i + 1])
         argv = argv[:i] + argv[i + 2 :]
     source, out, device = argv[0], Path(argv[1]), argv[2].upper()
-    epochs = int(argv[3]) if len(argv) > 3 else 50
+    epochs = int(argv[3]) if len(argv) > 3 else STOP["cap"]
     gpu = device == "GPU"
     out.mkdir(parents=True, exist_ok=True)
     d = np.load(source)
@@ -269,12 +356,19 @@ def main(argv: list[str]) -> int:
         (out / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
         say(f"# both halves {timing['total_seconds']:.1f} s")
 
-        summary = feature_consistency(init, results)
+        stops = [stop_epoch(np.asarray(r["logliks"])[0]) for r in results]
+        say(f"# stopping rule {STOP}: epochs {stops[0]} and {stops[1]}")
+        mirror = mirror_decision(d, results, stops, neuralflow.GLLgrid(**GRID))
+        summary = feature_consistency(init, results, mirror)
+        summary["stop"] = {"rule": STOP, "epochs": stops}
         (out / "fc.json").write_text(json.dumps(summary) + "\n", encoding="utf-8")
         say(
-            f"# feature consistency: selected epochs {summary['selected_epoch_half0']} and "
-            f"{summary['selected_epoch_half1']}, threshold crossed "
-            f"{summary['threshold_crossed']}, invert half 1 {summary['invert_half1']}, "
+            f"# mirror: ours {mirror['mirror']} (map slopes {mirror['slopes'][0]:.3f} and "
+            f"{mirror['slopes'][1]:.3f}), the package's check {summary['package_mirror']}"
+        )
+        say(
+            f"# feature consistency, diagnostic only: its epochs {summary['fc_epoch_half0']} and "
+            f"{summary['fc_epoch_half1']}, threshold crossed {summary['threshold_crossed']}, "
             f"{summary['seconds']:.1f} s"
         )
     return 0

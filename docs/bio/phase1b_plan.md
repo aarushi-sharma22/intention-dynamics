@@ -96,3 +96,23 @@ cortico-basal ganglia loop for flexible motor timing", Nature 649, 1244-1253,
 doi:10.1038/s41586-025-09778-2, published online 19 November 2025. The paper's text was
 not read, because it is paywalled. This proposal bears on decision 4 (#73), the score for
 comparing predicted and observed switching.
+
+### (c) The mirror decision in Route B's feature-consistency check (D-98)
+
+NeuralFlow's own mirror check flips the second half-fit when each half's initial
+distribution p0 peaks on opposite sides of the centre. When p0 has two nearly equal peaks, as
+on two_wells, that comparison can flip a half that is not mirrored (T-T09). The proposal: on
+the toy, the mirror decision uses the sign of the halves' decoded maps onto the true z. On real
+data it uses the sign of each half's coding-direction projection, fixed before Route B runs.
+The package's rule stays unchanged. Our script applies the decision before the comparison and
+records it beside the package's answer. A proposal to select the last epoch below the
+threshold, in place of the first crossing, is held, because the run that raised it cannot
+support it.
+
+### (d) Route B's stopping rule (D-98)
+
+Each half-fit stops at the first epoch where its loss has moved by less than 0.5% of its change
+since epoch 0 over the last 10 epochs, with a cap of 200 epochs, whichever comes first. The
+feature-consistency check is computed and reported as a diagnostic but does not select the
+epoch. The rule is to be fixed on the toy before the grid. On two_wells at 100 cells it stopped
+the two halves at epochs 82 and 105 (`reports/toy/route_b_150_epochs.md`).

@@ -49,22 +49,22 @@ ROUTE_B_LIMITS = (
     "neuralflow/optimization.py, Optimization.run_optimization (lines 303 to 314) shuffles "
     "the trials with NumPy's global generator. Route B seeds that generator once per "
     "half-fit from the grid seed and records the seed (T-T06, issue #117).",
-    "NeuralFlow at commit 508cf7b clips the noise D at 0.01 after every gradient step "
+    "Route B supplies the landscape only. D is not identifiable at these sizes with "
+    "NeuralFlow at commit 508cf7b, which clips D at 0.01 after every gradient step "
     "(settings.MINIMUM_D, applied in neuralflow/optimization.py lines 635 to 639), and no "
     "option sets that floor. In Route B's timed fit D reached it by epoch 8 in both halves, "
-    "against about 0.021 for the truth, so Route B cannot measure the noise or the lifetime "
-    "at these settings, and lifetimes come from Route A's noise estimate (T-T07). In a "
-    "diagnostic with the floor lowered to 0.001 at runtime, D fell to that floor at the same "
-    "epoch, so the floor is not what keeps the fit from the truth (D-97). Over 150 epochs D "
-    "left the floor after about epoch 60 and wandered between 0.010 and 0.133 without settling "
-    "near the truth.",
-    "NeuralFlow's feature-consistency check, at its example's settings, gave no usable stopping "
-    "epoch for two_wells at 100 cells (D-95). At 50 epochs it selected epoch 19, just before the "
-    "divergence between the halves rose above its threshold at epochs 20 to 30 and fell back. At "
-    "150 epochs its mirror check flipped half 1, because it compares where each half's p0 peaks "
-    "and p0 had two nearly equal peaks, although both halves' decoded maps had the same sign. "
-    "The curve then compared half 0 with a flipped half 1, and the check selected epoch 3. The "
-    "loss was still falling slowly at 150 epochs, by 0.4% of its total change over the last 10.",
+    "against about 0.021 for the truth. With the floor lowered to 0.001 at runtime, D fell to "
+    "that floor at the same epoch (D-97), and over 150 epochs D wandered between 0.010 and "
+    "0.133 without settling. Noise and lifetime come from Route A's estimate, which the toy "
+    "validates (T-T07, D-98).",
+    "NeuralFlow's feature-consistency check gave no usable stopping epoch for two_wells at 100 "
+    "cells. At 50 epochs it selected epoch 19, just before a transient divergence at epochs 20 "
+    "to 30. At 150 epochs its mirror check flipped half 1 on p0's two nearly equal peaks "
+    "(T-T09), and feature complexity fell and then rose again through the run, so models from "
+    "different stages were compared. Route B therefore takes each half's result by a "
+    "loss-convergence rule with a cap of 200 epochs, proposed for Charlie's review and not yet "
+    "fixed, and reports feature consistency as a diagnostic (D-98). On the toy the rule stopped "
+    "two_wells at 100 cells at epochs 82 and 105.",
 )
 KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 
