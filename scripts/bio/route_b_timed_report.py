@@ -594,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.gpu_run:
         for name in ("epochs.tsv", "timing.json", "fc.json"):
             shutil.copy(args.gpu_run / name, args.record / f"gpu_{name}")
-    summary_text = json.dumps(summary, indent=1, default=str)
+    summary_text = json.dumps(summary, indent=1, default=str) + "\n"
     (args.record / "summary.json").write_text(summary_text, encoding="utf-8")
     print(f"wrote {args.out} and {args.record}")
     return 0

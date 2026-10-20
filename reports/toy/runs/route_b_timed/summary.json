@@ -1,0 +1,2136 @@
+{
+ "timing": {
+  "device": "CPU",
+  "epochs": 50,
+  "half0": {
+   "trials": 76,
+   "spikes": 40100,
+   "seed": 1062175658,
+   "seconds": 988.1272749900818
+  },
+  "half1": {
+   "trials": 75,
+   "spikes": 39392,
+   "seed": 4013098096,
+   "seconds": 976.6115210056305
+  },
+  "total_seconds": 1964.7387959957123
+ },
+ "gpu_timing": null,
+ "fc": {
+  "JS_thres": 0.0015,
+  "FC_stride": 5,
+  "smoothing_kernel": 10,
+  "epoch_offset": 4,
+  "terminal_time": 1.0,
+  "selected_index": 19,
+  "selected_epoch_half0": 19,
+  "selected_epoch_half1": 19,
+  "threshold_crossed": true,
+  "invert_half1": false,
+  "seconds": 0.6103470325469971
+ },
+ "ratios": {
+  "other sigmoids": [
+   0.633021229499581,
+   0.7686551169368032
+  ],
+  "all other tuned cells": [
+   0.7490251093804251,
+   0.8071411601417876
+  ]
+ },
+ "flagged": false,
+ "halves": [
+  {
+   "epoch": 19,
+   "a": -0.03469467886857129,
+   "b": 1.4600903972139627,
+   "r2": 0.9666719302670927,
+   "D": 0.01,
+   "stable_z": [
+    -1.3495334416978932
+   ],
+   "ridges_z": [
+    -0.046399114962897
+   ],
+   "recovery": {
+    "0.15": {
+     "stable_found": 0,
+     "ridges_found": 1,
+     "invented": 1
+    },
+    "0.25": {
+     "stable_found": 0,
+     "ridges_found": 1,
+     "invented": 1
+    },
+    "0.35": {
+     "stable_found": 1,
+     "ridges_found": 1,
+     "invented": 0
+    }
+   },
+   "ridge_check": {
+    "data_range": [
+     -0.9472511771272979,
+     1.0603731190419008
+    ],
+    "ridge": -0.046399114962897,
+    "inside": true,
+    "error": 0.046399114962897,
+    "decoded_near_fitted": 0.0,
+    "true_near_true": 0.0,
+    "off": false
+   },
+   "D_first_at_floor": 8,
+   "rows": [
+    {
+     "cell": 0,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 79.5417324758985,
+     "rel_rms": 0.03278427195778978,
+     "corr": -0.3370747243998339,
+     "edge_fitted_hz": 79.76447368421059,
+     "edge_true_hz": 69.81719397846749
+    },
+    {
+     "cell": 3,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.3841482693434738,
+     "rel_rms": 0.07364450210918831,
+     "corr": null,
+     "edge_fitted_hz": 0.3473684210526318,
+     "edge_true_hz": 0.38414826934347374
+    },
+    {
+     "cell": 8,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 4.749328724307807,
+     "rel_rms": 0.35795730544032484,
+     "corr": 0.9721841227707415,
+     "edge_fitted_hz": 5.210526315789477,
+     "edge_true_hz": 8.73844384179719
+    },
+    {
+     "cell": 9,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.54733695039895,
+     "rel_rms": 0.382369769752779,
+     "corr": null,
+     "edge_fitted_hz": 0.9552631578947376,
+     "edge_true_hz": 1.5473369503989498
+    },
+    {
+     "cell": 11,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.253167717848132,
+     "rel_rms": 0.021025710131223726,
+     "corr": null,
+     "edge_fitted_hz": 2.192763157894738,
+     "edge_true_hz": 2.253167717848132
+    },
+    {
+     "cell": 12,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 7.994325427126468,
+     "rel_rms": 0.12000236483699535,
+     "corr": 0.8397215644691765,
+     "edge_fitted_hz": 8.119736842105269,
+     "edge_true_hz": 6.527625341513571
+    },
+    {
+     "cell": 14,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 17.506506228441932,
+     "rel_rms": 0.006944458861113457,
+     "corr": null,
+     "edge_fitted_hz": 17.346710526315803,
+     "edge_true_hz": 17.506506228441932
+    },
+    {
+     "cell": 19,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.6976357466340162,
+     "rel_rms": 0.57219741883165,
+     "corr": null,
+     "edge_fitted_hz": 1.1289473684210534,
+     "edge_true_hz": 0.6976357466340163
+    },
+    {
+     "cell": 25,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.413155063159944,
+     "rel_rms": 0.5994028155825071,
+     "corr": 0.07190921521240137,
+     "edge_fitted_hz": 1.4980263157894746,
+     "edge_true_hz": 1.5735829265250918
+    },
+    {
+     "cell": 26,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 5.571668610327411,
+     "rel_rms": 0.38202994210334573,
+     "corr": 0.8187761557011761,
+     "edge_fitted_hz": 4.2335526315789505,
+     "edge_true_hz": 0.5376984978377879
+    },
+    {
+     "cell": 28,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.2148977457423205,
+     "rel_rms": 0.4652739466497354,
+     "corr": null,
+     "edge_fitted_hz": 0.30394736842105285,
+     "edge_true_hz": 0.2148977457423205
+    },
+    {
+     "cell": 31,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.965632525063668,
+     "rel_rms": 0.04926092735534879,
+     "corr": null,
+     "edge_fitted_hz": 3.7342105263157923,
+     "edge_true_hz": 3.965632525063668
+    },
+    {
+     "cell": 48,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 14.00589437698247,
+     "rel_rms": 0.3899277200201515,
+     "corr": 0.9026968173969501,
+     "edge_fitted_hz": 12.74407894736843,
+     "edge_true_hz": 21.265589068153208
+    },
+    {
+     "cell": 57,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 3.3185924685166848,
+     "rel_rms": 0.12864064061740016,
+     "corr": 0.8083448658918293,
+     "edge_fitted_hz": 2.930921052631581,
+     "edge_true_hz": 2.339323033647455
+    },
+    {
+     "cell": 58,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 78.75935340308516,
+     "rel_rms": 0.06532153207223486,
+     "corr": 0.3429094836640513,
+     "edge_fitted_hz": 74.5539473684211,
+     "edge_true_hz": 65.04566263500979
+    },
+    {
+     "cell": 59,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.113185752126424,
+     "rel_rms": 0.629705128468626,
+     "corr": 0.9537558981709063,
+     "edge_fitted_hz": 1.3026315789473693,
+     "edge_true_hz": 2.8779177440813313
+    },
+    {
+     "cell": 60,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.014682200269216,
+     "rel_rms": 0.8588067396022303,
+     "corr": 0.5059608307233119,
+     "edge_fitted_hz": 0.6730263157894741,
+     "edge_true_hz": 0.45813307009216936
+    },
+    {
+     "cell": 65,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.4981858448003624,
+     "rel_rms": 0.319106776210601,
+     "corr": 0.846169558355736,
+     "edge_fitted_hz": 0.49934210526315825,
+     "edge_true_hz": 0.3521334078798162
+    },
+    {
+     "cell": 70,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.8169584923080806,
+     "rel_rms": 0.06882497246835068,
+     "corr": null,
+     "edge_fitted_hz": 2.930921052631581,
+     "edge_true_hz": 2.81695849230808
+    },
+    {
+     "cell": 72,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 5.093917458258746,
+     "rel_rms": 0.2895714318393663,
+     "corr": 0.8079121345278789,
+     "edge_fitted_hz": 5.666447368421056,
+     "edge_true_hz": 3.826529106133212
+    },
+    {
+     "cell": 75,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 24.355115537441016,
+     "rel_rms": 0.04150551114467911,
+     "corr": null,
+     "edge_fitted_hz": 23.83815789473686,
+     "edge_true_hz": 24.35511553744102
+    },
+    {
+     "cell": 76,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 27.816527919695663,
+     "rel_rms": 0.03415917106669481,
+     "corr": null,
+     "edge_fitted_hz": 26.682236842105283,
+     "edge_true_hz": 27.81652791969567
+    },
+    {
+     "cell": 91,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.2830229298529223,
+     "rel_rms": 0.04097489441208542,
+     "corr": null,
+     "edge_fitted_hz": 1.2592105263157902,
+     "edge_true_hz": 1.283022929852922
+    },
+    {
+     "cell": 94,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.038135691210776,
+     "rel_rms": 0.1167384014223785,
+     "corr": null,
+     "edge_fitted_hz": 3.300000000000002,
+     "edge_true_hz": 3.038135691210777
+    },
+    {
+     "cell": 97,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.353698864546698,
+     "rel_rms": 0.12361475246653986,
+     "corr": 0.9639808029248254,
+     "edge_fitted_hz": 4.428947368421056,
+     "edge_true_hz": 3.0245885034836024
+    },
+    {
+     "cell": 102,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 69.13657701294193,
+     "rel_rms": 0.05527558623578696,
+     "corr": 0.9432475914033968,
+     "edge_fitted_hz": 69.47368421052636,
+     "edge_true_hz": 59.27244599935112
+    },
+    {
+     "cell": 104,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 59.46724586443975,
+     "rel_rms": 0.13916020282278382,
+     "corr": 0.9049010664122935,
+     "edge_fitted_hz": 53.88552631578951,
+     "edge_true_hz": 35.83324462371544
+    },
+    {
+     "cell": 106,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.17809664690141316,
+     "rel_rms": 0.07383867850093977,
+     "corr": null,
+     "edge_fitted_hz": 0.1953947368421054,
+     "edge_true_hz": 0.17809664690141314
+    },
+    {
+     "cell": 107,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.3129530277152632,
+     "rel_rms": 0.4397090276659494,
+     "corr": 0.981127870027442,
+     "edge_fitted_hz": 1.5197368421052642,
+     "edge_true_hz": 1.65605274445903
+    },
+    {
+     "cell": 108,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.080939600708669,
+     "rel_rms": 0.2738098957521129,
+     "corr": 0.8353008053320851,
+     "edge_fitted_hz": 3.5605263157894766,
+     "edge_true_hz": 1.2026860117960068
+    },
+    {
+     "cell": 111,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.4122740367191513,
+     "rel_rms": 0.055711801387339666,
+     "corr": null,
+     "edge_fitted_hz": 2.388157894736844,
+     "edge_true_hz": 2.4122740367191517
+    },
+    {
+     "cell": 113,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.8386633260065617,
+     "rel_rms": 0.4516374771909568,
+     "corr": 0.9428333647306518,
+     "edge_fitted_hz": 2.5401315789473706,
+     "edge_true_hz": 0.49336565818495465
+    },
+    {
+     "cell": 114,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 15.498939001994067,
+     "rel_rms": 0.06390205441922786,
+     "corr": null,
+     "edge_fitted_hz": 16.41315789473685,
+     "edge_true_hz": 15.498939001994065
+    },
+    {
+     "cell": 116,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.705195172245931,
+     "rel_rms": 0.11024787514657335,
+     "corr": null,
+     "edge_fitted_hz": 4.211842105263161,
+     "edge_true_hz": 4.705195172245932
+    },
+    {
+     "cell": 121,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.7961446359234834,
+     "rel_rms": 0.16865441839836834,
+     "corr": 0.8974592099364683,
+     "edge_fitted_hz": 1.7802631578947383,
+     "edge_true_hz": 1.0674632486650677
+    },
+    {
+     "cell": 122,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 5.6474998549196025,
+     "rel_rms": 0.30699249736955414,
+     "corr": 0.9144449476581182,
+     "edge_fitted_hz": 4.928289473684214,
+     "edge_true_hz": 7.699070364878022
+    },
+    {
+     "cell": 130,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.4814425438418893,
+     "rel_rms": 0.18851954622360445,
+     "corr": null,
+     "edge_fitted_hz": 0.5210526315789477,
+     "edge_true_hz": 0.4814425438418894
+    },
+    {
+     "cell": 131,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.11914200198137095,
+     "rel_rms": 0.2096296330848644,
+     "corr": null,
+     "edge_fitted_hz": 0.08684210526315796,
+     "edge_true_hz": 0.11914200198137094
+    },
+    {
+     "cell": 134,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.4425467142362223,
+     "rel_rms": 0.13720433839861138,
+     "corr": null,
+     "edge_fitted_hz": 3.8861842105263182,
+     "edge_true_hz": 3.4425467142362223
+    },
+    {
+     "cell": 137,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.157762244103738,
+     "rel_rms": 0.11366047201647245,
+     "corr": null,
+     "edge_fitted_hz": 3.907894736842108,
+     "edge_true_hz": 4.157762244103739
+    },
+    {
+     "cell": 139,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 3.192327944178254,
+     "rel_rms": 0.5030166752540772,
+     "corr": 0.9936520793068052,
+     "edge_fitted_hz": 3.300000000000002,
+     "edge_true_hz": 7.537821689741304
+    },
+    {
+     "cell": 142,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 42.615878012302026,
+     "rel_rms": 0.29254915646816776,
+     "corr": 0.7862730948165587,
+     "edge_fitted_hz": 35.127631578947394,
+     "edge_true_hz": 12.272775262463812
+    },
+    {
+     "cell": 143,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 5.2974018520744375,
+     "rel_rms": 0.08825210291056124,
+     "corr": null,
+     "edge_fitted_hz": 5.53618421052632,
+     "edge_true_hz": 5.2974018520744375
+    },
+    {
+     "cell": 144,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.9282938255367739,
+     "rel_rms": 0.5066807072563374,
+     "corr": 0.9391938734770849,
+     "edge_fitted_hz": 0.7815789473684216,
+     "edge_true_hz": 1.4819775443730183
+    },
+    {
+     "cell": 145,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 80.0,
+     "rel_rms": 0.02217844999613037,
+     "corr": null,
+     "edge_fitted_hz": 78.17960526315794,
+     "edge_true_hz": 80.0
+    },
+    {
+     "cell": 146,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 18.042881537720778,
+     "rel_rms": 0.3401538543496481,
+     "corr": 0.9573650508312453,
+     "edge_fitted_hz": 17.151315789473696,
+     "edge_true_hz": 29.563406424152785
+    },
+    {
+     "cell": 148,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.1834240407341388,
+     "rel_rms": 0.29206565313855376,
+     "corr": 0.9046651092359237,
+     "edge_fitted_hz": 0.8901315789473692,
+     "edge_true_hz": 0.4207604928856435
+    },
+    {
+     "cell": 152,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.208991706836101,
+     "rel_rms": 0.4950769217914956,
+     "corr": 0.9596879915245529,
+     "edge_fitted_hz": 4.819736842105266,
+     "edge_true_hz": 1.5590081980990933
+    },
+    {
+     "cell": 155,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.9878277193427468,
+     "rel_rms": 0.7457804210255258,
+     "corr": 0.9286232866760163,
+     "edge_fitted_hz": 1.3460526315789483,
+     "edge_true_hz": 0.4268197845208431
+    },
+    {
+     "cell": 157,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.270719351456716,
+     "rel_rms": 0.043182248552134685,
+     "corr": null,
+     "edge_fitted_hz": 2.192763157894738,
+     "edge_true_hz": 2.2707193514567168
+    },
+    {
+     "cell": 173,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.0124415062158805,
+     "rel_rms": 0.2125002835543513,
+     "corr": null,
+     "edge_fitted_hz": 0.7815789473684216,
+     "edge_true_hz": 1.0124415062158802
+    },
+    {
+     "cell": 175,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.102846671458561,
+     "rel_rms": 0.47676776411900523,
+     "corr": 0.9803884976974105,
+     "edge_fitted_hz": 1.020394736842106,
+     "edge_true_hz": 2.0494567536086703
+    },
+    {
+     "cell": 178,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.6589599331838496,
+     "rel_rms": 0.5148048471891816,
+     "corr": 0.9617770525401934,
+     "edge_fitted_hz": 0.6730263157894741,
+     "edge_true_hz": 1.2580383197501903
+    },
+    {
+     "cell": 185,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 25.661125656371425,
+     "rel_rms": 0.12652633582431178,
+     "corr": 0.9457206053835777,
+     "edge_fitted_hz": 23.382236842105282,
+     "edge_true_hz": 15.376166695147058
+    },
+    {
+     "cell": 192,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 28.107682824045916,
+     "rel_rms": 0.0410727816402368,
+     "corr": null,
+     "edge_fitted_hz": 28.766447368421073,
+     "edge_true_hz": 28.107682824045916
+    },
+    {
+     "cell": 193,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 5.74152707390001,
+     "rel_rms": 0.08431615312796654,
+     "corr": null,
+     "edge_fitted_hz": 5.210526315789477,
+     "edge_true_hz": 5.74152707390001
+    },
+    {
+     "cell": 208,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 8.732770469054373,
+     "rel_rms": 0.05840207539241384,
+     "corr": null,
+     "edge_fitted_hz": 9.118421052631584,
+     "edge_true_hz": 8.732770469054376
+    },
+    {
+     "cell": 210,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.8531907782249643,
+     "rel_rms": 0.20445339830739767,
+     "corr": 0.8906319380874231,
+     "edge_fitted_hz": 0.8250000000000005,
+     "edge_true_hz": 0.40940602155471423
+    },
+    {
+     "cell": 212,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.29861702802773976,
+     "rel_rms": 0.6970607723962291,
+     "corr": 0.22457250798133266,
+     "edge_fitted_hz": 0.13026315789473691,
+     "edge_true_hz": 0.21776355928720414
+    },
+    {
+     "cell": 218,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 5.743548720954094,
+     "rel_rms": 0.19919371793714913,
+     "corr": 0.41670659288631107,
+     "edge_fitted_hz": 5.015131578947372,
+     "edge_true_hz": 5.06440481976547
+    },
+    {
+     "cell": 224,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.5353165744684569,
+     "rel_rms": 0.010261445318361177,
+     "corr": null,
+     "edge_fitted_hz": 0.5427631578947372,
+     "edge_true_hz": 0.5353165744684572
+    },
+    {
+     "cell": 226,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.3480315367136881,
+     "rel_rms": 0.3543180639469601,
+     "corr": 0.9159348361004092,
+     "edge_fitted_hz": 1.5414473684210537,
+     "edge_true_hz": 0.9699140883890304
+    },
+    {
+     "cell": 229,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.921802523452882,
+     "rel_rms": 0.9296491535596895,
+     "corr": 0.4279947122905228,
+     "edge_fitted_hz": 1.4763157894736851,
+     "edge_true_hz": 0.6475301820376999
+    },
+    {
+     "cell": 231,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.636308325912361,
+     "rel_rms": 0.023574400286779526,
+     "corr": null,
+     "edge_fitted_hz": 4.711184210526319,
+     "edge_true_hz": 4.636308325912361
+    },
+    {
+     "cell": 233,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.193845539109243,
+     "rel_rms": 0.654657622067213,
+     "corr": 0.9454009736566498,
+     "edge_fitted_hz": 0.2388157894736844,
+     "edge_true_hz": 0.07807623942607125
+    },
+    {
+     "cell": 235,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.1202195672053684,
+     "rel_rms": 0.8119420540365011,
+     "corr": 0.971847175248304,
+     "edge_fitted_hz": 0.15197368421052643,
+     "edge_true_hz": 0.019173323227867186
+    },
+    {
+     "cell": 241,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.431800649630586,
+     "rel_rms": 0.796501223279334,
+     "corr": -0.0022546689912863816,
+     "edge_fitted_hz": 2.214473684210528,
+     "edge_true_hz": 0.8777391273371139
+    },
+    {
+     "cell": 243,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.604582026952076,
+     "rel_rms": 0.10819239945780916,
+     "corr": null,
+     "edge_fitted_hz": 2.7572368421052653,
+     "edge_true_hz": 2.6045820269520754
+    },
+    {
+     "cell": 247,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.0341000687088122,
+     "rel_rms": 0.3074420529586064,
+     "corr": 0.7576228803788013,
+     "edge_fitted_hz": 0.8901315789473692,
+     "edge_true_hz": 0.6583031983182727
+    },
+    {
+     "cell": 256,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.3617359215825466,
+     "rel_rms": 0.20271068445821236,
+     "corr": 0.9666416326710787,
+     "edge_fitted_hz": 1.953947368421054,
+     "edge_true_hz": 1.336932337982199
+    },
+    {
+     "cell": 268,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.412990878042431,
+     "rel_rms": 0.3037196937807769,
+     "corr": 0.8090258332689994,
+     "edge_fitted_hz": 2.8223684210526336,
+     "edge_true_hz": 1.758789675267045
+    },
+    {
+     "cell": 271,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.720082155615522,
+     "rel_rms": 0.32192847622265514,
+     "corr": 0.9462696629789461,
+     "edge_fitted_hz": 1.5848684210526327,
+     "edge_true_hz": 2.46393544725831
+    },
+    {
+     "cell": 275,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.560222991285775,
+     "rel_rms": 0.3680825568855139,
+     "corr": -0.13391839484498988,
+     "edge_fitted_hz": 3.647368421052634,
+     "edge_true_hz": 3.391294831281591
+    },
+    {
+     "cell": 289,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.801665167906757,
+     "rel_rms": 0.738049890953925,
+     "corr": 0.775219760645638,
+     "edge_fitted_hz": 1.0855263157894743,
+     "edge_true_hz": 0.4857957935165146
+    },
+    {
+     "cell": 292,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 9.52870557129527,
+     "rel_rms": 0.303008892219676,
+     "corr": -0.30479763231045764,
+     "edge_fitted_hz": 7.59868421052632,
+     "edge_true_hz": 7.7979542036497875
+    },
+    {
+     "cell": 307,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.7140916234841979,
+     "rel_rms": 0.43838768407463663,
+     "corr": 0.9073182612829731,
+     "edge_fitted_hz": 0.7598684210526321,
+     "edge_true_hz": 0.16582976771383706
+    },
+    {
+     "cell": 309,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.4879785961541924,
+     "rel_rms": 0.3111190402628947,
+     "corr": null,
+     "edge_fitted_hz": 0.3473684210526318,
+     "edge_true_hz": 0.48797859615419237
+    },
+    {
+     "cell": 315,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.13552309984383218,
+     "rel_rms": 0.6375198768429213,
+     "corr": 0.9543798523777073,
+     "edge_fitted_hz": 0.06513157894736846,
+     "edge_true_hz": 0.15498564731852682
+    },
+    {
+     "cell": 320,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.2314037957232484,
+     "rel_rms": 0.21167370686747827,
+     "corr": 0.8954069298162065,
+     "edge_fitted_hz": 1.3677631578947378,
+     "edge_true_hz": 1.0299549680822333
+    },
+    {
+     "cell": 323,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.30735477870426,
+     "rel_rms": 0.8518024737704873,
+     "corr": 0.648829633572131,
+     "edge_fitted_hz": 3.300000000000002,
+     "edge_true_hz": 1.2490592724402119
+    },
+    {
+     "cell": 325,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.765486542752333,
+     "rel_rms": 0.23813430123203014,
+     "corr": 0.8869849341243423,
+     "edge_fitted_hz": 4.646052631578951,
+     "edge_true_hz": 1.7362399439660783
+    },
+    {
+     "cell": 326,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.934258619924347,
+     "rel_rms": 0.7671191321174271,
+     "corr": 0.43581379237098855,
+     "edge_fitted_hz": 1.5631578947368432,
+     "edge_true_hz": 1.3954929173634443
+    },
+    {
+     "cell": 330,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.7899592162825044,
+     "rel_rms": 0.4718653615754655,
+     "corr": 0.9862125703907016,
+     "edge_fitted_hz": 2.9092105263157917,
+     "edge_true_hz": 0.8506212317665829
+    },
+    {
+     "cell": 335,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 11.422516181984795,
+     "rel_rms": 0.30064355723831027,
+     "corr": 0.9964610747121624,
+     "edge_fitted_hz": 12.28815789473685,
+     "edge_true_hz": 3.382611412930502
+    },
+    {
+     "cell": 338,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 47.15829061366577,
+     "rel_rms": 0.2252363109515006,
+     "corr": 0.9556300868863292,
+     "edge_fitted_hz": 49.69539473684214,
+     "edge_true_hz": 24.158366511122978
+    },
+    {
+     "cell": 340,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.6490188335519242,
+     "rel_rms": 0.25432848674743536,
+     "corr": 0.9394908152031417,
+     "edge_fitted_hz": 1.650000000000001,
+     "edge_true_hz": 0.8826539019288923
+    },
+    {
+     "cell": 348,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 3.460748363701785,
+     "rel_rms": 0.29624609345822256,
+     "corr": 0.7793081705415892,
+     "edge_fitted_hz": 3.017763157894739,
+     "edge_true_hz": 2.638710091434503
+    },
+    {
+     "cell": 349,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 15.040733923606846,
+     "rel_rms": 0.10317831150114977,
+     "corr": 0.9621757785497449,
+     "edge_fitted_hz": 15.588157894736852,
+     "edge_true_hz": 23.097105727922035
+    },
+    {
+     "cell": 351,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.560037193572848,
+     "rel_rms": 0.3874915222415949,
+     "corr": 0.7318826827186868,
+     "edge_fitted_hz": 3.647368421052634,
+     "edge_true_hz": 2.874295393587235
+    },
+    {
+     "cell": 353,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 24.179309656286314,
+     "rel_rms": 0.02092521960829896,
+     "corr": null,
+     "edge_fitted_hz": 23.794736842105284,
+     "edge_true_hz": 24.17930965628631
+    },
+    {
+     "cell": 355,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.6687432065445711,
+     "rel_rms": 0.4613836622342649,
+     "corr": 0.9658369501236377,
+     "edge_fitted_hz": 0.9986842105263165,
+     "edge_true_hz": 1.4184911717573865
+    },
+    {
+     "cell": 366,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.6183787211960573,
+     "rel_rms": 0.62471164391805,
+     "corr": 0.9146532638625438,
+     "edge_fitted_hz": 0.976973684210527,
+     "edge_true_hz": 0.44212963493982477
+    },
+    {
+     "cell": 374,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.2313474789046255,
+     "rel_rms": 0.6296045053280663,
+     "corr": 0.9590659288451867,
+     "edge_fitted_hz": 1.4546052631578958,
+     "edge_true_hz": 2.898833273548575
+    },
+    {
+     "cell": 375,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.3441723795058083,
+     "rel_rms": 0.18431248396273198,
+     "corr": null,
+     "edge_fitted_hz": 0.26052631578947383,
+     "edge_true_hz": 0.34417237950580826
+    },
+    {
+     "cell": 377,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.910603994681073,
+     "rel_rms": 0.34882663300837774,
+     "corr": -0.14006976872549487,
+     "edge_fitted_hz": 1.4111842105263168,
+     "edge_true_hz": 1.1129820840921945
+    },
+    {
+     "cell": 387,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.9646966400954813,
+     "rel_rms": 0.3852355939666805,
+     "corr": 0.9501104615564107,
+     "edge_fitted_hz": 2.388157894736844,
+     "edge_true_hz": 1.3168714845947096
+    },
+    {
+     "cell": 390,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.3629795754898271,
+     "rel_rms": 1.012953413242975,
+     "corr": 0.7871359030921762,
+     "edge_fitted_hz": 0.5427631578947372,
+     "edge_true_hz": 0.15194382162773107
+    },
+    {
+     "cell": 392,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 23.334807003140366,
+     "rel_rms": 0.48405487917022283,
+     "corr": 0.31925664298174766,
+     "edge_fitted_hz": 15.262500000000008,
+     "edge_true_hz": 11.97003201082741
+    },
+    {
+     "cell": 396,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.1605678097441583,
+     "rel_rms": 0.5799067759084272,
+     "corr": 0.9752705790135955,
+     "edge_fitted_hz": 1.3894736842105273,
+     "edge_true_hz": 0.42475070952217203
+    },
+    {
+     "cell": 398,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 7.5650858818823306,
+     "rel_rms": 0.4550063530126526,
+     "corr": 0.9564901646037669,
+     "edge_fitted_hz": 8.857894736842113,
+     "edge_true_hz": 2.9163311549940327
+    }
+   ]
+  },
+  {
+   "epoch": 19,
+   "a": -0.014547113213406801,
+   "b": 1.4660222481857634,
+   "r2": 0.9660473858841848,
+   "D": 0.01,
+   "stable_z": [
+    -1.3697656390142527
+   ],
+   "ridges_z": [
+    -0.014547113213406801
+   ],
+   "recovery": {
+    "0.15": {
+     "stable_found": 0,
+     "ridges_found": 1,
+     "invented": 1
+    },
+    "0.25": {
+     "stable_found": 0,
+     "ridges_found": 1,
+     "invented": 1
+    },
+    "0.35": {
+     "stable_found": 0,
+     "ridges_found": 1,
+     "invented": 1
+    }
+   },
+   "ridge_check": {
+    "data_range": [
+     -0.930811018329509,
+     1.084969572925916
+    ],
+    "ridge": -0.014547113213406801,
+    "inside": true,
+    "error": 0.014547113213406801,
+    "decoded_near_fitted": 0.0,
+    "true_near_true": 0.0,
+    "off": false
+   },
+   "D_first_at_floor": 8,
+   "rows": [
+    {
+     "cell": 0,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 79.67648529575504,
+     "rel_rms": 0.027122035538768262,
+     "corr": -0.35360335081846134,
+     "edge_fitted_hz": 78.65000000000005,
+     "edge_true_hz": 69.90248579161494
+    },
+    {
+     "cell": 3,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.3841482693434738,
+     "rel_rms": 0.033006803457147675,
+     "corr": null,
+     "edge_fitted_hz": 0.39600000000000024,
+     "edge_true_hz": 0.38414826934347374
+    },
+    {
+     "cell": 8,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 4.694164681362383,
+     "rel_rms": 0.33115845578238423,
+     "corr": 0.974169844614092,
+     "edge_fitted_hz": 5.258000000000004,
+     "edge_true_hz": 8.738342677079489
+    },
+    {
+     "cell": 9,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.54733695039895,
+     "rel_rms": 0.16079796456063708,
+     "corr": null,
+     "edge_fitted_hz": 1.8040000000000012,
+     "edge_true_hz": 1.5473369503989498
+    },
+    {
+     "cell": 11,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.253167717848132,
+     "rel_rms": 0.013393200290937697,
+     "corr": null,
+     "edge_fitted_hz": 2.200000000000002,
+     "edge_true_hz": 2.253167717848132
+    },
+    {
+     "cell": 12,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 8.021408629941911,
+     "rel_rms": 0.15509865490671743,
+     "corr": 0.868339042018148,
+     "edge_fitted_hz": 7.436000000000006,
+     "edge_true_hz": 6.55598077080419
+    },
+    {
+     "cell": 14,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 17.506506228441932,
+     "rel_rms": 0.0070541564269524905,
+     "corr": null,
+     "edge_fitted_hz": 17.468000000000014,
+     "edge_true_hz": 17.506506228441932
+    },
+    {
+     "cell": 19,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.6976357466340162,
+     "rel_rms": 0.3624153235407576,
+     "corr": null,
+     "edge_fitted_hz": 0.4400000000000003,
+     "edge_true_hz": 0.6976357466340163
+    },
+    {
+     "cell": 25,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.435809987557875,
+     "rel_rms": 0.5603941334504243,
+     "corr": -0.20449537087931147,
+     "edge_fitted_hz": 1.8040000000000012,
+     "edge_true_hz": 1.5735829274495352
+    },
+    {
+     "cell": 26,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 5.655077011462994,
+     "rel_rms": 0.33716746428820027,
+     "corr": 0.8100530094510854,
+     "edge_fitted_hz": 4.554000000000003,
+     "edge_true_hz": 0.5379311360790026
+    },
+    {
+     "cell": 28,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.2148977457423205,
+     "rel_rms": 0.060285749327750444,
+     "corr": null,
+     "edge_fitted_hz": 0.19800000000000012,
+     "edge_true_hz": 0.2148977457423205
+    },
+    {
+     "cell": 31,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.965632525063668,
+     "rel_rms": 0.06626907070421162,
+     "corr": null,
+     "edge_fitted_hz": 3.7620000000000027,
+     "edge_true_hz": 3.965632525063668
+    },
+    {
+     "cell": 48,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 13.943874490677537,
+     "rel_rms": 0.4170111877675916,
+     "corr": 0.900921800483643,
+     "edge_fitted_hz": 12.18800000000001,
+     "edge_true_hz": 21.26547259152186
+    },
+    {
+     "cell": 57,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 3.338587906987421,
+     "rel_rms": 0.12395633736331708,
+     "corr": 0.8595665289560319,
+     "edge_fitted_hz": 3.1240000000000023,
+     "edge_true_hz": 2.3398959221926745
+    },
+    {
+     "cell": 58,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 78.99434379420455,
+     "rel_rms": 0.046277262714142446,
+     "corr": 0.45876047848279256,
+     "edge_fitted_hz": 75.65800000000004,
+     "edge_true_hz": 65.07967527560234
+    },
+    {
+     "cell": 59,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.0843241068404452,
+     "rel_rms": 0.5972721372192339,
+     "corr": 0.9531487302939656,
+     "edge_fitted_hz": 1.364000000000001,
+     "edge_true_hz": 2.8777182500987535
+    },
+    {
+     "cell": 60,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.0294649151500697,
+     "rel_rms": 0.7942925982004705,
+     "corr": 0.5356783068161036,
+     "edge_fitted_hz": 0.8140000000000006,
+     "edge_true_hz": 0.4581978956214498
+    },
+    {
+     "cell": 65,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.5008302513827582,
+     "rel_rms": 0.38534305526091667,
+     "corr": 0.7810879420104243,
+     "edge_fitted_hz": 0.5280000000000004,
+     "edge_true_hz": 0.35213340787981967
+    },
+    {
+     "cell": 70,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.8169584923080806,
+     "rel_rms": 0.11431558404709792,
+     "corr": null,
+     "edge_fitted_hz": 2.640000000000002,
+     "edge_true_hz": 2.81695849230808
+    },
+    {
+     "cell": 72,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 5.121111706009044,
+     "rel_rms": 0.2593722306206682,
+     "corr": 0.8222757290633631,
+     "edge_fitted_hz": 5.258000000000004,
+     "edge_true_hz": 3.826529106133212
+    },
+    {
+     "cell": 75,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 24.355115537441016,
+     "rel_rms": 0.02922381864703717,
+     "corr": null,
+     "edge_fitted_hz": 24.706000000000017,
+     "edge_true_hz": 24.35511553744102
+    },
+    {
+     "cell": 76,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 27.816527919695663,
+     "rel_rms": 0.04871796917030447,
+     "corr": null,
+     "edge_fitted_hz": 26.312000000000022,
+     "edge_true_hz": 27.81652791969567
+    },
+    {
+     "cell": 91,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.2830229298529223,
+     "rel_rms": 0.11241864403025832,
+     "corr": null,
+     "edge_fitted_hz": 1.342000000000001,
+     "edge_true_hz": 1.283022929852922
+    },
+    {
+     "cell": 94,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.038135691210776,
+     "rel_rms": 0.0576346109078179,
+     "corr": null,
+     "edge_fitted_hz": 2.816000000000002,
+     "edge_true_hz": 3.038135691210777
+    },
+    {
+     "cell": 97,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.373177942870266,
+     "rel_rms": 0.08739308775140464,
+     "corr": 0.9584061244231479,
+     "edge_fitted_hz": 4.246000000000003,
+     "edge_true_hz": 3.0252161746405886
+    },
+    {
+     "cell": 102,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 69.25565811250213,
+     "rel_rms": 0.06167990420307548,
+     "corr": 0.9343963356214667,
+     "edge_fitted_hz": 67.10000000000004,
+     "edge_true_hz": 59.27244600164935
+    },
+    {
+     "cell": 104,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 59.83515630141519,
+     "rel_rms": 0.1456675377277274,
+     "corr": 0.896256423135248,
+     "edge_fitted_hz": 54.25200000000004,
+     "edge_true_hz": 35.837450857096705
+    },
+    {
+     "cell": 106,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.17809664690141316,
+     "rel_rms": 0.8995631391537879,
+     "corr": null,
+     "edge_fitted_hz": 0.3080000000000002,
+     "edge_true_hz": 0.17809664690141314
+    },
+    {
+     "cell": 107,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.3020379091974346,
+     "rel_rms": 0.44069433195285074,
+     "corr": 0.9870680861460918,
+     "edge_fitted_hz": 1.496000000000001,
+     "edge_true_hz": 1.6930380450635096
+    },
+    {
+     "cell": 108,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.128068880884078,
+     "rel_rms": 0.30736784484977425,
+     "corr": 0.8308938649645031,
+     "edge_fitted_hz": 3.1020000000000016,
+     "edge_true_hz": 1.2027525455451162
+    },
+    {
+     "cell": 111,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.4122740367191513,
+     "rel_rms": 0.08021983020521159,
+     "corr": null,
+     "edge_fitted_hz": 2.3980000000000015,
+     "edge_true_hz": 2.4122740367191517
+    },
+    {
+     "cell": 113,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.8696300771869154,
+     "rel_rms": 0.45903925790300054,
+     "corr": 0.9498335682364895,
+     "edge_fitted_hz": 2.948000000000002,
+     "edge_true_hz": 0.49338046842056216
+    },
+    {
+     "cell": 114,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 15.498939001994067,
+     "rel_rms": 0.07932187271763201,
+     "corr": null,
+     "edge_fitted_hz": 14.34400000000001,
+     "edge_true_hz": 15.498939001994065
+    },
+    {
+     "cell": 116,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.705195172245931,
+     "rel_rms": 0.051647999386208406,
+     "corr": null,
+     "edge_fitted_hz": 4.400000000000004,
+     "edge_true_hz": 4.705195172245932
+    },
+    {
+     "cell": 121,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.8077262365344684,
+     "rel_rms": 0.16022537643533455,
+     "corr": 0.9254071455972779,
+     "edge_fitted_hz": 1.7600000000000011,
+     "edge_true_hz": 1.067588314599327
+    },
+    {
+     "cell": 122,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 5.629927984314756,
+     "rel_rms": 0.29210321329374533,
+     "corr": 0.9229149130717713,
+     "edge_fitted_hz": 5.038000000000003,
+     "edge_true_hz": 7.699066511242179
+    },
+    {
+     "cell": 130,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.4814425438418893,
+     "rel_rms": 0.08844914636857332,
+     "corr": null,
+     "edge_fitted_hz": 0.5280000000000004,
+     "edge_true_hz": 0.4814425438418894
+    },
+    {
+     "cell": 131,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.11914200198137095,
+     "rel_rms": 0.8524327789283765,
+     "corr": null,
+     "edge_fitted_hz": 0.022000000000000016,
+     "edge_true_hz": 0.11914200198137094
+    },
+    {
+     "cell": 134,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 3.4425467142362223,
+     "rel_rms": 0.07181585294456368,
+     "corr": null,
+     "edge_fitted_hz": 3.498000000000002,
+     "edge_true_hz": 3.4425467142362223
+    },
+    {
+     "cell": 137,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.157762244103738,
+     "rel_rms": 0.04714343544064019,
+     "corr": null,
+     "edge_fitted_hz": 3.938000000000003,
+     "edge_true_hz": 4.157762244103739
+    },
+    {
+     "cell": 139,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 3.1286193413131005,
+     "rel_rms": 0.45120483924729127,
+     "corr": 0.9923163484248206,
+     "edge_fitted_hz": 3.5200000000000022,
+     "edge_true_hz": 7.531357492218781
+    },
+    {
+     "cell": 142,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 43.123170595766176,
+     "rel_rms": 0.31102624067587725,
+     "corr": 0.7752631192456879,
+     "edge_fitted_hz": 34.03400000000003,
+     "edge_true_hz": 12.273420156639574
+    },
+    {
+     "cell": 143,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 5.2974018520744375,
+     "rel_rms": 0.06460808489255586,
+     "corr": null,
+     "edge_fitted_hz": 4.950000000000004,
+     "edge_true_hz": 5.2974018520744375
+    },
+    {
+     "cell": 144,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.9227563053315884,
+     "rel_rms": 0.380450449814311,
+     "corr": 0.9493694347156897,
+     "edge_fitted_hz": 0.9680000000000006,
+     "edge_true_hz": 1.481938778089967
+    },
+    {
+     "cell": 145,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 80.0,
+     "rel_rms": 0.023118768758417015,
+     "corr": null,
+     "edge_fitted_hz": 76.91200000000005,
+     "edge_true_hz": 80.0
+    },
+    {
+     "cell": 146,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 17.89943542378203,
+     "rel_rms": 0.30360302091877167,
+     "corr": 0.9607871895162043,
+     "edge_fitted_hz": 17.622000000000014,
+     "edge_true_hz": 29.56331789956515
+    },
+    {
+     "cell": 148,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.195386741870232,
+     "rel_rms": 0.33750167602047776,
+     "corr": 0.9221147034393548,
+     "edge_fitted_hz": 0.8360000000000006,
+     "edge_true_hz": 0.421126775197857
+    },
+    {
+     "cell": 152,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.241667191543908,
+     "rel_rms": 0.4995338862743696,
+     "corr": 0.9615739836025452,
+     "edge_fitted_hz": 5.038000000000003,
+     "edge_true_hz": 1.5590089399879021
+    },
+    {
+     "cell": 155,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.9908824662899237,
+     "rel_rms": 0.5764844188275805,
+     "corr": 0.9324946281269554,
+     "edge_fitted_hz": 0.9460000000000008,
+     "edge_true_hz": 0.42681995569723946
+    },
+    {
+     "cell": 157,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.270719351456716,
+     "rel_rms": 0.13941746670955651,
+     "corr": null,
+     "edge_fitted_hz": 2.5520000000000023,
+     "edge_true_hz": 2.2707193514567168
+    },
+    {
+     "cell": 173,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 1.0124415062158805,
+     "rel_rms": 0.05760106018799078,
+     "corr": null,
+     "edge_fitted_hz": 0.9680000000000006,
+     "edge_true_hz": 1.0124415062158802
+    },
+    {
+     "cell": 175,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.089069502385183,
+     "rel_rms": 0.4046369221028018,
+     "corr": 0.9757545637763734,
+     "edge_fitted_hz": 1.320000000000001,
+     "edge_true_hz": 2.049279235192525
+    },
+    {
+     "cell": 178,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.6502707660804634,
+     "rel_rms": 0.8225902146898288,
+     "corr": 0.9569599754628543,
+     "edge_fitted_hz": 0.3740000000000003,
+     "edge_true_hz": 1.2580368922225174
+    },
+    {
+     "cell": 185,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 25.809783998144283,
+     "rel_rms": 0.12275757406227279,
+     "corr": 0.949540480995786,
+     "edge_fitted_hz": 23.51800000000002,
+     "edge_true_hz": 15.38054079280231
+    },
+    {
+     "cell": 192,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 28.107682824045916,
+     "rel_rms": 0.05721388737026629,
+     "corr": null,
+     "edge_fitted_hz": 28.952000000000016,
+     "edge_true_hz": 28.107682824045916
+    },
+    {
+     "cell": 193,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 5.74152707390001,
+     "rel_rms": 0.06933808768614258,
+     "corr": null,
+     "edge_fitted_hz": 5.324000000000004,
+     "edge_true_hz": 5.74152707390001
+    },
+    {
+     "cell": 208,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 8.732770469054373,
+     "rel_rms": 0.04484561606196716,
+     "corr": null,
+     "edge_fitted_hz": 8.250000000000007,
+     "edge_true_hz": 8.732770469054376
+    },
+    {
+     "cell": 210,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.8605134831083654,
+     "rel_rms": 0.4933261909431706,
+     "corr": 0.8572355319558232,
+     "edge_fitted_hz": 0.4840000000000003,
+     "edge_true_hz": 0.4095210484835323
+    },
+    {
+     "cell": 212,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.30079384129880277,
+     "rel_rms": 0.41827716293330824,
+     "corr": 0.2812065393074646,
+     "edge_fitted_hz": 0.2640000000000002,
+     "edge_true_hz": 0.21776493354561516
+    },
+    {
+     "cell": 218,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 5.761798774877951,
+     "rel_rms": 0.2046237275605908,
+     "corr": -0.8249345038615126,
+     "edge_fitted_hz": 6.160000000000005,
+     "edge_true_hz": 5.06440481976547
+    },
+    {
+     "cell": 224,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.5353165744684569,
+     "rel_rms": 0.2936316399305744,
+     "corr": null,
+     "edge_fitted_hz": 0.7040000000000005,
+     "edge_true_hz": 0.5353165744684572
+    },
+    {
+     "cell": 226,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.352609650312981,
+     "rel_rms": 0.2918887343614017,
+     "corr": 0.913393267050184,
+     "edge_fitted_hz": 1.430000000000001,
+     "edge_true_hz": 0.9699140885213902
+    },
+    {
+     "cell": 229,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.9784971410471632,
+     "rel_rms": 0.8611811443846962,
+     "corr": 0.5028731858833988,
+     "edge_fitted_hz": 1.694000000000001,
+     "edge_true_hz": 0.6534618347658815
+    },
+    {
+     "cell": 231,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 4.636308325912361,
+     "rel_rms": 0.06601467991451711,
+     "corr": null,
+     "edge_fitted_hz": 4.290000000000003,
+     "edge_true_hz": 4.636308325912361
+    },
+    {
+     "cell": 233,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.19493943961852514,
+     "rel_rms": 0.7529485410129034,
+     "corr": 0.9462864766331476,
+     "edge_fitted_hz": 0.2640000000000002,
+     "edge_true_hz": 0.07807624704064553
+    },
+    {
+     "cell": 235,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.12128411669246807,
+     "rel_rms": 1.1336867819308012,
+     "corr": 0.9757126611961492,
+     "edge_fitted_hz": 0.022000000000000016,
+     "edge_true_hz": 0.019174808847829364
+    },
+    {
+     "cell": 241,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.524229602108164,
+     "rel_rms": 0.7915759407430641,
+     "corr": -0.562897079601744,
+     "edge_fitted_hz": 2.288000000000001,
+     "edge_true_hz": 0.8798889327742321
+    },
+    {
+     "cell": 243,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 2.604582026952076,
+     "rel_rms": 0.06549026847053883,
+     "corr": null,
+     "edge_fitted_hz": 2.574000000000002,
+     "edge_true_hz": 2.6045820269520754
+    },
+    {
+     "cell": 247,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.0430021378109835,
+     "rel_rms": 0.32864710785908263,
+     "corr": 0.6745770521222364,
+     "edge_fitted_hz": 0.9240000000000006,
+     "edge_true_hz": 0.6583035951598935
+    },
+    {
+     "cell": 256,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.37494755621519,
+     "rel_rms": 0.36140360523380205,
+     "corr": 0.9651276453665781,
+     "edge_fitted_hz": 2.816000000000002,
+     "edge_true_hz": 1.336962529038337
+    },
+    {
+     "cell": 268,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.4200470392862914,
+     "rel_rms": 0.428788561208277,
+     "corr": 0.8270879291156251,
+     "edge_fitted_hz": 3.6080000000000023,
+     "edge_true_hz": 1.767849112057829
+    },
+    {
+     "cell": 271,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.7108853301655713,
+     "rel_rms": 0.2761821483592264,
+     "corr": 0.9500745509666251,
+     "edge_fitted_hz": 1.694000000000001,
+     "edge_true_hz": 2.463935273402844
+    },
+    {
+     "cell": 275,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.591755001521386,
+     "rel_rms": 0.3434530619553253,
+     "corr": -0.3781326267371924,
+     "edge_fitted_hz": 3.982000000000003,
+     "edge_true_hz": 3.391295128082412
+    },
+    {
+     "cell": 289,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.8084877792138603,
+     "rel_rms": 0.4900833130742352,
+     "corr": 0.7867684730205853,
+     "edge_fitted_hz": 0.7920000000000005,
+     "edge_true_hz": 0.4857957935165146
+    },
+    {
+     "cell": 292,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 9.575404414093029,
+     "rel_rms": 0.2618103037718501,
+     "corr": 0.3172809591258558,
+     "edge_fitted_hz": 8.272000000000006,
+     "edge_true_hz": 7.797954366645725
+    },
+    {
+     "cell": 307,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 0.7223722551827033,
+     "rel_rms": 0.3495895936803482,
+     "corr": 0.9272818597771181,
+     "edge_fitted_hz": 0.5940000000000004,
+     "edge_true_hz": 0.16587219854257435
+    },
+    {
+     "cell": 309,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.4879785961541924,
+     "rel_rms": 0.23622942725547702,
+     "corr": null,
+     "edge_fitted_hz": 0.5940000000000004,
+     "edge_true_hz": 0.48797859615419237
+    },
+    {
+     "cell": 315,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.1346953311812356,
+     "rel_rms": 0.23369483487634363,
+     "corr": 0.9404067757840505,
+     "edge_fitted_hz": 0.1540000000000001,
+     "edge_true_hz": 0.15712135759281698
+    },
+    {
+     "cell": 320,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.2328055070864368,
+     "rel_rms": 0.08829342789787581,
+     "corr": 0.9562146996202138,
+     "edge_fitted_hz": 1.1660000000000008,
+     "edge_true_hz": 1.0299563539846974
+    },
+    {
+     "cell": 323,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.386171315053428,
+     "rel_rms": 0.8385954658951821,
+     "corr": 0.6439092785535512,
+     "edge_fitted_hz": 3.388000000000002,
+     "edge_true_hz": 1.2490592724402347
+    },
+    {
+     "cell": 325,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 4.813278114125114,
+     "rel_rms": 0.2346068617952656,
+     "corr": 0.8849683213154749,
+     "edge_fitted_hz": 4.576000000000002,
+     "edge_true_hz": 1.7364575963804623
+    },
+    {
+     "cell": 326,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 2.97554538741381,
+     "rel_rms": 0.758378236570197,
+     "corr": 0.4931850308196718,
+     "edge_fitted_hz": 1.7600000000000011,
+     "edge_true_hz": 1.3954929173795967
+    },
+    {
+     "cell": 330,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 2.8090053704396,
+     "rel_rms": 0.401336333830499,
+     "corr": 0.9860439297156621,
+     "edge_fitted_hz": 2.9260000000000024,
+     "edge_true_hz": 0.8507868615919328
+    },
+    {
+     "cell": 335,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 11.489788836418013,
+     "rel_rms": 0.3015094930173739,
+     "corr": 0.9969394057624058,
+     "edge_fitted_hz": 12.430000000000009,
+     "edge_true_hz": 3.3933537198671124
+    },
+    {
+     "cell": 338,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 47.41679458858959,
+     "rel_rms": 0.21209744331915684,
+     "corr": 0.9508304045178334,
+     "edge_fitted_hz": 47.93800000000004,
+     "edge_true_hz": 24.15836752759824
+    },
+    {
+     "cell": 340,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.6603271607375478,
+     "rel_rms": 0.20931143273987346,
+     "corr": 0.9342324964329674,
+     "edge_fitted_hz": 1.6500000000000012,
+     "edge_true_hz": 0.882754030063548
+    },
+    {
+     "cell": 348,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 3.4775614234727885,
+     "rel_rms": 0.24742372675085594,
+     "corr": 0.7987294337966401,
+     "edge_fitted_hz": 3.498000000000002,
+     "edge_true_hz": 2.6444088486255155
+    },
+    {
+     "cell": 349,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 14.919392786346096,
+     "rel_rms": 0.09240292699752604,
+     "corr": 0.9573918538240274,
+     "edge_fitted_hz": 16.170000000000012,
+     "edge_true_hz": 23.078246339581927
+    },
+    {
+     "cell": 351,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 4.594490779130855,
+     "rel_rms": 0.3492454387336509,
+     "corr": 0.7741558684975841,
+     "edge_fitted_hz": 3.8720000000000026,
+     "edge_true_hz": 2.897754698547268
+    },
+    {
+     "cell": 353,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 24.179309656286314,
+     "rel_rms": 0.014040893498336773,
+     "corr": null,
+     "edge_fitted_hz": 24.134000000000015,
+     "edge_true_hz": 24.17930965628631
+    },
+    {
+     "cell": 355,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 0.6570046464639314,
+     "rel_rms": 0.41271229819023925,
+     "corr": 0.9688354928131605,
+     "edge_fitted_hz": 0.7920000000000005,
+     "edge_true_hz": 1.4183166787928414
+    },
+    {
+     "cell": 366,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.6126056164082762,
+     "rel_rms": 0.6424189312569423,
+     "corr": 0.9136128256724805,
+     "edge_fitted_hz": 0.9240000000000006,
+     "edge_true_hz": 0.4664061516245963
+    },
+    {
+     "cell": 374,
+     "shape": "sigmoid",
+     "group": "sigmoid, high side at frozen edge",
+     "mean_true_hz": 1.2056287104942165,
+     "rel_rms": 0.5661660968891072,
+     "corr": 0.9577890902784867,
+     "edge_fitted_hz": 1.694000000000001,
+     "edge_true_hz": 2.8988290376911467
+    },
+    {
+     "cell": 375,
+     "shape": "flat",
+     "group": "flat",
+     "mean_true_hz": 0.3441723795058083,
+     "rel_rms": 0.2140904748686153,
+     "corr": null,
+     "edge_fitted_hz": 0.4400000000000003,
+     "edge_true_hz": 0.34417237950580826
+    },
+    {
+     "cell": 377,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 1.9292147324485707,
+     "rel_rms": 0.253036957949311,
+     "corr": -0.14182354283233573,
+     "edge_fitted_hz": 1.8920000000000017,
+     "edge_true_hz": 1.1185139959528723
+    },
+    {
+     "cell": 387,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.970971202600121,
+     "rel_rms": 0.28244762409738133,
+     "corr": 0.9507107653006411,
+     "edge_fitted_hz": 2.1780000000000017,
+     "edge_true_hz": 1.316871518005738
+    },
+    {
+     "cell": 390,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 0.3677847914461541,
+     "rel_rms": 0.7355702050013886,
+     "corr": 0.767536382854398,
+     "edge_fitted_hz": 0.39600000000000024,
+     "edge_true_hz": 0.15194382162773107
+    },
+    {
+     "cell": 392,
+     "shape": "bump",
+     "group": "bump",
+     "mean_true_hz": 23.62367654405298,
+     "rel_rms": 0.48755380528399467,
+     "corr": -0.25209353119168215,
+     "edge_fitted_hz": 15.42200000000001,
+     "edge_true_hz": 11.988290256226863
+    },
+    {
+     "cell": 396,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 1.16692735761619,
+     "rel_rms": 0.6708088823934429,
+     "corr": 0.9770908242260024,
+     "edge_fitted_hz": 1.5180000000000011,
+     "edge_true_hz": 0.4247628172189176
+    },
+    {
+     "cell": 398,
+     "shape": "sigmoid",
+     "group": "sigmoid, low side at frozen edge",
+     "mean_true_hz": 7.608883101884339,
+     "rel_rms": 0.39135687387897344,
+     "corr": 0.9553793607266674,
+     "edge_fitted_hz": 8.074000000000005,
+     "edge_true_hz": 2.9163313165854072
+    }
+   ]
+  }
+ ]
+}

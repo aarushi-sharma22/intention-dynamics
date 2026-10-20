@@ -239,11 +239,11 @@ def main(argv: list[str]) -> int:
             with (out / f"results_half{which}.pkl").open("wb") as f:
                 pickle.dump(res, f, protocol=pickle.HIGHEST_PROTOCOL)
         timing["total_seconds"] = timing["half0"]["seconds"] + timing["half1"]["seconds"]
-        (out / "timing.json").write_text(json.dumps(timing, indent=1), encoding="utf-8")
+        (out / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
         say(f"# both halves {timing['total_seconds']:.1f} s")
 
         summary = feature_consistency(init, results)
-        (out / "fc.json").write_text(json.dumps(summary), encoding="utf-8")
+        (out / "fc.json").write_text(json.dumps(summary) + "\n", encoding="utf-8")
         say(
             f"# feature consistency: selected epochs {summary['selected_epoch_half0']} and "
             f"{summary['selected_epoch_half1']}, threshold crossed "
