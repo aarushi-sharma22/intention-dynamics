@@ -11,7 +11,11 @@ when each half ends.
 Only numpy, NeuralFlow and the standard library are imported, so this file runs unchanged on a
 Colab GPU with device GPU.
 
-    python -I scripts/bio/route_b_fit_halves.py INPUT.npz OUT_DIR CPU|GPU [EPOCHS]
+    python -I scripts/bio/route_b_fit_halves.py INPUT.npz OUT_DIR CPU|GPU [EPOCHS] [--d-floor X]
+
+--d-floor is a diagnostic only (D-97, T-T07). It lowers NeuralFlow's floor on D and the D line
+search's lower bound to X at runtime, changes no package file, and writes both overrides into
+the epoch file's header. It is not Route B's setting.
 
 OUT_DIR gets epochs.tsv (a line per half and epoch, written as each epoch ends),
 iterations.log (NeuralFlow's per-iteration debug lines with times), timing.json, fc.json and
@@ -186,7 +190,28 @@ def feature_consistency(init: Any, results: list[dict[str, Any]]) -> dict[str, A
     }
 
 
+def override_d_floor(value: float) -> str:
+    """Diagnostic only (D-97, T-T07): set NeuralFlow's floor on D, which clips D after every
+    gradient step, and the D line search's lower bound to ``value``. Both are module globals
+    that neuralflow.optimization reads at call time, so no package file changes."""
+    nf_opt = neuralflow.optimization
+    stock = (nf_opt.MINIMUM_D, nf_opt._dmin)
+    nf_opt.MINIMUM_D = value
+    nf_opt._dmin = value
+    assert (nf_opt.MINIMUM_D, nf_opt._dmin) == (value, value)
+    return (
+        f"neuralflow.optimization.MINIMUM_D={value:g} (stock {stock[0]:g}) and "
+        f"neuralflow.optimization._dmin={value:g} (stock {stock[1]:g}), set at runtime by this "
+        "script with no package file changed, a diagnostic and not Route B's setting (D-97)"
+    )
+
+
 def main(argv: list[str]) -> int:
+    d_floor = None
+    if "--d-floor" in argv:
+        i = argv.index("--d-floor")
+        d_floor = float(argv[i + 1])
+        argv = argv[:i] + argv[i + 2 :]
     source, out, device = argv[0], Path(argv[1]), argv[2].upper()
     epochs = int(argv[3]) if len(argv) > 3 else 50
     gpu = device == "GPU"
@@ -214,6 +239,8 @@ def main(argv: list[str]) -> int:
             f"D line search epochs {LINE_SEARCH['D_opt']['epoch_schedule']}",
             f"minibatch seeds {seeds}",
         )  # fmt: skip
+        if d_floor is not None:
+            say("# deviation", override_d_floor(d_floor))
         if gpu:
             import cupy  # noqa: PLC0415  only on the GPU
 
