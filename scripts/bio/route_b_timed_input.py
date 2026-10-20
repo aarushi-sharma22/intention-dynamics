@@ -13,11 +13,17 @@ uncommitted changes, so the input names the code that built it.
 
     uv run --group toy python scripts/bio/route_b_timed_input.py [--landscape two_wells]
         [--trials 400] [--sigma 0.3] [--seed 0] [--cells 100] [--out PATH]
+        [--no-flat] [--sigmoid-slope LO HI]
+
+--no-flat and --sigmoid-slope draw the cells from a changed mix for one diagnostic session
+(D-101): no flat cells, with sigmoid and bump keeping their configured ratio, and sigmoid
+slopes from U(LO, HI). The changed cell settings are stored in the input for the report.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -36,6 +42,14 @@ from intention.bio.toy.simulate import simulate
 OUT = REPO_ROOT / "outputs" / "toy" / "route_b_timed"
 
 
+def _label(args: argparse.Namespace) -> str:
+    """A short name for a changed cell mix, empty for the configured one."""
+    parts = ["no_flat"] if args.no_flat else []
+    if args.sigmoid_slope:
+        parts.append("sigmoid_slope_{:g}_{:g}".format(*args.sigmoid_slope))
+    return ",".join(parts)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--landscape", default="two_wells")
@@ -44,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0, help="grid seed")
     ap.add_argument("--cells", type=int, default=100)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--no-flat", action="store_true")
+    ap.add_argument("--sigmoid-slope", type=float, nargs=2)
     args = ap.parse_args(argv)
     k = args.cells
     landscape, trials, sigma, grid_seed = args.landscape, args.trials, args.sigma, args.seed
@@ -54,13 +70,28 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     config = load_config()
+    cell_settings = config.cells
+    if args.no_flat or args.sigmoid_slope:
+        update: dict[str, object] = {}
+        if args.no_flat:
+            tuned = cell_settings.mix["sigmoid"] + cell_settings.mix["bump"]
+            update["mix"] = {
+                "sigmoid": cell_settings.mix["sigmoid"] / tuned,
+                "bump": cell_settings.mix["bump"] / tuned,
+                "flat": 0.0,
+            }
+        if args.sigmoid_slope:
+            update["sigmoid_slope"] = tuple(args.sigmoid_slope)
+        cell_settings = cell_settings.model_copy(update=update)
     plan = Plan(cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma))
     tags = (NAMES.index(landscape), trials, plan.sigmas.index(sigma))
     seeds = {tag: seed_for(grid_seed, tag, *tags) for tag in ("session", "cells")}
     session = simulate(
         config, landscape, trials, sigma, seed=seeds["session"], protocol=plan.protocol
     )
-    drawn = cells.draw_cells(config, seed=seeds["cells"])
+    drawn = cells.draw_cells(
+        config.model_copy(update={"cells": cell_settings}), seed=seeds["cells"]
+    )
     subsample_seed = seed_for(grid_seed, "subsample", *tags, k)
     split_seed = seed_for(grid_seed, "split", *tags, k)
     minibatch = [seed_for(grid_seed, "minibatch", *tags, k, half) for half in (0, 1)]
@@ -94,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         z_window=session.z[np.ix_(drift, steps)],
         dt_s=config.dt_s,
         chosen=np.asarray(chosen, dtype=np.int64),
+        cell_settings=json.dumps(cell_settings.model_dump(mode="json")),
         cells_seed=seeds["cells"],
         k=k,
         window_s=window,
@@ -101,7 +133,8 @@ def main(argv: list[str] | None = None) -> int:
         ridges=np.asarray(truth.ridges, dtype=float),
         meta=np.array(
             [
-                f"landscape={landscape} trials={trials} sigma={sigma} grid_seed={grid_seed} k={k}",
+                f"landscape={landscape} trials={trials} sigma={sigma} grid_seed={grid_seed} k={k}"
+                + (f" cells={label}" if (label := _label(args)) else ""),
                 f"revision={commit} config_hash={config.config_hash()}",
                 f"seeds session={seeds['session']} cells={seeds['cells']} "
                 f"subsample={subsample_seed} split={split_seed} minibatch={minibatch}",

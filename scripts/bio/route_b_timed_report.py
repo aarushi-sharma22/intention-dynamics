@@ -51,6 +51,16 @@ RIDGE_TOLERANCE = 0.25
 GROUPS = (LOW, HIGH, "bump", "flat")
 
 
+def session_config(d: Any) -> Any:
+    """The toy's configuration with the cell settings the input was drawn from, if it stored
+    any (D-101), so the report draws the same cells."""
+    config = load_config()
+    if "cell_settings" in d.files:
+        settings = type(config.cells).model_validate(json.loads(str(d["cell_settings"])))
+        config = config.model_copy(update={"cells": settings})
+    return config
+
+
 def _fit_module() -> Any:
     path = Path(__file__).with_name("route_b_fit_halves.py")
     spec = importlib.util.spec_from_file_location("route_b_fit_halves", path)
@@ -572,7 +582,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     ctx = {
         "grid": grid,
         "x_grid": np.asarray(grid.x_d),
-        "drawn": cells.draw_cells(load_config(), seed=int(d["cells_seed"])),
+        "drawn": cells.draw_cells(session_config(d), seed=int(d["cells_seed"])),
         "chosen": np.asarray(d["chosen"])[fit.kept_cells(d)],
     }
     # Recomputed here from the saved results, so runs fitted before D-98 get the same reading.
