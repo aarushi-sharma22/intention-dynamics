@@ -378,7 +378,8 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
     reading = fc_reading(fc)
     spans, first_above = reading["spans"], reading["first_above"]
     above_text = (
-        "The smoothed divergence was above the threshold at epochs "
+        "The smoothed divergence was above the threshold at "
+        + ("epoch " if len(spans) == 1 and spans[0][0] == spans[0][1] else "epochs ")
         + ", ".join(f"{a} to {b}" if a != b else f"{a}" for a, b in spans)
         + f" and at or below it at every other epoch up to {ep1[-1]}."
         if spans
@@ -414,7 +415,9 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
         "agree from the first comparison, and the check selects the last model before the "
         "divergence first exceeds the threshold, ignoring the first "
         f"{fc['epoch_offset']} epochs. Settings are the package example's, with terminal time "
-        f"{fc['terminal_time']}.",
+        f"{fc['terminal_time']}. The package's smoothing leaves the last "
+        f"{fc['smoothing_kernel'] // 2} values unsmoothed (fc_base.py, moving_average), so a "
+        "crossing there rests on single models.",
         "",
         f"{above_text} {verdict} Selected epochs: "
         f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. Half 1 "
@@ -593,7 +596,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         for w in meta[1].split()
     )
     lines = [
-        "# Route B: the timed fit",
+        f"# {args.title}",
         "",
         "Draft for Aarushi. This is the toy mouse, not a result about any mouse. The run fits "
         f"NeuralFlow to two_wells at {int(d['k'])} cells under D-92 and D-93: a grid of 16 "
@@ -650,6 +653,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--record", type=Path, default=RUNS / "route_b_timed")
     ap.add_argument("--concurrent", type=int, default=1, help="fits running at once")
+    ap.add_argument("--title", default="Route B: the timed fit")
     args = ap.parse_args(argv)
     text, summary = build(args)
     args.out.parent.mkdir(parents=True, exist_ok=True)

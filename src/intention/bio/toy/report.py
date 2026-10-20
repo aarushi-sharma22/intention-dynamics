@@ -53,7 +53,9 @@ ROUTE_B_LIMITS = (
     "(settings.MINIMUM_D, applied in neuralflow/optimization.py lines 635 to 639), and no "
     "option sets that floor. In Route B's timed fit D reached it by epoch 8 in both halves, "
     "against about 0.021 for the truth, so Route B cannot measure the noise or the lifetime "
-    "at these settings, and lifetimes come from Route A's noise estimate (T-T07).",
+    "at these settings, and lifetimes come from Route A's noise estimate (T-T07). In a "
+    "diagnostic with the floor lowered to 0.001 at runtime, D fell to that floor at the same "
+    "epoch, so the floor is not what keeps the fit from the truth (D-97).",
 )
 KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 
