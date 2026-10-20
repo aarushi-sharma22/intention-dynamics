@@ -11,7 +11,9 @@ reflects at z = -z_bound and z_bound:
   0.05 in z, and again with the fit's own p0 at its last epoch.
 
 The same function scores the fit's models at the stopping epoch and the last epoch, so the
-numbers compare directly with the fit's logged loss. If the truth scores better (lower) than
+numbers compare directly with the fit's logged loss. Those are scores on the half's own
+training trials, which favour the fit, so the other half's fitted models are also scored on
+this half's trials, held out from them. If the truth scores better (lower) than
 the fit, the problem is the optimisation. If the fit scores as well or better, the problem is
 identifiability at these sizes.
 
@@ -79,10 +81,14 @@ def main(argv: list[str]) -> int:
     fr = drawn.rates(z, np.asarray(d["chosen"])[keep]).T  # grid points x cells
     sizes = {"peq": 1, "D": 1, "fr": 1, "p0": 1}
     out: dict[str, Any] = {"landscape": landscape, "sigma": sigma, "D_true": diffusion}
+    results = []
     for h in (0, 1):
         with (run / f"results_half{h}.pkl").open("rb") as f:
-            res = pickle.load(f)
+            results.append(pickle.load(f))
+    for h in (0, 1):
+        res, other = results[h], results[1 - h]
         loss = np.asarray(res["logliks"])[0]
+        other_loss = np.asarray(other["logliks"])[0]
         last, stop = len(loss) - 1, fit.stop_epoch(loss)
         rows = np.flatnonzero(d["half"] == h)
         z0 = np.asarray(d["z_window"])[rows, 0].astype(float)
@@ -106,6 +112,8 @@ def main(argv: list[str]) -> int:
             "truth_fit_p0": score(truth_model(np.asarray(res["p0"][idx_last])[0])),
             "fit_stop": score(fit.model_at(res, stop, grid)[0]),
             "fit_last": score(fit_last),
+            "other_half_fit_stop": score(fit.model_at(other, fit.stop_epoch(other_loss), grid)[0]),
+            "other_half_fit_last": score(fit.model_at(other, len(other_loss) - 1, grid)[0]),
             "logged_stop": float(loss[stop]),
             "logged_last": float(loss[last]),
             "stop_epoch": stop,
