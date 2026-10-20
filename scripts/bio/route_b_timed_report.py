@@ -18,7 +18,6 @@ import importlib.util
 import itertools
 import json
 import pickle
-import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -643,11 +642,12 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8")
     args.record.mkdir(parents=True, exist_ok=True)
-    for name in ("epochs.tsv", "timing.json", "fc.json"):
-        shutil.copy(args.run / name, args.record / f"cpu_{name}")
-    if args.gpu_run:
+    runs = [("cpu", args.run)] + ([("gpu", args.gpu_run)] if args.gpu_run else [])
+    for device, run in runs:
         for name in ("epochs.tsv", "timing.json", "fc.json"):
-            shutil.copy(args.gpu_run / name, args.record / f"gpu_{name}")
+            text = (run / name).read_text(encoding="utf-8")
+            text = text if text.endswith("\n") else text + "\n"
+            (args.record / f"{device}_{name}").write_text(text, encoding="utf-8")
     summary_text = json.dumps(summary, indent=1, default=str) + "\n"
     (args.record / "summary.json").write_text(summary_text, encoding="utf-8")
     print(f"wrote {args.out} and {args.record}")
