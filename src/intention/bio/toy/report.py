@@ -16,7 +16,7 @@ OPENING = (
 )
 
 #: What the toy does not model, each stated as a limit (Stage 1 brief, section 5).
-KNOWN_LIMITS = (
+TOY_LIMITS = (
     "The cells carry no non-selective ramp. A cell's rate depends on the ball's position "
     "and on nothing that grows through the delay on its own.",
     "There is no sequential activity. Every cell's rate depends on the ball's position at "
@@ -34,6 +34,23 @@ KNOWN_LIMITS = (
     "plateau median at the 12 mW peak (D-87). Li's noise was measured only before onset "
     "and on constant-light plateaus, so the line between them is assumed.",
 )
+
+#: Route B's limits, which anyone reproducing it will meet (D-91, D-94, T-T05, T-T06).
+ROUTE_B_LIMITS = (
+    "Route B fits the store only. NeuralFlow cannot fit the constrained rivals without a "
+    "change to its code, so Route B is compared with Route A's single_well and cue_driven "
+    "fits on the same trials (D-91).",
+    "NeuralFlow at commit 508cf7b cannot save a fit to disk. In neuralflow/optimization.py, "
+    "Optimization._save_results (lines 472 to 533) creates save_res['results'] at line 508 "
+    "and writes to save_res['result'] at lines 513 to 526, so the first save raises a "
+    "KeyError, and lines 520 and 524 read the saved parameters from the dict being built. "
+    "Route B passes no save path and logs each epoch itself (T-T05, issue #117).",
+    "NeuralFlow at commit 508cf7b takes no seed for its minibatch order. In "
+    "neuralflow/optimization.py, Optimization.run_optimization (lines 303 to 314) shuffles "
+    "the trials with NumPy's global generator. Route B seeds that generator once per "
+    "half-fit from the grid seed and records the seed (T-T06, issue #117).",
+)
+KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 
 #: Notes printed with the laser threshold sweep.
 SWEEP_NOTES = (

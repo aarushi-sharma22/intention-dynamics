@@ -33,6 +33,7 @@ from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy import cells
 from intention.bio.toy.config import load_config
+from intention.bio.toy.report import ROUTE_B_LIMITS
 from intention.bio.toy.score import match
 
 OUT = REPO_ROOT / "reports" / "toy" / "route_b_timed_fit.md"
@@ -43,6 +44,11 @@ TOLERANCES = (0.15, 0.25, 0.35)
 #: median of a comparison group, in either half.
 MARKEDLY = 1.5
 LOW, HIGH = "sigmoid, low side at frozen edge", "sigmoid, high side at frozen edge"
+#: How near a decoded position must lie to a ridge to count as visiting it, in units of z.
+NEAR = 0.1
+#: My reading of "the ridge is off" (D-94), for Aarushi to change: the fitted ridge nearest
+#: zero is not within this distance of the true ridge, or lies outside the data range.
+RIDGE_TOLERANCE = 0.25
 GROUPS = (LOW, HIGH, "bump", "flat")
 
 
@@ -168,6 +174,25 @@ def half_summary(
         sf, si, _, _ = match(tuple(stable_z), tuple(d["stable"]), tol)
         rf, ri, _, _ = match(tuple(ridges_z), tuple(d["ridges"]), tol)
         recovery[tol] = {"stable_found": sf, "ridges_found": rf, "invented": si + ri}
+    z_decoded = a + b * x  # each decoded position on the true axis
+    lo, hi = (float(v) for v in np.percentile(z_decoded, [1, 99]))
+    ridge = min(ridges_z, key=abs) if ridges_z else None
+    true_ridge = float(d["ridges"][0])
+    ridge_check: dict[str, Any] = {
+        "data_range": [lo, hi],
+        "ridge": ridge,
+        "inside": ridge is not None and lo < ridge < hi,
+        "error": None if ridge is None else abs(ridge - true_ridge),
+        "decoded_near_fitted": (
+            None if ridge is None else float(np.mean(np.abs(z_decoded - ridge) <= NEAR))
+        ),
+        "true_near_true": float(np.mean(np.abs(z - true_ridge) <= NEAR)),
+    }
+    ridge_check["off"] = not (
+        ridge_check["inside"]
+        and ridge_check["error"] is not None
+        and ridge_check["error"] <= RIDGE_TOLERANCE
+    )
     fr = np.asarray(res["fr"][idx])[0]
     line = {"a": float(a), "b": float(b), "z": z}
     rows = tuning_rows(ctx["drawn"], ctx["chosen"], fr, ctx["x_grid"], line)
@@ -180,6 +205,7 @@ def half_summary(
         "stable_z": stable_z,
         "ridges_z": ridges_z,
         "recovery": recovery,
+        "ridge_check": ridge_check,
         "rows": rows,
     }
 
@@ -244,7 +270,7 @@ def _timing_section(ctx: dict[str, Any]) -> list[str]:
 
 def _loss_section(losses: list[dict[int, float]]) -> list[str]:
     out = [
-        "## Loss by epoch",
+        "## (1) Loss by epoch",
         "",
         "NeuralFlow's training loss, the negative log-likelihood, after each epoch.",
         "",
@@ -267,18 +293,8 @@ def _loss_section(losses: list[dict[int, float]]) -> list[str]:
     return out
 
 
-def _fit_sections(d: Any, fc: dict[str, Any], halves: list[dict[str, Any]]) -> list[str]:
-    crossed = fc["threshold_crossed"]
+def _fit_sections(d: Any, halves: list[dict[str, Any]]) -> list[str]:
     out = [
-        "## Feature consistency",
-        "",
-        f"The two halves' models were compared at the package example's settings (JS threshold "
-        f"{fc['JS_thres']}, stride {fc['FC_stride']}, smoothing {fc['smoothing_kernel']}, epoch "
-        f"offset {fc['epoch_offset']}, terminal time {fc['terminal_time']}). The threshold was "
-        f"{'crossed' if crossed else 'not crossed, so the method returns the last model'}. "
-        f"Selected epochs: {halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. "
-        f"Half 1 {'is' if fc['invert_half1'] else 'is not'} the mirror image of half 0.",
-        "",
         "## Recovery of two_wells",
         "",
         "Each half's latent is mapped onto the true z by the least-squares line from the decoded "
@@ -303,6 +319,80 @@ def _fit_sections(d: Any, fc: dict[str, Any], halves: list[dict[str, Any]]) -> l
         out.append(
             f"| {h} | {half['epoch']} | {half['a']:.3f} + {half['b']:.3f} x | {half['r2']:.3f} | "
             f"{stable} | {ridges} | " + " | ".join(found) + " |"
+        )
+    return out
+
+
+def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list[str]:
+    """When the two halves' potentials agreed under the package's feature-consistency check."""
+    js, ep1, ep2 = fc["JS"], fc["min_inds_1"], fc["min_inds_2"]
+    thres, n = fc["JS_thres"], len(fc["min_inds_1"])
+    above = [i for i in range(n) if js[i] > thres and ep1[i] >= fc["epoch_offset"]]
+    first_above = ep1[above[0]] if above else None
+    below_from = next((ep1[i] for i in range(n) if all(v <= thres for v in js[i:n])), None)
+    if first_above is not None:
+        verdict = (
+            f"The divergence first exceeded the threshold at epoch {first_above}, so the check "
+            "selects the model just before it."
+        )
+    else:
+        verdict = (
+            "The divergence stayed at or below the threshold at every compared epoch up to "
+            f"{ep1[-1]}, so the halves never parted and the check returns the last model, as "
+            "the package does when its threshold is not crossed."
+        )
+    out = [
+        "## (2) When the two halves' potentials agreed",
+        "",
+        "The package's feature-consistency check compares each saved model of half 0 with the "
+        f"half-1 models of nearby feature complexity (stride {fc['FC_stride']}) and keeps the "
+        "smallest Jensen-Shannon divergence between them, smoothed over "
+        f"{fc['smoothing_kernel']} models. The halves count as agreeing while the divergence "
+        f"stays at or below {thres}. Both halves start from the same initial model, so they "
+        "agree from the first comparison, and the check selects the last model before the "
+        "divergence first exceeds the threshold, ignoring the first "
+        f"{fc['epoch_offset']} epochs. Settings are the package example's, with terminal time "
+        f"{fc['terminal_time']}.",
+        "",
+        f"Agreement from epoch {below_from} onwards. {verdict} Selected epochs: "
+        f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. Half 1 "
+        f"{'is' if fc['invert_half1'] else 'is not'} the mirror image of half 0.",
+        "",
+        "| Half 0 epoch | Matched half 1 epoch | Divergence (smoothed) |",
+        "|---|---|---|",
+    ]
+    shown = sorted(set(range(0, n, 5)) | {n - 1})
+    out += [f"| {ep1[i]} | {ep2[i]} | {js[i]:.6f} |" for i in shown]
+    return out
+
+
+def _ridge_section(d: Any, halves: list[dict[str, Any]]) -> list[str]:
+    """Whether the fitted ridge sits inside the data range, against the truth."""
+    true_ridge = float(d["ridges"][0])
+    out = [
+        "## (3) The ridge against the data",
+        "",
+        "The fitted ridge is the interior maximum of the potential nearest zero, mapped onto the "
+        "true z. The data range is the 1st to 99th percentile of the half's decoded positions on "
+        f"the same axis. The true ridge is at {true_ridge:g}. Visits count the share of decoded "
+        f"positions within {NEAR} of the fitted ridge, and of true positions within {NEAR} of the "
+        "true ridge. My reading of the ridge being off, for Aarushi to change: not within "
+        f"{RIDGE_TOLERANCE} of the truth, or outside the data range.",
+        "",
+        "| Half | Data range (z) | Fitted ridge (z) | Inside | Error | Decoded visits | "
+        "True visits | Off |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for h, half in enumerate(halves):
+        c = half["ridge_check"]
+        ridge = "none" if c["ridge"] is None else f"{c['ridge']:.3f}"
+        err = "none" if c["error"] is None else f"{c['error']:.3f}"
+        near = c["decoded_near_fitted"]
+        visits = "none" if near is None else f"{near:.3f}"
+        lo, hi = c["data_range"]
+        out.append(
+            f"| {h} | {lo:.3f} to {hi:.3f} | {ridge} | {'yes' if c['inside'] else 'no'} | "
+            f"{err} | {visits} | {c['true_near_true']:.3f} | {'yes' if c['off'] else 'no'} |"
         )
     return out
 
@@ -415,15 +505,23 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2].removeprefix('seeds ')}. Report built at "
         f"{git_commit(REPO_ROOT)[:7]}. NeuralFlow at 508cf7b.",
         "",
+        *_loss_section(losses),
+        "",
+        *_agreement_section(fc, halves),
+        "",
+        *_ridge_section(d, halves),
+        "",
+        *_fit_sections(d, halves),
+        "",
+        *_tuning_section(halves, cmp),
+        "",
         *_timing_section(
             {"timing": timing, "gpu": gpu, "epoch_s": epoch_times(run / "iterations.log")}
         ),
         "",
-        *_loss_section(losses),
+        "## Known limits",
         "",
-        *_fit_sections(d, fc, halves),
-        "",
-        *_tuning_section(halves, cmp),
+        *[f"- {limit}" for limit in ROUTE_B_LIMITS],
     ]
     summary = {
         "timing": timing,
