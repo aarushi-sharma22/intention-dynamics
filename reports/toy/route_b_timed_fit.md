@@ -2,7 +2,7 @@
 
 Draft for Aarushi. This is the toy mouse, not a result about any mouse. The run fits NeuralFlow to two_wells at 100 cells under D-92 and D-93: a grid of 16 elements, no line search on C, C out of Adam's update, the line search on D at the package example's epochs, 50 epochs and the example's feature-consistency settings. Both halves run one after the other in one process, with no other fit running.
 
-Input: landscape=two_wells trials=400 sigma=0.3 grid_seed=0 k=100. revision=d9a3bda config_hash=aab70fa2b78d259e. Seeds: session=789687700 cells=2744794161 subsample=3943522603 split=3011236523 minibatch=[1062175658, 4013098096]. Report built at c879770. NeuralFlow at 508cf7b.
+Input: landscape=two_wells trials=400 sigma=0.3 grid_seed=0 k=100. revision=d9a3bda config_hash=aab70fa2b78d259e. Seeds: session=789687700 cells=2744794161 subsample=3943522603 split=3011236523 minibatch=[1062175658, 4013098096]. Report built at 86d53cb. NeuralFlow at 508cf7b.
 
 ## (1) Loss by epoch
 
@@ -70,20 +70,62 @@ Half 1: the last 10 epochs moved the loss by -56.1, which is 2.7% of its whole c
 
 The package's feature-consistency check compares each saved model of half 0 with the half-1 models of nearby feature complexity (stride 5) and keeps the smallest Jensen-Shannon divergence between them, smoothed over 10 models. The halves count as agreeing while the divergence stays at or below 0.0015. Both halves start from the same initial model, so they agree from the first comparison, and the check selects the last model before the divergence first exceeds the threshold, ignoring the first 4 epochs. Settings are the package example's, with terminal time 1.0.
 
-The smoothed divergence was above the threshold at epochs 20 to 30 and at or below it at every other epoch up to 50. The divergence first exceeded the threshold at epoch 20, so the check selects the model just before it. Selected epochs: 19 for half 0 and 19 for half 1. Half 1 is not the mirror image of half 0.
+The smoothed divergence was above the threshold at epochs 20 to 30 and at or below it at every other epoch up to 50. The divergence first exceeded the threshold at epoch 20, so the check selects the model just before it. The divergence then fell back below the threshold, so the check selected an epoch before a transient divergence. The package's rule assumes a single divergence. For information only, the last epoch below the threshold is 50, which the rule proposed for Charlie's review would select (D-95). The package's rule is unchanged. Selected epochs: 19 for half 0 and 19 for half 1. Half 1 is not the mirror image of half 0.
+
+The full curve, one row per saved epoch:
 
 | Half 0 epoch | Matched half 1 epoch | Divergence (smoothed) |
 |---|---|---|
 | 0 | 0 | 0.000018 |
+| 1 | 1 | 0.000020 |
+| 2 | 4 | 0.000027 |
+| 3 | 4 | 0.000028 |
+| 4 | 4 | 0.000030 |
 | 5 | 6 | 0.000033 |
+| 6 | 5 | 0.000037 |
+| 7 | 5 | 0.000034 |
+| 8 | 8 | 0.000031 |
+| 9 | 9 | 0.000029 |
 | 10 | 10 | 0.000029 |
+| 11 | 11 | 0.000030 |
+| 12 | 12 | 0.000026 |
+| 13 | 12 | 0.000028 |
+| 14 | 14 | 0.000030 |
 | 15 | 15 | 0.000029 |
+| 16 | 16 | 0.000027 |
+| 17 | 16 | 0.000028 |
+| 18 | 18 | 0.000029 |
+| 19 | 19 | 0.001174 |
 | 20 | 20 | 0.002045 |
+| 21 | 20 | 0.002748 |
+| 22 | 21 | 0.003301 |
+| 23 | 45 | 0.003665 |
+| 24 | 43 | 0.003920 |
 | 25 | 42 | 0.003920 |
+| 26 | 41 | 0.003922 |
+| 27 | 39 | 0.003954 |
+| 28 | 38 | 0.003955 |
+| 29 | 28 | 0.002810 |
 | 30 | 29 | 0.001941 |
+| 31 | 34 | 0.001237 |
+| 32 | 31 | 0.000684 |
+| 33 | 32 | 0.000322 |
+| 34 | 34 | 0.000067 |
 | 35 | 34 | 0.000068 |
+| 36 | 35 | 0.000067 |
+| 37 | 36 | 0.000066 |
+| 38 | 38 | 0.000128 |
+| 39 | 38 | 0.000239 |
 | 40 | 39 | 0.000239 |
+| 41 | 37 | 0.000242 |
+| 42 | 36 | 0.000244 |
+| 43 | 35 | 0.000242 |
+| 44 | 43 | 0.000243 |
 | 45 | 44 | 0.000244 |
+| 46 | 46 | 0.000042 |
+| 47 | 46 | 0.000027 |
+| 48 | 48 | 0.000055 |
+| 49 | 48 | 0.000033 |
 | 50 | 49 | 0.000034 |
 
 ## (3) The ridge against the data
@@ -101,8 +143,10 @@ Each half's latent is mapped onto the true z by the least-squares line from the 
 
 | Half | Epoch | Map z = a + b x | R squared | Stable points (z) | Ridges (z) | Within 0.15 | Within 0.25 | Within 0.35 |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 19 | -0.035 + 1.460 x | 0.967 | -1.350 | -0.046 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 1 of 2, ridge 1 of 1, invented 0 |
-| 1 | 19 | -0.015 + 1.466 x | 0.966 | -1.370 | -0.015 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 |
+| 0 | 19 (selected) | -0.035 + 1.460 x | 0.967 | -1.350 | -0.046 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 1 of 2, ridge 1 of 1, invented 0 |
+| 0 | 50 (last) | -0.033 + 1.492 x | 0.962 | -0.965 | -0.045 | bottoms 1 of 2, ridge 1 of 1, invented 0 | bottoms 1 of 2, ridge 1 of 1, invented 0 | bottoms 1 of 2, ridge 1 of 1, invented 0 |
+| 1 | 19 (selected) | -0.015 + 1.466 x | 0.966 | -1.370 | -0.015 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 | bottoms 0 of 2, ridge 1 of 1, invented 1 |
+| 1 | 50 (last) | -0.017 + 1.484 x | 0.955 | -1.389, -0.944 | -1.277, -0.017 | bottoms 1 of 2, ridge 1 of 1, invented 2 | bottoms 1 of 2, ridge 1 of 1, invented 2 | bottoms 1 of 2, ridge 1 of 1, invented 2 |
 
 ## Noise
 
@@ -112,6 +156,11 @@ NeuralFlow's latent moves as dx = D F(x) dt + sqrt(2 D) dW, and the toy's ball a
 |---|---|---|---|
 | 0 | 0.0100 | 8 | 0.0211 |
 | 1 | 0.0100 | 8 | 0.0209 |
+
+D's path, after each epoch:
+
+- Half 0: epoch 0 1.0000, epoch 1 0.4309, epoch 2 0.2989, epoch 3 0.2783, epoch 4 0.2522, epoch 5 0.1469, epoch 6 0.2184, epoch 7 0.1857, epoch 8 0.0100, epoch 9 0.0100, epoch 10 0.0100, epoch 20 0.0100, epoch 30 0.0100, epoch 40 0.0100, epoch 50 0.0100.
+- Half 1: epoch 0 1.0000, epoch 1 0.3882, epoch 2 0.2621, epoch 3 0.2148, epoch 4 0.2333, epoch 5 0.2144, epoch 6 0.1394, epoch 7 0.0381, epoch 8 0.0100, epoch 9 0.0100, epoch 10 0.0100, epoch 20 0.0100, epoch 30 0.0100, epoch 40 0.0100, epoch 50 0.0100.
 
 ## The cost of freezing C
 
@@ -256,3 +305,4 @@ Seconds per epoch on the CPU, from NeuralFlow's own timestamps. The line search 
 - Route B fits the store only. NeuralFlow cannot fit the constrained rivals without a change to its code, so Route B is compared with Route A's single_well and cue_driven fits on the same trials (D-91).
 - NeuralFlow at commit 508cf7b cannot save a fit to disk. In neuralflow/optimization.py, Optimization._save_results (lines 472 to 533) creates save_res['results'] at line 508 and writes to save_res['result'] at lines 513 to 526, so the first save raises a KeyError, and lines 520 and 524 read the saved parameters from the dict being built. Route B passes no save path and logs each epoch itself (T-T05, issue #117).
 - NeuralFlow at commit 508cf7b takes no seed for its minibatch order. In neuralflow/optimization.py, Optimization.run_optimization (lines 303 to 314) shuffles the trials with NumPy's global generator. Route B seeds that generator once per half-fit from the grid seed and records the seed (T-T06, issue #117).
+- NeuralFlow at commit 508cf7b clips the noise D at 0.01 after every gradient step (settings.MINIMUM_D, applied in neuralflow/optimization.py lines 635 to 639), and no option sets that floor. In Route B's timed fit D reached it by epoch 8 in both halves, against about 0.021 for the truth, so Route B cannot measure the noise or the lifetime at these settings, and lifetimes come from Route A's noise estimate (T-T07).
