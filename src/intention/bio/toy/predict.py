@@ -7,11 +7,12 @@ model uses the fitted spline drift, held at its edge values outside the range, a
 noise interpolated between bins. The single-well rival uses drift -k z, and the
 cue-driven rival one constant drift per trial side, both with the pooled noise.
 
-For a silenced trial, the switch probability is the fraction of runs that end on the
-side of the reference opposite the trial's position at light onset. The reference is the
-fitted ridge nearest zero for the store, or zero for the rivals and for a store fit
-without a ridge. Runs start at the measured light-off with the mean position over the
-read window that follows it.
+For a silenced trial, each run is classified by the truth's rule into rewind, pause,
+recover or switch, and the switch probability is the share of runs classified switch
+(D-91). Recover and switch compare the run's side of the reference with the trial's side
+at light onset. The reference is the fitted ridge nearest zero for the store, or zero for
+the rivals and for a store fit without a ridge. Runs start at the measured light off with
+the mean position over the read window that follows it.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import numpy as np
 import numpy.typing as npt
 
 from intention.bio.toy.routes.projection import Fit
+from intention.bio.toy.simulate import SILENCED_CLASSES
 
 Array = npt.NDArray[np.float64]
 MODELS = ("store", "single_well", "cue_driven")
@@ -82,28 +84,53 @@ def forward(
     return z
 
 
-def switch_probability(
+def class_probabilities(
     fit: Fit,
     model: str,
     start: Array,
     *,
     start_s: Array,
     onset: Array,
+    origin: Array,
     side: npt.NDArray[np.int8],
     go_s: float,
     dt: float,
     runs: int,
     seed: int,
+    rewind_within: float,
+    pause_within: float,
 ) -> tuple[Array, bool]:
-    """Each trial's predicted switch probability, and whether a fitted ridge was the
-    reference. ``onset`` is the fitted position at light onset."""
+    """Each trial's share of runs in each class of ``SILENCED_CLASSES``, shape (trials, 4),
+    and whether a fitted ridge was the reference (D-91).
+
+    Every run is classified by the truth's rule in the fit's own coordinates: rewind when
+    it ends within ``rewind_within`` of ``origin``, the trial's fitted position at sample
+    onset, otherwise pause when it ends within ``pause_within`` of zero, otherwise recover
+    or switch by its side of the reference against the trial's side at light onset.
+    """
     ref, ridge = reference(fit, model)
     ends = forward(
         fit, model, start, start_s=start_s, side=side, go_s=go_s, dt=dt, runs=runs, seed=seed
     )
-    before = np.where(np.asarray(onset) >= ref, 1, -1)
+    before = np.where(np.asarray(onset) >= ref, 1, -1)[:, None]
     after = np.where(ends >= ref, 1, -1)
-    return (after != before[:, None]).mean(axis=1), ridge
+    rewind = np.abs(ends - np.asarray(origin)[:, None]) < rewind_within
+    pause = ~rewind & (np.abs(ends) < pause_within)
+    rest = ~rewind & ~pause
+    shares = [rewind, pause, rest & (after == before), rest & (after != before)]
+    return np.stack([s.mean(axis=1) for s in shares], axis=1), ridge
+
+
+def confusion(true: npt.ArrayLike, probabilities: Array) -> list[list[int]]:
+    """Counts of true class (rows) against predicted class (columns), each in the order of
+    ``SILENCED_CLASSES``. A trial's predicted class is the one with most runs, the earlier
+    class on a tie."""
+    true_index = [SILENCED_CLASSES.index(str(t)) for t in np.asarray(true)]
+    predicted = np.argmax(probabilities, axis=1)
+    out = [[0] * len(SILENCED_CLASSES) for _ in SILENCED_CLASSES]
+    for t, p in zip(true_index, predicted.tolist(), strict=True):
+        out[t][p] += 1
+    return out
 
 
 def log_likelihood(p: Array, switched: npt.NDArray[np.bool_], runs: int) -> float:

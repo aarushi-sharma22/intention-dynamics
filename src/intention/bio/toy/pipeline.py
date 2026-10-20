@@ -10,6 +10,7 @@ the configuration's hash, the seeds of its parts and the training split.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -74,6 +75,7 @@ class _Context:
     window: np.ndarray
     lights: list[dict[str, float] | str]
     silenced_rows: np.ndarray
+    halves: dict[str, list[int]]
     true_life: tuple[float, int] | None = None
 
     @property
@@ -124,6 +126,7 @@ def run_session(
     starts = np.arange(z_true.shape[1]) * st.bin_s
     window = np.flatnonzero((starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9))
     silenced_rows = np.flatnonzero(session.silenced)
+    halves = silenced_halves(session, seed_for(grid_seed, "silenced_split", *tags))
     lights: list[dict[str, float] | str] = []
     if landscape in plan.predict_on or any(r == "A-plus" for r, _ in plan.variants):
         default_noise, _ = laser.noise_models(config)
@@ -134,7 +137,7 @@ def run_session(
     # The truth of a changing landscape is taken at the middle of the fit's window.
     ctx = _Context(
         config, plan, session, grid_seed, tags, go - st.window_s / 2, z_true, window,
-        lights, silenced_rows,
+        lights, silenced_rows, halves,
     )  # fmt: skip
     truth = ctx.truth()
     shared = {
@@ -146,6 +149,7 @@ def run_session(
         "g": session.g,
         "outcomes": _outcomes(session),
         "cap": _cap(drawn, config.z_bound),
+        "silenced_split": halves,
         "truth": {
             "at_s": ctx.truth_at,
             "stable": list(truth.stable),
@@ -170,7 +174,7 @@ def run_session(
             if key not in fits:
                 fits[key] = fit_variant(
                     config, session, mine, lights, route=route, light_off=light_off,
-                    settings=st, split_seed=split_seed,
+                    settings=st, split_seed=split_seed, fit_rows=halves["fit"],
                 )  # fmt: skip
             fit = fits[key]
             record = run_record(
@@ -184,6 +188,19 @@ def run_session(
     return records
 
 
+def silenced_halves(session: Session, seed: int) -> dict[str, list[int]]:
+    """The silenced trials split into a fit half and a score half, each side's silenced
+    trials divided at random, the fit half taking the smaller part of an odd count (D-91)."""
+    rng = np.random.default_rng(seed)
+    fit_rows, score_rows = [], []
+    for s in (1, -1):
+        rows = rng.permutation(np.flatnonzero(session.silenced & (session.side == s)))
+        half = rows.size // 2
+        fit_rows += rows[:half].tolist()
+        score_rows += rows[half:].tolist()
+    return {"fit": sorted(fit_rows), "score": sorted(score_rows)}
+
+
 def fit_variant(
     config: ToyConfig,
     session: Session,
@@ -194,17 +211,20 @@ def fit_variant(
     light_off: str,
     settings: projection.Settings,
     split_seed: int,
+    fit_rows: Collection[int] | None = None,
 ) -> projection.Fit:
     """Route A, or A-plus with each read silenced trial's measured light off. A-plus takes
     the silenced trials' positions through ``counts`` and their light off through ``lights``,
-    and no outcome of a silenced trial."""
+    and no outcome of a silenced trial. With ``fit_rows``, only those silenced trials'
+    recovery paths enter, the fit half of D-91."""
     recovery = None
     if route == "A-plus":
         rows = np.flatnonzero(session.silenced).tolist()
+        allowed = set(rows if fit_rows is None else fit_rows)
         recovery = {
             row: light[light_off]
             for row, light in zip(rows, lights, strict=True)
-            if not isinstance(light, str)
+            if not isinstance(light, str) and row in allowed
         }
     elif route != "A":
         raise ValueError(f"unknown route {route!r}")
@@ -297,11 +317,14 @@ def _lifetimes(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
 
 
 def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> dict[str, Any]:
-    """Predicted switch probabilities of the store and both rivals on the silenced trials
-    whose fake trace rule C6 read, scored against whether each trial switched."""
+    """Predicted class shares of the store and both rivals on the score half's silenced
+    trials whose fake trace rule C6 read, scored against each trial's outcome (D-91)."""
     plan, st = ctx.plan, ctx.plan.settings
     n_bins = fit.z.shape[1]
+    scored = set(ctx.halves["score"])
     read = [(int(r), x) for r, x in zip(ctx.silenced_rows, ctx.lights, strict=True)]
+    read = [(r, x) for r, x in read if r in scored]
+    unread = sum(isinstance(x, str) for _, x in read)
     read = [(r, x) for r, x in read if not isinstance(x, str)]
     rows = np.array([r for r, _ in read], dtype=np.int64)
     off = np.array([x[light_off] for _, x in read if not isinstance(x, str)])
@@ -312,31 +335,39 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> di
         last = _bins(t_off + plan.read_s - 1e-9, st.bin_s, n_bins) if plan.read_s else first
         start.append(float(fit.z[row, first : last + 1].mean()))
         at_onset.append(float(fit.z[row, _bins(t_on, st.bin_s, n_bins)]))
-    switched = ctx.session.outcome[rows] == "switch"
+    true = ctx.session.outcome[rows]
+    switched = true == "switch"
     cfg = ctx.config
     out: dict[str, Any] = {
         "light_off": light_off,
         "read_s": plan.read_s,
         "trials": int(rows.size),
-        "unread": len(ctx.lights) - len(read),
+        "unread": unread,
+        "true_class": true.tolist(),
         "switched": switched.astype(int).tolist(),
     }
     for m, model in enumerate(predict.MODELS):
-        p, ridge = predict.switch_probability(
+        shares, ridge = predict.class_probabilities(
             fit,
             model,
             np.array(start),
             start_s=off,
             onset=np.array(at_onset),
+            origin=fit.z[rows, 0],
             side=ctx.session.side[rows],
             go_s=cfg.trial.sample_s + cfg.trial.delay_s,
             dt=cfg.dt_s,
             runs=plan.runs,
             seed=seed_for(ctx.grid_seed, "forward", *ctx.tags, k, m),
+            rewind_within=cfg.outcome.rewind_within,
+            pause_within=cfg.outcome.pause_within,
         )
+        p = shares[:, SILENCED_CLASSES.index("switch")]
         out[model] = {
+            "classes": np.round(shares, 4).tolist(),
             "p": p.tolist(),
             "log_likelihood": predict.log_likelihood(p, switched, plan.runs),
+            "confusion": predict.confusion(true, shares),
             "ridge_reference": ridge,
         }
     return out

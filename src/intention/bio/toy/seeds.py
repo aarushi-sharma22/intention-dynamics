@@ -17,6 +17,7 @@ TAGS = {
     "forward": 5,
     "laser": 6,
     "lifetime": 7,
+    "silenced_split": 8,
 }
 
 

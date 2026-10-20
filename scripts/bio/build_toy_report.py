@@ -224,18 +224,23 @@ def build(tag: str) -> str:
         "projection's axis by a line fitted to the true z, used for scoring only. On "
         "two_wells_deepening the truth is the landscape at the middle of the fit's window.",
         "",
-        "A-plus adds to the drift fit the recovery phase of every silenced trial, the pairs "
-        "from the first bin that starts at or after its measured light off to the go cue, "
-        "from positions only. A test shows its drift estimate is unchanged when the silenced "
-        "trials' simulated outcomes are shuffled. The silenced trials that A-plus scores are "
-        "the same trials whose recovery phases enter its drift estimate, so its switching "
-        "numbers are in sample. The real-data test will need those trials split.",
+        "Each session's silenced trials split at random, equal by side, into a fit half and "
+        "a score half, and every record lists the split (D-91). A-plus adds to the drift fit "
+        "the recovery phase of each fit-half trial, the pairs from the first bin that starts "
+        "at or after its measured light off to the go cue, from positions only. Tests show its "
+        "drift estimate is unchanged when the silenced trials' simulated outcomes are "
+        "shuffled, and that it reads no score-half trial. Switching is scored on the score "
+        "half only, for every variant.",
         "",
         "The switching prediction gives each silenced trial a fake raised-cosine trace at the "
         "default noise, reads it with rule C6, takes the fitted position over the 50 ms after "
         "the measured light off, and runs 1,000 forward runs from there to the go cue under "
-        "each model. A trial's predicted probability is the fraction of runs that end across "
-        "the reference from its position at light onset.",
+        "each model. Each run is classified by the truth's rule in the fit's own coordinates "
+        "(D-91): rewind when it ends within 0.2 of the trial's fitted position at sample "
+        "onset, otherwise pause when it ends within 0.2 of zero, otherwise recover or switch "
+        "by its side of the reference against the trial's side at light onset. A trial's "
+        "predicted switch probability is its share of runs classified switch, and its "
+        "predicted class is the class with most runs.",
         "",
         "## The ridge and the switching prediction on two_wells",
         "",
@@ -304,6 +309,10 @@ def build(tag: str) -> str:
             f"### {route}, light off at {LIGHT[light_off]}",
             "",
             report.switching_table(mine),
+            "Four-class confusion, pooled per cell count. Each cell gives, for one true class, "
+            "the trials predicted rewind / pause / recover / switch.",
+            "",
+            report.confusion_table(mine),
             report.calibration_table(mine),
         ]
     parts += [
@@ -339,19 +348,28 @@ def build(tag: str) -> str:
     lean = [report.overprediction(_of(two_wells, r, o)) for r, o in _variants(two_wells)]
     means = [v for x in lean for m, v in x.items() if m in MODELS]
     parts += [
-        "Every model over-predicts switching on two_wells. Over the silenced trials, the mean "
-        f"predicted probability lies between {min(means):.2f} and {max(means):.2f} across "
-        f"models and variants, against an observed switch fraction of {lean[0]['observed']:.2f}. "
-        "A proposal: a forward run counts as a switch whenever it ends across the reference, "
-        "while the true class excludes the trials that end within 0.2 of their start or of "
-        f"zero, the rewind and pause trials, which are {lean[0]['rewind_or_pause']:.0%} of "
-        "the silenced trials here.",
+        "With the runs classified like the truth, the mean predicted switch probability on "
+        f"two_wells lies between {min(means):.2f} and {max(means):.2f} across models and "
+        f"variants, against an observed switch fraction of {lean[0]['observed']:.2f} on the "
+        "scored trials. In the run at dd6f1d6, before D-91, every run that ended across the "
+        "reference counted as a switch, and the predictions lay between 0.44 and 0.49 against "
+        "0.26.",
         "",
     ]
     parts += [
         "## Decision recommendations",
         "",
         report.decisions_markdown(),
+        "## Four-class confusion of the store per grid cell",
+        "",
+        "Each cell gives, for one true class, the scored trials the store predicted rewind / "
+        "pause / recover / switch. The rivals' confusions per grid cell are in the records.",
+        "",
+        *[
+            f"### {route}, light off at {LIGHT[light_off]}\n\n"
+            + report.confusion_grid(_of(two_wells, route, light_off))
+            for route, light_off in _variants(two_wells)
+        ],
         "## Route comparison",
         "",
         "Route B is not built yet. It comes next, after its boundary conditions are recorded "
@@ -364,8 +382,8 @@ def build(tag: str) -> str:
         f"{above:,} ({above / cells:.1%}) have a baseline above the cap and {reach:,} "
         f"({reach / cells:.1%}) reach it somewhere on [-1.5, 1.5], where the cap flattens "
         "their tuning.",
-        "- A-plus's switching numbers are in sample, because the silenced trials it scores "
-        "also feed its drift estimate.",
+        "- Switching is scored on half the silenced trials of each session, so its counts "
+        "are half what the whole set would give (D-91).",
         "",
     ]
     return "\n".join(parts)
