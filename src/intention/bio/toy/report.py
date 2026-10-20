@@ -49,6 +49,11 @@ ROUTE_B_LIMITS = (
     "neuralflow/optimization.py, Optimization.run_optimization (lines 303 to 314) shuffles "
     "the trials with NumPy's global generator. Route B seeds that generator once per "
     "half-fit from the grid seed and records the seed (T-T06, issue #117).",
+    "NeuralFlow at commit 508cf7b clips the noise D at 0.01 after every gradient step "
+    "(settings.MINIMUM_D, applied in neuralflow/optimization.py lines 635 to 639), and no "
+    "option sets that floor. In Route B's timed fit D reached it by epoch 8 in both halves, "
+    "against about 0.021 for the truth, so Route B cannot measure the noise or the lifetime "
+    "at these settings, and lifetimes come from Route A's noise estimate (T-T07).",
 )
 KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 

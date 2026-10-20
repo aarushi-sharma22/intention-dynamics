@@ -154,13 +154,11 @@ def epoch_times(log: Path) -> list[list[float]]:
     return [[(b[1] - a[1]).total_seconds() for a, b in itertools.pairwise(half)] for half in starts]
 
 
-def half_summary(
-    fit: Any, d: Any, h: int, *, res: dict[str, Any], fc: dict[str, Any], ctx: dict[str, Any]
+def points_at(
+    fit: Any, d: Any, h: int, *, res: dict[str, Any], epoch: int, ctx: dict[str, Any]
 ) -> dict[str, Any]:
-    """Map, recovery and tuning rows of one half at its selected epoch."""
-    epoch = fc[f"selected_epoch_half{h}"]
-    if epoch is None:
-        epoch = int(np.asarray(res["iter_num"])[-1])
+    """One half's model after ``epoch`` epochs: its map onto the true z, its stable points
+    and ridges on that axis, and how many of the truth's it finds."""
     model, idx = model_at(res, epoch, ctx["grid"])
     x, z = decode(fit, d, h, model)
     b, a = np.polyfit(x, z, 1)
@@ -175,9 +173,34 @@ def half_summary(
         sf, si, _, _ = match(tuple(stable_z), tuple(d["stable"]), tol)
         rf, ri, _, _ = match(tuple(ridges_z), tuple(d["ridges"]), tol)
         recovery[tol] = {"stable_found": sf, "ridges_found": rf, "invented": si + ri}
+    return {
+        "epoch": epoch,
+        "idx": idx,
+        "x": x,
+        "z": z,
+        "a": float(a),
+        "b": float(b),
+        "r2": float(r2),
+        "D": diffusion,
+        "stable_z": stable_z,
+        "ridges_z": ridges_z,
+        "recovery": recovery,
+    }
+
+
+def half_summary(
+    fit: Any, d: Any, h: int, *, res: dict[str, Any], fc: dict[str, Any], ctx: dict[str, Any]
+) -> dict[str, Any]:
+    """Map, recovery, ridge check and tuning rows of one half at its selected epoch, and its
+    map and recovery at the last epoch."""
+    last = int(np.asarray(res["iter_num"])[-1])
+    epoch = fc[f"selected_epoch_half{h}"]
+    sel = points_at(fit, d, h, res=res, epoch=last if epoch is None else epoch, ctx=ctx)
+    final = sel if sel["epoch"] == last else points_at(fit, d, h, res=res, epoch=last, ctx=ctx)
+    a, b, x, z = sel["a"], sel["b"], sel["x"], sel["z"]
     z_decoded = a + b * x  # each decoded position on the true axis
     lo, hi = (float(v) for v in np.percentile(z_decoded, [1, 99]))
-    ridge = min(ridges_z, key=abs) if ridges_z else None
+    ridge = min(sel["ridges_z"], key=abs) if sel["ridges_z"] else None
     true_ridge = float(d["ridges"][0])
     ridge_check: dict[str, Any] = {
         "data_range": [lo, hi],
@@ -196,19 +219,14 @@ def half_summary(
     )
     d_path = [float(np.ravel(v)[0]) for v in res["D"]]
     at_floor = next((e for e, v in enumerate(d_path) if v <= MINIMUM_D * (1 + 1e-9)), None)
-    fr = np.asarray(res["fr"][idx])[0]
-    line = {"a": float(a), "b": float(b), "z": z}
-    rows = tuning_rows(ctx["drawn"], ctx["chosen"], fr, ctx["x_grid"], line)
+    fr = np.asarray(res["fr"][sel["idx"]])[0]
+    rows = tuning_rows(ctx["drawn"], ctx["chosen"], fr, ctx["x_grid"], {"a": a, "b": b, "z": z})
+    keep = ("epoch", "a", "b", "r2", "D", "stable_z", "ridges_z", "recovery")
     return {
-        "epoch": epoch,
-        "a": float(a),
-        "b": float(b),
-        "r2": float(r2),
-        "D": diffusion,
-        "stable_z": stable_z,
-        "ridges_z": ridges_z,
-        "recovery": recovery,
+        **{k: sel[k] for k in keep},
+        "final": {k: final[k] for k in keep},
         "ridge_check": ridge_check,
+        "D_path": d_path,
         "D_first_at_floor": at_floor,
         "rows": rows,
     }
@@ -313,26 +331,29 @@ def _fit_sections(d: Any, halves: list[dict[str, Any]]) -> list[str]:
         "|---|---|---|---|---|---|" + "---|" * len(TOLERANCES),
     ]
     for h, half in enumerate(halves):
-        found = [
-            f"bottoms {r['stable_found']} of 2, ridge {r['ridges_found']} of 1, "
-            f"invented {r['invented']}"
-            for r in (half["recovery"][t] for t in TOLERANCES)
-        ]
-        stable = ", ".join(f"{v:.3f}" for v in half["stable_z"]) or "none"
-        ridges = ", ".join(f"{v:.3f}" for v in half["ridges_z"]) or "none"
-        out.append(
-            f"| {h} | {half['epoch']} | {half['a']:.3f} + {half['b']:.3f} x | {half['r2']:.3f} | "
-            f"{stable} | {ridges} | " + " | ".join(found) + " |"
-        )
+        points = [half] if half["final"]["epoch"] == half["epoch"] else [half, half["final"]]
+        for pt in points:
+            found = [
+                f"bottoms {r['stable_found']} of 2, ridge {r['ridges_found']} of 1, "
+                f"invented {r['invented']}"
+                for r in (pt["recovery"][t] for t in TOLERANCES)
+            ]
+            stable = ", ".join(f"{v:.3f}" for v in pt["stable_z"]) or "none"
+            ridges = ", ".join(f"{v:.3f}" for v in pt["ridges_z"]) or "none"
+            label = "selected" if pt is half else "last"
+            out.append(
+                f"| {h} | {pt['epoch']} ({label}) | {pt['a']:.3f} + {pt['b']:.3f} x | "
+                f"{pt['r2']:.3f} | {stable} | {ridges} | " + " | ".join(found) + " |"
+            )
     return out
 
 
-def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list[str]:
-    """When the two halves' potentials agreed under the package's feature-consistency check."""
-    js, ep1, ep2 = fc["JS"], fc["min_inds_1"], fc["min_inds_2"]
+def fc_reading(fc: dict[str, Any]) -> dict[str, Any]:
+    """The divergence curve read epoch by epoch: the stretches above the threshold, the first
+    crossing the package's rule uses, whether the halves came back below the threshold
+    afterwards, and the last epoch below it."""
+    js, ep1 = fc["JS"], fc["min_inds_1"]
     thres, n = fc["JS_thres"], len(fc["min_inds_1"])
-    above = [i for i in range(n) if js[i] > thres and ep1[i] >= fc["epoch_offset"]]
-    first_above = ep1[above[0]] if above else None
     spans: list[list[int]] = []
     for i in range(n):
         if js[i] > thres:
@@ -340,6 +361,23 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
                 spans[-1][1] = ep1[i]
             else:
                 spans.append([ep1[i], ep1[i]])
+    above = [i for i in range(n) if js[i] > thres and ep1[i] >= fc["epoch_offset"]]
+    below = [ep1[i] for i in range(n) if js[i] <= thres]
+    first_above = ep1[above[0]] if above else None
+    return {
+        "spans": spans,
+        "first_above": first_above,
+        "transient": first_above is not None and bool(below) and below[-1] > first_above,
+        "last_below": below[-1] if below else None,
+    }
+
+
+def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list[str]:
+    """When the two halves' potentials agreed under the package's feature-consistency check."""
+    js, ep1, ep2 = fc["JS"], fc["min_inds_1"], fc["min_inds_2"]
+    thres, n = fc["JS_thres"], len(fc["min_inds_1"])
+    reading = fc_reading(fc)
+    spans, first_above = reading["spans"], reading["first_above"]
     above_text = (
         "The smoothed divergence was above the threshold at epochs "
         + ", ".join(f"{a} to {b}" if a != b else f"{a}" for a, b in spans)
@@ -348,16 +386,23 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
         else "The smoothed divergence was at or below the threshold at every epoch up to "
         f"{ep1[-1]}."
     )
-    if first_above is not None:
+    if first_above is None:
+        verdict = (
+            "The divergence never exceeded the threshold, so the halves never parted and the "
+            "check returns the last model, as the package does when its threshold is not crossed."
+        )
+    else:
         verdict = (
             f"The divergence first exceeded the threshold at epoch {first_above}, so the check "
             "selects the model just before it."
         )
-    else:
-        verdict = (
-            "The divergence stayed at or below the threshold at every compared epoch up to "
-            f"{ep1[-1]}, so the halves never parted and the check returns the last model, as "
-            "the package does when its threshold is not crossed."
+    if reading["transient"]:
+        verdict += (
+            " The divergence then fell back below the threshold, so the check selected an epoch "
+            "before a transient divergence. The package's rule assumes a single divergence. For "
+            "information only, the last epoch below the threshold is "
+            f"{reading['last_below']}, which the rule proposed for Charlie's review would select "
+            "(D-95). The package's rule is unchanged."
         )
     out = [
         "## (2) When the two halves' potentials agreed",
@@ -376,11 +421,12 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
         f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. Half 1 "
         f"{'is' if fc['invert_half1'] else 'is not'} the mirror image of half 0.",
         "",
+        "The full curve, one row per saved epoch:",
+        "",
         "| Half 0 epoch | Matched half 1 epoch | Divergence (smoothed) |",
         "|---|---|---|",
     ]
-    shown = sorted(set(range(0, n, 5)) | {n - 1})
-    out += [f"| {ep1[i]} | {ep2[i]} | {js[i]:.6f} |" for i in shown]
+    out += [f"| {ep1[i]} | {ep2[i]} | {js[i]:.6f} |" for i in range(n)]
     return out
 
 
@@ -435,6 +481,14 @@ def _noise_section(d: Any, halves: list[dict[str, Any]]) -> list[str]:
         out.append(
             f"| {h} | {half['D']:.4f} | {'never' if first is None else first} | {equivalent:.4f} |"
         )
+    out += ["", "D's path, after each epoch:", ""]
+    for h, half in enumerate(halves):
+        path = half["D_path"]
+        first = half["D_first_at_floor"]
+        early = range(min(len(path), (first or 0) + 2 if first is not None else 11))
+        later = range(10 * -(-len(early) // 10), len(path), 10)
+        shown = sorted(set(early) | set(later) | {len(path) - 1})
+        out.append(f"- Half {h}: " + ", ".join(f"epoch {e} {path[e]:.4f}" for e in shown) + ".")
     return out
 
 
