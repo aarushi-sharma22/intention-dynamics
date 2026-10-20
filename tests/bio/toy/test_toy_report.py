@@ -26,3 +26,4 @@ def test_the_known_limits_give_route_bs_package_defects_with_commit_and_lines() 
         assert where in text
     assert "T-T05" in text and "T-T06" in text and "#117" in text
     assert "T-T07" in text and "MINIMUM_D" in text and "lines 635 to 639" in text
+    assert "D-100" in text and "a zero contributes zero to the" in text

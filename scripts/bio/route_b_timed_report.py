@@ -573,7 +573,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "grid": grid,
         "x_grid": np.asarray(grid.x_d),
         "drawn": cells.draw_cells(load_config(), seed=int(d["cells_seed"])),
-        "chosen": np.asarray(d["chosen"]),
+        "chosen": np.asarray(d["chosen"])[fit.kept_cells(d)],
     }
     # Recomputed here from the saved results, so runs fitted before D-98 get the same reading.
     stops = [fit.stop_epoch(np.asarray(r["logliks"])[0]) for r in results]
@@ -618,6 +618,18 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         *deviation,
         f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2].removeprefix('seeds ')}. Report built at "
         f"{git_commit(REPO_ROOT)[:7]}. NeuralFlow at 508cf7b.",
+        "",
+        f"Cells: {int(d['k'])} nominal and {len(ctx['chosen'])} used. A cell with no spikes in "
+        "either half is dropped from both halves of the fit (D-100)"
+        + (
+            f": cells {', '.join(str(c) for c in dropped)}."
+            if (
+                dropped := sorted(
+                    set(np.asarray(d["chosen"]).tolist()) - set(ctx["chosen"].tolist())
+                )
+            )
+            else ", and none was."
+        ),
         "",
         *_loss_section(losses, fc["stop"]),
         "",

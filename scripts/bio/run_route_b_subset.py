@@ -5,15 +5,19 @@ its input built by route_b_timed_input.py and the fit run by route_b_fit_halves.
 of 200 epochs. The parts:
 
     seeds  two_wells, 100 cells, grid seeds 0, 1 and 2, stop hook off (the condition of D-99)
+    seed0  the first of those alone (D-100)
     small  every landscape at 10, 15, 20 and 40 cells, grid seed 0, stop hook on
     part1  two_wells at 400 cells, grid seed 0, stop hook on
     part3  the other five landscapes at 100 cells, grid seed 0, stop hook on
 
 Every input is built first, from a clean tree, and the runner stops if any build fails. A fit
-whose input has a cell with no spikes in either half is held, since NeuralFlow starts such a
-cell's rate at zero and the fit fails on its logarithm, until that case is ruled on. Fits then
-start in the order given while fewer than three fits run on the machine, counting fits started
-elsewhere. A fit whose fc.json exists is skipped. Each fit writes to
+that is done (its fc.json exists) or already running is skipped, and its input is not rebuilt.
+The fit script drops a cell with no spikes in either half (D-100). Fits then start in the order
+given while fewer than three fits run on the machine, counting fits started elsewhere. With
+--lanes-until PATH the runner keeps at most one of its own fits running until PATH exists, so
+part 2 waits for the three-seed check, and with --after-any PATH ... it starts no fit until one
+of those files exists, so seed 0 takes the first slot the seed 1 and 2 fits free (D-100). Each
+fit writes to
 outputs/toy/route_b/<name>/, and the runner logs starts and ends to outputs/toy/route_b/runner.log.
 
     uv run --group toy python scripts/bio/run_route_b_subset.py seeds small
@@ -25,6 +29,7 @@ import argparse
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +47,8 @@ TRIALS, SIGMA = 400, 0.15
 def jobs(part: str) -> list[dict[str, object]]:
     """The fits of one part, in the order they start."""
     base = {"trials": TRIALS, "sigma": SIGMA, "seed": 0, "stop": True}
+    if part == "seed0":
+        return jobs("seeds")[:1]
     if part == "seeds":
         return [
             {**base, "landscape": "two_wells", "cells": 100, "seed": s, "stop": False}
@@ -77,6 +84,12 @@ def running_fits() -> int:
     )
 
 
+def in_progress(name: str) -> bool:
+    """Whether a fit of this run is running on the machine."""
+    ps = subprocess.run(["ps", "-Ao", "args="], capture_output=True, text=True, check=True)
+    return any(f"route_b/{name}/input.npz" in line for line in ps.stdout.splitlines())
+
+
 def silent_cells(source: object) -> list[int]:
     """How many cells have no spikes in each half of an input."""
     d = np.load(str(source))
@@ -88,11 +101,46 @@ def silent_cells(source: object) -> list[int]:
     return counts
 
 
+def prepare(
+    queue: list[dict[str, object]], note: Callable[[str], None]
+) -> list[tuple[str, Path, dict[str, object]]] | None:
+    """Build every input that is not done or running, in order. None if a build fails."""
+    ready = []
+    for job in queue:
+        name = name_of(job)
+        run = OUT / name
+        if (run / "fc.json").exists():
+            note(f"skip {name}, already done")
+            continue
+        if in_progress(name):
+            note(f"skip {name}, already running")
+            continue
+        run.mkdir(parents=True, exist_ok=True)
+        source = run / "input.npz"
+        build = [
+            sys.executable, "-I", str(SCRIPTS / "route_b_timed_input.py"),
+            "--landscape", str(job["landscape"]), "--trials", str(job["trials"]),
+            "--sigma", str(job["sigma"]), "--seed", str(job["seed"]),
+            "--cells", str(job["cells"]), "--out", str(source),
+        ]  # fmt: skip
+        built = subprocess.run(build, capture_output=True, text=True, check=False)
+        if built.returncode:
+            note(f"input failed for {name}, stopping: {(built.stdout + built.stderr)[-300:]}")
+            return None
+        silent = silent_cells(source)
+        if any(silent):
+            note(f"{name}: cells with no spikes in halves 0 and 1: {silent}, dropped (D-100)")
+        ready.append((name, source, job))
+    return ready
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("parts", nargs="+", choices=["seeds", "small", "part1", "part3"])
+    ap.add_argument("parts", nargs="+", choices=["seed0", "seeds", "small", "part1", "part3"])
+    ap.add_argument("--lanes-until", type=Path, help="one fit at a time until this file exists")
+    ap.add_argument("--after-any", type=Path, nargs="+", help="start once any of these exists")
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     queue = [job for part in args.parts for job in jobs(part)]
@@ -105,38 +153,19 @@ def main(argv: list[str] | None = None) -> int:
             print(line, flush=True)
 
         note(f"queue of {len(queue)} fits: {', '.join(name_of(j) for j in queue)}")
-        ready = []
-        for job in queue:
-            name = name_of(job)
-            run = OUT / name
-            if (run / "fc.json").exists():
-                note(f"skip {name}, already done")
-                continue
-            run.mkdir(parents=True, exist_ok=True)
-            source = run / "input.npz"
-            build = [
-                sys.executable, "-I", str(SCRIPTS / "route_b_timed_input.py"),
-                "--landscape", str(job["landscape"]), "--trials", str(job["trials"]),
-                "--sigma", str(job["sigma"]), "--seed", str(job["seed"]),
-                "--cells", str(job["cells"]), "--out", str(source),
-            ]  # fmt: skip
-            built = subprocess.run(build, capture_output=True, text=True, check=False)
-            if built.returncode:
-                tail = (built.stdout + built.stderr)[-300:]
-                note(f"input failed for {name}, stopping: {tail}")
-                return 1
-            silent = silent_cells(source)
-            if any(silent):
-                note(f"hold {name}: cells with no spikes in halves 0 and 1: {silent}")
-                continue
-            ready.append((name, source, job))
+        ready = prepare(queue, note)
+        if ready is None:
+            return 1
         note(f"{len(ready)} fits ready to run")
         while ready or children:
             for name, proc in list(children):
                 if proc.poll() is not None:
                     note(f"end {name}, exit {proc.returncode}")
                     children.remove((name, proc))
-            if ready and running_fits() < MAX_FITS:
+            lanes = 1 if args.lanes_until and not args.lanes_until.exists() else MAX_FITS
+            if args.after_any and not any(path.exists() for path in args.after_any):
+                lanes = 0
+            if ready and running_fits() < MAX_FITS and len(children) < lanes:
                 name, source, job = ready.pop(0)
                 fit = [
                     sys.executable, "-I", "-u", str(SCRIPTS / "route_b_fit_halves.py"),

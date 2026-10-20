@@ -65,6 +65,13 @@ ROUTE_B_LIMITS = (
     "loss-convergence rule with a cap of 200 epochs, proposed for Charlie's review and not yet "
     "fixed, and reports feature consistency as a diagnostic (D-98). On the toy the rule stopped "
     "two_wells at 100 cells at epochs 82 and 105.",
+    "Route B drops from a fit any cell that fires no spikes in either half, in both halves, "
+    "and records the nominal and used cell counts (D-100). This is a property of the real rate "
+    "distribution. The toy's baselines follow the Inagaki card's per-unit mean rates, "
+    "log-normal with a median of 3.69 Hz, so a slow cell can stay silent through a half's "
+    "trials in the late delay, and NeuralFlow starts such a cell's rate at zero and fails on "
+    "its logarithm. Route A keeps such cells, because a zero contributes zero to the "
+    "projection, so the two routes differ by those cells.",
 )
 KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 

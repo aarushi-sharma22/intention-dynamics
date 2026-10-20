@@ -69,17 +69,29 @@ STOP = {"window": 10, "fraction": 0.005, "cap": 200}
 Say = Callable[..., None]
 
 
+def kept_cells(d: Any) -> np.ndarray:
+    """The cells, by their index in the input, that fire at least one spike in each half. A
+    cell silent in either half is dropped from both halves of the fit (D-100), since NeuralFlow
+    starts its rate at its trial average, zero, and fails on the logarithm."""
+    keep = np.ones(int(d["k"]), dtype=bool)
+    for h in (0, 1):
+        sel = np.isin(d["trial"], np.flatnonzero(d["half"] == h))
+        keep &= np.bincount(d["unit"][sel], minlength=int(d["k"])) > 0
+    return np.flatnonzero(keep)
+
+
 def spike_data(d: Any, which: int, gpu: bool = False) -> tuple[Any, int, int]:
-    """One half's SpikeData in ISI format: spike times per cell and trial, each trial
+    """One half's SpikeData in ISI format: spike times per kept cell and trial, each trial
     ending at the go cue, the end of the window. Returns it with its trial and spike counts."""
-    k, window = int(d["k"]), float(d["window_s"])
+    keep, window = kept_cells(d), float(d["window_s"])
+    k = keep.size
     rows = np.flatnonzero(d["half"] == which)
     data = np.empty((k, rows.size), dtype=object)
     for u in range(k):
         for j in range(rows.size):
             data[u, j] = np.zeros(0)
-    sel = np.isin(d["trial"], rows)
-    unit, trial, t = d["unit"][sel], d["trial"][sel], d["time"][sel]
+    sel = np.isin(d["trial"], rows) & np.isin(d["unit"], keep)
+    unit, trial, t = np.searchsorted(keep, d["unit"][sel]), d["trial"][sel], d["time"][sel]
     order = np.lexsort((t, trial, unit))
     unit, trial, t = unit[order], trial[order], t[order]
     pos = {int(r): j for j, r in enumerate(rows)}
@@ -280,7 +292,7 @@ def decode(d: Any, which: int, model: Any) -> tuple[np.ndarray, np.ndarray]:
     """Each decoded latent x of the half's trials, from NeuralFlow's most-likely-path
     decoder, and the true z at the same time (toy only)."""
     sd, _, _ = spike_data(d, which)
-    grad = Grads(GRID, BOUNDARY, num_neuron=int(d["k"]), with_trial_end=True)
+    grad = Grads(GRID, BOUNDARY, num_neuron=kept_cells(d).size, with_trial_end=True)
     paths, _ = Viterbi(grad).run_viterbi(sd, model)
     rows = np.flatnonzero(d["half"] == which)
     z_window, dt = d["z_window"], float(d["dt_s"])
@@ -433,15 +445,27 @@ def main(argv: list[str]) -> int:
             say("# gpu", props["name"].decode())
         say("half", "epochs_done", "neg_loglik", "seconds_since_half_start", "clock")
 
+        keep = kept_cells(d)
+        dropped = sorted(set(range(int(d["k"]))) - set(keep.tolist()))
+        say(
+            f"# cells: {int(d['k'])} nominal, {keep.size} used, dropped for no spikes in a "
+            f"half (D-100): {[int(np.asarray(d['chosen'])[i]) for i in dropped] or 'none'}"
+        )
         grid = neuralflow.GLLgrid(**GRID, with_cuda=gpu)
-        init = initial_model(int(d["k"]), grid, gpu)
+        init = initial_model(keep.size, grid, gpu)
         opt_params = {
             "max_epochs": epochs,
             "mini_batch_number": 20,
             "params_to_opt": PARAMS,
             "learning_rate": {"alpha": 0.05},
         }
-        timing: dict[str, Any] = {"device": device, "epochs": epochs}
+        timing: dict[str, Any] = {
+            "device": device,
+            "epochs": epochs,
+            "cells_nominal": int(d["k"]),
+            "cells_used": int(keep.size),
+            "cells_dropped": [int(np.asarray(d["chosen"])[i]) for i in dropped],
+        }
         results = []
         for which in (0, 1):
             res, timing[f"half{which}"] = fit_half(
