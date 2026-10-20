@@ -37,7 +37,10 @@ class Plan:
     protocol: str = "half_delay"
     predict_on: tuple[str, ...] = ("two_wells",)
     lifetime_on: tuple[str, ...] = ("two_wells", "two_wells_deepening")
-    light_off: str = "full_end_s"  # or "off_s": the candidates of decision 6
+    # Each variant is a route, "A" or "A-plus" (D-90), and a candidate of decision 6 for
+    # the measured light off: "full_end_s", the end of full power, or "off_s", the end of
+    # the ramp. Route A's fit does not read the light, so its variants share one fit.
+    variants: tuple[tuple[str, str], ...] = (("A", "full_end_s"),)
     read_s: float = 0.05  # a candidate of decision 8
     laser_kind: str = "sinusoid"
     runs: int = 1000
@@ -122,7 +125,7 @@ def run_session(
     window = np.flatnonzero((starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9))
     silenced_rows = np.flatnonzero(session.silenced)
     lights: list[dict[str, float] | str] = []
-    if landscape in plan.predict_on:
+    if landscape in plan.predict_on or any(r == "A-plus" for r, _ in plan.variants):
         default_noise, _ = laser.noise_models(config)
         light_seeds = [seed_for(grid_seed, "laser", *tags, int(r)) for r in silenced_rows]
         lights = laser.measured_lights(
@@ -135,7 +138,6 @@ def run_session(
     )  # fmt: skip
     truth = ctx.truth()
     shared = {
-        "route": "A",
         "landscape": landscape,
         "trials": trials,
         "sigma": sigma,
@@ -155,33 +157,75 @@ def run_session(
     records = []
     for k in plan.cell_counts:
         split_seed = seed_for(grid_seed, "split", *tags, k)
-        fit = projection.fit(
-            counts[[row_of[int(c)] for c in chosen[k]]],
-            session.side,
-            session.outcome == "correct",
-            session.silenced,
-            sample_s=config.trial.sample_s,
-            delay_s=config.trial.delay_s,
-            settings=st,
-            split_seed=split_seed,
-        )
         part_seeds = {
             **seeds,
             "subsample": seed_for(grid_seed, "subsample", *tags, k),
             "split": split_seed,
         }
-        record = run_record(
-            config, grid_seed, commit=plan.commit, cells=k, part_seeds=part_seeds,
-            train=fit.train.tolist(), failure=fit.failure, **shared,
-        )  # fmt: skip
-        if fit.ok:
-            record |= _scored(ctx, fit, k)
-        records.append(record)
+        mine = counts[[row_of[int(c)] for c in chosen[k]]]
+        fits: dict[tuple[str, str], projection.Fit] = {}
+        lifetimes: dict[tuple[str, str], dict[str, Any]] = {}
+        for route, light_off in plan.variants:
+            key = (route, light_off if route == "A-plus" else "")
+            if key not in fits:
+                fits[key] = fit_variant(
+                    config, session, mine, lights, route=route, light_off=light_off,
+                    settings=st, split_seed=split_seed,
+                )  # fmt: skip
+            fit = fits[key]
+            record = run_record(
+                config, grid_seed, commit=plan.commit, route=route, light_off=light_off,
+                cells=k, part_seeds=part_seeds, train=fit.train.tolist(),
+                failure=fit.failure, **shared,
+            )  # fmt: skip
+            if fit.ok:
+                record |= _scored(ctx, fit, k, light_off, lifetimes.setdefault(key, {}))
+            records.append(record)
     return records
 
 
-def _scored(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
-    """The fit, its recovery, and where they apply its margins, lifetimes and switching."""
+def fit_variant(
+    config: ToyConfig,
+    session: Session,
+    counts: np.ndarray,
+    lights: list[dict[str, float] | str],
+    *,
+    route: str,
+    light_off: str,
+    settings: projection.Settings,
+    split_seed: int,
+) -> projection.Fit:
+    """Route A, or A-plus with each read silenced trial's measured light off. A-plus takes
+    the silenced trials' positions through ``counts`` and their light off through ``lights``,
+    and no outcome of a silenced trial."""
+    recovery = None
+    if route == "A-plus":
+        rows = np.flatnonzero(session.silenced).tolist()
+        recovery = {
+            row: light[light_off]
+            for row, light in zip(rows, lights, strict=True)
+            if not isinstance(light, str)
+        }
+    elif route != "A":
+        raise ValueError(f"unknown route {route!r}")
+    return projection.fit(
+        counts,
+        session.side,
+        session.outcome == "correct",
+        session.silenced,
+        sample_s=config.trial.sample_s,
+        delay_s=config.trial.delay_s,
+        settings=settings,
+        split_seed=split_seed,
+        recovery=recovery,
+    )
+
+
+def _scored(
+    ctx: _Context, fit: projection.Fit, k: int, light_off: str, lifetimes: dict[str, Any]
+) -> dict[str, Any]:
+    """The fit, its recovery, and where they apply its margins, lifetimes and switching.
+    ``lifetimes`` caches the lifetimes of a fit that serves more than one variant."""
     truth = ctx.truth()
     rows, cols = fit.drift_trials, ctx.window
     mapping = score.axis_map(ctx.z_true[np.ix_(rows, cols)], fit.z[np.ix_(rows, cols)])
@@ -195,6 +239,7 @@ def _scored(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
             "side_drift": {str(s): v for s, v in fit.side_drift.items()},
             "pooled_noise": fit.pooled_noise,
             "axis_map": list(mapping),
+            "recovery_pairs": fit.recovery_pairs,
             "bins": {
                 "centres": fit.centres.tolist(),
                 "drift": fit.drift.tolist(),
@@ -205,9 +250,11 @@ def _scored(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
         "recovery": score.recovery(fit.stable, fit.ridges, truth, mapping, ctx.plan.tolerances),
     }
     if ctx.landscape in ctx.plan.lifetime_on:
-        out |= _lifetimes(ctx, fit, k)
-    if ctx.lights:
-        out["switching"] = _switching(ctx, fit, k)
+        if not lifetimes:
+            lifetimes |= _lifetimes(ctx, fit, k)
+        out |= lifetimes
+    if ctx.landscape in ctx.plan.predict_on and ctx.lights:
+        out["switching"] = _switching(ctx, fit, k, light_off)
     return out
 
 
@@ -249,7 +296,7 @@ def _lifetimes(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
     }
 
 
-def _switching(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
+def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> dict[str, Any]:
     """Predicted switch probabilities of the store and both rivals on the silenced trials
     whose fake trace rule C6 read, scored against whether each trial switched."""
     plan, st = ctx.plan, ctx.plan.settings
@@ -257,7 +304,7 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
     read = [(int(r), x) for r, x in zip(ctx.silenced_rows, ctx.lights, strict=True)]
     read = [(r, x) for r, x in read if not isinstance(x, str)]
     rows = np.array([r for r, _ in read], dtype=np.int64)
-    off = np.array([x[plan.light_off] for _, x in read if not isinstance(x, str)])
+    off = np.array([x[light_off] for _, x in read if not isinstance(x, str)])
     onset = np.array([x["onset_s"] for _, x in read if not isinstance(x, str)])
     start, at_onset = [], []
     for row, t_off, t_on in zip(rows.tolist(), off.tolist(), onset.tolist(), strict=True):
@@ -268,7 +315,7 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int) -> dict[str, Any]:
     switched = ctx.session.outcome[rows] == "switch"
     cfg = ctx.config
     out: dict[str, Any] = {
-        "light_off": plan.light_off,
+        "light_off": light_off,
         "read_s": plan.read_s,
         "trials": int(rows.size),
         "unread": len(ctx.lights) - len(read),

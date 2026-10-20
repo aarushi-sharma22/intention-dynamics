@@ -63,6 +63,14 @@ The toy mouse tests all four thresholds of rule C6, which reads Li's laser trace
 synthetic traces with noise at the real level: 10% and 90% of the trial's peak, the
 0.1 mW floor, and 2 ms below the 10% line before a rise counts (D-81).
 
+## What the toy found about Route A (D-90)
+
+The binned method on undisturbed trials alone cannot observe the ridge. On the toy,
+undisturbed trials in the late delay sit in the wells, so the drift around the ridge is
+interpolation (T-T02, found in the --small run of 16 October). A-plus, which also pools the
+silenced trials' recovery phases from the measured light off, and Route B, which fits the
+spikes directly, are the two responses.
+
 ## Proposals for Charlie's review, not fixed (D-52)
 
 ### (a) Two routes to the store's variable

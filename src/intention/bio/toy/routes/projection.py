@@ -18,6 +18,11 @@ standard deviation, with the smoothing factor equal to the number of bins kept. 
 zero crossings are stable points where its slope is negative and ridges where it is
 positive, and the landscape is minus its integral.
 
+A-plus, the variant of D-90, adds to those pairs the recovery phase of every silenced
+trial: the pairs from the first bin that starts at or after the trial's measured light off
+to the go cue. It takes positions only. No outcome of a silenced trial enters the fit, so
+the drift estimate cannot change when those outcomes change, which a test checks.
+
 The two rivals are fitted from the same pairs. single_well is a drift -k z through the
 origin, by least squares weighted by n over the step variance in each bin. cue_driven is
 one constant drift per trial side, the mean step of that side's pairs over dt. Both use
@@ -26,6 +31,7 @@ the noise of all pairs pooled.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -77,6 +83,7 @@ class Fit:
     single_k: float = np.nan
     pooled_noise: float = np.nan
     side_drift: dict[int, float] = field(default_factory=dict)
+    recovery_pairs: int = 0  # A-plus only: pairs from the silenced trials' recovery phases
 
     @property
     def ok(self) -> bool:
@@ -162,6 +169,31 @@ def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array,
     return c, d, n, p
 
 
+def _recovery_pairs(
+    z: Array,
+    side: npt.NDArray[np.int8],
+    recovery: Mapping[int, float],
+    *,
+    starts: Array,
+    bin_s: float,
+    go: float,
+) -> tuple[Array, Array, npt.NDArray[np.int8]]:
+    """(position, step, side) pairs of the silenced trials from the first bin that starts at
+    or after each trial's light off to the last bin before the go cue."""
+    now, step, owner = [], [], []
+    inside = starts + bin_s <= go + 1e-9
+    for row, off in sorted(recovery.items()):
+        cols = np.flatnonzero(inside & (starts >= off - 1e-9))
+        if cols.size < 2:  # a pair needs two bins
+            continue
+        now.append(z[row, cols[:-1]])
+        step.append(z[row, cols[1:]] - z[row, cols[:-1]])
+        owner.append(np.full(cols.size - 1, side[row], dtype=np.int8))
+    if not now:
+        return np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int8)
+    return np.concatenate(now), np.concatenate(step), np.concatenate(owner)
+
+
 def fit(
     counts: npt.NDArray[np.int32],
     side: npt.NDArray[np.int8],
@@ -172,9 +204,12 @@ def fit(
     delay_s: float,
     settings: Settings,
     split_seed: int,
+    recovery: Mapping[int, float] | None = None,
 ) -> Fit:
     """Fit Route A to base-bin counts of shape (cells, trials, bins), with each trial's
-    side (+1 right, -1 left), whether it was correct and whether it was silenced."""
+    side (+1 right, -1 left), whether it was correct and whether it was silenced.
+    ``recovery`` maps silenced trial rows to their measured light off in seconds from
+    sample onset, and turns the fit into A-plus."""
     st = settings
     rates = coarsen(counts, round(st.bin_s / BASE_BIN_S)) / st.bin_s
     rates = gaussian_filter1d(rates.astype(float), st.smooth_bins, axis=2, mode="nearest")
@@ -194,6 +229,13 @@ def fit(
     now = z[np.ix_(drift_trials, cols[:-1])].ravel()
     step = (z[np.ix_(drift_trials, cols[1:])] - z[np.ix_(drift_trials, cols[:-1])]).ravel()
     owner = np.repeat(side[drift_trials], cols.size - 1)
+    recovery_pairs = 0
+    if recovery:
+        extra = _recovery_pairs(z, side, recovery, starts=starts, bin_s=st.bin_s, go=go)
+        recovery_pairs = int(extra[0].size)
+        now, step, owner = (
+            np.concatenate([a, b]) for a, b in zip((now, step, owner), extra, strict=True)
+        )
     if now.size < st.min_pairs:
         return Fit(st, failure="too few pairs", train=train, drift_trials=drift_trials)
     c, d, n, p = _binned(now, step, st)
@@ -209,6 +251,7 @@ def fit(
         "drift": d,
         "noise": n,
         "pairs": p.astype(np.int64),
+        "recovery_pairs": recovery_pairs,
     }
     if c.size < 4 or np.any(n <= 0):  # a cubic spline needs four points
         return Fit(st, failure="too few bins", **common)
