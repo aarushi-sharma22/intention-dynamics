@@ -371,7 +371,25 @@ def fc_reading(fc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list[str]:
+def mirror_check(
+    fc: dict[str, Any], results: list[dict[str, Any]], halves: list[dict[str, Any]], x: np.ndarray
+) -> dict[str, Any]:
+    """The evidence behind the package's mirror check (fc_base.py, NeedToReflect): each half's
+    p0 peaks on either side at the saved model it compares, and the signs of the two halves'
+    decoded maps at the last epoch. A flip against maps of the same sign is suspect."""
+    idx = min(500, int(results[0]["iter_num"][-1]) - 1, int(results[1]["iter_num"][-1]) - 1)
+    peaks = []
+    for res in results:
+        p0 = np.asarray(res["p0"][idx])[0]
+        peaks.append({"left": float(p0[x < 0].max()), "right": float(p0[x > 0].max())})
+    slopes = [half["final"]["b"] for half in halves]
+    suspect = bool(fc["invert_half1"]) and bool(np.sign(slopes[0]) == np.sign(slopes[1]))
+    return {"index": idx, "peaks": peaks, "slopes": slopes, "suspect": suspect}
+
+
+def _agreement_section(
+    fc: dict[str, Any], halves: list[dict[str, Any]], mirror: dict[str, Any]
+) -> list[str]:
     """When the two halves' potentials agreed under the package's feature-consistency check."""
     js, ep1, ep2 = fc["JS"], fc["min_inds_1"], fc["min_inds_2"]
     thres, n = fc["JS_thres"], len(fc["min_inds_1"])
@@ -396,7 +414,20 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
             f"The divergence first exceeded the threshold at epoch {first_above}, so the check "
             "selects the model just before it."
         )
-    if reading["transient"]:
+    if mirror["suspect"]:
+        (p, q), (b0, b1) = mirror["peaks"], mirror["slopes"]
+        verdict += (
+            " The package's mirror check flipped half 1 before comparing. It compares where each "
+            f"half's p0 peaks at saved model {mirror['index']}. There p0 has two peaks, left and "
+            f"right, of {p['left']:.3f} and {p['right']:.3f} in half 0 and {q['left']:.3f} and "
+            f"{q['right']:.3f} in half 1, so the taller one lies on opposite sides by a small "
+            "margin. The decoded maps of both halves have the same sign at the last epoch "
+            f"(slopes {b0:.3f} and {b1:.3f}), so by their decoded paths the halves are not mirror "
+            "images. The curve therefore compares half 0 with a flipped half 1, and neither its "
+            "crossings nor the selected epochs test the halves' agreement, so the transient "
+            "reading does not apply."
+        )
+    elif reading["transient"]:
         verdict += (
             " The divergence then fell back below the threshold, so the check selected an epoch "
             "before a transient divergence. The package's rule assumes a single divergence. For "
@@ -420,8 +451,8 @@ def _agreement_section(fc: dict[str, Any], halves: list[dict[str, Any]]) -> list
         "crossing there rests on single models.",
         "",
         f"{above_text} {verdict} Selected epochs: "
-        f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. Half 1 "
-        f"{'is' if fc['invert_half1'] else 'is not'} the mirror image of half 0.",
+        f"{halves[0]['epoch']} for half 0 and {halves[1]['epoch']} for half 1. The package's "
+        f"mirror check {'flipped' if fc['invert_half1'] else 'did not flip'} half 1.",
         "",
         "The full curve, one row per saved epoch:",
         "",
@@ -579,6 +610,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     }
     halves = [half_summary(fit, d, h, res=results[h], fc=fc, ctx=ctx) for h in (0, 1)]
     cmp = compare_groups(halves)
+    mirror = mirror_check(fc, results, halves, ctx["x_grid"])
     gpu = None
     if args.gpu_run:
         gpu = json.loads((Path(args.gpu_run) / "timing.json").read_text(encoding="utf-8"))
@@ -616,7 +648,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "",
         *_loss_section(losses),
         "",
-        *_agreement_section(fc, halves),
+        *_agreement_section(fc, halves, mirror),
         "",
         *_ridge_section(d, halves),
         "",
@@ -640,6 +672,7 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
         "fc": {k: v for k, v in fc.items() if not isinstance(v, list)},
         "ratios": cmp["ratios"],
         "flagged": cmp["flagged"],
+        "mirror": mirror,
         "halves": halves,
     }
     return "\n".join(lines) + "\n", summary

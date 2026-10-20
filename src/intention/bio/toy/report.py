@@ -55,7 +55,16 @@ ROUTE_B_LIMITS = (
     "against about 0.021 for the truth, so Route B cannot measure the noise or the lifetime "
     "at these settings, and lifetimes come from Route A's noise estimate (T-T07). In a "
     "diagnostic with the floor lowered to 0.001 at runtime, D fell to that floor at the same "
-    "epoch, so the floor is not what keeps the fit from the truth (D-97).",
+    "epoch, so the floor is not what keeps the fit from the truth (D-97). Over 150 epochs D "
+    "left the floor after about epoch 60 and wandered between 0.010 and 0.133 without settling "
+    "near the truth.",
+    "NeuralFlow's feature-consistency check, at its example's settings, gave no usable stopping "
+    "epoch for two_wells at 100 cells (D-95). At 50 epochs it selected epoch 19, just before the "
+    "divergence between the halves rose above its threshold at epochs 20 to 30 and fell back. At "
+    "150 epochs its mirror check flipped half 1, because it compares where each half's p0 peaks "
+    "and p0 had two nearly equal peaks, although both halves' decoded maps had the same sign. "
+    "The curve then compared half 0 with a flipped half 1, and the check selected epoch 3. The "
+    "loss was still falling slowly at 150 epochs, by 0.4% of its total change over the last 10.",
 )
 KNOWN_LIMITS = TOY_LIMITS + ROUTE_B_LIMITS
 
