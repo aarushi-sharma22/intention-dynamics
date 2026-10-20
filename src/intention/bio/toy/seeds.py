@@ -17,6 +17,7 @@ TAGS = {
     "forward": 5,
     "laser": 6,
     "lifetime": 7,
+    "minibatch": 9,  # NeuralFlow's minibatch order, once per half-fit (D-93, T-T06)
 }
 
 
