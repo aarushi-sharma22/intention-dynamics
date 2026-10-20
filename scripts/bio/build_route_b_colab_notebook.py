@@ -141,17 +141,33 @@ for name, digest in EXPECTED.items():
 print("verified the fit script from commit {short} and the input")
 """),
         code(f"""
-# The fit in GPU mode, with its log streamed here.
+# The fit in GPU mode. Its output goes to a log file, not a pipe, and this cell prints each
+# complete line of the epoch file as it is written, which is the record (T-T08).
 import subprocess
 import sys
+import time
+from pathlib import Path
 
-script, data, out = "{WORK}/route_b_fit_halves.py", "{WORK}/input.npz", "{WORK}/out"
-cmd = [sys.executable, "-I", "-u", script, data, out, "GPU", "{epochs}"]
-with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as proc:
-    for line in proc.stdout:
-        if "it/s" not in line and "s/it" not in line:
-            print(line, end="", flush=True)
+script, data, out = "{WORK}/route_b_fit_halves.py", "{WORK}/input.npz", Path("{WORK}/out")
+out.mkdir(parents=True, exist_ok=True)
+cmd = [sys.executable, "-I", "-u", script, data, str(out), "GPU", "{epochs}"]
+epochs_file, log_file = out / "epochs.tsv", out / "fit_log.txt"
+with log_file.open("w") as log:
+    proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+    shown = 0
+    while True:
+        finished = proc.poll() is not None
+        text = epochs_file.read_text() if epochs_file.exists() else ""
+        complete = text.splitlines() if text.endswith("\\n") else text.splitlines()[:-1]
+        for line in complete[shown:]:
+            print(line, flush=True)
+        shown = max(shown, len(complete))
+        if finished:
+            break
+        time.sleep(10)
 print("exit", proc.returncode)
+if proc.returncode:
+    print(log_file.read_text()[-4000:])
 """),
         code(f"""
 # Zip the results with the GPU and package details, and download them.
