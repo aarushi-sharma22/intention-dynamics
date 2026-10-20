@@ -1,0 +1,29 @@
+{
+ "landscape": "two_wells",
+ "sigma": 0.3,
+ "D_true": 0.02,
+ "half0": {
+  "truth_kernel_p0": -90668.93516683203,
+  "truth_fit_p0": -90657.20634032409,
+  "fit_stop": -90691.54580871738,
+  "fit_last": -90765.26782757493,
+  "other_half_fit_stop": -90483.49777512273,
+  "other_half_fit_last": -90490.90541064489,
+  "logged_stop": -90691.54580871738,
+  "logged_last": -90765.26782757493,
+  "stop_epoch": 82,
+  "last_epoch": 150
+ },
+ "half1": {
+  "truth_kernel_p0": -88348.27395189501,
+  "truth_fit_p0": -88340.92083952142,
+  "fit_stop": -88430.73157456829,
+  "fit_last": -88476.82829022598,
+  "other_half_fit_stop": -88167.4361631508,
+  "other_half_fit_last": -88196.42202153825,
+  "logged_stop": -88430.73157456829,
+  "logged_last": -88476.82829022598,
+  "stop_epoch": 105,
+  "last_epoch": 150
+ }
+}
