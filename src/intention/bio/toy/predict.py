@@ -1,0 +1,171 @@
+"""Forward runs of a fitted model: the toy switching prediction and lifetimes (Stage 1
+brief, sections 3.3 and 5, D-89).
+
+A forward run is Euler at ``dt`` from a start position and time to the go cue, under the
+model's drift and noise, reflecting at the edges of the fit's binned range. The store
+model uses the fitted spline drift, held at its edge values outside the range, and the
+noise interpolated between bins. The single-well rival uses drift -k z, and the
+cue-driven rival one constant drift per trial side, both with the pooled noise.
+
+For a silenced trial, the switch probability is the fraction of runs that end on the
+side of the reference opposite the trial's position at light onset. The reference is the
+fitted ridge nearest zero for the store, or zero for the rivals and for a store fit
+without a ridge. Runs start at the measured light-off with the mean position over the
+read window that follows it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import numpy as np
+import numpy.typing as npt
+
+from intention.bio.toy.routes.projection import Fit
+
+Array = npt.NDArray[np.float64]
+MODELS = ("store", "single_well", "cue_driven")
+Drift = Callable[[Array, npt.NDArray[np.int8]], Array]
+
+
+def model_of(fit: Fit, model: str) -> tuple[Drift, Callable[[Array], Array]]:
+    """(drift, noise) of a fitted model, each taking positions, the drift also sides."""
+    if model == "store":
+        return (lambda z, side: fit.drift_at(z)), fit.noise_at
+    pooled = fit.pooled_noise
+    if model == "single_well":
+        return (lambda z, side: -fit.single_k * z), (lambda z: np.full(z.shape, pooled))
+    if model == "cue_driven":
+        table = {s: fit.side_drift[s] for s in (1, -1)}
+        return (
+            lambda z, side: np.where(side[:, None] > 0, table[1], table[-1]) * np.ones_like(z)
+        ), (lambda z: np.full(z.shape, pooled))
+    raise ValueError(f"unknown model {model!r}")
+
+
+def reference(fit: Fit, model: str) -> tuple[float, bool]:
+    """The point that separates the two sides, and whether it is a fitted ridge."""
+    if model == "store" and fit.ridges:
+        return float(min(fit.ridges, key=abs)), True
+    return 0.0, False
+
+
+def forward(
+    fit: Fit,
+    model: str,
+    start: Array,
+    *,
+    start_s: Array,
+    side: npt.NDArray[np.int8],
+    go_s: float,
+    dt: float,
+    runs: int,
+    seed: int,
+) -> Array:
+    """End positions, shape (trials, runs), of runs from ``start`` at ``start_s`` to go."""
+    drift, noise = model_of(fit, model)
+    rng = np.random.default_rng(seed)
+    first = np.round(np.asarray(start_s) / dt).astype(int)
+    last = round(go_s / dt)
+    z = np.repeat(np.asarray(start, dtype=float)[:, None], runs, axis=1)
+    for k in range(int(first.min()), last):
+        active = first <= k
+        if not active.any():
+            continue
+        now = z[active]
+        step = drift(now, side[active]) * dt
+        step += noise(now) * np.sqrt(dt) * rng.standard_normal(now.shape)
+        now = now + step
+        now = np.where(now > fit.hi, 2 * fit.hi - now, now)
+        now = np.where(now < fit.lo, 2 * fit.lo - now, now)
+        z[active] = np.clip(now, fit.lo, fit.hi)
+    return z
+
+
+def switch_probability(
+    fit: Fit,
+    model: str,
+    start: Array,
+    *,
+    start_s: Array,
+    onset: Array,
+    side: npt.NDArray[np.int8],
+    go_s: float,
+    dt: float,
+    runs: int,
+    seed: int,
+) -> tuple[Array, bool]:
+    """Each trial's predicted switch probability, and whether a fitted ridge was the
+    reference. ``onset`` is the fitted position at light onset."""
+    ref, ridge = reference(fit, model)
+    ends = forward(
+        fit, model, start, start_s=start_s, side=side, go_s=go_s, dt=dt, runs=runs, seed=seed
+    )
+    before = np.where(np.asarray(onset) >= ref, 1, -1)
+    after = np.where(ends >= ref, 1, -1)
+    return (after != before[:, None]).mean(axis=1), ridge
+
+
+def log_likelihood(p: Array, switched: npt.NDArray[np.bool_], runs: int) -> float:
+    """Sum of log P(observed) with p clipped to [1 / (runs + 1), runs / (runs + 1)]."""
+    q = np.clip(np.asarray(p, dtype=float), 1 / (runs + 1), runs / (runs + 1))
+    return float(np.sum(np.where(switched, np.log(q), np.log(1 - q))))
+
+
+def first_passage(
+    drift: Callable[[Array], Array],
+    noise: Callable[[Array], Array],
+    start: float,
+    target: float,
+    *,
+    lo: float,
+    hi: float,
+    dt: float,
+    runs: int,
+    cap_s: float,
+    seed: int,
+) -> tuple[Array, int]:
+    """Times, in seconds, at which runs from ``start`` first reach ``target``, reflecting
+    at lo and hi, and how many runs reached the cap. Capped runs get the cap."""
+    rng = np.random.default_rng(seed)
+    z = np.full(runs, float(start))
+    times = np.full(runs, cap_s)
+    alive = np.ones(runs, dtype=bool)
+    sign = 1.0 if target > start else -1.0
+    for k in range(1, round(cap_s / dt) + 1):
+        now = z[alive]
+        now = now + drift(now) * dt + noise(now) * np.sqrt(dt) * rng.standard_normal(now.size)
+        now = np.where(now > hi, 2 * hi - now, now)
+        now = np.where(now < lo, 2 * lo - now, now)
+        z[alive] = now
+        reached = alive.copy()
+        reached[alive] = sign * (now - target) >= 0
+        times[reached] = k * dt
+        alive &= ~reached
+        if not alive.any():
+            break
+    return times, int(alive.sum())
+
+
+def lifetime(
+    drift: Callable[[Array], Array],
+    noise: Callable[[Array], Array],
+    bottoms: tuple[float, float],
+    *,
+    lo: float,
+    hi: float,
+    dt: float,
+    runs: int,
+    cap_s: float,
+    seed: int,
+) -> tuple[float, int]:
+    """Median first-passage time between the two bottoms, over ``runs`` runs from each
+    bottom to the other, and the count of runs that reached the cap."""
+    left, right = sorted(bottoms)
+    a, capped_a = first_passage(
+        drift, noise, right, left, lo=lo, hi=hi, dt=dt, runs=runs, cap_s=cap_s, seed=seed
+    )
+    b, capped_b = first_passage(
+        drift, noise, left, right, lo=lo, hi=hi, dt=dt, runs=runs, cap_s=cap_s, seed=seed + 1
+    )
+    return float(np.median(np.concatenate([a, b]))), capped_a + capped_b

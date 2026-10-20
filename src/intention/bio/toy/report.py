@@ -1,8 +1,14 @@
 """Fixed text of the toy mouse report: its opening, its known limits and its notes on the
-laser threshold sweep. The report builder of a later pull request adds the tables and
-figures from runs."""
+laser threshold sweep, and the tables the report builds from run records."""
 
 from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+
+from intention.bio.toy.laser import MEASURES
+from intention.bio.toy.predict import MODELS
 
 OPENING = (
     "Nothing in this report is a result about mice. It describes a simulated brain whose "
@@ -40,3 +46,401 @@ SWEEP_NOTES = (
 
 def known_limits_markdown() -> str:
     return "\n".join(f"- {limit}" for limit in KNOWN_LIMITS) + "\n"
+
+
+# --- Tables built from run records --------------------------------------------------------
+
+#: Prereg decisions the toy informs, and the two it does not settle (Stage 1 brief, 5).
+DECISIONS = (
+    (1, "time bin width"),
+    (2, "training and projection fractions"),
+    (3, "late-delay window"),
+    (5, "minimum units recording a trial"),
+    (6, "which moment counts as light off"),
+    (8, "read window after light off"),
+    (9, "the four thresholds of rule C6"),
+    (10, "cell types in the store's variable"),
+)
+NOT_THE_TOY_S = ((4, "the score and the rule for beating both rivals"), (7, "the 0.1 mW trials"))
+
+
+def table(header: list[str], rows: list[list[Any]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
+    return "\n".join(lines) + "\n"
+
+
+def _order(records: list[dict[str, Any]], key: str) -> list[Any]:
+    return sorted({r[key] for r in records})
+
+
+def cell_counts(records: list[dict[str, Any]]) -> list[int]:
+    return _order(records, "cells")
+
+
+def recovery_table(records: list[dict[str, Any]], tolerance: float) -> str:
+    """Per landscape and cell count, over the sessions of the run: how many fits found the
+    right number of stable points, invented one, missed one, and found every ridge."""
+    landscapes = [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]
+    cells = _order(records, "cells")
+    rows = []
+    for name in landscapes:
+        row: list[Any] = [name]
+        for k in cells:
+            mine = [r for r in records if r["landscape"] == name and r["cells"] == k]
+            scored = [r["recovery"] for r in mine if "recovery" in r]
+            at = [s[f"tol_{tolerance:g}"] for s in scored]
+            right = sum(s["right_number"] for s in scored)
+            invented = sum(a["stable_invented"] > 0 for a in at)
+            missed = sum(a["stable_missed"] > 0 for a in at)
+            ridges = sum(a["ridges_missed"] == 0 and a["ridges_invented"] == 0 for a in at)
+            failed = len(mine) - len(scored)
+            row.append(
+                f"{right} / {invented} / {missed} / {ridges}"
+                + (f" ({failed} failed)" if failed else "")
+            )
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in cells]], rows)
+
+
+def errors_table(records: list[dict[str, Any]], tolerance: float) -> str:
+    """Median absolute error of the found bottoms and ridges, per landscape and cell count."""
+    landscapes = [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]
+    cells = _order(records, "cells")
+    rows = []
+    for name in landscapes:
+        row: list[Any] = [name]
+        for k in cells:
+            at = [
+                r["recovery"][f"tol_{tolerance:g}"]
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "recovery" in r
+            ]
+            bottoms = [e for a in at for e in a["bottom_errors"]]
+            ridges = [e for a in at for e in a["ridge_errors"]]
+            row.append(f"{_median(bottoms)} / {_median(ridges)}")
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in cells]], rows)
+
+
+def tolerance_shifts(
+    records: list[dict[str, Any]], tolerances: tuple[float, ...]
+) -> list[tuple[str, int, str, float, float]]:
+    """For each landscape, cell count and measure (a stable point invented, or missed), the
+    share of fits at the smallest and the largest tolerance."""
+    lo, hi = min(tolerances), max(tolerances)
+    out = []
+    for name in [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]:
+        for k in _order(records, "cells"):
+            scored = [
+                r["recovery"]
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "recovery" in r
+            ]
+            if not scored:
+                continue
+            for measure in ("stable_invented", "stable_missed"):
+                share = [
+                    sum(s[f"tol_{t:g}"][measure] > 0 for s in scored) / len(scored)
+                    for t in (lo, hi)
+                ]
+                out.append((name, k, measure, share[0], share[1]))
+    return out
+
+
+def tolerance_shift(records: list[dict[str, Any]], tolerances: tuple[float, ...]) -> float:
+    """The largest change in any share given by ``tolerance_shifts``."""
+    return max((abs(b - a) for *_, a, b in tolerance_shifts(records, tolerances)), default=0.0)
+
+
+def empty_stretch(record: dict[str, Any]) -> tuple[float, bool | None]:
+    """The widest stretch inside a fit's binned range that holds no kept bin, in
+    projection units, and whether the mapped true ridge lies in it (None without a ridge)."""
+    centres = np.asarray(record["fit"]["bins"]["centres"])
+    if centres.size < 2:  # a stretch needs two bins
+        return float("nan"), None
+    steps = np.diff(centres)
+    width = float(steps.min())
+    i = int(np.argmax(steps))
+    stretch = float(steps[i] - width)
+    stretch = 0.0 if stretch < 1e-9 else stretch  # equal steps differ only by rounding
+    ridges = record["recovery"]["true_ridges_mapped"]
+    if not ridges:
+        return stretch, None
+    inside = stretch > 0 and any(centres[i] < r < centres[i + 1] for r in ridges)
+    return stretch, bool(inside)
+
+
+def coverage_table(records: list[dict[str, Any]]) -> str:
+    """Per landscape and cell count: the median widest empty stretch in the binned range,
+    and how many fits have the true ridge inside it."""
+    landscapes = [n for n in LANDSCAPE_ORDER if n in {r["landscape"] for r in records}]
+    cells = _order(records, "cells")
+    rows = []
+    for name in landscapes:
+        row: list[Any] = [name]
+        for k in cells:
+            mine = [
+                empty_stretch(r)
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "recovery" in r
+            ]
+            widths = [w for w, _ in mine if np.isfinite(w)]
+            flags = [f for _, f in mine if f is not None]
+            ridge = f" / {sum(flags)} of {len(flags)}" if flags else ""
+            row.append(f"{_median(widths)}{ridge}")
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in cells]], rows)
+
+
+def outcomes_table(records: list[dict[str, Any]]) -> str:
+    """Silenced trials by outcome class, per session."""
+    seen, rows = set(), []
+    for r in sorted(
+        records, key=lambda r: (LANDSCAPE_ORDER.index(r["landscape"]), r["trials"], r["sigma"])
+    ):
+        key = (r["landscape"], r["trials"], r["sigma"])
+        if key in seen:
+            continue
+        seen.add(key)
+        o = r["outcomes"]
+        silenced = sum(o[c] for c in ("rewind", "pause", "recover", "switch"))
+        rows.append([*key, silenced, o["rewind"], o["pause"], o["recover"], o["switch"]])
+    return table(
+        ["landscape", "trials", "sigma", "silenced", "rewind", "pause", "recover", "switch"], rows
+    )
+
+
+def margin_table(records: list[dict[str, Any]]) -> str:
+    """The narrower of the two fitted margins, median over sessions, per cell count."""
+    rows = []
+    for name in ("two_wells", "two_wells_deepening"):
+        row: list[Any] = [name]
+        for k in _order(records, "cells"):
+            narrow = [
+                min(r["margins"]["fitted"])
+                for r in records
+                if r["landscape"] == name and r["cells"] == k and "margins" in r
+                and all(np.isfinite(r["margins"]["fitted"]))
+            ]  # fmt: skip
+            row.append(f"{_median(narrow)} ({len(narrow)})")
+        rows.append(row)
+    return table(["landscape", *[f"{k} cells" for k in _order(records, "cells")]], rows)
+
+
+def lifetime_table(records: list[dict[str, Any]]) -> str:
+    """Fitted lifetime, median over trial counts, per landscape, noise and cell count,
+    against the true lifetime."""
+    rows = []
+    for name in ("two_wells", "two_wells_deepening"):
+        for sigma in _order(records, "sigma"):
+            mine = [r for r in records if r["landscape"] == name and r["sigma"] == sigma]
+            true = [r["lifetime"]["true_median_s"] for r in mine if "lifetime" in r]
+            row: list[Any] = [name, sigma, _median(true)]
+            for k in _order(records, "cells"):
+                fitted = [
+                    r["lifetime"]["fitted_median_s"]
+                    for r in mine
+                    if r["cells"] == k and "fitted_median_s" in r.get("lifetime", {})
+                ]
+                row.append(f"{_median(fitted)} ({len(fitted)})")
+            rows.append(row)
+    cells = _order(records, "cells")
+    return table(["landscape", "sigma", "true", *[f"{k} cells" for k in cells]], rows)
+
+
+def switching_table(records: list[dict[str, Any]]) -> str:
+    """Summed log-likelihood of the silenced trials' outcomes under each model."""
+    rows = []
+    for k in _order(records, "cells"):
+        mine = [r["switching"] for r in records if r["cells"] == k and "switching" in r]
+        if not mine:
+            continue
+        trials = sum(s["trials"] for s in mine)
+        switched = sum(sum(s["switched"]) for s in mine)
+        lls = [round(sum(s[m]["log_likelihood"] for s in mine), 1) for m in MODELS]
+        rows.append([k, len(mine), trials, switched, *lls])
+    return table(
+        [
+            "cells",
+            "sessions",
+            "silenced trials",
+            "switched",
+            *[f"log-likelihood, {m}" for m in MODELS],
+        ],
+        rows,
+    )
+
+
+def calibration(records: list[dict[str, Any]], model: str) -> list[tuple[float, float, int]]:
+    """(mean predicted, observed switch fraction, trials) per decile of the prediction."""
+    p, y = [], []
+    for r in records:
+        s = r.get("switching")
+        if s:
+            p += s[model]["p"]
+            y += s["switched"]
+    if not p:
+        return []
+    pa, ya = np.asarray(p), np.asarray(y)
+    edges = np.unique(np.quantile(pa, np.linspace(0, 1, 11)))
+    which = np.clip(np.searchsorted(edges, pa, side="right") - 1, 0, max(edges.size - 2, 0))
+    return [
+        (float(pa[which == b].mean()), float(ya[which == b].mean()), int((which == b).sum()))
+        for b in range(max(edges.size - 1, 1))
+        if (which == b).any()
+    ]
+
+
+def calibration_table(records: list[dict[str, Any]]) -> str:
+    """The calibration figure as a table: per model and decile of the prediction, the mean
+    prediction, the observed switch fraction and the number of trials."""
+    rows = []
+    for model in MODELS:
+        for i, (p, y, n) in enumerate(calibration(records, model), start=1):
+            rows.append([model, i, f"{p:.2f}", f"{y:.2f}", n])
+    return table(["model", "decile", "mean prediction", "observed switch fraction", "trials"], rows)
+
+
+def laser_table(rows: list[dict[str, Any]], defaults: dict[str, float]) -> str:
+    """Rule C6's median absolute errors at its default thresholds, by trace kind and noise."""
+    keep = [r for r in rows if all(abs(r[k] - v) < 1e-12 for k, v in defaults.items())]
+    out = []
+    for r in sorted(keep, key=lambda r: (r["level"], r["kind"])):
+        out.append([
+            r["level"], r["kind"], r["no_whole_light"],
+            *[f"{r[f'{m}_median_abs_error']:.4g}" for m in MEASURES],
+        ])  # fmt: skip
+    return table(["noise", "kind", "no whole light", *[f"{m} error" for m in MEASURES]], out)
+
+
+def rise_wait_table(rows: list[dict[str, Any]], defaults: dict[str, float]) -> str:
+    """The rise count's median absolute error against the rise wait, other thresholds at
+    their defaults."""
+    others = {k: v for k, v in defaults.items() if k != "min_dip_s"}
+    keep = [r for r in rows if all(abs(r[k] - v) < 1e-12 for k, v in others.items())]
+    waits = sorted({r["min_dip_s"] for r in keep})
+    out = []
+    for level in ("default", "stress"):
+        for kind in ("step", "sinusoid"):
+            mine = {r["min_dip_s"]: r for r in keep if r["level"] == level and r["kind"] == kind}
+            out.append([level, kind, *[f"{mine[w]['rises_median_abs_error']:.3g}" for w in waits]])
+    return table(["noise", "kind", *[f"{w * 1000:g} ms" for w in waits]], out)
+
+
+def observations(records: list[dict[str, Any]], sweep: list[dict[str, Any]]) -> list[str]:
+    """What the run shows, each with its numbers from the records. Interpretations are
+    marked as proposals."""
+    cells = _order(records, "cells")
+    out = []
+
+    def clean(name: str, k: int) -> tuple[int, int]:
+        at = [
+            r["recovery"]["tol_0.25"]
+            for r in records
+            if r["landscape"] == name and r["cells"] == k and "recovery" in r
+        ]
+        ok = sum(
+            a["stable_found"] == len(r_t) and a["stable_invented"] == 0
+            for a, r_t in zip(
+                at,
+                [r["truth"]["stable"] for r in records
+                 if r["landscape"] == name and r["cells"] == k and "recovery" in r],
+                strict=True,
+            )
+        )  # fmt: skip
+        return ok, len(at)
+
+    two = [clean("two_wells", k) for k in cells]
+    out.append(
+        "At the headline tolerance, Route A found every bottom of two_wells and invented none "
+        f"in {', '.join(f'{a} of {b}' for a, b in two)} sessions at "
+        f"{', '.join(map(str, cells))} cells."
+    )
+    for name in ("cue_driven", "line", "slope_barrier"):
+        at = [
+            r["recovery"]["tol_0.25"] for r in records if r["landscape"] == name and "recovery" in r
+        ]
+        if at:
+            invented = sum(a["stable_invented"] > 0 for a in at)
+            out.append(
+                f"On {name}, Route A invented at least one stable point in {invented} of "
+                f"{len(at)} fits across all cell counts."
+            )
+    out.append(
+        "A proposal: the rescaled projection of the rivals' undisturbed trials ends in two "
+        "clusters, one per side, and the binned drift reads each cluster as a well, while a "
+        "wall the ball rests against looks the same as an interior stable point."
+    )
+    for k in cells[-2:]:
+        flags = [
+            flag
+            for r in records
+            if r["landscape"] == "two_wells" and r["cells"] == k and "recovery" in r
+            and (flag := empty_stretch(r)[1]) is not None
+        ]  # fmt: skip
+        out.append(
+            f"At {k} cells, the true ridge of two_wells lies in the widest empty stretch of "
+            f"the binned range in {sum(flags)} of {len(flags)} sessions, so the fitted ridge "
+            "and the drift around it are the spline's interpolation."
+        )
+    worse = [
+        k
+        for k in cells
+        if (rows := [r["switching"] for r in records if r["cells"] == k and "switching" in r])
+        and sum(x["store"]["log_likelihood"] for x in rows)
+        < min(sum(x[m]["log_likelihood"] for x in rows) for m in MODELS[1:])
+    ]
+    if worse:
+        out.append(
+            "On two_wells the store's switching log-likelihood is below both rivals' at "
+            f"{', '.join(map(str, worse))} cells. A proposal: this is consistent with the "
+            "empty stretch around the ridge, where the switch is decided, and with reading "
+            "light off at the end of full power while the toy's push goes on through the "
+            "ramp. The full grid compares the end of the ramp (decision 6)."
+        )
+    shifts = tolerance_shifts(records, (0.15, 0.35))
+    big = [x for x in shifts if abs(x[4] - x[3]) >= 0.2]  # the cut stated in the text
+    out.append(
+        f"The rates move a lot across the match tolerances: {len(big)} of {len(shifts)} "
+        "landscape, cell count and measure combinations change by 0.2 or more between 0.15 "
+        "and 0.35. A proposal: the fit often places a point between 0.15 and 0.35 from the "
+        "truth, so how sharply it locates points is itself a result of this stage."
+    )
+    defaults = {"edge": 0.1, "full": 0.9, "floor_mw": 0.1}
+    sine = [
+        r for r in sweep
+        if r["kind"] == "sinusoid" and r["level"] == "default"
+        and all(abs(r[k] - v) < 1e-12 for k, v in defaults.items())
+    ]  # fmt: skip
+    exact = sorted(r["min_dip_s"] * 1000 for r in sine if r["rises_median_abs_error"] == 0)
+    if exact:
+        out.append(
+            "On the fake sinusoid at the default noise, the rise count is exact for rise waits "
+            f"of {', '.join(f'{w:g}' for w in exact)} ms and merges cycles from "
+            f"{min(r['min_dip_s'] for r in sine if r['rises_median_abs_error'] > 0) * 1000:g} ms."
+        )
+    return out
+
+
+def decisions_markdown() -> str:
+    pending = [(n, what, "pending the full grid") for n, what in DECISIONS]
+    others = [(n, what, "not the toy's to settle") for n, what in NOT_THE_TOY_S]
+    rows: list[list[Any]] = [
+        [n, what, value, "", ""] for n, what, value in sorted(pending + others)
+    ]
+    return table(["decision", "what", "recommended value", "criterion", "support"], rows)
+
+
+def _median(values: list[float]) -> str:
+    return f"{float(np.median(values)):.3g}" if values else "none"
+
+
+LANDSCAPE_ORDER = (
+    "two_wells",
+    "two_wells_deepening",
+    "single_well",
+    "cue_driven",
+    "slope_barrier",
+    "line",
+)

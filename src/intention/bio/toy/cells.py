@@ -177,6 +177,41 @@ def spikes(cells: Cells, z: npt.ArrayLike, chosen: npt.ArrayLike, dt: float) -> 
     )
 
 
+#: The finest bin for spike counts. Coarser bins sum it, which gives the same Poisson
+#: distribution as drawing the coarser bin directly.
+BASE_BIN_S = 0.01
+
+
+def base_counts(
+    cells: Cells, z: npt.ArrayLike, chosen: npt.ArrayLike, dt: float
+) -> npt.NDArray[np.int32]:
+    """Spike counts of the ``chosen`` cells in BASE_BIN_S bins, shape (cells, trials, bins).
+
+    Each count is Poisson with mean equal to the rate summed over the bin's simulator
+    steps times dt, which is the distribution of the sum of the steps' Poisson counts
+    (Route A, D-89). Step k uses z at its start. Each cell draws from its own seed.
+    """
+    traj = np.asarray(z, dtype=float)[:, :-1]
+    per_bin = round(BASE_BIN_S / dt)
+    trials, steps = traj.shape
+    if steps % per_bin:
+        raise ValueError("the trial length must be a whole number of base bins")
+    chosen = np.asarray(chosen, dtype=np.int64)
+    out = np.empty((chosen.size, trials, steps // per_bin), dtype=np.int32)
+    for row, cell in enumerate(chosen.tolist()):
+        rate = cells.rates(traj, [cell])[0].reshape(trials, -1, per_bin).sum(axis=2) * dt
+        out[row] = np.random.default_rng([cells.seed, cell, 1]).poisson(rate)
+    return out
+
+
+def coarsen(counts: npt.NDArray[np.int32], factor: int) -> npt.NDArray[np.int32]:
+    """Sum ``factor`` neighbouring bins along the last axis."""
+    if counts.shape[-1] % factor:
+        raise ValueError("the bins do not divide into groups of that size")
+    summed: npt.NDArray[np.int32] = counts.reshape(*counts.shape[:-1], -1, factor).sum(axis=-1)
+    return summed
+
+
 def subsample(n_total: int, k: int, seed: int) -> npt.NDArray[np.int64]:
     """k distinct cells out of n_total, sorted."""
     rng = np.random.default_rng(seed)
