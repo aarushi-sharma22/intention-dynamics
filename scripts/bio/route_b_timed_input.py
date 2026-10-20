@@ -1,17 +1,18 @@
-"""Build the input of Route B's timed fit from one toy session (Route B settings 2 and 5,
-D-91 to D-93).
+"""Build the input of a Route B fit from one toy session (Route B settings 2 and 5, D-91 to
+D-93, D-99).
 
-The session is the small grid's two_wells session at 400 trials, sigma 0.3 and grid seed 0,
-simulated with the pipeline's own seeds. The cells are its subsample at the chosen cell count
-(100 by default), and the trials are Route A's drift trials at that count: the undisturbed
-trials outside the training split. Spike times at 1 ms are cut to the last 600 ms of the delay,
-so each trial ends at the go cue. The trials go into two halves by alternating within each
-side, as NeuralFlow's population example does. Each half gets its minibatch seed from the grid
-seed (T-T06). The true z of each trial in the window, the chosen cells and the truth's points
-are kept for the report. The script refuses a tree with uncommitted changes, so the input names
-the code that built it.
+The session is one of the grid's sessions, by default two_wells at 400 trials, sigma 0.3 and
+grid seed 0, simulated with the pipeline's own seeds. The cells are its subsample at the
+chosen cell count (100 by default), and the trials are Route A's drift trials at that count:
+the undisturbed trials outside the training split. Spike times at 1 ms are cut to the last
+600 ms of the delay, so each trial ends at the go cue. The trials go into two halves by
+alternating within each side, as NeuralFlow's population example does. Each half gets its
+minibatch seed from the grid seed (T-T06). The true z of each trial in the window, the chosen
+cells and the truth's points are kept for the report. The script refuses a tree with
+uncommitted changes, so the input names the code that built it.
 
-    uv run --group toy python scripts/bio/route_b_timed_input.py [--cells 100] [--out PATH]
+    uv run --group toy python scripts/bio/route_b_timed_input.py [--landscape two_wells]
+        [--trials 400] [--sigma 0.3] [--seed 0] [--cells 100] [--out PATH]
 """
 
 from __future__ import annotations
@@ -32,17 +33,21 @@ from intention.bio.toy.routes import projection
 from intention.bio.toy.seeds import seed_for
 from intention.bio.toy.simulate import simulate
 
-LANDSCAPE, TRIALS, SIGMA, GRID_SEED = "two_wells", 400, 0.3, 0
 OUT = REPO_ROOT / "outputs" / "toy" / "route_b_timed"
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--landscape", default="two_wells")
+    ap.add_argument("--trials", type=int, default=400)
+    ap.add_argument("--sigma", type=float, default=0.3)
+    ap.add_argument("--seed", type=int, default=0, help="grid seed")
     ap.add_argument("--cells", type=int, default=100)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args(argv)
     k = args.cells
-    out = args.out or OUT / f"input_k{k}.npz"
+    landscape, trials, sigma, grid_seed = args.landscape, args.trials, args.sigma, args.seed
+    out = args.out or OUT / f"input_{landscape}_t{trials}_s{sigma:g}_g{grid_seed}_k{k}.npz"
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty"):
         print("the tree has uncommitted changes: commit first, so the input names the code")
@@ -50,15 +55,15 @@ def main(argv: list[str] | None = None) -> int:
 
     config = load_config()
     plan = Plan(cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma))
-    tags = (NAMES.index(LANDSCAPE), TRIALS, plan.sigmas.index(SIGMA))
-    seeds = {tag: seed_for(GRID_SEED, tag, *tags) for tag in ("session", "cells")}
+    tags = (NAMES.index(landscape), trials, plan.sigmas.index(sigma))
+    seeds = {tag: seed_for(grid_seed, tag, *tags) for tag in ("session", "cells")}
     session = simulate(
-        config, LANDSCAPE, TRIALS, SIGMA, seed=seeds["session"], protocol=plan.protocol
+        config, landscape, trials, sigma, seed=seeds["session"], protocol=plan.protocol
     )
     drawn = cells.draw_cells(config, seed=seeds["cells"])
-    subsample_seed = seed_for(GRID_SEED, "subsample", *tags, k)
-    split_seed = seed_for(GRID_SEED, "split", *tags, k)
-    minibatch = [seed_for(GRID_SEED, "minibatch", *tags, k, half) for half in (0, 1)]
+    subsample_seed = seed_for(grid_seed, "subsample", *tags, k)
+    split_seed = seed_for(grid_seed, "split", *tags, k)
+    minibatch = [seed_for(grid_seed, "minibatch", *tags, k, half) for half in (0, 1)]
     chosen = cells.subsample(len(drawn), k, subsample_seed)
     usable = ~session.silenced & (session.outcome == "correct")
     train = projection.split(session.side, usable, plan.settings.train_fraction, split_seed)
@@ -75,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         half[mine[1::2]] = 1
 
     steps = np.flatnonzero((session.t >= go - window - 1e-9) & (session.t <= go + 1e-9))
-    truth = make(LANDSCAPE, config).truth(go - window / 2)
+    truth = make(landscape, config).truth(go - window / 2)
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out,
@@ -96,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         ridges=np.asarray(truth.ridges, dtype=float),
         meta=np.array(
             [
-                f"landscape={LANDSCAPE} trials={TRIALS} sigma={SIGMA} grid_seed={GRID_SEED} k={k}",
+                f"landscape={landscape} trials={trials} sigma={sigma} grid_seed={grid_seed} k={k}",
                 f"revision={commit} config_hash={config.config_hash()}",
                 f"seeds session={seeds['session']} cells={seeds['cells']} "
                 f"subsample={subsample_seed} split={split_seed} minibatch={minibatch}",

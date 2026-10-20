@@ -13,6 +13,11 @@ Only numpy, NeuralFlow and the standard library are imported, so this file runs 
 Colab GPU with device GPU.
 
     python -I scripts/bio/route_b_fit_halves.py INPUT.npz OUT_DIR CPU|GPU [EPOCHS] [--d-floor X]
+        [--no-stop]
+
+The stop hook (D-99) ends a half-fit at the start of the epoch after the stopping rule is met,
+by raising our own exception from a wrapper around the optimiser's gradient call, with no
+package change, and records the epoch and the reason. --no-stop runs every half to EPOCHS.
 
 --d-floor is a diagnostic only (D-97, T-T07). It lowers NeuralFlow's floor on D and the D line
 search's lower bound to X at runtime, changes no package file, and writes both overrides into
@@ -128,7 +133,15 @@ def _watch(say: Say, which: int, lls: Any, start: float, done: threading.Event) 
 
 
 def fit_half(
-    say: Say, d: Any, which: int, init: Any, opt_params: dict[str, Any], *, gpu: bool, seed: int
+    say: Say,
+    d: Any,
+    which: int,
+    init: Any,
+    opt_params: dict[str, Any],
+    *,
+    gpu: bool,
+    seed: int,
+    stop: bool,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Fit one half, logging every epoch. Returns its results and its timing."""
     sd, n_trials, n_spikes = spike_data(d, which, gpu)
@@ -148,16 +161,93 @@ def fit_half(
         target=_watch, args=(say, which, opt.results["logliks"], start, done), daemon=True
     )
     watcher.start()
+    if stop:
+        install_stop_hook(opt)
     np.random.seed(seed)  # noqa: NPY002  NeuralFlow shuffles with the global generator (T-T06)
+    stopped: StopFitError | None = None
     try:
         opt.run_optimization()
+    except StopFitError as hit:
+        stopped = hit
     finally:
         elapsed = time.time() - start
         done.set()
         watcher.join()
+    cap = opt_params["max_epochs"]
+    if stopped is not None:
+        results, ended = truncated(opt.results, stopped.epoch), stopped.epoch
+        reason = f"stopped after epoch {ended} by the stopping rule: {stopped.reason}"
+    else:
+        results, ended = opt.results, cap
+        reason = (
+            f"ran to {cap} epochs with the stop hook off"
+            if not stop
+            else f"reached the cap of {cap} epochs without meeting the stopping rule"
+        )
+    say(f"# half {which} {reason}")
     say(f"# half {which} done in {elapsed:.1f} s")
-    timing = {"trials": n_trials, "spikes": n_spikes, "seed": seed, "seconds": elapsed}
-    return opt.results, timing
+    timing = {
+        "trials": n_trials, "spikes": n_spikes, "seed": seed, "seconds": elapsed,
+        "epochs": ended, "stop": reason,
+    }  # fmt: skip
+    return results, timing
+
+
+class StopFitError(Exception):
+    """Raised by our stop hook when the stopping rule is met after ``epoch`` epochs."""
+
+    def __init__(self, epoch: int, reason: str) -> None:
+        super().__init__(reason)
+        self.epoch, self.reason = epoch, reason
+
+
+def rule_met(loss: np.ndarray, e: int) -> str | None:
+    """Why the stopping rule is met after ``e`` epochs, or None if it is not."""
+    w, frac = STOP["window"], STOP["fraction"]
+    if e < w:
+        return None
+    moved, whole = loss[e] - loss[e - w], loss[e] - loss[0]
+    if abs(moved) < frac * abs(whole):
+        return (
+            f"over epochs {e - w} to {e} the loss moved by {moved:.1f}, "
+            f"{100 * abs(moved) / abs(whole):.3f}% of its change of {whole:.1f} since epoch 0"
+        )
+    return None
+
+
+def install_stop_hook(opt: Any) -> None:
+    """Wrap this optimiser's gradient call so that the first gradient step of an epoch checks
+    the stopping rule on the epochs already done, whose models are saved by then, and raises
+    StopFitError if it is met. Calls for the likelihood alone pass through unchanged."""
+    gradient, results = opt.optimizer.gradient, opt.results
+    inner = gradient.get_grad_data
+    checked = {-1}
+
+    def hooked(*args: Any, **kwargs: Any) -> Any:
+        mode = kwargs.get("mode", args[3] if len(args) > 3 else "loglik")
+        if mode == "gradient":
+            done = len(results["peq"]) - 1
+            if done not in checked:
+                checked.add(done)
+                reason = rule_met(_host(results["logliks"][0]), done)
+                if reason is not None:
+                    raise StopFitError(done, reason)
+        return inner(*args, **kwargs)
+
+    gradient.get_grad_data = hooked
+
+
+def truncated(results: dict[str, Any], epoch: int) -> dict[str, Any]:
+    """A stopped half's results cut to its first ``epoch`` epochs, on the CPU."""
+    out = dict(results)
+    for key, value in results.items():
+        if isinstance(value, list):
+            out[key] = [_host(v) for v in value[: epoch + 1]]
+        elif key in ("logliks", "logliksCV"):
+            out[key] = _host(value)[:, : epoch + 1]
+        elif key == "iter_num":
+            out[key] = _host(value)[: epoch + 1]
+    return out
 
 
 def stop_epoch(losses: Any) -> int:
@@ -293,14 +383,21 @@ def override_d_floor(value: float) -> str:
     )
 
 
-def main(argv: list[str]) -> int:
+def _parse(argv: list[str]) -> tuple[str, Path, str, int, float | None, bool]:
+    """INPUT OUT_DIR DEVICE [EPOCHS] [--d-floor X] [--no-stop]."""
+    stop = "--no-stop" not in argv
+    argv = [a for a in argv if a != "--no-stop"]
     d_floor = None
     if "--d-floor" in argv:
         i = argv.index("--d-floor")
         d_floor = float(argv[i + 1])
         argv = argv[:i] + argv[i + 2 :]
-    source, out, device = argv[0], Path(argv[1]), argv[2].upper()
     epochs = int(argv[3]) if len(argv) > 3 else STOP["cap"]
+    return argv[0], Path(argv[1]), argv[2].upper(), epochs, d_floor, stop
+
+
+def main(argv: list[str]) -> int:
+    source, out, device, epochs, d_floor, stop = _parse(argv)
     gpu = device == "GPU"
     out.mkdir(parents=True, exist_ok=True)
     d = np.load(source)
@@ -325,6 +422,7 @@ def main(argv: list[str]) -> int:
             f"params {PARAMS}", "C line search off",
             f"D line search epochs {LINE_SEARCH['D_opt']['epoch_schedule']}",
             f"minibatch seeds {seeds}",
+            f"stop hook {'on' if stop else 'off'}, rule {STOP}",
         )  # fmt: skip
         if d_floor is not None:
             say("# deviation", override_d_floor(d_floor))
@@ -347,7 +445,7 @@ def main(argv: list[str]) -> int:
         results = []
         for which in (0, 1):
             res, timing[f"half{which}"] = fit_half(
-                say, d, which, init, opt_params, gpu=gpu, seed=seeds[which]
+                say, d, which, init, opt_params, gpu=gpu, seed=seeds[which], stop=stop
             )
             results.append(res)
             with (out / f"results_half{which}.pkl").open("wb") as f:
