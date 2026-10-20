@@ -171,6 +171,16 @@ def empty_stretch(record: dict[str, Any]) -> tuple[float, bool | None]:
     return stretch, bool(inside)
 
 
+def ridge_covered(record: dict[str, Any]) -> bool | None:
+    """Whether the mapped true ridge lies inside the fit's binned range and outside its
+    widest empty stretch. None for a landscape without a ridge or a failed fit."""
+    if "recovery" not in record or not record["recovery"]["true_ridges_mapped"]:
+        return None
+    lo, hi = record["fit"]["range"]
+    inside = all(lo < r < hi for r in record["recovery"]["true_ridges_mapped"])
+    return inside and not empty_stretch(record)[1]
+
+
 def coverage_table(records: list[dict[str, Any]]) -> str:
     """Per landscape and cell count: the median widest empty stretch in the binned range,
     and how many fits have the true ridge inside it."""
@@ -328,35 +338,25 @@ def rise_wait_table(rows: list[dict[str, Any]], defaults: dict[str, float]) -> s
     return table(["noise", "kind", *[f"{w * 1000:g} ms" for w in waits]], out)
 
 
-def observations(records: list[dict[str, Any]], sweep: list[dict[str, Any]]) -> list[str]:
-    """What the run shows, each with its numbers from the records. Interpretations are
-    marked as proposals."""
+def _scored(records: list[dict[str, Any]], name: str, k: int) -> list[dict[str, Any]]:
+    return [r for r in records if r["landscape"] == name and r["cells"] == k and "recovery" in r]
+
+
+def _recovery_lines(records: list[dict[str, Any]], label: str) -> list[str]:
     cells = _order(records, "cells")
-    out = []
-
-    def clean(name: str, k: int) -> tuple[int, int]:
-        at = [
-            r["recovery"]["tol_0.25"]
-            for r in records
-            if r["landscape"] == name and r["cells"] == k and "recovery" in r
-        ]
-        ok = sum(
-            a["stable_found"] == len(r_t) and a["stable_invented"] == 0
-            for a, r_t in zip(
-                at,
-                [r["truth"]["stable"] for r in records
-                 if r["landscape"] == name and r["cells"] == k and "recovery" in r],
-                strict=True,
-            )
-        )  # fmt: skip
-        return ok, len(at)
-
-    two = [clean("two_wells", k) for k in cells]
-    out.append(
-        "At the headline tolerance, Route A found every bottom of two_wells and invented none "
-        f"in {', '.join(f'{a} of {b}' for a, b in two)} sessions at "
-        f"{', '.join(map(str, cells))} cells."
-    )
+    two = []
+    for k in cells:
+        mine = _scored(records, "two_wells", k)
+        clean = sum(
+            r["recovery"]["tol_0.25"]["stable_found"] == len(r["truth"]["stable"])
+            and r["recovery"]["tol_0.25"]["stable_invented"] == 0
+            for r in mine
+        )
+        two.append(f"{clean} of {len(mine)}")
+    out = [
+        f"At the headline tolerance, {label} found every bottom of two_wells and invented "
+        f"none in {', '.join(two)} sessions at {', '.join(map(str, cells))} cells."
+    ]
     for name in ("cue_driven", "line", "slope_barrier"):
         at = [
             r["recovery"]["tol_0.25"] for r in records if r["landscape"] == name and "recovery" in r
@@ -364,49 +364,46 @@ def observations(records: list[dict[str, Any]], sweep: list[dict[str, Any]]) -> 
         if at:
             invented = sum(a["stable_invented"] > 0 for a in at)
             out.append(
-                f"On {name}, Route A invented at least one stable point in {invented} of "
+                f"On {name}, {label} invented at least one stable point in {invented} of "
                 f"{len(at)} fits across all cell counts."
             )
-    out.append(
-        "A proposal: the rescaled projection of the rivals' undisturbed trials ends in two "
-        "clusters, one per side, and the binned drift reads each cluster as a well, while a "
-        "wall the ball rests against looks the same as an interior stable point."
-    )
-    for k in cells[-2:]:
+    return out
+
+
+def _ridge_lines(records: list[dict[str, Any]]) -> list[str]:
+    out = []
+    for k in _order(records, "cells")[-2:]:
         flags = [
-            flag
-            for r in records
-            if r["landscape"] == "two_wells" and r["cells"] == k and "recovery" in r
-            and (flag := empty_stretch(r)[1]) is not None
-        ]  # fmt: skip
+            f for r in _scored(records, "two_wells", k) if (f := empty_stretch(r)[1]) is not None
+        ]
+        gap = sum(flags)
         out.append(
             f"At {k} cells, the true ridge of two_wells lies in the widest empty stretch of "
-            f"the binned range in {sum(flags)} of {len(flags)} sessions, so the fitted ridge "
-            "and the drift around it are the spline's interpolation."
+            f"the binned range in {gap} of {len(flags)} sessions, so the fitted ridge and the "
+            "drift around it are the spline's interpolation."
+            if gap
+            else f"At {k} cells, the true ridge of two_wells lies in no empty stretch of the "
+            f"binned range in any of {len(flags)} sessions."
         )
-    worse = [
-        k
-        for k in cells
-        if (rows := [r["switching"] for r in records if r["cells"] == k and "switching" in r])
-        and sum(x["store"]["log_likelihood"] for x in rows)
-        < min(sum(x[m]["log_likelihood"] for x in rows) for m in MODELS[1:])
-    ]
-    if worse:
-        out.append(
-            "On two_wells the store's switching log-likelihood is below both rivals' at "
-            f"{', '.join(map(str, worse))} cells. A proposal: this is consistent with the "
-            "empty stretch around the ridge, where the switch is decided, and with reading "
-            "light off at the end of full power while the toy's push goes on through the "
-            "ramp. The full grid compares the end of the ramp (decision 6)."
-        )
-    shifts = tolerance_shifts(records, (0.15, 0.35))
-    big = [x for x in shifts if abs(x[4] - x[3]) >= 0.2]  # the cut stated in the text
-    out.append(
-        f"The rates move a lot across the match tolerances: {len(big)} of {len(shifts)} "
-        "landscape, cell count and measure combinations change by 0.2 or more between 0.15 "
-        "and 0.35. A proposal: the fit often places a point between 0.15 and 0.35 from the "
-        "truth, so how sharply it locates points is itself a result of this stage."
-    )
+    return out
+
+
+def _switching_sides(records: list[dict[str, Any]]) -> tuple[list[int], list[int]]:
+    """Cell counts where the store's summed log-likelihood is below both rivals', and where
+    it is above both."""
+    below, above = [], []
+    for k in _order(records, "cells"):
+        rows = [r["switching"] for r in records if r["cells"] == k and "switching" in r]
+        if rows:
+            lls = [sum(x[m]["log_likelihood"] for x in rows) for m in MODELS]
+            if lls[0] < min(lls[1:]):
+                below.append(k)
+            elif lls[0] > max(lls[1:]):
+                above.append(k)
+    return below, above
+
+
+def _rise_wait_line(sweep: list[dict[str, Any]]) -> list[str]:
     defaults = {"edge": 0.1, "full": 0.9, "floor_mw": 0.1}
     sine = [
         r for r in sweep
@@ -414,12 +411,83 @@ def observations(records: list[dict[str, Any]], sweep: list[dict[str, Any]]) -> 
         and all(abs(r[k] - v) < 1e-12 for k, v in defaults.items())
     ]  # fmt: skip
     exact = sorted(r["min_dip_s"] * 1000 for r in sine if r["rises_median_abs_error"] == 0)
-    if exact:
+    merged = [r["min_dip_s"] * 1000 for r in sine if r["rises_median_abs_error"] > 0]
+    if not (exact and merged):
+        return []
+    return [
+        "On the fake sinusoid at the default noise, the rise count is exact for rise waits of "
+        f"{', '.join(f'{w:g}' for w in exact)} ms and merges cycles from {min(merged):g} ms."
+    ]
+
+
+def observations(
+    records: list[dict[str, Any]],
+    sweep: list[dict[str, Any]],
+    label: str = "Route A",
+    explain: bool = True,
+) -> list[str]:
+    """What the run shows for one fit, each with its numbers from the records. Proposals
+    and the notes shared by every fit appear only when ``explain`` is set."""
+    out = _recovery_lines(records, label)
+    if explain:
         out.append(
-            "On the fake sinusoid at the default noise, the rise count is exact for rise waits "
-            f"of {', '.join(f'{w:g}' for w in exact)} ms and merges cycles from "
-            f"{min(r['min_dip_s'] for r in sine if r['rises_median_abs_error'] > 0) * 1000:g} ms."
+            "A proposal: the rescaled projection of the rivals' undisturbed trials ends in two "
+            "clusters, one per side, and the binned drift reads each cluster as a well, while "
+            "a wall the ball rests against looks the same as an interior stable point."
         )
+    out += _ridge_lines(records)
+    below, above = _switching_sides(records)
+    out.append(
+        "On two_wells the store's switching log-likelihood is below both rivals' at "
+        f"{', '.join(map(str, below)) or 'no'} cell counts and above both at "
+        f"{', '.join(map(str, above)) or 'no'} cell counts."
+    )
+    if explain and below:
+        out.append(
+            "A proposal: this is consistent with the empty stretch around the ridge, where the "
+            "switch is decided, and with reading light off at the end of full power while the "
+            "toy's push goes on through the ramp."
+        )
+    shifts = tolerance_shifts(records, (0.15, 0.35))
+    big = [x for x in shifts if abs(x[4] - x[3]) >= 0.2]  # the cut stated in the text
+    out.append(
+        f"The rates move a lot across the match tolerances: {len(big)} of {len(shifts)} "
+        "landscape, cell count and measure combinations change by 0.2 or more between 0.15 "
+        "and 0.35."
+    )
+    if explain:
+        out.append(
+            "A proposal: the fit often places a point between 0.15 and 0.35 from the truth, so "
+            "how sharply it locates points is itself a result of this stage."
+        )
+        out += _rise_wait_line(sweep)
+    return out
+
+
+def overprediction(records: list[dict[str, Any]]) -> dict[str, float]:
+    """Over the silenced trials of the switching records: each model's mean predicted
+    switch probability, the observed switch fraction, and the share that ended as rewind or
+    pause, which the prediction's side rule does not separate from a switch."""
+    p: dict[str, list[float]] = {m: [] for m in MODELS}
+    switched: list[int] = []
+    for r in records:
+        s = r.get("switching")
+        if s:
+            switched += s["switched"]
+            for m in MODELS:
+                p[m] += s[m]["p"]
+    sessions = {
+        (r["landscape"], r["trials"], r["sigma"]): r["outcomes"]
+        for r in records
+        if "switching" in r
+    }
+    silenced = sum(
+        o[c] for o in sessions.values() for c in ("rewind", "pause", "recover", "switch")
+    )
+    middle = sum(o["rewind"] + o["pause"] for o in sessions.values())
+    out = {m: float(np.mean(v)) for m, v in p.items() if v}
+    out["observed"] = float(np.mean(switched)) if switched else float("nan")
+    out["rewind_or_pause"] = middle / silenced if silenced else float("nan")
     return out
 
 

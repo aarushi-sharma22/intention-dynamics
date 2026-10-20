@@ -1,13 +1,13 @@
-"""Run the toy mouse grid with Route A, and the laser threshold sweep (Stage 1 brief,
-sections 2.6, 3 and 5).
+"""Run the toy mouse grid with Route A and A-plus, and the laser threshold sweep (Stage 1
+brief, sections 2.6, 3 and 5, D-90).
 
---small runs grid seed 0 once per grid cell, at Route A's default settings, for the draft
-report. Without it, every seed of the configured grid runs, and the script prints the
-number of sessions and needs --confirm before it starts, because the full grid is a long
-job (Stage 1 brief, section 7). Each session is simulated once and scored at every cell
-count. The script reads the commit once, refuses a tree with uncommitted changes, and
-writes records to reports/toy/runs/ as gzipped JSON lines, each with its seed, that commit
-and the configuration's hash.
+--small runs grid seed 0 once per grid cell, at Route A's default settings, for Route A
+and A-plus at both candidates of decision 6. Without it, every seed of the configured grid
+runs, and the script prints the number of sessions and needs --confirm before it starts,
+because the full grid is a long job (Stage 1 brief, section 7). Each session is simulated
+once and scored at every cell count. The script reads the commit once, refuses a tree with
+uncommitted changes, and writes records to reports/toy/runs/ as gzipped JSON lines, each
+with its seed, that commit and the configuration's hash.
 
     uv run python scripts/bio/run_toy_grid.py --small --jobs 8
 """
@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -33,13 +34,23 @@ from intention.bio.toy.simulate import light_of
 
 OUT = REPO_ROOT / "reports" / "toy" / "runs"
 LASER_TRACES = 100  # noisy traces per kind and noise level in the threshold sweep
+#: Route A and A-plus, each with both candidates of decision 6 for the light off (D-90).
+VARIANTS = (
+    ("A", "full_end_s"),
+    ("A", "off_s"),
+    ("A-plus", "full_end_s"),
+    ("A-plus", "off_s"),
+)
 
 
 def _session(job: tuple[str, int, float, int, str]) -> list[dict[str, Any]]:
     config = load_config()
     landscape, trials, sigma, seed, commit = job
     plan = Plan(
-        cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma), commit=commit
+        cell_counts=tuple(config.grid.cells),
+        sigmas=tuple(config.grid.sigma),
+        variants=VARIANTS,
+        commit=commit,
     )
     return run_session(config, plan, landscape, trials=trials, sigma=sigma, grid_seed=seed)
 
@@ -75,21 +86,25 @@ def main(argv: list[str] | None = None) -> int:
     grid = product(config.grid.landscapes, config.grid.trials, config.grid.sigma, seeds)
     jobs = [(*cell, commit) for cell in grid]
     tag = "small" if args.small else "full"
-    print(f"{len(jobs)} sessions, {len(jobs) * len(config.grid.cells)} Route A fits ({tag})")
+    fits = len(jobs) * len(config.grid.cells) * len(VARIANTS)
+    print(f"{len(jobs)} sessions, {fits} scored variants ({tag})")
     if not args.small and not args.confirm:
         print("the full grid is a long job: rerun with --confirm to start it")
         return 1
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    grid_path = args.out / f"grid_{tag}.jsonl.gz"
-    with (
-        gzip.open(grid_path, "wt", encoding="utf-8") as out,
-        ProcessPoolExecutor(args.jobs) as pool,
-    ):
+    # One file per variant keeps each under the repository's 1 MB file limit.
+    paths = {v: args.out / f"grid_{tag}_{v[0]}_{v[1]}.jsonl.gz" for v in VARIANTS}
+    with ExitStack() as stack, ProcessPoolExecutor(args.jobs) as pool:
+        outs = {
+            v: stack.enter_context(gzip.open(path, "wt", encoding="utf-8"))
+            for v, path in paths.items()
+        }
         for done, records in enumerate(pool.map(_session, jobs), start=1):
             for record in records:
-                out.write(json.dumps(record) + "\n")
+                outs[record["route"], record["light_off"]].write(json.dumps(record) + "\n")
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
+    grid_path = args.out / f"grid_{tag}_*.jsonl.gz"
     sweep_path = args.out / f"laser_sweep_{tag}.jsonl.gz"
     with gzip.open(sweep_path, "wt", encoding="utf-8") as out:
         for row in laser_sweep(0, args.laser_traces, commit):
