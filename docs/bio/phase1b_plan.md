@@ -114,5 +114,7 @@ support it.
 Each half-fit stops at the first epoch where its loss has moved by less than 0.5% of its change
 since epoch 0 over the last 10 epochs, with a cap of 200 epochs, whichever comes first. The
 feature-consistency check is computed and reported as a diagnostic but does not select the
-epoch. The rule is to be fixed on the toy before the grid. On two_wells at 100 cells it stopped
-the two halves at epochs 82 and 105 (`reports/toy/route_b_150_epochs.md`).
+epoch. The rule is to be fixed on the toy before the grid, and its decision is issue #118 (D-99).
+On two_wells at 100 cells, sigma 0.3, it stopped the two halves at epochs 82 and 105
+(`reports/toy/route_b_150_epochs.md`). When the rule is met, our fit script ends the half-fit
+by its own mechanism, with no package change, and records the stopping epoch and the reason.
