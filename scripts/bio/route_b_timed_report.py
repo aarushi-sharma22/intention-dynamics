@@ -58,7 +58,7 @@ def _fit_module() -> Any:
 def model_at(res: dict[str, Any], epoch: int, grid: Any) -> tuple[Any, int]:
     """The model a half had after ``epoch`` epochs, and its index in the results."""
     idx = int(np.flatnonzero(np.asarray(res["iter_num"]) == epoch)[0])
-    model = neuralflow.model.model(
+    model = neuralflow.model(
         peq=np.asarray(res["peq"][idx]),
         p0=np.asarray(res["p0"][idx]),
         D=np.asarray(res["D"][idx]),
@@ -284,7 +284,8 @@ def _fit_sections(d: Any, fc: dict[str, Any], halves: list[dict[str, Any]]) -> l
         "Each half's latent is mapped onto the true z by the least-squares line from the decoded "
         "latent to the true z at the decoded times. The stable points and ridges are the interior "
         "minima and maxima of the fitted potential, mapped the same way. The truth has stable "
-        f"points at {list(d['stable'])} and a ridge at {list(d['ridges'])}.",
+        f"points at {', '.join(f'{v:g}' for v in d['stable'])} and a ridge at "
+        f"{', '.join(f'{v:g}' for v in d['ridges'])}.",
         "",
         "| Half | Epoch | Map z = a + b x | R squared | Stable points (z) | Ridges (z) | "
         + " | ".join(f"Within {t}" for t in TOLERANCES)
@@ -395,16 +396,23 @@ def build(args: argparse.Namespace) -> tuple[str, dict[str, Any]]:
     if args.gpu_run:
         gpu = json.loads((Path(args.gpu_run) / "timing.json").read_text(encoding="utf-8"))
     meta = [str(m) for m in d["meta"]]
+    # A full commit hash reads as a secret to the repository's scanner, so the report
+    # names the short form.
+    meta[1] = " ".join(
+        f"revision={w.split('=')[1][:7]}" if w.startswith("revision=") else w
+        for w in meta[1].split()
+    )
     lines = [
         "# Route B: the timed fit",
         "",
         "Draft for Aarushi. This is the toy mouse, not a result about any mouse. The run fits "
-        "NeuralFlow to two_wells at 100 cells under D-92 and D-93: a grid of 16 elements, no "
-        "line search on C, C out of Adam's update, the line search on D at the package "
-        "example's epochs, 50 epochs and the example's feature-consistency settings. Both halves "
-        "run one after the other in one process, with no other fit running.",
+        f"NeuralFlow to two_wells at {int(d['k'])} cells under D-92 and D-93: a grid of 16 "
+        "elements, no line search on C, C out of Adam's update, the line search on D at the "
+        f"package example's epochs, {timing['epochs']} epochs and the example's "
+        "feature-consistency settings. Both halves run one after the other in one process, "
+        "with no other fit running.",
         "",
-        f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2]}. Report built at "
+        f"Input: {meta[0]}. {meta[1]}. Seeds: {meta[2].removeprefix('seeds ')}. Report built at "
         f"{git_commit(REPO_ROOT)[:7]}. NeuralFlow at 508cf7b.",
         "",
         *_timing_section(
