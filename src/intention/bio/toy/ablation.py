@@ -260,23 +260,39 @@ def predict_shares(
 
 def calibration_slope(p: Array, switched: npt.NDArray[np.bool_], runs: int) -> float | None:
     """The slope of a logistic regression of the outcome on the logit of p, clipped as the
-    log-likelihood clips it. None when the outcomes or the predictions do not vary."""
+    log-likelihood clips it, fitted by Newton's method with step halving. None when the
+    outcomes or the predictions do not vary, or when the fit does not converge, as when the
+    predictions separate the outcomes."""
     q = np.clip(np.asarray(p, dtype=float), 1 / (runs + 1), runs / (runs + 1))
     x = np.log(q / (1 - q))
     y = np.asarray(switched, dtype=float)
     if y.min() == y.max() or np.ptp(x) == 0:
         return None
-    beta = np.zeros(2)
+    hits, misses = x[y == 1], x[y == 0]
+    if misses.max() < hits.min() or hits.max() < misses.min():
+        return None  # complete separation: the slope has no finite maximum
     design = np.column_stack([np.ones_like(x), x])
+
+    def loglik(beta: Array) -> float:
+        eta = np.clip(design @ beta, -30, 30)
+        return float(np.sum(y * eta - np.log1p(np.exp(eta))))
+
+    beta = np.zeros(2)
+    current = loglik(beta)
     for _ in range(100):
-        mu = 1 / (1 + np.exp(-(design @ beta)))
+        mu = 1 / (1 + np.exp(-np.clip(design @ beta, -30, 30)))
         weight = mu * (1 - mu)
-        hessian = design.T @ (design * weight[:, None])
-        update = np.linalg.solve(hessian + 1e-9 * np.eye(2), design.T @ (y - mu))
-        beta = beta + update
-        if np.max(np.abs(update)) < 1e-10:
-            break
-    return float(beta[1])
+        hessian = design.T @ (design * weight[:, None]) + 1e-9 * np.eye(2)
+        update = np.linalg.solve(hessian, design.T @ (y - mu))
+        step = 1.0
+        while step > 1e-6 and loglik(beta + step * update) < current - 1e-12:
+            step /= 2
+        beta = beta + step * update
+        new = loglik(beta)
+        if abs(new - current) < 1e-10:
+            return float(beta[1]) if abs(beta[1]) < 1e3 else None
+        current = new
+    return None
 
 
 def scores(shares: Array, true_class: npt.NDArray[np.str_], runs: int) -> dict[str, Any]:

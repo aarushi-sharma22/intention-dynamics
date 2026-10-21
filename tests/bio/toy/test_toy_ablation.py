@@ -35,3 +35,8 @@ def test_an_overconfident_prediction_has_a_slope_below_one() -> None:
 
 def test_no_slope_when_the_outcome_never_varies() -> None:
     assert ablation.calibration_slope(np.array([0.2, 0.7]), np.array([False, False]), 1000) is None
+
+
+def test_no_slope_when_the_predictions_separate_the_outcomes() -> None:
+    p = np.array([0.1, 0.2, 0.8, 0.9])
+    assert ablation.calibration_slope(p, np.array([False, False, True, True]), 1000) is None

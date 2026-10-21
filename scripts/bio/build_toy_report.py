@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from intention.bio.data.registry import REPO_ROOT
-from intention.bio.toy import report
+from intention.bio.toy import ablation, report
 from intention.bio.toy.config import load_config
 from intention.bio.toy.landscapes import make
 from intention.bio.toy.predict import MODELS
@@ -118,6 +118,166 @@ def _drift_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> None
     fig.tight_layout()
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
+
+
+#: Forward runs per trial, the pipeline's Plan.runs, which clips the predictions (D-89).
+RUNS_PER_TRIAL = 1000
+BUDGET_CELLS = (100, 400)
+
+
+def _budget(
+    records: list[dict[str, Any]], route: str, light_off: str, cells: int
+) -> list[dict[str, Any]]:
+    """Per error-budget run, in order: the summed log-likelihood of each model, the store's
+    pooled calibration slope and its summed four-class confusion."""
+    out = []
+    for name, true in ablation.configurations():
+        mine = [
+            r for r in records
+            if r["route"] == route and r["light_off"] == light_off and r["cells"] == cells
+            and r["configuration"] == name
+        ]  # fmt: skip
+        if not mine:
+            continue
+        p = np.concatenate([r["models"]["store"]["p"] for r in mine])
+        switched = np.concatenate([np.asarray(r["true_class"]) == "switch" for r in mine])
+        confusion = np.sum([r["models"]["store"]["confusion"] for r in mine], axis=0)
+        out.append(
+            {
+                "name": name,
+                "true": true,
+                "log_likelihood": {
+                    m: float(sum(r["models"][m]["log_likelihood"] for r in mine)) for m in MODELS
+                },
+                "slope": ablation.calibration_slope(p, switched, RUNS_PER_TRIAL),
+                "confusion": confusion.tolist(),
+                "trials": int(p.size),
+            }
+        )
+    return out
+
+
+def _budget_table(rows: list[dict[str, Any]]) -> list[str]:
+    cumulative = [r for r in rows if r["name"].startswith("true to")]
+    single = [r for r in rows if r["name"].startswith("fitted")]
+    out = [
+        "| Run | Store log-likelihood | Gain from this step | Calibration slope | "
+        "single_well | cue_driven |",
+        "|---|---|---|---|---|---|",
+    ]
+    previous = None
+    for r in cumulative:
+        k = len(r["true"])
+        ll = r["log_likelihood"]
+        gain = "" if previous is None else f"{ll['store'] - previous:+.1f}"
+        label = "every step fitted" if k == 0 else f"true to step {k} ({ablation.STEPS[k - 1]})"
+        slope = "none" if r["slope"] is None else f"{r['slope']:.2f}"
+        out.append(
+            f"| {label} | {ll['store']:.1f} | {gain} | {slope} | {ll['single_well']:.1f} | "
+            f"{ll['cue_driven']:.1f} |"
+        )
+        previous = ll["store"]
+    oracle = cumulative[-1]["log_likelihood"]["store"] if cumulative else None
+    out += [
+        "",
+        "| Only this step fitted | Store log-likelihood | Cost against every step true | "
+        "Calibration slope |",
+        "|---|---|---|---|",
+    ]
+    for r in single:
+        step = (set(range(1, len(ablation.STEPS) + 1)) - set(r["true"])).pop()
+        ll = r["log_likelihood"]["store"]
+        cost = "" if oracle is None else f"{oracle - ll:.1f}"
+        slope = "none" if r["slope"] is None else f"{r['slope']:.2f}"
+        out.append(f"| {step}, {ablation.STEPS[step - 1]} | {ll:.1f} | {cost} | {slope} |")
+    if cumulative:
+        out += [
+            "",
+            f"Four-class confusion of the store over {cumulative[0]['trials']} scored trials, "
+            "rows the true class and columns the predicted, each in the order rewind, pause, "
+            f"recover, switch: every step fitted {cumulative[0]['confusion']}, every step true "
+            f"{cumulative[-1]['confusion']}.",
+        ]
+    return out
+
+
+def _budget_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> None:
+    combos = [(lo, k) for lo in ("full_end_s", "off_s") for k in BUDGET_CELLS]
+    fig, axes = plt.subplots(2, len(combos), figsize=(3.4 * len(combos), 6.2), sharey="row")
+    fig.patch.set_facecolor(SURFACE)
+    for col, (light_off, cells) in enumerate(combos):
+        rows = _budget(records, "A-plus", light_off, cells)
+        cumulative = [r for r in rows if r["name"].startswith("true to")]
+        single = [r for r in rows if r["name"].startswith("fitted")]
+        top, bottom = axes[0, col], axes[1, col]
+        _style(top)
+        _style(bottom)
+        ks = [len(r["true"]) for r in cumulative]
+        for model, colour in zip(MODELS, SERIES, strict=True):
+            ys = [r["log_likelihood"][model] for r in cumulative]
+            style = "o-" if model == "store" else "s--"
+            top.plot(ks, ys, style, color=colour, lw=2, ms=5, label=model)
+        top.set_xticks(range(len(ablation.STEPS) + 1))
+        top.set_title(f"{cells} cells, light off at\n{LIGHT[light_off]}", fontsize=8, color=INK)
+        top.set_xlabel("steps taken from the truth, 1 to k", color=INK, fontsize=8)
+        oracle = cumulative[-1]["log_likelihood"]["store"]
+        steps = [(set(range(1, 8)) - set(r["true"])).pop() for r in single]
+        costs = [oracle - r["log_likelihood"]["store"] for r in single]
+        bottom.bar(steps, costs, color=SERIES[0], width=0.6)
+        bottom.axhline(0, color=MUTED, lw=0.8)
+        bottom.set_xticks(range(1, 8))
+        bottom.set_xlabel("the one step left fitted", color=INK, fontsize=8)
+    axes[0, 0].set_ylabel("summed log-likelihood of switching", color=INK, fontsize=8)
+    axes[1, 0].set_ylabel("cost against every step true", color=INK, fontsize=8)
+    axes[0, 0].legend(frameon=False, fontsize=7, labelcolor=INK)
+    fig.suptitle(
+        "Error budget of A-plus's switching prediction on two_wells. Steps: "
+        + ", ".join(f"{i} {name}" for i, name in enumerate(ablation.STEPS, start=1))
+        + f". {stamp}",
+        fontsize=7,
+        color=INK,
+        wrap=True,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def _budget_section(tag: str, stamp: str) -> list[str]:
+    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
+    if not paths:
+        return []
+    records = [r for path in paths for r in _load(path)]
+    png = OUT / "figures" / f"error_budget_{tag}.png"
+    _budget_figure(records, png, stamp)
+    out = [
+        "## Error budget of the switching prediction (T-T11)",
+        "",
+        "The switching prediction rests on seven estimated quantities: the position from "
+        "spikes, the scaling to +1 and -1, the drift, the noise, the light timing, the ridge "
+        "reference and the forward simulation. Each run takes the truth at steps 1 to k and the "
+        "fitted quantity after, so the gain from k - 1 to k is what fitting step k costs once "
+        "the steps before it are true. A second set takes the truth everywhere except one "
+        "fitted step. True quantities are expressed in the coordinates the position steps "
+        "produce, and the rivals share every step except their own drift and noise "
+        "(`intention.bio.toy.ablation`). Every scored silenced trial of the two_wells sessions "
+        "is pooled.",
+        "",
+        f"![Error budget of A-plus's switching prediction. {stamp}](figures/{png.name})",
+        "",
+    ]
+    for route in ("A-plus", "A"):
+        for light_off in ("full_end_s", "off_s"):
+            for cells in BUDGET_CELLS:
+                rows = _budget(records, route, light_off, cells)
+                if rows:
+                    out += [
+                        f"### {route}, {cells} cells, light off at {LIGHT[light_off]}",
+                        "",
+                        *_budget_table(rows),
+                        "",
+                    ]
+    return out
 
 
 def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:
@@ -380,6 +540,7 @@ def build(tag: str) -> str:
             + report.confusion_grid(_of(two_wells, route, light_off))
             for route, light_off in _variants(two_wells)
         ],
+        *_budget_section(tag, stamp),
         "## Route comparison",
         "",
         "Route B is not built yet. It comes next, after its boundary conditions are recorded "
