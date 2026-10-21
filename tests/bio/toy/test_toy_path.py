@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.interpolate import UnivariateSpline
 
-from intention.bio.toy import ablation
+from intention.bio.toy import ablation, predict
 from intention.bio.toy.routes import projection
 
 BIN_S = 0.02
@@ -85,18 +85,6 @@ def test_a_side_dependent_drift_is_applied_per_trial() -> None:
     assert pairs == 18 and np.isclose(ll, expected.sum())
 
 
-def test_only_pairs_starting_inside_the_band_count() -> None:
-    z = np.tile(np.linspace(-1, 1, 30), (4, 1))
-    usable = np.ones(z.shape, dtype=bool)
-    side = np.ones(4, dtype=np.int8)
-    _, pairs = ablation.path_log_likelihood(
-        z, usable, side=side, drift=lambda x, s: 0 * x, variance=0.01, bin_s=BIN_S,
-        inside=(-0.5, 0.5),
-    )  # fmt: skip
-    starts = np.linspace(-1, 1, 30)[:-1]
-    assert pairs == 4 * int(np.sum((starts >= -0.5) & (starts <= 0.5)))
-
-
 def test_the_spline_edf_runs_from_a_cubic_to_interpolation() -> None:
     rng = np.random.default_rng(6)
     c = np.linspace(-1, 1, 25)
@@ -115,11 +103,33 @@ def test_the_spline_edf_runs_from_a_cubic_to_interpolation() -> None:
     assert 4 < edf(1 / 0.3) < c.size
 
 
-def test_no_pair_inside_the_band_scores_zero() -> None:
+def test_no_usable_pair_scores_zero() -> None:
     z = np.full((3, 10), 2.0)
     ll, pairs = ablation.path_log_likelihood(
-        z, np.ones(z.shape, dtype=bool), side=np.ones(3, dtype=np.int8),
+        z, np.zeros(z.shape, dtype=bool), side=np.ones(3, dtype=np.int8),
         drift=lambda x, s: np.asarray(x).ravel(), variance=0.1, bin_s=BIN_S,
-        inside=(-1.0, 1.0),
     )  # fmt: skip
     assert (ll, pairs) == (0.0, 0)
+
+
+def test_the_cue_driven_rival_is_a_well_the_cue_centres() -> None:
+    """D-120: positions in a well at c times the side, recovered by the rival's fit."""
+    rng = np.random.default_rng(7)
+    side = np.repeat(np.array([1, -1], dtype=np.int8), 300)
+    z = np.zeros((600, 60))
+    z[:, 0] = rng.normal(0, 0.3, 600)
+    for k in range(1, 60):
+        drift = -2.0 * (z[:, k - 1] - 1.0 * side)
+        z[:, k] = z[:, k - 1] + drift * 0.05 + 0.3 * np.sqrt(0.05) * rng.normal(size=600)
+    starts = np.arange(60, dtype=float) * 0.05
+    fit = projection.fit_on_positions(
+        z, side, settings=projection.Settings(bin_s=0.05), train=np.arange(0, 600, 2),
+        drift_trials=np.arange(1, 600, 2), window=starts >= 3.0 - 0.6 - 1e-9,
+        starts=starts, go=3.0,
+    )  # fmt: skip
+    assert abs(fit.cue_k - 2.0) < 0.3 and abs(fit.cue_c - 1.0) < 0.1
+    drift_of, _ = predict.model_of(fit, "cue_driven")
+    at = np.array([[0.0], [0.0]])
+    assert np.allclose(
+        drift_of(at, np.array([1, -1]))[:, 0], [fit.cue_k * fit.cue_c, -fit.cue_k * fit.cue_c]
+    )

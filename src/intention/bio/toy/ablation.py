@@ -349,16 +349,11 @@ def path_log_likelihood(
     drift: Callable[[Array, npt.NDArray[np.int8]], Array],
     variance: float,
     bin_s: float,
-    inside: tuple[float, float] | None = None,
 ) -> tuple[float, int]:
     """The summed log density of each next position given the current one, over every pair of
     consecutive usable bins: Gaussian with mean z + drift(z) dt and the given variance, and
-    the number of pairs (D-115). With ``inside``, only pairs whose current position lies in
-    that interval count (D-116)."""
+    the number of pairs (D-115). Every bin counts, for every comparison (D-120)."""
     both = usable[:, :-1] & usable[:, 1:]
-    if inside is not None:
-        now_all = z[:, :-1]
-        both &= (now_all >= inside[0]) & (now_all <= inside[1])
     rows, cols = np.nonzero(both)
     if rows.size == 0:
         return 0.0, 0
@@ -378,11 +373,9 @@ def path_scores(inp: Inputs, true: frozenset[int], cache: dict[Any, Any]) -> dic
     light off. The variance of a step is sigma^2 dt + 2R, where R, the reading error, is half
     the multi-lag intercept on the fitting bins of the positions in use. The positions are
     those the dynamics are fitted on, so a filter fitted with the store's drift never shapes
-    the paths it scores, and the read positions are scored the same way beside them. Each
-    model is also scored on the central 90% of the decoded range only, the interval between
-    5% and 95% of the way from the lowest to the highest position on the fitting bins, which
-    leaves out the walls where a constant drift has no restoring force, and the store's
-    spline is reported with its effective degrees of freedom (D-116)."""
+    the paths it scores, and the read positions are scored the same way beside them. The
+    store's spline is reported with its effective degrees of freedom, the penalty of the
+    nested comparison with single_well (D-116)."""
     key = (1 in true, 2 in true)
     if key not in cache:
         w, w_read = positions(inp, *key)
@@ -424,9 +417,7 @@ def path_scores(inp: Inputs, true: frozenset[int], cache: dict[Any, Any]) -> dic
     for name, z in (("fit", w), ("read", w_read)):
         lags = projection.multi_lag_noise(z, fitting, bin_s=bin_s)
         reading = lags["intercept"] / 2
-        low, high = float(z[fitting].min()), float(z[fitting].max())
-        band = (low + 0.05 * (high - low), high - 0.05 * (high - low))
-        scored: dict[str, Any] = {"R": reading, "multi_lag": lags, "central_band": band}
+        scored: dict[str, Any] = {"R": reading, "multi_lag": lags}
         for model in predict.MODELS:
             drift, _ = predict.model_of(dyn, model)
             sigma = dyn.pooled_noise
@@ -437,14 +428,7 @@ def path_scores(inp: Inputs, true: frozenset[int], cache: dict[Any, Any]) -> dic
             ll, pairs = path_log_likelihood(
                 z, held_out, side=inp.side, drift=drift, variance=variance, bin_s=bin_s
             )
-            ll_c, pairs_c = path_log_likelihood(
-                z, held_out, side=inp.side, drift=drift, variance=variance, bin_s=bin_s,
-                inside=band,
-            )  # fmt: skip
-            scored[model] = {
-                "log_likelihood": ll, "pairs": pairs, "variance": variance,
-                "log_likelihood_central": ll_c, "pairs_central": pairs_c,
-            }  # fmt: skip
+            scored[model] = {"log_likelihood": ll, "pairs": pairs, "variance": variance}
         out[name] = scored
     return out
 

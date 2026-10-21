@@ -30,9 +30,10 @@ to the go cue. It takes positions only. No outcome of a silenced trial enters th
 the drift estimate cannot change when those outcomes change, which a test checks.
 
 The two rivals are fitted from the same pairs. single_well is a drift -k z through the
-origin, by least squares weighted by n over the step variance in each bin. cue_driven is
-one constant drift per trial side, the mean step of that side's pairs over dt. Both use
-the noise of all pairs pooled.
+origin, by least squares weighted by n over the step variance in each bin. cue_driven is a
+single well whose centre the cue sets, drift -k (z - c side), its two parameters fitted by
+least squares of each pair's step over dt on its position and its trial's side (D-120).
+Both use the noise of all pairs pooled.
 """
 
 from __future__ import annotations
@@ -91,6 +92,8 @@ class Fit:
     single_k: float = np.nan
     pooled_noise: float = np.nan
     side_drift: dict[int, float] = field(default_factory=dict)
+    cue_k: float = np.nan  # the cue-driven rival's stiffness and centre, D-120
+    cue_c: float = np.nan
     recovery_pairs: int = 0  # A-plus only: pairs from the silenced trials' recovery phases
     noise_lags: dict[str, Any] = field(default_factory=dict)  # the multi-lag estimate, D-110
     spline_weights: Array = field(default_factory=lambda: np.zeros(0))  # 1 / standard error
@@ -367,6 +370,7 @@ def fit_on_positions(
         "z_read": z if z_read is None else z_read,
         "pooled_noise": float(step.std(ddof=1)) / np.sqrt(st.bin_s),
         "side_drift": {s: float(step[owner == s].mean()) / st.bin_s for s in (1, -1)},
+        **_cue_well(now, step / st.bin_s, owner),
         "centres": c,
         "drift": d,
         "noise": n,
@@ -406,6 +410,14 @@ def fit_on_positions(
         single_k=-float(np.sum(weights * c * d) / np.sum(weights * c**2)),
         **common,
     )
+
+
+def _cue_well(now: Array, velocity: Array, side: npt.NDArray[np.int8]) -> dict[str, float]:
+    """The cue-driven rival's k and c, from the least-squares fit velocity = -k z + k c side."""
+    design = np.column_stack([now, side.astype(float)])
+    (a, b), *_ = np.linalg.lstsq(design, velocity, rcond=None)
+    k = -float(a)
+    return {"cue_k": k, "cue_c": float(b) / k if k != 0 else float("nan")}
 
 
 def _crossings(

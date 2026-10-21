@@ -270,7 +270,7 @@ def _true_drift(land: Any, at: float, cue: float) -> Any:
         s = np.asarray(s, dtype=float)
         if z.ndim == 2 and s.ndim == 1:
             s = s[:, None]
-        out: np.ndarray = land.drift(z, at) + cue * s
+        out: np.ndarray = land.drift(z, at, s) + cue * s
         return out
 
     return drift

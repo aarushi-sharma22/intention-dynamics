@@ -5,7 +5,8 @@ A forward run is Euler at ``dt`` from a start position and time to the go cue, u
 model's drift and noise, reflecting at the edges of the fit's binned range. The store
 model uses the fitted spline drift, held at its edge values outside the range, and the
 noise interpolated between bins. The single-well rival uses drift -k z, and the
-cue-driven rival one constant drift per trial side, both with the pooled noise.
+cue-driven rival a single well whose centre the cue sets, drift -k (z - c side) (D-120),
+both with the pooled noise.
 
 For a silenced trial, each run is classified by the truth's rule into rewind, pause,
 recover or switch, and the switch probability is the share of runs classified switch
@@ -65,10 +66,8 @@ def model_of(fit: Fit, model: str) -> tuple[Drift, Callable[[Array], Array]]:
     if model == "single_well":
         return (lambda z, side: -fit.single_k * z), (lambda z: np.full(z.shape, pooled))
     if model == "cue_driven":
-        table = {s: fit.side_drift[s] for s in (1, -1)}
-        return (
-            lambda z, side: np.where(side[:, None] > 0, table[1], table[-1]) * np.ones_like(z)
-        ), (lambda z: np.full(z.shape, pooled))
+        k, c = fit.cue_k, fit.cue_c
+        return (lambda z, side: -k * (z - c * side[:, None])), (lambda z: np.full(z.shape, pooled))
     raise ValueError(f"unknown model {model!r}")
 
 
