@@ -228,7 +228,32 @@ def fit(
     if isinstance(projected, str):
         return Fit(st, failure=projected, train=train, drift_trials=drift_trials)
     direction, z, scale = projected
+    return fit_on_positions(
+        z, side, settings=st, train=train, drift_trials=drift_trials, window=window,
+        starts=starts, go=go, recovery=recovery, direction=direction, scale=scale,
+    )  # fmt: skip
 
+
+def fit_on_positions(
+    z: Array,
+    side: npt.NDArray[np.int8],
+    *,
+    settings: Settings,
+    train: npt.NDArray[np.int64],
+    drift_trials: npt.NDArray[np.int64],
+    window: npt.NDArray[np.bool_],
+    starts: Array,
+    go: float,
+    recovery: Mapping[int, float] | None = None,
+    direction: Array | None = None,
+    scale: tuple[float, float] = (np.nan, np.nan),
+) -> Fit:
+    """The drift, noise, spline, crossings and rivals of Route A, or A-plus with
+    ``recovery``, fitted on given positions, shape (trials, bins). Route A's own fit calls
+    this on its rescaled projection, and the error budget calls it on other positions
+    (T-T11)."""
+    st = settings
+    direction = np.zeros(0) if direction is None else direction
     cols = np.flatnonzero(window)
     now = z[np.ix_(drift_trials, cols[:-1])].ravel()
     step = (z[np.ix_(drift_trials, cols[1:])] - z[np.ix_(drift_trials, cols[:-1])]).ravel()
