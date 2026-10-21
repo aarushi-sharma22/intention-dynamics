@@ -3,9 +3,10 @@
 **Status.** Draft for Charlie's review, not frozen (D-115, 21 October 2026). A decision
 below is fixed only where this file says so and names the entry in `docs/decisions.md`.
 The draft values in section 1 are the current working values, each with its source, and
-none is fixed until Charlie and Aarushi agree it. The primary outcome is the pooled held-out
-path log-likelihood of section 7, and switching is a secondary outcome. Fitting starts only
-after three things are true.
+the file is not frozen. The primary outcome is the pooled held-out path log-likelihood of
+section 7, and switching is a secondary outcome. The draft is not complete: on the toy, the
+rival criterion of section 7 did not pass (D-116, T-T14). Fitting starts only after three
+things are true.
 - Every decision in section 1 is fixed.
 - The held-out lock in section 5 is in place.
 - This file is frozen at a tag (`prereg-bio1-v1`).
@@ -29,11 +30,11 @@ path test (T-T14).
 
 | # | Decision | Status | Issue |
 |---|---|---|---|
-| 1 | Time bin width for converting spikes to rates | not yet fixed. Draft value: 50 ms. Source: `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py`, D-89, and Aarushi's choice for the path test of 21 October. At 20 ms the multi-lag sigma had no positive slope in 1 of 5 sessions of D-114's test at 100 cells (commit 7f4b3bd). | #70 |
+| 1 | Time bin width for converting spikes to rates | not yet fixed. Draft value: 50 ms. Source: 50 ms is the working value because the multi-lag slope was undefined at 20 ms in 1 of 5 sessions at 100 cells on the toy (D-114's pooled test, commit 7f4b3bd). The value is `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py` (D-89). | #70 |
 | 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | not yet fixed. Draft value: 50% build the direction, and every trial is projected. Source: `Settings.train_fraction`, D-89 | #71 |
 | 3 | The late-delay window that counts as "the plan is held" | not yet fixed. Draft value: the last 600 ms of the delay. Source: `Settings.window_s`, D-89 | #72 |
-| 4 | The score for comparing the models on held-out silenced trials, and the rule for "beats both rivals" | not yet fixed. Draft value: the pooled held-out path log-likelihood of section 7, the store's margin over the best rival with a bootstrap interval over sessions (section 9). The threshold the margin must clear is left for Charlie.. Source: D-115, D-113 | #73 |
-| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | not yet fixed. Draft value: no current value exists. Source: The toy bears on it: on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20 (T-T14). It must be run at Li's unit counts as well as Inagaki's (D-73). | #74 |
+| 4 | The score for comparing the models on held-out silenced trials, and the rule for "beats both rivals" | not yet fixed. Draft value: the pooled held-out path log-likelihood of section 7. The store passes when its pooled margin's 95% bootstrap interval over sessions excludes zero, with no further threshold (D-117), and the pooling rule is in section 9. Source: D-115, D-113, D-117 | #73 |
+| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | not yet fixed. Draft value: 40 units recording per trial. Source: T-T14, where on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20. Li's median is below it: over Li's 58 analysable sessions the median of each session's median `units_recording` is 15.5, and none reaches 40 (`reports/data_cards/li2016.md`, section The sessions table). So Li carries the secondary outcomes and Chen the per-session primary (D-116, section 11). Over Inagaki's 54 sessions that median is 37.5, 23 sessions reach 40 (`reports/data_cards/inagaki2019.md`, section The sessions table), and 1,568 of its 3,922 silenced analysis-set trials, in 21 sessions, have 40 or more units recording, counted on the processed sessions on 21 October and not yet in a card. | #74 |
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed. Draft value: the end of the ramp-down. Source: D-114's settings and the path test of D-115. In the toy's error budget, fitting the light timing costs 13.7 to 14.2 with light off read at the end of the ramp and -3.6 to -2.9, a slight gain, at the end of full power (T-T11, toy report section Headline). | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed. Draft value: no current value exists. Source: Not the toy's to settle (toy report, section Decision recommendations) | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed. Draft value: 50 ms, read from bins up to the end of the window only (D-108). Source: `Plan.read_s` in `src/intention/bio/toy/pipeline.py`, D-89, D-108 | #77 |
@@ -156,16 +157,32 @@ The three models are the store, whose drift is A-plus's fitted spline (section 8
 two rivals, single_well with a drift -k z and cue_driven with one constant drift per trial
 side. All three share the noise and the reading error (D-89, D-115).
 
-What the toy shows about this test (T-T14). On two_wells data at 400 trials per session and
-sigma 0.3, the store beat the best rival by 15.7 at 40 cells, 95% interval 0.8 to 34.7 over
-4 sessions, and by 46.4 at 100 cells, 29.1 to 67.6 over 5 sessions, and not at 20 cells.
-With every step taken from the truth its margin was 72.1 at 100 cells, 16.6 to 126.8. On
-single_well data, single_well did not beat the store at 100 cells, because the store's
-spline can draw a linear drift, and even with true positions the two differed by 2.0 to
-2.4 with every interval including zero. On cue_driven data, cue_driven lost to the store at
-every cell count, likely because the toy's walls hold the late-delay positions where a
-constant drift is wrong. The toy's test of the rival criterion therefore failed, and how
-that bears on the real-data test is for Charlie.
+The rival criterion (D-116). The store's spline contains a linear drift, so on single_well
+data the store and single_well are nested and coincide, and the expected margin between
+them is zero. That comparison is scored as a likelihood ratio, the store's pooled path
+log-likelihood less single_well's, against a penalty equal to the store spline's effective
+degrees of freedom summed over sessions (`projection.spline_edf`). The toy's margin of 2.0
+to 2.4 with true positions is the expected nested result. For cue_driven, the walls must
+give the rival no restoring force, so on its data all three models are scored only on bins
+whose current position lies inside the central 90% of the decoded range, the interval from
+5% to 95% of the way between the lowest and highest position on the session's fitting bins.
+The rival criterion passes when the store wins on two_wells data, single_well is not beaten
+by more than the penalty on its own data, and cue_driven wins on its own data under that
+scoring.
+
+What the toy shows about this test (T-T14), at 400 trials per session, sigma 0.3 and 50 ms
+bins, with every step fitted. On two_wells data the store beat the best rival by 15.7 at 40
+cells, 95% interval 0.8 to 34.7 over 4 sessions, and by 46.4 at 100 cells, 29.1 to 67.6 over
+5 sessions, and not at 20 cells, and with every step true by 72.1 at 100 cells, 16.6 to
+126.8. On single_well data the store's likelihood ratio over single_well was -0.5, -4.3 and
+10.3 at 20, 40 and 100 cells, within penalties of 19.9, 25.1 and 27.0, so that part
+passes. On cue_driven data, scored on the central band, cue_driven lost to the store at
+every cell count, by 202.2, 59.0 and 160.8 with every interval excluding zero, so that part
+fails, likely because its drift per side is fitted on pairs mostly from trials resting at
+the walls. The central band also removes the store's margin on two_wells data, which falls
+to 2.2, 2.8 and 2.8 with every interval including zero. On real data the generating
+landscape is unknown, so one scoring rule must serve every comparison, and which one is
+open.
 
 Power levels are never pooled for switching (section 3). Whether the path score, which
 reads only bins after light off, pools a session's power levels is open.
@@ -183,8 +200,14 @@ reads only bins after light off, pools a session's power levels is open.
   each session's right median at 1 and left median at 0 (Stage 2, D-105,
   `reports/bio/stage2_inagaki_reproduction.md`, section The endpoint split, 0.207 on
   Inagaki's sessions).
-- Funnelling: no definition exists in the repository. It is to be written before this file
-  is frozen.
+- Funnelling (D-116): per session and per side, the across-trial variance of the decoded
+  position in each bin over the delay, and the least-squares slope of that variance against
+  time within the decision-3 window. The report gives the observed slope and each model's
+  predicted sign. For a model with drift f and noise sigma, the variance of one side's
+  positions changes at the rate 2 Cov(z, f(z)) + sigma^2, evaluated on the decoded positions
+  at the window's first bin, so a store whose drift falls steeply enough where the trials sit
+  predicts a negative slope, single_well a negative slope only while the variance exceeds
+  sigma^2 / 2k, and cue_driven, whose drift is constant on each side, a positive one.
 - The recovery endpoint: the recovery time from the end of full power to the first window
   whose silenced selectivity reaches 80% of the unperturbed trials', each power its own
   condition, with the s.e.m. from 1,000 bootstrap resamples of sessions (D-105,
@@ -208,8 +231,9 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   whose intercept is 2R (D-110, D-113, `projection.multi_lag_noise`). Each session is
   reported with its intercept-to-slope ratio, and a session above a threshold fixed on the
   toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
-  section The noise estimate), not yet fixed, and whether a flagged session leaves the
-  pooled score is open.
+  section The noise estimate), not yet fixed. A flagged session stays in the pooled score,
+  and the score is also reported without the flagged sessions as a sensitivity analysis
+  (D-119).
 - Toy evidence for the estimator: the noise check of D-110, in which the multi-lag sigma
   was within 25% of the truth in 7 of 9 sessions at 400 cells and 5 of 9 at 100 cells on
   the tuned decode, and in 9 of 9 on true positions (toy report, section The noise
@@ -220,7 +244,8 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
 
 The score is summed over sessions. The store's margin over the best rival is the
 difference of the pooled sums, and its interval is the 95% percentile interval from 1,000
-bootstrap resamples of sessions (D-113). The pooling rule is part of decision 4.
+bootstrap resamples of sessions (D-113). The store passes when that interval excludes zero,
+with no further threshold (D-117). The pooling rule is part of decision 4.
 
 The minimum pooled count comes from the ceiling. Under switching, the ceiling's margin
 included zero at every session size and pooled over all nine toy sessions, 528 scored
@@ -228,9 +253,9 @@ silenced trials (toy report, section The ceiling by trials per session), so swit
 cannot carry the primary test. Under the path log-likelihood at 400 trials per session,
 the ceiling excluded zero from 2 sessions, about 100 scored silenced trials and 1,100
 transitions, and the store with every step fitted excluded zero from 4 sessions at 40 cells,
-2,200 transitions, and 5 sessions at 100 cells, 2,750 transitions (T-T14). The proposed
-minimum is 250 scored silenced trials pooled, the smallest set at which the fitted store
-cleared zero at 100 cells, and it is not yet fixed. The real sessions are of the toy's
+2,200 transitions, and 5 sessions at 100 cells, 2,750 transitions (T-T14). The minimum is
+250 scored silenced trials pooled, the smallest set at which the fitted store cleared zero
+at 100 cells (D-118, T-T14). The real sessions are of the toy's
 middle size: Inagaki's 54 sessions hold a median of 421.5 trials, 80 of them perturbed, and
 Li's 58 analysable sessions a median of 315 trials, 112 perturbed
 (`reports/data_cards/inagaki2019.md` and
