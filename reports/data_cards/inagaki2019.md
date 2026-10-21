@@ -164,6 +164,7 @@ Sessions and trials by size. "Units in file" counts the units in the session fil
 | 10 | 54 | 54 | 22,333 (99.5%) |
 | 15 | 53 | 53 | 21,633 (96.3%) |
 | 20 | 50 | 50 | 20,167 (89.8%) |
+| 40 | 24 | 23 | 9,000 (40.1%) |
 
 ### Analysis exclusions ruled by Aarushi
 
@@ -175,6 +176,18 @@ These trials stay in the processed files. Every analysis set excludes them, by t
 | E2 | D-40 | the stimulus part of the label is exactly _no_sound (T-I10) | 160 | 5 |
 | E3 | D-41 | power 0.05 mW (token 005mW), judged ineffective by the authors (T-I25) | 51 | 3 |
 | E4 | D-50 | sample-period stimulation, out of Phase 1 scope (T-I10) | 156 | 5 |
+
+### Silenced trials by units recording
+
+Silenced trials are the perturbed trials left after rules E1 to E4. Each is counted by its own `units_recording`, as decision 5 will be applied (D-72), whose draft value is 40 (D-120). The held-out test scores about half of each session's silenced trials, its score half (D-91), so at 40 or more units about 784 silenced trials would be scored.
+
+| at least | silenced trials | sessions with any |
+|---|---|---|
+| 5 | 3,920 | 44 |
+| 10 | 3,910 | 44 |
+| 15 | 3,793 | 43 |
+| 20 | 3,697 | 42 |
+| 40 | 1,568 | 21 |
 
 ### Inferred silencing timing (D-38) and light protocol (D-79)
 
