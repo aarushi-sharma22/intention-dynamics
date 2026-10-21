@@ -57,6 +57,33 @@ def test_coarser_bins_sum_the_base_bins() -> None:
     assert cells.coarsen(base, 3).tolist() == [[[3, 12, 21, 30], [39, 48, 57, 66]]]
 
 
+def test_a_bin_that_is_not_whole_base_bins_is_refused() -> None:
+    counts = np.zeros((2, 4, 300), dtype=np.int32)
+    side = np.array([1, -1, 1, -1], dtype=np.int8)
+    flags = np.array([True, True, True, True])
+    with pytest.raises(ValueError, match="whole number"):
+        projection.fit(
+            counts, side, flags, ~flags, sample_s=1.0, delay_s=2.0,
+            settings=projection.Settings(bin_s=0.025), split_seed=0,
+        )  # fmt: skip
+
+
+def test_the_sweep_combinations_build_valid_settings() -> None:
+    import importlib.util  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    path = Path(__file__).parents[3] / "scripts" / "bio" / "run_toy_grid.py"
+    spec = importlib.util.spec_from_file_location("run_toy_grid", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for changes, read_s in module.COMBOS.values():
+        st = projection.Settings(**changes)
+        per_bin = st.bin_s / cells.BASE_BIN_S
+        assert abs(per_bin - round(per_bin)) < 1e-9
+        assert read_s > 0
+
+
 def test_a_split_is_reproducible_and_equal_by_side() -> None:
     side = np.array([1, -1] * 10, dtype=np.int8)
     usable = np.ones(20, dtype=bool)

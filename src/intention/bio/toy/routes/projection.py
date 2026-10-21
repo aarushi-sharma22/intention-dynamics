@@ -211,7 +211,11 @@ def fit(
     ``recovery`` maps silenced trial rows to their measured light off in seconds from
     sample onset, and turns the fit into A-plus."""
     st = settings
-    rates = coarsen(counts, round(st.bin_s / BASE_BIN_S)) / st.bin_s
+    per_bin = st.bin_s / BASE_BIN_S
+    if abs(per_bin - round(per_bin)) > 1e-9:
+        # coarsen sums whole base bins, so any other width would be silently rounded
+        raise ValueError(f"bin_s {st.bin_s} is not a whole number of {BASE_BIN_S} s base bins")
+    rates = coarsen(counts, round(per_bin)) / st.bin_s
     rates = gaussian_filter1d(rates.astype(float), st.smooth_bins, axis=2, mode="nearest")
     starts = np.arange(rates.shape[2]) * st.bin_s
     go = sample_s + delay_s
