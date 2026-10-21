@@ -255,11 +255,19 @@ DECODERS = {
 PRE_D108 = RUNS / "pre_d108"  # the error budget's first run, whose linear reads leaked
 
 
-def _ablation(tag: str, decoder: str = "linear", runs: Path = RUNS) -> list[dict[str, Any]]:
-    """The error budget's records whose step 1 used ``decoder``. The first run, before T-T12,
-    names no decoder and used the linear projection."""
+def _ablation(
+    tag: str, decoder: str = "linear", runs: Path = RUNS, noise: str = "one_bin"
+) -> list[dict[str, Any]]:
+    """The error budget's records whose step 1 used ``decoder`` and whose noise ``noise``.
+    Runs before T-T12 name no decoder and used the linear projection, and runs before D-113
+    name no noise estimator and used the one-bin noise."""
     paths = sorted(runs.glob(f"ablation_{tag}_*.jsonl.gz"))
-    return [r for path in paths for r in _load(path) if r.get("decoder", "linear") == decoder]
+    return [
+        r
+        for path in paths
+        for r in _load(path)
+        if r.get("decoder", "linear") == decoder and r.get("noise_estimator", "one_bin") == noise
+    ]
 
 
 def _decoder_section(tag: str) -> list[str]:
@@ -609,13 +617,143 @@ def _noise_section(tag: str) -> list[str]:
             else "The multi-lag sigma is not recovered: on the tuned decode it lies within "
             "25% of the truth in fewer than 7 of the 9 sessions at "
             + " and ".join(f"{c} cells" for c in failing)
-            + ". Per D-110 the lag-variance curves are reported and the work stops, with no "
-            "third estimator tried without a ruling."
+            + ". D-113 closes D-110: from the true positions the estimate is within 25% in "
+            "every session, so the method is sound and the tuned decode's per-bin error at 100 "
+            "cells is the limit. The multi-lag sigma becomes A-plus's noise estimator, reported "
+            "with each session's intercept-to-slope ratio, and the error budget under it "
+            "follows."
         ),
         "",
         f"![Lag-variance curves of the noise check. {stamp}](figures/{png.name})",
         "",
     ]
+
+
+RATIO_PROPOSED = 200.0  # bins: the noise-unreliable threshold proposed from the nine sessions
+
+
+def _model_slope(runs: list[dict[str, Any]], model: str) -> float | None:
+    p = np.concatenate([r["models"][model]["p"] for r in runs])
+    switched = np.concatenate([np.asarray(r["true_class"]) == "switch" for r in runs])
+    return ablation.calibration_slope(p, switched, RUNS_PER_TRIAL)
+
+
+def _instrument_section(tag: str) -> list[str]:
+    """The error budget under the current instrument: the tuned decode's filtered read at
+    step 1 and the multi-lag sigma at step 4 (D-113), pooled over the nine sessions."""
+    records = _ablation(tag, "tuned_filter", noise="multi_lag")
+    if not records:
+        return []
+    ceiling = _ceiling_by_size(_ablation(tag), tag)
+    pooled = ceiling["pooled"]
+    commits = sorted({r["commit"][:7] for r in records})
+    fitted_rows: list[list[Any]] = []
+    slope_rows: list[list[Any]] = []
+    cost_rows: list[list[Any]] = []
+    verdict: dict[int, list[bool]] = {}
+    for light_off in ("full_end_s", "off_s"):
+        for cells in BUDGET_CELLS:
+            runs = {r["name"]: r for r in _budget(records, "A-plus", light_off, cells)}
+            if "true to 0" not in runs or "true to 7" not in runs:
+                continue
+            ll = runs["true to 0"]["log_likelihood"]
+            beats = ll["store"] > max(ll[m] for m in MODELS[1:])
+            verdict.setdefault(cells, []).append(beats)
+            label = [LIGHT[light_off], cells]
+            fitted_rows.append(
+                [*label, *(f"{ll[m]:.1f}" for m in MODELS),
+                 f"{ll['store'] - max(ll[m] for m in MODELS[1:]):.1f}", "yes" if beats else "no"]
+            )  # fmt: skip
+            every = [
+                r for r in records
+                if r["light_off"] == light_off and r["cells"] == cells
+                and r["configuration"] == "true to 0"
+            ]  # fmt: skip
+            truth = [
+                r for r in records
+                if r["light_off"] == light_off and r["cells"] == cells
+                and r["configuration"] == "true to 7"
+            ]  # fmt: skip
+            slopes = [_model_slope(every, m) for m in MODELS] + [_model_slope(truth, "store")]
+            slope_rows.append([*label, *("none" if x is None else f"{x:.2f}" for x in slopes)])
+            oracle = runs["true to 7"]["log_likelihood"]["store"]
+            costs = [
+                oracle - runs[f"fitted {k} only"]["log_likelihood"]["store"]
+                if f"fitted {k} only" in runs
+                else None
+                for k in range(1, len(ablation.STEPS) + 1)
+            ]
+            cost_rows.append([*label, *("none" if x is None else f"{x:.1f}" for x in costs)])
+    ratios = sorted(
+        {
+            (r["trials"], r["sigma"], r["cells"], r["light_off"]): r["noise_lags"].get("ratio")
+            for r in records
+            if r["configuration"] == "true to 0" and "noise_lags" in r
+        }.items()
+    )
+    ratio_rows: list[list[Any]] = []
+    flagged = counted = 0
+    for cells in BUDGET_CELLS:
+        mine = [(k, v) for k, v in ratios if k[2] == cells and k[3] == "full_end_s"]
+        flagged += sum(v is None or v > RATIO_PROPOSED for _, v in mine)
+        counted += len(mine)
+        ratio_rows.append([cells, ", ".join("none" if v is None else f"{v:.1f}" for _, v in mine)])
+    plain = " ".join(
+        f"At {cells} cells the store "
+        + (
+            "beats both rivals with every step fitted under both light-off readings."
+            if all(v)
+            else "beats both rivals with every step fitted under neither light-off reading."
+            if not any(v)
+            else "beats both rivals with every step fitted under one light-off reading only."
+        )
+        for cells, v in verdict.items()
+    )
+    margins = [v[0] for v in pooled.values()]
+    return [
+        "## The error budget under the current instrument (D-113)",
+        "",
+        f"Ceiling: with every step true the store beats both rivals by {min(margins):.1f} to "
+        f"{max(margins):.1f} pooled over the nine sessions, a margin whose bootstrap interval "
+        "includes zero at every session size and pooled (D-112, D-113).",
+        "",
+        "The instrument, by the rows it changes (D-111): row 1 is the tuned decode with its "
+        "forward-filtered read, whose filter now steps with the multi-lag sigma, and row 4 is "
+        "the multi-lag sigma, constant in position, for the store and both rivals (D-110, "
+        "D-113). Every number below is pooled over the nine sessions' scored trials, since "
+        f"per session cannot show the difference at these sizes. {plain}",
+        "",
+        "With every step fitted, each model's summed log-likelihood:",
+        "",
+        report.table(
+            ["Light off at", "Cells", "Store", "single_well", "cue_driven",
+             "Store over the best rival", "Store beats both"],
+            fitted_rows,
+        ),
+        "Calibration slopes with every step fitted, for each model, and the store's with every "
+        "step true:",
+        "",
+        report.table(
+            ["Light off at", "Cells", "Store", "single_well", "cue_driven", "Store, every step "
+             "true"],
+            slope_rows,
+        ),
+        "The cost of each step, the store's log-likelihood with every step true less its "
+        "log-likelihood with only that step fitted:",
+        "",
+        report.table(
+            ["Light off at", "Cells", *(f"{k} {n}" for k, n in enumerate(ablation.STEPS, 1))],
+            cost_rows,
+        ),
+        "The intercept-to-slope ratio of each session's multi-lag fit, in bins, with every step "
+        "fitted, per cell count, ordered by trial count and then noise. "
+        f"{flagged} of {counted} exceed the proposed "
+        f"threshold of {RATIO_PROPOSED:.0f} bins, which is not yet fixed:",
+        "",
+        report.table(["Cells", "Ratio per session"], ratio_rows),
+        f"Records at commit {', '.join(commits)}.",
+        "",
+    ]  # fmt: skip
 
 
 def _headline(tag: str) -> list[str]:
@@ -793,7 +931,7 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
                         *_budget_table(rows),
                         "",
                     ]
-    return [*out, *_decoder_section(tag), *_noise_section(tag)]
+    return [*out, *_decoder_section(tag), *_noise_section(tag), *_instrument_section(tag)]
 
 
 def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:

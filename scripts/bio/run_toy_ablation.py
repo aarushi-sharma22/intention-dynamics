@@ -34,7 +34,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -49,6 +49,7 @@ from intention.bio.toy.config import load_config, run_record
 from intention.bio.toy.landscapes import NAMES, make
 from intention.bio.toy.pipeline import Plan, fit_variant, silenced_halves
 from intention.bio.toy.routes import tuned
+from intention.bio.toy.routes.projection import Settings
 from intention.bio.toy.seeds import seed_for
 from intention.bio.toy.simulate import simulate
 
@@ -58,6 +59,24 @@ CELLS = (100, 400)
 ROUTES = ("A", "A-plus")
 LIGHT_OFFS = ("full_end_s", "off_s")
 DECODERS = ("linear", "tuned", "tuned_filter")
+
+
+@dataclass(frozen=True)
+class Job:
+    """One session of an error-budget run. The defaults are the small grid's two_wells
+    sessions at grid seed 0 with every configuration (T-T11)."""
+
+    trials: int
+    sigma: float
+    commit: str
+    decoders: tuple[str, ...] = ("linear",)
+    errors_only: bool = False
+    noise: str = "one_bin"
+    grid_seed: int = GRID_SEED
+    cells: tuple[int, ...] = CELLS
+    light_offs: tuple[str, ...] = LIGHT_OFFS
+    bin_s: float | None = None  # the route's bin width, the default setting when None
+    configurations: tuple[str, ...] | None = None  # every configuration when None
 
 
 def _decoded(
@@ -95,6 +114,7 @@ def _budget_runs(
     seeds: list[int],
     runs: int,
     base: dict[str, Any],
+    configurations: tuple[str, ...] | None,
 ) -> list[dict[str, Any]]:
     """The error budget's fifteen runs for one decoder, as records."""
     cache: dict[Any, Any] = {}
@@ -106,11 +126,14 @@ def _budget_runs(
         else {}
     )
     config = base.pop("config")
+    grid_seed = base.pop("grid_seed")
     out = []
     for name, true in ablation.configurations():
+        if configurations is not None and name not in configurations:
+            continue
         shares = ablation.predict_shares(inp_d, true, seeds, cache)
         record = run_record(
-            config, GRID_SEED, part="error_budget", landscape=LANDSCAPE, decoder=decoder,
+            config, grid_seed, part="error_budget", landscape=LANDSCAPE, decoder=decoder,
             configuration=name, true_steps=sorted(true), noise_estimator=noise, **base,
         )  # fmt: skip
         record["true_class"] = outcome[inp_d.rows].tolist()
@@ -125,13 +148,18 @@ def _budget_runs(
     return out
 
 
-def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[dict[str, Any]]:
-    trials, sigma, commit, decoders, errors_only, noise = job
+def _session(job: Job) -> list[dict[str, Any]]:
+    trials, sigma, commit, decoders = job.trials, job.sigma, job.commit, job.decoders
+    errors_only, noise, grid_seed = job.errors_only, job.noise, job.grid_seed
     config = load_config()
-    plan = Plan(cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma))
+    plan = Plan(
+        cell_counts=tuple(config.grid.cells),
+        sigmas=tuple(config.grid.sigma),
+        settings=Settings() if job.bin_s is None else Settings(bin_s=job.bin_s),
+    )
     st = plan.settings
     tags = (NAMES.index(LANDSCAPE), trials, plan.sigmas.index(sigma))
-    seeds = {tag: seed_for(GRID_SEED, tag, *tags) for tag in ("session", "cells")}
+    seeds = {tag: seed_for(grid_seed, tag, *tags) for tag in ("session", "cells")}
     session = simulate(
         config, LANDSCAPE, trials, sigma, seed=seeds["session"], protocol=plan.protocol
     )
@@ -141,9 +169,9 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[di
     starts = np.arange(z_true.shape[1], dtype=float) * st.bin_s
     window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
     silenced_rows = np.flatnonzero(session.silenced)
-    halves = silenced_halves(session, seed_for(GRID_SEED, "silenced_split", *tags))
+    halves = silenced_halves(session, seed_for(grid_seed, "silenced_split", *tags))
     default_noise, _ = laser.noise_models(config)
-    light_seeds = [seed_for(GRID_SEED, "laser", *tags, int(r)) for r in silenced_rows]
+    light_seeds = [seed_for(grid_seed, "laser", *tags, int(r)) for r in silenced_rows]
     lights = laser.measured_lights(
         plan.laser_kind, session.light, config, default_noise, light_seeds
     )
@@ -168,12 +196,12 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[di
     rows = np.array([r for r, _ in read], dtype=np.int64)
     routes = ROUTES if decoders == ("linear",) else ("A-plus",)
     records = []
-    for k in CELLS:
-        chosen = toy_cells.subsample(len(drawn), k, seed_for(GRID_SEED, "subsample", *tags, k))
+    for k in job.cells:
+        chosen = toy_cells.subsample(len(drawn), k, seed_for(grid_seed, "subsample", *tags, k))
         counts = toy_cells.base_counts(drawn, session.z, chosen, config.dt_s)
-        split_seed = seed_for(GRID_SEED, "split", *tags, k)
-        forward_seeds = [seed_for(GRID_SEED, "forward", *tags, k, m) for m in range(3)]
-        for route, light_off in product(routes, LIGHT_OFFS):
+        split_seed = seed_for(grid_seed, "split", *tags, k)
+        forward_seeds = [seed_for(grid_seed, "forward", *tags, k, m) for m in range(3)]
+        for route, light_off in product(routes, job.light_offs):
             fit = fit_variant(
                 config, session, counts, lights, route=route, light_off=light_off,
                 settings=st, split_seed=split_seed, fit_rows=halves["fit"],
@@ -206,7 +234,7 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[di
                 noise_checks = {d: ablation.noise_check(v) for d, v in variants.items()}
                 records.append(
                     run_record(
-                        config, GRID_SEED, commit=commit, part="decode_error",
+                        config, grid_seed, commit=commit, part="decode_error",
                         landscape=LANDSCAPE, trials=trials, sigma=sigma, cells=k, route=route,
                         light_off=light_off, errors=errors, noise=noise_checks,
                         noise_estimator=noise,
@@ -217,9 +245,9 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[di
                     records += _budget_runs(
                         variants[decoder], decoder, noise, filter_lags, outcome=session.outcome,
                         seeds=forward_seeds, runs=plan.runs, base=dict(
-                            config=config, commit=commit, trials=trials, sigma=sigma, cells=k,
-                            route=route, light_off=light_off,
-                        ),
+                            config=config, grid_seed=grid_seed, commit=commit, trials=trials,
+                            sigma=sigma, cells=k, route=route, light_off=light_off,
+                        ), configurations=job.configurations,
                     )  # fmt: skip
     return records
 
@@ -255,6 +283,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--decoders", nargs="+", choices=DECODERS, default=["linear"])
     ap.add_argument("--errors-only", action="store_true")
     ap.add_argument("--noise", choices=("one_bin", "multi_lag"), default="one_bin")
+    ap.add_argument("--tag", default="small", help="names the output files")
+    ap.add_argument("--grid-seeds", type=int, nargs="+", default=[GRID_SEED])
+    ap.add_argument("--trials", type=int, nargs="+")
+    ap.add_argument("--sigmas", type=float, nargs="+")
+    ap.add_argument("--cells", type=int, nargs="+", default=list(CELLS))
+    ap.add_argument("--light-offs", nargs="+", choices=LIGHT_OFFS, default=list(LIGHT_OFFS))
+    ap.add_argument("--bin-s", type=float)
+    ap.add_argument(
+        "--configurations", nargs="+", choices=[n for n, _ in ablation.configurations()]
+    )
     args = ap.parse_args(argv)
     decoders = DECODERS if args.errors_only else tuple(d for d in DECODERS if d in args.decoders)
     config = load_config()
@@ -263,26 +301,35 @@ def main(argv: list[str] | None = None) -> int:
         print("the tree has uncommitted changes: commit first, so the records name the code")
         return 1
     jobs = [
-        (t, s, commit, decoders, args.errors_only, args.noise)
-        for t, s in product(config.grid.trials, config.grid.sigma)
-    ]
+        Job(
+            t, s, commit, decoders, errors_only=args.errors_only, noise=args.noise,
+            grid_seed=g, cells=tuple(args.cells), light_offs=tuple(args.light_offs),
+            bin_s=args.bin_s,
+            configurations=None if args.configurations is None else tuple(args.configurations),
+        )
+        for g, t, s in product(
+            args.grid_seeds, args.trials or config.grid.trials, args.sigmas or config.grid.sigma
+        )
+    ]  # fmt: skip
     started = time.time()
     records: list[dict[str, Any]] = []
     with ProcessPoolExecutor(args.jobs) as pool:
         for done, rows in enumerate(pool.map(_session, jobs), start=1):
             records += rows
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
-    bad = check_against_pipeline(records) if "linear" in decoders and not args.errors_only else 0
+    default = args.tag == "small" and args.bin_s is None and args.configurations is None
+    checked = "linear" in decoders and not args.errors_only and default
+    bad = check_against_pipeline(records) if checked else 0
     print(f"all-fitted runs that differ from the pipeline's prediction: {bad}")
     args.out.mkdir(parents=True, exist_ok=True)
     groups: dict[str, list[dict[str, Any]]] = {}
     for r in records:
         if r["part"] == "decode_error":
-            name = "decode_error_small"
+            name = f"decode_error_{args.tag}"
         elif r["decoder"] == "linear":
-            name = f"ablation_small_{r['route']}"
+            name = f"ablation_{args.tag}_{r['route']}"
         else:
-            name = f"ablation_small_{r['route']}_{r['decoder']}"
+            name = f"ablation_{args.tag}_{r['route']}_{r['decoder']}"
         if args.noise != "one_bin":
             name += f"_{args.noise}"
         groups.setdefault(name, []).append(r)
