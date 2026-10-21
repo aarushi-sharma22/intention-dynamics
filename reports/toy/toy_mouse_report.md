@@ -1,5 +1,27 @@
 # Toy mouse report (draft)
 
+## The ceiling (D-112)
+
+With every quantity of the switching prediction taken from the truth, the store's summed log-likelihood is the best it can do on the toy: the error budget's every-step-true row (T-T11), on A-plus's scored trials of the nine two_wells sessions, next to the rivals', which keep their own drift and noise fitted on the true positions. Over the 528 scored trials the ceiling's margin over the best rival is 20.5 to 23.5. The ceiling uses no spike, so it cannot depend on the cell count, and its two cell counts differ only through the forward runs' seeds.
+
+| Light off at | Cells | Store | single_well | cue_driven | Margin over the best rival |
+|---|---|---|---|---|---|
+| the end of full power | 100 | -270.3 | -293.7 | -300.3 | 23.5 |
+| the end of full power | 400 | -270.0 | -292.6 | -300.9 | 22.6 |
+| the end of the ramp | 100 | -206.0 | -226.5 | -241.1 | 20.5 |
+| the end of the ramp | 400 | -205.7 | -227.1 | -238.8 | 21.5 |
+
+By session size, the margin summed over the three noise levels, and the sessions in which the ceiling beats both rivals:
+
+| Light off at | Cells | 200 trials | 400 trials | 800 trials |
+|---|---|---|---|---|
+| the end of full power | 100 | -1.3 over 78 trials, 2 of 3 sessions | 2.7 over 150 trials, 2 of 3 sessions | 19.5 over 300 trials, 3 of 3 sessions |
+| the end of full power | 400 | -0.9 over 78 trials, 1 of 3 sessions | 3.0 over 150 trials, 2 of 3 sessions | 19.6 over 300 trials, 2 of 3 sessions |
+| the end of the ramp | 100 | 0.3 over 78 trials, 1 of 3 sessions | 2.3 over 150 trials, 2 of 3 sessions | 17.6 over 300 trials, 2 of 3 sessions |
+| the end of the ramp | 400 | 0.9 over 78 trials, 1 of 3 sessions | 2.3 over 150 trials, 2 of 3 sessions | 18.2 over 300 trials, 2 of 3 sessions |
+
+Whether a margin counts as small, so that no decoder can make the store convincing at that size, is to be ruled (D-112).
+
 Nothing in this report is a result about mice. It describes a simulated brain whose landscape was chosen, run to test the fitting code against a known answer.
 
 This draft comes from the --small run: 54 sessions, one per landscape, trial count and noise level, each scored at 6 cell counts, grid seed 0, commit 51ec3d0, config hash aab70fa2b78d259e. It covers Route A and A-plus, each with light off read at the end of full power and at the end of the ramp (D-90). Route B and the full sweep of decision candidates come later, so no decision is recommended yet. Built by `scripts/bio/build_toy_report.py` from `reports/toy/runs/`.
@@ -1179,7 +1201,34 @@ Position error of each decoder after step 2's least-squares map onto the true po
 | the end of the ramp | 100 | 0.338, 0.307, 0.752 | 0.208, 0.361, 1.918 | 0.157, 0.361, 1.918 |
 | the end of the ramp | 400 | 0.213, 0.212, 0.432 | 0.161, 0.230, 1.131 | 0.137, 0.230, 1.131 |
 
-Records at commit 2d6c803, 6f0b0f9, a0182e8.
+Records at commit 2d6c803, 5ed4a79, 6f0b0f9.
+
+### The noise estimate (D-110)
+
+The multi-lag estimate replaces row 4's one-bin noise only if it recovers the truth. For lags of 1 to 8 bins, the variance of the position change is pooled over A-plus's fitting bins in the decision-3 window, the drift trials' window and the window from each fit-half silenced trial's measured light off, and a line is fitted through variance against lag. Under the toy's convention, dz = f dt + sigma dW, its slope is sigma^2 dt and its intercept absorbs the decoder's per-bin error (`projection.multi_lag_noise`). Positions are first mapped onto the true position by step 2's least-squares line. The tolerance, set before looking, is 25% of the true sigma in at least 7 of the 9 sessions at each cell count, on the unsmoothed tuned decode that A-plus's dynamics are fitted on under D-108. Each row gives the multi-lag sigma over the true sigma per session, ordered by trial count and then noise, the sessions within tolerance, and the one-bin estimate's range over the truth:
+
+| Cells | Light off at | Positions | Multi-lag sigma over true sigma | Within 25% | One-bin sigma over true sigma |
+|---|---|---|---|---|---|
+| 100 | the end of full power | true positions | 0.99, 1.06, 0.90, 1.10, 0.85, 0.96, 1.03, 1.00, 0.95 | 9 of 9 | 0.81 to 0.84 |
+| 100 | the end of full power | linear decode | 2.79, 1.96, 1.30, 3.58, 2.28, 1.24, 3.12, 1.68, 1.23 | 2 of 9 | 1.39 to 5.16 |
+| 100 | the end of full power | tuned decode | 0.63, 1.12, 0.64, 1.11, 0.96, 0.85, 0.68, 0.76, 0.74 | 5 of 9 | 3.59 to 12.71 |
+| 100 | the end of full power | filtered read | 1.46, 1.13, 0.70, 1.43, 0.89, 0.86, 1.05, 0.82, 0.81 | 6 of 9 | 1.97 to 6.43 |
+| 100 | the end of the ramp | true positions | 0.99, 1.06, 0.90, 1.10, 0.85, 0.96, 1.03, 1.00, 0.95 | 9 of 9 | 0.80 to 0.84 |
+| 100 | the end of the ramp | linear decode | 2.79, 1.96, 1.30, 3.58, 2.28, 1.24, 3.12, 1.68, 1.23 | 2 of 9 | 1.40 to 5.19 |
+| 100 | the end of the ramp | tuned decode | 0.63, 1.12, 0.64, 1.11, 0.96, 0.85, 0.68, 0.76, 0.74 | 5 of 9 | 3.62 to 13.12 |
+| 100 | the end of the ramp | filtered read | 1.47, 1.12, 0.70, 1.42, 0.88, 0.86, 1.05, 0.82, 0.81 | 6 of 9 | 1.97 to 6.66 |
+| 400 | the end of full power | true positions | 0.97, 1.08, 0.91, 1.07, 0.91, 1.00, 1.03, 0.99, 0.94 | 9 of 9 | 0.81 to 0.84 |
+| 400 | the end of full power | linear decode | 1.94, 1.48, 0.85, 2.35, 1.29, 1.13, 2.05, 1.27, 1.04 | 3 of 9 | 0.86 to 2.75 |
+| 400 | the end of full power | tuned decode | 0.29, 0.96, 0.64, 0.89, 0.82, 0.95, 0.83, 0.95, 0.85 | 7 of 9 | 2.06 to 7.66 |
+| 400 | the end of full power | filtered read | 0.79, 1.03, 0.65, 1.07, 0.78, 0.95, 0.85, 0.92, 0.86 | 8 of 9 | 1.32 to 4.14 |
+| 400 | the end of the ramp | true positions | 0.97, 1.08, 0.91, 1.07, 0.91, 1.00, 1.03, 0.99, 0.94 | 9 of 9 | 0.81 to 0.84 |
+| 400 | the end of the ramp | linear decode | 1.94, 1.48, 0.85, 2.35, 1.29, 1.13, 2.05, 1.27, 1.04 | 3 of 9 | 0.83 to 2.76 |
+| 400 | the end of the ramp | tuned decode | 0.29, 0.96, 0.64, 0.89, 0.82, 0.95, 0.83, 0.95, 0.85 | 7 of 9 | 2.06 to 7.73 |
+| 400 | the end of the ramp | filtered read | 0.79, 1.03, 0.65, 1.07, 0.78, 0.95, 0.85, 0.92, 0.87 | 8 of 9 | 1.28 to 3.93 |
+
+The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells. Per D-110 the lag-variance curves are reported and the work stops, with no third estimator tried without a ruling.
+
+![Lag-variance curves of the noise check. two_wells, grid seed 0, commit 5ed4a79](figures/noise_lags_small.png)
 
 ## Route comparison
 

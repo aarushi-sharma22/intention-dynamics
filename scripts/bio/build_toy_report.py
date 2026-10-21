@@ -353,6 +353,211 @@ def _decoder_section(tag: str) -> list[str]:
     return out
 
 
+def _ceiling(tag: str) -> list[str]:
+    """The store's ceiling, the error budget's every-step-true row, which opens the report
+    (D-112)."""
+    records = [r for r in _ablation(tag) if r["route"] == "A-plus"]
+    if not records:
+        return []
+    rows, margins, scored = [], [], 0
+    for light_off in ("full_end_s", "off_s"):
+        for cells in BUDGET_CELLS:
+            runs = {r["name"]: r for r in _budget(records, "A-plus", light_off, cells)}
+            if "true to 7" not in runs:
+                continue
+            ll = runs["true to 7"]["log_likelihood"]
+            margin = ll["store"] - max(ll[m] for m in MODELS[1:])
+            margins.append(margin)
+            scored = runs["true to 7"]["trials"]
+            rows.append(
+                [LIGHT[light_off], cells, *(f"{ll[m]:.1f}" for m in MODELS), f"{margin:.1f}"]
+            )
+    if not rows:
+        return []
+    sizes = sorted({r["trials"] for r in records})
+    by_size = []
+    for light_off in ("full_end_s", "off_s"):
+        for cells in BUDGET_CELLS:
+            cells_out = []
+            for size in sizes:
+                mine = [
+                    r for r in records
+                    if r["light_off"] == light_off and r["cells"] == cells
+                    and r["trials"] == size and r["configuration"] == "true to 7"
+                ]  # fmt: skip
+                ll = {m: sum(r["models"][m]["log_likelihood"] for r in mine) for m in MODELS}
+                wins = sum(
+                    r["models"]["store"]["log_likelihood"]
+                    > max(r["models"][m]["log_likelihood"] for m in MODELS[1:])
+                    for r in mine
+                )
+                n = sum(len(r["true_class"]) for r in mine)
+                cells_out.append(
+                    f"{ll['store'] - max(ll[m] for m in MODELS[1:]):.1f} over {n} trials, "
+                    f"{wins} of {len(mine)} sessions"
+                )
+            by_size.append([LIGHT[light_off], cells, *cells_out])
+    return [
+        "## The ceiling (D-112)",
+        "",
+        "With every quantity of the switching prediction taken from the truth, the store's "
+        "summed log-likelihood is the best it can do on the toy: the error budget's "
+        "every-step-true row (T-T11), on A-plus's scored trials of the nine two_wells "
+        "sessions, next to the rivals', which keep their own drift and noise fitted on the "
+        f"true positions. Over the {scored} scored trials the ceiling's margin over the best "
+        f"rival is {min(margins):.1f} to {max(margins):.1f}. The ceiling uses no spike, so it "
+        "cannot depend on the cell count, and its two cell counts differ only through the "
+        "forward runs' seeds.",
+        "",
+        report.table(
+            [
+                "Light off at",
+                "Cells",
+                "Store",
+                "single_well",
+                "cue_driven",
+                "Margin over the best rival",
+            ],
+            rows,
+        ),
+        "By session size, the margin summed over the three noise levels, and the sessions in "
+        "which the ceiling beats both rivals:",
+        "",
+        report.table(["Light off at", "Cells", *(f"{size} trials" for size in sizes)], by_size),
+        "Whether a margin counts as small, so that no decoder can make the store convincing at "
+        "that size, is to be ruled (D-112).",
+        "",
+    ]
+
+
+def _noise_figure(errors: list[dict[str, Any]], path: Path, stamp: str) -> None:
+    """Variance of the position change against lag, per session, scaled by the truth's
+    sigma^2 dt, for each series of the noise check (D-110)."""
+    cells_list = sorted({e["cells"] for e in errors})
+    size = (3.2 * len(NOISE_SERIES), 3.0 * len(cells_list))
+    fig, axes = plt.subplots(
+        len(cells_list), len(NOISE_SERIES), figsize=size, sharex=True, squeeze=False
+    )
+    fig.patch.set_facecolor(SURFACE)
+    sigmas = sorted({e["sigma"] for e in errors})
+    for row, cells in enumerate(cells_list):
+        mine = [e for e in errors if e["cells"] == cells and e["light_off"] == "full_end_s"]
+        for col, (label, decoder, which) in enumerate(NOISE_SERIES):
+            ax = axes[row, col]
+            _style(ax)
+            for e in mine:
+                ml = e["noise"][decoder][which]["multi_lag"]
+                lags = np.arange(1, len(ml["variances"]) + 1)
+                scale = e["sigma"] ** 2 * BIN_S
+                colour = SERIES[sigmas.index(e["sigma"])]
+                ax.plot(lags, np.array(ml["variances"]) / scale, "o-", color=colour, lw=1.2, ms=3)
+            ax.plot([1, 8], [1, 8], "--", color=MUTED, lw=0.8)
+            ax.set_title(f"{label}, {cells} cells", fontsize=8, color=INK)
+            if row == len(cells_list) - 1:
+                ax.set_xlabel("lag in bins", color=INK, fontsize=8)
+        axes[row, 0].set_ylabel("variance over true sigma^2 dt", color=INK, fontsize=8)
+    for sigma, colour in zip(sigmas, SERIES, strict=False):
+        axes[0, 0].plot([], [], "o-", color=colour, label=f"true sigma {sigma}")
+    axes[0, 0].legend(frameon=False, fontsize=7, labelcolor=INK)
+    fig.suptitle(
+        "Lag-variance curves of the noise check, one line per session. A walk with the true "
+        f"sigma rises with slope 1, parallel to the dashed line. {stamp}",
+        fontsize=7, color=INK, wrap=True,
+    )  # fmt: skip
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    plt.close(fig)
+
+
+NOISE_SERIES = (
+    ("true positions", "linear", "true"),
+    ("linear decode", "linear", "fit"),
+    ("tuned decode", "tuned", "fit"),
+    ("filtered read", "tuned_filter", "read"),
+)
+BIN_S = 0.05  # the noise check's bin width, decision 1's current setting
+
+
+def _noise_section(tag: str) -> list[str]:
+    """The multi-lag noise estimate against the truth, and D-110's verdict."""
+    path = RUNS / f"decode_error_{tag}.jsonl.gz"
+    errors = [e for e in _load(path) if "noise" in e] if path.exists() else []
+    if not errors:
+        return []
+    commits = sorted({e["commit"][:7] for e in errors})
+    stamp = f"two_wells, grid seed 0, commit {', '.join(commits)}"
+    png = OUT / "figures" / f"noise_lags_{tag}.png"
+    _noise_figure(errors, png, stamp)
+    rows, verdict = [], {}
+    for cells in sorted({e["cells"] for e in errors}):
+        for light_off in ("full_end_s", "off_s"):
+            mine = sorted(
+                (e for e in errors if e["cells"] == cells and e["light_off"] == light_off),
+                key=lambda e: (e["trials"], e["sigma"]),
+            )
+            for label, decoder, which in NOISE_SERIES:
+                ratios, one_bin = [], []
+                for e in mine:
+                    check = e["noise"][decoder][which]
+                    sigma = check["multi_lag"]["sigma"]
+                    ratios.append(None if sigma is None else sigma / e["sigma"])
+                    one_bin.append(check["one_bin"] / e["sigma"])
+                within = sum(x is not None and abs(x - 1) <= 0.25 for x in ratios)
+                if decoder == "tuned" and which == "fit":
+                    verdict[cells, light_off] = within
+                rows.append(
+                    [
+                        cells, LIGHT[light_off], label,
+                        ", ".join("none" if x is None else f"{x:.2f}" for x in ratios),
+                        f"{within} of {len(mine)}",
+                        f"{min(one_bin):.2f} to {max(one_bin):.2f}",
+                    ]
+                )  # fmt: skip
+    recovered = all(v >= 7 for v in verdict.values())
+    failing = sorted({c for (c, _), v in verdict.items() if v < 7})
+    return [
+        "### The noise estimate (D-110)",
+        "",
+        "The multi-lag estimate replaces row 4's one-bin noise only if it recovers the truth. "
+        "For lags of 1 to 8 bins, the variance of the position change is pooled over A-plus's "
+        "fitting bins in the decision-3 window, the drift trials' window and the window from "
+        "each fit-half silenced trial's measured light off, and a line is fitted through "
+        "variance against lag. Under the toy's convention, dz = f dt + sigma dW, its slope is "
+        "sigma^2 dt and its intercept absorbs the decoder's per-bin error "
+        "(`projection.multi_lag_noise`). Positions are first mapped onto the true position by "
+        "step 2's least-squares line. The tolerance, set before looking, is 25% of the true "
+        "sigma in at least 7 of the 9 sessions at each cell count, on the unsmoothed tuned "
+        "decode that A-plus's dynamics are fitted on under D-108. Each row gives the "
+        "multi-lag sigma over the true sigma per session, ordered by trial count and then "
+        "noise, the sessions within tolerance, and the one-bin estimate's range over the "
+        "truth:",
+        "",
+        report.table(
+            [
+                "Cells",
+                "Light off at",
+                "Positions",
+                "Multi-lag sigma over true sigma",
+                "Within 25%",
+                "One-bin sigma over true sigma",
+            ],
+            rows,
+        ),
+        (
+            "The multi-lag sigma is recovered and becomes A-plus's noise estimator."
+            if recovered
+            else "The multi-lag sigma is not recovered: on the tuned decode it lies within "
+            "25% of the truth in fewer than 7 of the 9 sessions at "
+            + " and ".join(f"{c} cells" for c in failing)
+            + ". Per D-110 the lag-variance curves are reported and the work stops, with no "
+            "third estimator tried without a ruling."
+        ),
+        "",
+        f"![Lag-variance curves of the noise check. {stamp}](figures/{png.name})",
+        "",
+    ]
+
+
 def _headline(tag: str) -> list[str]:
     """The error budget's finding, which heads the report (D-107, T-T11)."""
     records = _ablation(tag)
@@ -528,7 +733,7 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
                         *_budget_table(rows),
                         "",
                     ]
-    return [*out, *_decoder_section(tag)]
+    return [*out, *_decoder_section(tag), *_noise_section(tag)]
 
 
 def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:
@@ -602,6 +807,7 @@ def build(tag: str) -> str:
     parts = [
         "# Toy mouse report" + (" (draft)" if tag == "small" else ""),
         "",
+        *_ceiling(tag),
         report.OPENING,
         "",
         f"This {source}: {len(sessions)} sessions, one per landscape, trial count and noise "
