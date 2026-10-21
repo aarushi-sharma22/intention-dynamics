@@ -274,7 +274,7 @@ def switching_table(records: list[dict[str, Any]]) -> str:
         [
             "cells",
             "sessions",
-            "silenced trials",
+            "scored trials",
             "switched",
             *[f"log-likelihood, {m}" for m in MODELS],
         ],
@@ -464,10 +464,69 @@ def observations(
     return out
 
 
+CLASS_SHORT = ("rw", "pa", "rc", "sw")
+
+
+def _confusion_sum(rows: list[dict[str, Any]], model: str) -> list[list[int]]:
+    total = [[0] * 4 for _ in range(4)]
+    for s in rows:
+        for i, line in enumerate(s[model]["confusion"]):
+            for j, n in enumerate(line):
+                total[i][j] += n
+    return total
+
+
+def confusion_table(records: list[dict[str, Any]]) -> str:
+    """The four-class confusion pooled over the sessions of each cell count, per model:
+    each cell gives, for one true class, the trials predicted rewind / pause / recover /
+    switch."""
+    rows = []
+    for k in _order(records, "cells"):
+        mine = [r["switching"] for r in records if r["cells"] == k and "switching" in r]
+        if not mine:
+            continue
+        for model in MODELS:
+            total = _confusion_sum(mine, model)
+            rows.append([k, model, *[" / ".join(map(str, line)) for line in total]])
+    classes = ("rewind", "pause", "recover", "switch")
+    return table(["cells", "model", *[f"true {c}" for c in classes]], rows)
+
+
+def confusion_grid(records: list[dict[str, Any]], model: str = "store") -> str:
+    """The four-class confusion of one model per grid cell: cell count, trials and noise."""
+    rows = []
+    for r in sorted(
+        (r for r in records if "switching" in r),
+        key=lambda r: (r["cells"], r["trials"], r["sigma"]),
+    ):
+        total = r["switching"][model]["confusion"]
+        rows.append([
+            r["cells"], r["trials"], r["sigma"], r["switching"]["trials"],
+            *[" / ".join(map(str, line)) for line in total],
+        ])  # fmt: skip
+    classes = ("rewind", "pause", "recover", "switch")
+    return table(["cells", "trials", "sigma", "scored", *[f"true {c}" for c in classes]], rows)
+
+
+def middle_share(records: list[dict[str, Any]]) -> dict[str, float]:
+    """Over the scored trials of the switching records: the share each model predicts as
+    rewind or pause, its most frequent class, and the share that truly ended so."""
+    out: dict[str, float] = {}
+    rows = [r["switching"] for r in records if "switching" in r]
+    scored = sum(s["trials"] for s in rows)
+    if not scored:
+        return out
+    for model in MODELS:
+        total = _confusion_sum(rows, model)
+        out[model] = sum(total[i][j] for i in range(4) for j in (0, 1)) / scored
+    out["true"] = sum(c in ("rewind", "pause") for s in rows for c in s["true_class"]) / scored
+    return out
+
+
 def overprediction(records: list[dict[str, Any]]) -> dict[str, float]:
-    """Over the silenced trials of the switching records: each model's mean predicted
-    switch probability, the observed switch fraction, and the share that ended as rewind or
-    pause, which the prediction's side rule does not separate from a switch."""
+    """Over the scored silenced trials of the switching records: each model's mean
+    predicted switch probability, the observed switch fraction, and the share of the
+    sessions' silenced trials that ended as rewind or pause."""
     p: dict[str, list[float]] = {m: [] for m in MODELS}
     switched: list[int] = []
     for r in records:

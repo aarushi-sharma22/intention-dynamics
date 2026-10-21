@@ -7,6 +7,7 @@ import pytest
 
 from intention.bio.toy import predict, score
 from intention.bio.toy.landscapes import Truth
+from intention.bio.toy.routes.projection import Fit, Settings
 from intention.bio.toy.seeds import seed_for
 
 
@@ -48,3 +49,18 @@ def test_seeds_are_reproducible_and_differ_by_part() -> None:
     assert seed_for(3, "session", 1, 200, 0) == seed_for(3, "session", 1, 200, 0)
     assert seed_for(3, "session", 1, 200, 0) != seed_for(3, "cells", 1, 200, 0)
     assert seed_for(3, "session", 1, 200, 0) != seed_for(4, "session", 1, 200, 0)
+
+
+def test_each_run_takes_the_truth_s_class() -> None:
+    # No drift and no noise, so every run ends where it starts.
+    still = Fit(Settings(), lo=-1.5, hi=1.5, pooled_noise=0.0, side_drift={1: 0.0, -1: 0.0})
+    start = np.array([0.05, 0.1, 0.9, -0.9])
+    shares, ridge = predict.class_probabilities(
+        still, "cue_driven", start, start_s=np.full(4, 2.0), onset=np.array([0.5, 0.5, 0.5, 0.5]),
+        origin=np.array([0.0, 1.0, 0.0, 0.0]), side=np.array([1, 1, 1, 1], dtype=np.int8),
+        go_s=2.1, dt=0.001, runs=5, seed=0, rewind_within=0.2, pause_within=0.2,
+    )  # fmt: skip
+    assert not ridge
+    assert shares.tolist() == [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+    counts = predict.confusion(["rewind", "pause", "recover", "recover"], shares)
+    assert counts == [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 1], [0, 0, 0, 0]]

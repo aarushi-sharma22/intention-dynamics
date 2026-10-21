@@ -25,6 +25,10 @@ def test_each_record_names_its_seeds_split_and_outcomes(records: list[dict[str, 
         assert r["train"] and set(r["outcomes"]) >= {"rewind", "pause", "recover", "switch"}
         assert r["cap"]["cells"] == 400
     assert records[0]["part_seeds"]["split"] != records[1]["part_seeds"]["split"]
+    halves = records[0]["silenced_split"]
+    assert not set(halves["fit"]) & set(halves["score"])
+    assert len(halves["fit"]) + len(halves["score"]) == 20
+    assert all(r["silenced_split"] == halves for r in records)
 
 
 def test_two_wells_records_carry_switching_and_lifetimes(records: list[dict[str, Any]]) -> None:
@@ -32,7 +36,11 @@ def test_two_wells_records_carry_switching_and_lifetimes(records: list[dict[str,
         if r["failure"]:
             continue
         s = r["switching"]
-        assert s["trials"] + s["unread"] == 20  # a quarter of 80 trials
+        halves = r["silenced_split"]
+        assert s["trials"] + s["unread"] == len(halves["score"]) == 10  # half of 20 silenced
+        for model in ("store", "single_well", "cue_driven"):
+            assert sum(map(sum, s[model]["confusion"])) == s["trials"]
+            assert all(abs(sum(c) - 1) < 1e-3 for c in s[model]["classes"])
         for model in ("store", "single_well", "cue_driven"):
             assert all(0 <= p <= 1 for p in s[model]["p"])
         assert "true_median_s" in r["lifetime"] and len(r["margins"]["true"]) == 2
@@ -49,3 +57,5 @@ def test_the_report_tables_build_from_the_records(records: list[dict[str, Any]])
     lean = report.overprediction(records)
     assert set(lean) == {"store", "single_well", "cue_driven", "observed", "rewind_or_pause"}
     assert all(report.ridge_covered(r) in (True, False) for r in records if "recovery" in r)
+    assert "true switch" in report.confusion_table(records)
+    assert "true rewind" in report.confusion_grid(records)

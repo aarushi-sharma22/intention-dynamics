@@ -10,7 +10,7 @@ import pytest
 
 from intention.bio.toy import cells, laser
 from intention.bio.toy.config import ToyConfig
-from intention.bio.toy.pipeline import fit_variant
+from intention.bio.toy.pipeline import fit_variant, silenced_halves
 from intention.bio.toy.routes import projection
 from intention.bio.toy.simulate import Session, simulate
 
@@ -85,3 +85,33 @@ def test_recovery_pairs_run_from_light_off_to_the_go_cue(
         if not isinstance(light, str)
     )
     assert plus.recovery_pairs == expected
+
+
+def test_a_plus_reads_only_the_fit_half(
+    config: ToyConfig, setup: tuple[Session, np.ndarray, list]
+) -> None:
+    session, counts, lights = setup
+    halves = silenced_halves(session, seed=3)
+    rows = np.flatnonzero(session.silenced).tolist()
+    assert sorted(halves["fit"] + halves["score"]) == rows
+    for s in (1, -1):
+        mine = [r for r in rows if session.side[r] == s]
+        assert len([r for r in halves["fit"] if session.side[r] == s]) == len(mine) // 2
+    plus = fit_variant(
+        config, session, counts, lights, route="A-plus", light_off="off_s",
+        settings=projection.Settings(), split_seed=9, fit_rows=halves["fit"],
+    )  # fmt: skip
+    starts = np.arange(60) * 0.05
+    expected = sum(
+        max(int(np.sum(starts >= light["off_s"] - 1e-9)) - 1, 0)
+        for row, light in zip(rows, lights, strict=True)
+        if not isinstance(light, str) and row in halves["fit"]
+    )
+    assert plus.recovery_pairs == expected
+    # Shuffling the score half's outcomes and licks leaves the fit untouched.
+    shuffled = _shuffled(session, np.array(halves["score"]), seed=4)
+    again = fit_variant(
+        config, shuffled, counts, lights, route="A-plus", light_off="off_s",
+        settings=projection.Settings(), split_seed=9, fit_rows=halves["fit"],
+    )  # fmt: skip
+    assert np.array_equal(plus.drift, again.drift)
