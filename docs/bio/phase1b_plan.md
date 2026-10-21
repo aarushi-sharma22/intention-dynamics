@@ -88,8 +88,8 @@ rivals, even with that perfect information: at 200, 400 and 800 trials per sessi
 50 and 100 scored silenced trials each, a bootstrap interval over the sessions of that size
 includes zero, and the store loses at least one session of each size. So the held-out test
 on real data must be scored pooled across sessions, and the rule for pooling is part of
-decision 4 (#73). Pooled over all nine toy sessions the interval still includes zero, -2.6 to
-62.6 and -7.0 to 59.8 for the two light-off readings, so the number of sessions the pooled
+decision 4 (#73). Pooled over all nine toy sessions the interval still includes zero, -2.9 to
+62.6 and -7.0 to 59.8 for the two light-off readings, with D-120's cue-driven rival, so the number of sessions the pooled
 score needs is open as well.
 
 The real sessions are no larger than the toy's middle size. The Inagaki card's 54 sessions

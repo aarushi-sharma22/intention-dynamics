@@ -2,7 +2,25 @@
 
 Nothing in this report is a result about mice. It describes a simulated brain whose landscape was chosen, run to test the fitting code against a known answer.
 
-With every quantity taken from the truth, the store beats both rivals on two_wells by 21.0 to 23.1 in log-likelihood pooled over the nine sessions' 528 scored trials, the two light-off readings giving the range. At 200, 400 and 800 trials per session the margin is small: a bootstrap interval over the sessions of that size includes zero, so even with perfect information the store cannot be told from the rivals by per-session switching prediction, and the held-out test on real data must be scored pooled across sessions (decision 4, D-112). Pooled over all nine sessions the interval also includes zero, -2.6 to 62.6 and -7.0 to 59.8, so on the toy nine sessions pooled are not enough either.
+On the toy, the primary test, the pooled held-out path log-likelihood, passes the rival criterion at 40 cells and 100 cells and fails at 20 cells (T-T14, D-121). Under switching, the secondary outcome, with every quantity taken from the truth, the store beats both rivals on two_wells by 21.0 to 23.1 in log-likelihood pooled over the nine sessions' 528 scored trials, the two light-off readings giving the range. At 200, 400 and 800 trials per session the margin is small: a bootstrap interval over the sessions of that size includes zero, so even with perfect information the store cannot be told from the rivals by per-session switching prediction, and the held-out test on real data must be scored pooled across sessions (decision 4, D-112). Pooled over all nine sessions the interval also includes zero, -2.9 to 62.6 and -7.0 to 59.8, so on the toy nine sessions pooled are not enough either.
+
+## The primary test on the toy (T-T14, D-121)
+
+The held-out path log-likelihood of D-115: for each held-out silenced trial and bin of the decision-3 window from light off, the log density of the next decoded position given the current one under each model, scored on every bin (D-120), on two_wells, single_well and cue_driven data at 400 trials per session, sigma 0.3, 50 ms bins and 5 seeds. Each cell gives the generating model's pooled margin over the best other model with its 95% interval from bootstrap resamples of sessions. The true-positions column, each model fitted on the true positions, is the ceiling, because every step true is not a ceiling for a binned likelihood (D-121). On single_well data the store's spline nests single_well, so the last column gives the store's likelihood ratio over single_well against its summed effective degrees of freedom (D-116). In 11 of the 45 sessions and cell counts the multi-lag slope was negative, so the filter had no sigma, and those sessions are left out (T-T16, D-123).
+
+| Data | Cells | Sessions | Every step fitted | True positions, the ceiling | Every step true | Store over single_well, against the penalty |
+|---|---|---|---|---|---|---|
+| two_wells | 20 | 2 | +3.5 [-6.7, 13.8] | +39.5 [35.1, 42.7] | +43.0 [37.6, 47.2] |  |
+| two_wells | 40 | 4 | +15.7 [0.8, 34.7] | +64.9 [46.9, 81.0] | +62.5 [51.9, 71.0] |  |
+| two_wells | 100 | 5 | +46.4 [29.1, 67.6] | +86.5 [69.3, 109.9] | +72.1 [16.6, 126.8] |  |
+| single_well | 20 | 4 | +0.5 [-9.2, 9.9] | +1.5 [-7.0, 4.7] | +1.5 [-7.0, 10.3] | -0.5 against 19.9 |
+| single_well | 40 | 5 | +4.3 [-1.4, 10.5] | +2.4 [-7.7, 4.6] | +3.3 [-7.7, 11.7] | -4.3 against 25.1 |
+| single_well | 100 | 5 | -10.3 [-21.7, 1.1] | +2.0 [-5.3, 7.1] | +4.7 [-5.3, 12.9] | +10.3 against 27.0 |
+| cue_driven | 20 | 2 | +84.2 [60.7, 107.6] | -0.7 [-2.0, 0.6] | +26.5 [25.8, 27.2] |  |
+| cue_driven | 40 | 3 | +182.8 [164.8, 205.9] | -0.1 [-1.5, 1.8] | +45.6 [39.4, 57.0] |  |
+| cue_driven | 100 | 4 | +149.8 [85.1, 210.0] | -0.3 [-3.2, 2.2] | +61.5 [54.9, 72.3] |  |
+
+Records at commit 184bb33.
 
 ## The ceiling by trials per session (D-112)
 
@@ -10,35 +28,35 @@ The error budget's every-step-true row is the best the store can do on the toy (
 
 | Light off at | Trials per session | Sessions | Scored trials | Store | single_well | cue_driven | Margin over the best rival | 95% interval | Margin | Sessions the store wins |
 |---|---|---|---|---|---|---|---|---|---|---|
-| the end of full power | 200 | 3 | 78 | -38.0 | -37.0 | -37.0 | -1.0 | -5.7 to 1.8 | small | 1 of 3 |
-| the end of full power | 400 | 3 | 150 | -74.1 | -78.6 | -76.9 | 2.9 | -7.2 to 7.2 | small | 2 of 3 |
-| the end of full power | 800 | 3 | 300 | -158.1 | -177.6 | -186.7 | 19.6 | -0.1 to 50.8 | small | 2 of 3 |
-| the end of the ramp | 200 | 3 | 78 | -25.4 | -26.0 | -27.1 | 0.6 | -2.6 to 4.3 | small | 1 of 3 |
-| the end of the ramp | 400 | 3 | 150 | -57.4 | -59.9 | -60.3 | 2.5 | -11.1 to 12.3 | small | 2 of 3 |
-| the end of the ramp | 800 | 3 | 300 | -123.0 | -140.9 | -152.5 | 17.9 | -3.8 to 54.9 | small | 2 of 3 |
+| the end of full power | 200 | 3 | 78 | -38.0 | -37.0 | -36.4 | -1.5 | -5.7 to 0.9 | small | 1 of 3 |
+| the end of full power | 400 | 3 | 150 | -74.1 | -78.6 | -77.3 | 3.2 | -7.2 to 5.6 | small | 2 of 3 |
+| the end of full power | 800 | 3 | 300 | -158.1 | -177.6 | -188.1 | 19.6 | -2.0 to 50.8 | small | 2 of 3 |
+| the end of the ramp | 200 | 3 | 78 | -25.4 | -26.0 | -27.6 | 0.6 | -2.6 to 4.3 | small | 1 of 3 |
+| the end of the ramp | 400 | 3 | 150 | -57.4 | -59.9 | -64.1 | 2.5 | -11.1 to 13.2 | small | 2 of 3 |
+| the end of the ramp | 800 | 3 | 300 | -123.0 | -140.9 | -165.6 | 17.9 | -3.8 to 54.9 | small | 2 of 3 |
 
 With three sessions of a size, the interval includes zero whenever the store loses one session, because one resample in 27 draws that session three times.
 
-This draft comes from the --small run: 54 sessions, one per landscape, trial count and noise level, each scored at 6 cell counts, grid seed 0, commit 51ec3d0, config hash aab70fa2b78d259e. It covers Route A and A-plus, each with light off read at the end of full power and at the end of the ramp (D-90). Route B and the full sweep of decision candidates come later, so no decision is recommended yet. Built by `scripts/bio/build_toy_report.py` from `reports/toy/runs/`.
+This draft comes from the --small run: 54 sessions, one per landscape, trial count and noise level, each scored at 6 cell counts, grid seed 0, commit b99160b, config hash e1255a1e896c3118. It covers Route A and A-plus, each with light off read at the end of full power and at the end of the ramp (D-90). Route B and the full sweep of decision candidates come later, so no decision is recommended yet. Built by `scripts/bio/build_toy_report.py` from `reports/toy/runs/`.
 
 Route A's invented wells, its unobserved ridge and its weak switching prediction, below, are findings about the method, not bugs (T-T01 to T-T03, D-90). A-plus and Route B are the two responses to the unobserved ridge.
 
 ## Headline
 
-The store is the right model on two_wells, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats neither rival in any case. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step.
+The store is the right model on two_wells, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats at least one rival in 4 of the 8 cases. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step.
 
 These numbers were recomputed under D-108, which reads the start position from bins up to the end of the read window only. The earlier run read it from the projection smoothed on both sides, which also weighed the bins after the read (T-T13). Leaving only the position fitted cost 12.9 to 225.1 then and costs 23.4 to 265.6 now, row by row in the table. Before D-108 the position was the largest single cost in 7 of the 8 cases, the exception being Route A at 400 cells with the light off at the end of full power, where the drift costs 14.5 and the position 12.9.
 
 | Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Cost of the position alone before D-108 | Cost of the drift alone | Largest step alone other than the position |
 |---|---|---|---|---|---|---|---|---|
-| A-plus | the end of full power | 100 | -320.9, -309.1, -310.2 | -270.3, -293.7, -300.3 | 112.0 | 86.7 | 6.2 | drift, 6.2 |
-| A-plus | the end of full power | 400 | -300.4, -288.8, -283.1 | -270.0, -292.6, -300.9 | 23.4 | 12.9 | 7.5 | drift, 7.5 |
-| A-plus | the end of the ramp | 100 | -304.2, -289.9, -287.9 | -206.0, -226.5, -241.1 | 265.6 | 225.1 | 5.3 | light timing, 14.2 |
-| A-plus | the end of the ramp | 400 | -279.6, -262.9, -260.0 | -205.7, -227.1, -238.8 | 103.6 | 86.1 | 4.7 | light timing, 13.7 |
-| A | the end of full power | 100 | -386.5, -311.7, -318.9 | -270.3, -300.0, -289.7 | 112.0 | 86.7 | 29.7 | drift, 29.7 |
-| A | the end of full power | 400 | -372.6, -295.6, -292.5 | -270.0, -299.9, -292.0 | 23.4 | 12.9 | 14.5 | drift, 14.5 |
-| A | the end of the ramp | 100 | -350.3, -290.8, -295.2 | -206.0, -231.1, -225.9 | 265.6 | 225.1 | 11.5 | light timing, 14.2 |
-| A | the end of the ramp | 400 | -336.4, -266.6, -270.9 | -205.7, -232.9, -225.6 | 103.6 | 86.1 | 7.0 | light timing, 13.7 |
+| A-plus | the end of full power | 100 | -320.9, -309.1, -296.6 | -270.3, -293.7, -302.0 | 112.0 | 86.7 | 6.2 | drift, 6.2 |
+| A-plus | the end of full power | 400 | -300.4, -288.8, -283.2 | -270.0, -292.6, -301.8 | 23.4 | 12.9 | 7.5 | drift, 7.5 |
+| A-plus | the end of the ramp | 100 | -304.2, -289.9, -279.7 | -206.0, -226.5, -257.8 | 265.6 | 225.1 | 5.3 | light timing, 14.2 |
+| A-plus | the end of the ramp | 400 | -279.6, -262.9, -261.9 | -205.7, -227.1, -256.8 | 103.6 | 86.1 | 4.7 | light timing, 13.7 |
+| A | the end of full power | 100 | -386.5, -311.7, -607.5 | -270.3, -300.0, -587.9 | 112.0 | 86.7 | 29.7 | drift, 29.7 |
+| A | the end of full power | 400 | -372.6, -295.6, -600.9 | -270.0, -299.9, -584.8 | 23.4 | 12.9 | 14.5 | drift, 14.5 |
+| A | the end of the ramp | 100 | -350.3, -290.8, -585.3 | -206.0, -231.1, -531.8 | 265.6 | 225.1 | 11.5 | light timing, 14.2 |
+| A | the end of the ramp | 400 | -336.4, -266.6, -584.1 | -205.7, -232.9, -537.9 | 103.6 | 86.1 | 7.0 | light timing, 13.7 |
 
 ## Methods
 
@@ -56,14 +74,14 @@ Per variant, at the two largest cell counts: the sessions whose true ridge lies 
 
 | cells | route | light off | ridge inside the data | log-likelihood, store | log-likelihood, single_well | log-likelihood, cue_driven | store beats both |
 |---|---|---|---|---|---|---|---|
-| 100 | A | the end of full power | 1 of 9 | -386.5 | -311.7 | -318.9 | no |
-| 100 | A | the end of the ramp | 1 of 9 | -350.3 | -290.8 | -295.2 | no |
-| 100 | A-plus | the end of full power | 9 of 9 | -320.9 | -309.1 | -310.2 | no |
-| 100 | A-plus | the end of the ramp | 8 of 9 | -304.2 | -289.9 | -287.9 | no |
-| 400 | A | the end of full power | 1 of 9 | -372.6 | -295.6 | -292.5 | no |
-| 400 | A | the end of the ramp | 1 of 9 | -336.4 | -266.6 | -270.9 | no |
-| 400 | A-plus | the end of full power | 9 of 9 | -300.4 | -288.8 | -283.1 | no |
-| 400 | A-plus | the end of the ramp | 8 of 9 | -279.6 | -262.9 | -260.0 | no |
+| 100 | A | the end of full power | 1 of 9 | -386.5 | -311.7 | -607.5 | no |
+| 100 | A | the end of the ramp | 1 of 9 | -350.3 | -290.8 | -585.3 | no |
+| 100 | A-plus | the end of full power | 9 of 9 | -320.9 | -309.1 | -296.6 | no |
+| 100 | A-plus | the end of the ramp | 8 of 9 | -304.2 | -289.9 | -279.7 | no |
+| 400 | A | the end of full power | 1 of 9 | -372.6 | -295.6 | -600.9 | no |
+| 400 | A | the end of the ramp | 1 of 9 | -336.4 | -266.6 | -584.1 | no |
+| 400 | A-plus | the end of full power | 9 of 9 | -300.4 | -288.8 | -283.2 | no |
+| 400 | A-plus | the end of the ramp | 8 of 9 | -279.6 | -262.9 | -261.9 | no |
 
 ## Recovery
 
@@ -78,7 +96,7 @@ Match tolerance 0.25:
 | two_wells | 4 / 6 / 7 / 1 | 7 / 2 / 3 / 4 | 5 / 1 / 4 / 4 | 8 / 2 / 2 / 7 | 9 / 0 / 0 / 8 | 9 / 0 / 0 / 9 |
 | two_wells_deepening | 2 / 4 / 8 / 1 | 4 / 2 / 6 / 2 | 3 / 5 / 6 / 2 | 7 / 2 / 3 / 7 | 9 / 1 / 1 / 8 | 9 / 1 / 1 / 8 |
 | single_well | 9 / 5 / 5 / 9 | 9 / 4 / 4 / 9 | 9 / 5 / 5 / 9 | 9 / 6 / 6 / 8 | 9 / 4 / 4 / 9 | 9 / 4 / 4 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 6 / 7 / 7 | 3 / 3 / 6 / 5 | 7 / 1 / 2 / 2 | 8 / 2 / 2 / 1 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 7 / 9 / 7 / 2 | 5 / 9 / 7 / 0 | 7 / 9 / 7 / 2 | 2 / 9 / 3 / 6 | 0 / 9 / 2 / 4 | 0 / 9 / 0 / 3 |
 | line | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -89,7 +107,7 @@ Match tolerance 0.15:
 | two_wells | 4 / 6 / 7 / 0 | 7 / 4 / 5 / 2 | 5 / 3 / 5 / 4 | 8 / 5 / 5 / 3 | 9 / 1 / 1 / 6 | 9 / 0 / 0 / 8 |
 | two_wells_deepening | 2 / 6 / 8 / 0 | 4 / 5 / 8 / 2 | 3 / 6 / 7 / 0 | 7 / 4 / 4 / 3 | 9 / 3 / 3 / 6 | 9 / 3 / 3 / 6 |
 | single_well | 9 / 6 / 6 / 9 | 9 / 5 / 5 / 9 | 9 / 6 / 6 / 9 | 9 / 7 / 7 / 8 | 9 / 5 / 5 / 9 | 9 / 5 / 5 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 7 / 8 / 7 | 3 / 5 / 7 / 5 | 7 / 3 / 4 / 2 | 8 / 3 / 3 / 1 | 9 / 3 / 3 / 0 | 9 / 1 / 1 / 0 |
 | slope_barrier | 7 / 9 / 8 / 1 | 5 / 9 / 8 / 0 | 7 / 9 / 9 / 1 | 2 / 9 / 7 / 3 | 0 / 9 / 3 / 3 | 0 / 9 / 2 / 2 |
 | line | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -100,7 +118,7 @@ Match tolerance 0.35:
 | two_wells | 4 / 3 / 6 / 2 | 7 / 2 / 3 / 6 | 5 / 1 / 4 / 4 | 8 / 1 / 1 / 8 | 9 / 0 / 0 / 9 | 9 / 0 / 0 / 9 |
 | two_wells_deepening | 2 / 4 / 8 / 1 | 4 / 2 / 6 / 3 | 3 / 5 / 6 / 2 | 7 / 1 / 2 / 7 | 9 / 1 / 1 / 9 | 9 / 0 / 0 / 9 |
 | single_well | 9 / 4 / 4 / 9 | 9 / 3 / 3 / 9 | 9 / 2 / 2 / 9 | 9 / 4 / 4 / 8 | 9 / 1 / 1 / 9 | 9 / 3 / 3 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 5 / 7 / 7 | 3 / 3 / 6 / 5 | 7 / 1 / 2 / 2 | 8 / 1 / 1 / 1 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 7 / 9 / 7 / 2 | 5 / 9 / 6 / 2 | 7 / 9 / 7 / 2 | 2 / 9 / 2 / 6 | 0 / 9 / 1 / 5 | 0 / 9 / 0 / 5 |
 | line | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 4 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -111,7 +129,7 @@ Median absolute error of the found bottoms / ridges at the headline tolerance:
 | two_wells | 0.0622 / 0.204 | 0.0903 / 0.159 | 0.0371 / 0.0454 | 0.0677 / 0.153 | 0.0335 / 0.0812 | 0.0262 / 0.068 |
 | two_wells_deepening | 0.149 / 0.24 | 0.142 / 0.0527 | 0.11 / 0.198 | 0.0603 / 0.185 | 0.0934 / 0.113 | 0.11 / 0.0982 |
 | single_well | 0.0911 / none | 0.127 / none | 0.0864 / none | 0.141 / none | 0.0484 / none | 0.0831 / none |
-| cue_driven | none / none | none / none | none / none | none / none | none / none | none / none |
+| cue_driven | 0.0878 / none | 0.138 / none | 0.065 / none | 0.0883 / none | 0.0818 / none | 0.0496 / none |
 | slope_barrier | 0.0978 / 0.133 | 0.187 / none | 0.194 / 0.116 | 0.156 / 0.141 | 0.119 / 0.0406 | 0.0876 / 0.0928 |
 | line | none / none | none / none | none / none | none / none | none / none | none / none |
 
@@ -124,7 +142,7 @@ Where the data reach: the median widest empty stretch of the binned range, and t
 | two_wells | 0.176 / 0 of 9 | 0 / 3 of 9 | 0 / 3 of 9 | 0 / 4 of 9 | 0.731 / 8 of 9 | 1.32 / 8 of 9 |
 | two_wells_deepening | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 1 of 9 | 0.303 / 5 of 9 | 0.52 / 7 of 9 | 1.34 / 7 of 9 |
 | single_well | 0 | 0 | 0 | 0 | 0 | 0 |
-| cue_driven | 0 | 0 | 0 | 0.292 | 0.757 | 1.32 |
+| cue_driven | 0 | 0 | 0 | 0.323 | 0.887 | 1.41 |
 | slope_barrier | 0 / 1 of 9 | 0 / 1 of 9 | 0 / 1 of 9 | 0.315 / 4 of 9 | 0.77 / 5 of 9 | 1.3 / 9 of 9 |
 | line | 0 | 0 | 0 | 0 | 0.415 | 0.437 |
 
@@ -137,7 +155,7 @@ Match tolerance 0.25:
 | two_wells | 0 / 7 / 9 / 0 | 2 / 5 / 7 / 1 | 1 / 5 / 8 / 1 | 4 / 4 / 6 / 3 | 9 / 1 / 1 / 7 | 8 / 1 / 0 / 8 |
 | two_wells_deepening | 0 / 8 / 9 / 0 | 1 / 6 / 8 / 0 | 2 / 7 / 9 / 0 | 7 / 7 / 7 / 4 | 9 / 3 / 3 / 9 | 8 / 2 / 1 / 6 |
 | single_well | 9 / 4 / 4 / 9 | 9 / 2 / 2 / 9 | 9 / 2 / 2 / 9 | 9 / 6 / 6 / 9 | 9 / 2 / 2 / 9 | 9 / 3 / 3 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 7 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 1 / 4 / 8 / 8 | 4 / 3 / 5 / 5 | 7 / 3 / 3 / 2 | 8 / 1 / 2 / 1 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 1 | 7 / 9 / 8 / 1 | 8 / 9 / 8 / 1 | 2 / 9 / 3 / 7 | 0 / 9 / 2 / 6 | 0 / 9 / 1 / 6 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -148,7 +166,7 @@ Match tolerance 0.15:
 | two_wells | 0 / 8 / 9 / 0 | 2 / 5 / 7 / 1 | 1 / 9 / 9 / 1 | 4 / 5 / 6 / 2 | 9 / 2 / 2 / 5 | 8 / 1 / 0 / 6 |
 | two_wells_deepening | 0 / 9 / 9 / 0 | 1 / 8 / 9 / 0 | 2 / 7 / 9 / 0 | 7 / 9 / 9 / 4 | 9 / 7 / 7 / 7 | 8 / 5 / 4 / 5 |
 | single_well | 9 / 4 / 4 / 9 | 9 / 4 / 4 / 9 | 9 / 4 / 4 / 9 | 9 / 7 / 7 / 9 | 9 / 3 / 3 / 9 | 9 / 4 / 4 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 7 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 1 / 6 / 9 / 8 | 4 / 6 / 6 / 5 | 7 / 4 / 4 / 2 | 8 / 2 / 3 / 1 | 9 / 1 / 1 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 0 | 7 / 9 / 8 / 0 | 8 / 9 / 8 / 1 | 2 / 9 / 3 / 5 | 0 / 9 / 3 / 4 | 0 / 9 / 2 / 6 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -159,7 +177,7 @@ Match tolerance 0.35:
 | two_wells | 0 / 6 / 9 / 0 | 2 / 5 / 7 / 1 | 1 / 3 / 8 / 1 | 4 / 2 / 5 / 4 | 9 / 1 / 1 / 9 | 8 / 1 / 0 / 8 |
 | two_wells_deepening | 0 / 7 / 9 / 0 | 1 / 5 / 8 / 0 | 2 / 6 / 8 / 0 | 7 / 5 / 5 / 5 | 9 / 1 / 1 / 9 | 8 / 1 / 0 / 8 |
 | single_well | 9 / 2 / 2 / 9 | 9 / 2 / 2 / 9 | 9 / 1 / 1 / 9 | 9 / 4 / 4 / 9 | 9 / 0 / 0 / 9 | 9 / 2 / 2 / 8 |
-| cue_driven | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 7 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 1 / 4 / 8 / 8 | 4 / 3 / 5 / 5 | 7 / 2 / 2 / 2 | 8 / 0 / 1 / 1 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 1 | 7 / 9 / 8 / 2 | 8 / 9 / 8 / 1 | 2 / 9 / 2 / 7 | 0 / 9 / 1 / 7 | 0 / 9 / 0 / 7 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -170,7 +188,7 @@ Median absolute error of the found bottoms / ridges at the headline tolerance:
 | two_wells | 0.128 / none | 0.0824 / 0.0723 | 0.208 / 0.113 | 0.0568 / 0.122 | 0.0506 / 0.135 | 0.0445 / 0.139 |
 | two_wells_deepening | 0.196 / none | 0.135 / none | 0.071 / none | 0.108 / 0.0473 | 0.125 / 0.0525 | 0.106 / 0.0655 |
 | single_well | 0.0612 / none | 0.144 / none | 0.081 / none | 0.127 / none | 0.0205 / none | 0.0984 / none |
-| cue_driven | none / none | none / none | none / none | none / none | none / none | none / none |
+| cue_driven | 0.111 / none | 0.114 / none | 0.0972 / none | 0.0543 / none | 0.0552 / none | 0.0522 / none |
 | slope_barrier | 0.0352 / 0.24 | 0.0673 / 0.242 | 0.132 / 0.075 | 0.0966 / 0.0882 | 0.121 / 0.0615 | 0.0848 / 0.13 |
 | line | none / none | none / none | none / none | none / none | none / none | none / none |
 
@@ -183,7 +201,7 @@ Where the data reach: the median widest empty stretch of the binned range, and t
 | two_wells | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 |
 | two_wells_deepening | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 |
 | single_well | 0 | 0 | 0 | 0 | 0 | 0 |
-| cue_driven | 0 | 0 | 0 | 0 | 0 | 0.612 |
+| cue_driven | 0 | 0 | 0 | 0 | 0.341 | 0.993 |
 | slope_barrier | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 2 of 9 | 0.264 / 3 of 9 | 0.688 / 5 of 9 |
 | line | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -196,7 +214,7 @@ Match tolerance 0.25:
 | two_wells | 0 / 6 / 9 / 0 | 5 / 6 / 6 / 2 | 4 / 4 / 5 / 2 | 7 / 4 / 5 / 5 | 9 / 0 / 0 / 8 | 8 / 1 / 0 / 8 |
 | two_wells_deepening | 0 / 7 / 9 / 0 | 1 / 6 / 8 / 1 | 2 / 7 / 9 / 1 | 7 / 5 / 5 / 4 | 9 / 1 / 1 / 9 | 9 / 1 / 1 / 9 |
 | single_well | 9 / 4 / 4 / 9 | 9 / 3 / 3 / 9 | 9 / 1 / 1 / 9 | 9 / 6 / 6 / 9 | 9 / 1 / 1 / 9 | 9 / 4 / 4 / 8 |
-| cue_driven | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 4 / 7 / 7 | 6 / 5 / 6 / 3 | 7 / 2 / 2 / 2 | 9 / 3 / 3 / 0 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 1 | 4 / 9 / 6 / 2 | 8 / 9 / 8 / 1 | 2 / 9 / 3 / 5 | 0 / 9 / 2 / 6 | 0 / 9 / 1 / 5 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -207,7 +225,7 @@ Match tolerance 0.15:
 | two_wells | 0 / 7 / 9 / 0 | 5 / 7 / 7 / 2 | 4 / 6 / 6 / 0 | 7 / 4 / 5 / 3 | 9 / 2 / 2 / 6 | 8 / 1 / 0 / 6 |
 | two_wells_deepening | 0 / 8 / 9 / 0 | 1 / 7 / 8 / 0 | 2 / 7 / 9 / 0 | 7 / 8 / 8 / 4 | 9 / 7 / 7 / 7 | 9 / 4 / 4 / 7 |
 | single_well | 9 / 7 / 7 / 9 | 9 / 6 / 6 / 9 | 9 / 4 / 4 / 9 | 9 / 6 / 6 / 9 | 9 / 4 / 4 / 9 | 9 / 5 / 5 / 8 |
-| cue_driven | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 6 / 9 / 7 | 6 / 6 / 7 / 3 | 7 / 5 / 5 / 2 | 9 / 3 / 3 / 0 | 9 / 1 / 1 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 1 | 4 / 9 / 6 / 0 | 8 / 9 / 9 / 1 | 2 / 9 / 4 / 4 | 0 / 9 / 4 / 3 | 0 / 9 / 3 / 5 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -218,7 +236,7 @@ Match tolerance 0.35:
 | two_wells | 0 / 6 / 9 / 0 | 5 / 4 / 5 / 2 | 4 / 3 / 5 / 2 | 7 / 1 / 3 / 6 | 9 / 0 / 0 / 9 | 8 / 1 / 0 / 8 |
 | two_wells_deepening | 0 / 7 / 9 / 0 | 1 / 6 / 8 / 1 | 2 / 5 / 7 / 1 | 7 / 2 / 2 / 6 | 9 / 0 / 0 / 9 | 9 / 0 / 0 / 9 |
 | single_well | 9 / 3 / 3 / 9 | 9 / 2 / 2 / 9 | 9 / 1 / 1 / 9 | 9 / 4 / 4 / 9 | 9 / 0 / 0 / 9 | 9 / 3 / 3 / 8 |
-| cue_driven | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 6 | 0 / 9 / 0 / 2 | 0 / 9 / 0 / 1 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
+| cue_driven | 2 / 3 / 7 / 7 | 6 / 4 / 5 / 3 | 7 / 2 / 2 / 2 | 9 / 1 / 1 / 0 | 9 / 0 / 0 / 0 | 9 / 0 / 0 / 0 |
 | slope_barrier | 8 / 9 / 8 / 1 | 4 / 9 / 6 / 4 | 8 / 9 / 8 / 1 | 2 / 9 / 2 / 7 | 0 / 9 / 1 / 9 | 0 / 9 / 0 / 7 |
 | line | 0 / 9 / 0 / 9 | 0 / 9 / 0 / 8 | 0 / 9 / 0 / 5 | 0 / 9 / 0 / 3 | 0 / 9 / 0 / 0 | 0 / 9 / 0 / 0 |
 
@@ -229,7 +247,7 @@ Median absolute error of the found bottoms / ridges at the headline tolerance:
 | two_wells | 0.0421 / none | 0.0906 / 0.0552 | 0.0826 / 0.232 | 0.0675 / 0.0976 | 0.0519 / 0.0953 | 0.0358 / 0.0905 |
 | two_wells_deepening | 0.181 / none | 0.109 / 0.171 | 0.0727 / 0.244 | 0.0689 / 0.043 | 0.117 / 0.0623 | 0.12 / 0.0226 |
 | single_well | 0.176 / none | 0.149 / none | 0.101 / none | 0.0168 / none | 0.0624 / none | 0.0561 / none |
-| cue_driven | none / none | none / none | none / none | none / none | none / none | none / none |
+| cue_driven | 0.12 / none | 0.0552 / none | 0.106 / none | 0.0479 / none | 0.0495 / none | 0.0545 / none |
 | slope_barrier | 0.047 / 0.122 | 0.0766 / 0.216 | 0.209 / 0.0249 | 0.108 / 0.0891 | 0.14 / 0.161 | 0.106 / 0.107 |
 | line | none / none | none / none | none / none | none / none | none / none | none / none |
 
@@ -242,11 +260,11 @@ Where the data reach: the median widest empty stretch of the binned range, and t
 | two_wells | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 1 of 9 | 0 / 1 of 9 | 0 / 1 of 9 |
 | two_wells_deepening | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 | 0 / 0 of 9 |
 | single_well | 0 | 0 | 0 | 0 | 0 | 0 |
-| cue_driven | 0 | 0 | 0 | 0 | 0.131 | 1.05 |
+| cue_driven | 0 | 0 | 0 | 0 | 0.686 | 1.21 |
 | slope_barrier | 0 / 0 of 9 | 0 / 1 of 9 | 0 / 0 of 9 | 0.168 / 3 of 9 | 0.637 / 4 of 9 | 1.09 / 7 of 9 |
 | line | 0 | 0 | 0 | 0 | 0 | 0 |
 
-![Fitted drift bins on two_wells at the largest cell count against the true drift, for each fit. grid seed 0, commit 51ec3d0, config hash aab70fa2b78d259e.](figures/drift_held_out_small.png)
+![Fitted drift bins on two_wells at the largest cell count against the true drift, for each fit. grid seed 0, commit b99160b, config hash e1255a1e896c3118.](figures/drift_held_out_small.png)
 
 ## Silenced trials by outcome
 
@@ -283,13 +301,13 @@ Pause and rewind as the simple store produces them on the toy, per session (D-89
 | single_well | 800 | 0.5 | 200 | 80 | 10 | 58 | 52 |
 | cue_driven | 200 | 0.15 | 50 | 0 | 0 | 50 | 0 |
 | cue_driven | 200 | 0.3 | 50 | 0 | 0 | 50 | 0 |
-| cue_driven | 200 | 0.5 | 50 | 1 | 0 | 47 | 2 |
+| cue_driven | 200 | 0.5 | 50 | 1 | 0 | 49 | 0 |
 | cue_driven | 400 | 0.15 | 100 | 0 | 0 | 100 | 0 |
 | cue_driven | 400 | 0.3 | 100 | 0 | 0 | 100 | 0 |
 | cue_driven | 400 | 0.5 | 100 | 0 | 0 | 100 | 0 |
 | cue_driven | 800 | 0.15 | 200 | 0 | 0 | 200 | 0 |
 | cue_driven | 800 | 0.3 | 200 | 0 | 0 | 200 | 0 |
-| cue_driven | 800 | 0.5 | 200 | 4 | 1 | 188 | 7 |
+| cue_driven | 800 | 0.5 | 200 | 1 | 0 | 199 | 0 |
 | slope_barrier | 200 | 0.15 | 50 | 0 | 0 | 42 | 8 |
 | slope_barrier | 200 | 0.3 | 50 | 1 | 0 | 37 | 12 |
 | slope_barrier | 200 | 0.5 | 50 | 1 | 0 | 34 | 15 |
@@ -367,12 +385,12 @@ A margin is a bottom's distance to the ridge over the bottom-to-bottom distance,
 
 | cells | sessions | scored trials | switched | log-likelihood, store | log-likelihood, single_well | log-likelihood, cue_driven |
 |---|---|---|---|---|---|---|
-| 10 | 9 | 528 | 133 | -331.6 | -337.5 | -349.3 |
-| 15 | 9 | 528 | 133 | -332.1 | -322.7 | -335.1 |
-| 20 | 9 | 528 | 133 | -338.9 | -324.2 | -331.9 |
-| 40 | 9 | 528 | 133 | -323.8 | -317.2 | -322.0 |
-| 100 | 9 | 528 | 133 | -386.5 | -311.7 | -318.9 |
-| 400 | 9 | 528 | 133 | -372.6 | -295.6 | -292.5 |
+| 10 | 9 | 528 | 133 | -331.6 | -337.5 | -392.5 |
+| 15 | 9 | 528 | 133 | -332.1 | -322.7 | -368.9 |
+| 20 | 9 | 528 | 133 | -338.9 | -324.2 | -347.0 |
+| 40 | 9 | 528 | 133 | -323.8 | -317.2 | -449.6 |
+| 100 | 9 | 528 | 133 | -386.5 | -311.7 | -607.5 |
+| 400 | 9 | 528 | 133 | -372.6 | -295.6 | -600.9 |
 
 Four-class confusion, pooled per cell count. Each cell gives, for one true class, the trials predicted rewind / pause / recover / switch.
 
@@ -380,22 +398,22 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 |---|---|---|---|---|---|
 | 10 | store | 1 / 0 / 76 / 53 | 1 / 0 / 14 / 12 | 5 / 0 / 140 / 93 | 1 / 0 / 69 / 63 |
 | 10 | single_well | 0 / 0 / 45 / 85 | 0 / 0 / 18 / 9 | 0 / 0 / 100 / 138 | 0 / 0 / 60 / 73 |
-| 10 | cue_driven | 0 / 0 / 45 / 85 | 0 / 0 / 16 / 11 | 0 / 0 / 104 / 134 | 0 / 0 / 62 / 71 |
+| 10 | cue_driven | 0 / 0 / 104 / 26 | 0 / 0 / 20 / 7 | 0 / 0 / 185 / 53 | 0 / 0 / 115 / 18 |
 | 15 | store | 1 / 0 / 79 / 50 | 0 / 0 / 15 / 12 | 2 / 0 / 141 / 95 | 0 / 0 / 72 / 61 |
 | 15 | single_well | 0 / 0 / 68 / 62 | 0 / 0 / 10 / 17 | 0 / 0 / 140 / 98 | 0 / 0 / 66 / 67 |
-| 15 | cue_driven | 0 / 0 / 68 / 62 | 0 / 0 / 11 / 16 | 0 / 0 / 126 / 112 | 0 / 0 / 67 / 66 |
+| 15 | cue_driven | 0 / 0 / 120 / 10 | 0 / 0 / 21 / 6 | 0 / 0 / 218 / 20 | 0 / 0 / 108 / 25 |
 | 20 | store | 1 / 0 / 70 / 59 | 0 / 0 / 16 / 11 | 1 / 0 / 126 / 111 | 0 / 0 / 75 / 58 |
 | 20 | single_well | 0 / 0 / 60 / 70 | 0 / 0 / 11 / 16 | 0 / 0 / 123 / 115 | 0 / 0 / 60 / 73 |
-| 20 | cue_driven | 0 / 0 / 58 / 72 | 0 / 0 / 13 / 14 | 0 / 0 / 118 / 120 | 0 / 0 / 54 / 79 |
+| 20 | cue_driven | 1 / 0 / 109 / 20 | 1 / 0 / 24 / 2 | 0 / 0 / 208 / 30 | 0 / 0 / 108 / 25 |
 | 40 | store | 0 / 0 / 82 / 48 | 0 / 0 / 15 / 12 | 0 / 0 / 153 / 85 | 0 / 0 / 63 / 70 |
 | 40 | single_well | 0 / 0 / 76 / 54 | 0 / 0 / 15 / 12 | 0 / 0 / 144 / 94 | 0 / 0 / 64 / 69 |
-| 40 | cue_driven | 0 / 0 / 75 / 55 | 0 / 0 / 14 / 13 | 0 / 0 / 141 / 97 | 0 / 0 / 61 / 72 |
+| 40 | cue_driven | 0 / 0 / 114 / 16 | 0 / 0 / 24 / 3 | 0 / 0 / 214 / 24 | 0 / 0 / 117 / 16 |
 | 100 | store | 7 / 0 / 77 / 46 | 1 / 0 / 17 / 9 | 8 / 0 / 152 / 78 | 3 / 0 / 67 / 63 |
 | 100 | single_well | 0 / 0 / 80 / 50 | 0 / 0 / 17 / 10 | 0 / 0 / 156 / 82 | 0 / 0 / 73 / 60 |
-| 100 | cue_driven | 0 / 0 / 76 / 54 | 0 / 0 / 14 / 13 | 0 / 0 / 143 / 95 | 0 / 0 / 68 / 65 |
+| 100 | cue_driven | 6 / 0 / 120 / 4 | 0 / 0 / 25 / 2 | 5 / 0 / 229 / 4 | 1 / 0 / 122 / 10 |
 | 400 | store | 4 / 0 / 94 / 32 | 2 / 0 / 18 / 7 | 3 / 0 / 189 / 46 | 2 / 0 / 71 / 60 |
 | 400 | single_well | 19 / 15 / 71 / 25 | 7 / 3 / 13 / 4 | 26 / 16 / 160 / 36 | 14 / 8 / 61 / 50 |
-| 400 | cue_driven | 13 / 10 / 72 / 35 | 5 / 0 / 14 / 8 | 17 / 9 / 164 / 48 | 11 / 6 / 55 / 61 |
+| 400 | cue_driven | 5 / 1 / 113 / 11 | 0 / 0 / 26 / 1 | 4 / 2 / 216 / 16 | 2 / 2 / 96 / 33 |
 
 | model | decile | mean prediction | observed switch fraction | trials |
 |---|---|---|---|---|
@@ -419,27 +437,25 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 | single_well | 8 | 0.44 | 0.30 | 316 |
 | single_well | 9 | 0.47 | 0.32 | 322 |
 | single_well | 10 | 0.55 | 0.31 | 321 |
-| cue_driven | 1 | 0.11 | 0.18 | 317 |
-| cue_driven | 2 | 0.21 | 0.20 | 312 |
-| cue_driven | 3 | 0.27 | 0.25 | 321 |
-| cue_driven | 4 | 0.32 | 0.24 | 316 |
-| cue_driven | 5 | 0.36 | 0.22 | 317 |
-| cue_driven | 6 | 0.39 | 0.24 | 316 |
-| cue_driven | 7 | 0.44 | 0.28 | 318 |
-| cue_driven | 8 | 0.48 | 0.29 | 317 |
-| cue_driven | 9 | 0.53 | 0.29 | 315 |
-| cue_driven | 10 | 0.62 | 0.33 | 319 |
+| cue_driven | 1 | 0.00 | 0.18 | 939 |
+| cue_driven | 2 | 0.03 | 0.22 | 311 |
+| cue_driven | 3 | 0.05 | 0.18 | 325 |
+| cue_driven | 4 | 0.08 | 0.23 | 325 |
+| cue_driven | 5 | 0.14 | 0.28 | 313 |
+| cue_driven | 6 | 0.20 | 0.34 | 320 |
+| cue_driven | 7 | 0.31 | 0.45 | 318 |
+| cue_driven | 8 | 0.70 | 0.28 | 317 |
 
 ### A, light off at the end of the ramp
 
 | cells | sessions | scored trials | switched | log-likelihood, store | log-likelihood, single_well | log-likelihood, cue_driven |
 |---|---|---|---|---|---|---|
-| 10 | 9 | 528 | 133 | -334.0 | -338.5 | -352.0 |
-| 15 | 9 | 528 | 133 | -325.8 | -318.4 | -327.4 |
-| 20 | 9 | 528 | 133 | -345.0 | -329.8 | -337.7 |
-| 40 | 9 | 528 | 133 | -321.7 | -312.7 | -317.9 |
-| 100 | 9 | 528 | 133 | -350.3 | -290.8 | -295.2 |
-| 400 | 9 | 528 | 133 | -336.4 | -266.6 | -270.9 |
+| 10 | 9 | 528 | 133 | -334.0 | -338.5 | -390.6 |
+| 15 | 9 | 528 | 133 | -325.8 | -318.4 | -362.5 |
+| 20 | 9 | 528 | 133 | -345.0 | -329.8 | -341.6 |
+| 40 | 9 | 528 | 133 | -321.7 | -312.7 | -431.8 |
+| 100 | 9 | 528 | 133 | -350.3 | -290.8 | -585.3 |
+| 400 | 9 | 528 | 133 | -336.4 | -266.6 | -584.1 |
 
 Four-class confusion, pooled per cell count. Each cell gives, for one true class, the trials predicted rewind / pause / recover / switch.
 
@@ -447,22 +463,22 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 |---|---|---|---|---|---|
 | 10 | store | 1 / 0 / 71 / 58 | 0 / 0 / 13 / 14 | 4 / 0 / 126 / 108 | 2 / 0 / 60 / 71 |
 | 10 | single_well | 0 / 0 / 46 / 84 | 0 / 0 / 17 / 10 | 0 / 0 / 107 / 131 | 0 / 0 / 52 / 81 |
-| 10 | cue_driven | 0 / 0 / 46 / 84 | 0 / 0 / 16 / 11 | 0 / 0 / 111 / 127 | 0 / 0 / 61 / 72 |
+| 10 | cue_driven | 0 / 0 / 104 / 26 | 0 / 0 / 20 / 7 | 0 / 0 / 185 / 53 | 0 / 0 / 115 / 18 |
 | 15 | store | 3 / 0 / 74 / 53 | 0 / 0 / 14 / 13 | 1 / 0 / 140 / 97 | 1 / 0 / 62 / 70 |
 | 15 | single_well | 0 / 0 / 70 / 60 | 0 / 0 / 13 / 14 | 0 / 0 / 135 / 103 | 0 / 0 / 66 / 67 |
-| 15 | cue_driven | 0 / 0 / 63 / 67 | 0 / 0 / 11 / 16 | 0 / 0 / 146 / 92 | 0 / 0 / 62 / 71 |
+| 15 | cue_driven | 0 / 0 / 120 / 10 | 0 / 0 / 21 / 6 | 0 / 0 / 218 / 20 | 0 / 0 / 108 / 25 |
 | 20 | store | 0 / 0 / 60 / 70 | 1 / 0 / 12 / 14 | 0 / 0 / 145 / 93 | 0 / 0 / 70 / 63 |
 | 20 | single_well | 0 / 0 / 59 / 71 | 0 / 0 / 8 / 19 | 0 / 0 / 130 / 108 | 0 / 0 / 69 / 64 |
-| 20 | cue_driven | 0 / 0 / 67 / 63 | 0 / 0 / 10 / 17 | 0 / 0 / 131 / 107 | 0 / 0 / 63 / 70 |
+| 20 | cue_driven | 1 / 0 / 109 / 20 | 1 / 0 / 24 / 2 | 0 / 0 / 208 / 30 | 0 / 0 / 108 / 25 |
 | 40 | store | 0 / 0 / 68 / 62 | 0 / 0 / 14 / 13 | 0 / 0 / 163 / 75 | 1 / 0 / 56 / 76 |
 | 40 | single_well | 0 / 0 / 69 / 61 | 0 / 0 / 13 / 14 | 0 / 0 / 162 / 76 | 0 / 0 / 64 / 69 |
-| 40 | cue_driven | 0 / 0 / 70 / 60 | 0 / 0 / 14 / 13 | 0 / 0 / 156 / 82 | 0 / 0 / 52 / 81 |
+| 40 | cue_driven | 0 / 0 / 114 / 16 | 0 / 0 / 25 / 2 | 0 / 0 / 212 / 26 | 0 / 0 / 114 / 19 |
 | 100 | store | 4 / 0 / 70 / 56 | 0 / 0 / 16 / 11 | 8 / 0 / 163 / 67 | 5 / 0 / 52 / 76 |
 | 100 | single_well | 0 / 0 / 68 / 62 | 0 / 0 / 14 / 13 | 0 / 0 / 159 / 79 | 0 / 0 / 54 / 79 |
-| 100 | cue_driven | 0 / 0 / 65 / 65 | 0 / 0 / 11 / 16 | 0 / 0 / 165 / 73 | 0 / 0 / 53 / 80 |
+| 100 | cue_driven | 6 / 0 / 114 / 10 | 0 / 0 / 25 / 2 | 5 / 0 / 226 / 7 | 0 / 0 / 110 / 23 |
 | 400 | store | 4 / 0 / 68 / 58 | 1 / 0 / 12 / 14 | 3 / 0 / 179 / 56 | 3 / 0 / 53 / 77 |
 | 400 | single_well | 28 / 20 / 42 / 40 | 4 / 4 / 9 / 10 | 40 / 25 / 146 / 27 | 23 / 11 / 30 / 69 |
-| 400 | cue_driven | 30 / 14 / 41 / 45 | 4 / 4 / 8 / 11 | 32 / 22 / 150 / 34 | 19 / 13 / 28 / 73 |
+| 400 | cue_driven | 7 / 1 / 104 / 18 | 1 / 1 / 22 / 3 | 10 / 5 / 209 / 14 | 5 / 6 / 81 / 41 |
 
 | model | decile | mean prediction | observed switch fraction | trials |
 |---|---|---|---|---|
@@ -486,27 +502,25 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 | single_well | 8 | 0.45 | 0.32 | 329 |
 | single_well | 9 | 0.49 | 0.30 | 315 |
 | single_well | 10 | 0.60 | 0.36 | 320 |
-| cue_driven | 1 | 0.09 | 0.13 | 315 |
-| cue_driven | 2 | 0.21 | 0.18 | 319 |
-| cue_driven | 3 | 0.27 | 0.21 | 317 |
-| cue_driven | 4 | 0.31 | 0.25 | 309 |
-| cue_driven | 5 | 0.35 | 0.23 | 322 |
-| cue_driven | 6 | 0.40 | 0.22 | 319 |
-| cue_driven | 7 | 0.44 | 0.30 | 313 |
-| cue_driven | 8 | 0.49 | 0.27 | 312 |
-| cue_driven | 9 | 0.55 | 0.33 | 325 |
-| cue_driven | 10 | 0.67 | 0.41 | 317 |
+| cue_driven | 1 | 0.00 | 0.18 | 947 |
+| cue_driven | 2 | 0.03 | 0.19 | 309 |
+| cue_driven | 3 | 0.05 | 0.18 | 318 |
+| cue_driven | 4 | 0.08 | 0.22 | 323 |
+| cue_driven | 5 | 0.15 | 0.28 | 318 |
+| cue_driven | 6 | 0.21 | 0.38 | 316 |
+| cue_driven | 7 | 0.34 | 0.44 | 319 |
+| cue_driven | 8 | 0.72 | 0.31 | 318 |
 
 ### A-plus, light off at the end of full power
 
 | cells | sessions | scored trials | switched | log-likelihood, store | log-likelihood, single_well | log-likelihood, cue_driven |
 |---|---|---|---|---|---|---|
-| 10 | 9 | 528 | 133 | -323.9 | -334.3 | -351.6 |
-| 15 | 9 | 528 | 133 | -323.7 | -320.4 | -329.5 |
-| 20 | 9 | 528 | 133 | -325.3 | -321.5 | -329.0 |
-| 40 | 9 | 528 | 133 | -318.2 | -315.4 | -322.3 |
-| 100 | 9 | 528 | 133 | -320.9 | -309.1 | -310.2 |
-| 400 | 9 | 528 | 133 | -300.4 | -288.8 | -283.1 |
+| 10 | 9 | 528 | 133 | -323.9 | -334.3 | -327.7 |
+| 15 | 9 | 528 | 133 | -323.7 | -320.4 | -290.5 |
+| 20 | 9 | 528 | 133 | -325.3 | -321.5 | -294.4 |
+| 40 | 9 | 528 | 133 | -318.2 | -315.4 | -303.2 |
+| 100 | 9 | 528 | 133 | -320.9 | -309.1 | -296.6 |
+| 400 | 9 | 528 | 133 | -300.4 | -288.8 | -283.2 |
 
 Four-class confusion, pooled per cell count. Each cell gives, for one true class, the trials predicted rewind / pause / recover / switch.
 
@@ -514,22 +528,22 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 |---|---|---|---|---|---|
 | 10 | store | 0 / 0 / 74 / 56 | 0 / 0 / 11 / 16 | 0 / 0 / 139 / 99 | 0 / 0 / 70 / 63 |
 | 10 | single_well | 0 / 0 / 45 / 85 | 0 / 0 / 16 / 11 | 0 / 0 / 106 / 132 | 0 / 0 / 61 / 72 |
-| 10 | cue_driven | 0 / 0 / 42 / 88 | 0 / 0 / 18 / 9 | 0 / 0 / 107 / 131 | 0 / 0 / 63 / 70 |
+| 10 | cue_driven | 0 / 0 / 104 / 26 | 0 / 0 / 20 / 7 | 0 / 0 / 184 / 54 | 0 / 0 / 109 / 24 |
 | 15 | store | 0 / 0 / 78 / 52 | 0 / 0 / 14 / 13 | 3 / 0 / 135 / 100 | 0 / 0 / 68 / 65 |
 | 15 | single_well | 0 / 0 / 65 / 65 | 0 / 0 / 10 / 17 | 0 / 0 / 134 / 104 | 0 / 0 / 67 / 66 |
-| 15 | cue_driven | 0 / 0 / 70 / 60 | 0 / 0 / 10 / 17 | 0 / 0 / 137 / 101 | 0 / 0 / 67 / 66 |
+| 15 | cue_driven | 0 / 0 / 120 / 10 | 0 / 0 / 21 / 6 | 0 / 0 / 216 / 22 | 0 / 0 / 105 / 28 |
 | 20 | store | 0 / 0 / 60 / 70 | 1 / 0 / 14 / 12 | 0 / 0 / 135 / 103 | 0 / 0 / 65 / 68 |
 | 20 | single_well | 0 / 0 / 57 / 73 | 0 / 0 / 7 / 20 | 0 / 0 / 125 / 113 | 0 / 0 / 58 / 75 |
-| 20 | cue_driven | 0 / 0 / 59 / 71 | 0 / 0 / 12 / 15 | 0 / 0 / 123 / 115 | 0 / 0 / 50 / 83 |
+| 20 | cue_driven | 0 / 0 / 108 / 22 | 0 / 0 / 23 / 4 | 0 / 0 / 203 / 35 | 0 / 0 / 102 / 31 |
 | 40 | store | 0 / 0 / 91 / 39 | 0 / 0 / 12 / 15 | 0 / 0 / 147 / 91 | 0 / 0 / 71 / 62 |
 | 40 | single_well | 0 / 0 / 75 / 55 | 0 / 0 / 15 / 12 | 0 / 0 / 140 / 98 | 0 / 0 / 64 / 69 |
-| 40 | cue_driven | 0 / 0 / 78 / 52 | 0 / 0 / 16 / 11 | 0 / 0 / 136 / 102 | 0 / 0 / 59 / 74 |
+| 40 | cue_driven | 0 / 0 / 113 / 17 | 0 / 0 / 24 / 3 | 0 / 0 / 210 / 28 | 0 / 0 / 109 / 24 |
 | 100 | store | 1 / 0 / 84 / 45 | 0 / 0 / 19 / 8 | 2 / 0 / 159 / 77 | 0 / 0 / 71 / 62 |
 | 100 | single_well | 0 / 0 / 79 / 51 | 0 / 0 / 18 / 9 | 0 / 0 / 154 / 84 | 0 / 0 / 75 / 58 |
-| 100 | cue_driven | 0 / 0 / 84 / 46 | 0 / 0 / 19 / 8 | 0 / 0 / 151 / 87 | 0 / 0 / 73 / 60 |
+| 100 | cue_driven | 0 / 0 / 115 / 15 | 0 / 0 / 23 / 4 | 0 / 0 / 221 / 17 | 0 / 0 / 105 / 28 |
 | 400 | store | 2 / 1 / 93 / 34 | 1 / 0 / 21 / 5 | 5 / 6 / 183 / 44 | 1 / 1 / 77 / 54 |
 | 400 | single_well | 11 / 9 / 81 / 29 | 4 / 2 / 17 / 4 | 11 / 8 / 174 / 45 | 6 / 4 / 66 / 57 |
-| 400 | cue_driven | 7 / 5 / 88 / 30 | 4 / 0 / 19 / 4 | 18 / 6 / 174 / 40 | 5 / 3 / 64 / 61 |
+| 400 | cue_driven | 9 / 5 / 87 / 29 | 4 / 0 / 19 / 4 | 15 / 6 / 179 / 38 | 11 / 4 / 61 / 57 |
 
 | model | decile | mean prediction | observed switch fraction | trials |
 |---|---|---|---|---|
@@ -553,27 +567,27 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 | single_well | 8 | 0.44 | 0.29 | 319 |
 | single_well | 9 | 0.47 | 0.34 | 322 |
 | single_well | 10 | 0.53 | 0.31 | 318 |
-| cue_driven | 1 | 0.11 | 0.15 | 313 |
-| cue_driven | 2 | 0.21 | 0.20 | 321 |
-| cue_driven | 3 | 0.27 | 0.26 | 308 |
-| cue_driven | 4 | 0.31 | 0.22 | 317 |
-| cue_driven | 5 | 0.35 | 0.24 | 318 |
-| cue_driven | 6 | 0.39 | 0.24 | 321 |
-| cue_driven | 7 | 0.43 | 0.27 | 314 |
-| cue_driven | 8 | 0.47 | 0.31 | 321 |
-| cue_driven | 9 | 0.52 | 0.29 | 318 |
-| cue_driven | 10 | 0.61 | 0.33 | 317 |
+| cue_driven | 1 | 0.05 | 0.10 | 309 |
+| cue_driven | 2 | 0.11 | 0.16 | 318 |
+| cue_driven | 3 | 0.15 | 0.15 | 313 |
+| cue_driven | 4 | 0.18 | 0.22 | 327 |
+| cue_driven | 5 | 0.20 | 0.26 | 309 |
+| cue_driven | 6 | 0.23 | 0.27 | 323 |
+| cue_driven | 7 | 0.26 | 0.30 | 318 |
+| cue_driven | 8 | 0.31 | 0.33 | 313 |
+| cue_driven | 9 | 0.39 | 0.43 | 321 |
+| cue_driven | 10 | 0.59 | 0.30 | 317 |
 
 ### A-plus, light off at the end of the ramp
 
 | cells | sessions | scored trials | switched | log-likelihood, store | log-likelihood, single_well | log-likelihood, cue_driven |
 |---|---|---|---|---|---|---|
-| 10 | 9 | 528 | 133 | -326.7 | -335.6 | -354.5 |
-| 15 | 9 | 528 | 133 | -318.4 | -316.7 | -320.3 |
-| 20 | 9 | 528 | 133 | -333.3 | -326.9 | -335.3 |
-| 40 | 9 | 528 | 133 | -313.4 | -311.3 | -316.4 |
-| 100 | 9 | 528 | 133 | -304.2 | -289.9 | -287.9 |
-| 400 | 9 | 528 | 133 | -279.6 | -262.9 | -260.0 |
+| 10 | 9 | 528 | 133 | -326.7 | -335.6 | -329.0 |
+| 15 | 9 | 528 | 133 | -318.4 | -316.7 | -289.3 |
+| 20 | 9 | 528 | 133 | -333.3 | -326.9 | -296.0 |
+| 40 | 9 | 528 | 133 | -313.4 | -311.3 | -299.3 |
+| 100 | 9 | 528 | 133 | -304.2 | -289.9 | -279.7 |
+| 400 | 9 | 528 | 133 | -279.6 | -262.9 | -261.9 |
 
 Four-class confusion, pooled per cell count. Each cell gives, for one true class, the trials predicted rewind / pause / recover / switch.
 
@@ -581,22 +595,22 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 |---|---|---|---|---|---|
 | 10 | store | 1 / 0 / 62 / 67 | 0 / 0 / 12 / 15 | 2 / 0 / 128 / 108 | 1 / 0 / 63 / 69 |
 | 10 | single_well | 0 / 0 / 45 / 85 | 0 / 0 / 17 / 10 | 0 / 0 / 112 / 126 | 0 / 0 / 54 / 79 |
-| 10 | cue_driven | 0 / 0 / 45 / 85 | 0 / 0 / 17 / 10 | 0 / 0 / 110 / 128 | 0 / 0 / 58 / 75 |
+| 10 | cue_driven | 0 / 0 / 104 / 26 | 0 / 0 / 20 / 7 | 0 / 0 / 185 / 53 | 0 / 0 / 109 / 24 |
 | 15 | store | 2 / 0 / 75 / 53 | 0 / 0 / 15 / 12 | 2 / 0 / 142 / 94 | 1 / 0 / 63 / 69 |
 | 15 | single_well | 0 / 0 / 68 / 62 | 0 / 0 / 12 / 15 | 0 / 0 / 140 / 98 | 0 / 0 / 65 / 68 |
-| 15 | cue_driven | 0 / 0 / 65 / 65 | 0 / 0 / 13 / 14 | 0 / 0 / 152 / 86 | 0 / 0 / 64 / 69 |
+| 15 | cue_driven | 0 / 0 / 120 / 10 | 0 / 0 / 21 / 6 | 0 / 0 / 216 / 22 | 0 / 0 / 105 / 28 |
 | 20 | store | 0 / 0 / 56 / 74 | 1 / 0 / 11 / 15 | 0 / 0 / 138 / 100 | 0 / 0 / 70 / 63 |
 | 20 | single_well | 0 / 0 / 59 / 71 | 0 / 0 / 8 / 19 | 0 / 0 / 125 / 113 | 0 / 0 / 65 / 68 |
-| 20 | cue_driven | 0 / 0 / 68 / 62 | 0 / 0 / 9 / 18 | 0 / 0 / 122 / 116 | 0 / 0 / 65 / 68 |
+| 20 | cue_driven | 0 / 0 / 107 / 23 | 0 / 0 / 22 / 5 | 0 / 0 / 204 / 34 | 0 / 0 / 101 / 32 |
 | 40 | store | 0 / 0 / 69 / 61 | 0 / 0 / 15 / 12 | 0 / 0 / 160 / 78 | 1 / 0 / 57 / 75 |
 | 40 | single_well | 0 / 0 / 71 / 59 | 0 / 0 / 13 / 14 | 0 / 0 / 158 / 80 | 0 / 0 / 66 / 67 |
-| 40 | cue_driven | 0 / 0 / 73 / 57 | 0 / 0 / 14 / 13 | 0 / 0 / 158 / 80 | 0 / 0 / 55 / 78 |
+| 40 | cue_driven | 0 / 0 / 109 / 21 | 0 / 0 / 24 / 3 | 0 / 0 / 207 / 31 | 0 / 0 / 101 / 32 |
 | 100 | store | 2 / 0 / 69 / 59 | 0 / 0 / 15 / 12 | 2 / 0 / 163 / 73 | 2 / 0 / 49 / 82 |
 | 100 | single_well | 0 / 0 / 67 / 63 | 0 / 0 / 14 / 13 | 0 / 0 / 156 / 82 | 0 / 0 / 55 / 78 |
-| 100 | cue_driven | 0 / 0 / 71 / 59 | 0 / 0 / 13 / 14 | 0 / 0 / 175 / 63 | 0 / 0 / 52 / 81 |
+| 100 | cue_driven | 1 / 0 / 109 / 20 | 0 / 0 / 22 / 5 | 0 / 0 / 219 / 19 | 0 / 0 / 87 / 46 |
 | 400 | store | 3 / 1 / 66 / 60 | 2 / 0 / 14 / 11 | 7 / 7 / 183 / 41 | 3 / 2 / 42 / 86 |
 | 400 | single_well | 25 / 14 / 48 / 43 | 4 / 2 / 10 / 11 | 26 / 18 / 161 / 33 | 16 / 8 / 32 / 77 |
-| 400 | cue_driven | 17 / 15 / 54 / 44 | 5 / 1 / 11 / 10 | 27 / 17 / 162 / 32 | 15 / 14 / 32 / 72 |
+| 400 | cue_driven | 21 / 17 / 61 / 31 | 2 / 1 / 16 / 8 | 28 / 8 / 175 / 27 | 17 / 12 / 36 / 68 |
 
 | model | decile | mean prediction | observed switch fraction | trials |
 |---|---|---|---|---|
@@ -620,18 +634,18 @@ Four-class confusion, pooled per cell count. Each cell gives, for one true class
 | single_well | 8 | 0.45 | 0.32 | 321 |
 | single_well | 9 | 0.49 | 0.27 | 311 |
 | single_well | 10 | 0.59 | 0.38 | 324 |
-| cue_driven | 1 | 0.09 | 0.11 | 315 |
-| cue_driven | 2 | 0.20 | 0.20 | 316 |
-| cue_driven | 3 | 0.26 | 0.21 | 315 |
-| cue_driven | 4 | 0.31 | 0.22 | 320 |
-| cue_driven | 5 | 0.35 | 0.23 | 317 |
-| cue_driven | 6 | 0.39 | 0.28 | 310 |
-| cue_driven | 7 | 0.43 | 0.26 | 323 |
-| cue_driven | 8 | 0.48 | 0.30 | 315 |
-| cue_driven | 9 | 0.54 | 0.31 | 315 |
-| cue_driven | 10 | 0.66 | 0.41 | 322 |
+| cue_driven | 1 | 0.04 | 0.07 | 314 |
+| cue_driven | 2 | 0.10 | 0.13 | 315 |
+| cue_driven | 3 | 0.13 | 0.16 | 322 |
+| cue_driven | 4 | 0.17 | 0.21 | 308 |
+| cue_driven | 5 | 0.19 | 0.24 | 323 |
+| cue_driven | 6 | 0.22 | 0.26 | 310 |
+| cue_driven | 7 | 0.26 | 0.32 | 323 |
+| cue_driven | 8 | 0.31 | 0.36 | 319 |
+| cue_driven | 9 | 0.41 | 0.44 | 315 |
+| cue_driven | 10 | 0.62 | 0.34 | 319 |
 
-![Calibration of the predicted switch probability on two_wells, store and both rivals, per variant. grid seed 0, commit 51ec3d0, config hash aab70fa2b78d259e.](figures/calibration_matched_small.png)
+![Calibration of the predicted switch probability on two_wells, store and both rivals, per variant. grid seed 0, commit b99160b, config hash e1255a1e896c3118.](figures/calibration_matched_small.png)
 
 ## Laser threshold sweep
 
@@ -662,43 +676,42 @@ The stress level applies Li's plateau 95th percentile in the same way as the def
 ### Route A
 
 - At the headline tolerance, Route A found every bottom of two_wells and invented none in 2 of 9, 6 of 9, 5 of 9, 7 of 9, 9 of 9, 9 of 9 sessions at 10, 15, 20, 40, 100, 400 cells.
-- On cue_driven, Route A invented at least one stable point in 54 of 54 fits across all cell counts.
+- On cue_driven, Route A invented at least one stable point in 12 of 54 fits across all cell counts.
 - On line, Route A invented at least one stable point in 54 of 54 fits across all cell counts.
 - On slope_barrier, Route A invented at least one stable point in 54 of 54 fits across all cell counts.
 - A proposal: the rescaled projection of the rivals' undisturbed trials ends in two clusters, one per side, and the binned drift reads each cluster as a well, while a wall the ball rests against looks the same as an interior stable point.
 - At 100 cells, the true ridge of two_wells lies in the widest empty stretch of the binned range in 8 of 9 sessions, so the fitted ridge and the drift around it are the spline's interpolation.
 - At 400 cells, the true ridge of two_wells lies in the widest empty stretch of the binned range in 8 of 9 sessions, so the fitted ridge and the drift around it are the spline's interpolation.
-- On two_wells the store's switching log-likelihood is below both rivals' at 20, 40, 100, 400 cell counts and above both at 10 cell counts.
-- A proposal: this is consistent with the empty stretch around the ridge, where the switch is decided, and with reading light off at the end of full power while the toy's push goes on through the ramp.
-- The rates move a lot across the match tolerances: 32 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
+- On two_wells the store's switching log-likelihood is below both rivals' at no cell counts and above both at 10 cell counts.
+- The rates move a lot across the match tolerances: 40 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
 - A proposal: the fit often places a point between 0.15 and 0.35 from the truth, so how sharply it locates points is itself a result of this stage.
 - On the fake sinusoid at the default noise, the rise count is exact for rise waits of 0, 1, 2, 4 ms and merges cycles from 6 ms.
 
 ### A-plus, light off at the end of full power
 
 - At the headline tolerance, A-plus, light off at the end of full power found every bottom of two_wells and invented none in 0 of 9, 2 of 9, 1 of 9, 3 of 9, 8 of 9, 8 of 9 sessions at 10, 15, 20, 40, 100, 400 cells.
-- On cue_driven, A-plus, light off at the end of full power invented at least one stable point in 54 of 54 fits across all cell counts.
+- On cue_driven, A-plus, light off at the end of full power invented at least one stable point in 11 of 54 fits across all cell counts.
 - On line, A-plus, light off at the end of full power invented at least one stable point in 54 of 54 fits across all cell counts.
 - On slope_barrier, A-plus, light off at the end of full power invented at least one stable point in 54 of 54 fits across all cell counts.
 - At 100 cells, the true ridge of two_wells lies in no empty stretch of the binned range in any of 9 sessions.
 - At 400 cells, the true ridge of two_wells lies in no empty stretch of the binned range in any of 9 sessions.
-- On two_wells the store's switching log-likelihood is below both rivals' at 100, 400 cell counts and above both at 10 cell counts.
-- The rates move a lot across the match tolerances: 25 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
+- On two_wells the store's switching log-likelihood is below both rivals' at 15, 20, 40, 100, 400 cell counts and above both at 10 cell counts.
+- The rates move a lot across the match tolerances: 31 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
 
 ### A-plus, light off at the end of the ramp
 
 - At the headline tolerance, A-plus, light off at the end of the ramp found every bottom of two_wells and invented none in 0 of 9, 3 of 9, 4 of 9, 4 of 9, 9 of 9, 8 of 9 sessions at 10, 15, 20, 40, 100, 400 cells.
-- On cue_driven, A-plus, light off at the end of the ramp invented at least one stable point in 54 of 54 fits across all cell counts.
+- On cue_driven, A-plus, light off at the end of the ramp invented at least one stable point in 14 of 54 fits across all cell counts.
 - On line, A-plus, light off at the end of the ramp invented at least one stable point in 54 of 54 fits across all cell counts.
 - On slope_barrier, A-plus, light off at the end of the ramp invented at least one stable point in 54 of 54 fits across all cell counts.
 - At 100 cells, the true ridge of two_wells lies in the widest empty stretch of the binned range in 1 of 9 sessions, so the fitted ridge and the drift around it are the spline's interpolation.
 - At 400 cells, the true ridge of two_wells lies in the widest empty stretch of the binned range in 1 of 9 sessions, so the fitted ridge and the drift around it are the spline's interpolation.
-- On two_wells the store's switching log-likelihood is below both rivals' at 100, 400 cell counts and above both at 10 cell counts.
-- The rates move a lot across the match tolerances: 30 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
+- On two_wells the store's switching log-likelihood is below both rivals' at 15, 20, 40, 100, 400 cell counts and above both at 10 cell counts.
+- The rates move a lot across the match tolerances: 38 of 72 landscape, cell count and measure combinations change by 0.2 or more between 0.15 and 0.35.
 
 Between the fits: A-plus puts the ridge of two_wells inside the data, but at 10 to 40 cells it finds both bottoms in fewer sessions than Route A, and it still invents wells on the rivals. On switching, the cue_driven rival is refitted on the same pooled pairs as the store, and the silenced trials' recovery phases drift towards their cued side, which a drift by side describes. Both are proposals.
 
-With the runs classified like the truth, the mean predicted switch probability on two_wells lies between 0.35 and 0.39 across models and variants, against an observed switch fraction of 0.25 on the scored trials. In the run at dd6f1d6, before D-91, every run that ended across the reference counted as a switch, and the predictions lay between 0.44 and 0.49 against 0.26.
+With the runs classified like the truth, the mean predicted switch probability on two_wells lies between 0.15 and 0.39 across models and variants, against an observed switch fraction of 0.25 on the scored trials. In the run at dd6f1d6, before D-91, every run that ended across the reference counted as a switch, and the predictions lay between 0.44 and 0.49 against 0.26.
 
 The models rarely name rewind or pause as a trial's most likely class: across variants and cell counts, they predict it for 1% to 5% of the scored trials, while 30% of them truly ended so. A proposal: runs that start near the middle spread out over the second before the go cue, so few of them stay within 0.2 of the start or of zero.
 
@@ -961,7 +974,7 @@ Each cell gives, for one true class, the scored trials the store predicted rewin
 
 The switching prediction rests on seven estimated quantities: the position from spikes, the scaling to +1 and -1, the drift, the noise, the light timing, the ridge reference and the forward simulation. Each run takes the truth at steps 1 to k and the fitted quantity after, so the gain from k - 1 to k is what fitting step k costs once the steps before it are true. A second set takes the truth everywhere except one fitted step. True quantities are expressed in the coordinates the position steps produce, and the rivals share every step except their own drift and noise (`intention.bio.toy.ablation`). Every scored silenced trial of the two_wells sessions is pooled.
 
-![Error budget of A-plus's switching prediction. grid seed 0, commit 6f0b0f9, config hash aab70fa2b78d259e](figures/error_budget_small.png)
+![Error budget of A-plus's switching prediction. grid seed 0, commit d000ae9, config hash e1255a1e896c3118](figures/error_budget_small.png)
 
 The earlier figure, [error_budget_small_pre_d108.png](figures/error_budget_small_pre_d108.png), predates D-108: its linear reads came from the projection smoothed on both sides, which weighed the bins after the read window (T-T13). It is kept in the records and not redrawn.
 
@@ -969,14 +982,14 @@ The earlier figure, [error_budget_small_pre_d108.png](figures/error_budget_small
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -320.9 |  | 0.34 | -309.1 | -310.2 |
-| true to step 1 (position) | -285.1 | +35.7 | 0.57 | -296.6 | -308.6 |
-| true to step 2 (scaling) | -286.3 | -1.2 | 0.56 | -299.1 | -310.6 |
-| true to step 3 (drift) | -279.8 | +6.6 | 0.60 | -299.1 | -310.6 |
-| true to step 4 (noise) | -267.8 | +11.9 | 0.78 | -299.1 | -310.6 |
-| true to step 5 (light timing) | -272.4 | -4.6 | 0.72 | -304.0 | -310.8 |
-| true to step 6 (ridge reference) | -273.1 | -0.7 | 0.72 | -304.0 | -310.8 |
-| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -293.7 | -300.3 |
+| every step fitted | -320.9 |  | 0.34 | -309.1 | -296.6 |
+| true to step 1 (position) | -285.1 | +35.7 | 0.57 | -296.6 | -311.0 |
+| true to step 2 (scaling) | -286.3 | -1.2 | 0.56 | -299.1 | -312.4 |
+| true to step 3 (drift) | -279.8 | +6.6 | 0.60 | -299.1 | -312.4 |
+| true to step 4 (noise) | -267.8 | +11.9 | 0.78 | -299.1 | -312.4 |
+| true to step 5 (light timing) | -272.4 | -4.6 | 0.72 | -304.0 | -311.8 |
+| true to step 6 (ridge reference) | -273.1 | -0.7 | 0.72 | -304.0 | -311.8 |
+| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -293.7 | -302.0 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -994,14 +1007,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -300.4 |  | 0.46 | -288.8 | -283.1 |
-| true to step 1 (position) | -286.9 | +13.5 | 0.55 | -299.5 | -306.5 |
-| true to step 2 (scaling) | -286.9 | -0.0 | 0.56 | -300.6 | -306.9 |
-| true to step 3 (drift) | -279.1 | +7.8 | 0.60 | -300.6 | -306.9 |
-| true to step 4 (noise) | -267.8 | +11.3 | 0.78 | -300.6 | -306.9 |
-| true to step 5 (light timing) | -272.1 | -4.3 | 0.73 | -305.4 | -312.2 |
-| true to step 6 (ridge reference) | -272.0 | +0.1 | 0.74 | -305.4 | -312.2 |
-| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -292.6 | -300.9 |
+| every step fitted | -300.4 |  | 0.46 | -288.8 | -283.2 |
+| true to step 1 (position) | -286.9 | +13.5 | 0.55 | -299.5 | -308.5 |
+| true to step 2 (scaling) | -286.9 | -0.0 | 0.56 | -300.6 | -308.7 |
+| true to step 3 (drift) | -279.1 | +7.8 | 0.60 | -300.6 | -308.7 |
+| true to step 4 (noise) | -267.8 | +11.3 | 0.78 | -300.6 | -308.7 |
+| true to step 5 (light timing) | -272.1 | -4.3 | 0.73 | -305.4 | -311.4 |
+| true to step 6 (ridge reference) | -272.0 | +0.1 | 0.74 | -305.4 | -311.4 |
+| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -292.6 | -301.8 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1019,14 +1032,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -304.2 |  | 0.59 | -289.9 | -287.9 |
-| true to step 1 (position) | -229.1 | +75.1 | 0.85 | -244.1 | -260.9 |
-| true to step 2 (scaling) | -229.3 | -0.2 | 0.85 | -243.0 | -259.5 |
-| true to step 3 (drift) | -223.6 | +5.7 | 0.87 | -243.0 | -259.5 |
-| true to step 4 (noise) | -223.9 | -0.3 | 1.10 | -243.0 | -259.5 |
-| true to step 5 (light timing) | -211.0 | +12.9 | 1.07 | -226.5 | -241.1 |
-| true to step 6 (ridge reference) | -206.0 | +5.0 | 1.12 | -226.5 | -241.1 |
-| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -226.5 | -241.1 |
+| every step fitted | -304.2 |  | 0.59 | -289.9 | -279.7 |
+| true to step 1 (position) | -229.1 | +75.1 | 0.85 | -244.1 | -279.5 |
+| true to step 2 (scaling) | -229.3 | -0.2 | 0.85 | -243.0 | -278.2 |
+| true to step 3 (drift) | -223.6 | +5.7 | 0.87 | -243.0 | -278.2 |
+| true to step 4 (noise) | -223.9 | -0.3 | 1.10 | -243.0 | -278.2 |
+| true to step 5 (light timing) | -211.0 | +12.9 | 1.07 | -226.5 | -257.8 |
+| true to step 6 (ridge reference) | -206.0 | +5.0 | 1.12 | -226.5 | -257.8 |
+| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -226.5 | -257.8 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1044,14 +1057,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -279.6 |  | 0.59 | -262.9 | -260.0 |
-| true to step 1 (position) | -224.8 | +54.8 | 0.88 | -246.9 | -262.1 |
-| true to step 2 (scaling) | -224.2 | +0.6 | 0.89 | -244.1 | -259.2 |
-| true to step 3 (drift) | -219.5 | +4.7 | 0.90 | -244.1 | -259.2 |
-| true to step 4 (noise) | -219.7 | -0.2 | 1.15 | -244.1 | -259.2 |
-| true to step 5 (light timing) | -210.0 | +9.7 | 1.08 | -227.1 | -238.8 |
-| true to step 6 (ridge reference) | -205.7 | +4.3 | 1.13 | -227.1 | -238.8 |
-| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -227.1 | -238.8 |
+| every step fitted | -279.6 |  | 0.59 | -262.9 | -261.9 |
+| true to step 1 (position) | -224.8 | +54.8 | 0.88 | -246.9 | -282.7 |
+| true to step 2 (scaling) | -224.2 | +0.6 | 0.89 | -244.1 | -278.2 |
+| true to step 3 (drift) | -219.5 | +4.7 | 0.90 | -244.1 | -278.2 |
+| true to step 4 (noise) | -219.7 | -0.2 | 1.15 | -244.1 | -278.2 |
+| true to step 5 (light timing) | -210.0 | +9.7 | 1.08 | -227.1 | -256.8 |
+| true to step 6 (ridge reference) | -205.7 | +4.3 | 1.13 | -227.1 | -256.8 |
+| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -227.1 | -256.8 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1069,14 +1082,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -386.5 |  | 0.15 | -311.7 | -318.9 |
-| true to step 1 (position) | -314.8 | +71.6 | 0.35 | -303.7 | -294.6 |
-| true to step 2 (scaling) | -315.8 | -1.0 | 0.35 | -306.9 | -296.1 |
-| true to step 3 (drift) | -285.7 | +30.2 | 0.56 | -306.9 | -296.1 |
-| true to step 4 (noise) | -269.8 | +15.9 | 0.77 | -306.9 | -296.1 |
-| true to step 5 (light timing) | -275.9 | -6.2 | 0.69 | -311.1 | -300.2 |
-| true to step 6 (ridge reference) | -273.1 | +2.9 | 0.72 | -311.1 | -300.2 |
-| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -300.0 | -289.7 |
+| every step fitted | -386.5 |  | 0.15 | -311.7 | -607.5 |
+| true to step 1 (position) | -314.8 | +71.6 | 0.35 | -303.7 | -585.1 |
+| true to step 2 (scaling) | -315.8 | -1.0 | 0.35 | -306.9 | -587.0 |
+| true to step 3 (drift) | -285.7 | +30.2 | 0.56 | -306.9 | -587.0 |
+| true to step 4 (noise) | -269.8 | +15.9 | 0.77 | -306.9 | -587.0 |
+| true to step 5 (light timing) | -275.9 | -6.2 | 0.69 | -311.1 | -588.9 |
+| true to step 6 (ridge reference) | -273.1 | +2.9 | 0.72 | -311.1 | -588.9 |
+| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -300.0 | -587.9 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1094,14 +1107,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -372.6 |  | 0.21 | -295.6 | -292.5 |
-| true to step 1 (position) | -296.1 | +76.5 | 0.47 | -307.0 | -295.7 |
-| true to step 2 (scaling) | -296.9 | -0.8 | 0.48 | -309.6 | -296.8 |
-| true to step 3 (drift) | -282.6 | +14.3 | 0.58 | -309.6 | -296.8 |
-| true to step 4 (noise) | -268.9 | +13.8 | 0.77 | -309.6 | -296.8 |
-| true to step 5 (light timing) | -273.6 | -4.8 | 0.71 | -312.7 | -301.9 |
-| true to step 6 (ridge reference) | -272.0 | +1.7 | 0.74 | -312.7 | -301.9 |
-| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -299.9 | -292.0 |
+| every step fitted | -372.6 |  | 0.21 | -295.6 | -600.9 |
+| true to step 1 (position) | -296.1 | +76.5 | 0.47 | -307.0 | -584.8 |
+| true to step 2 (scaling) | -296.9 | -0.8 | 0.48 | -309.6 | -585.9 |
+| true to step 3 (drift) | -282.6 | +14.3 | 0.58 | -309.6 | -585.9 |
+| true to step 4 (noise) | -268.9 | +13.8 | 0.77 | -309.6 | -585.9 |
+| true to step 5 (light timing) | -273.6 | -4.8 | 0.71 | -312.7 | -586.7 |
+| true to step 6 (ridge reference) | -272.0 | +1.7 | 0.74 | -312.7 | -586.7 |
+| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -299.9 | -584.8 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1119,14 +1132,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -350.3 |  | 0.34 | -290.8 | -295.2 |
-| true to step 1 (position) | -245.3 | +105.0 | 0.68 | -249.5 | -244.6 |
-| true to step 2 (scaling) | -246.2 | -0.9 | 0.68 | -248.7 | -241.6 |
-| true to step 3 (drift) | -223.8 | +22.4 | 0.84 | -248.7 | -241.6 |
-| true to step 4 (noise) | -223.6 | +0.2 | 1.12 | -248.7 | -241.6 |
-| true to step 5 (light timing) | -209.6 | +13.9 | 1.10 | -231.1 | -225.9 |
-| true to step 6 (ridge reference) | -206.0 | +3.6 | 1.12 | -231.1 | -225.9 |
-| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -231.1 | -225.9 |
+| every step fitted | -350.3 |  | 0.34 | -290.8 | -585.3 |
+| true to step 1 (position) | -245.3 | +105.0 | 0.68 | -249.5 | -553.7 |
+| true to step 2 (scaling) | -246.2 | -0.9 | 0.68 | -248.7 | -553.0 |
+| true to step 3 (drift) | -223.8 | +22.4 | 0.84 | -248.7 | -553.0 |
+| true to step 4 (noise) | -223.6 | +0.2 | 1.12 | -248.7 | -553.0 |
+| true to step 5 (light timing) | -209.6 | +13.9 | 1.10 | -231.1 | -531.8 |
+| true to step 6 (ridge reference) | -206.0 | +3.6 | 1.12 | -231.1 | -531.8 |
+| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -231.1 | -531.8 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1144,14 +1157,14 @@ Four-class confusion of the store over 528 scored trials, rows the true class an
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
 |---|---|---|---|---|---|
-| every step fitted | -336.4 |  | 0.37 | -266.6 | -270.9 |
-| true to step 1 (position) | -232.6 | +103.9 | 0.78 | -253.3 | -248.0 |
-| true to step 2 (scaling) | -233.2 | -0.6 | 0.78 | -251.3 | -244.7 |
-| true to step 3 (drift) | -218.6 | +14.6 | 0.88 | -251.3 | -244.7 |
-| true to step 4 (noise) | -218.8 | -0.2 | 1.16 | -251.3 | -244.7 |
-| true to step 5 (light timing) | -205.3 | +13.4 | 1.13 | -232.9 | -225.6 |
-| true to step 6 (ridge reference) | -205.7 | -0.3 | 1.13 | -232.9 | -225.6 |
-| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -232.9 | -225.6 |
+| every step fitted | -336.4 |  | 0.37 | -266.6 | -584.1 |
+| true to step 1 (position) | -232.6 | +103.9 | 0.78 | -253.3 | -559.3 |
+| true to step 2 (scaling) | -233.2 | -0.6 | 0.78 | -251.3 | -556.9 |
+| true to step 3 (drift) | -218.6 | +14.6 | 0.88 | -251.3 | -556.9 |
+| true to step 4 (noise) | -218.8 | -0.2 | 1.16 | -251.3 | -556.9 |
+| true to step 5 (light timing) | -205.3 | +13.4 | 1.13 | -232.9 | -537.9 |
+| true to step 6 (ridge reference) | -205.7 | -0.3 | 1.13 | -232.9 | -537.9 |
+| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -232.9 | -537.9 |
 
 | Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
 |---|---|---|---|
@@ -1182,10 +1195,10 @@ With every step fitted, the store's summed log-likelihood next to single_well's 
 
 | Light off at | Cells | linear projection | tuned decode | tuned decode, filtered |
 |---|---|---|---|---|
-| the end of full power | 100 | -320.9, -309.1, -310.2 (no) | -319.9, -312.0, -325.3 (no) | -320.9, -315.1, -327.9 (no) |
-| the end of full power | 400 | -300.4, -288.8, -283.1 (no) | -309.7, -303.8, -305.5 (no) | -311.2, -305.2, -307.3 (no) |
-| the end of the ramp | 100 | -304.2, -289.9, -287.9 (no) | -317.2, -311.7, -320.8 (no) | -317.5, -314.7, -323.4 (no) |
-| the end of the ramp | 400 | -279.6, -262.9, -260.0 (no) | -295.5, -295.1, -292.9 (no) | -296.7, -296.7, -294.7 (no) |
+| the end of full power | 100 | -320.9, -309.1, -296.6 (no) | -319.9, -312.0, -319.0 (no) | -320.9, -315.1, -318.7 (no) |
+| the end of full power | 400 | -300.4, -288.8, -283.2 (no) | -309.7, -303.8, -315.4 (no) | -311.2, -305.2, -313.8 (no) |
+| the end of the ramp | 100 | -304.2, -289.9, -279.7 (no) | -317.2, -311.7, -327.7 (no) | -317.5, -314.7, -326.9 (no) |
+| the end of the ramp | 400 | -279.6, -262.9, -261.9 (no) | -295.5, -295.1, -320.9 (no) | -296.7, -296.7, -320.2 (no) |
 
 Position error of each decoder after step 2's least-squares map onto the true position, as the mean over the nine sessions of each session's root mean square error, first at the scored trials' reads after the measured light off and then over the drift trials' late-delay bins. The late-delay error is that of the positions the dynamics are fitted on, which for the filtered decode are the unsmoothed tuned decode's. The third number is A-plus's pooled noise fitted on those positions, in the true position's units, as the mean over the nine sessions, whose true sigma averages 0.32:
 
@@ -1196,7 +1209,7 @@ Position error of each decoder after step 2's least-squares map onto the true po
 | the end of the ramp | 100 | 0.338, 0.307, 0.752 | 0.208, 0.361, 1.918 | 0.157, 0.361, 1.918 |
 | the end of the ramp | 400 | 0.213, 0.212, 0.432 | 0.161, 0.230, 1.131 | 0.137, 0.230, 1.131 |
 
-Records at commit 2d6c803, 5ed4a79, 6f0b0f9.
+Records at commit 26372b5, d000ae9.
 
 ### The noise estimate (D-110)
 
@@ -1223,7 +1236,7 @@ The multi-lag estimate replaces row 4's one-bin noise only if it recovers the tr
 
 The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells. D-113 closes D-110: from the true positions the estimate is within 25% in every session, so the method is sound and the tuned decode's per-bin error at 100 cells is the limit. The multi-lag sigma becomes A-plus's noise estimator, reported with each session's intercept-to-slope ratio, and the error budget under it follows.
 
-![Lag-variance curves of the noise check. two_wells, grid seed 0, commit 5ed4a79](figures/noise_lags_small.png)
+![Lag-variance curves of the noise check. two_wells, grid seed 0, commit 26372b5](figures/noise_lags_small.png)
 
 ## The error budget under the current instrument (D-113)
 
@@ -1235,19 +1248,19 @@ With every step fitted, each model's summed log-likelihood:
 
 | Light off at | Cells | Store | single_well | cue_driven | Store over the best rival | Store beats both |
 |---|---|---|---|---|---|---|
-| the end of full power | 100 | -650.7 | -534.2 | -412.1 | -238.5 | no |
-| the end of full power | 400 | -678.5 | -388.3 | -325.5 | -353.0 | no |
-| the end of the ramp | 100 | -614.6 | -523.0 | -366.6 | -248.0 | no |
-| the end of the ramp | 400 | -589.5 | -351.2 | -299.8 | -289.7 | no |
+| the end of full power | 100 | -650.7 | -534.2 | -919.1 | -116.5 | no |
+| the end of full power | 400 | -678.5 | -388.3 | -753.1 | -290.2 | no |
+| the end of the ramp | 100 | -614.6 | -523.0 | -910.1 | -91.6 | no |
+| the end of the ramp | 400 | -589.5 | -351.2 | -734.7 | -238.3 | no |
 
 Calibration slopes with every step fitted, for each model, and the store's with every step true:
 
 | Light off at | Cells | Store | single_well | cue_driven | Store, every step true |
 |---|---|---|---|---|---|
-| the end of full power | 100 | 0.14 | 0.21 | 0.20 | 1.30 |
-| the end of full power | 400 | 0.14 | 0.33 | 0.39 | 1.33 |
-| the end of the ramp | 100 | 0.16 | 0.22 | 0.28 | 1.12 |
-| the end of the ramp | 400 | 0.21 | 0.43 | 0.47 | 1.13 |
+| the end of full power | 100 | 0.14 | 0.21 | 0.05 | 1.30 |
+| the end of full power | 400 | 0.14 | 0.33 | 0.21 | 1.33 |
+| the end of the ramp | 100 | 0.16 | 0.22 | 0.08 | 1.12 |
+| the end of the ramp | 400 | 0.21 | 0.43 | 0.26 | 1.13 |
 
 The cost of each step, the store's log-likelihood with every step true less its log-likelihood with only that step fitted:
 
@@ -1265,7 +1278,7 @@ The intercept-to-slope ratio of each session's multi-lag fit, in bins, with ever
 | 100 | 379.4, 41.2, 43.4, 152.3, 59.7, 18.0, 304.9, 58.4, 23.0 |
 | 400 | 644.9, 15.7, 10.1, 74.1, 21.3, 4.6, 76.4, 16.4, 6.5 |
 
-Records at commit 64f653a.
+Records at commit 172ef6e.
 
 ## Route comparison
 

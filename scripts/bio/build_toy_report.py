@@ -363,6 +363,111 @@ def _decoder_section(tag: str) -> list[str]:
 
 
 RESAMPLES = 1000  # bootstrap resamples over the sessions of one size (D-112)
+PATH_RUN = "path_test_d120"  # D-120's run of the path test, T-T14
+PATH_LANDS = ("two_wells", "single_well", "cue_driven")
+GENERATOR = {"two_wells": "store", "single_well": "single_well", "cue_driven": "cue_driven"}
+PATH_ROWS = (
+    ("every step fitted", "Every step fitted"),
+    ("true positions", "True positions, the ceiling"),
+    ("every step true", "Every step true"),
+)
+
+
+def _path_table() -> dict[str, Any] | None:
+    """T-T14 under D-120: per generating landscape, cell count and configuration, the
+    generating model's pooled held-out path log-likelihood over the best other model, with a
+    95% percentile interval from bootstrap resamples of sessions, and on single_well data the
+    store's likelihood ratio over single_well against the summed effective degrees of freedom
+    of its spline (D-116, D-121)."""
+    path = RUNS / f"path_{PATH_RUN}_A-plus_tuned_filter_multi_lag.jsonl.gz"
+    if not path.exists():
+        return None
+    records = _load(path)
+    failed = [r for r in records if r.get("failure")]
+    rows: list[list[Any]] = []
+    verdict: dict[tuple[str, int], bool] = {}
+    commits = sorted({r["commit"][:7] for r in records})
+    for land in PATH_LANDS:
+        for cells in sorted({r["cells"] for r in records}):
+            cell: list[Any] = [land, cells]
+            ratio_text = ""
+            for name, _ in PATH_ROWS:
+                mine = sorted(
+                    (
+                        r for r in records
+                        if r["landscape"] == land and r["cells"] == cells
+                        and r.get("configuration") == name and not r.get("failure")
+                    ),
+                    key=lambda r: r["seed"],
+                )  # fmt: skip
+                if len(cell) == 2:
+                    cell.append(len(mine))
+                arr = np.array([[r["fit"][m]["log_likelihood"] for m in MODELS] for r in mine])
+                g = MODELS.index(GENERATOR[land])
+                others = [i for i in range(len(MODELS)) if i != g]
+                total = arr.sum(axis=0)
+                rng = np.random.default_rng(seed_for(0, "bootstrap", PATH_LANDS.index(land), cells))
+                boot = arr[rng.integers(0, len(mine), size=(RESAMPLES, len(mine)))].sum(axis=1)
+                low, high = np.percentile(boot[:, g] - boot[:, others].max(axis=1), [2.5, 97.5])
+                margin = total[g] - total[others].max()
+                cell.append(f"{margin:+.1f} [{low:.1f}, {high:.1f}]")
+                if name == "every step fitted":
+                    penalty = sum(r["store_edf"] for r in mine)
+                    ratio = total[0] - total[1]
+                    verdict[land, cells] = {
+                        "two_wells": low > 0,
+                        "single_well": ratio <= penalty,
+                        "cue_driven": margin > 0,
+                    }[land]
+                    if land == "single_well":
+                        ratio_text = f"{ratio:+.1f} against {penalty:.1f}"
+            rows.append([*cell, ratio_text])
+    cell_counts = sorted({c for _, c in verdict})
+    passing = [c for c in cell_counts if all(verdict[land, c] for land in PATH_LANDS)]
+    return {
+        "rows": rows,
+        "passing": passing,
+        "cells": cell_counts,
+        "failed": len(failed),
+        "pairs": len({(r["landscape"], r["seed"], r["cells"]) for r in records}),
+        "commits": commits,
+    }
+
+
+def _path_section() -> list[str]:
+    t = _path_table()
+    if t is None:
+        return []
+    return [
+        "## The primary test on the toy (T-T14, D-121)",
+        "",
+        "The held-out path log-likelihood of D-115: for each held-out silenced trial and bin "
+        "of the decision-3 window from light off, the log density of the next decoded "
+        "position given the current one under each model, scored on every bin (D-120), on "
+        "two_wells, single_well and cue_driven data at 400 trials per session, sigma 0.3, "
+        "50 ms bins and 5 seeds. Each cell gives the generating model's pooled margin over "
+        "the best other model with its 95% interval from bootstrap resamples of sessions. "
+        "The true-positions column, each model fitted on the true positions, is the "
+        "ceiling, because every step true is not a ceiling for a binned likelihood (D-121). "
+        "On single_well data the store's spline nests single_well, so the last column gives "
+        "the store's likelihood ratio over single_well against its summed effective degrees "
+        "of freedom (D-116). In "
+        f"{t['failed']} of the {t['pairs']} sessions and cell counts the multi-lag slope was "
+        "negative, so the filter had no sigma, and those sessions are left out (T-T16, D-123).",
+        "",
+        report.table(
+            [
+                "Data",
+                "Cells",
+                "Sessions",
+                *(label for _, label in PATH_ROWS),
+                "Store over single_well, against the penalty",
+            ],
+            t["rows"],
+        ),
+        f"Records at commit {', '.join(t['commits'])}.",
+        "",
+    ]
 
 
 def _ceiling_by_size(records: list[dict[str, Any]], tag: str) -> dict[str, Any]:
@@ -416,6 +521,22 @@ def _ceiling_by_size(records: list[dict[str, Any]], tag: str) -> dict[str, Any]:
     return out
 
 
+def _path_finding() -> str:
+    t = _path_table()
+    if t is None:
+        return ""
+    passing = t["passing"]
+    failing = [c for c in t["cells"] if c not in passing]
+    text = (
+        "On the toy, the primary test, the pooled held-out path log-likelihood, passes the "
+        "rival criterion at "
+        + " and ".join(f"{c} cells" for c in passing)
+        + (f" and fails at {' and '.join(f'{c} cells' for c in failing)}" if failing else "")
+        + " (T-T14, D-121)."
+    )
+    return text
+
+
 def _ceiling_finding(tag: str) -> list[str]:
     """The ceiling's finding in plain words, the report's first line after the opening
     sentence (D-112)."""
@@ -434,8 +555,10 @@ def _ceiling_finding(tag: str) -> list[str]:
         return joined + " trials per session"
 
     pooled_small = all(low <= 0 <= high for _, low, high in pooled.values())
+    path = _path_finding()
     text = (
-        "With every quantity taken from the truth, the store beats both rivals on two_wells by "
+        (path + " Under switching, the secondary outcome, w" if path else "W")
+        + "ith every quantity taken from the truth, the store beats both rivals on two_wells by "
         f"{min(margins):.1f} to {max(margins):.1f} in log-likelihood pooled over the nine "
         f"sessions' {c['scored']} scored trials, the two light-off readings giving the range."
     )
@@ -1008,6 +1131,7 @@ def build(tag: str) -> str:
         report.OPENING,
         "",
         *_ceiling_finding(tag),
+        *_path_section(),
         *_ceiling(tag),
         f"This {source}: {len(sessions)} sessions, one per landscape, trial count and noise "
         f"level, each scored at {len(report.cell_counts(records))} cell counts, {stamp}. It "
