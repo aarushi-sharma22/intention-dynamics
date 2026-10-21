@@ -30,7 +30,7 @@ drift and noise, which are the hypotheses they stand for.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -86,6 +86,7 @@ class Inputs:
     pause_within: float
     decoded: Array | None = None  # step 1's positions from another decoder (T-T12)
     decoded_read: Array | None = None  # its positions for the read, if smoothed (D-108)
+    noise_estimator: str = "one_bin"  # or "multi_lag", A-plus's noise since D-110
 
 
 def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> tuple[Array, Array]:
@@ -151,7 +152,7 @@ def dynamics(inp: Inputs, w: Array, true_light: bool) -> projection.Fit:
     return projection.fit_on_positions(
         w, inp.side, settings=inp.settings, train=inp.fit.train,
         drift_trials=inp.fit.drift_trials, window=inp.window, starts=inp.starts, go=inp.go,
-        recovery=recovery,
+        recovery=recovery, noise_estimator=inp.noise_estimator,
     )  # fmt: skip
 
 
@@ -222,9 +223,14 @@ def predict_shares(
     w, w_read, alpha, beta = cache[key]
     dyn_key = (*key, 5 in true and inp.route == "A-plus")
     if dyn_key not in cache:
-        same = not key[0] and not key[1] and not dyn_key[2] and inp.decoded is None
+        same = (
+            not key[0] and not key[1] and not dyn_key[2] and inp.decoded is None
+            and inp.noise_estimator == "one_bin"
+        )  # fmt: skip
         cache[dyn_key] = inp.fit if same else dynamics(inp, w, 5 in true)
     dyn: projection.Fit = cache[dyn_key]
+    if not dyn.ok:
+        raise ValueError(f"the dynamics failed at {dyn.failure!r} with steps {sorted(true)} true")
 
     off, onset = _timing(inp, 5 in true)
     start, at_onset, origin = _reads(inp, w_read, off, onset)
@@ -269,12 +275,14 @@ def predict_shares(
 def fitting_bins(inp: Inputs) -> npt.NDArray[np.bool_]:
     """The bins A-plus fits its dynamics on, restricted to the decision-3 window: the drift
     trials' window, and the window from each fit-half silenced trial's measured light off."""
-    usable = np.zeros(inp.z_true.shape, dtype=bool)
-    usable[np.ix_(inp.fit.drift_trials, np.flatnonzero(inp.window))] = True
-    if inp.route == "A-plus":
-        for row, off in zip(inp.recovery_rows, inp.recovery_measured, strict=True):
-            usable[row] = inp.window & (inp.starts >= off - 1e-9)
-    return usable
+    recovery = (
+        dict(zip(inp.recovery_rows, inp.recovery_measured, strict=True))
+        if inp.route == "A-plus"
+        else None
+    )
+    return projection.fitting_bins(
+        inp.z_true.shape, inp.fit.drift_trials, inp.window, inp.starts, recovery
+    )
 
 
 def noise_check(inp: Inputs) -> dict[str, Any]:
@@ -284,10 +292,11 @@ def noise_check(inp: Inputs) -> dict[str, Any]:
     w, w_read = positions(inp, true_position=False, true_scaling=True)
     usable = fitting_bins(inp)
     bin_s = inp.settings.bin_s
+    one_bin = replace(inp, noise_estimator="one_bin")
     out: dict[str, Any] = {"sigma": inp.sigma}
     for name, z in (("fit", w), ("read", w_read), ("true", inp.z_true)):
         out[name] = {
-            "one_bin": float(dynamics(inp, z, true_light=False).pooled_noise),
+            "one_bin": float(dynamics(one_bin, z, true_light=False).pooled_noise),
             "multi_lag": projection.multi_lag_noise(z, usable, bin_s=bin_s),
         }
     return out
@@ -308,7 +317,9 @@ def decode_error(inp: Inputs) -> dict[str, float]:
     return {
         "late_delay": float(np.sqrt(np.mean((w[cells] - inp.z_true[cells]) ** 2))),
         "read": float(np.sqrt(np.mean((fitted - truth) ** 2))),
-        "pooled_noise": float(dynamics(inp, w, true_light=False).pooled_noise),
+        "pooled_noise": float(
+            dynamics(replace(inp, noise_estimator="one_bin"), w, true_light=False).pooled_noise
+        ),
         "sigma": inp.sigma,
     }
 

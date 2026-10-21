@@ -92,6 +92,7 @@ class Fit:
     pooled_noise: float = np.nan
     side_drift: dict[int, float] = field(default_factory=dict)
     recovery_pairs: int = 0  # A-plus only: pairs from the silenced trials' recovery phases
+    noise_lags: dict[str, Any] = field(default_factory=dict)  # the multi-lag estimate, D-110
 
     @property
     def ok(self) -> bool:
@@ -166,6 +167,22 @@ def one_sided(x: Array, sd_bins: float) -> Array:
         w * padded[..., radius - lag : radius - lag + n] for lag, w in enumerate(weights)
     )
     return out
+
+
+def fitting_bins(
+    shape: tuple[int, ...],
+    drift_trials: npt.NDArray[np.int64],
+    window: npt.NDArray[np.bool_],
+    starts: Array,
+    recovery: Mapping[int, float] | None,
+) -> npt.NDArray[np.bool_]:
+    """The bins a route fits its dynamics on, within the decision-3 window: the drift trials'
+    window, and for A-plus the window from each recovery trial's light off (D-110)."""
+    usable = np.zeros(shape, dtype=bool)
+    usable[np.ix_(drift_trials, np.flatnonzero(window))] = True
+    for row, off in (recovery or {}).items():
+        usable[row] = window & (starts >= off - 1e-9)
+    return usable
 
 
 def multi_lag_noise(
@@ -296,12 +313,16 @@ def fit_on_positions(
     direction: Array | None = None,
     scale: tuple[float, float] = (np.nan, np.nan),
     z_read: Array | None = None,
+    noise_estimator: str = "one_bin",
 ) -> Fit:
     """The drift, noise, spline, crossings and rivals of Route A, or A-plus with
     ``recovery``, fitted on given positions, shape (trials, bins). Route A's own fit calls
     this on its rescaled projection, and the error budget calls it on other positions
     (T-T11). ``z_read`` holds the positions the silenced trials are read from, the given
-    positions when it is None (D-108)."""
+    positions when it is None (D-108). With ``noise_estimator`` "multi_lag" the noise of every
+    model is the multi-lag sigma over the fitting bins, constant in position, and the binned
+    one-bin noise only weights the spline (D-110). The fit fails when that sigma has no
+    positive slope."""
     st = settings
     direction = np.zeros(0) if direction is None else direction
     cols = np.flatnonzero(window)
@@ -336,6 +357,18 @@ def fit_on_positions(
     if c.size < 4 or np.any(n <= 0):  # a cubic spline needs four points
         return Fit(st, failure="too few bins", **common)
     standard_error = n * np.sqrt(st.bin_s) / np.sqrt(p) / st.bin_s
+    if noise_estimator == "multi_lag":
+        usable = fitting_bins(z.shape, drift_trials, window, starts, recovery)
+        lags = multi_lag_noise(z, usable, bin_s=st.bin_s)
+        sigma = lags["sigma"]
+        lags["ratio"] = lags["intercept"] / lags["slope"] if lags["slope"] > 0 else None
+        common["noise_lags"] = lags
+        if sigma is None:
+            return Fit(st, failure="noise", **common)
+        common["noise"] = np.full(n.shape, sigma)
+        common["pooled_noise"] = sigma
+    elif noise_estimator != "one_bin":
+        raise ValueError(f"unknown noise estimator {noise_estimator!r}")
     spline = UnivariateSpline(c, d, w=1.0 / standard_error, k=3, s=float(c.size))
     lo, hi = float(c[0]), float(c[-1])
     stable, ridges = _crossings(spline, lo, hi, st.grid)

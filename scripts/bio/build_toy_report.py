@@ -29,6 +29,7 @@ from intention.bio.toy import ablation, report
 from intention.bio.toy.config import load_config
 from intention.bio.toy.landscapes import make
 from intention.bio.toy.predict import MODELS
+from intention.bio.toy.seeds import seed_for
 
 RUNS = REPO_ROOT / "reports" / "toy" / "runs"
 OUT = REPO_ROOT / "reports" / "toy"
@@ -353,79 +354,138 @@ def _decoder_section(tag: str) -> list[str]:
     return out
 
 
+RESAMPLES = 1000  # bootstrap resamples over the sessions of one size (D-112)
+
+
+def _ceiling_by_size(records: list[dict[str, Any]], tag: str) -> dict[str, Any]:
+    """The ceiling per light-off reading and trials per session: each model's summed
+    log-likelihood with every step true, the store's margin over the best rival, and a 95%
+    percentile interval of that margin from bootstrap resamples of the sessions of that size.
+    Each session's log-likelihoods are the mean over its cell counts, which differ only in the
+    forward runs' seeds because the ceiling uses no spike (D-112)."""
+    true = [r for r in records if r["route"] == "A-plus" and r["configuration"] == "true to 7"]
+    sizes = sorted({r["trials"] for r in true})
+    out: dict[str, Any] = {"rows": [], "small": {}, "scored": 0, "pooled": {}}
+    for i, light_off in enumerate(("full_end_s", "off_s")):
+        mine = [r for r in true if r["light_off"] == light_off]
+        sessions: dict[tuple[int, float], list[list[float]]] = {}
+        scored: dict[tuple[int, float], int] = {}
+        for r in mine:
+            key = (r["trials"], r["sigma"])
+            sessions.setdefault(key, []).append([r["models"][m]["log_likelihood"] for m in MODELS])
+            scored[key] = len(r["true_class"])
+        mean = {key: np.mean(v, axis=0) for key, v in sessions.items()}
+        every = np.array([mean[k] for k in sorted(mean)])
+        pooled = every.sum(axis=0)
+        rng = np.random.default_rng(seed_for(0, "bootstrap", i, 0))
+        boot = every[rng.integers(0, len(every), size=(RESAMPLES, len(every)))].sum(axis=1)
+        out["pooled"][light_off] = (
+            pooled[0] - pooled[1:].max(),
+            *np.percentile(boot[:, 0] - boot[:, 1:].max(axis=1), [2.5, 97.5]),
+        )
+        out["scored"] = sum(scored.values())
+        for size in sizes:
+            keys = sorted(k for k in mean if k[0] == size)
+            arr = np.array([mean[k] for k in keys])  # sessions x models
+            total = arr.sum(axis=0)
+            rng = np.random.default_rng(seed_for(0, "bootstrap", i, size))
+            picks = rng.integers(0, len(keys), size=(RESAMPLES, len(keys)))
+            boot = arr[picks].sum(axis=1)
+            margins = boot[:, 0] - boot[:, 1:].max(axis=1)
+            low, high = np.percentile(margins, [2.5, 97.5])
+            small = bool(low <= 0 <= high)
+            out["small"][light_off, size] = small
+            wins = int(sum(row[0] > row[1:].max() for row in arr))
+            out["rows"].append(
+                [
+                    LIGHT[light_off], size, len(keys), sum(scored[k] for k in keys),
+                    *(f"{v:.1f}" for v in total), f"{total[0] - total[1:].max():.1f}",
+                    f"{low:.1f} to {high:.1f}", "small" if small else "not small",
+                    f"{wins} of {len(keys)}",
+                ]
+            )  # fmt: skip
+    out["sizes"] = sizes
+    return out
+
+
+def _ceiling_finding(tag: str) -> list[str]:
+    """The ceiling's finding in plain words, the report's first line after the opening
+    sentence (D-112)."""
+    records = _ablation(tag)
+    if not any(r["route"] == "A-plus" for r in records):
+        return []
+    c = _ceiling_by_size(records, tag)
+    small = [s for s in c["sizes"] if any(c["small"][lo, s] for lo in ("full_end_s", "off_s"))]
+    clear = [s for s in c["sizes"] if s not in small]
+    pooled = c["pooled"]
+    margins = [v[0] for v in pooled.values()]
+
+    def names(sizes: list[int]) -> str:
+        words = [str(s) for s in sizes]
+        joined = words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+        return joined + " trials per session"
+
+    pooled_small = all(low <= 0 <= high for _, low, high in pooled.values())
+    text = (
+        "With every quantity taken from the truth, the store beats both rivals on two_wells by "
+        f"{min(margins):.1f} to {max(margins):.1f} in log-likelihood pooled over the nine "
+        f"sessions' {c['scored']} scored trials, the two light-off readings giving the range."
+    )
+    if small:
+        text += (
+            f" At {names(small)} the margin is small: a bootstrap interval over the sessions of "
+            "that size includes zero, so even with perfect information the store cannot be "
+            "told from the rivals by per-session switching prediction, and the held-out test "
+            "on real data must be scored pooled across sessions (decision 4, D-112)."
+        )
+    if clear:
+        text += f" At {names(clear)} it is not small."
+    intervals = " and ".join(f"{low:.1f} to {high:.1f}" for _, low, high in pooled.values())
+    text += (
+        " Pooled over all nine sessions the interval "
+        + ("also includes zero" if pooled_small else "excludes zero")
+        + f", {intervals}"
+        + (", so on the toy nine sessions pooled are not enough either." if pooled_small else ".")
+    )
+    return [text, ""]
+
+
 def _ceiling(tag: str) -> list[str]:
-    """The store's ceiling, the error budget's every-step-true row, which opens the report
-    (D-112)."""
-    records = [r for r in _ablation(tag) if r["route"] == "A-plus"]
-    if not records:
+    """The ceiling by trials per session, the error budget's every-step-true row (D-112)."""
+    records = _ablation(tag)
+    if not any(r["route"] == "A-plus" for r in records):
         return []
-    rows, margins, scored = [], [], 0
-    for light_off in ("full_end_s", "off_s"):
-        for cells in BUDGET_CELLS:
-            runs = {r["name"]: r for r in _budget(records, "A-plus", light_off, cells)}
-            if "true to 7" not in runs:
-                continue
-            ll = runs["true to 7"]["log_likelihood"]
-            margin = ll["store"] - max(ll[m] for m in MODELS[1:])
-            margins.append(margin)
-            scored = runs["true to 7"]["trials"]
-            rows.append(
-                [LIGHT[light_off], cells, *(f"{ll[m]:.1f}" for m in MODELS), f"{margin:.1f}"]
-            )
-    if not rows:
-        return []
-    sizes = sorted({r["trials"] for r in records})
-    by_size = []
-    for light_off in ("full_end_s", "off_s"):
-        for cells in BUDGET_CELLS:
-            cells_out = []
-            for size in sizes:
-                mine = [
-                    r for r in records
-                    if r["light_off"] == light_off and r["cells"] == cells
-                    and r["trials"] == size and r["configuration"] == "true to 7"
-                ]  # fmt: skip
-                ll = {m: sum(r["models"][m]["log_likelihood"] for r in mine) for m in MODELS}
-                wins = sum(
-                    r["models"]["store"]["log_likelihood"]
-                    > max(r["models"][m]["log_likelihood"] for m in MODELS[1:])
-                    for r in mine
-                )
-                n = sum(len(r["true_class"]) for r in mine)
-                cells_out.append(
-                    f"{ll['store'] - max(ll[m] for m in MODELS[1:]):.1f} over {n} trials, "
-                    f"{wins} of {len(mine)} sessions"
-                )
-            by_size.append([LIGHT[light_off], cells, *cells_out])
+    c = _ceiling_by_size(records, tag)
     return [
-        "## The ceiling (D-112)",
+        "## The ceiling by trials per session (D-112)",
         "",
-        "With every quantity of the switching prediction taken from the truth, the store's "
-        "summed log-likelihood is the best it can do on the toy: the error budget's "
-        "every-step-true row (T-T11), on A-plus's scored trials of the nine two_wells "
-        "sessions, next to the rivals', which keep their own drift and noise fitted on the "
-        f"true positions. Over the {scored} scored trials the ceiling's margin over the best "
-        f"rival is {min(margins):.1f} to {max(margins):.1f}. The ceiling uses no spike, so it "
-        "cannot depend on the cell count, and its two cell counts differ only through the "
-        "forward runs' seeds.",
+        "The error budget's every-step-true row is the best the store can do on the toy "
+        "(T-T11): A-plus's switching prediction with every quantity taken from the truth, on "
+        "the scored trials of the nine two_wells sessions, next to the rivals', which keep "
+        "their own drift and noise fitted on the true positions. The ceiling uses no spike, so "
+        "it is given by trials per session, and each session's log-likelihoods are the mean "
+        "of its two cell counts, which differ only in the forward runs' seeds. The margin is "
+        "small at a session size when the 95% percentile interval of the margin, from "
+        f"{RESAMPLES:,} bootstrap resamples of the sessions of that size, includes zero.",
         "",
         report.table(
             [
                 "Light off at",
-                "Cells",
+                "Trials per session",
+                "Sessions",
+                "Scored trials",
                 "Store",
                 "single_well",
                 "cue_driven",
                 "Margin over the best rival",
+                "95% interval",
+                "Margin",
+                "Sessions the store wins",
             ],
-            rows,
+            c["rows"],
         ),
-        "By session size, the margin summed over the three noise levels, and the sessions in "
-        "which the ceiling beats both rivals:",
-        "",
-        report.table(["Light off at", "Cells", *(f"{size} trials" for size in sizes)], by_size),
-        "Whether a margin counts as small, so that no decoder can make the store convincing at "
-        "that size, is to be ruled (D-112).",
+        "With three sessions of a size, the interval includes zero whenever the store loses one "
+        "session, because one resample in 27 draws that session three times.",
         "",
     ]
 
@@ -807,9 +867,10 @@ def build(tag: str) -> str:
     parts = [
         "# Toy mouse report" + (" (draft)" if tag == "small" else ""),
         "",
-        *_ceiling(tag),
         report.OPENING,
         "",
+        *_ceiling_finding(tag),
+        *_ceiling(tag),
         f"This {source}: {len(sessions)} sessions, one per landscape, trial count and noise "
         f"level, each scored at {len(report.cell_counts(records))} cell counts, {stamp}. It "
         "covers Route A and A-plus, each with light off read at the end of full power and at "

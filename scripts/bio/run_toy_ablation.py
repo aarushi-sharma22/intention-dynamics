@@ -20,7 +20,10 @@ decode_error_small.jsonl.gz.
     uv run python scripts/bio/run_toy_ablation.py --jobs 2 --decoders tuned tuned_filter
 
 With --errors-only, only every decoder's position error is computed and written, without the
-forward runs.
+forward runs. With --noise multi_lag, A-plus's noise, in the error budget and in the filter,
+is the multi-lag sigma of D-110, and every file name gains the suffix _multi_lag.
+
+    uv run python scripts/bio/run_toy_ablation.py --jobs 2 --decoders tuned_filter --noise multi_lag
 """
 
 from __future__ import annotations
@@ -58,27 +61,72 @@ DECODERS = ("linear", "tuned", "tuned_filter")
 
 
 def _decoded(
-    inp: ablation.Inputs, counts: np.ndarray, recovery: list[tuple[int, Any]], light_off: str
-) -> dict[str, tuple[np.ndarray | None, np.ndarray | None] | None]:
+    inp: ablation.Inputs,
+    counts: np.ndarray,
+    recovery: list[tuple[int, Any]],
+    light_off: str,
+    noise: str,
+) -> tuple[dict[str, tuple[np.ndarray | None, np.ndarray | None] | None], dict[str, Any]]:
     """Step 1's positions under each decoder, in the linear projection's units, as the
     positions the dynamics are fitted on and those the scored trials are read from (D-108):
     (None, None) for the linear projection itself, and None for a filter whose dynamics
-    could not be fitted."""
+    could not be fitted. Also the multi-lag diagnostics of the filter's own dynamics."""
     fit = inp.fit
     out = tuned.decode(
         counts, fit.z, inp.side, settings=inp.settings, train=fit.train,
         drift_trials=fit.drift_trials, window=inp.window, starts=inp.starts, go=inp.go,
-        recovery={r: x[light_off] for r, x in recovery},
+        recovery={r: x[light_off] for r, x in recovery}, noise_estimator=noise,
     )  # fmt: skip
-    return {
+    positions: dict[str, tuple[np.ndarray | None, np.ndarray | None] | None] = {
         "linear": (None, None),
         "tuned": (out.ml, None),
         "tuned_filter": None if out.filtered is None else (out.ml, out.filtered),
     }
+    return positions, out.dynamics.noise_lags
 
 
-def _session(job: tuple[int, float, str, tuple[str, ...], bool]) -> list[dict[str, Any]]:
-    trials, sigma, commit, decoders, errors_only = job
+def _budget_runs(
+    inp_d: ablation.Inputs,
+    decoder: str,
+    noise: str,
+    filter_lags: dict[str, Any],
+    *,
+    outcome: np.ndarray,
+    seeds: list[int],
+    runs: int,
+    base: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """The error budget's fifteen runs for one decoder, as records."""
+    cache: dict[Any, Any] = {}
+    lags = (
+        ablation.dynamics(
+            inp_d, ablation.positions(inp_d, False, False)[0], true_light=False
+        ).noise_lags
+        if noise == "multi_lag"
+        else {}
+    )
+    config = base.pop("config")
+    out = []
+    for name, true in ablation.configurations():
+        shares = ablation.predict_shares(inp_d, true, seeds, cache)
+        record = run_record(
+            config, GRID_SEED, part="error_budget", landscape=LANDSCAPE, decoder=decoder,
+            configuration=name, true_steps=sorted(true), noise_estimator=noise, **base,
+        )  # fmt: skip
+        record["true_class"] = outcome[inp_d.rows].tolist()
+        record["models"] = {
+            m: ablation.scores(shares[m], outcome[inp_d.rows], runs) for m in predict.MODELS
+        }
+        if noise == "multi_lag":
+            record["noise_lags"] = lags
+            if decoder == "tuned_filter":
+                record["filter_noise_lags"] = filter_lags
+        out.append(record)
+    return out
+
+
+def _session(job: tuple[int, float, str, tuple[str, ...], bool, str]) -> list[dict[str, Any]]:
+    trials, sigma, commit, decoders, errors_only, noise = job
     config = load_config()
     plan = Plan(cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma))
     st = plan.settings
@@ -143,45 +191,36 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool]) -> list[dict[st
                 runs=plan.runs, rewind_within=config.outcome.rewind_within,
                 pause_within=config.outcome.pause_within,
             )  # fmt: skip
-            decoded = (
-                {"linear": (None, None)}
+            decoded, filter_lags = (
+                ({"linear": (None, None)}, {})
                 if decoders == ("linear",)
-                else _decoded(inp, counts, recovery, light_off)
+                else _decoded(inp, counts, recovery, light_off, noise)
             )
             variants = {
-                d: replace(inp, decoded=pair[0], decoded_read=pair[1])
+                d: replace(inp, decoded=pair[0], decoded_read=pair[1], noise_estimator=noise)
                 for d, pair in decoded.items()
                 if pair is not None
             }
             if decoders != ("linear",):
                 errors = {d: ablation.decode_error(v) for d, v in variants.items()}
-                noise = {d: ablation.noise_check(v) for d, v in variants.items()}
+                noise_checks = {d: ablation.noise_check(v) for d, v in variants.items()}
                 records.append(
                     run_record(
                         config, GRID_SEED, commit=commit, part="decode_error",
                         landscape=LANDSCAPE, trials=trials, sigma=sigma, cells=k, route=route,
-                        light_off=light_off, errors=errors, noise=noise,
+                        light_off=light_off, errors=errors, noise=noise_checks,
+                        noise_estimator=noise,
                     )
                 )  # fmt: skip
             for decoder in () if errors_only else decoders:
-                if decoder not in variants:
-                    continue
-                inp_d = variants[decoder]
-                cache: dict[Any, Any] = {}
-                for name, true in ablation.configurations():
-                    shares = ablation.predict_shares(inp_d, true, forward_seeds, cache)
-                    record = run_record(
-                        config, GRID_SEED, commit=commit, part="error_budget",
-                        landscape=LANDSCAPE, trials=trials, sigma=sigma, cells=k, route=route,
-                        light_off=light_off, decoder=decoder, configuration=name,
-                        true_steps=sorted(true),
+                if decoder in variants:
+                    records += _budget_runs(
+                        variants[decoder], decoder, noise, filter_lags, outcome=session.outcome,
+                        seeds=forward_seeds, runs=plan.runs, base=dict(
+                            config=config, commit=commit, trials=trials, sigma=sigma, cells=k,
+                            route=route, light_off=light_off,
+                        ),
                     )  # fmt: skip
-                    record["true_class"] = session.outcome[rows].tolist()
-                    record["models"] = {
-                        m: ablation.scores(shares[m], session.outcome[rows], plan.runs)
-                        for m in predict.MODELS
-                    }
-                    records.append(record)
     return records
 
 
@@ -215,6 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--decoders", nargs="+", choices=DECODERS, default=["linear"])
     ap.add_argument("--errors-only", action="store_true")
+    ap.add_argument("--noise", choices=("one_bin", "multi_lag"), default="one_bin")
     args = ap.parse_args(argv)
     decoders = DECODERS if args.errors_only else tuple(d for d in DECODERS if d in args.decoders)
     config = load_config()
@@ -223,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         print("the tree has uncommitted changes: commit first, so the records name the code")
         return 1
     jobs = [
-        (t, s, commit, decoders, args.errors_only)
+        (t, s, commit, decoders, args.errors_only, args.noise)
         for t, s in product(config.grid.trials, config.grid.sigma)
     ]
     started = time.time()
@@ -243,6 +283,8 @@ def main(argv: list[str] | None = None) -> int:
             name = f"ablation_small_{r['route']}"
         else:
             name = f"ablation_small_{r['route']}_{r['decoder']}"
+        if args.noise != "one_bin":
+            name += f"_{args.noise}"
         groups.setdefault(name, []).append(r)
     for name, rows in groups.items():
         with gzip.open(args.out / f"{name}.jsonl.gz", "wt", encoding="utf-8") as out:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from intention.bio.toy.routes import projection
 
@@ -44,3 +45,47 @@ def test_no_sigma_when_the_variance_does_not_grow_with_lag() -> None:
     z = rng.normal(size=(500, 12))  # white noise only, no walk
     out = projection.multi_lag_noise(z, np.ones(z.shape, dtype=bool), bin_s=BIN_S)
     assert out["slope"] < 0.01
+
+
+def _two_wells(trials: int, sigma: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Positions in the toy's two wells, drift z - z^3, at 50 ms steps for 3 s."""
+    rng = np.random.default_rng(seed)
+    z = np.zeros((trials, 60))
+    z[:, 0] = rng.choice([-1.0, 1.0], trials)
+    for k in range(1, 60):
+        drift = z[:, k - 1] - z[:, k - 1] ** 3
+        z[:, k] = z[:, k - 1] + drift * BIN_S + sigma * np.sqrt(BIN_S) * rng.normal(size=trials)
+    return z, np.where(z[:, -1] >= 0, 1, -1).astype(np.int8)
+
+
+def test_the_multi_lag_estimator_sets_every_models_noise() -> None:
+    z, side = _two_wells(400, 0.3, 5)
+    starts = np.arange(60, dtype=float) * BIN_S
+    kwargs = {
+        "settings": projection.Settings(bin_s=BIN_S),
+        "train": np.arange(100),
+        "drift_trials": np.arange(100, 400),
+        "window": starts >= 3.0 - 0.6 - 1e-9,
+        "starts": starts,
+        "go": 3.0,
+    }
+    fit = projection.fit_on_positions(z, side, noise_estimator="multi_lag", **kwargs)  # type: ignore[arg-type]
+    assert fit.ok
+    sigma = fit.noise_lags["sigma"]
+    assert abs(sigma - 0.3) < 0.06
+    assert fit.pooled_noise == sigma
+    assert np.allclose(fit.noise_at(np.linspace(-1, 1, 5)), sigma)
+    assert fit.noise_lags["ratio"] == fit.noise_lags["intercept"] / fit.noise_lags["slope"]
+    one_bin = projection.fit_on_positions(z, side, **kwargs)  # type: ignore[arg-type]
+    assert one_bin.noise_lags == {} and one_bin.pooled_noise != sigma
+
+
+def test_an_unknown_noise_estimator_is_refused() -> None:
+    z, side = _two_wells(200, 0.3, 6)
+    starts = np.arange(60, dtype=float) * BIN_S
+    with pytest.raises(ValueError, match="noise estimator"):
+        projection.fit_on_positions(
+            z, side, settings=projection.Settings(bin_s=BIN_S), train=np.arange(50),
+            drift_trials=np.arange(50, 200), window=starts >= 2.4 - 1e-9, starts=starts,
+            go=3.0, noise_estimator="two_bin",
+        )  # fmt: skip

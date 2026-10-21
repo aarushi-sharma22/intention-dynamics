@@ -101,12 +101,13 @@ def decode(
     starts: Array,
     go: float,
     recovery: Mapping[int, float],
+    noise_estimator: str = "one_bin",
 ) -> Decode:
     """The tuned decode from base-bin ``counts`` of shape (cells, trials, bins) and Route A's
     projection ``z`` at the route's bin width: tuning curves on the training trials' bins up
     to the go cue, the maximum-likelihood positions, A-plus's dynamics fitted on them with
-    ``recovery`` as its silenced trials' light off, and the filtered positions, None when
-    those dynamics cannot be fitted."""
+    ``recovery`` as its silenced trials' light off and ``noise_estimator`` as its noise
+    (D-110), and the filtered positions, None when those dynamics cannot be fitted."""
     st = settings
     binned = coarsen(counts, round(st.bin_s / BASE_BIN_S))
     cols = np.flatnonzero(starts + st.bin_s <= go + 1e-9)
@@ -115,7 +116,7 @@ def decode(
     ml = ml_decode(curves, loglik)
     own = projection.fit_on_positions(
         ml, side, settings=st, train=train, drift_trials=drift_trials, window=window,
-        starts=starts, go=go, recovery=recovery,
+        starts=starts, go=go, recovery=recovery, noise_estimator=noise_estimator,
     )  # fmt: skip
     filtered = (
         forward_filter(curves.grid, loglik, own.drift_at, own.noise_at, st.bin_s)

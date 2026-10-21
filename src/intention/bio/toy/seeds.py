@@ -18,6 +18,7 @@ TAGS = {
     "laser": 6,
     "lifetime": 7,
     "silenced_split": 8,
+    "bootstrap": 10,  # 9 is the Route B branch's minibatch order
 }
 
 

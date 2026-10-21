@@ -1,28 +1,23 @@
 # Toy mouse report (draft)
 
-## The ceiling (D-112)
-
-With every quantity of the switching prediction taken from the truth, the store's summed log-likelihood is the best it can do on the toy: the error budget's every-step-true row (T-T11), on A-plus's scored trials of the nine two_wells sessions, next to the rivals', which keep their own drift and noise fitted on the true positions. Over the 528 scored trials the ceiling's margin over the best rival is 20.5 to 23.5. The ceiling uses no spike, so it cannot depend on the cell count, and its two cell counts differ only through the forward runs' seeds.
-
-| Light off at | Cells | Store | single_well | cue_driven | Margin over the best rival |
-|---|---|---|---|---|---|
-| the end of full power | 100 | -270.3 | -293.7 | -300.3 | 23.5 |
-| the end of full power | 400 | -270.0 | -292.6 | -300.9 | 22.6 |
-| the end of the ramp | 100 | -206.0 | -226.5 | -241.1 | 20.5 |
-| the end of the ramp | 400 | -205.7 | -227.1 | -238.8 | 21.5 |
-
-By session size, the margin summed over the three noise levels, and the sessions in which the ceiling beats both rivals:
-
-| Light off at | Cells | 200 trials | 400 trials | 800 trials |
-|---|---|---|---|---|
-| the end of full power | 100 | -1.3 over 78 trials, 2 of 3 sessions | 2.7 over 150 trials, 2 of 3 sessions | 19.5 over 300 trials, 3 of 3 sessions |
-| the end of full power | 400 | -0.9 over 78 trials, 1 of 3 sessions | 3.0 over 150 trials, 2 of 3 sessions | 19.6 over 300 trials, 2 of 3 sessions |
-| the end of the ramp | 100 | 0.3 over 78 trials, 1 of 3 sessions | 2.3 over 150 trials, 2 of 3 sessions | 17.6 over 300 trials, 2 of 3 sessions |
-| the end of the ramp | 400 | 0.9 over 78 trials, 1 of 3 sessions | 2.3 over 150 trials, 2 of 3 sessions | 18.2 over 300 trials, 2 of 3 sessions |
-
-Whether a margin counts as small, so that no decoder can make the store convincing at that size, is to be ruled (D-112).
-
 Nothing in this report is a result about mice. It describes a simulated brain whose landscape was chosen, run to test the fitting code against a known answer.
+
+With every quantity taken from the truth, the store beats both rivals on two_wells by 21.0 to 23.1 in log-likelihood pooled over the nine sessions' 528 scored trials, the two light-off readings giving the range. At 200, 400 and 800 trials per session the margin is small: a bootstrap interval over the sessions of that size includes zero, so even with perfect information the store cannot be told from the rivals by per-session switching prediction, and the held-out test on real data must be scored pooled across sessions (decision 4, D-112). Pooled over all nine sessions the interval also includes zero, -2.6 to 62.6 and -7.0 to 59.8, so on the toy nine sessions pooled are not enough either.
+
+## The ceiling by trials per session (D-112)
+
+The error budget's every-step-true row is the best the store can do on the toy (T-T11): A-plus's switching prediction with every quantity taken from the truth, on the scored trials of the nine two_wells sessions, next to the rivals', which keep their own drift and noise fitted on the true positions. The ceiling uses no spike, so it is given by trials per session, and each session's log-likelihoods are the mean of its two cell counts, which differ only in the forward runs' seeds. The margin is small at a session size when the 95% percentile interval of the margin, from 1,000 bootstrap resamples of the sessions of that size, includes zero.
+
+| Light off at | Trials per session | Sessions | Scored trials | Store | single_well | cue_driven | Margin over the best rival | 95% interval | Margin | Sessions the store wins |
+|---|---|---|---|---|---|---|---|---|---|---|
+| the end of full power | 200 | 3 | 78 | -38.0 | -37.0 | -37.0 | -1.0 | -5.7 to 1.8 | small | 1 of 3 |
+| the end of full power | 400 | 3 | 150 | -74.1 | -78.6 | -76.9 | 2.9 | -7.2 to 7.2 | small | 2 of 3 |
+| the end of full power | 800 | 3 | 300 | -158.1 | -177.6 | -186.7 | 19.6 | -0.1 to 50.8 | small | 2 of 3 |
+| the end of the ramp | 200 | 3 | 78 | -25.4 | -26.0 | -27.1 | 0.6 | -2.6 to 4.3 | small | 1 of 3 |
+| the end of the ramp | 400 | 3 | 150 | -57.4 | -59.9 | -60.3 | 2.5 | -11.1 to 12.3 | small | 2 of 3 |
+| the end of the ramp | 800 | 3 | 300 | -123.0 | -140.9 | -152.5 | 17.9 | -3.8 to 54.9 | small | 2 of 3 |
+
+With three sessions of a size, the interval includes zero whenever the store loses one session, because one resample in 27 draws that session three times.
 
 This draft comes from the --small run: 54 sessions, one per landscape, trial count and noise level, each scored at 6 cell counts, grid seed 0, commit 51ec3d0, config hash aab70fa2b78d259e. It covers Route A and A-plus, each with light off read at the end of full power and at the end of the ramp (D-90). Route B and the full sweep of decision candidates come later, so no decision is recommended yet. Built by `scripts/bio/build_toy_report.py` from `reports/toy/runs/`.
 
