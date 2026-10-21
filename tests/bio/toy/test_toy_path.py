@@ -63,3 +63,21 @@ def test_a_variance_that_is_not_positive_scores_nothing() -> None:
         bin_s=BIN_S,
     )  # fmt: skip
     assert np.isnan(ll)
+
+
+def test_a_side_dependent_drift_is_applied_per_trial() -> None:
+    """The cue-driven rival's drift, as predict.model_of gives it, on flat pairs."""
+    rng = np.random.default_rng(5)
+    z = rng.normal(size=(6, 4))
+    side = np.array([1, -1, 1, -1, 1, -1], dtype=np.int8)
+
+    def drift(x: np.ndarray, s: np.ndarray) -> np.ndarray:
+        out: np.ndarray = np.where(s[:, None] > 0, 2.0, -3.0) * np.ones_like(x)
+        return out
+
+    ll, pairs = ablation.path_log_likelihood(
+        z, np.ones(z.shape, dtype=bool), side=side, drift=drift, variance=0.5, bin_s=BIN_S
+    )
+    mean = z[:, :-1] + np.where(side > 0, 2.0, -3.0)[:, None] * BIN_S
+    expected = -0.5 * (np.log(2 * np.pi * 0.5) + (z[:, 1:] - mean) ** 2 / 0.5)
+    assert pairs == 18 and np.isclose(ll, expected.sum())

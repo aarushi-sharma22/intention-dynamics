@@ -356,7 +356,8 @@ def path_log_likelihood(
     both = usable[:, :-1] & usable[:, 1:]
     rows, cols = np.nonzero(both)
     now, after = z[rows, cols], z[rows, cols + 1]
-    mean = now + drift(now, side[rows]) * bin_s
+    # the models' drifts take positions as trials x runs, with one side per trial
+    mean = now + drift(now[:, None], side[rows])[:, 0] * bin_s
     if variance <= 0:
         return float("nan"), int(rows.size)
     ll = -0.5 * (np.log(2 * np.pi * variance) + (after - mean) ** 2 / variance)
