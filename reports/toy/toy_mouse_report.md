@@ -6,6 +6,21 @@ This draft comes from the --small run: 54 sessions, one per landscape, trial cou
 
 Route A's invented wells, its unobserved ridge and its weak switching prediction, below, are findings about the method, not bugs (T-T01 to T-T03, D-90). A-plus and Route B are the two responses to the unobserved ridge.
 
+## Headline
+
+The store is the right model on two_wells, the landscape fit is adequate, and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats neither. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in seven of the eight cases. The exception is Route A at 400 cells with the light off at the end of full power, where the drift costs a little more. The error-budget section gives every step.
+
+| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Largest other step alone |
+|---|---|---|---|---|---|---|
+| A-plus | the end of full power | 100 | -316.8, -307.5, -307.8 | -270.3, -293.7, -300.3 | 86.7 | drift, 6.2 |
+| A-plus | the end of full power | 400 | -298.3, -286.6, -279.2 | -270.0, -292.6, -300.9 | 12.9 | drift, 7.5 |
+| A-plus | the end of the ramp | 100 | -289.0, -280.1, -277.3 | -206.0, -226.5, -241.1 | 225.1 | light timing, 14.2 |
+| A-plus | the end of the ramp | 400 | -266.2, -250.2, -246.9 | -205.7, -227.1, -238.8 | 86.1 | light timing, 13.7 |
+| A | the end of full power | 100 | -379.6, -309.3, -316.9 | -270.3, -300.0, -289.7 | 86.7 | drift, 29.7 |
+| A | the end of full power | 400 | -364.2, -291.9, -288.7 | -270.0, -299.9, -292.0 | 12.9 | drift, 14.5 |
+| A | the end of the ramp | 100 | -334.5, -280.2, -284.7 | -206.0, -231.1, -225.9 | 225.1 | light timing, 14.2 |
+| A | the end of the ramp | 400 | -316.5, -253.4, -256.7 | -205.7, -232.9, -225.6 | 86.1 | light timing, 13.7 |
+
 ## Methods
 
 Each session simulates the ball by Euler-Maruyama at 1 ms under one of six landscapes, with a quarter of each side's trials silenced under the half_delay protocol and the push strength g = 4.7 (D-84). Each session draws 400 cells, and each cell count draws its own subsample. Route A counts spikes per bin as one Poisson draw whose mean is the rate summed over the bin's 1 ms steps, which has the same distribution as summing the 1 ms counts (D-89). The training trials that build the coding direction are never reused for the drift fit, and every record lists its training split (D-89). The real-data held-out test will need the same separation.

@@ -244,6 +244,54 @@ def _budget_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> Non
     plt.close(fig)
 
 
+def _headline(tag: str) -> list[str]:
+    """The error budget's finding, which heads the report (D-107, T-T11)."""
+    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
+    if not paths:
+        return []
+    records = [r for path in paths for r in _load(path)]
+    out = [
+        "## Headline",
+        "",
+        "The store is the right model on two_wells, the landscape fit is adequate, and the "
+        "position decode from spikes is the limiting step (T-T11, D-107). With every quantity "
+        "of the switching prediction taken from the truth, the store beats both rivals in every "
+        "case below. With every quantity fitted it beats neither. Leaving only the position "
+        "fitted costs more log-likelihood than leaving any other single step fitted in seven of "
+        "the eight cases. The exception is Route A at 400 cells with the light off at the end "
+        "of full power, where the drift costs a little more. The error-budget section gives "
+        "every step.",
+        "",
+        "| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | "
+        "Every step true: store, single_well, cue_driven | Cost of the position alone | "
+        "Largest other step alone |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for route in ("A-plus", "A"):
+        for light_off in ("full_end_s", "off_s"):
+            for cells in BUDGET_CELLS:
+                rows = _budget(records, route, light_off, cells)
+                cumulative = [r for r in rows if r["name"].startswith("true to")]
+                single = {
+                    int(r["name"].split()[1]): r["log_likelihood"]["store"]
+                    for r in rows
+                    if r["name"].endswith("only")
+                }
+                if not cumulative or 1 not in single:
+                    continue
+                fitted, true = cumulative[0]["log_likelihood"], cumulative[-1]["log_likelihood"]
+                cost = {k: true["store"] - v for k, v in single.items()}
+                other = max((k for k in cost if k != 1), key=cost.__getitem__)
+                out.append(
+                    f"| {route} | {LIGHT[light_off]} | {cells} | "
+                    + ", ".join(f"{fitted[m]:.1f}" for m in MODELS)
+                    + " | "
+                    + ", ".join(f"{true[m]:.1f}" for m in MODELS)
+                    + f" | {cost[1]:.1f} | {ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
+                )
+    return [*out, ""]
+
+
 def _budget_section(tag: str, stamp: str) -> list[str]:
     paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
     if not paths:
@@ -369,6 +417,7 @@ def build(tag: str) -> str:
         "below, are findings about the method, not bugs (T-T01 to T-T03, D-90). A-plus and "
         "Route B are the two responses to the unobserved ridge.",
         "",
+        *_headline(tag),
         "## Methods",
         "",
         f"Each session simulates the ball by Euler-Maruyama at 1 ms under one of six "
