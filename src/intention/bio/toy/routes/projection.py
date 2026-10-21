@@ -93,6 +93,7 @@ class Fit:
     side_drift: dict[int, float] = field(default_factory=dict)
     recovery_pairs: int = 0  # A-plus only: pairs from the silenced trials' recovery phases
     noise_lags: dict[str, Any] = field(default_factory=dict)  # the multi-lag estimate, D-110
+    spline_weights: Array = field(default_factory=lambda: np.zeros(0))  # 1 / standard error
 
     @property
     def ok(self) -> bool:
@@ -167,6 +168,24 @@ def one_sided(x: Array, sd_bins: float) -> Array:
         w * padded[..., radius - lag : radius - lag + n] for lag, w in enumerate(weights)
     )
     return out
+
+
+def spline_edf(fit: Fit, step: float = 1e-6) -> float:
+    """The effective degrees of freedom of the store's drift spline (D-116): the trace of the
+    map from the binned drifts to the spline's values at the bin centres, by finite
+    differences through the same smoothing fit, its knots chosen afresh each time."""
+    if fit.spline is None:
+        return float("nan")
+    c, d, w = fit.centres, fit.drift, fit.spline_weights
+    base = fit.spline(c)
+    eps = step * max(1.0, float(np.max(np.abs(d))))
+    trace = 0.0
+    for i in range(c.size):
+        moved = d.copy()
+        moved[i] += eps
+        again = UnivariateSpline(c, moved, w=w, k=3, s=float(c.size))
+        trace += float(again(c[i]) - base[i]) / eps
+    return trace
 
 
 def fitting_bins(
@@ -378,6 +397,7 @@ def fit_on_positions(
     return Fit(
         st,
         spline=spline,
+        spline_weights=1.0 / standard_error,
         lo=lo,
         hi=hi,
         stable=stable,

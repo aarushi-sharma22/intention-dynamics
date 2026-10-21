@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.interpolate import UnivariateSpline
 
 from intention.bio.toy import ablation
+from intention.bio.toy.routes import projection
 
 BIN_S = 0.02
 
@@ -81,3 +83,33 @@ def test_a_side_dependent_drift_is_applied_per_trial() -> None:
     mean = z[:, :-1] + np.where(side > 0, 2.0, -3.0)[:, None] * BIN_S
     expected = -0.5 * (np.log(2 * np.pi * 0.5) + (z[:, 1:] - mean) ** 2 / 0.5)
     assert pairs == 18 and np.isclose(ll, expected.sum())
+
+
+def test_only_pairs_starting_inside_the_band_count() -> None:
+    z = np.tile(np.linspace(-1, 1, 30), (4, 1))
+    usable = np.ones(z.shape, dtype=bool)
+    side = np.ones(4, dtype=np.int8)
+    _, pairs = ablation.path_log_likelihood(
+        z, usable, side=side, drift=lambda x, s: 0 * x, variance=0.01, bin_s=BIN_S,
+        inside=(-0.5, 0.5),
+    )  # fmt: skip
+    starts = np.linspace(-1, 1, 30)[:-1]
+    assert pairs == 4 * int(np.sum((starts >= -0.5) & (starts <= 0.5)))
+
+
+def test_the_spline_edf_runs_from_a_cubic_to_interpolation() -> None:
+    rng = np.random.default_rng(6)
+    c = np.linspace(-1, 1, 25)
+    d = c - c**3 + rng.normal(0, 0.3, c.size)
+
+    def edf(weight: float) -> float:
+        w = np.full(c.size, weight)
+        spline = UnivariateSpline(c, d, w=w, k=3, s=float(c.size))
+        fit = projection.Fit(
+            projection.Settings(), centres=c, drift=d, spline=spline, spline_weights=w
+        )
+        return projection.spline_edf(fit)
+
+    assert abs(edf(1e4) - c.size) < 0.5  # tight weights force interpolation
+    assert abs(edf(1e-4) - 4) < 0.5  # loose weights leave one cubic
+    assert 4 < edf(1 / 0.3) < c.size
