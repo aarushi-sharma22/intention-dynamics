@@ -3,7 +3,11 @@
 The prediction rests on seven estimated quantities. Each can be taken as fitted, as the
 pipeline does, or replaced by the toy's truth:
 
-1. position: the decoded projection, or the true position binned like it;
+1. position: the decoded projection, or the true position binned like it. The decode is the
+   linear projection, or with ``decoded`` another decoder's positions in the projection's
+   units, such as the tuned decode of T-T12. With ``decoded_read`` the scored trials are read
+   from other positions than the dynamics are fitted on, the filtered decode of T-T12 whose
+   smoother serves only the read (D-108);
 2. scaling: Route A's rescaling to +1 and -1 on the training trials, or the least-squares map
    onto the true position;
 3. drift: the route's binned drift and spline refitted on the positions in use, with its
@@ -80,22 +84,33 @@ class Inputs:
     runs: int
     rewind_within: float
     pause_within: float
+    decoded: Array | None = None  # step 1's positions from another decoder (T-T12)
+    decoded_read: Array | None = None  # its positions for the read, if smoothed (D-108)
 
 
-def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> Array:
-    """The positions in use after steps 1 and 2."""
+def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> tuple[Array, Array]:
+    """The positions in use after steps 1 and 2, first those the dynamics are fitted on and
+    then those the scored trials are read from. They differ only for a decoder whose read
+    is smoothed (D-108), and step 2's map is the same for both."""
     fit = inp.fit
     a, b = fit.scale
-    raw = inp.z_true if true_position else (fit.z - b) / a
+    linear = inp.decoded is None
+    if true_position:
+        raw = read = inp.z_true
+    elif inp.decoded is None:
+        raw = read = (fit.z - b) / a
+    else:
+        raw = inp.decoded
+        read = raw if inp.decoded_read is None else inp.decoded_read
     cols = np.flatnonzero(inp.window)
     drift = np.ix_(fit.drift_trials, cols)
     if true_scaling:
         if true_position:
-            return inp.z_true
+            return inp.z_true, inp.z_true
         c, d = score.axis_map(raw[drift], inp.z_true[drift])  # z_true = c + d * raw
-        return c + d * raw
-    if not true_position:
-        return fit.z
+        return c + d * raw, c + d * read
+    if not true_position and linear:
+        return fit.z, fit.z
     end = (inp.starts >= inp.go - inp.settings.end_s - 1e-9) & (
         inp.starts + inp.settings.bin_s <= inp.go + 1e-9
     )
@@ -103,7 +118,12 @@ def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> Array:
     right = fit.train[inp.side[fit.train] == 1]
     left = fit.train[inp.side[fit.train] == -1]
     m_right, m_left = float(tail[right].mean()), float(tail[left].mean())
-    return (2.0 * raw - (m_right + m_left)) / (m_right - m_left)
+
+    def rule(x: Array) -> Array:
+        out: Array = (2.0 * x - (m_right + m_left)) / (m_right - m_left)
+        return out
+
+    return rule(raw), rule(read)
 
 
 def _timing(inp: Inputs, true_light: bool) -> tuple[Array, Array]:
@@ -176,14 +196,20 @@ def forward(
     return z
 
 
+def read_window(t_off: float, *, bin_s: float, read_s: float, n_bins: int) -> tuple[int, int]:
+    """The first and last bin of the read after light off at ``t_off``, as the pipeline
+    reads them: from the bin holding light off to the bin holding light off plus read_s."""
+    first = _bin_of(t_off, bin_s, n_bins)
+    return first, (_bin_of(t_off + read_s - 1e-9, bin_s, n_bins) if read_s else first)
+
+
 def _reads(inp: Inputs, w: Array, off: Array, onset: Array) -> tuple[list[float], list[float]]:
     """Each scored trial's start, the mean over the read window after light off, and its
     position at light onset, as the pipeline reads them."""
     n_bins, bin_s = w.shape[1], inp.settings.bin_s
     start, at_onset = [], []
     for row, t_off, t_on in zip(inp.rows.tolist(), off.tolist(), onset.tolist(), strict=True):
-        first = _bin_of(t_off, bin_s, n_bins)
-        last = _bin_of(t_off + inp.read_s - 1e-9, bin_s, n_bins) if inp.read_s else first
+        first, last = read_window(t_off, bin_s=bin_s, read_s=inp.read_s, n_bins=n_bins)
         start.append(float(w[row, first : last + 1].mean()))
         at_onset.append(float(w[row, _bin_of(t_on, bin_s, n_bins)]))
     return start, at_onset
@@ -205,22 +231,22 @@ def predict_shares(
     ``true`` taken from the truth."""
     key = (1 in true, 2 in true)
     if key not in cache:
-        w = positions(inp, *key)
+        w, w_read = positions(inp, *key)
         cols = np.flatnonzero(inp.window)
         drift_cells = np.ix_(inp.fit.drift_trials, cols)
         alpha, beta = score.axis_map(inp.z_true[drift_cells], w[drift_cells])
-        cache[key] = (w, alpha, beta)
-    w, alpha, beta = cache[key]
+        cache[key] = (w, w_read, alpha, beta)
+    w, w_read, alpha, beta = cache[key]
     dyn_key = (*key, 5 in true and inp.route == "A-plus")
     if dyn_key not in cache:
-        same = not key[0] and not key[1] and not dyn_key[2]
+        same = not key[0] and not key[1] and not dyn_key[2] and inp.decoded is None
         cache[dyn_key] = inp.fit if same else dynamics(inp, w, 5 in true)
     dyn: projection.Fit = cache[dyn_key]
 
     off, onset = _timing(inp, 5 in true)
-    start, at_onset = _reads(inp, w, off, onset)
+    start, at_onset = _reads(inp, w_read, off, onset)
     side = inp.side[inp.rows]
-    origin = w[inp.rows, 0]
+    origin = w_read[inp.rows, 0]
     wall = sorted((alpha - beta * inp.z_bound, alpha + beta * inp.z_bound))
     scale = abs(beta)
 
@@ -256,6 +282,23 @@ def predict_shares(
         shares = [is_rewind, is_pause, rest & (after == before), rest & (after != before)]
         out[model] = np.stack([x.mean(axis=1) for x in shares], axis=1)
     return out
+
+
+def decode_error(inp: Inputs) -> dict[str, float]:
+    """The root mean square error of step 1's positions, mapped onto the true position by the
+    least-squares line of step 2's true scaling: the positions the dynamics are fitted on,
+    over the drift trials' late-delay bins, and the positions read, at the scored trials'
+    reads after the measured light off."""
+    w, w_read = positions(inp, true_position=False, true_scaling=True)
+    cols = np.flatnonzero(inp.window)
+    cells = np.ix_(inp.fit.drift_trials, cols)
+    off, onset = _timing(inp, true_light=False)
+    fitted, _ = _reads(inp, w_read, off, onset)
+    truth, _ = _reads(inp, inp.z_true, off, onset)
+    return {
+        "late_delay": float(np.sqrt(np.mean((w[cells] - inp.z_true[cells]) ** 2))),
+        "read": float(np.sqrt(np.mean((np.array(fitted) - np.array(truth)) ** 2))),
+    }
 
 
 def calibration_slope(p: Array, switched: npt.NDArray[np.bool_], runs: int) -> float | None:

@@ -244,59 +244,165 @@ def _budget_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> Non
     plt.close(fig)
 
 
+DECODERS = {
+    "linear": "linear projection",
+    "tuned": "tuned decode",
+    "tuned_filter": "tuned decode, filtered",
+}
+
+
+def _ablation(tag: str, decoder: str = "linear") -> list[dict[str, Any]]:
+    """The error budget's records whose step 1 used ``decoder``. The first run, before T-T12,
+    names no decoder and used the linear projection."""
+    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
+    return [r for path in paths for r in _load(path) if r.get("decoder", "linear") == decoder]
+
+
+def _decoder_section(tag: str) -> list[str]:
+    """The cost of step 1 under each decoder of A-plus (T-T12, D-107)."""
+    by = {d: _ablation(tag, d) for d in DECODERS}
+    if not by["tuned"]:
+        return []
+    error_path = RUNS / f"decode_error_{tag}.jsonl.gz"
+    errors = _load(error_path) if error_path.exists() else []
+    commits = sorted({r["commit"][:7] for d in DECODERS for r in by[d]})
+    cost_rows, fitted_rows, error_rows = [], [], []
+    for light_off in ("full_end_s", "off_s"):
+        for cells in BUDGET_CELLS:
+            costs, fitted = [], []
+            for d in DECODERS:
+                rows = {r["name"]: r for r in _budget(by[d], "A-plus", light_off, cells)}
+                if "true to 7" not in rows or "fitted 1 only" not in rows:
+                    costs.append("none")
+                    fitted.append("none")
+                    continue
+                true = rows["true to 7"]["log_likelihood"]["store"]
+                costs.append(f"{true - rows['fitted 1 only']['log_likelihood']['store']:.1f}")
+                ll = rows["true to 0"]["log_likelihood"]
+                beats = "yes" if ll["store"] > max(ll[m] for m in MODELS[1:]) else "no"
+                fitted.append(", ".join(f"{ll[m]:.1f}" for m in MODELS) + f" ({beats})")
+            label = [LIGHT[light_off], cells]
+            cost_rows.append([*label, *costs])
+            fitted_rows.append([*label, *fitted])
+            mine = [e for e in errors if e["light_off"] == light_off and e["cells"] == cells]
+            if mine:
+                error_rows.append(
+                    label
+                    + [
+                        "{:.3f}, {:.3f}".format(
+                            np.mean([e["errors"][d]["read"] for e in mine if d in e["errors"]]),
+                            np.mean(
+                                [e["errors"][d]["late_delay"] for e in mine if d in e["errors"]]
+                            ),
+                        )
+                        for d in DECODERS
+                    ]
+                )
+    names = [DECODERS[d] for d in DECODERS]
+    out = [
+        "### A second position decoder for A-plus (T-T12)",
+        "",
+        "The tuned decode keeps Route A's linear projection as its initial estimate. Per cell, "
+        "the tuning curve is the mean rate in a bin against the bin's projected position over "
+        "every bin of the training trials from sample onset to the go cue, smoothed in "
+        "position by a Gaussian kernel of standard deviation 0.1 in the projection's units, "
+        "where the training trials' ends sit at +1 and -1, and floored at 0.1 Hz. Each bin's "
+        "position is the value on a grid of 401 positions, spanning the 0.5th to 99.5th "
+        "percentile of the training bins' projected positions, that maximises the Poisson "
+        "likelihood of the bin's raw counts under the curves. The filtered decode adds the "
+        "temporal smoother: the same likelihoods filtered forward in time, so that each bin's "
+        "position uses that bin and earlier ones and never a later bin, which would carry the "
+        "trial's outcome into the read after light off. Its step from one bin to the next is "
+        "Gaussian with the drift and noise of A-plus fitted on the tuned decode, the first "
+        "bin's prior is flat, and the position is the posterior mean "
+        "(`intention.bio.toy.routes.tuned`). Under either decoder the fitted scaling applies "
+        "Route A's rescaling rule to the decoded positions, and the fitted drift and noise "
+        "are refitted on them.",
+        "",
+        "The cost of step 1 is the store's summed log-likelihood with every step true less "
+        "its log-likelihood with only the position fitted, on A-plus's scored trials of the "
+        "nine two_wells sessions.",
+        "",
+        report.table(["Light off at", "Cells", *names], cost_rows),
+        "With every step fitted, the store's summed log-likelihood next to single_well's and "
+        "cue_driven's under each decoder, and whether the store beats both:",
+        "",
+        report.table(["Light off at", "Cells", *names], fitted_rows),
+    ]
+    if error_rows:
+        out += [
+            "Position error of each decoder after step 2's least-squares map onto the true "
+            "position, as the mean over the nine sessions of each session's root mean square "
+            "error, first at the scored trials' reads after the measured light off and then "
+            "over the drift trials' late-delay bins:",
+            "",
+            report.table(["Light off at", "Cells", *names], error_rows),
+        ]
+    out += [f"Records at commit {', '.join(commits)}.", ""]
+    return out
+
+
 def _headline(tag: str) -> list[str]:
     """The error budget's finding, which heads the report (D-107, T-T11)."""
-    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
-    if not paths:
+    records = _ablation(tag)
+    if not records:
         return []
-    records = [r for path in paths for r in _load(path)]
-    out = [
-        "## Headline",
-        "",
-        "The store is the right model on two_wells, the landscape fit is adequate, and the "
-        "position decode from spikes is the limiting step (T-T11, D-107). With every quantity "
-        "of the switching prediction taken from the truth, the store beats both rivals in every "
-        "case below. With every quantity fitted it beats neither. Leaving only the position "
-        "fitted costs more log-likelihood than leaving any other single step fitted in seven of "
-        "the eight cases. The exception is Route A at 400 cells with the light off at the end "
-        "of full power, where the drift costs a little more. The error-budget section gives "
-        "every step.",
-        "",
-        "| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | "
-        "Every step true: store, single_well, cue_driven | Cost of the position alone | "
-        "Largest other step alone |",
-        "|---|---|---|---|---|---|---|",
-    ]
+    rows: list[str] = []
+    drift: dict[str, list[float]] = {"A-plus": [], "A": []}
     for route in ("A-plus", "A"):
         for light_off in ("full_end_s", "off_s"):
             for cells in BUDGET_CELLS:
-                rows = _budget(records, route, light_off, cells)
-                cumulative = [r for r in rows if r["name"].startswith("true to")]
+                runs = _budget(records, route, light_off, cells)
+                cumulative = [r for r in runs if r["name"].startswith("true to")]
                 single = {
                     int(r["name"].split()[1]): r["log_likelihood"]["store"]
-                    for r in rows
+                    for r in runs
                     if r["name"].endswith("only")
                 }
-                if not cumulative or 1 not in single:
+                if not cumulative or not {1, 3} <= set(single):
                     continue
                 fitted, true = cumulative[0]["log_likelihood"], cumulative[-1]["log_likelihood"]
                 cost = {k: true["store"] - v for k, v in single.items()}
                 other = max((k for k in cost if k != 1), key=cost.__getitem__)
-                out.append(
+                drift[route].append(cost[3])
+                rows.append(
                     f"| {route} | {LIGHT[light_off]} | {cells} | "
                     + ", ".join(f"{fitted[m]:.1f}" for m in MODELS)
                     + " | "
                     + ", ".join(f"{true[m]:.1f}" for m in MODELS)
-                    + f" | {cost[1]:.1f} | {ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
+                    + f" | {cost[1]:.1f} | {cost[3]:.1f} | "
+                    f"{ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
                 )
-    return [*out, ""]
+    if not drift["A-plus"] or not drift["A"]:
+        return []
+    return [
+        "## Headline",
+        "",
+        "The store is the right model on two_wells, the landscape fit is adequate (leaving "
+        f"only the drift fitted costs A-plus {min(drift['A-plus']):.1f} to "
+        f"{max(drift['A-plus']):.1f} in log-likelihood against up to {max(drift['A']):.1f} "
+        "for Route A, evidence for A-plus), and the position decode from spikes is the "
+        "limiting step (T-T11, D-107). With every quantity of the switching prediction "
+        "taken from the truth, the store beats both rivals in every case below. With every "
+        "quantity fitted it beats neither. Leaving only the position fitted costs more "
+        "log-likelihood than leaving any other single step fitted in seven of the eight "
+        "cases. The exception is Route A at 400 cells with the light off at the end of full "
+        "power, where the drift costs a little more. The error-budget section gives every "
+        "step.",
+        "",
+        "| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | "
+        "Every step true: store, single_well, cue_driven | Cost of the position alone | "
+        "Cost of the drift alone | Largest step alone other than the position |",
+        "|---|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
 
 
 def _budget_section(tag: str, stamp: str) -> list[str]:
-    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
-    if not paths:
+    records = _ablation(tag)
+    if not records:
         return []
-    records = [r for path in paths for r in _load(path)]
     commits = sorted({r["commit"] for r in records})
     stamp = f"grid seed 0, commit {', '.join(c[:7] for c in commits)}, config hash " + ", ".join(
         sorted({r["config_hash"] for r in records})
@@ -330,7 +436,7 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
                         *_budget_table(rows),
                         "",
                     ]
-    return out
+    return [*out, *_decoder_section(tag)]
 
 
 def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:

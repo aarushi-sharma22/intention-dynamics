@@ -8,18 +8,18 @@ Route A's invented wells, its unobserved ridge and its weak switching prediction
 
 ## Headline
 
-The store is the right model on two_wells, the landscape fit is adequate, and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats neither. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in seven of the eight cases. The exception is Route A at 400 cells with the light off at the end of full power, where the drift costs a little more. The error-budget section gives every step.
+The store is the right model on two_wells, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats neither. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in seven of the eight cases. The exception is Route A at 400 cells with the light off at the end of full power, where the drift costs a little more. The error-budget section gives every step.
 
-| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Largest other step alone |
-|---|---|---|---|---|---|---|
-| A-plus | the end of full power | 100 | -316.8, -307.5, -307.8 | -270.3, -293.7, -300.3 | 86.7 | drift, 6.2 |
-| A-plus | the end of full power | 400 | -298.3, -286.6, -279.2 | -270.0, -292.6, -300.9 | 12.9 | drift, 7.5 |
-| A-plus | the end of the ramp | 100 | -289.0, -280.1, -277.3 | -206.0, -226.5, -241.1 | 225.1 | light timing, 14.2 |
-| A-plus | the end of the ramp | 400 | -266.2, -250.2, -246.9 | -205.7, -227.1, -238.8 | 86.1 | light timing, 13.7 |
-| A | the end of full power | 100 | -379.6, -309.3, -316.9 | -270.3, -300.0, -289.7 | 86.7 | drift, 29.7 |
-| A | the end of full power | 400 | -364.2, -291.9, -288.7 | -270.0, -299.9, -292.0 | 12.9 | drift, 14.5 |
-| A | the end of the ramp | 100 | -334.5, -280.2, -284.7 | -206.0, -231.1, -225.9 | 225.1 | light timing, 14.2 |
-| A | the end of the ramp | 400 | -316.5, -253.4, -256.7 | -205.7, -232.9, -225.6 | 86.1 | light timing, 13.7 |
+| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Cost of the drift alone | Largest step alone other than the position |
+|---|---|---|---|---|---|---|---|
+| A-plus | the end of full power | 100 | -316.8, -307.5, -307.8 | -270.3, -293.7, -300.3 | 86.7 | 6.2 | drift, 6.2 |
+| A-plus | the end of full power | 400 | -298.3, -286.6, -279.2 | -270.0, -292.6, -300.9 | 12.9 | 7.5 | drift, 7.5 |
+| A-plus | the end of the ramp | 100 | -289.0, -280.1, -277.3 | -206.0, -226.5, -241.1 | 225.1 | 5.3 | light timing, 14.2 |
+| A-plus | the end of the ramp | 400 | -266.2, -250.2, -246.9 | -205.7, -227.1, -238.8 | 86.1 | 4.7 | light timing, 13.7 |
+| A | the end of full power | 100 | -379.6, -309.3, -316.9 | -270.3, -300.0, -289.7 | 86.7 | 29.7 | drift, 29.7 |
+| A | the end of full power | 400 | -364.2, -291.9, -288.7 | -270.0, -299.9, -292.0 | 12.9 | 14.5 | drift, 14.5 |
+| A | the end of the ramp | 100 | -334.5, -280.2, -284.7 | -206.0, -231.1, -225.9 | 225.1 | 11.5 | light timing, 14.2 |
+| A | the end of the ramp | 400 | -316.5, -253.4, -256.7 | -205.7, -232.9, -225.6 | 86.1 | 7.0 | light timing, 13.7 |
 
 ## Methods
 
