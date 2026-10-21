@@ -34,7 +34,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -134,7 +134,8 @@ def _budget_runs(
         shares = ablation.predict_shares(inp_d, true, seeds, cache)
         record = run_record(
             config, grid_seed, part="error_budget", landscape=LANDSCAPE, decoder=decoder,
-            configuration=name, true_steps=sorted(true), noise_estimator=noise, **base,
+            configuration=name, true_steps=sorted(true), noise_estimator=noise,
+            settings=asdict(inp_d.settings), read_s=inp_d.read_s, **base,
         )  # fmt: skip
         record["true_class"] = outcome[inp_d.rows].tolist()
         record["models"] = {
