@@ -57,10 +57,6 @@ def _outcomes(session: Session) -> dict[str, int]:
     return out
 
 
-def _bins(time_s: float, bin_s: float, n_bins: int) -> int:
-    return int(min(max(np.floor(time_s / bin_s + 1e-9), 0), n_bins - 1))
-
-
 @dataclass
 class _Context:
     """What every cell count of one session shares."""
@@ -320,7 +316,6 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> di
     """Predicted class shares of the store and both rivals on the score half's silenced
     trials whose fake trace rule C6 read, scored against each trial's outcome (D-91)."""
     plan, st = ctx.plan, ctx.plan.settings
-    n_bins = fit.z.shape[1]
     scored = set(ctx.halves["score"])
     read = [(int(r), x) for r, x in zip(ctx.silenced_rows, ctx.lights, strict=True)]
     read = [(r, x) for r, x in read if r in scored]
@@ -329,12 +324,9 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> di
     rows = np.array([r for r, _ in read], dtype=np.int64)
     off = np.array([x[light_off] for _, x in read if not isinstance(x, str)])
     onset = np.array([x["onset_s"] for _, x in read if not isinstance(x, str)])
-    start, at_onset = [], []
-    for row, t_off, t_on in zip(rows.tolist(), off.tolist(), onset.tolist(), strict=True):
-        first = _bins(t_off, st.bin_s, n_bins)
-        last = _bins(t_off + plan.read_s - 1e-9, st.bin_s, n_bins) if plan.read_s else first
-        start.append(float(fit.z[row, first : last + 1].mean()))
-        at_onset.append(float(fit.z[row, _bins(t_on, st.bin_s, n_bins)]))
+    start, at_onset, origin = predict.reads(
+        fit.z_read, rows, off, onset, bin_s=st.bin_s, read_s=plan.read_s
+    )  # the one-sided read of D-108
     true = ctx.session.outcome[rows]
     switched = true == "switch"
     cfg = ctx.config
@@ -350,10 +342,10 @@ def _switching(ctx: _Context, fit: projection.Fit, k: int, light_off: str) -> di
         shares, ridge = predict.class_probabilities(
             fit,
             model,
-            np.array(start),
+            start,
             start_s=off,
-            onset=np.array(at_onset),
-            origin=fit.z[rows, 0],
+            onset=at_onset,
+            origin=origin,
             side=ctx.session.side[rows],
             go_s=cfg.trial.sample_s + cfg.trial.delay_s,
             dt=cfg.dt_s,

@@ -251,10 +251,13 @@ DECODERS = {
 }
 
 
-def _ablation(tag: str, decoder: str = "linear") -> list[dict[str, Any]]:
+PRE_D108 = RUNS / "pre_d108"  # the error budget's first run, whose linear reads leaked
+
+
+def _ablation(tag: str, decoder: str = "linear", runs: Path = RUNS) -> list[dict[str, Any]]:
     """The error budget's records whose step 1 used ``decoder``. The first run, before T-T12,
     names no decoder and used the linear projection."""
-    paths = sorted(RUNS.glob(f"ablation_{tag}_*.jsonl.gz"))
+    paths = sorted(runs.glob(f"ablation_{tag}_*.jsonl.gz"))
     return [r for path in paths for r in _load(path) if r.get("decoder", "linear") == decoder]
 
 
@@ -349,6 +352,15 @@ def _headline(tag: str) -> list[str]:
         return []
     rows: list[str] = []
     drift: dict[str, list[float]] = {"A-plus": [], "A": []}
+    position: dict[str, list[float]] = {"before": [], "after": []}
+    earlier = _ablation(tag, runs=PRE_D108)
+
+    def position_cost(runs: list[dict[str, Any]]) -> float | None:
+        named = {r["name"]: r["log_likelihood"]["store"] for r in runs}
+        if "true to 7" not in named or "fitted 1 only" not in named:
+            return None
+        return float(named["true to 7"] - named["fitted 1 only"])
+
     for route in ("A-plus", "A"):
         for light_off in ("full_end_s", "off_s"):
             for cells in BUDGET_CELLS:
@@ -365,13 +377,18 @@ def _headline(tag: str) -> list[str]:
                 cost = {k: true["store"] - v for k, v in single.items()}
                 other = max((k for k in cost if k != 1), key=cost.__getitem__)
                 drift[route].append(cost[3])
+                before = position_cost(_budget(earlier, route, light_off, cells))
+                if before is not None:
+                    position["before"].append(before)
+                    position["after"].append(cost[1])
                 rows.append(
                     f"| {route} | {LIGHT[light_off]} | {cells} | "
                     + ", ".join(f"{fitted[m]:.1f}" for m in MODELS)
                     + " | "
                     + ", ".join(f"{true[m]:.1f}" for m in MODELS)
-                    + f" | {cost[1]:.1f} | {cost[3]:.1f} | "
-                    f"{ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
+                    + f" | {cost[1]:.1f} | "
+                    + ("none" if before is None else f"{before:.1f}")
+                    + f" | {cost[3]:.1f} | {ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
                 )
     if not drift["A-plus"] or not drift["A"]:
         return []
@@ -390,10 +407,25 @@ def _headline(tag: str) -> list[str]:
         "power, where the drift costs a little more. The error-budget section gives every "
         "step.",
         "",
+        *(
+            [
+                "These numbers were recomputed under D-108, which reads the start position "
+                "from bins up to the end of the read window only. The earlier run read it from "
+                "the projection smoothed on both sides, which also weighed the bins after the "
+                "read (T-T13). Leaving only the position fitted cost "
+                f"{min(position['before']):.1f} to {max(position['before']):.1f} then and "
+                f"costs {min(position['after']):.1f} to {max(position['after']):.1f} now, "
+                "row by row in the table.",
+                "",
+            ]
+            if position["before"]
+            else []
+        ),
         "| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | "
         "Every step true: store, single_well, cue_driven | Cost of the position alone | "
-        "Cost of the drift alone | Largest step alone other than the position |",
-        "|---|---|---|---|---|---|---|---|",
+        "Cost of the position alone before D-108 | Cost of the drift alone | "
+        "Largest step alone other than the position |",
+        "|---|---|---|---|---|---|---|---|---|",
         *rows,
         "",
     ]
@@ -425,6 +457,14 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
         f"![Error budget of A-plus's switching prediction. {stamp}](figures/{png.name})",
         "",
     ]
+    pre = OUT / "figures" / f"error_budget_{tag}_pre_d108.png"
+    if pre.exists():
+        out += [
+            f"The earlier figure, [{pre.name}](figures/{pre.name}), predates D-108: its "
+            "linear reads came from the projection smoothed on both sides, which weighed the "
+            "bins after the read window (T-T13). It is kept in the records and not redrawn.",
+            "",
+        ]
     for route in ("A-plus", "A"):
         for light_off in ("full_end_s", "off_s"):
             for cells in BUDGET_CELLS:

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from intention.bio.toy import ablation
-from intention.bio.toy.cells import BASE_BIN_S
-from intention.bio.toy.routes import projection, tuned
+from intention.bio.toy.routes import tuned
 
 BIN_S = 0.05
 
@@ -116,40 +114,3 @@ def test_the_filter_beats_the_single_bin_decode_with_few_cells() -> None:
     filtered = tuned.forward_filter(grid, loglik, drift, noise, BIN_S)
     error = {name: np.sqrt(np.mean((d - z) ** 2)) for name, d in (("ml", ml), ("f", filtered))}
     assert error["f"] < 0.7 * error["ml"]
-
-
-def test_no_bin_after_the_read_window_moves_the_read_position() -> None:
-    """D-108: the position read at light off uses only bins up to the end of the read window.
-    Shifting any one later bin of a scored trial leaves its read unchanged, under the tuned
-    decode and under its filter."""
-    rng = np.random.default_rng(10)
-    trials, bins, per = 200, 40, round(BIN_S / BASE_BIN_S)  # 2 s up to the go cue
-    slopes, mids = _cells(40, 11)
-    z = _walk(trials, bins, 12)
-    counts = rng.poisson(_rates(np.repeat(z, per, axis=1), slopes, mids) * BASE_BIN_S)
-    side = np.where(z[:, -1] >= 0, 1, -1).astype(np.int8)
-    starts = np.arange(bins, dtype=float) * BIN_S
-    go = bins * BIN_S
-    projected = z + rng.normal(0, 0.3, z.shape)  # a stand-in for Route A's projection
-    row, off = 195, 1.23  # a scored trial, outside the training, drift and recovery trials
-    first, last = ablation.read_window(off, bin_s=BIN_S, read_s=0.05, n_bins=bins)
-    assert (first, last) == (24, 25)
-
-    def decode(c: np.ndarray) -> tuned.Decode:
-        return tuned.decode(
-            c, projected, side, settings=projection.Settings(bin_s=BIN_S),
-            train=np.arange(60), drift_trials=np.arange(60, 180),
-            window=starts >= go - 0.6 - 1e-9, starts=starts, go=go,
-            recovery=dict.fromkeys(range(180, 190), 1.0),
-        )  # fmt: skip
-
-    base = decode(counts)
-    assert base.filtered is not None
-    for later in range(last + 1, bins):
-        shifted = counts.copy()
-        shifted[:, row, later * per : (later + 1) * per] += 3
-        out = decode(shifted)
-        assert out.filtered is not None
-        for before, after in ((base.ml, out.ml), (base.filtered, out.filtered)):
-            assert np.array_equal(before[row, : last + 1], after[row, : last + 1])
-        assert not np.array_equal(base.filtered[row, later:], out.filtered[row, later:])

@@ -12,7 +12,8 @@ recover or switch, and the switch probability is the share of runs classified sw
 (D-91). Recover and switch compare the run's side of the reference with the trial's side
 at light onset. The reference is the fitted ridge nearest zero for the store, or zero for
 the rivals and for a store fit without a ridge. Runs start at the measured light off with
-the mean position over the read window that follows it.
+the mean position over the read window that follows it. Every position of a silenced trial
+that the prediction reads comes from bins up to the end of that read window (D-108).
 """
 
 from __future__ import annotations
@@ -28,6 +29,32 @@ from intention.bio.toy.simulate import SILENCED_CLASSES
 Array = npt.NDArray[np.float64]
 MODELS = ("store", "single_well", "cue_driven")
 Drift = Callable[[Array, npt.NDArray[np.int8]], Array]
+
+
+def read_window(t_off: float, *, bin_s: float, read_s: float, n_bins: int) -> tuple[int, int]:
+    """The first and last bin of the read after light off at ``t_off``: from the bin holding
+    light off to the bin holding light off plus read_s."""
+    first = _bin_of(t_off, bin_s, n_bins)
+    return first, (_bin_of(t_off + read_s - 1e-9, bin_s, n_bins) if read_s else first)
+
+
+def _bin_of(t: float, bin_s: float, n_bins: int) -> int:
+    return int(min(max(np.floor(t / bin_s + 1e-9), 0), n_bins - 1))
+
+
+def reads(
+    w: Array, rows: npt.NDArray[np.int64], off: Array, onset: Array, *, bin_s: float, read_s: float
+) -> tuple[Array, Array, Array]:
+    """Each silenced trial's start, the mean position over its read window, its position at
+    light onset and its position at sample onset, from positions ``w`` of shape (trials,
+    bins) whose bins use no later bin, such as Route A's one-sided read (D-108)."""
+    n_bins = w.shape[1]
+    start, at_onset = [], []
+    for row, t_off, t_on in zip(rows.tolist(), off.tolist(), onset.tolist(), strict=True):
+        first, last = read_window(t_off, bin_s=bin_s, read_s=read_s, n_bins=n_bins)
+        start.append(float(w[row, first : last + 1].mean()))
+        at_onset.append(float(w[row, _bin_of(t_on, bin_s, n_bins)]))
+    return np.array(start), np.array(at_onset), w[rows, 0].astype(float)
 
 
 def model_of(fit: Fit, model: str) -> tuple[Drift, Callable[[Array], Array]]:

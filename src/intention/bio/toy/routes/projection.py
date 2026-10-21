@@ -8,6 +8,12 @@ unit length. Every trial is projected onto it, and the projection is rescaled by
 affine map that puts the training trials' mean over the last 100 ms of the delay at +1 on
 right trials and -1 on left trials.
 
+The fit uses that projection, smoothed on both sides. The silenced trials' positions are
+read, for the switching prediction, from a one-sided version of the same smoothing: the
+same Gaussian weights on the current and earlier bins only, renormalised, with the same
+direction and rescaling, so that no bin after the read window enters the read (D-108,
+T-T13).
+
 The training trials are never reused for the drift fit. Drift and noise come from the
 other undisturbed trials, correct and incorrect: the pairs (z_t, z_t+1 - z_t) inside the
 late-delay window, binned by z_t into equal-width bins across the 1st to 99th percentile
@@ -70,6 +76,7 @@ class Fit:
     direction: Array = field(default_factory=lambda: np.zeros(0))
     scale: tuple[float, float] = (np.nan, np.nan)  # z = a * projection + b
     z: Array = field(default_factory=lambda: np.zeros((0, 0)))  # trials x bins
+    z_read: Array = field(default_factory=lambda: np.zeros((0, 0)))  # one-sided, D-108
     centres: Array = field(default_factory=lambda: np.zeros(0))
     drift: Array = field(default_factory=lambda: np.zeros(0))
     noise: Array = field(default_factory=lambda: np.zeros(0))
@@ -145,6 +152,21 @@ def _project(
     return direction, a * projection + b, (a, b)
 
 
+def one_sided(x: Array, sd_bins: float) -> Array:
+    """``x`` smoothed along its last axis by the Gaussian of standard deviation ``sd_bins``
+    that gaussian_filter1d uses, truncated at four standard deviations, on the current and
+    earlier bins only and renormalised, the first bin standing in for the bins before it."""
+    radius = int(4.0 * sd_bins + 0.5)
+    weights = np.exp(-0.5 * (np.arange(radius + 1) / sd_bins) ** 2)
+    weights /= weights.sum()
+    n = x.shape[-1]
+    padded = np.concatenate([np.repeat(x[..., :1], radius, axis=-1), x], axis=-1)
+    out: Array = sum(
+        w * padded[..., radius - lag : radius - lag + n] for lag, w in enumerate(weights)
+    )
+    return out
+
+
 def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array, Array]:
     """Bin centres, drift, noise and pair counts of the bins with enough pairs."""
     lo_q, hi_q = np.percentile(now, [1, 99])
@@ -215,8 +237,8 @@ def fit(
     if abs(per_bin - round(per_bin)) > 1e-9:
         # coarsen sums whole base bins, so any other width would be silently rounded
         raise ValueError(f"bin_s {st.bin_s} is not a whole number of {BASE_BIN_S} s base bins")
-    rates = coarsen(counts, round(per_bin)) / st.bin_s
-    rates = gaussian_filter1d(rates.astype(float), st.smooth_bins, axis=2, mode="nearest")
+    raw = coarsen(counts, round(per_bin)) / st.bin_s
+    rates = gaussian_filter1d(raw.astype(float), st.smooth_bins, axis=2, mode="nearest")
     starts = np.arange(rates.shape[2]) * st.bin_s
     go = sample_s + delay_s
     window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
@@ -228,9 +250,12 @@ def fit(
     if isinstance(projected, str):
         return Fit(st, failure=projected, train=train, drift_trials=drift_trials)
     direction, z, scale = projected
+    a, b = scale
+    z_read = a * one_sided(np.einsum("c,ctb->tb", direction, raw), st.smooth_bins) + b
     return fit_on_positions(
         z, side, settings=st, train=train, drift_trials=drift_trials, window=window,
         starts=starts, go=go, recovery=recovery, direction=direction, scale=scale,
+        z_read=z_read,
     )  # fmt: skip
 
 
@@ -247,11 +272,13 @@ def fit_on_positions(
     recovery: Mapping[int, float] | None = None,
     direction: Array | None = None,
     scale: tuple[float, float] = (np.nan, np.nan),
+    z_read: Array | None = None,
 ) -> Fit:
     """The drift, noise, spline, crossings and rivals of Route A, or A-plus with
     ``recovery``, fitted on given positions, shape (trials, bins). Route A's own fit calls
     this on its rescaled projection, and the error budget calls it on other positions
-    (T-T11)."""
+    (T-T11). ``z_read`` holds the positions the silenced trials are read from, the given
+    positions when it is None (D-108)."""
     st = settings
     direction = np.zeros(0) if direction is None else direction
     cols = np.flatnonzero(window)
@@ -274,6 +301,7 @@ def fit_on_positions(
         "direction": direction,
         "scale": scale,
         "z": z,
+        "z_read": z if z_read is None else z_read,
         "pooled_noise": float(step.std(ddof=1)) / np.sqrt(st.bin_s),
         "side_drift": {s: float(step[owner == s].mean()) / st.bin_s for s in (1, -1)},
         "centres": c,

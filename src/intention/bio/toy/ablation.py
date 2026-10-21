@@ -98,7 +98,7 @@ def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> tuple[Arr
     if true_position:
         raw = read = inp.z_true
     elif inp.decoded is None:
-        raw = read = (fit.z - b) / a
+        raw, read = (fit.z - b) / a, (fit.z_read - b) / a
     else:
         raw = inp.decoded
         read = raw if inp.decoded_read is None else inp.decoded_read
@@ -110,7 +110,7 @@ def positions(inp: Inputs, true_position: bool, true_scaling: bool) -> tuple[Arr
         c, d = score.axis_map(raw[drift], inp.z_true[drift])  # z_true = c + d * raw
         return c + d * raw, c + d * read
     if not true_position and linear:
-        return fit.z, fit.z
+        return fit.z, fit.z_read
     end = (inp.starts >= inp.go - inp.settings.end_s - 1e-9) & (
         inp.starts + inp.settings.bin_s <= inp.go + 1e-9
     )
@@ -155,10 +155,6 @@ def dynamics(inp: Inputs, w: Array, true_light: bool) -> projection.Fit:
     )  # fmt: skip
 
 
-def _bin_of(t: float, bin_s: float, n_bins: int) -> int:
-    return int(min(max(np.floor(t / bin_s + 1e-9), 0), n_bins - 1))
-
-
 def forward(
     start: Array,
     start_s: Array,
@@ -196,23 +192,10 @@ def forward(
     return z
 
 
-def read_window(t_off: float, *, bin_s: float, read_s: float, n_bins: int) -> tuple[int, int]:
-    """The first and last bin of the read after light off at ``t_off``, as the pipeline
-    reads them: from the bin holding light off to the bin holding light off plus read_s."""
-    first = _bin_of(t_off, bin_s, n_bins)
-    return first, (_bin_of(t_off + read_s - 1e-9, bin_s, n_bins) if read_s else first)
-
-
-def _reads(inp: Inputs, w: Array, off: Array, onset: Array) -> tuple[list[float], list[float]]:
-    """Each scored trial's start, the mean over the read window after light off, and its
-    position at light onset, as the pipeline reads them."""
-    n_bins, bin_s = w.shape[1], inp.settings.bin_s
-    start, at_onset = [], []
-    for row, t_off, t_on in zip(inp.rows.tolist(), off.tolist(), onset.tolist(), strict=True):
-        first, last = read_window(t_off, bin_s=bin_s, read_s=inp.read_s, n_bins=n_bins)
-        start.append(float(w[row, first : last + 1].mean()))
-        at_onset.append(float(w[row, _bin_of(t_on, bin_s, n_bins)]))
-    return start, at_onset
+def _reads(inp: Inputs, w: Array, off: Array, onset: Array) -> tuple[Array, Array, Array]:
+    """Each scored trial's start, position at light onset and position at sample onset, as
+    the pipeline reads them (predict.reads)."""
+    return predict.reads(w, inp.rows, off, onset, bin_s=inp.settings.bin_s, read_s=inp.read_s)
 
 
 def _push(inp: Inputs, alpha: float) -> Callable[[float, Array], Array]:
@@ -244,9 +227,8 @@ def predict_shares(
     dyn: projection.Fit = cache[dyn_key]
 
     off, onset = _timing(inp, 5 in true)
-    start, at_onset = _reads(inp, w_read, off, onset)
+    start, at_onset, origin = _reads(inp, w_read, off, onset)
     side = inp.side[inp.rows]
-    origin = w_read[inp.rows, 0]
     wall = sorted((alpha - beta * inp.z_bound, alpha + beta * inp.z_bound))
     scale = abs(beta)
 
@@ -293,11 +275,11 @@ def decode_error(inp: Inputs) -> dict[str, float]:
     cols = np.flatnonzero(inp.window)
     cells = np.ix_(inp.fit.drift_trials, cols)
     off, onset = _timing(inp, true_light=False)
-    fitted, _ = _reads(inp, w_read, off, onset)
-    truth, _ = _reads(inp, inp.z_true, off, onset)
+    fitted = _reads(inp, w_read, off, onset)[0]
+    truth = _reads(inp, inp.z_true, off, onset)[0]
     return {
         "late_delay": float(np.sqrt(np.mean((w[cells] - inp.z_true[cells]) ** 2))),
-        "read": float(np.sqrt(np.mean((np.array(fitted) - np.array(truth)) ** 2))),
+        "read": float(np.sqrt(np.mean((fitted - truth) ** 2))),
     }
 
 
