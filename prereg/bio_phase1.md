@@ -175,12 +175,19 @@ cells, 95% interval 0.8 to 34.7 over 4 sessions, and by 46.4 at 100 cells, 29.1 
 5, and not at 20 cells. On single_well data the store's likelihood ratio over single_well was
 -0.5, -4.3 and 10.3 at 20, 40 and 100 cells, within penalties of 19.9, 25.1 and 27.0. On
 cue_driven data cue_driven beat the best other model by 84.2, 182.8 and 149.8, every
-interval excluding zero. The criterion therefore passes at 40 and 100 cells. With true
-positions and each model fitted on them, the store beat both rivals on two_wells data by 39.5
-to 86.5, while on cue_driven data the store and cue_driven tied, because silenced trials do
-not cross to the other side there and a side-blind spline copies the cue-centred well. The
-cue_driven rival's margin with decoded positions is therefore likely its side variable
-correcting decoding error, which bears on how a win by cue_driven on real data is read.
+interval excluding zero. The criterion therefore passes at 40 and 100 cells and fails at
+20 (D-121). The ceiling for this test is the true-positions column of T-T14, each model
+fitted on the true positions, and not every step true, which is not a ceiling for a binned
+likelihood (D-121). With true positions the store beat both rivals on two_wells data by
+39.5 to 86.5, while on cue_driven data the store and cue_driven tied, because silenced
+trials do not cross to the other side there and a side-blind spline copies the
+cue-centred well.
+
+A stated limit (D-122). A cue_driven win on the primary outcome can arise from the rival's
+side variable correcting decoding error, as the toy showed: cue_driven tied the store with
+true positions and won by 84 to 183 with decoded ones (T-T14). A cue_driven win on real
+data is therefore read together with funnelling and the recovery endpoint, which do not
+depend on the decoder's bias.
 
 Power levels are never pooled for switching (section 3). Whether the path score, which
 reads only bins after light off, pools a session's power levels is open.
@@ -233,7 +240,9 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
   section The noise estimate), not yet fixed. A flagged session stays in the pooled score,
   and the score is also reported without the flagged sessions as a sensitivity analysis
-  (D-119).
+  (D-119). A session whose multi-lag slope is negative has no sigma and is excluded from the
+  pooled score, with its count reported (D-123). On the toy this happened in 4 of the
+  two_wells and single_well session and cell-count pairs at 20 cells and 1 at 40 (T-T16).
 - Toy evidence for the estimator: the noise check of D-110, in which the multi-lag sigma
   was within 25% of the truth in 7 of 9 sessions at 400 cells and 5 of 9 at 100 cells on
   the tuned decode, and in 9 of 9 on true positions (toy report, section The noise
