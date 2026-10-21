@@ -292,11 +292,9 @@ def _decoder_section(tag: str) -> list[str]:
                 error_rows.append(
                     label
                     + [
-                        "{:.3f}, {:.3f}".format(
-                            np.mean([e["errors"][d]["read"] for e in mine if d in e["errors"]]),
-                            np.mean(
-                                [e["errors"][d]["late_delay"] for e in mine if d in e["errors"]]
-                            ),
+                        ", ".join(
+                            f"{np.mean([e['errors'][d][key] for e in mine]):.3f}"
+                            for key in ("read", "late_delay", "pooled_noise")
                         )
                         for d in DECODERS
                     ]
@@ -316,11 +314,14 @@ def _decoder_section(tag: str) -> list[str]:
         "temporal smoother: the same likelihoods filtered forward in time, so that each bin's "
         "position uses that bin and earlier ones and never a later bin, which would carry the "
         "trial's outcome into the read after light off. Its step from one bin to the next is "
-        "Gaussian with the drift and noise of A-plus fitted on the tuned decode, the first "
-        "bin's prior is flat, and the position is the posterior mean "
-        "(`intention.bio.toy.routes.tuned`). Under either decoder the fitted scaling applies "
-        "Route A's rescaling rule to the decoded positions, and the fitted drift and noise "
-        "are refitted on them.",
+        "Gaussian with the drift and noise of A-plus fitted on the unsmoothed tuned decode, "
+        "the first bin's prior is flat, and the position is the posterior mean "
+        "(`intention.bio.toy.routes.tuned`). The filter serves only the read: under both "
+        "tuned decodes the dynamics are fitted on the unsmoothed decode, so they are never "
+        "fitted on positions the filter has shaped (D-108). The fitted scaling applies Route "
+        "A's rescaling rule to the decoded positions. The linear projection is read under "
+        "D-108 as well, from the one-sided version of its smoothing (T-T13), so all three "
+        "columns obey the same read rule.",
         "",
         "The cost of step 1 is the store's summed log-likelihood with every step true less "
         "its log-likelihood with only the position fitted, on A-plus's scored trials of the "
@@ -337,7 +338,12 @@ def _decoder_section(tag: str) -> list[str]:
             "Position error of each decoder after step 2's least-squares map onto the true "
             "position, as the mean over the nine sessions of each session's root mean square "
             "error, first at the scored trials' reads after the measured light off and then "
-            "over the drift trials' late-delay bins:",
+            "over the drift trials' late-delay bins. The late-delay error is that of the "
+            "positions the dynamics are fitted on, which for the filtered decode are the "
+            "unsmoothed tuned decode's. The third number is A-plus's pooled noise fitted on "
+            "those positions, in the true position's units, as the mean over the nine "
+            "sessions, whose true sigma averages "
+            f"{np.mean([e['errors']['linear']['sigma'] for e in errors]):.2f}:",
             "",
             report.table(["Light off at", "Cells", *names], error_rows),
         ]
@@ -355,11 +361,29 @@ def _headline(tag: str) -> list[str]:
     position: dict[str, list[float]] = {"before": [], "after": []}
     earlier = _ablation(tag, runs=PRE_D108)
 
-    def position_cost(runs: list[dict[str, Any]]) -> float | None:
+    exceptions: dict[str, list[str]] = {"before": [], "after": []}
+    cases = true_wins = fitted_beats_any = 0
+
+    def single_costs(runs: list[dict[str, Any]]) -> dict[int, float]:
+        """The store's cost of leaving each step as the only fitted one."""
         named = {r["name"]: r["log_likelihood"]["store"] for r in runs}
-        if "true to 7" not in named or "fitted 1 only" not in named:
+        if "true to 7" not in named:
+            return {}
+        return {
+            k: float(named["true to 7"] - named[f"fitted {k} only"])
+            for k in range(1, len(ablation.STEPS) + 1)
+            if f"fitted {k} only" in named
+        }
+
+    def exception(costs: dict[int, float], label: str) -> str | None:
+        """The case, if leaving another step fitted costs more than the position."""
+        other = max((k for k in costs if k != 1), key=costs.__getitem__)
+        if costs[other] <= costs[1]:
             return None
-        return float(named["true to 7"] - named["fitted 1 only"])
+        return (
+            f"{label}, where the {ablation.STEPS[other - 1]} costs {costs[other]:.1f} and the "
+            f"position {costs[1]:.1f}"
+        )
 
     for route in ("A-plus", "A"):
         for light_off in ("full_end_s", "off_s"):
@@ -377,10 +401,20 @@ def _headline(tag: str) -> list[str]:
                 cost = {k: true["store"] - v for k, v in single.items()}
                 other = max((k for k in cost if k != 1), key=cost.__getitem__)
                 drift[route].append(cost[3])
-                before = position_cost(_budget(earlier, route, light_off, cells))
+                name = "Route A" if route == "A" else route
+                label = f"{name} at {cells} cells with the light off at {LIGHT[light_off]}"
+                cases += 1
+                true_wins += true["store"] > max(true[m] for m in MODELS[1:])
+                fitted_beats_any += fitted["store"] > min(fitted[m] for m in MODELS[1:])
+                if (found := exception(cost, label)) is not None:
+                    exceptions["after"].append(found)
+                earlier_costs = single_costs(_budget(earlier, route, light_off, cells))
+                before = earlier_costs.get(1)
                 if before is not None:
                     position["before"].append(before)
                     position["after"].append(cost[1])
+                    if (found := exception(earlier_costs, label)) is not None:
+                        exceptions["before"].append(found)
                 rows.append(
                     f"| {route} | {LIGHT[light_off]} | {cells} | "
                     + ", ".join(f"{fitted[m]:.1f}" for m in MODELS)
@@ -392,6 +426,23 @@ def _headline(tag: str) -> list[str]:
                 )
     if not drift["A-plus"] or not drift["A"]:
         return []
+
+    def share(n: int) -> str:
+        return "every case" if n == cases else f"{n} of the {cases} cases"
+
+    fitted_text = (
+        "beats neither rival in any case"
+        if fitted_beats_any == 0
+        else f"beats at least one rival in {share(fitted_beats_any)}"
+    )
+
+    def largest(found: list[str]) -> str:
+        if not found:
+            return f"in all {cases} cases"
+        return f"in {cases - len(found)} of the {cases} cases, the exception being " + " and ".join(
+            found
+        )
+
     return [
         "## Headline",
         "",
@@ -400,12 +451,10 @@ def _headline(tag: str) -> list[str]:
         f"{max(drift['A-plus']):.1f} in log-likelihood against up to {max(drift['A']):.1f} "
         "for Route A, evidence for A-plus), and the position decode from spikes is the "
         "limiting step (T-T11, D-107). With every quantity of the switching prediction "
-        "taken from the truth, the store beats both rivals in every case below. With every "
-        "quantity fitted it beats neither. Leaving only the position fitted costs more "
-        "log-likelihood than leaving any other single step fitted in seven of the eight "
-        "cases. The exception is Route A at 400 cells with the light off at the end of full "
-        "power, where the drift costs a little more. The error-budget section gives every "
-        "step.",
+        f"taken from the truth, the store beats both rivals in {share(true_wins)} below. With "
+        f"every quantity fitted it {fitted_text}. Leaving only the position fitted costs more "
+        "log-likelihood than leaving any other single step fitted "
+        f"{largest(exceptions['after'])}. The error-budget section gives every step.",
         "",
         *(
             [
@@ -415,7 +464,8 @@ def _headline(tag: str) -> list[str]:
                 "read (T-T13). Leaving only the position fitted cost "
                 f"{min(position['before']):.1f} to {max(position['before']):.1f} then and "
                 f"costs {min(position['after']):.1f} to {max(position['after']):.1f} now, "
-                "row by row in the table.",
+                "row by row in the table. Before D-108 the position was the largest single "
+                f"cost {largest(exceptions['before'])}.",
                 "",
             ]
             if position["before"]

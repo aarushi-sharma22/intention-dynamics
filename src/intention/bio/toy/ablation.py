@@ -270,7 +270,8 @@ def decode_error(inp: Inputs) -> dict[str, float]:
     """The root mean square error of step 1's positions, mapped onto the true position by the
     least-squares line of step 2's true scaling: the positions the dynamics are fitted on,
     over the drift trials' late-delay bins, and the positions read, at the scored trials'
-    reads after the measured light off."""
+    reads after the measured light off. Also the route's pooled noise fitted on those
+    positions, in the true position's units, against the truth's sigma."""
     w, w_read = positions(inp, true_position=False, true_scaling=True)
     cols = np.flatnonzero(inp.window)
     cells = np.ix_(inp.fit.drift_trials, cols)
@@ -280,6 +281,8 @@ def decode_error(inp: Inputs) -> dict[str, float]:
     return {
         "late_delay": float(np.sqrt(np.mean((w[cells] - inp.z_true[cells]) ** 2))),
         "read": float(np.sqrt(np.mean((fitted - truth) ** 2))),
+        "pooled_noise": float(dynamics(inp, w, true_light=False).pooled_noise),
+        "sigma": inp.sigma,
     }
 
 
