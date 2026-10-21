@@ -18,6 +18,9 @@ decode_error_small.jsonl.gz.
 
     uv run python scripts/bio/run_toy_ablation.py --jobs 4
     uv run python scripts/bio/run_toy_ablation.py --jobs 2 --decoders tuned tuned_filter
+
+With --errors-only, only every decoder's position error is computed and written, without the
+forward runs.
 """
 
 from __future__ import annotations
@@ -74,8 +77,8 @@ def _decoded(
     }
 
 
-def _session(job: tuple[int, float, str, tuple[str, ...]]) -> list[dict[str, Any]]:
-    trials, sigma, commit, decoders = job
+def _session(job: tuple[int, float, str, tuple[str, ...], bool]) -> list[dict[str, Any]]:
+    trials, sigma, commit, decoders, errors_only = job
     config = load_config()
     plan = Plan(cell_counts=tuple(config.grid.cells), sigmas=tuple(config.grid.sigma))
     st = plan.settings
@@ -159,7 +162,7 @@ def _session(job: tuple[int, float, str, tuple[str, ...]]) -> list[dict[str, Any
                         light_off=light_off, errors=errors,
                     )
                 )  # fmt: skip
-            for decoder in decoders:
+            for decoder in () if errors_only else decoders:
                 if decoder not in variants:
                     continue
                 inp_d = variants[decoder]
@@ -210,21 +213,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--decoders", nargs="+", choices=DECODERS, default=["linear"])
+    ap.add_argument("--errors-only", action="store_true")
     args = ap.parse_args(argv)
-    decoders = tuple(d for d in DECODERS if d in args.decoders)
+    decoders = DECODERS if args.errors_only else tuple(d for d in DECODERS if d in args.decoders)
     config = load_config()
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty"):
         print("the tree has uncommitted changes: commit first, so the records name the code")
         return 1
-    jobs = [(t, s, commit, decoders) for t, s in product(config.grid.trials, config.grid.sigma)]
+    jobs = [
+        (t, s, commit, decoders, args.errors_only)
+        for t, s in product(config.grid.trials, config.grid.sigma)
+    ]
     started = time.time()
     records: list[dict[str, Any]] = []
     with ProcessPoolExecutor(args.jobs) as pool:
         for done, rows in enumerate(pool.map(_session, jobs), start=1):
             records += rows
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
-    bad = check_against_pipeline(records) if "linear" in decoders else 0
+    bad = check_against_pipeline(records) if "linear" in decoders and not args.errors_only else 0
     print(f"all-fitted runs that differ from the pipeline's prediction: {bad}")
     args.out.mkdir(parents=True, exist_ok=True)
     groups: dict[str, list[dict[str, Any]]] = {}
