@@ -52,13 +52,14 @@ VARIANTS = (
 )
 #: The decision sweeps, one decision at a time around the current setting (D-104, #119): the
 #: changes to Route A's settings, and the read window of decision 8 in seconds. A 25 ms bin is
-#: not a whole number of the toy's 10 ms base bins and waits for a ruling.
+#: not a whole number of the toy's 10 ms base bins, so 20 ms stands in for it (D-107).
 COMBOS: dict[str, tuple[dict[str, float], float]] = {
     "base": ({}, 0.05),
     "read100": ({}, 0.1),
     "train20": ({"train_fraction": 0.2}, 0.05),
     "window400": ({"window_s": 0.4}, 0.05),
     "bin100": ({"bin_s": 0.1}, 0.05),
+    "bin20": ({"bin_s": 0.02}, 0.05),  # in place of 25 ms, which is not whole base bins (D-107)
 }
 
 
