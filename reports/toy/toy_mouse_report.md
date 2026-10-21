@@ -1221,9 +1221,51 @@ The multi-lag estimate replaces row 4's one-bin noise only if it recovers the tr
 | 400 | the end of the ramp | tuned decode | 0.29, 0.96, 0.64, 0.89, 0.82, 0.95, 0.83, 0.95, 0.85 | 7 of 9 | 2.06 to 7.73 |
 | 400 | the end of the ramp | filtered read | 0.79, 1.03, 0.65, 1.07, 0.78, 0.95, 0.85, 0.92, 0.87 | 8 of 9 | 1.28 to 3.93 |
 
-The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells. Per D-110 the lag-variance curves are reported and the work stops, with no third estimator tried without a ruling.
+The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells. D-113 closes D-110: from the true positions the estimate is within 25% in every session, so the method is sound and the tuned decode's per-bin error at 100 cells is the limit. The multi-lag sigma becomes A-plus's noise estimator, reported with each session's intercept-to-slope ratio, and the error budget under it follows.
 
 ![Lag-variance curves of the noise check. two_wells, grid seed 0, commit 5ed4a79](figures/noise_lags_small.png)
+
+## The error budget under the current instrument (D-113)
+
+Ceiling: with every step true the store beats both rivals by 21.0 to 23.1 pooled over the nine sessions, a margin whose bootstrap interval includes zero at every session size and pooled (D-112, D-113).
+
+The instrument, by the rows it changes (D-111): row 1 is the tuned decode with its forward-filtered read, whose filter now steps with the multi-lag sigma, and row 4 is the multi-lag sigma, constant in position, for the store and both rivals (D-110, D-113). Every number below is pooled over the nine sessions' scored trials, since per session cannot show the difference at these sizes. At 100 cells the store beats both rivals with every step fitted under neither light-off reading. At 400 cells the store beats both rivals with every step fitted under neither light-off reading.
+
+With every step fitted, each model's summed log-likelihood:
+
+| Light off at | Cells | Store | single_well | cue_driven | Store over the best rival | Store beats both |
+|---|---|---|---|---|---|---|
+| the end of full power | 100 | -650.7 | -534.2 | -412.1 | -238.5 | no |
+| the end of full power | 400 | -678.5 | -388.3 | -325.5 | -353.0 | no |
+| the end of the ramp | 100 | -614.6 | -523.0 | -366.6 | -248.0 | no |
+| the end of the ramp | 400 | -589.5 | -351.2 | -299.8 | -289.7 | no |
+
+Calibration slopes with every step fitted, for each model, and the store's with every step true:
+
+| Light off at | Cells | Store | single_well | cue_driven | Store, every step true |
+|---|---|---|---|---|---|
+| the end of full power | 100 | 0.14 | 0.21 | 0.20 | 1.30 |
+| the end of full power | 400 | 0.14 | 0.33 | 0.39 | 1.33 |
+| the end of the ramp | 100 | 0.16 | 0.22 | 0.28 | 1.12 |
+| the end of the ramp | 400 | 0.21 | 0.43 | 0.47 | 1.13 |
+
+The cost of each step, the store's log-likelihood with every step true less its log-likelihood with only that step fitted:
+
+| Light off at | Cells | 1 position | 2 scaling | 3 drift | 4 noise | 5 light timing | 6 ridge reference | 7 forward |
+|---|---|---|---|---|---|---|---|---|
+| the end of full power | 100 | 63.1 | 0.0 | 6.2 | 1.3 | -3.6 | -0.4 | 2.8 |
+| the end of full power | 400 | 4.9 | 0.0 | 7.5 | 0.8 | -2.9 | 0.2 | 1.9 |
+| the end of the ramp | 100 | 100.0 | 0.0 | 5.3 | 0.8 | 14.2 | 5.0 | 0.0 |
+| the end of the ramp | 400 | 50.7 | 0.0 | 4.7 | 0.5 | 13.7 | 4.3 | 0.0 |
+
+The intercept-to-slope ratio of each session's multi-lag fit, in bins, with every step fitted, per cell count, ordered by trial count and then noise. 3 of 18 exceed the proposed threshold of 200 bins, which is not yet fixed:
+
+| Cells | Ratio per session |
+|---|---|
+| 100 | 379.4, 41.2, 43.4, 152.3, 59.7, 18.0, 304.9, 58.4, 23.0 |
+| 400 | 644.9, 15.7, 10.1, 74.1, 21.3, 4.6, 76.4, 16.4, 6.5 |
+
+Records at commit 64f653a.
 
 ## Route comparison
 
