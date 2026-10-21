@@ -111,6 +111,10 @@ return those trials to anything except the final comparison step.
 - List file: not yet written.
 - SHA-256: not yet recorded.
 - The lock is not implemented in Phase 1a. This section is its placeholder.
+- Pre-lock reproduction (D-105, #120): Phase 1b Stage 2 reproduces Inagaki et al.'s endpoint
+  split and recovery time on their own data before the lock exists. It projects silenced trials
+  as the authors did and reads outcome codes only to copy the authors' selection (section 2). It
+  fits no landscape and predicts no outcome. The lock is still not implemented.
 
 ## 6. Related plans
 
