@@ -77,6 +77,8 @@ class Job:
     light_offs: tuple[str, ...] = LIGHT_OFFS
     bin_s: float | None = None  # the route's bin width, the default setting when None
     configurations: tuple[str, ...] | None = None  # every configuration when None
+    landscape: str = LANDSCAPE  # the generating landscape
+    measure: str = "budget"  # or "path", D-115's held-out path log-likelihood
 
 
 def _decoded(
@@ -133,7 +135,7 @@ def _budget_runs(
             continue
         shares = ablation.predict_shares(inp_d, true, seeds, cache)
         record = run_record(
-            config, grid_seed, part="error_budget", landscape=LANDSCAPE, decoder=decoder,
+            config, grid_seed, part="error_budget", decoder=decoder,
             configuration=name, true_steps=sorted(true), noise_estimator=noise,
             settings=asdict(inp_d.settings), read_s=inp_d.read_s, **base,
         )  # fmt: skip
@@ -159,10 +161,11 @@ def _session(job: Job) -> list[dict[str, Any]]:
         settings=Settings() if job.bin_s is None else Settings(bin_s=job.bin_s),
     )
     st = plan.settings
-    tags = (NAMES.index(LANDSCAPE), trials, plan.sigmas.index(sigma))
+    landscape = job.landscape
+    tags = (NAMES.index(landscape), trials, plan.sigmas.index(sigma))
     seeds = {tag: seed_for(grid_seed, tag, *tags) for tag in ("session", "cells")}
     session = simulate(
-        config, LANDSCAPE, trials, sigma, seed=seeds["session"], protocol=plan.protocol
+        config, landscape, trials, sigma, seed=seeds["session"], protocol=plan.protocol
     )
     drawn = toy_cells.draw_cells(config, seed=seeds["cells"])
     go = config.trial.sample_s + config.trial.delay_s
@@ -176,11 +179,10 @@ def _session(job: Job) -> list[dict[str, Any]]:
     lights = laser.measured_lights(
         plan.laser_kind, session.light, config, default_noise, light_seeds
     )
-    land = make(LANDSCAPE, config)
+    land = make(landscape, config)
     truth_at = go - st.window_s / 2
 
-    def drift_true(z: np.ndarray) -> np.ndarray:
-        return land.drift(z, truth_at)
+    drift_true = _true_drift(land, truth_at, config.trial.cue_c0 if land.keeps_cue else 0.0)
 
     score_rows = set(halves["score"])
     read = [
@@ -231,26 +233,67 @@ def _session(job: Job) -> list[dict[str, Any]]:
                 if pair is not None
             }
             if decoders != ("linear",):
-                errors = {d: ablation.decode_error(v) for d, v in variants.items()}
-                noise_checks = {d: ablation.noise_check(v) for d, v in variants.items()}
                 records.append(
                     run_record(
                         config, grid_seed, commit=commit, part="decode_error",
-                        landscape=LANDSCAPE, trials=trials, sigma=sigma, cells=k, route=route,
-                        light_off=light_off, errors=errors, noise=noise_checks,
-                        noise_estimator=noise,
+                        landscape=landscape, trials=trials, sigma=sigma, cells=k, route=route,
+                        light_off=light_off, noise_estimator=noise,
+                        errors={d: ablation.decode_error(v) for d, v in variants.items()},
+                        noise={d: ablation.noise_check(v) for d, v in variants.items()},
                     )
                 )  # fmt: skip
-            for decoder in () if errors_only else decoders:
+            for decoder in () if errors_only or job.measure == "path" else decoders:
                 if decoder in variants:
                     records += _budget_runs(
                         variants[decoder], decoder, noise, filter_lags, outcome=session.outcome,
                         seeds=forward_seeds, runs=plan.runs, base=dict(
                             config=config, grid_seed=grid_seed, commit=commit, trials=trials,
                             sigma=sigma, cells=k, route=route, light_off=light_off,
+                            landscape=landscape,
                         ), configurations=job.configurations,
                     )  # fmt: skip
+            if job.measure == "path":
+                records += _path_runs(
+                    variants, decoders, run_record(
+                        config, grid_seed, commit=commit, part="path", landscape=landscape,
+                        trials=trials, sigma=sigma, cells=k, route=route, light_off=light_off,
+                        noise_estimator=noise, settings=asdict(st), read_s=plan.read_s,
+                    ),
+                )  # fmt: skip
     return records
+
+
+def _true_drift(land: Any, at: float, cue: float) -> Any:
+    """The truth's drift at time ``at`` with the cue a cue-driven landscape keeps, by side."""
+
+    def drift(z: np.ndarray, s: np.ndarray) -> np.ndarray:
+        s = np.asarray(s, dtype=float)
+        if z.ndim == 2 and s.ndim == 1:
+            s = s[:, None]
+        out: np.ndarray = land.drift(z, at) + cue * s
+        return out
+
+    return drift
+
+
+def _path_runs(
+    variants: dict[str, ablation.Inputs], decoders: tuple[str, ...], base: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """D-115's held-out path log-likelihood for each decoder and path configuration, with a
+    record of the failure when the decoder's filter could not be fitted."""
+    out: list[dict[str, Any]] = []
+    for decoder in decoders:
+        if decoder not in variants:
+            out.append(base | {"decoder": decoder, "configuration": None, "failure": "filter"})
+            continue
+        cache: dict[Any, Any] = {}
+        for name, true in ablation.PATH_CONFIGURATIONS:
+            scores = ablation.path_scores(variants[decoder], true, cache)
+            out.append(
+                base
+                | {"decoder": decoder, "configuration": name, "true_steps": sorted(true), **scores}
+            )
+    return out
 
 
 def check_against_pipeline(records: list[dict[str, Any]]) -> int:
@@ -291,6 +334,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cells", type=int, nargs="+", default=list(CELLS))
     ap.add_argument("--light-offs", nargs="+", choices=LIGHT_OFFS, default=list(LIGHT_OFFS))
     ap.add_argument("--bin-s", type=float)
+    ap.add_argument("--landscapes", nargs="+", choices=NAMES, default=[LANDSCAPE])
+    ap.add_argument("--measure", choices=("budget", "path"), default="budget")
     ap.add_argument(
         "--configurations", nargs="+", choices=[n for n, _ in ablation.configurations()]
     )
@@ -307,9 +352,11 @@ def main(argv: list[str] | None = None) -> int:
             grid_seed=g, cells=tuple(args.cells), light_offs=tuple(args.light_offs),
             bin_s=args.bin_s,
             configurations=None if args.configurations is None else tuple(args.configurations),
+            landscape=land, measure=args.measure,
         )
-        for g, t, s in product(
-            args.grid_seeds, args.trials or config.grid.trials, args.sigmas or config.grid.sigma
+        for land, g, t, s in product(
+            args.landscapes, args.grid_seeds, args.trials or config.grid.trials,
+            args.sigmas or config.grid.sigma,
         )
     ]  # fmt: skip
     started = time.time()
@@ -318,7 +365,10 @@ def main(argv: list[str] | None = None) -> int:
         for done, rows in enumerate(pool.map(_session, jobs), start=1):
             records += rows
             print(f"{done}/{len(jobs)} sessions, {time.time() - started:.0f} s", flush=True)
-    default = args.tag == "small" and args.bin_s is None and args.configurations is None
+    default = (
+        args.tag == "small" and args.bin_s is None and args.configurations is None
+        and args.landscapes == [LANDSCAPE] and args.measure == "budget"
+    )  # fmt: skip
     checked = "linear" in decoders and not args.errors_only and default
     bad = check_against_pipeline(records) if checked else 0
     print(f"all-fitted runs that differ from the pipeline's prediction: {bad}")
@@ -327,6 +377,8 @@ def main(argv: list[str] | None = None) -> int:
     for r in records:
         if r["part"] == "decode_error":
             name = f"decode_error_{args.tag}"
+        elif r["part"] == "path":
+            name = f"path_{args.tag}_{r['route']}_{r['decoder']}"
         elif r["decoder"] == "linear":
             name = f"ablation_{args.tag}_{r['route']}"
         else:

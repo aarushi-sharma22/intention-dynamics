@@ -70,7 +70,7 @@ class Inputs:
     sigma: float
     gain: float
     light: Any  # the protocol's Light
-    drift_true: Callable[[Array], Array]  # -U'(z) at the truth's time
+    drift_true: Callable[[Array, npt.NDArray[np.int8]], Array]  # the truth's drift by side
     rows: npt.NDArray[np.int64]  # the scored silenced trials whose trace rule C6 read
     measured: list[dict[str, float]]  # their measured light times
     recovery_rows: list[int]  # A-plus's fit-half silenced trials whose trace was read
@@ -239,7 +239,7 @@ def predict_shares(
     scale = abs(beta)
 
     def true_drift(z: Array, s: npt.NDArray[np.int8]) -> Array:
-        out: Array = beta * inp.drift_true((z - alpha) / beta)
+        out: Array = beta * inp.drift_true((z - alpha) / beta, s)
         return out
 
     push = _push(inp, alpha) if 7 in true else None
@@ -322,6 +322,110 @@ def decode_error(inp: Inputs) -> dict[str, float]:
         ),
         "sigma": inp.sigma,
     }
+
+
+#: D-115's configurations of the path test: every step fitted, every step true, and the true
+#: positions with each model's dynamics fitted on them.
+PATH_CONFIGURATIONS: tuple[tuple[str, frozenset[int]], ...] = (
+    ("every step fitted", frozenset()),
+    ("every step true", frozenset(range(1, len(STEPS) + 1))),
+    ("true positions", frozenset({1, 2, 5, 6, 7})),
+)
+
+
+def held_out_bins(inp: Inputs, off: Array) -> npt.NDArray[np.bool_]:
+    """The scored trials' bins in the decision-3 window from each trial's light off."""
+    usable = np.zeros(inp.z_true.shape, dtype=bool)
+    for row, t_off in zip(inp.rows.tolist(), np.asarray(off).tolist(), strict=True):
+        usable[row] = inp.window & (inp.starts >= t_off - 1e-9)
+    return usable
+
+
+def path_log_likelihood(
+    z: Array,
+    usable: npt.NDArray[np.bool_],
+    *,
+    side: npt.NDArray[np.int8],
+    drift: Callable[[Array, npt.NDArray[np.int8]], Array],
+    variance: float,
+    bin_s: float,
+) -> tuple[float, int]:
+    """The summed log density of each next position given the current one, over every pair of
+    consecutive usable bins: Gaussian with mean z + drift(z) dt and the given variance, and
+    the number of pairs (D-115)."""
+    both = usable[:, :-1] & usable[:, 1:]
+    rows, cols = np.nonzero(both)
+    now, after = z[rows, cols], z[rows, cols + 1]
+    mean = now + drift(now, side[rows]) * bin_s
+    if variance <= 0:
+        return float("nan"), int(rows.size)
+    ll = -0.5 * (np.log(2 * np.pi * variance) + (after - mean) ** 2 / variance)
+    return float(ll.sum()), int(rows.size)
+
+
+def path_scores(inp: Inputs, true: frozenset[int], cache: dict[Any, Any]) -> dict[str, Any]:
+    """The held-out path log-likelihood of each model with the steps in ``true`` taken from
+    the truth (D-115). The models are fitted on the fitting half as the error budget fits
+    them, and scored on the held-out silenced trials' bins in the decision-3 window from
+    light off. The variance of a step is sigma^2 dt + 2R, where R, the reading error, is half
+    the multi-lag intercept on the fitting bins of the positions in use. The positions are
+    those the dynamics are fitted on, so a filter fitted with the store's drift never shapes
+    the paths it scores, and the read positions are scored the same way beside them."""
+    key = (1 in true, 2 in true)
+    if key not in cache:
+        w, w_read = positions(inp, *key)
+        cols = np.flatnonzero(inp.window)
+        drift_cells = np.ix_(inp.fit.drift_trials, cols)
+        alpha, beta = score.axis_map(inp.z_true[drift_cells], w[drift_cells])
+        cache[key] = (w, w_read, alpha, beta)
+    w, w_read, alpha, beta = cache[key]
+    true_light = 5 in true
+    dyn_key = (*key, true_light and inp.route == "A-plus")
+    if dyn_key not in cache:
+        same = (
+            not key[0] and not key[1] and not dyn_key[2] and inp.decoded is None
+            and inp.noise_estimator == "one_bin"
+        )  # fmt: skip
+        cache[dyn_key] = inp.fit if same else dynamics(inp, w, true_light)
+    dyn: projection.Fit = cache[dyn_key]
+    if not dyn.ok:
+        return {"failure": dyn.failure}
+    off, _ = _timing(inp, true_light)
+    held_out = held_out_bins(inp, off)
+    offs = (
+        [getattr(inp.light, inp.light_off)] * len(inp.recovery_rows)
+        if true_light
+        else inp.recovery_measured
+    )
+    recovery = dict(zip(inp.recovery_rows, offs, strict=True)) if inp.route == "A-plus" else None
+    fitting = projection.fitting_bins(
+        inp.z_true.shape, inp.fit.drift_trials, inp.window, inp.starts, recovery
+    )
+    scale = abs(beta)
+
+    def true_drift(z: Array, s: npt.NDArray[np.int8]) -> Array:
+        out: Array = beta * inp.drift_true((z - alpha) / beta, s)
+        return out
+
+    bin_s = inp.settings.bin_s
+    out: dict[str, Any] = {}
+    for name, z in (("fit", w), ("read", w_read)):
+        lags = projection.multi_lag_noise(z, fitting, bin_s=bin_s)
+        reading = lags["intercept"] / 2
+        scored: dict[str, Any] = {"R": reading, "multi_lag": lags}
+        for model in predict.MODELS:
+            drift, _ = predict.model_of(dyn, model)
+            sigma = dyn.pooled_noise
+            if model == "store":
+                drift = true_drift if 3 in true else drift
+                sigma = scale * inp.sigma if 4 in true else sigma
+            variance = sigma**2 * bin_s + 2 * reading
+            ll, pairs = path_log_likelihood(
+                z, held_out, side=inp.side, drift=drift, variance=variance, bin_s=bin_s
+            )
+            scored[model] = {"log_likelihood": ll, "pairs": pairs, "variance": variance}
+        out[name] = scored
+    return out
 
 
 def calibration_slope(p: Array, switched: npt.NDArray[np.bool_], runs: int) -> float | None:
