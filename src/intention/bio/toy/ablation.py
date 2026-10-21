@@ -360,6 +360,8 @@ def path_log_likelihood(
         now_all = z[:, :-1]
         both &= (now_all >= inside[0]) & (now_all <= inside[1])
     rows, cols = np.nonzero(both)
+    if rows.size == 0:
+        return 0.0, 0
     now, after = z[rows, cols], z[rows, cols + 1]
     # the models' drifts take positions as trials x runs, with one side per trial
     mean = now + drift(now[:, None], side[rows])[:, 0] * bin_s

@@ -113,3 +113,13 @@ def test_the_spline_edf_runs_from_a_cubic_to_interpolation() -> None:
     assert abs(edf(1e4) - c.size) < 0.5  # tight weights force interpolation
     assert abs(edf(1e-4) - 4) < 0.5  # loose weights leave one cubic
     assert 4 < edf(1 / 0.3) < c.size
+
+
+def test_no_pair_inside_the_band_scores_zero() -> None:
+    z = np.full((3, 10), 2.0)
+    ll, pairs = ablation.path_log_likelihood(
+        z, np.ones(z.shape, dtype=bool), side=np.ones(3, dtype=np.int8),
+        drift=lambda x, s: np.asarray(x).ravel(), variance=0.1, bin_s=BIN_S,
+        inside=(-1.0, 1.0),
+    )  # fmt: skip
+    assert (ll, pairs) == (0.0, 0)
