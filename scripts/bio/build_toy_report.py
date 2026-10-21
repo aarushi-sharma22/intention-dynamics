@@ -268,7 +268,9 @@ def _decoder_section(tag: str) -> list[str]:
         return []
     error_path = RUNS / f"decode_error_{tag}.jsonl.gz"
     errors = _load(error_path) if error_path.exists() else []
-    commits = sorted({r["commit"][:7] for d in DECODERS for r in by[d]})
+    commits = sorted(
+        {r["commit"][:7] for d in DECODERS for r in by[d]} | {e["commit"][:7] for e in errors}
+    )
     cost_rows, fitted_rows, error_rows = [], [], []
     for light_off in ("full_end_s", "off_s"):
         for cells in BUDGET_CELLS:
