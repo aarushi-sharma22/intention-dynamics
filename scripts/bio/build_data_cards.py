@@ -69,6 +69,7 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
         },
         "extra_sections": [
             exclusions_section(sessions, inagaki2019),
+            silenced_by_size_section(sessions),
             inferred_section(sessions),
             rate_section(sessions),
             labels_section(sessions),
@@ -79,6 +80,32 @@ def inagaki_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> 
             "random_delays": ", ".join(f"{v:g}" for v in random_values) + " s",
         },
     }
+
+
+def silenced_by_size_section(sessions: list[Session]) -> tuple[str, str]:
+    """Inagaki's silenced analysis-set trials by their own ``units_recording`` (D-120)."""
+    rows = []
+    at_40 = 0
+    for k in datacard.SIZES:
+        per = []
+        for s in sessions:
+            excluded = np.zeros(len(s.trials["perturbed"]), dtype=bool)
+            for mask in inagaki2019.analysis_exclusions(s).values():
+                excluded |= mask
+            silenced = np.asarray(s.trials["perturbed"], dtype=bool) & ~excluded
+            per.append(int((silenced & (datacard.spanning(s) >= k)).sum()))
+        rows.append([k, f"{sum(per):,}", sum(n > 0 for n in per)])
+        if k == 40:
+            at_40 = sum(per)
+    body = (
+        "Silenced trials are the perturbed trials left after rules E1 to E4. Each is counted by "
+        "its own `units_recording`, as decision 5 will be applied (D-72), whose draft value is "
+        "40 (D-120). The held-out test scores about half of each session's silenced trials, "
+        f"its score half (D-91), so at 40 or more units about {at_40 // 2:,} silenced trials "
+        "would be scored.\n\n"
+        + datacard.markdown_table(["at least", "silenced trials", "sessions with any"], rows)
+    )
+    return "Silenced trials by units recording", body
 
 
 def excluded_column(module: ModuleType) -> str:
@@ -420,7 +447,7 @@ def li_recording_section(sessions: list[Session]) -> tuple[str, str]:
     kept = [datacard.spanning(s)[li_analysable(s)] for s in sessions]
     kept_sessions = [v for v in kept if v.size]
     pooled = np.concatenate(kept_sessions)
-    for k in (5, 10, 15, 20):
+    for k in datacard.SIZES:
         rows.append([
             k,
             sum(float(np.median(datacard.spanning(s))) >= k for s in sessions),
