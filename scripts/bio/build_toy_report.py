@@ -223,6 +223,7 @@ def _budget_figure(records: list[dict[str, Any]], path: Path, stamp: str) -> Non
         oracle = cumulative[-1]["log_likelihood"]["store"]
         steps = [(set(range(1, 8)) - set(r["true"])).pop() for r in single]
         costs = [oracle - r["log_likelihood"]["store"] for r in single]
+        bottom.set_axisbelow(True)
         bottom.bar(steps, costs, color=SERIES[0], width=0.6)
         bottom.axhline(0, color=MUTED, lw=0.8)
         bottom.set_xticks(range(1, 8))
@@ -248,6 +249,10 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
     if not paths:
         return []
     records = [r for path in paths for r in _load(path)]
+    commits = sorted({r["commit"] for r in records})
+    stamp = f"grid seed 0, commit {', '.join(c[:7] for c in commits)}, config hash " + ", ".join(
+        sorted({r["config_hash"] for r in records})
+    )
     png = OUT / "figures" / f"error_budget_{tag}.png"
     _budget_figure(records, png, stamp)
     out = [

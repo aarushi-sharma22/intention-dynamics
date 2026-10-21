@@ -923,6 +923,212 @@ Each cell gives, for one true class, the scored trials the store predicted rewin
 | 400 | 800 | 0.3 | 100 | 2 / 0 / 11 / 13 | 0 / 0 / 2 / 3 | 0 / 0 / 42 / 5 | 0 / 0 / 8 / 14 |
 | 400 | 800 | 0.5 | 100 | 1 / 0 / 8 / 13 | 0 / 0 / 1 / 2 | 0 / 0 / 28 / 10 | 1 / 0 / 13 / 23 |
 
+## Error budget of the switching prediction (T-T11)
+
+The switching prediction rests on seven estimated quantities: the position from spikes, the scaling to +1 and -1, the drift, the noise, the light timing, the ridge reference and the forward simulation. Each run takes the truth at steps 1 to k and the fitted quantity after, so the gain from k - 1 to k is what fitting step k costs once the steps before it are true. A second set takes the truth everywhere except one fitted step. True quantities are expressed in the coordinates the position steps produce, and the rivals share every step except their own drift and noise (`intention.bio.toy.ablation`). Every scored silenced trial of the two_wells sessions is pooled.
+
+![Error budget of A-plus's switching prediction. grid seed 0, commit bccfee5, config hash aab70fa2b78d259e](figures/error_budget_small.png)
+
+### A-plus, 100 cells, light off at the end of full power
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -316.8 |  | 0.39 | -307.5 | -307.8 |
+| true to step 1 (position) | -285.1 | +31.7 | 0.57 | -296.6 | -308.6 |
+| true to step 2 (scaling) | -286.3 | -1.2 | 0.56 | -299.1 | -310.6 |
+| true to step 3 (drift) | -279.8 | +6.6 | 0.60 | -299.1 | -310.6 |
+| true to step 4 (noise) | -267.8 | +11.9 | 0.78 | -299.1 | -310.6 |
+| true to step 5 (light timing) | -272.4 | -4.6 | 0.72 | -304.0 | -310.8 |
+| true to step 6 (ridge reference) | -273.1 | -0.7 | 0.72 | -304.0 | -310.8 |
+| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -293.7 | -300.3 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -357.0 | 86.7 | 0.19 |
+| 2, scaling | -270.3 | 0.0 | 1.30 |
+| 3, drift | -276.5 | 6.2 | 1.04 |
+| 4, noise | -269.3 | -0.9 | 1.01 |
+| 5, light timing | -266.7 | -3.6 | 1.33 |
+| 6, ridge reference | -269.9 | -0.4 | 1.31 |
+| 7, forward | -273.1 | 2.8 | 0.72 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[1, 0, 86, 43], [0, 0, 17, 10], [4, 0, 150, 84], [0, 0, 71, 62]], every step true [[39, 0, 75, 16], [7, 0, 17, 3], [38, 0, 174, 26], [17, 0, 70, 46]].
+
+### A-plus, 400 cells, light off at the end of full power
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -298.3 |  | 0.48 | -286.6 | -279.2 |
+| true to step 1 (position) | -286.9 | +11.4 | 0.55 | -299.5 | -306.5 |
+| true to step 2 (scaling) | -286.9 | -0.0 | 0.56 | -300.6 | -306.9 |
+| true to step 3 (drift) | -279.1 | +7.8 | 0.60 | -300.6 | -306.9 |
+| true to step 4 (noise) | -267.8 | +11.3 | 0.78 | -300.6 | -306.9 |
+| true to step 5 (light timing) | -272.1 | -4.3 | 0.73 | -305.4 | -312.2 |
+| true to step 6 (ridge reference) | -272.0 | +0.1 | 0.74 | -305.4 | -312.2 |
+| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -292.6 | -300.9 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -282.9 | 12.9 | 0.58 |
+| 2, scaling | -270.0 | 0.0 | 1.33 |
+| 3, drift | -277.6 | 7.5 | 0.99 |
+| 4, noise | -268.8 | -1.2 | 1.03 |
+| 5, light timing | -267.1 | -2.9 | 1.32 |
+| 6, ridge reference | -270.2 | 0.2 | 1.32 |
+| 7, forward | -272.0 | 1.9 | 0.74 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[3, 1, 90, 36], [1, 0, 19, 7], [4, 6, 187, 41], [2, 1, 77, 53]], every step true [[39, 0, 74, 17], [7, 0, 17, 3], [41, 0, 171, 26], [16, 0, 72, 45]].
+
+### A-plus, 100 cells, light off at the end of the ramp
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -289.0 |  | 0.78 | -280.1 | -277.3 |
+| true to step 1 (position) | -229.1 | +59.9 | 0.85 | -244.1 | -260.9 |
+| true to step 2 (scaling) | -229.3 | -0.2 | 0.85 | -243.0 | -259.5 |
+| true to step 3 (drift) | -223.6 | +5.7 | 0.87 | -243.0 | -259.5 |
+| true to step 4 (noise) | -223.9 | -0.3 | 1.10 | -243.0 | -259.5 |
+| true to step 5 (light timing) | -211.0 | +12.9 | 1.07 | -226.5 | -241.1 |
+| true to step 6 (ridge reference) | -206.0 | +5.0 | 1.12 | -226.5 | -241.1 |
+| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -226.5 | -241.1 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -431.1 | 225.1 | 0.23 |
+| 2, scaling | -206.0 | 0.0 | 1.12 |
+| 3, drift | -211.3 | 5.3 | 1.10 |
+| 4, noise | -205.3 | -0.7 | 0.88 |
+| 5, light timing | -220.2 | 14.2 | 1.17 |
+| 6, ridge reference | -211.0 | 5.0 | 1.07 |
+| 7, forward | -206.0 | 0.0 | 1.12 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[1, 0, 68, 61], [0, 0, 13, 14], [5, 0, 160, 73], [1, 0, 43, 89]], every step true [[47, 1, 38, 44], [9, 0, 12, 6], [26, 0, 188, 24], [16, 0, 22, 95]].
+
+### A-plus, 400 cells, light off at the end of the ramp
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -266.2 |  | 0.68 | -250.2 | -246.9 |
+| true to step 1 (position) | -224.8 | +41.4 | 0.88 | -246.9 | -262.1 |
+| true to step 2 (scaling) | -224.2 | +0.6 | 0.89 | -244.1 | -259.2 |
+| true to step 3 (drift) | -219.5 | +4.7 | 0.90 | -244.1 | -259.2 |
+| true to step 4 (noise) | -219.7 | -0.2 | 1.15 | -244.1 | -259.2 |
+| true to step 5 (light timing) | -210.0 | +9.7 | 1.08 | -227.1 | -238.8 |
+| true to step 6 (ridge reference) | -205.7 | +4.3 | 1.13 | -227.1 | -238.8 |
+| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -227.1 | -238.8 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -291.8 | 86.1 | 0.41 |
+| 2, scaling | -205.7 | 0.0 | 1.13 |
+| 3, drift | -210.4 | 4.7 | 1.11 |
+| 4, noise | -205.2 | -0.5 | 0.89 |
+| 5, light timing | -219.4 | 13.7 | 1.17 |
+| 6, ridge reference | -210.0 | 4.3 | 1.08 |
+| 7, forward | -205.7 | 0.0 | 1.13 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[4, 0, 60, 66], [1, 0, 13, 13], [6, 3, 195, 34], [3, 1, 43, 86]], every step true [[44, 1, 41, 44], [10, 0, 12, 5], [25, 0, 191, 22], [18, 0, 23, 92]].
+
+### A, 100 cells, light off at the end of full power
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -379.6 |  | 0.17 | -309.3 | -316.9 |
+| true to step 1 (position) | -314.8 | +64.8 | 0.35 | -303.7 | -294.6 |
+| true to step 2 (scaling) | -315.8 | -1.0 | 0.35 | -306.9 | -296.1 |
+| true to step 3 (drift) | -285.7 | +30.2 | 0.56 | -306.9 | -296.1 |
+| true to step 4 (noise) | -269.8 | +15.9 | 0.77 | -306.9 | -296.1 |
+| true to step 5 (light timing) | -275.9 | -6.2 | 0.69 | -311.1 | -300.2 |
+| true to step 6 (ridge reference) | -273.1 | +2.9 | 0.72 | -311.1 | -300.2 |
+| true to step 7 (forward) | -270.3 | +2.8 | 1.30 | -300.0 | -289.7 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -357.0 | 86.7 | 0.19 |
+| 2, scaling | -270.3 | 0.0 | 1.30 |
+| 3, drift | -300.0 | 29.7 | 0.42 |
+| 4, noise | -268.5 | -1.8 | 0.97 |
+| 5, light timing | -266.7 | -3.6 | 1.33 |
+| 6, ridge reference | -272.1 | 1.8 | 1.24 |
+| 7, forward | -273.1 | 2.8 | 0.72 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[3, 0, 83, 44], [2, 0, 16, 9], [6, 0, 150, 82], [1, 0, 68, 64]], every step true [[39, 0, 75, 16], [7, 0, 17, 3], [38, 0, 174, 26], [17, 0, 70, 46]].
+
+### A, 400 cells, light off at the end of full power
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -364.2 |  | 0.22 | -291.9 | -288.7 |
+| true to step 1 (position) | -296.1 | +68.1 | 0.47 | -307.0 | -295.7 |
+| true to step 2 (scaling) | -296.9 | -0.8 | 0.48 | -309.6 | -296.8 |
+| true to step 3 (drift) | -282.6 | +14.3 | 0.58 | -309.6 | -296.8 |
+| true to step 4 (noise) | -268.9 | +13.8 | 0.77 | -309.6 | -296.8 |
+| true to step 5 (light timing) | -273.6 | -4.8 | 0.71 | -312.7 | -301.9 |
+| true to step 6 (ridge reference) | -272.0 | +1.7 | 0.74 | -312.7 | -301.9 |
+| true to step 7 (forward) | -270.0 | +1.9 | 1.33 | -299.9 | -292.0 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -282.9 | 12.9 | 0.58 |
+| 2, scaling | -270.0 | 0.0 | 1.33 |
+| 3, drift | -284.5 | 14.5 | 0.66 |
+| 4, noise | -267.4 | -2.6 | 1.02 |
+| 5, light timing | -267.1 | -2.9 | 1.32 |
+| 6, ridge reference | -270.7 | 0.7 | 1.30 |
+| 7, forward | -272.0 | 1.9 | 0.74 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[5, 0, 93, 32], [1, 0, 19, 7], [2, 0, 186, 50], [2, 0, 69, 62]], every step true [[39, 0, 74, 17], [7, 0, 17, 3], [41, 0, 171, 26], [16, 0, 72, 45]].
+
+### A, 100 cells, light off at the end of the ramp
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -334.5 |  | 0.43 | -280.2 | -284.7 |
+| true to step 1 (position) | -245.3 | +89.3 | 0.68 | -249.5 | -244.6 |
+| true to step 2 (scaling) | -246.2 | -0.9 | 0.68 | -248.7 | -241.6 |
+| true to step 3 (drift) | -223.8 | +22.4 | 0.84 | -248.7 | -241.6 |
+| true to step 4 (noise) | -223.6 | +0.2 | 1.12 | -248.7 | -241.6 |
+| true to step 5 (light timing) | -209.6 | +13.9 | 1.10 | -231.1 | -225.9 |
+| true to step 6 (ridge reference) | -206.0 | +3.6 | 1.12 | -231.1 | -225.9 |
+| true to step 7 (forward) | -206.0 | +0.0 | 1.12 | -231.1 | -225.9 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -431.1 | 225.1 | 0.23 |
+| 2, scaling | -206.0 | 0.0 | 1.12 |
+| 3, drift | -217.5 | 11.5 | 1.03 |
+| 4, noise | -206.1 | 0.0 | 0.83 |
+| 5, light timing | -220.2 | 14.2 | 1.17 |
+| 6, ridge reference | -209.6 | 3.6 | 1.10 |
+| 7, forward | -206.0 | 0.0 | 1.12 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[3, 0, 63, 64], [0, 0, 16, 11], [8, 0, 160, 70], [2, 0, 46, 85]], every step true [[47, 1, 38, 44], [9, 0, 12, 6], [26, 0, 188, 24], [16, 0, 22, 95]].
+
+### A, 400 cells, light off at the end of the ramp
+
+| Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
+|---|---|---|---|---|---|
+| every step fitted | -316.5 |  | 0.44 | -253.4 | -256.7 |
+| true to step 1 (position) | -232.6 | +83.9 | 0.78 | -253.3 | -248.0 |
+| true to step 2 (scaling) | -233.2 | -0.6 | 0.78 | -251.3 | -244.7 |
+| true to step 3 (drift) | -218.6 | +14.6 | 0.88 | -251.3 | -244.7 |
+| true to step 4 (noise) | -218.8 | -0.2 | 1.16 | -251.3 | -244.7 |
+| true to step 5 (light timing) | -205.3 | +13.4 | 1.13 | -232.9 | -225.6 |
+| true to step 6 (ridge reference) | -205.7 | -0.3 | 1.13 | -232.9 | -225.6 |
+| true to step 7 (forward) | -205.7 | +0.0 | 1.13 | -232.9 | -225.6 |
+
+| Only this step fitted | Store log-likelihood | Cost against every step true | Calibration slope |
+|---|---|---|---|
+| 1, position | -291.8 | 86.1 | 0.41 |
+| 2, scaling | -205.7 | 0.0 | 1.13 |
+| 3, drift | -212.6 | 7.0 | 1.08 |
+| 4, noise | -205.2 | -0.5 | 0.86 |
+| 5, light timing | -219.4 | 13.7 | 1.17 |
+| 6, ridge reference | -205.3 | -0.3 | 1.13 |
+| 7, forward | -205.7 | 0.0 | 1.13 |
+
+Four-class confusion of the store over 528 scored trials, rows the true class and columns the predicted, each in the order rewind, pause, recover, switch: every step fitted [[5, 0, 66, 59], [1, 0, 13, 13], [1, 0, 188, 49], [2, 0, 51, 80]], every step true [[44, 1, 41, 44], [10, 0, 12, 5], [25, 0, 191, 22], [18, 0, 23, 92]].
+
 ## Route comparison
 
 Route B is not built yet. It comes next, after its boundary conditions are recorded in the ledger.
