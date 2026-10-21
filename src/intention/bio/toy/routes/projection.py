@@ -39,6 +39,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -165,6 +166,28 @@ def one_sided(x: Array, sd_bins: float) -> Array:
         w * padded[..., radius - lag : radius - lag + n] for lag, w in enumerate(weights)
     )
     return out
+
+
+def multi_lag_noise(
+    z: Array, usable: npt.NDArray[np.bool_], *, bin_s: float, lags: int = 8
+) -> dict[str, Any]:
+    """The noise from position changes over several lags (D-110). For each lag k from 1 to
+    ``lags`` bins, the variance of z[t + k] - z[t] over every pair whose two bins are
+    usable, pooled over trials. A least-squares line through variance against k has slope
+    sigma^2 dt under the toy's convention, dz = f dt + sigma dW, and an intercept that
+    absorbs the decoder's per-bin error. ``sigma`` is None when the slope is not positive."""
+    variances = []
+    for k in range(1, lags + 1):
+        both = usable[:, :-k] & usable[:, k:]
+        change = (z[:, k:] - z[:, :-k])[both]
+        variances.append(float(change.var(ddof=1)) if change.size > 1 else float("nan"))
+    slope, intercept = np.polyfit(np.arange(1, lags + 1), variances, 1)
+    return {
+        "sigma": float(np.sqrt(slope / bin_s)) if slope > 0 else None,
+        "slope": float(slope),
+        "intercept": float(intercept),
+        "variances": variances,
+    }
 
 
 def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array, Array]:

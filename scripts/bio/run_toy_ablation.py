@@ -155,11 +155,12 @@ def _session(job: tuple[int, float, str, tuple[str, ...], bool]) -> list[dict[st
             }
             if decoders != ("linear",):
                 errors = {d: ablation.decode_error(v) for d, v in variants.items()}
+                noise = {d: ablation.noise_check(v) for d, v in variants.items()}
                 records.append(
                     run_record(
                         config, GRID_SEED, commit=commit, part="decode_error",
                         landscape=LANDSCAPE, trials=trials, sigma=sigma, cells=k, route=route,
-                        light_off=light_off, errors=errors,
+                        light_off=light_off, errors=errors, noise=noise,
                     )
                 )  # fmt: skip
             for decoder in () if errors_only else decoders:

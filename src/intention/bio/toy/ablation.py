@@ -266,6 +266,33 @@ def predict_shares(
     return out
 
 
+def fitting_bins(inp: Inputs) -> npt.NDArray[np.bool_]:
+    """The bins A-plus fits its dynamics on, restricted to the decision-3 window: the drift
+    trials' window, and the window from each fit-half silenced trial's measured light off."""
+    usable = np.zeros(inp.z_true.shape, dtype=bool)
+    usable[np.ix_(inp.fit.drift_trials, np.flatnonzero(inp.window))] = True
+    if inp.route == "A-plus":
+        for row, off in zip(inp.recovery_rows, inp.recovery_measured, strict=True):
+            usable[row] = inp.window & (inp.starts >= off - 1e-9)
+    return usable
+
+
+def noise_check(inp: Inputs) -> dict[str, Any]:
+    """The one-bin and the multi-lag noise (D-110), in the true position's units, on the
+    positions the dynamics are fitted on, on the positions read and on the true positions,
+    against the truth's sigma."""
+    w, w_read = positions(inp, true_position=False, true_scaling=True)
+    usable = fitting_bins(inp)
+    bin_s = inp.settings.bin_s
+    out: dict[str, Any] = {"sigma": inp.sigma}
+    for name, z in (("fit", w), ("read", w_read), ("true", inp.z_true)):
+        out[name] = {
+            "one_bin": float(dynamics(inp, z, true_light=False).pooled_noise),
+            "multi_lag": projection.multi_lag_noise(z, usable, bin_s=bin_s),
+        }
+    return out
+
+
 def decode_error(inp: Inputs) -> dict[str, float]:
     """The root mean square error of step 1's positions, mapped onto the true position by the
     least-squares line of step 2's true scaling: the positions the dynamics are fitted on,

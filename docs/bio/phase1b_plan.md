@@ -71,6 +71,14 @@ interpolation (T-T02, found in the --small run of 16 October). A-plus, which als
 silenced trials' recovery phases from the measured light off, and Route B, which fits the
 spikes directly, are the two responses.
 
+## The error budget is the gate (D-111)
+
+No estimator is adopted, no setting fixed and no preregistration value proposed without its
+row in the error budget of the switching prediction (T-T11). Any new method, decoder or
+setting is first described by which row of the budget it changes: the position, the
+scaling, the drift, the noise, the light timing, the ridge reference or the forward
+simulation.
+
 ## Proposals for Charlie's review, not fixed (D-52)
 
 ### (a) Two routes to the store's variable
