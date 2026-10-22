@@ -75,7 +75,7 @@ extra_column_notes:
   "R": >-
     the reading error of the tuned decode on the session's undisturbed trials, half the
     multi-lag intercept, in position units squared, computed as the Inagaki fit computed it
-    (section 7 of this card). No drift or landscape is fitted.
+    (the card's section The reading error R). No drift or landscape is fitted.
 fields:
   - {path: obj, units: "-", meaning: "One session: its behaviour, laser trace and spikes.", source: documented, basis: '"Each .mat data file contains data from one session. The data is in the format of matlab structure."'}
   - {path: obj.descrHash, units: "-", meaning: "The raw data file's directory and name.", source: documented, basis: '"contains the directory and filename of the raw data file"'}

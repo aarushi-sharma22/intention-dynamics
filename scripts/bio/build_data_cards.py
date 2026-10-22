@@ -610,6 +610,7 @@ def chen_r(sessions: list[Session]) -> dict[str, dict[str, Any]]:
 
 def chen_exclusions_section(sessions: list[Session]) -> tuple[str, str]:
     heading, body = exclusions_section(sessions, chen2021)
+    body = body.replace(f'"{excluded_column(chen2021)}"', f'"{excluded_column(chen2021)}, union"')
     masks = [chen2021.analysis_exclusions(s) for s in sessions]
     both = sum(int((m["CE5"] & m["CE6"]).sum()) for m in masks)
     union = sum(int(chen_excluded(s).sum()) for s in sessions)
@@ -674,9 +675,11 @@ def chen_silencing_section(sessions: list[Session]) -> tuple[str, str]:
             ].tolist()
             values["full"] += t["perturbation_full_power_s_derived"][mine].tolist()
             values["ramp"] += t["perturbation_ramp_s_derived"][mine].tolist()
-        med = {k: np.nanmedian(v) if np.isfinite(v).any() else np.nan for k, v in values.items()}
-        rows.append([site, f"{n:,}", f"{med['peak']:.2f}", f"{med['onset']:.3f}",
-                     f"{med['full']:.3f}", f"{med['ramp']:.3f}"])  # fmt: skip
+        med = {
+            k: f"{np.nanmedian(v):.{2 if k == 'peak' else 3}f}" if np.isfinite(v).any() else "none"
+            for k, v in values.items()
+        }
+        rows.append([site, f"{n:,}", med["peak"], med["onset"], med["full"], med["ramp"]])
     body = (
         "Silenced trials by site, with the medians of what rule C6 measures on each trial's "
         "laser trace (loader decision CH6): the peak power delivered to tissue, the light's "
