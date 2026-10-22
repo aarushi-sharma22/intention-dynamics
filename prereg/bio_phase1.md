@@ -5,9 +5,10 @@ tag's commit, the list file's hash and the time are recorded in `docs/decisions.
 decisions of section 1 are fixed at the values given there (D-115, D-120, D-127), and the
 held-out lock of section 5 is in place. From the tag onward this file changes only by a
 dated amendment section at its end, which names what changed and why and confirms that the
-held-out scoring function has not been called on real data. The three questions put to
-Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only
-amendments expected. The primary outcome is the pooled held-out path log-likelihood of
+held-out scoring function has not been called on real data. Amendment 1, of 22 October 2026,
+closes the questions the tag left open and makes the fit's choices rules (D-129). Beyond it,
+the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the
+nested penalty, are the only amendments expected. The primary outcome is the pooled held-out path log-likelihood of
 section 7, and switching is a secondary outcome. On the toy, the rival criterion of section
 7 passes at 40 and 100 cells and fails at 20 (D-121, T-T14). The held-out scoring function
 is not called on real data until Aarushi writes "score" in chat (D-127).
@@ -28,11 +29,11 @@ path test (T-T14).
 
 | # | Decision | Status | Issue |
 |---|---|---|---|
-| 1 | Time bin width for converting spikes to rates | Fixed. Value: 50 ms. Source: 50 ms is the working value because the multi-lag slope was undefined at 20 ms in 1 of 5 sessions at 100 cells on the toy (D-114's pooled test, commit 7f4b3bd). The value is `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py` (D-89). | #70 |
+| 1 | Time bin width for converting spikes to rates | Fixed. Value: 50 ms. Source: 50 ms is the working value because the multi-lag slope was undefined at 20 ms in 1 of 5 sessions at 100 cells on the toy (D-114's pooled test, toy report section D-114's pooled test at 20 ms, T-T17). The value is `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py` (D-89). | #70 |
 | 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | Fixed. Value: 50% build the direction, and every trial is projected. Source: `Settings.train_fraction`, D-89 | #71 |
 | 3 | The late-delay window that counts as "the plan is held" | Fixed. Value: the last 600 ms of the delay. Source: `Settings.window_s`, D-89 | #72 |
 | 4 | The score for comparing the models on held-out silenced trials, and the rule for "beats both rivals" | Fixed. Value: the pooled held-out path log-likelihood of section 7. The store passes when its pooled margin's 95% bootstrap interval over sessions excludes zero, with no further threshold (D-117), and the pooling rule is in section 9. Source: D-115, D-113, D-117 | #73 |
-| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | Fixed. Value: 40 units recording per trial. Source: T-T14, where on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20. Li's median is below it: over Li's 58 analysable sessions the median of each session's median `units_recording`, computed from the sessions table of `reports/data_cards/li2016.md`, is 15.5, and none reaches 40 (its section Units recording a trial, over the analysable set). So Li carries the secondary outcomes and Chen the per-session primary (D-116, section 11). Over Inagaki's 54 sessions that median, computed the same way, is 37.5, and 23 sessions reach 40 (`reports/data_cards/inagaki2019.md`, the sizes table below its sessions table), and 1,568 of its silenced analysis-set trials, in 21 sessions, have 40 or more units recording, so about 784 silenced trials would be scored at 40 or more units (`reports/data_cards/inagaki2019.md`, section Silenced trials by units recording, added in #124). | #74 |
+| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | Fixed. Value: 40 units recording per trial. Source: T-T14, where on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20. Li's median is below it: over Li's 58 analysable sessions the median of each session's median `units_recording`, computed from the sessions table of `reports/data_cards/li2016.md`, is 15.5, and none reaches 40 (its section Units recording a trial, over the analysable set). So no position-based outcome runs on Li (section 9), and Chen is the second dataset for the position-based outcomes (section 11). Over Inagaki's 54 sessions that median, computed the same way, is 37.5, and 23 sessions reach 40 (`reports/data_cards/inagaki2019.md`, the sizes table below its sessions table), and 1,568 of its silenced analysis-set trials, in 21 sessions, have 40 or more units recording, so about 784 silenced trials would be scored at 40 or more units (`reports/data_cards/inagaki2019.md`, section Silenced trials by units recording, added in #124). | #74 |
 | 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | Fixed. Value: the end of the ramp-down. Source: D-114's settings and the path test of D-115. In the toy's error budget, fitting the light timing costs 13.7 to 14.2 with light off read at the end of the ramp and -3.6 to -2.9, a slight gain, at the end of full power (T-T11, toy report section Error budget of the switching prediction, the rows 5, light timing). | #75 |
 | 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | Fixed. Value: the 0.1 mW trials are their own condition under section 3 and are never pooled with full-power trials. They are reported as a sensitivity set in section 10 and do not enter the primary outcome. Reason: section 3 never pools power levels, and the authors' random-delay example code drops these trials (T-I05), so the primary outcome rests on the powers both we and the authors analyse (D-127). | #76 |
 | 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | Fixed. Value: 50 ms, read from bins up to the end of the window only (D-108). Source: `Plan.read_s` in `src/intention/bio/toy/pipeline.py`, D-89, D-108 | #77 |
@@ -72,7 +73,8 @@ Standing rule (D-47, amended by D-70):
   For Li a condition is the silencing code, which fixes site and protocol (D-71). The
   measured peak stays per trial as the input's strength, and the Li card reports the
   spread of measured peaks within each code.
-- Power levels are never pooled.
+- Power levels are never pooled: no condition is averaged into another. Summing the path
+  score over conditions, each under its own push, is not pooling (section 7).
 - The per-power switching curve, predicted and observed, is a reported figure in its own
   right.
 - The light's waveform is descriptive metadata only (D-78). Li's `light_rises_derived` and
@@ -113,6 +115,18 @@ processed Li sessions, as reported in `reports/data_cards/li2016.md`.
 |---|---|---|---|---|
 | S1 | D-68 | Callosotomy sessions, out of Phase 1 scope, because Li's Phase 1 role is one-sided against two-sided silencing in an intact brain (T-L24) | 33 | 9,939 |
 
+### The model fit's analysis set
+
+The model fit applies these rules after the exclusions above and decisions 5 and 7, and
+reports each rule's count per session (`intention.bio.fit.analysis_set`). Undisturbed trials
+enter only when correct or incorrect, since the coding direction is built from correct
+trials and the drift from both (D-89). Only trials at the silenced trials' 2 s delay enter,
+matching the authors' 2 s panels (section 2, T-I17), so the other delays of the random-delay
+sessions stay out of the fit. Silenced trials with an early lick have no inferred light off
+(D-82) and leave the set. Their blank timing reveals the early-lick class and not the lick
+side, which is the quantity the lock protects. The count they remove is reported per
+session.
+
 ## 5. Held-out lock
 
 The lock keeps the observed outcome of every silenced trial away from every analysis until
@@ -147,8 +161,10 @@ seeded with the first 8 bytes, read as a big-endian unsigned integer, of the SHA
 UTF-8 text `dataset/session_id`. The groups are taken in sorted order of side and then
 condition, and each group's trials, in ascending trial id, are put in the order of that
 generator's `permutation`. The first half of each group's order, rounded down, is `fit` and
-the rest `score`, so the fit half takes the smaller part of an odd group (D-91). The half is
-a column of the list, so the file's hash covers the split.
+the rest `score`, so the fit half takes the smaller part of an odd group (D-91). In each of
+the 590 odd groups among the 1,139 the extra trial goes to the score half, which is why the
+score half holds 7,301 trials and the fit half 6,711. The half is a column of the list, so
+the file's hash covers the split.
 
 The SHA-256 of the list file is recorded here, and the lock checks it on every read.
 
@@ -265,15 +281,19 @@ depend on the decoder's bias.
 ### If the store fails
 
 The store fails when it does not pass the rule of section 9. The primary result is reported
-as found. The secondary outcomes are read as planned, and
-no setting in section 1 changes. A failure on Inagaki does not reopen any decision before
-Chen has been scored. A failure on both is the paper's finding about the bio test and is
-reported in full (D-126).
+as found. The secondary outcomes are read as planned, and no setting in section 1 changes. A
+failure on any dataset does not reopen any decision in this file. Any change for later work
+is a new preregistration with its own tag. A failure on both Inagaki and Chen is the paper's
+finding about the bio test and is reported in full (D-126).
 
 ### Pooling of power levels
 
-Power levels are never pooled for switching (section 3). Whether the path score, which
-reads only bins after light off, pools a session's power levels is open.
+The primary path score sums over every scored trial in every full-power condition, with the
+push term set per condition, by site and strength. No condition is averaged into another,
+which is what section 3 forbids. The score of each condition is reported in a secondary
+table, which gives each condition's scored count and marks any below 250 as below the
+minimum on its own (section 9). The trials at 0.1 mW stay out of the primary outcome under
+decision 7.
 
 ### Secondary
 
@@ -301,13 +321,22 @@ reads only bins after light off, pools a session's power levels is open.
 - The recovery endpoint: the recovery time from the end of full power to the first window
   whose silenced selectivity reaches 80% of the unperturbed trials', each power its own
   condition, with the s.e.m. from 1,000 bootstrap resamples of sessions (D-105,
-  `reports/bio/stage2_inagaki_reproduction.md`, section Recovery time).
+  `reports/bio/stage2_inagaki_reproduction.md`, section Recovery time). The recovery endpoint
+  is read on the tuned decode in 50 ms bins, on every fit-half silenced trial with a light
+  off, as section 8 reads every other quantity. The stage 2 reproduction of the authors'
+  recovery figure, which used their projection in 100 ms windows on correct and incorrect
+  trials, is a reproduction under section 2 and is reported separately.
 
 ## 8. Estimator
 
-A-plus (D-90): the drift is fitted by binned pairs and a cubic smoothing spline on the
-undisturbed trials outside the training split and on the fit half's recovery phases from
-the measured light off, within the decision-3 window (`intention.bio.toy.routes.projection`).
+A-plus (D-90): the drift is fitted by binned pairs and a cubic smoothing spline
+(`intention.bio.toy.routes.projection`). The pairs come from the undisturbed trials outside
+the training split, within the decision-3 window, and from the fit half's recovery phases.
+A recovery phase runs from the first bin that starts at or after the trial's light off,
+measured for Li and inferred for Inagaki (D-38), to the go cue, and is not cut to the
+decision-3 window. Each session's drift pools the fit half's recovery phases at 0.2 and 0.3
+mW, because the landscape does not depend on power and only the recovery's starting point
+does. This is separate from how section 7 scores the conditions.
 
 - Position: the tuned decode (D-107, D-108). Per cell, the tuning curve is the mean binned
   rate against Route A's projected position on the training trials, smoothed by a Gaussian
@@ -315,18 +344,26 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   bin's position is the maximum-likelihood value on a grid of 401 positions
   (`intention.bio.toy.routes.tuned`). The read at light off comes from the forward filter
   over those likelihoods, which steps with A-plus's fitted drift and noise. The dynamics are
-  fitted on the unsmoothed decode (D-108).
+  fitted on the unsmoothed decode (D-108). A unit outside its recording span is missing on
+  that trial, never silent: its tuning curve uses only the trials it records, a trial's
+  likelihood uses only the units that record it, and in Route A's initial projection it
+  takes its mean rate in that bin over the trials it records. Every unit in the files is
+  taken as passing the authors' isolation criteria, and no further selection is made
+  (decision 10).
 - Noise and reading error: for lags of 1 to 8 bins, the variance of the position change on
   the fitting bins of the unsmoothed tuned decode, and a line through variance against lag,
   whose slope is sigma^2 dt and whose intercept is 2R (D-110, D-113, D-125,
   `projection.multi_lag_noise`). The filtered read's sigma cannot serve, because the filter
   steps with sigma and the measurement would be partly circular (D-108). Each session is
-  reported with its intercept-to-slope ratio, and a session above a threshold fixed on the
-  toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
-  section The error budget under the current instrument, its ratio table), not yet fixed. A flagged session stays in the pooled score,
-  and the score is also reported without the flagged sessions as a sensitivity analysis
-  (D-119). A session whose multi-lag slope is negative has no sigma and is excluded from the
-  pooled score, with its count reported (D-123). On the toy this happened in 4 of the
+  reported with its intercept-to-slope ratio, and a session whose ratio exceeds 200 bins is
+  flagged noise-unreliable, the threshold fixed on the toy (T-T12, toy report section The
+  error budget under the current instrument, its ratio table). A flagged session stays in the
+  pooled score, and the score is also reported without the flagged sessions as a sensitivity
+  analysis (D-119). A session whose multi-lag slope is negative has no sigma and is excluded
+  from the pooled score, with its count reported (D-123). On real data a session passes the
+  noise gate when D-123 returns a sigma and its ratio is at most 200 bins. D-126's gate
+  compared sigma with the truth, no such comparison exists on real data, and this gate is
+  weaker. On the toy this happened in 4 of the
   two_wells and single_well session and cell-count pairs at 20 cells and 1 at 40 (T-T16).
 - Toy evidence for the estimator: the noise check of D-110. The multi-lag sigma was within
   25% of the truth on the tuned decode in 5 of 9 sessions at 100 cells and 7 of 9 at 400,
@@ -341,7 +378,7 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
 
 ## 9. Pooling and the minimum pooled count
 
-The score is summed over sessions. The store's margin over the best rival is the
+The score is summed over sessions and over the full-power conditions of section 7. The store's margin over the best rival is the
 difference of the pooled sums, and its interval is the 95% percentile interval from 1,000
 bootstrap resamples of sessions (D-113). The store passes when that interval excludes zero,
 with no further threshold (D-117). The pooling rule is part of decision 4.
@@ -353,14 +390,23 @@ cannot carry the primary test. Under the path log-likelihood at 400 trials per s
 the ceiling excluded zero from 2 sessions, about 100 scored silenced trials and 1,100
 transitions, and the store with every step fitted excluded zero from 4 sessions at 40 cells,
 2,200 transitions, and 5 sessions at 100 cells, 2,750 transitions (T-T14, the toy report's
-table of the primary test). The minimum is
-250 scored silenced trials pooled, the smallest set at which the fitted store cleared zero
-at 100 cells (D-118, T-T14). The real sessions are of the toy's
+table of the primary test). The minimum is 250 scored silenced trials pooled (D-118). Its
+reason is the 40-cell row of T-T14, since 40 is decision 5's value: there the fitted store
+cleared zero from 4 sessions, about 200 scored silenced trials, and 250 sits above that. The
+real sessions are of the toy's
 middle size: Inagaki's 54 sessions hold a median of 421.5 trials, 80 of them perturbed, and
 Li's 58 analysable sessions a median of 315 trials, 112 perturbed
 (`reports/data_cards/inagaki2019.md` and
 `reports/data_cards/li2016.md`, sections The sessions table, and `docs/bio/phase1b_plan.md`,
 section Decision 4).
+
+Decision 5 applies to Li. The toy's instrument failed at 20 cells (T-T14), and Li's sessions
+sit below that, the median of each analysable session's median units recording being 15.5,
+so no position-based outcome runs on Li under this preregistration. At 40 units recording Li
+keeps 101 trials, all in one session (the Inagaki fit's stage 7 note, #129). This is a limit
+of the recordings, not of the model. Li's role in Phase 1 is the reproductions, the
+silencing-trace work and the cross-dataset checks already done. Chen is the second dataset
+for the position-based outcomes.
 
 ## 10. Sensitivity analyses
 
@@ -371,7 +417,12 @@ ms, decision 8 at 100 ms against 50 ms, and decision 6's two readings crossed wi
 (`scripts/bio/run_toy_grid.py`, `COMBOS`). Decision 9's thresholds are swept over the grid
 of `configs/bio/toy_mouse.yaml`, laser section. The 0.1 mW trials are reported as a
 sensitivity set of their own (decision 7), and the fit is repeated on putative pyramidal
-units only, with the spike-width threshold taken from each paper (decision 10).
+units only, with the spike-width threshold taken from each paper (decision 10). The drift is
+also fitted on the other delays of the random-delay sessions and compared with the 2 s
+drift, recorded as a check on the depth input (section 4, the model fit's analysis set).
+The toy is run at 40 cells under the real fit's instrument, the tuned decode with the
+multi-lag noise, for the rate at which A-plus puts a ridge inside the data on two_wells and
+on single_well, to set beside the real fits' count (#132). It runs after scoring, not before.
 
 ## 11. Per-session tests
 
@@ -379,3 +430,74 @@ On the toy, per-session switching cannot separate the store from its rivals at t
 of Inagaki's and Li's sessions (D-113). Any per-session test is reserved for Chen 2021
 (D-74), the second held-out set, whose per-session trial and unit counts are not yet
 known (`docs/bio/scouting_chen2021.md`).
+
+## Amendment 1, 22 October 2026
+
+This amendment closes the questions the tag left open: the seven items of the review note of
+22 October (`docs/bio/2026-10-22_prereg_review.md`, section Left for a ruling) and the eight
+choices at the end of the Inagaki fit's first stage 7 note (#129). The plan the fit runs
+under then holds no open question (D-128, D-129). The body above is changed to match, and
+this section is the record. Line numbers are those of this file at the tag
+`prereg-bio1-v1`. The list file `prereg/bio_phase1_heldout.tsv` does not change, so its hash
+in section 5 does not change. The held-out scoring function has not been called on real
+data.
+
+1. Pooling of power levels, from review item 1.
+   - Section 3, line 75. Old text: "Power levels are never pooled." New text: "Power levels are never pooled: no condition is averaged into another. Summing the path score over conditions, each under its own push, is not pooling (section 7)."
+   - Section 7, lines 275 to 276. Old text: "Power levels are never pooled for switching (section 3). Whether the path score, which reads only bins after light off, pools a session's power levels is open." New text: "The primary path score sums over every scored trial in every full-power condition, with the push term set per condition, by site and strength. No condition is averaged into another, which is what section 3 forbids. The score of each condition is reported in a secondary table, which gives each condition's scored count and marks any below 250 as below the minimum on its own (section 9). The trials at 0.1 mW stay out of the primary outcome under decision 7."
+   - Section 9, line 344. Old text: "The score is summed over sessions." New text: "The score is summed over sessions and over the full-power conditions of section 7."
+   - Reason: a frozen file cannot hold an open question. A sum of log-likelihoods over conditions, each scored under its own push, averages no condition into another, which is what section 3 forbids.
+2. The ratio threshold, from review item 2.
+   - Section 8, lines 323 to 326. Old text: "Each session is reported with its intercept-to-slope ratio, and a session above a threshold fixed on the toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report section The error budget under the current instrument, its ratio table), not yet fixed." New text: "Each session is reported with its intercept-to-slope ratio, and a session whose ratio exceeds 200 bins is flagged noise-unreliable, the threshold fixed on the toy (T-T12, toy report section The error budget under the current instrument, its ratio table)."
+   - Reason: the threshold was proposed and left unfixed. Its evidence is the ratio table of the toy report's instrument section.
+3. Reopening, from review item 3.
+   - Section 7, lines 269 to 271, the sentence the review note cites at line 253 of the draft. Old text: "A failure on Inagaki does not reopen any decision before Chen has been scored. A failure on both is the paper's finding about the bio test and is reported in full (D-126)." New text: "A failure on any dataset does not reopen any decision in this file. Any change for later work is a new preregistration with its own tag. A failure on both Inagaki and Chen is the paper's finding about the bio test and is reported in full (D-126)."
+   - Reason: the old sentence could be read as allowing decisions to reopen once Chen is scored. The datasets are named in the last sentence so that it stands without the one before.
+4. Decision 1's evidence, from review item 4.
+   - Section 1, decision 1, line 31. Old text: "(D-114's pooled test, commit 7f4b3bd)". New text: "(D-114's pooled test, toy report section D-114's pooled test at 20 ms, T-T17)".
+   - The toy report gains the section D-114's pooled test at 20 ms, a table copied from the records committed at 7f4b3bd and c6db226 with nothing rerun, and the ledger gains T-T17.
+   - Reason: decision 1 rested on a commit, and no report section or ledger entry held D-114's result.
+5. The passages about the read before D-108, from review item 5.
+   - The toy report, not this file. The paragraph at report line 48, the column of the position's cost before D-108 in the headline's table, lines 50 to 59, and the note on the pre-D-108 figure at line 979 move into a closing section headed Earlier versions of the read, with pointers to T-T13, D-108, D-109 and `reports/toy/runs/pre_d108/`. The two passages in this file, "Every comparison is scored on every bin" and the linear decode's second fit through lags 1 to 4, stay.
+   - Reason: the report's passages answer a fault since fixed (T-T13) and stood in its headline, where a new reader meets them first.
+6. The reason for 250, from review item 6.
+   - Section 9, lines 356 to 358. Old text: "The minimum is 250 scored silenced trials pooled, the smallest set at which the fitted store cleared zero at 100 cells (D-118, T-T14)." New text: "The minimum is 250 scored silenced trials pooled (D-118). Its reason is the 40-cell row of T-T14, since 40 is decision 5's value: there the fitted store cleared zero from 4 sessions, about 200 scored silenced trials, and 250 sits above that."
+   - Reason: the old reason cited 100 cells while decision 5 is 40 units recording. The value is unchanged.
+7. Rounding in the split, from the ruling on the review.
+   - Section 5, line 150, after "(D-91).". New text: "In each of the 590 odd groups among the 1,139 the extra trial goes to the score half, which is why the score half holds 7,301 trials and the fit half 6,711."
+   - Reason: the halves' sizes were given without the arithmetic. The group counts come from the processed sessions' instructed sides and silencing labels, which the lock leaves as stored.
+8. The delay, from the stage 7 note's first choice.
+   - Section 4, after line 114, a new subsection. New text: "The model fit applies these rules after the exclusions above and decisions 5 and 7, and reports each rule's count per session (`intention.bio.fit.analysis_set`). Undisturbed trials enter only when correct or incorrect, since the coding direction is built from correct trials and the drift from both (D-89). Only trials at the silenced trials' 2 s delay enter, matching the authors' 2 s panels (section 2, T-I17), so the other delays of the random-delay sessions stay out of the fit. Silenced trials with an early lick have no inferred light off (D-82) and leave the set. Their blank timing reveals the early-lick class and not the lick side, which is the quantity the lock protects. The count they remove is reported per session."
+   - Section 10, after line 374. New text: "The drift is also fitted on the other delays of the random-delay sessions and compared with the 2 s drift, recorded as a check on the depth input (section 4, the model fit's analysis set)."
+   - Reason: every silenced trial with a light off sits at the 2 s delay, the delay the authors' random-delay code selects for its panels by trial type. The sentence on correct and incorrect trials restates D-89 so that the set is complete, and the sentences on early licks are item 13.
+9. Units, from the stage 7 note's second choice.
+   - Section 8, the position, after line 318. New text: "A unit outside its recording span is missing on that trial, never silent: its tuning curve uses only the trials it records, a trial's likelihood uses only the units that record it, and in Route A's initial projection it takes its mean rate in that bin over the trials it records. Every unit in the files is taken as passing the authors' isolation criteria, and no further selection is made (decision 10)."
+   - Reason: a unit outside its span holds no spike because it was not recorded, not because it was silent (D-72). The files hold the single units the authors sorted and carry no isolation field (T-I14).
+10. Recovery pairs, from the stage 7 note's third choice.
+    - Section 8, lines 308 to 310. Old text: "A-plus (D-90): the drift is fitted by binned pairs and a cubic smoothing spline on the undisturbed trials outside the training split and on the fit half's recovery phases from the measured light off, within the decision-3 window (`intention.bio.toy.routes.projection`)." New text: "A-plus (D-90): the drift is fitted by binned pairs and a cubic smoothing spline (`intention.bio.toy.routes.projection`). The pairs come from the undisturbed trials outside the training split, within the decision-3 window, and from the fit half's recovery phases. A recovery phase runs from the first bin that starts at or after the trial's light off, measured for Li and inferred for Inagaki (D-38), to the go cue, and is not cut to the decision-3 window. Each session's drift pools the fit half's recovery phases at 0.2 and 0.3 mW, because the landscape does not depend on power and only the recovery's starting point does. This is separate from how section 7 scores the conditions."
+    - Reason: the old sentence could be read as cutting the recovery phases to the decision-3 window, while `projection.fit_on_positions`, which the toy's path test ran, takes them to the go cue. The multi-lag noise keeps to the window, as `projection.fitting_bins` does. The last two sentences are item 12.
+11. The sigma gate on real data, from the stage 7 note's fourth choice.
+    - Section 8, the noise, after line 329. New text: "On real data a session passes the noise gate when D-123 returns a sigma and its ratio is at most 200 bins. D-126's gate compared sigma with the truth, no such comparison exists on real data, and this gate is weaker."
+    - Reason: the gate of D-126 cannot be applied without the truth. D-123 gives no bootstrap interval for the slope, so none is required.
+12. Powers in the drift fit, from the stage 7 note's fifth choice.
+    - Section 8, the last two sentences of item 10's new text, and section 7, the clause of item 1's new text on each condition's scored count.
+    - Reason: the drift belongs to the landscape, which does not depend on power. This is separate from item 1. Scored alone, Inagaki's 0.2 mW condition holds 192 trials, below 250.
+13. Early licks, from the stage 7 note's seventh choice.
+    - Section 4, the three sentences on early licks in item 8's new subsection.
+    - Reason: D-82 leaves an early-lick trial's inferred timing blank, so it has no light off. The blank reveals the early-lick class, and the lock protects the lick side, which the blank does not reveal.
+14. Li, from the stage 7 note and Aarushi's ruling on decision 5.
+    - Section 1, decision 5, line 35. Old text: "So Li carries the secondary outcomes and Chen the per-session primary (D-116, section 11)." New text: "So no position-based outcome runs on Li (section 9), and Chen is the second dataset for the position-based outcomes (section 11)."
+    - Section 9, after line 363, a new paragraph. New text: "Decision 5 applies to Li. The toy's instrument failed at 20 cells (T-T14), and Li's sessions sit below that, the median of each analysable session's median units recording being 15.5, so no position-based outcome runs on Li under this preregistration. At 40 units recording Li keeps 101 trials, all in one session (the Inagaki fit's stage 7 note, #129). This is a limit of the recordings, not of the model. Li's role in Phase 1 is the reproductions, the silencing-trace work and the cross-dataset checks already done. Chen is the second dataset for the position-based outcomes."
+    - The toy report's known limits gain the same statement.
+    - Reason: at decision 5's 40 units recording Li keeps 101 trials in one of its 58 analysable sessions, and its recordings sit below the cell count at which the toy's instrument failed.
+15. The status block, which names this amendment.
+    - Lines 8 to 10. Old text: "The three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only amendments expected." New text: "Amendment 1, of 22 October 2026, closes the questions the tag left open and makes the fit's choices rules (D-129). Beyond it, the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only amendments expected."
+    - Reason: a reader starts at the status block.
+16. The recovery endpoint's instrument, from the stage 7 note's eighth choice.
+    - Section 7, the recovery endpoint, after line 304. New text: "The recovery endpoint is read on the tuned decode in 50 ms bins, on every fit-half silenced trial with a light off, as section 8 reads every other quantity. The stage 2 reproduction of the authors' recovery figure, which used their projection in 100 ms windows on correct and incorrect trials, is a reproduction under section 2 and is reported separately."
+    - Reason: an outcome read with a different instrument from the primary could not be compared with it, and the choice was the implementer's, which is what this amendment removes.
+17. The toy's ridge rate under the real fit's instrument, from Aarushi's ruling on the stage 7 note's diagnostic.
+    - Section 10, after line 374 and item 8's sentence. New text: "The toy is run at 40 cells under the real fit's instrument, the tuned decode with the multi-lag noise, for the rate at which A-plus puts a ridge inside the data on two_wells and on single_well, to set beside the real fits' count (#132). It runs after scoring, not before."
+    - Reason: the stage 7 note sets the real fits' count of a ridge inside the data beside the toy's small grid at 40 cells, which read the linear decode with the one-bin noise, the only toy records that keep fitted ridges at 40 cells. No toy is run before scoring.
+
+The stage 7 note's sixth choice, the sessions without a sigma, already follows D-123 and needs no rule here.

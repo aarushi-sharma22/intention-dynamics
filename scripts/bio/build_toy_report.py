@@ -908,12 +908,14 @@ def _instrument_section(tag: str) -> list[str]:
     ]  # fmt: skip
 
 
-def _headline(tag: str) -> list[str]:
-    """The error budget's finding, which heads the report (D-107, T-T11)."""
+def _headline(tag: str) -> tuple[list[str], list[str]]:
+    """The error budget's finding, which heads the report (D-107, T-T11), and the costs of
+    the position before D-108, which close it."""
     records = _ablation(tag)
     if not records:
-        return []
+        return [], []
     rows: list[str] = []
+    earlier_rows: list[str] = []
     drift: dict[str, list[float]] = {"A-plus": [], "A": []}
     position: dict[str, list[float]] = {"before": [], "after": []}
     earlier = _ablation(tag, runs=PRE_D108)
@@ -977,12 +979,15 @@ def _headline(tag: str) -> list[str]:
                     + ", ".join(f"{fitted[m]:.1f}" for m in MODELS)
                     + " | "
                     + ", ".join(f"{true[m]:.1f}" for m in MODELS)
-                    + f" | {cost[1]:.1f} | "
-                    + ("none" if before is None else f"{before:.1f}")
-                    + f" | {cost[3]:.1f} | {ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
+                    + f" | {cost[1]:.1f} | {cost[3]:.1f} | "
+                    + f"{ablation.STEPS[other - 1]}, {cost[other]:.1f} |"
                 )
+                if before is not None:
+                    earlier_rows.append(
+                        f"| {route} | {LIGHT[light_off]} | {cells} | {before:.1f} | {cost[1]:.1f} |"
+                    )
     if not drift["A-plus"] or not drift["A"]:
-        return []
+        return [], []
 
     def share(n: int) -> str:
         return "every case" if n == cases else f"{n} of the {cases} cases"
@@ -1000,6 +1005,26 @@ def _headline(tag: str) -> list[str]:
             found
         )
 
+    earlier_lines = (
+        [
+            "The error budget's numbers were recomputed under D-108, which reads the start "
+            "position from bins up to the end of the read window only. The earlier run read it "
+            "from the projection smoothed on both sides, which also weighed the bins after the "
+            "read (T-T13). Leaving only the position fitted cost "
+            f"{min(position['before']):.1f} to {max(position['before']):.1f} then and costs "
+            f"{min(position['after']):.1f} to {max(position['after']):.1f} now, row by row in the "
+            "table. Before D-108 the position was the largest single cost "
+            f"{largest(exceptions['before'])}.",
+            "",
+            "| Route | Light off at | Cells | Cost of the position alone before D-108 | "
+            "Cost of the position alone now |",
+            "|---|---|---|---|---|",
+            *earlier_rows,
+            "",
+        ]
+        if position["before"]
+        else []
+    )
     return [
         "## Headline",
         "",
@@ -1012,31 +1037,16 @@ def _headline(tag: str) -> list[str]:
         f"taken from the truth, the store beats both rivals in {share(true_wins)} below. With "
         f"every quantity fitted it {fitted_text}. Leaving only the position fitted costs more "
         "log-likelihood than leaving any other single step fitted "
-        f"{largest(exceptions['after'])}. The error-budget section gives every step.",
+        f"{largest(exceptions['after'])}. The error-budget section gives every step, and the "
+        "section Earlier versions of the read gives the costs before D-108.",
         "",
-        *(
-            [
-                "These numbers were recomputed under D-108, which reads the start position "
-                "from bins up to the end of the read window only. The earlier run read it from "
-                "the projection smoothed on both sides, which also weighed the bins after the "
-                "read (T-T13). Leaving only the position fitted cost "
-                f"{min(position['before']):.1f} to {max(position['before']):.1f} then and "
-                f"costs {min(position['after']):.1f} to {max(position['after']):.1f} now, "
-                "row by row in the table. Before D-108 the position was the largest single "
-                f"cost {largest(exceptions['before'])}.",
-                "",
-            ]
-            if position["before"]
-            else []
-        ),
         "| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | "
         "Every step true: store, single_well, cue_driven | Cost of the position alone | "
-        "Cost of the position alone before D-108 | Cost of the drift alone | "
-        "Largest step alone other than the position |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "Cost of the drift alone | Largest step alone other than the position |",
+        "|---|---|---|---|---|---|---|---|",
         *rows,
         "",
-    ]
+    ], earlier_lines
 
 
 def _budget_section(tag: str, stamp: str) -> list[str]:
@@ -1065,14 +1075,6 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
         f"![Error budget of A-plus's switching prediction. {stamp}](figures/{png.name})",
         "",
     ]
-    pre = OUT / "figures" / f"error_budget_{tag}_pre_d108.png"
-    if pre.exists():
-        out += [
-            f"The earlier figure, [{pre.name}](figures/{pre.name}), predates D-108: its "
-            "linear reads came from the projection smoothed on both sides, which weighed the "
-            "bins after the read window (T-T13). It is kept in the records and not redrawn.",
-            "",
-        ]
     for route in ("A-plus", "A"):
         for light_off in ("full_end_s", "off_s"):
             for cells in BUDGET_CELLS:
@@ -1084,7 +1086,81 @@ def _budget_section(tag: str, stamp: str) -> list[str]:
                         *_budget_table(rows),
                         "",
                     ]
-    return [*out, *_decoder_section(tag), *_noise_section(tag), *_instrument_section(tag)]
+    return [
+        *out,
+        *_decoder_section(tag),
+        *_noise_section(tag),
+        *_instrument_section(tag),
+        *_d114_section(),
+    ]
+
+
+#: D-114's pooled test of the instrument at 20 ms: the instrument's run at 7f4b3bd and the
+#: ceiling over all five seeds at c6db226, read as committed (decision 1).
+D114 = {
+    "instrument": "ablation_pooled_test_A-plus_tuned_filter_multi_lag.jsonl.gz",
+    "noise": "decode_error_pooled_test_multi_lag.jsonl.gz",
+    "ceiling": "ablation_pooled_test_ceiling_A-plus_multi_lag.jsonl.gz",
+}
+
+
+def _d114_section() -> list[str]:
+    """D-114's pooled test at 20 ms, decision 1's evidence, from its committed records."""
+    paths = {k: RUNS / v for k, v in D114.items()}
+    if not all(p.exists() for p in paths.values()):
+        return []
+    fitted = {r["seed"]: r for r in _load(paths["instrument"]) if r["configuration"] == "true to 0"}
+    true = {r["seed"]: r for r in _load(paths["ceiling"]) if r["configuration"] == "true to 7"}
+    noise = {r["seed"]: r["noise"]["tuned"]["fit"]["multi_lag"] for r in _load(paths["noise"])}
+    first = _load(paths["noise"])[0]
+
+    def lls(r: dict[str, Any] | None) -> str:
+        if r is None:
+            return "no prediction"
+        return ", ".join(f"{r['models'][m]['log_likelihood']:.1f}" for m in MODELS)
+
+    rows = [
+        [seed, f"{noise[seed]['slope']:.6f}", "none" if noise[seed]["sigma"] is None
+         else f"{noise[seed]['sigma']:.3f}", lls(fitted.get(seed)), lls(true.get(seed))]
+        for seed in sorted(noise)
+    ]  # fmt: skip
+    fitted_sum = {m: sum(r["models"][m]["log_likelihood"] for r in fitted.values()) for m in MODELS}
+    true_sum = {m: sum(r["models"][m]["log_likelihood"] for r in true.values()) for m in MODELS}
+    undefined = [s for s in sorted(noise) if noise[s]["sigma"] is None]
+    commits = sorted({r["commit"][:7] for p in paths.values() for r in _load(p)})
+    return [
+        "## D-114's pooled test at 20 ms",
+        "",
+        "Decision 1's evidence. D-114 ran one pooled test of the instrument on two_wells at "
+        f"{first['trials']} trials, sigma {first['sigma']:g}, {first['cells']} cells and 5 seeds, "
+        "at 20 ms bins, with the tuned filtered read, the multi-lag sigma and the light off at "
+        "the end of the ramp, scored by switching. The table copies the committed records "
+        "(7f4b3bd for the instrument, c6db226 for the ceiling over all five seeds) and nothing "
+        "is rerun. The slope is the multi-lag line's on the tuned decode the dynamics are "
+        "fitted on, in the true position's units squared per bin, and sigma its noise against "
+        f"the truth's {first['sigma']:g}. A seed whose slope is negative has no sigma, so its "
+        "filter has no dynamics and the instrument makes no prediction.",
+        "",
+        report.table(
+            [
+                "Seed",
+                "Multi-lag slope",
+                "Sigma",
+                "Every step fitted: store, single_well, cue_driven",
+                "Every step true: store, single_well, cue_driven",
+            ],
+            rows,
+        ),
+        f"The slope was negative in {len(undefined)} of {len(noise)} sessions, seed "
+        f"{', '.join(str(s) for s in undefined)}. Summed over the {len(fitted)} seeds with a "
+        "prediction, the switching log-likelihoods with every step fitted were "
+        + ", ".join(f"{fitted_sum[m]:.1f}" for m in MODELS)
+        + f" for the store, single_well and cue_driven, and with every step true, summed over "
+        f"all {len(true)}, "
+        + ", ".join(f"{true_sum[m]:.1f}" for m in MODELS)
+        + f". Records at commit {', '.join(commits)} (T-T17).",
+        "",
+    ]
 
 
 def _ridge_answer(records: list[dict[str, Any]]) -> list[str]:
@@ -1142,6 +1218,7 @@ def build(tag: str) -> str:
     figures = OUT / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     two_wells = [r for r in records if r["landscape"] == "two_wells"]
+    headline, earlier = _headline(tag)
     calibration_png = figures / f"calibration_matched_{tag}.png"
     _calibration_figure(two_wells, calibration_png, stamp)
     drift_png = figures / f"drift_held_out_{tag}.png"
@@ -1174,7 +1251,7 @@ def build(tag: str) -> str:
         "below, are findings about the method, not bugs (T-T01 to T-T03, D-90). A-plus and "
         "Route B are the two responses to the unobserved ridge.",
         "",
-        *_headline(tag),
+        *headline,
         "## Methods",
         "",
         f"Each session simulates the ball by Euler-Maruyama at 1 ms under one of six "
@@ -1366,9 +1443,46 @@ def build(tag: str) -> str:
         "their tuning.",
         "- Switching is scored on half the silenced trials of each session, so its counts "
         "are half what the whole set would give (D-91).",
+        "- Li's recordings sit below the instrument's working range. The path test failed at "
+        "20 cells (T-T14), and over Li's 58 analysable sessions the median of each session's "
+        "median units recording is 15.5. Decision 5 applies to Li, and at 40 units recording it "
+        "leaves 101 of Li's trials, all in one session, so no position-based outcome runs on Li "
+        "under the preregistration (section 9, D-129). This is a limit of the recordings, not of "
+        "the model. Li's part in Phase 1 is the reproductions, the silencing-trace work and the "
+        "cross-dataset checks, and Chen 2021 is the second dataset for the position-based "
+        "outcomes.",
         "",
+        *_earlier_section(tag, earlier),
     ]
     return "\n".join(parts)
+
+
+def _earlier_section(tag: str, earlier: list[str]) -> list[str]:
+    """The passages about the read before D-108, which closes the report (D-129)."""
+    pre = OUT / "figures" / f"error_budget_{tag}_pre_d108.png"
+    figure = (
+        [
+            f"The earlier figure, [{pre.name}](figures/{pre.name}), predates D-108: its "
+            "linear reads came from the projection smoothed on both sides, which weighed the "
+            "bins after the read window (T-T13). It is kept in the records and not redrawn.",
+            "",
+        ]
+        if pre.exists()
+        else []
+    )
+    if not earlier and not figure:
+        return []
+    return [
+        "## Earlier versions of the read",
+        "",
+        "The first error budget read the position at light off from bins after the read "
+        "window. The leak is T-T13 in `docs/bio/traps.md`, the rule that closed it D-108, and "
+        "the fix and the rerun D-109. The earlier run's records are in "
+        "`reports/toy/runs/pre_d108/`.",
+        "",
+        *earlier,
+        *figure,
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

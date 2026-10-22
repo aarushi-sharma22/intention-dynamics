@@ -43,20 +43,18 @@ Route A's invented wells, its unobserved ridge and its weak switching prediction
 
 ## Headline
 
-On the toy's two_wells landscape the store is the right model, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats at least one rival in 4 of the 8 cases. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step.
+On the toy's two_wells landscape the store is the right model, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats at least one rival in 4 of the 8 cases. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step, and the section Earlier versions of the read gives the costs before D-108.
 
-These numbers were recomputed under D-108, which reads the start position from bins up to the end of the read window only. The earlier run read it from the projection smoothed on both sides, which also weighed the bins after the read (T-T13). Leaving only the position fitted cost 12.9 to 225.1 then and costs 23.4 to 265.6 now, row by row in the table. Before D-108 the position was the largest single cost in 7 of the 8 cases, the exception being Route A at 400 cells with the light off at the end of full power, where the drift costs 14.5 and the position 12.9.
-
-| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Cost of the position alone before D-108 | Cost of the drift alone | Largest step alone other than the position |
-|---|---|---|---|---|---|---|---|---|
-| A-plus | the end of full power | 100 | -320.9, -309.1, -296.6 | -270.3, -293.7, -302.0 | 112.0 | 86.7 | 6.2 | drift, 6.2 |
-| A-plus | the end of full power | 400 | -300.4, -288.8, -283.2 | -270.0, -292.6, -301.8 | 23.4 | 12.9 | 7.5 | drift, 7.5 |
-| A-plus | the end of the ramp | 100 | -304.2, -289.9, -279.7 | -206.0, -226.5, -257.8 | 265.6 | 225.1 | 5.3 | light timing, 14.2 |
-| A-plus | the end of the ramp | 400 | -279.6, -262.9, -261.9 | -205.7, -227.1, -256.8 | 103.6 | 86.1 | 4.7 | light timing, 13.7 |
-| A | the end of full power | 100 | -386.5, -311.7, -607.5 | -270.3, -300.0, -587.9 | 112.0 | 86.7 | 29.7 | drift, 29.7 |
-| A | the end of full power | 400 | -372.6, -295.6, -600.9 | -270.0, -299.9, -584.8 | 23.4 | 12.9 | 14.5 | drift, 14.5 |
-| A | the end of the ramp | 100 | -350.3, -290.8, -585.3 | -206.0, -231.1, -531.8 | 265.6 | 225.1 | 11.5 | light timing, 14.2 |
-| A | the end of the ramp | 400 | -336.4, -266.6, -584.1 | -205.7, -232.9, -537.9 | 103.6 | 86.1 | 7.0 | light timing, 13.7 |
+| Route | Light off at | Cells | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven | Cost of the position alone | Cost of the drift alone | Largest step alone other than the position |
+|---|---|---|---|---|---|---|---|
+| A-plus | the end of full power | 100 | -320.9, -309.1, -296.6 | -270.3, -293.7, -302.0 | 112.0 | 6.2 | drift, 6.2 |
+| A-plus | the end of full power | 400 | -300.4, -288.8, -283.2 | -270.0, -292.6, -301.8 | 23.4 | 7.5 | drift, 7.5 |
+| A-plus | the end of the ramp | 100 | -304.2, -289.9, -279.7 | -206.0, -226.5, -257.8 | 265.6 | 5.3 | light timing, 14.2 |
+| A-plus | the end of the ramp | 400 | -279.6, -262.9, -261.9 | -205.7, -227.1, -256.8 | 103.6 | 4.7 | light timing, 13.7 |
+| A | the end of full power | 100 | -386.5, -311.7, -607.5 | -270.3, -300.0, -587.9 | 112.0 | 29.7 | drift, 29.7 |
+| A | the end of full power | 400 | -372.6, -295.6, -600.9 | -270.0, -299.9, -584.8 | 23.4 | 14.5 | drift, 14.5 |
+| A | the end of the ramp | 100 | -350.3, -290.8, -585.3 | -206.0, -231.1, -531.8 | 265.6 | 11.5 | light timing, 14.2 |
+| A | the end of the ramp | 400 | -336.4, -266.6, -584.1 | -205.7, -232.9, -537.9 | 103.6 | 7.0 | light timing, 13.7 |
 
 ## Methods
 
@@ -976,8 +974,6 @@ The switching prediction rests on seven estimated quantities: the position from 
 
 ![Error budget of A-plus's switching prediction. grid seed 0, commit d000ae9, config hash e1255a1e896c3118](figures/error_budget_small.png)
 
-The earlier figure, [error_budget_small_pre_d108.png](figures/error_budget_small_pre_d108.png), predates D-108: its linear reads came from the projection smoothed on both sides, which weighed the bins after the read window (T-T13). It is kept in the records and not redrawn.
-
 ### A-plus, 100 cells, light off at the end of full power
 
 | Run | Store log-likelihood | Gain from this step | Calibration slope | single_well | cue_driven |
@@ -1282,6 +1278,20 @@ The intercept-to-slope ratio of each session's multi-lag fit, in bins, with ever
 
 Records at commit 172ef6e.
 
+## D-114's pooled test at 20 ms
+
+Decision 1's evidence. D-114 ran one pooled test of the instrument on two_wells at 800 trials, sigma 0.3, 100 cells and 5 seeds, at 20 ms bins, with the tuned filtered read, the multi-lag sigma and the light off at the end of the ramp, scored by switching. The table copies the committed records (7f4b3bd for the instrument, c6db226 for the ceiling over all five seeds) and nothing is rerun. The slope is the multi-lag line's on the tuned decode the dynamics are fitted on, in the true position's units squared per bin, and sigma its noise against the truth's 0.3. A seed whose slope is negative has no sigma, so its filter has no dynamics and the instrument makes no prediction.
+
+| Seed | Multi-lag slope | Sigma | Every step fitted: store, single_well, cue_driven | Every step true: store, single_well, cue_driven |
+|---|---|---|---|---|
+| 0 | 0.001263 | 0.251 | -288.8, -150.7, -54.2 | -38.6, -38.2, -39.6 |
+| 1 | 0.000113 | 0.075 | -218.8, -186.6, -142.8 | -36.5, -41.2, -40.6 |
+| 2 | -0.000806 | none | no prediction | -44.2, -46.1, -48.7 |
+| 3 | 0.000258 | 0.114 | -294.5, -179.7, -187.6 | -38.7, -38.6, -38.0 |
+| 4 | 0.000195 | 0.099 | -209.8, -200.4, -182.2 | -48.7, -49.3, -50.5 |
+
+The slope was negative in 1 of 5 sessions, seed 2. Summed over the 4 seeds with a prediction, the switching log-likelihoods with every step fitted were -1011.9, -717.4, -566.8 for the store, single_well and cue_driven, and with every step true, summed over all 5, -206.8, -213.3, -217.5. Records at commit 9b962fc, a95ddef (T-T17).
+
 ## Route comparison
 
 Route B is not built yet. It comes next, after its boundary conditions are recorded in the ledger.
@@ -1297,3 +1307,23 @@ Route B is not built yet. It comes next, after its boundary conditions are recor
 - The laser noise grows linearly with power, from Li's median before light onset to its plateau median at the 12 mW peak (D-87). Li's noise was measured only before onset and on constant-light plateaus, so the line between them is assumed.
 - Rates are capped at 80 Hz. Of the 21,600 cells drawn in these sessions, 356 (1.6%) have a baseline above the cap and 588 (2.7%) reach it somewhere on [-1.5, 1.5], where the cap flattens their tuning.
 - Switching is scored on half the silenced trials of each session, so its counts are half what the whole set would give (D-91).
+- Li's recordings sit below the instrument's working range. The path test failed at 20 cells (T-T14), and over Li's 58 analysable sessions the median of each session's median units recording is 15.5. Decision 5 applies to Li, and at 40 units recording it leaves 101 of Li's trials, all in one session, so no position-based outcome runs on Li under the preregistration (section 9, D-129). This is a limit of the recordings, not of the model. Li's part in Phase 1 is the reproductions, the silencing-trace work and the cross-dataset checks, and Chen 2021 is the second dataset for the position-based outcomes.
+
+## Earlier versions of the read
+
+The first error budget read the position at light off from bins after the read window. The leak is T-T13 in `docs/bio/traps.md`, the rule that closed it D-108, and the fix and the rerun D-109. The earlier run's records are in `reports/toy/runs/pre_d108/`.
+
+The error budget's numbers were recomputed under D-108, which reads the start position from bins up to the end of the read window only. The earlier run read it from the projection smoothed on both sides, which also weighed the bins after the read (T-T13). Leaving only the position fitted cost 12.9 to 225.1 then and costs 23.4 to 265.6 now, row by row in the table. Before D-108 the position was the largest single cost in 7 of the 8 cases, the exception being Route A at 400 cells with the light off at the end of full power, where the drift costs 14.5 and the position 12.9.
+
+| Route | Light off at | Cells | Cost of the position alone before D-108 | Cost of the position alone now |
+|---|---|---|---|---|
+| A-plus | the end of full power | 100 | 86.7 | 112.0 |
+| A-plus | the end of full power | 400 | 12.9 | 23.4 |
+| A-plus | the end of the ramp | 100 | 225.1 | 265.6 |
+| A-plus | the end of the ramp | 400 | 86.1 | 103.6 |
+| A | the end of full power | 100 | 86.7 | 112.0 |
+| A | the end of full power | 400 | 12.9 | 23.4 |
+| A | the end of the ramp | 100 | 225.1 | 265.6 |
+| A | the end of the ramp | 400 | 86.1 | 103.6 |
+
+The earlier figure, [error_budget_small_pre_d108.png](figures/error_budget_small_pre_d108.png), predates D-108: its linear reads came from the projection smoothed on both sides, which weighed the bins after the read window (T-T13). It is kept in the records and not redrawn.
