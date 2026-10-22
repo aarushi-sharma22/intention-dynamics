@@ -456,7 +456,7 @@ data.
 6. The reason for 250, from review item 6.
    - Section 9, lines 356 to 358. Old text: "The minimum is 250 scored silenced trials pooled, the smallest set at which the fitted store cleared zero at 100 cells (D-118, T-T14)." New text: "The minimum is 250 scored silenced trials pooled (D-118). Its reason is the 40-cell row of T-T14, since 40 is decision 5's value: there the fitted store cleared zero from 4 sessions, about 200 scored silenced trials, and 250 sits above that."
    - Reason: the old reason cited 100 cells while decision 5 is 40 units recording. The value is unchanged.
-7. Rounding in the split, from review item 7 of the ruling.
+7. Rounding in the split, from the ruling on the review.
    - Section 5, line 150, after "(D-91).". New text: "In each of the 590 odd groups among the 1,139 the extra trial goes to the score half, which is why the score half holds 7,301 trials and the fit half 6,711."
    - Reason: the halves' sizes were given without the arithmetic. The group counts come from the processed sessions' instructed sides and silencing labels, which the lock leaves as stored.
 8. The delay, from the stage 7 note's first choice.
