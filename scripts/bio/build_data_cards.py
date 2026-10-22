@@ -33,6 +33,7 @@ from intention.bio.data.registry import (
     load_manifest,
     load_registry,
 )
+from intention.bio.fit import reading
 from intention.bio.fit.reading import reading_error
 from intention.bio.reports import datacard
 
@@ -537,9 +538,7 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
     }
 
 
-#: Chen's trial: the sample epoch and the 1.7 s delay, from which R's trials are cut (#136).
-CHEN_SAMPLE_S, CHEN_DELAY_S, CHEN_DELAY_TOLERANCE_S = 1.3, 1.7, 0.01
-CHEN_MIN_UNITS = 40  # decision 5 of the Phase 1 preregistration, as the Inagaki fit applied it
+CHEN_SAMPLE_S, CHEN_DELAY_S = reading.CHEN_SAMPLE_S, reading.CHEN_DELAY_S
 
 
 def chen_task(session: Session) -> str:
@@ -575,32 +574,11 @@ def chen_excluded_text(sessions: list[Session]) -> dict[str, str]:
     return out
 
 
-def chen_r_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
-    """The undisturbed trials R reads, and the count each step removes in order: the rules
-    CE5 to CE8, outcomes other than correct or incorrect (D-89), the delay, decision 5, and an
-    unknown side or go cue."""
-    t = session.trials
-    steps = {
-        "silenced": t["perturbed"].astype(bool),
-        "CE5 to CE8": chen_excluded(session),
-        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
-        "delay": ~(np.abs(t["delay_length_s"] - CHEN_DELAY_S) <= CHEN_DELAY_TOLERANCE_S),
-        "decision 5": t["units_recording"] < CHEN_MIN_UNITS,
-        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
-    }
-    out = np.zeros(len(t), dtype=bool)
-    removed = {}
-    for name, mask in steps.items():
-        removed[name] = int((mask & ~out).sum())
-        out |= mask
-    return np.flatnonzero(~out).astype(np.int64), removed
-
-
 def chen_r(sessions: list[Session]) -> dict[str, dict[str, Any]]:
     """R per session, from the tuned decode on its undisturbed trials (#136)."""
     out = {}
     for s in sessions:
-        rows, removed = chen_r_rows(s)
+        rows, removed = reading.chen_rows(s)
         result = reading_error(s, rows, dataset=chen2021.DATASET,
                                span_s=CHEN_SAMPLE_S + CHEN_DELAY_S)  # fmt: skip
         out[s.sidecar.session_id] = {**result, "removed": removed}
