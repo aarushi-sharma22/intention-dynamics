@@ -26,6 +26,7 @@ from scipy.interpolate import UnivariateSpline
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.fit import secondary
 from intention.bio.reproduction.inagaki import bootstrap_sem
+from intention.bio.toy import report
 
 OUT = REPO_ROOT / "reports" / "bio" / "inagaki_fit"
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -241,52 +242,26 @@ def _secondary_lines(sessions: list[dict[str, Any]]) -> list[str]:
     return [*lines, ""]
 
 
-def _choices(run: dict[str, Any]) -> list[str]:
-    """The choices the fit made where the tagged plan is silent or open."""
-    sessions = run["sessions"]
-    delay = sum(s["removed"]["delay"] for s in sessions)
-    lost = [s for s in sessions if not s["noise"]["has_sigma"]]
-    kept = run["scored_silenced"] - sum(s["score half"] for s in lost)
-    low = run["scored_by_power"].get("0.2 mW", 0)
-    return [
-        "## Choices the plan does not settle",
-        "",
-        "Each is a choice the fit made where the tagged plan is silent or open, listed for a "
-        "ruling before scoring.",
-        "",
-        "1. One trial clock. Only trials with the silenced trials' 2 s delay enter, the delay the "
-        "authors' random-delay code selects for its panels by trial type (section 2, T-I17). In "
-        f"the fitted sessions this leaves out {delay:,} trials of other delays, all in the "
-        "random-delay sessions. The other course is to cut every trial back from its go cue and "
-        "keep the delays long enough to hold the decision-3 window.",
-        "2. Units. A unit outside its recording span counts as unrecorded on that trial, in the "
-        "tuning curves and in the likelihood, and takes its mean rate in Route A's initial "
-        "projection. Every unit in the files counts as passing the authors' isolation, since the "
-        "files hold the single units the authors sorted and no isolation field (T-I14).",
-        "3. Recovery pairs run from light off to the go cue, as `projection.fit_on_positions` "
-        "takes them and as the toy's path test fitted them. Section 8's sentence can also be "
-        "read as limiting them to the decision-3 window. The multi-lag noise uses the window "
-        "only, as `projection.fitting_bins` does.",
-        "4. The sigma gate. D-126's gate compares sigma with the truth, which real data lacks, so "
-        "the gate column applies its treatment: a sigma exists (D-123) and the ratio is at most "
-        "the proposed 200.",
-        "5. Power levels. Each session's drift pools the fit half's 0.2 and 0.3 mW recovery "
-        "phases. Section 7 leaves open whether the path score pools them. Scored alone, 0.2 mW "
-        f"holds {low} trials, below the minimum of 250.",
-        f"6. Sessions without a sigma. {' and '.join(s['session'] for s in lost)} have a negative "
-        "multi-lag slope, so D-123 leaves their "
-        f"{sum(s['score half'] for s in lost)} score-half trials out of the pooled score, which "
-        f"then holds {kept}.",
-        "7. Early licks. A silenced trial with an early lick has no inferred light off (D-82), so "
-        "it leaves the analysis set in both halves alike. Its blank timing shows that class "
-        "although the lock hides the outcome.",
-        "8. The secondary outcomes use the undisturbed trials and the fit half only. The recovery "
-        "endpoint reads the tuned decode in 50 ms bins on every fit-half trial, where Stage 2 "
-        "read the authors' projection in 100 ms windows on correct and incorrect trials only. The "
-        "funnelling rate is evaluated on decoded positions, whose variance includes the reading "
-        "error R.",
-        "",
-    ]
+TOY_GRID = REPO_ROOT / "reports" / "toy" / "runs" / "grid_small_A-plus_off_s.jsonl.gz"
+TOY_CELLS = 40  # decision 5's value
+
+
+def toy_ridges() -> dict[str, tuple[int, int]]:
+    """On the toy's small grid, A-plus with light off at the end of the ramp at 40 cells: the
+    fits whose store has a ridge inside its binned range, on two_wells and on single_well, and
+    the two_wells fits whose true ridge lies inside the data, the toy table's measure."""
+    with gzip.open(TOY_GRID, "rt", encoding="utf-8") as fh:
+        records = [json.loads(line) for line in fh if line.strip()]
+    out: dict[str, tuple[int, int]] = {}
+    for land in ("two_wells", "single_well"):
+        fits = [
+            r for r in records if r["landscape"] == land and r["cells"] == TOY_CELLS and "fit" in r
+        ]
+        out[land] = (sum(bool(r["fit"]["ridges"]) for r in fits), len(fits))
+    two = [r for r in records if r["landscape"] == "two_wells" and r["cells"] == TOY_CELLS]
+    covered = [c for r in two if (c := report.ridge_covered(r)) is not None]
+    out["two_wells, true ridge"] = (sum(covered), len(covered))
+    return out
 
 
 def build() -> str:
@@ -302,6 +277,16 @@ def build() -> str:
         pooled_figure({**run["pooled"], "failure": ""}, figures / "drift_pooled.png", stamp)
 
     gate = [s["noise"] for s in sessions]
+    lost = [s for s in sessions if not s["noise"]["has_sigma"]]
+    li = run["li_at_minimum"]
+    toy = toy_ridges()
+    fitted = [s for s in sessions if not s["failure"]]
+    spread = [
+        [s["session"], f"{s['recovery_range']['min']:.2f} to {s['recovery_range']['max']:.2f}",
+         f"{s['recovery_range']['p5']:.2f} to {s['recovery_range']['p95']:.2f}",
+         s.get("stable"), s.get("ridges")]
+        for s in fitted
+    ]  # fmt: skip
     rows = []
     for s in sessions:
         n, t = s["noise"], s["trials"]
@@ -321,17 +306,36 @@ def build() -> str:
     lines = [
         "# Inagaki fit, stages 1 to 6: the status before scoring",
         "",
-        f"Run at commit {run['commit'][:7]} on the plan tagged {run['tag']} (D-128, #128), "
-        f"finished {run['finished']} in {run['seconds']} s. The held-out list's SHA-256 matched "
-        "the preregistration on every read. The held-out scoring function was not called (D-127). "
-        "This note reports the fit and does not read it against the law.",
+        f"Run at commit {run['commit'][:7]} on the plan tagged {run['tag']} as Amendment 1 amends "
+        f"it (D-128, D-129, #128), finished {run['finished']} in {run['seconds']} s. It replaces "
+        "the dry run of stages 2 to 6 made before the amendment. The held-out list's SHA-256 "
+        "matched the preregistration on every read. The held-out scoring function was not "
+        "called (D-127). This note reports the fit and does not read it against the law.",
         "",
         "## Stage 1, the analysis set",
         "",
-        f"The score half holds {run['scored_silenced']} silenced trials at 0.2 and 0.3 mW, "
-        + ", ".join(f"{v} at {k}" for k, v in sorted(run["scored_by_power"].items()))
-        + ", against the minimum of 250 in section 9. The counts by session and rule are in "
-        "`analysis_set.md`.",
+        f"The score half holds {run['scored_silenced']} silenced trials at 0.2 and 0.3 mW, against "
+        "the minimum of 250 in section 9. The primary path score sums over the full-power "
+        "conditions, each under its own push (section 7). Each condition's scored count, a "
+        "condition under the minimum marked as below it on its own:",
+        "",
+        *_table(
+            ["condition", "scored silenced trials", "against the minimum on its own"],
+            [
+                [k, v, "below the minimum" if v < 250 else "at or above it"]
+                for k, v in sorted(run["scored_by_power"].items())
+            ],
+        ),
+        "",
+        f"D-123 leaves out the score half of the {len(lost)} sessions without a sigma, "
+        f"{sum(s['score half'] for s in lost)} trials, so the pooled score would hold "
+        f"{run['scored_silenced'] - sum(s['score half'] for s in lost)}. The counts by session "
+        "and rule, the early licks among them, are in `analysis_set.md`.",
+        "",
+        f"Li. Decision 5 applies to Li (section 9). Over Li's {li['sessions']} analysable "
+        f"sessions, {li['trials']} trials have 40 or more units recording, {li['undisturbed']} "
+        f"undisturbed and {li['silenced']} silenced, in {li['sessions_with_any']} session"
+        f"{'' if li['sessions_with_any'] == 1 else 's'}, so no position-based outcome runs on Li.",
         "",
         "## Stages 2 to 5, per session",
         "",
@@ -341,7 +345,8 @@ def build() -> str:
         "position units squared, and sigma the multi-lag noise per square root of a second. The "
         f"ratio is the intercept over the slope, in bins. A session passes the gate when its slope "
         f"is positive, so that it has a sigma (D-123), and its ratio is at most "
-        f"{run['ratio_limit']:g}, the threshold section 8 proposes and leaves unfixed. The margin "
+        f"{run['ratio_limit']:g} bins (section 8). D-126's gate compared sigma with the truth, "
+        "which real data lacks, and this gate is weaker. The margin "
         "is the narrower of the two, and the lifetime the median first passage between the two "
         "bottoms in seconds, both only where the store has two bottoms and a ridge between them.",
         "",
@@ -364,6 +369,27 @@ def build() -> str:
         f"Sessions with a sigma: {sum(g['has_sigma'] for g in gate)} of {len(gate)}. Flagged above "
         f"the ratio: {sum(g['flagged'] for g in gate)}. Passing the gate: "
         f"{sum(g['gate_pass'] for g in gate)} of {len(gate)}.",
+        "",
+        "The ridge inside the data, against the instrument on the toy. The store has a ridge "
+        f"inside its binned range in {sum(bool(s.get('ridge_inside')) for s in fitted)} of the "
+        f"{len(fitted)} fitted sessions. On the toy, A-plus at {TOY_CELLS} cells with the light "
+        "off at the end of the ramp put a ridge inside the binned range in "
+        f"{toy['two_wells'][0]} of {toy['two_wells'][1]} two_wells sessions, whose truth has one, "
+        f"and in {toy['single_well'][0]} of {toy['single_well'][1]} single_well sessions, whose "
+        f"truth has none. The toy table's own measure, the true ridge inside the data, was "
+        f"{toy['two_wells, true ridge'][0]} of {toy['two_wells, true ridge'][1]} on two_wells. "
+        "These toy fits read the linear decode with the one-bin noise, since the small grid's "
+        "records are the only toy records that keep fitted ridges at 40 cells, while the real "
+        "fit reads the tuned decode with the multi-lag noise.",
+        "",
+        "The recovery phases against the fitted bottoms. Per session, the range and the central "
+        "90% of the fit half's decoded positions from light off to the go cue, beside the store's "
+        "stable points and ridges.",
+        "",
+        *_table(
+            ["session", "range in recovery", "central 90% in recovery", "stable", "ridges"],
+            spread,
+        ),
         "",
         "The fitted landscapes: the binned range, the store's stable points and ridges, "
         "single_well's k, cue_driven's k and c, the store's effective degrees of freedom, its "
@@ -397,7 +423,6 @@ def build() -> str:
         "![Pooled drift](figures/drift_pooled.png)",
         "",
         *_secondary_lines(sessions),
-        *_choices(run),
     ]
     text = "\n".join(lines)
     (OUT / "fit_note.md").write_text(text, encoding="utf-8")

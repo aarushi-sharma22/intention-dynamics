@@ -1,11 +1,14 @@
-"""Run the Inagaki fit on the tagged plan, stages 1 to 6, and stop before held-out scoring (#128).
+"""Run the Inagaki fit on the tagged plan as Amendment 1 amends it (D-129), stages 1 to 6, and
+stop before held-out scoring (#128).
 
-Stage 1 builds every session's analysis set, writes its counts to
-reports/bio/inagaki_fit/analysis_set.md and compares the scored silenced trials with the minimum
-of section 9, 250. Below it the run stops. Stages 2 to 6 fit every session that holds a silenced
-trial of the primary set, then fit the pooled landscape and compute the secondary outcomes that
-use positions only. The records go to reports/bio/inagaki_fit/runs/fit.json.gz. Nothing here calls
-the held-out scoring function (D-127).
+Stage 1 builds every session's analysis set, writes its counts and the scored count of each
+condition to reports/bio/inagaki_fit/analysis_set.md and compares the scored silenced trials with
+the minimum of section 9, 250. Below it the run stops. It also counts Li's trials at decision 5's
+40 units recording, the reason no position-based outcome runs on Li (section 9). Stages 2 to 6
+fit every session that holds a silenced trial of the primary set, then fit the pooled landscape
+and compute the secondary outcomes that use positions only. The records go to
+reports/bio/inagaki_fit/runs/fit.json.gz. Nothing here calls the held-out scoring function
+(D-127).
 
     caffeinate -i uv run python scripts/bio/run_inagaki_fit.py
 """
@@ -22,7 +25,7 @@ from typing import Any
 
 import numpy as np
 
-from intention.bio.data import lock
+from intention.bio.data import li2016, lock
 from intention.bio.data.format import git_commit, read_session
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.fit import analysis_set, secondary, session
@@ -30,6 +33,7 @@ from intention.bio.fit.analysis_set import ROLES, STEPS
 from intention.bio.toy import score
 
 PROCESSED = REPO_ROOT / "data" / "processed" / "inagaki2019"
+LI = REPO_ROOT / "data" / "processed" / "li2016"
 OUT = REPO_ROOT / "reports" / "bio" / "inagaki_fit"
 MINIMUM = 250  # section 9
 
@@ -40,9 +44,31 @@ def _table(header: list[str], rows: list[list[Any]]) -> list[str]:
     return out
 
 
+def li_at_minimum() -> dict[str, int]:
+    """Li's analysable sessions, after S1, and their trials left by E5 to E8 that have at least
+    decision 5's 40 units recording, read through the lock."""
+    out = {"sessions": 0, "trials": 0, "sessions_with_any": 0, "undisturbed": 0, "silenced": 0}
+    for path in sorted(LI.glob("*.npz")):
+        s = read_session(path)
+        if any(li2016.session_exclusions(s).values()):
+            continue
+        t = s.trials
+        kept = np.ones(len(t["trial_id"]), dtype=bool)
+        for mask in li2016.analysis_exclusions(s).values():
+            kept &= ~mask
+        enough = kept & (t["units_recording"] >= analysis_set.MIN_UNITS)
+        silenced = t["perturbed"].astype(bool)
+        out["sessions"] += 1
+        out["trials"] += int(enough.sum())
+        out["sessions_with_any"] += int(enough.any())
+        out["undisturbed"] += int((enough & ~silenced).sum())
+        out["silenced"] += int((enough & silenced).sum())
+    return out
+
+
 def stage_one(sets: list[analysis_set.AnalysisSet], commit: str) -> tuple[int, dict[str, int]]:
     """Write the analysis-set counts and return the scored silenced trials, in all and by
-    power."""
+    condition, site and power (section 7)."""
     header = ["session", "trials", *[name for name, _ in STEPS], *ROLES]
     rows: list[list[Any]] = []
     total = {k: 0 for k in ["trials", *[n for n, _ in STEPS], *ROLES]}
@@ -52,8 +78,10 @@ def stage_one(sets: list[analysis_set.AnalysisSet], commit: str) -> tuple[int, d
         rows.append([a.session_id, *counts])
         for key, value in zip(total, counts, strict=True):
             total[key] += value
-        for p in a.power[a.rows["score half"]]:
-            by_power[f"{p:g} mW"] = by_power.get(f"{p:g} mW", 0) + 1
+        score = a.rows["score half"]
+        for site, p in zip(a.site[score], a.power[score], strict=True):
+            key = f"{site} {p:g} mW"
+            by_power[key] = by_power.get(key, 0) + 1
     rows.append(["all", *total.values()])
     scored = total["score half"]
     lines = [
@@ -61,8 +89,8 @@ def stage_one(sets: list[analysis_set.AnalysisSet], commit: str) -> tuple[int, d
         "",
         f"Built on {datetime.now(UTC):%Y-%m-%d} at commit {commit[:7]} by "
         "`scripts/bio/run_inagaki_fit.py`, through `intention.bio.fit.analysis_set`, on the plan "
-        "tagged prereg-bio1-v1 (D-128, #128). Every session is read through "
-        "`format.read_session`, so every silenced trial's outcome reads locked.",
+        "tagged prereg-bio1-v1 as Amendment 1 amends it (D-128, D-129, #128). Every session is "
+        "read through `format.read_session`, so every silenced trial's outcome reads locked.",
         "",
         "Each column from E1 to decision 7 counts the trials a step removes that no earlier step "
         "removed, so a session's counts sum to its trials. The last four columns are the trials "
@@ -74,13 +102,23 @@ def stage_one(sets: list[analysis_set.AnalysisSet], commit: str) -> tuple[int, d
         *_table(header, rows),
         "",
         f"Scored silenced trials, the score half at 0.2 and 0.3 mW: {scored}, against the minimum "
-        f"of section 9, {MINIMUM}. By power: "
-        + ", ".join(f"{k} {v}" for k, v in sorted(by_power.items()))
-        + ". Section 7 leaves open whether the path score pools a session's power levels.",
+        f"of section 9, {MINIMUM}. The primary path score sums over the full-power conditions, "
+        "each under its own push, and the count of each condition is below, a condition under "
+        "the minimum marked as below it on its own (section 7).",
+        "",
+        *_table(
+            ["condition", "scored silenced trials", "against the minimum on its own"],
+            [
+                [k, v, "below the minimum" if v < MINIMUM else "at or above it"]
+                for k, v in sorted(by_power.items())
+            ],
+        ),
         "",
         "E1 reads the outcome, which is locked on listed trials, so it removes 14 of its 18 trials "
         "here. The other 4, the HI148_051718 tag trials of T-I08, are listed and leave at the "
-        "light-off step, since no source describes their protocol.",
+        "second light-off step, since no source describes their protocol. The early-lick step "
+        "reads the reason code of the blank inferred timing, which names the class and not the "
+        "lick side (section 4).",
         "",
     ]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -99,6 +137,8 @@ def main() -> int:
     sets = [analysis_set.build(s) for s in sessions.values()]
     scored, by_power = stage_one(sets, commit)
     print(f"stage 1: {scored} scored silenced trials, {by_power}", flush=True)
+    li = li_at_minimum()
+    print(f"Li at 40 units recording: {li}", flush=True)
     if scored < MINIMUM:
         print(f"below the minimum of {MINIMUM}: stopping before the fit", flush=True)
         return 1
@@ -151,6 +191,7 @@ def main() -> int:
         },
         "scored_silenced": scored,
         "scored_by_power": by_power,
+        "li_at_minimum": li,
         "sessions": records,
         "pooled": pooled,
         "seconds": round(time.time() - started, 1),

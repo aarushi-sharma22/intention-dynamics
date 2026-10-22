@@ -18,14 +18,15 @@ score it (D-127).
   that the training trials' mean over the last 100 ms of the delay is +1 on right trials and -1
   on left (T-T11).
 - The dynamics (stage 3). A-plus is fitted on the rescaled maximum-likelihood decode with the
-  fit half's recovery phases from the inferred light off at the end of the ramp (decisions 6
-  and 8, D-38), through ``projection.fit_on_positions``, exactly as the toy's path test fitted it.
+  fit half's recovery phases, at 0.2 and 0.3 mW, from the inferred light off at the end of the
+  ramp to the go cue (decisions 6 and 8, D-38, section 8), through
+  ``projection.fit_on_positions``, exactly as the toy's path test fitted it.
   The read at light off, for the fit half, is the filtered decode's mean over decision 8's 50 ms
   window, from bins up to its end (D-108).
 - The noise (stage 4). The multi-lag line through lags 1 to 8 on the fitting bins (D-125) gives
   sigma, from its slope, and the reading error R, half its intercept. A session whose slope is not
-  positive has no sigma and no fit (D-123). Its intercept-to-slope ratio is flagged above the
-  proposed 200 bins, which section 8 leaves unfixed.
+  positive has no sigma and no fit (D-123). A session passes the noise gate when it has a sigma
+  and its intercept-to-slope ratio is at most 200 bins (section 8).
 - The landscapes (stage 5). The store is the fitted spline, single_well the drift -k z and
   cue_driven the drift -k (z - c side), all from the same pairs and sharing sigma and R (D-120).
   The store's effective degrees of freedom are its nested penalty (D-116). Margin and lifetime
@@ -55,7 +56,7 @@ Array = npt.NDArray[np.float64]
 SETTINGS = projection.Settings()  # decisions 1 to 3 at their fixed values
 SPAN_S = SAMPLE_S + DELAY_S  # every trial from sample onset to the go cue
 READ_S = 0.05  # decision 8
-RATIO_LIMIT = 200.0  # section 8's proposed threshold, not yet fixed
+RATIO_LIMIT = 200.0  # section 8's threshold
 LIFETIME_DT_S = 0.001  # the toy simulator's step, at which D-89's lifetimes ran
 LIFETIME_RUNS = 1000
 LIFETIME_CAP_S = 60.0
@@ -93,6 +94,17 @@ class SessionFit:
     seeds: dict[str, int] = field(default_factory=dict)
     lifetime: tuple[float, int] | None = None
     reads: Array | None = None  # the fit half's read at light off (decision 8)
+
+    def recovery_positions(self) -> Array:
+        """The fit half's decoded positions in its recovery phases, from the first bin that
+        starts at or after light off to the go cue."""
+        inside = self.starts + SETTINGS.bin_s <= self.go + 1e-9
+        rows = np.flatnonzero(self.silenced)
+        phases = [
+            self.ml[r, inside & (self.starts >= o - 1e-9)]
+            for r, o in zip(rows, self.off, strict=True)
+        ]
+        return np.concatenate(phases)
 
     @property
     def fitted(self) -> bool:
@@ -153,8 +165,15 @@ class SessionFit:
                 "weights": st.spline_weights.tolist(),
             },
             "reads": None if self.reads is None else self.reads.tolist(),
+            "recovery_range": _spread(self.recovery_positions()),
         }
         return out
+
+
+def _spread(x: Array) -> dict[str, float]:
+    """The least, the 5th and 95th percentiles and the greatest of ``x``."""
+    lo, p5, p95, hi = np.percentile(x, [0, 5, 95, 100])
+    return {"min": float(lo), "p5": float(p5), "p95": float(p95), "max": float(hi)}
 
 
 def tuning_curves(

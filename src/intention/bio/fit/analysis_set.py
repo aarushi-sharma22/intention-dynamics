@@ -1,9 +1,10 @@
 """Stage 1 of the real-data fit: one Inagaki session's analysis set and its counts (#128).
 
 Every session is read through ``format.read_session``, so every listed trial's outcome fields
-read ``locked`` (preregistration, section 5). The rules are applied in order, and each count is
-the trials a rule removes that no earlier rule removed, so the counts of a session sum to its
-trials.
+read ``locked`` (preregistration, section 5). The rules are those of section 4 and its
+subsection The model fit's analysis set (Amendment 1, D-129). They are applied in order, and
+each count is the trials a rule removes that no earlier rule removed, so the counts of a
+session sum to its trials.
 
 - E1 to E4, section 4, through ``inagaki2019.analysis_exclusions``. E1 reads the outcome, so on
   a listed trial it cannot fire: the four listed trials whose response label is empty (T-I08)
@@ -11,11 +12,11 @@ trials.
   remove nothing here.
 - Undisturbed trials whose outcome is neither correct nor incorrect. The coding direction is
   built from correct trials and the drift from correct and incorrect ones (D-89).
-- Silenced trials without an inferred light off (D-38): early-lick trials, whose timing D-82
-  leaves blank, and the protocols no source describes.
-- Trials whose delay is not the silenced trials' 2 s, the delay the authors' random-delay code
-  selects for its panels by trial type (section 2, T-I17). Every silenced trial with a light off
-  but one has it, and the fit's trials share one clock.
+- Silenced trials with an early lick, whose inferred timing D-82 leaves blank. The blank's
+  reason code names the class and not the lick side, which the lock protects.
+- Other silenced trials without an inferred light off (D-38), the protocols no source describes.
+- Trials whose delay is not the silenced trials' 2 s, the delay of the authors' 2 s panels
+  (section 2, T-I17).
 - Trials with fewer than 40 units recording (decision 5, applied per trial, D-72).
 - Silenced trials at 0.1 mW form their own condition, a sensitivity set kept out of the primary
   outcome (decision 7).
@@ -50,7 +51,8 @@ STEPS = (
     ("E4", "sample-period stimulation (T-I10)"),
     ("E5 to E8, S1", "Li's rules, none here"),
     ("not behaved", "undisturbed, neither correct nor incorrect (D-89)"),
-    ("no light off", "silenced, no inferred light off (D-38, D-82)"),
+    ("early lick", "silenced, early lick, so no inferred light off (D-82)"),
+    ("no light off", "silenced, no inferred light off for another reason (D-38)"),
     ("delay", "delay not 2 s (section 2, T-I17)"),
     ("decision 5", "fewer than 40 units recording"),
     ("decision 7", "silenced at 0.1 mW, the sensitivity set"),
@@ -73,6 +75,7 @@ class AnalysisSet:
     full_end_s: npt.NDArray[np.float64] = field(repr=False)
     off_s: npt.NDArray[np.float64] = field(repr=False)
     power: npt.NDArray[np.float64] = field(repr=False)
+    site: npt.NDArray[np.str_] = field(repr=False)
 
     def count(self, role: str) -> int:
         return int(self.rows[role].size)
@@ -95,6 +98,12 @@ def build(session: Session) -> AnalysisSet:
     power = t["perturbation_power"].astype(float)
     delay = t["t_go"] - t["t_delay_start"]
     behaved = np.isin(t["outcome"], ["correct", "incorrect"])
+    reasons = session.nan_reasons
+    blank = reasons["trial_id"][
+        (reasons["field"] == "perturbation_onset_s_inferred")
+        & (reasons["reason"] == "early_lick_reference_unknown")
+    ]
+    early = np.isin(t["trial_id"], blank)
 
     rules = inagaki2019.analysis_exclusions(session)
     masks = {
@@ -104,6 +113,7 @@ def build(session: Session) -> AnalysisSet:
         "E4": rules["E4"],
         "E5 to E8, S1": np.zeros(n, dtype=bool),
         "not behaved": ~perturbed & ~behaved,
+        "early lick": perturbed & early,
         "no light off": perturbed & ~np.isfinite(off),
         "delay": ~(np.abs(delay - DELAY_S) <= DELAY_TOLERANCE_S),
         "decision 5": t["units_recording"] < MIN_UNITS,
@@ -133,7 +143,7 @@ def build(session: Session) -> AnalysisSet:
     return AnalysisSet(
         sid, n, removed, {k: v.astype(np.int64) for k, v in rows.items()},
         {k: v.astype(np.int64) for k, v in sensitivity.items()},
-        onset, full_end, off, power,
+        onset, full_end, off, power, t["perturbation_site"].astype(str),
     )  # fmt: skip
 
 
