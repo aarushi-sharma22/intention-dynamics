@@ -321,7 +321,11 @@ decision 7.
 - The recovery endpoint: the recovery time from the end of full power to the first window
   whose silenced selectivity reaches 80% of the unperturbed trials', each power its own
   condition, with the s.e.m. from 1,000 bootstrap resamples of sessions (D-105,
-  `reports/bio/stage2_inagaki_reproduction.md`, section Recovery time).
+  `reports/bio/stage2_inagaki_reproduction.md`, section Recovery time). The recovery endpoint
+  is read on the tuned decode in 50 ms bins, on every fit-half silenced trial with a light
+  off, as section 8 reads every other quantity. The stage 2 reproduction of the authors'
+  recovery figure, which used their projection in 100 ms windows on correct and incorrect
+  trials, is a reproduction under section 2 and is reported separately.
 
 ## 8. Estimator
 
@@ -416,6 +420,9 @@ sensitivity set of their own (decision 7), and the fit is repeated on putative p
 units only, with the spike-width threshold taken from each paper (decision 10). The drift is
 also fitted on the other delays of the random-delay sessions and compared with the 2 s
 drift, recorded as a check on the depth input (section 4, the model fit's analysis set).
+The toy is run at 40 cells under the real fit's instrument, the tuned decode with the
+multi-lag noise, for the rate at which A-plus puts a ridge inside the data on two_wells and
+on single_well, to set beside the real fits' count (#132). It runs after scoring, not before.
 
 ## 11. Per-session tests
 
@@ -486,5 +493,11 @@ data.
 15. The status block, which names this amendment.
     - Lines 8 to 10. Old text: "The three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only amendments expected." New text: "Amendment 1, of 22 October 2026, closes the questions the tag left open and makes the fit's choices rules (D-129). Beyond it, the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only amendments expected."
     - Reason: a reader starts at the status block.
+16. The recovery endpoint's instrument, from the stage 7 note's eighth choice.
+    - Section 7, the recovery endpoint, after line 304. New text: "The recovery endpoint is read on the tuned decode in 50 ms bins, on every fit-half silenced trial with a light off, as section 8 reads every other quantity. The stage 2 reproduction of the authors' recovery figure, which used their projection in 100 ms windows on correct and incorrect trials, is a reproduction under section 2 and is reported separately."
+    - Reason: an outcome read with a different instrument from the primary could not be compared with it, and the choice was the implementer's, which is what this amendment removes.
+17. The toy's ridge rate under the real fit's instrument, from Aarushi's ruling on the stage 7 note's diagnostic.
+    - Section 10, after line 374 and item 8's sentence. New text: "The toy is run at 40 cells under the real fit's instrument, the tuned decode with the multi-lag noise, for the rate at which A-plus puts a ridge inside the data on two_wells and on single_well, to set beside the real fits' count (#132). It runs after scoring, not before."
+    - Reason: the stage 7 note sets the real fits' count of a ridge inside the data beside the toy's small grid at 40 cells, which read the linear decode with the one-bin noise, the only toy records that keep fitted ridges at 40 cells. No toy is run before scoring.
 
 The stage 7 note's sixth choice, the sessions without a sigma, already follows D-123 and needs no rule here.
