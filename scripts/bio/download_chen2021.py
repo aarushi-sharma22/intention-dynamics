@@ -11,11 +11,16 @@ The script runs three steps.
 3. It checks each file's size and MD5 against the API's listing, and deletes a file only when it
    is whole and its MD5 is wrong.
 
-A file whose size and MD5 already match is not fetched again. Nothing is extracted, and the
-manifest and registry entries wait until the files are opened, which the scouting note's
-expectations govern. Everything stays under data/, which git ignores.
+A file whose size and MD5 already match is not fetched again. Everything stays under data/,
+which git ignores.
+
+With --register, once every file matches, the script also follows the Inagaki download's last
+steps (#136): it extracts each zip next to itself, leaving out macOS folder metadata, records
+the SHA-256 and size of every file, the zips and their contents, in data/manifest.json, and
+writes the dataset's entry in data/registry.yaml.
 
     caffeinate -i uv run python scripts/bio/download_chen2021.py
+    caffeinate -i uv run python scripts/bio/download_chen2021.py --register
 """
 
 from __future__ import annotations
@@ -25,11 +30,23 @@ import json
 import sys
 import time
 import urllib.request
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from intention.bio.data.fetch import CHUNK, FetchError, matches, md5_file
-from intention.bio.data.registry import RAW_ROOT
+from intention.bio.data.fetch import CHUNK, FetchError, extract_zip, git_user, matches, md5_file
+from intention.bio.data.registry import (
+    MANIFEST_PATH,
+    RAW_ROOT,
+    REGISTRY_PATH,
+    REPO_ROOT,
+    DatasetEntry,
+    load_manifest,
+    load_registry,
+    record_files,
+    save_manifest,
+    save_registry,
+)
 
 DATASET = "chen2021"
 RECORD = "https://zenodo.org/api/records/6713616"
@@ -82,9 +99,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--raw-root", type=Path, default=RAW_ROOT)
     ap.add_argument("--list", action="store_true", help="print the file list and stop")
+    ap.add_argument("--register", action="store_true", help="extract, then write the manifest")
+    ap.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
+    ap.add_argument("--registry", type=Path, default=REGISTRY_PATH)
     args = ap.parse_args(argv)
 
-    files = sorted(record()["files"], key=lambda f: int(f["size"]))
+    meta = record()
+    files = sorted(meta["files"], key=lambda f: int(f["size"]))
     total = sum(int(f["size"]) for f in files)
     print(f"{len(files)} files, {total:,} B", flush=True)
     if args.list:
@@ -105,7 +126,58 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{name}: {size:,} B, MD5 matches Zenodo. {done / total:.1%} after {hours:.2f} h",
               flush=True)  # fmt: skip
     print("every file's size and MD5 match Zenodo's listing", flush=True)
+    if args.register:
+        register(meta, folder, args)
     return 0
+
+
+def register(meta: dict[str, Any], folder: Path, args: argparse.Namespace) -> None:
+    """Extract the zips, record every file in the manifest and write the registry entry."""
+    paths: list[str] = []
+    skipped = 0
+    for f in sorted(meta["files"], key=lambda f: str(f["key"])):
+        name = str(f["key"])
+        paths.append(f"{DATASET}/{name}")
+        if name.endswith(".zip"):
+            kept, left_out = extract_zip(folder / name, folder)
+            skipped += len(left_out)
+            paths += [f"{DATASET}/{member}" for member in kept]
+            print(f"{name}: extracted {len(kept)} files", flush=True)
+    manifest = record_files(load_manifest(args.manifest), args.raw_root, paths)
+    save_manifest(manifest, args.manifest)
+    mine = manifest.dataset_files(DATASET)
+    m = meta["metadata"]
+    registry = load_registry(args.registry)
+    registry.datasets[DATASET] = DatasetEntry(
+        name=m["title"],
+        citation=(
+            "Chen G, Kang B, Lindsey J, Druckmann S, Li N (2021). Modularity and robustness of "
+            "frontal cortex networks. Cell 184(14):3717-3730. Dataset: "
+            + ", ".join(c["name"] for c in m["creators"])
+            + f", Zenodo, {m.get('publication_date', '')}."
+        ),
+        doi=str(meta["doi"]),
+        repository_url=str(meta["links"]["self_html"]),
+        licence="CC BY 4.0",
+        licence_url="https://creativecommons.org/licenses/by/4.0/",
+        date_downloaded=datetime.now(tz=UTC).date(),
+        downloaded_by=git_user(REPO_ROOT),
+        local_path=f"data/raw/{DATASET}",
+        file_count=len(mine),
+        total_bytes=sum(manifest.files[p].bytes for p in mine),
+        repository_bytes=sum(int(f["size"]) for f in meta["files"]),
+        notes=(
+            "Zenodo record 6713616, the CRCNS alm-7 data, downloaded by "
+            "scripts/bio/download_chen2021.py under D-74, approved by Aarushi on 22 October "
+            "2026. Each file's size and MD5 matched the Zenodo API listing. Each zip is "
+            f"extracted next to itself, leaving out {skipped} macOS folder-metadata entries, so "
+            "file_count and total_bytes count the zips and their contents. Nothing is fitted on "
+            "Chen under the Phase 1 preregistration (D-131), and the scouting note is "
+            "docs/bio/scouting_chen2021.md."
+        ),
+    )
+    save_registry(registry, args.registry)
+    print(f"manifest: {len(mine)} {DATASET} files recorded. registry: entry written.")
 
 
 if __name__ == "__main__":
