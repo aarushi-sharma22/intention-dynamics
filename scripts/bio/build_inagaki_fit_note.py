@@ -240,6 +240,54 @@ def _secondary_lines(sessions: list[dict[str, Any]]) -> list[str]:
     return [*lines, ""]
 
 
+def _choices(run: dict[str, Any]) -> list[str]:
+    """The choices the fit made where the tagged plan is silent or open."""
+    sessions = run["sessions"]
+    delay = sum(s["removed"]["delay"] for s in sessions)
+    lost = [s for s in sessions if not s["noise"]["has_sigma"]]
+    kept = run["scored_silenced"] - sum(s["score half"] for s in lost)
+    low = run["scored_by_power"].get("0.2 mW", 0)
+    return [
+        "## Choices the plan does not settle",
+        "",
+        "Each is a choice the fit made where the tagged plan is silent or open, listed for a "
+        "ruling before scoring.",
+        "",
+        "1. One trial clock. Only trials with the silenced trials' 2 s delay enter, the delay the "
+        "authors' random-delay code selects for its panels by trial type (section 2, T-I17). In "
+        f"the fitted sessions this leaves out {delay:,} trials of other delays, all in the "
+        "random-delay sessions. The other course is to cut every trial back from its go cue and "
+        "keep the delays long enough to hold the decision-3 window.",
+        "2. Units. A unit outside its recording span counts as unrecorded on that trial, in the "
+        "tuning curves and in the likelihood, and takes its mean rate in Route A's initial "
+        "projection. Every unit in the files counts as passing the authors' isolation, since the "
+        "files hold the single units the authors sorted and no isolation field (T-I14).",
+        "3. Recovery pairs run from light off to the go cue, as `projection.fit_on_positions` "
+        "takes them and as the toy's path test fitted them. Section 8's sentence can also be "
+        "read as limiting them to the decision-3 window. The multi-lag noise uses the window "
+        "only, as `projection.fitting_bins` does.",
+        "4. The sigma gate. D-126's gate compares sigma with the truth, which real data lacks, so "
+        "the gate column applies its treatment: a sigma exists (D-123) and the ratio is at most "
+        "the proposed 200.",
+        "5. Power levels. Each session's drift pools the fit half's 0.2 and 0.3 mW recovery "
+        "phases. Section 7 leaves open whether the path score pools them. Scored alone, 0.2 mW "
+        f"holds {low} trials, below the minimum of 250.",
+        f"6. Sessions without a sigma. {' and '.join(s['session'] for s in lost)} have a negative "
+        "multi-lag slope, so D-123 leaves their "
+        f"{sum(s['score half'] for s in lost)} score-half trials out of the pooled score, which "
+        f"then holds {kept}.",
+        "7. Early licks. A silenced trial with an early lick has no inferred light off (D-82), so "
+        "it leaves the analysis set in both halves alike. Its blank timing shows that class "
+        "although the lock hides the outcome.",
+        "8. The secondary outcomes use the undisturbed trials and the fit half only. The recovery "
+        "endpoint reads the tuned decode in 50 ms bins on every fit-half trial, where Stage 2 "
+        "read the authors' projection in 100 ms windows on correct and incorrect trials only. The "
+        "funnelling rate is evaluated on decoded positions, whose variance includes the reading "
+        "error R.",
+        "",
+    ]
+
+
 def build() -> str:
     run = json.loads((OUT / "runs" / "fit.json").read_text(encoding="utf-8"))
     sessions = run["sessions"]
@@ -347,6 +395,7 @@ def build() -> str:
         "![Pooled drift](figures/drift_pooled.png)",
         "",
         *_secondary_lines(sessions),
+        *_choices(run),
     ]
     text = "\n".join(lines)
     (OUT / "fit_note.md").write_text(text, encoding="utf-8")

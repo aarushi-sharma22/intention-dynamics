@@ -109,6 +109,7 @@ def main() -> int:
         f = session.fit(sessions[a.session_id], a, lifetime=not args.no_lifetime)
         record = f.record()
         record["score half"] = a.count("score half")
+        record["removed"] = a.removed
         if f.fitted:
             record["secondary"] = secondary.outcomes(f)
         fits.append(f)
