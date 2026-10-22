@@ -6,19 +6,19 @@ On the toy, the primary test, the pooled held-out path log-likelihood, passes th
 
 ## The primary test on the toy (T-T14, D-121)
 
-The held-out path log-likelihood of D-115: for each held-out silenced trial and bin of the decision-3 window from light off, the log density of the next decoded position given the current one under each model, scored on every bin (D-120), on two_wells, single_well and cue_driven data at 400 trials per session, sigma 0.3, 50 ms bins and 5 seeds. Each cell gives the generating model's pooled margin over the best other model with its 95% interval from bootstrap resamples of sessions. The true-positions column, each model fitted on the true positions, is the ceiling, because every step true is not a ceiling for a binned likelihood (D-121). On single_well data the store's spline nests single_well, so the last column gives the store's likelihood ratio over single_well against its summed effective degrees of freedom (D-116). In 11 of the 45 sessions and cell counts the multi-lag slope was negative, so the filter had no sigma, and those sessions are left out (T-T16, D-123).
+The held-out path log-likelihood of D-115: for each held-out silenced trial and bin of the decision-3 window from light off, the log density of the next decoded position given the current one under each model, scored on every bin (D-120), on two_wells, single_well and cue_driven data at 400 trials per session, sigma 0.3, 50 ms bins and 5 seeds. Each cell gives the generating model's pooled margin over the best other model with its 95% interval from bootstrap resamples of sessions. The true-positions column, each model fitted on the true positions, is the ceiling, because every step true is not a ceiling for a binned likelihood (D-121). On single_well data the store's spline nests single_well, so the last column gives the store's likelihood ratio over single_well against its summed effective degrees of freedom, with every step fitted and then with true positions (D-116). Transitions are the scored pairs of consecutive bins. In 11 of the 45 sessions and cell counts the multi-lag slope was negative, so the filter had no sigma, and those sessions are left out (T-T16, D-123).
 
-| Data | Cells | Sessions | Every step fitted | True positions, the ceiling | Every step true | Store over single_well, against the penalty |
-|---|---|---|---|---|---|---|
-| two_wells | 20 | 2 | +3.5 [-6.7, 13.8] | +39.5 [35.1, 42.7] | +43.0 [37.6, 47.2] |  |
-| two_wells | 40 | 4 | +15.7 [0.8, 34.7] | +64.9 [46.9, 81.0] | +62.5 [51.9, 71.0] |  |
-| two_wells | 100 | 5 | +46.4 [29.1, 67.6] | +86.5 [69.3, 109.9] | +72.1 [16.6, 126.8] |  |
-| single_well | 20 | 4 | +0.5 [-9.2, 9.9] | +1.5 [-7.0, 4.7] | +1.5 [-7.0, 10.3] | -0.5 against 19.9 |
-| single_well | 40 | 5 | +4.3 [-1.4, 10.5] | +2.4 [-7.7, 4.6] | +3.3 [-7.7, 11.7] | -4.3 against 25.1 |
-| single_well | 100 | 5 | -10.3 [-21.7, 1.1] | +2.0 [-5.3, 7.1] | +4.7 [-5.3, 12.9] | +10.3 against 27.0 |
-| cue_driven | 20 | 2 | +84.2 [60.7, 107.6] | -0.7 [-2.0, 0.6] | +26.5 [25.8, 27.2] |  |
-| cue_driven | 40 | 3 | +182.8 [164.8, 205.9] | -0.1 [-1.5, 1.8] | +45.6 [39.4, 57.0] |  |
-| cue_driven | 100 | 4 | +149.8 [85.1, 210.0] | -0.3 [-3.2, 2.2] | +61.5 [54.9, 72.3] |  |
+| Data | Cells | Sessions | Transitions | Every step fitted | True positions, the ceiling | Every step true | Store over single_well, against the penalty |
+|---|---|---|---|---|---|---|---|
+| two_wells | 20 | 2 | 1,100 | +3.5 [-6.7, 13.8] | +39.5 [35.1, 42.7] | +43.0 [37.6, 47.2] |  |
+| two_wells | 40 | 4 | 2,200 | +15.7 [0.8, 34.7] | +64.9 [46.9, 81.0] | +62.5 [51.9, 71.0] |  |
+| two_wells | 100 | 5 | 2,750 | +46.4 [29.1, 67.6] | +86.5 [69.3, 109.9] | +72.1 [16.6, 126.8] |  |
+| single_well | 20 | 4 | 2,200 | +0.5 [-9.2, 9.9] | +1.5 [-7.0, 4.7] | +1.5 [-7.0, 10.3] | -0.5 against 19.9; -2.2 against 22.7 |
+| single_well | 40 | 5 | 2,750 | +4.3 [-1.4, 10.5] | +2.4 [-7.7, 4.6] | +3.3 [-7.7, 11.7] | -4.3 against 25.1; -2.4 against 25.4 |
+| single_well | 100 | 5 | 2,750 | -10.3 [-21.7, 1.1] | +2.0 [-5.3, 7.1] | +4.7 [-5.3, 12.9] | +10.3 against 27.0; -2.0 against 21.0 |
+| cue_driven | 20 | 2 | 1,100 | +84.2 [60.7, 107.6] | -0.7 [-2.0, 0.6] | +26.5 [25.8, 27.2] |  |
+| cue_driven | 40 | 3 | 1,650 | +182.8 [164.8, 205.9] | -0.1 [-1.5, 1.8] | +45.6 [39.4, 57.0] |  |
+| cue_driven | 100 | 4 | 2,200 | +149.8 [85.1, 210.0] | -0.3 [-3.2, 2.2] | +61.5 [54.9, 72.3] |  |
 
 Records at commit 184bb33.
 
@@ -43,7 +43,7 @@ Route A's invented wells, its unobserved ridge and its weak switching prediction
 
 ## Headline
 
-The store is the right model on two_wells, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats at least one rival in 4 of the 8 cases. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step.
+On the toy's two_wells landscape the store is the right model, the landscape fit is adequate (leaving only the drift fitted costs A-plus 4.7 to 7.5 in log-likelihood against up to 29.7 for Route A, evidence for A-plus), and the position decode from spikes is the limiting step (T-T11, D-107). With every quantity of the switching prediction taken from the truth, the store beats both rivals in every case below. With every quantity fitted it beats at least one rival in 4 of the 8 cases. Leaving only the position fitted costs more log-likelihood than leaving any other single step fitted in all 8 cases. The error-budget section gives every step.
 
 These numbers were recomputed under D-108, which reads the start position from bins up to the end of the read window only. The earlier run read it from the projection smoothed on both sides, which also weighed the bins after the read (T-T13). Leaving only the position fitted cost 12.9 to 225.1 then and costs 23.4 to 265.6 now, row by row in the table. Before D-108 the position was the largest single cost in 7 of the 8 cases, the exception being Route A at 400 cells with the light off at the end of full power, where the drift costs 14.5 and the position 12.9.
 

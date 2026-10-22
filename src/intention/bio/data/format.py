@@ -548,7 +548,16 @@ def write_session(session: Session, directory: Path) -> tuple[Path, Path]:
 
 
 def read_session(npz: Path) -> Session:
-    """Read a session and its sidecar, and refuse to return it unless it is valid."""
+    """Read a session and its sidecar, refuse to return it unless it is valid, and return
+    every trial the held-out list names with its outcome fields locked (preregistration,
+    section 5). It raises ``LockError`` when the list does not match its recorded hash."""
+    from intention.bio.data import lock  # noqa: PLC0415  # lock imports this module
+
+    return lock.mask(_read_unmasked(npz))
+
+
+def _read_unmasked(npz: Path) -> Session:
+    """The session as stored, outcomes included. Only this module and the lock use it."""
     sidecar_path = npz.with_suffix(".json")
     try:
         sidecar = Sidecar.model_validate_json(sidecar_path.read_text(encoding="utf-8"))

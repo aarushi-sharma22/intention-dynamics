@@ -1,18 +1,16 @@
 # Bio model Phase 1, the store: preregistration shell
 
-**Status.** Draft for Charlie's review, not frozen (D-115, 21 October 2026). A decision
-below is fixed only where this file says so and names the entry in `docs/decisions.md`.
-The draft values in section 1 are the current working values, each with its source, and
-the file is not frozen. The primary outcome is the pooled held-out path log-likelihood of
+**Status.** Frozen at the tag `prereg-bio1-v1` once this version is merged (D-127). The
+tag's commit, the list file's hash and the time are recorded in `docs/decisions.md`. The
+decisions of section 1 are fixed at the values given there (D-115, D-120, D-127), and the
+held-out lock of section 5 is in place. From the tag onward this file changes only by a
+dated amendment section at its end, which names what changed and why and confirms that the
+held-out scoring function has not been called on real data. The three questions put to
+Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only
+amendments expected. The primary outcome is the pooled held-out path log-likelihood of
 section 7, and switching is a secondary outcome. On the toy, the rival criterion of section
-7 passes at 40 and 100 cells and not at 20 (D-120, T-T14). Fitting starts only after three
-things are true.
-- Every decision in section 1 is fixed.
-- The held-out lock in section 5 is in place.
-- This file is frozen at a tag (`prereg-bio1-v1`).
-
-After freezing, any change needs a new tagged version and a logged reason in
-`docs/decisions.md`.
+7 passes at 40 and 100 cells and fails at 20 (D-121, T-T14). The held-out scoring function
+is not called on real data until Aarushi writes "score" in chat (D-127).
 
 Phase 1a, which built this shell, does no modelling. It computes no choice direction, no
 projection, no fit and no bin width. It analyses silenced trials only by counting them
@@ -20,8 +18,8 @@ and recording their timing and labels.
 
 ## 1. Decisions that must be fixed before fitting
 
-Each draft value is the one the toy mouse and the pipeline use now (D-115). Where no
-current value exists the row says so. No table compares the candidate values of decisions
+Each value is the one the toy mouse and the pipeline used when this version was written
+(D-115), and decisions 7 and 10 were ruled on 22 October (D-127). No table compares the candidate values of decisions
 1, 2, 3, 5, 8 or 10 against the truth, because the toy's full grid was stopped before it
 reported (D-109, D-113). The candidates are run as sensitivity analyses after the primary
 outcome (section 10), and the toy's evidence at the draft values is the Recovery section of
@@ -30,16 +28,16 @@ path test (T-T14).
 
 | # | Decision | Status | Issue |
 |---|---|---|---|
-| 1 | Time bin width for converting spikes to rates | not yet fixed. Draft value: 50 ms. Source: 50 ms is the working value because the multi-lag slope was undefined at 20 ms in 1 of 5 sessions at 100 cells on the toy (D-114's pooled test, commit 7f4b3bd). The value is `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py` (D-89). | #70 |
-| 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | not yet fixed. Draft value: 50% build the direction, and every trial is projected. Source: `Settings.train_fraction`, D-89 | #71 |
-| 3 | The late-delay window that counts as "the plan is held" | not yet fixed. Draft value: the last 600 ms of the delay. Source: `Settings.window_s`, D-89 | #72 |
-| 4 | The score for comparing the models on held-out silenced trials, and the rule for "beats both rivals" | not yet fixed. Draft value: the pooled held-out path log-likelihood of section 7. The store passes when its pooled margin's 95% bootstrap interval over sessions excludes zero, with no further threshold (D-117), and the pooling rule is in section 9. Source: D-115, D-113, D-117 | #73 |
-| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | not yet fixed. Draft value: 40 units recording per trial. Source: T-T14, where on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20. Li's median is below it: over Li's 58 analysable sessions the median of each session's median `units_recording` is 15.5, and none reaches 40 (`reports/data_cards/li2016.md`, section The sessions table). So Li carries the secondary outcomes and Chen the per-session primary (D-116, section 11). Over Inagaki's 54 sessions that median is 37.5, 23 sessions reach 40 (`reports/data_cards/inagaki2019.md`, section The sessions table), and 1,568 of its 3,922 silenced analysis-set trials, in 21 sessions, have 40 or more units recording, so about 784 silenced trials would be scored at 40 or more units (`reports/data_cards/inagaki2019.md`, section Silenced trials by units recording, added in #124). | #74 |
-| 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | not yet fixed. Draft value: the end of the ramp-down. Source: D-114's settings and the path test of D-115. In the toy's error budget, fitting the light timing costs 13.7 to 14.2 with light off read at the end of the ramp and -3.6 to -2.9, a slight gain, at the end of full power (T-T11, toy report section Headline). | #75 |
-| 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | not yet fixed. Draft value: no current value exists. Source: Not the toy's to settle (toy report, section Decision recommendations) | #76 |
-| 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | not yet fixed. Draft value: 50 ms, read from bins up to the end of the window only (D-108). Source: `Plan.read_s` in `src/intention/bio/toy/pipeline.py`, D-89, D-108 | #77 |
-| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Since D-81 a fourth: the time below the 10% line that a rise needs | not yet fixed. Draft value: 10%, 90%, 0.1 mW and 2 ms. Source: `Thresholds` in `src/intention/bio/laser_rule.py`, D-66, D-81, T-L25. Toy evidence: the Laser threshold sweep section of the toy report, on synthetic traces with noise at the real level. | #88 |
-| 10 | Which cell types enter the store's variable in our own fits (D-69) | not yet fixed. Draft value: no current value exists. Source: The reproduction step's selection for Li is in section 2. The toy's mixed cell variant has not been run. | #89 |
+| 1 | Time bin width for converting spikes to rates | Fixed. Value: 50 ms. Source: 50 ms is the working value because the multi-lag slope was undefined at 20 ms in 1 of 5 sessions at 100 cells on the toy (D-114's pooled test, commit 7f4b3bd). The value is `Settings.bin_s` in `src/intention/bio/toy/routes/projection.py` (D-89). | #70 |
+| 2 | The fraction of undisturbed trials used to build the choice direction, and the fraction projected onto it | Fixed. Value: 50% build the direction, and every trial is projected. Source: `Settings.train_fraction`, D-89 | #71 |
+| 3 | The late-delay window that counts as "the plan is held" | Fixed. Value: the last 600 ms of the delay. Source: `Settings.window_s`, D-89 | #72 |
+| 4 | The score for comparing the models on held-out silenced trials, and the rule for "beats both rivals" | Fixed. Value: the pooled held-out path log-likelihood of section 7. The store passes when its pooled margin's 95% bootstrap interval over sessions excludes zero, with no further threshold (D-117), and the pooling rule is in section 9. Source: D-115, D-113, D-117 | #73 |
+| 5 | The minimum number of units recording a trial, `units_recording`, for the trial to be used. It is applied per trial (D-72) | Fixed. Value: 40 units recording per trial. Source: T-T14, where on two_wells data the path test separated the store from both rivals at 40 and 100 cells and not at 20. Li's median is below it: over Li's 58 analysable sessions the median of each session's median `units_recording`, computed from the sessions table of `reports/data_cards/li2016.md`, is 15.5, and none reaches 40 (its section Units recording a trial, over the analysable set). So Li carries the secondary outcomes and Chen the per-session primary (D-116, section 11). Over Inagaki's 54 sessions that median, computed the same way, is 37.5, and 23 sessions reach 40 (`reports/data_cards/inagaki2019.md`, the sizes table below its sessions table), and 1,568 of its silenced analysis-set trials, in 21 sessions, have 40 or more units recording, so about 784 silenced trials would be scored at 40 or more units (`reports/data_cards/inagaki2019.md`, section Silenced trials by units recording, added in #124). | #74 |
+| 6 | Which moment counts as "light off" for reading the store's position: the end of full power or the end of the ramp-down | Fixed. Value: the end of the ramp-down. Source: D-114's settings and the path test of D-115. In the toy's error budget, fitting the light timing costs 13.7 to 14.2 with light off read at the end of the ramp and -3.6 to -2.9, a slight gain, at the end of full power (T-T11, toy report section Error budget of the switching prediction, the rows 5, light timing). | #75 |
+| 7 | Whether our own fits include the 0.1 mW trials that the authors' random-delay example code drops (T-I05) | Fixed. Value: the 0.1 mW trials are their own condition under section 3 and are never pooled with full-power trials. They are reported as a sensitivity set in section 10 and do not enter the primary outcome. Reason: section 3 never pools power levels, and the authors' random-delay example code drops these trials (T-I05), so the primary outcome rests on the powers both we and the authors analyse (D-127). | #76 |
+| 8 | The width of the window after light-off over which the store's position is read, chosen on the toy data to be as narrow as the measured timing accuracy allows | Fixed. Value: 50 ms, read from bins up to the end of the window only (D-108). Source: `Plan.read_s` in `src/intention/bio/toy/pipeline.py`, D-89, D-108 | #77 |
+| 9 | The thresholds of rule C6, which derives Li's silencing timing from the laser trace: the share of the trial's peak at which light counts as on, the share at which it counts as at full power, and the floor below which a trial holds no light. Since D-81 a fourth: the time below the 10% line that a rise needs | Fixed. Value: 10%, 90%, 0.1 mW and 2 ms. Source: `Thresholds` in `src/intention/bio/laser_rule.py`, D-66, D-81, T-L25. Toy evidence: the Laser threshold sweep section of the toy report, on synthetic traces with noise at the real level. | #88 |
+| 10 | Which cell types enter the store's variable in our own fits (D-69) | Fixed. Value: reproductions of the authors' figures use the authors' own unit selection, as section 2 says. The model fit uses all single units that pass the authors' isolation criteria, and section 10 adds a check on putative pyramidal units only, with the spike-width threshold taken from each paper. Reason: a reproduction must copy the authors (D-46, D-69), the fit keeps every well-isolated unit, and the pyramidal-only check shows whether the result rests on cell type (D-127). | #89 |
 
 ## 2. Fixed so far
 
@@ -117,19 +115,20 @@ processed Li sessions, as reported in `reports/data_cards/li2016.md`.
 
 ## 5. Held-out lock
 
-Not yet fixed and not implemented (D-126). This section specifies the lock so that it can be
-built from the text alone.
+The lock keeps the observed outcome of every silenced trial away from every analysis until
+the held-out score is computed (D-127). It is built in `intention.bio.data.lock` and checked
+by five tests.
 
-The list file is `prereg/bio_phase1_heldout.tsv`. It is UTF-8 text, tab-separated, with one
-header row, `dataset`, `session_id` and `trial_id`, then one row per trial, sorted by
-dataset, then by session id, then by trial id as an integer, and it ends with a newline. It
-holds every silenced trial in the analysis set of both datasets after the exclusions of
-section 4. For Inagaki 2019 that is every trial whose `perturbed` field is true and which
-rules E1 to E4 leave. For Li 2016 it is every trial whose `perturbed` field is true, in a
-session that rule S1 leaves, and which rules E5 to E8 leave. The list does not depend on
-decisions 5 and 7, so a trial that either decision later sets aside stays listed and
-locked. The script that writes the list reads a trial's outcome only to apply rule E1, whose
-test is that the outcome is unknown.
+The list file is `prereg/bio_phase1_heldout.tsv`. It is UTF-8 text with tab-separated
+columns `dataset`, `session_id`, `trial_id` and `half`, one header row, then one row per
+trial, sorted by dataset, by session id and by trial id as an integer, and it ends with a
+newline. It holds every silenced trial of Inagaki 2019 and Li 2016: every trial whose
+`perturbed` field is true, in every processed session of either dataset, with no exclusion
+rule applied. Exclusions and decisions 5 and 7 are applied when an analysis set is built, so
+the list and its hash never move when a decision moves. It holds 14,012 trials, 4,293 from
+49 of Inagaki's 54 sessions and 9,719 from 90 of Li's 91, the other sessions having no
+silenced trial, and 6,711 of them are in the fit half and 7,301 in the score half. `scripts/bio/build_heldout_list.py` writes it
+through `lock.write_list`, which reads no outcome field.
 
 Each identifier is as the processed session stores it. `dataset` is the registry's name,
 `inagaki2019` or `li2016`. `session_id` is the session's id in its sidecar: for Inagaki the
@@ -137,55 +136,70 @@ units file's name without `_units`, such as `HI124_020617`, and for Li the data-
 file's name without `data_structure_`, such as `ANM255200_20140910`. `trial_id` is the
 trials table's `trial_id`: for Inagaki the authors' 1-based trial number, the order of
 trials in the units file, as in `Trial_idx_of_spike`, and for Li the authors' id from
-`trialIds` in the CRCNS data-structure file.
+`trialIds` in the CRCNS data-structure file. Trial ids are unique within a session.
 
-The SHA-256 of the list file as written is recorded in this section before the file is
-frozen at the tag, and the lock checks it on every read.
+`half` is `fit` or `score`. Within each session the listed trials are grouped by instructed
+side, the trials table's `lick_side_instructed`, in which `unknown` is a group of its own,
+and by silencing condition, the trials table's `perturbation_label_raw`: for Li the
+silencing code's description, which fixes site and protocol (D-71), and for Inagaki the
+trial-type label, which names site, power and timing. One NumPy `default_rng` per session is
+seeded with the first 8 bytes, read as a big-endian unsigned integer, of the SHA-256 of the
+UTF-8 text `dataset/session_id`. The groups are taken in sorted order of side and then
+condition, and each group's trials, in ascending trial id, are put in the order of that
+generator's `permutation`. The first half of each group's order, rounded down, is `fit` and
+the rest `score`, so the fit half takes the smaller part of an odd group (D-91). The half is
+a column of the list, so the file's hash covers the split.
 
-- List file: not yet written.
-- SHA-256: not yet recorded.
+The SHA-256 of the list file is recorded here, and the lock checks it on every read.
 
-The lock is enforced in `intention.bio.data.format.read_session`, the one function every
-analysis uses to read a processed session. On every read it checks the list file's SHA-256
-against this section and refuses to return any session if they differ. For every listed
-trial it replaces the outcome fields, `outcome` and `lick_side_actual`, with the value
-`locked` in the trials table it returns, and no argument turns this off. Every other field,
-the units and the spikes stay as they are, so a listed trial's recorded activity can be
-decoded. The outcome fields of listed trials are returned by one function only,
-`intention.bio.data.lock.listed_outcomes(dataset, session_id)`, which raises `LockError`
-unless its immediate caller is the exempt function, and which returns the score half's
-outcome fields and never the fit half's.
+- List file: `prereg/bio_phase1_heldout.tsv`, 14,012 trials.
+- SHA-256: `3a705a5ee0debb6a7af9b6a0ce606d97af60b0c69440d003493fa9298dd497e2` <!-- pragma: allowlist secret -->
 
-The single exempt function is `intention.bio.score.heldout.score_held_out`. It computes the
-outcomes that need a trial's observed outcome, the switching outcome of section 7 in four
-classes, on the score half only, after the primary score has been computed and written.
+The lock is enforced in `intention.bio.data.format.read_session`, the one function analyses
+use to read a processed session. On every read it computes the list file's SHA-256 and
+compares it with the line above, and it raises `LockError`, returning nothing, when the file
+is missing or the two differ. For every listed trial it returns the outcome fields,
+`outcome` and `lick_side_actual`, as `locked`, and no argument turns this off. Every other
+field, the units and the spikes are returned as stored, so a listed trial's recorded
+activity can be decoded.
 
-Two tests prove the lock, in `tests/bio/test_heldout_lock.py`, on a fixture session and a
-fixture list file. `test_listed_outcomes_are_refused` reads the fixture with `read_session`
-and finds `locked` in both outcome fields of every listed trial and the true values in every
-other trial, and calling `listed_outcomes` from the test raises `LockError`.
-`test_the_scoring_function_receives_the_score_half` runs `score_held_out` on the fixture and
-finds that it received the true outcome fields of every score-half trial and of no fit-half
-trial. A third, `test_a_changed_list_is_refused`, alters one row of the fixture list and
-finds that `read_session` refuses the session.
+One function returns real outcomes: `intention.bio.data.lock.listed_outcomes(dataset,
+session_id)`, which reads the session's file and returns, for each score-half trial, its
+trial id with its `outcome` and `lick_side_actual`, and never a fit-half trial's. It reads
+the file through `intention.bio.data.format._read_unmasked`, which only `format` and `lock`
+use. `listed_outcomes` is imported by `intention.bio.score.heldout` and by no other module.
+The exempt function `intention.bio.score.heldout.score_held_out(dataset, session_id,
+score)` calls it and passes the outcomes to `score`, the scoring step of the switching
+outcome of section 7. It is not called on real data until Aarushi writes "score" in chat
+(D-127).
 
-The listed trials of each session are split into a fit half and a score half by a seeded
-rule. Within a session, the listed trials of each instructed side and each condition, the
-power label for Inagaki and the silencing code for Li, are taken in ascending trial id and
-put in a random order by NumPy's `default_rng`, seeded with the first 8 bytes, read as a
-big-endian integer, of the SHA-256 of the text `dataset/session_id`. The first half of that
-order, rounded down, is the fit half and the rest the score half, so the fit half takes the
-smaller part of an odd count (D-91). The split is a function of the list file alone, so its
-SHA-256 covers the split as well. The fit half enters only through its recovery phases, the
-recorded activity from light off to the go cue, the measured light off for Li and the
-inferred one for Inagaki (D-38), and its outcome fields are never returned to anything. The
-score half is scored by the primary outcome from its recorded activity, and its outcome
-fields reach only the exempt function.
+The five tests are in `tests/bio/test_heldout_lock.py`, and CI's bio job runs them on every
+push. The first three use a fixture session and a fixture list, which the test points the
+lock at by setting `lock.LIST_FILE`, `lock.PREREG_FILE` and `lock.PROCESSED_ROOT`.
 
-Pre-lock reproduction (D-105, #120): Phase 1b Stage 2 reproduces Inagaki et al.'s endpoint
-split and recovery time on their own data before the lock exists. It projects silenced trials
-as the authors did and reads outcome codes only to copy the authors' selection (section 2). It
-fits no landscape and predicts no outcome, and it is not rerun after the lock.
+- `test_listed_outcomes_are_refused`: `read_session` returns `locked` in both outcome fields
+  of every listed fixture trial and the stored values in every other trial.
+- `test_the_scoring_function_receives_the_score_half`: `score_held_out` passes `score` the
+  stored outcome fields of every score-half fixture trial and of no fit-half trial.
+- `test_a_changed_list_is_refused`: after one row of the fixture list is changed,
+  `read_session` raises `LockError`.
+- `test_the_list_file_hash_matches_the_preregistration`: the SHA-256 of
+  `prereg/bio_phase1_heldout.tsv`, recomputed, equals the hash recorded in this section.
+- `test_only_the_scoring_module_imports_listed_outcomes`: the test reads every module under
+  `src/intention` and fails if any module other than `intention.bio.score.heldout` imports
+  `listed_outcomes`, or any module other than `format` and `lock` uses `_read_unmasked`.
+
+The fit half enters only through its recovery phases, the recorded activity from light off
+to the go cue, the measured light off for Li and the inferred one for Inagaki (D-38), and its
+outcome fields are never returned. The score half is scored by the primary outcome from its
+recorded activity, and its outcome fields reach only the exempt function.
+
+Pre-lock reproduction (D-105, #120): Phase 1b Stage 2 reproduced Inagaki et al.'s endpoint
+split and recovery time on their own data before the lock existed. It projected silenced
+trials as the authors did and read outcome codes only to copy the authors' selection
+(section 2). It fitted no landscape and predicted no outcome. After the lock, analyses read
+listed trials' outcomes as `locked`, so the data cards and the Stage 2 reproduction are not
+rebuilt from the processed files.
 
 ## 6. Related plans
 
@@ -199,7 +213,7 @@ variable, and scoring against four outcome classes, which bears on decision 4.
 ### Primary: the pooled held-out path log-likelihood (D-115)
 
 For each held-out silenced trial and each bin in the decision-3 window from the trial's
-measured light off, the score is the log density of the next decoded position given the
+light off, measured for Li and inferred for Inagaki (D-38), the score is the log density of the next decoded position given the
 current one under a model's fitted drift and noise. The density is Gaussian, with mean the
 current position plus the drift times the bin width, and variance sigma^2 dt + 2R, where
 sigma is the multi-lag noise and R the reading error, half the multi-lag intercept
@@ -222,8 +236,9 @@ The rival criterion (D-116, D-120). The store's spline contains a linear drift, 
 single_well data the store and single_well are nested and coincide, and the expected margin
 between them is zero. That comparison is scored as a likelihood ratio, the store's pooled
 path log-likelihood less single_well's, against a penalty equal to the store spline's
-effective degrees of freedom summed over sessions (`projection.spline_edf`). The toy's
-margin of 2.0 to 2.4 with true positions is the expected nested result. The rival criterion
+effective degrees of freedom summed over sessions (`projection.spline_edf`). With true
+positions the store fell short of single_well on its own data by 2.0 to 2.4, the expected
+nested result (T-T14, the table's last column). The rival criterion
 passes when the store wins on two_wells data, single_well is not beaten by more than the
 penalty on its own data, and cue_driven wins on its own data.
 
@@ -249,7 +264,8 @@ depend on the decoder's bias.
 
 ### If the store fails
 
-The primary result is reported as found. The secondary outcomes are read as planned, and
+The store fails when it does not pass the rule of section 9. The primary result is reported
+as found. The secondary outcomes are read as planned, and
 no setting in section 1 changes. A failure on Inagaki does not reopen any decision before
 Chen has been scored. A failure on both is the paper's finding about the bio test and is
 reported in full (D-126).
@@ -307,7 +323,7 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   steps with sigma and the measurement would be partly circular (D-108). Each session is
   reported with its intercept-to-slope ratio, and a session above a threshold fixed on the
   toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
-  section The noise estimate), not yet fixed. A flagged session stays in the pooled score,
+  section The error budget under the current instrument, its ratio table), not yet fixed. A flagged session stays in the pooled score,
   and the score is also reported without the flagged sessions as a sensitivity analysis
   (D-119). A session whose multi-lag slope is negative has no sigma and is excluded from the
   pooled score, with its count reported (D-123). On the toy this happened in 4 of the
@@ -336,7 +352,8 @@ silenced trials (toy report, section The ceiling by trials per session), so swit
 cannot carry the primary test. Under the path log-likelihood at 400 trials per session,
 the ceiling excluded zero from 2 sessions, about 100 scored silenced trials and 1,100
 transitions, and the store with every step fitted excluded zero from 4 sessions at 40 cells,
-2,200 transitions, and 5 sessions at 100 cells, 2,750 transitions (T-T14). The minimum is
+2,200 transitions, and 5 sessions at 100 cells, 2,750 transitions (T-T14, the toy report's
+table of the primary test). The minimum is
 250 scored silenced trials pooled, the smallest set at which the fitted store cleared zero
 at 100 cells (D-118, T-T14). The real sessions are of the toy's
 middle size: Inagaki's 54 sessions hold a median of 421.5 trials, 80 of them perturbed, and
@@ -352,7 +369,9 @@ is used to choose a value. The candidates are those of D-104 and D-107: decision
 and 100 ms against 50 ms, decision 2 at 20% against 50%, decision 3 at 400 ms against 600
 ms, decision 8 at 100 ms against 50 ms, and decision 6's two readings crossed with each
 (`scripts/bio/run_toy_grid.py`, `COMBOS`). Decision 9's thresholds are swept over the grid
-of `configs/bio/toy_mouse.yaml`, laser section.
+of `configs/bio/toy_mouse.yaml`, laser section. The 0.1 mW trials are reported as a
+sensitivity set of their own (decision 7), and the fit is repeated on putative pyramidal
+units only, with the spike-width threshold taken from each paper (decision 10).
 
 ## 11. Per-session tests
 

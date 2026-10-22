@@ -390,7 +390,7 @@ def _path_table() -> dict[str, Any] | None:
     for land in PATH_LANDS:
         for cells in sorted({r["cells"] for r in records}):
             cell: list[Any] = [land, cells]
-            ratio_text = ""
+            ratio_text: list[str] = []
             for name, _ in PATH_ROWS:
                 mine = sorted(
                     (
@@ -402,6 +402,7 @@ def _path_table() -> dict[str, Any] | None:
                 )  # fmt: skip
                 if len(cell) == 2:
                     cell.append(len(mine))
+                    cell.append(f"{sum(r['fit']['store']['pairs'] for r in mine):,}")
                 arr = np.array([[r["fit"][m]["log_likelihood"] for m in MODELS] for r in mine])
                 g = MODELS.index(GENERATOR[land])
                 others = [i for i in range(len(MODELS)) if i != g]
@@ -411,6 +412,9 @@ def _path_table() -> dict[str, Any] | None:
                 low, high = np.percentile(boot[:, g] - boot[:, others].max(axis=1), [2.5, 97.5])
                 margin = total[g] - total[others].max()
                 cell.append(f"{margin:+.1f} [{low:.1f}, {high:.1f}]")
+                if land == "single_well" and name in ("every step fitted", "true positions"):
+                    penalty = sum(r["store_edf"] for r in mine)
+                    ratio_text.append(f"{total[0] - total[1]:+.1f} against {penalty:.1f}")
                 if name == "every step fitted":
                     penalty = sum(r["store_edf"] for r in mine)
                     ratio = total[0] - total[1]
@@ -419,9 +423,7 @@ def _path_table() -> dict[str, Any] | None:
                         "single_well": ratio <= penalty,
                         "cue_driven": margin > 0,
                     }[land]
-                    if land == "single_well":
-                        ratio_text = f"{ratio:+.1f} against {penalty:.1f}"
-            rows.append([*cell, ratio_text])
+            rows.append([*cell, "; ".join(ratio_text)])
     cell_counts = sorted({c for _, c in verdict})
     passing = [c for c in cell_counts if all(verdict[land, c] for land in PATH_LANDS)]
     return {
@@ -451,7 +453,8 @@ def _path_section() -> list[str]:
         "ceiling, because every step true is not a ceiling for a binned likelihood (D-121). "
         "On single_well data the store's spline nests single_well, so the last column gives "
         "the store's likelihood ratio over single_well against its summed effective degrees "
-        "of freedom (D-116). In "
+        "of freedom, with every step fitted and then with true positions (D-116). "
+        "Transitions are the scored pairs of consecutive bins. In "
         f"{t['failed']} of the {t['pairs']} sessions and cell counts the multi-lag slope was "
         "negative, so the filter had no sigma, and those sessions are left out (T-T16, D-123).",
         "",
@@ -460,6 +463,7 @@ def _path_section() -> list[str]:
                 "Data",
                 "Cells",
                 "Sessions",
+                "Transitions",
                 *(label for _, label in PATH_ROWS),
                 "Store over single_well, against the penalty",
             ],
@@ -999,7 +1003,8 @@ def _headline(tag: str) -> list[str]:
     return [
         "## Headline",
         "",
-        "The store is the right model on two_wells, the landscape fit is adequate (leaving "
+        "On the toy's two_wells landscape the store is the right model, the landscape fit is "
+        "adequate (leaving "
         f"only the drift fitted costs A-plus {min(drift['A-plus']):.1f} to "
         f"{max(drift['A-plus']):.1f} in log-likelihood against up to {max(drift['A']):.1f} "
         "for Route A, evidence for A-plus), and the position decode from spikes is the "
