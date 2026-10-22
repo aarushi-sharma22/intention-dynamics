@@ -42,9 +42,9 @@ def test_only_pairs_of_usable_bins_count() -> None:
 
 def test_no_sigma_when_the_variance_does_not_grow_with_lag() -> None:
     rng = np.random.default_rng(4)
-    z = rng.normal(size=(500, 12))  # white noise only, no walk
+    z = rng.normal(size=(5000, 12))  # white noise only, no walk
     out = projection.multi_lag_noise(z, np.ones(z.shape, dtype=bool), bin_s=BIN_S)
-    assert out["slope"] < 0.01
+    assert abs(out["slope"]) < 0.01 * out["intercept"]
 
 
 def _two_wells(trials: int, sigma: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
