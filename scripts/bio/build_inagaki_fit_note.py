@@ -87,6 +87,8 @@ def noise_figure(sessions: list[dict[str, Any]], path: Path, stamp: str) -> None
         ax.set_xticks(lags)
     for ax in axes[-COLUMNS:]:
         ax.set_xlabel("lag in bins of 50 ms", color=INK, fontsize=6)
+    for ax in axes[::COLUMNS]:
+        ax.set_ylabel("variance, position units squared", color=INK, fontsize=6)
     fig.suptitle(
         "Variance of the decoded position's change against lag, on each session's fitting bins, "
         f"with the least-squares line through lags 1 to 8. {stamp}",
@@ -123,18 +125,23 @@ def drift_figure(sessions: list[dict[str, Any]], path: Path, stamp: str) -> None
     """Each session's binned drift, the store's spline and the two rivals' drifts (D-120)."""
     fitted = [s for s in sessions if not s["failure"]]
     fig, axes = _grid(len(fitted))
-    for k, (ax, s) in enumerate(zip(axes, fitted, strict=False)):
-        _drift_panel(ax, s, legend=k == 0)
+    for ax, s in zip(axes, fitted, strict=False):
+        _drift_panel(ax, s)
         ax.set_title(s["session"], fontsize=6, color=INK)
     for ax in axes[-COLUMNS:]:
         ax.set_xlabel("position, training ends at -1 and +1", color=INK, fontsize=6)
+    for ax in axes[::COLUMNS]:
+        ax.set_ylabel("drift per second", color=INK, fontsize=6)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.965), ncol=len(labels),
+               frameon=False, fontsize=7, labelcolor=INK)  # fmt: skip
     fig.suptitle(
         "Drift per second against the decoded position in each session: blue the binned drift "
         "and the store's spline, orange single_well, green cue_driven by cue, filled and open "
         f"circles the store's stable points and ridges. {stamp}",
         fontsize=7, color=INK,
     )  # fmt: skip
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(path, dpi=150, facecolor=SURFACE)
     plt.close(fig)
 

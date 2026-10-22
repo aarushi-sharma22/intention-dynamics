@@ -129,7 +129,11 @@ def main() -> int:
         "single_k": store.single_k,
         "cue_k": store.cue_k,
         "cue_c": store.cue_c,
-        "bins": {"centres": store.centres.tolist(), "drift": store.drift.tolist()},
+        "bins": {
+            "centres": store.centres.tolist(),
+            "drift": store.drift.tolist(),
+            "weights": store.spline_weights.tolist(),
+        },
     }
     run = {
         "commit": commit,
