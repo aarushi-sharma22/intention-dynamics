@@ -81,6 +81,7 @@ def one(relative: str) -> dict[str, Any]:
             )
         },
         "photostim_location": info["meta"]["photostim_location"],
+        "waveform_mismatch": info["waveform_mismatch"],
     }
 
 
@@ -178,6 +179,31 @@ def main() -> int:
         + ". Sessions whose fields differ from the first's: "
         + str(sum(r["trace_fields"].keys() != first["trace_fields"].keys() for r in records))
         + ".",
+        "",
+        "## Units whose waveform count differs from their spike count (T-C16)",
+        "",
+        *(
+            _table(
+                ["session", "unit", "waveforms", "spikes"],
+                [
+                    [r["session"], f"{r['session']}_u{m['unit']:03d}", m["waveforms"], m["spikes"]]
+                    for r in records
+                    for m in r["waveform_mismatch"]
+                ],
+            )
+            or ["None."]
+        ),
+        "",
+        "## CueTime",
+        "",
+        "t_go is CueTime's first column where it is set. The second column is set on every "
+        "trial and equals the first wherever the first is set, a duplicate. Trials where only "
+        f"the second is set: {sum(r['cue_first_nan'] for r in records):,}. Trials where the two "
+        f"differ: {sum(r['cue_columns_differ'] for r in records):,} (T-C15).",
+        "",
+        "## Photostimulation location, as the metadata states it",
+        "",
+        *sorted({"- " + "; ".join(r["photostim_location"]) for r in records}),
         "",
         "## Per session",
         "",

@@ -512,8 +512,16 @@ def audit_info(relative: str, *, raw_root: Path = RAW_ROOT) -> dict[str, Any]:
         series = f[ref]
         first_time = np.asarray(series["time"][:, 0], dtype=float)
         step = np.diff(first_time[np.isfinite(first_time)])
+        mismatched = []
+        for k, uref in enumerate(np.asarray(obj["eventSeriesHash"]["value"][()]).ravel()):
+            unit = f[uref]
+            n_spikes = int(np.asarray(unit["eventTimes"]).size)
+            n_waves = int(unit["waveforms"].shape[-1])
+            if n_waves != n_spikes:
+                mismatched.append({"unit": k + 1, "waveforms": n_waves, "spikes": n_spikes})
         out = {
             "task": task_of(f),
+            "waveform_mismatch": mismatched,
             "trace_fields": {k: list(series[k].shape) for k in series},
             "trace_channels": [str(x) for x in text(f, series["idStr"])],
             "trace_channels_detailed": [str(x) for x in text(f, series["idStrDetailed"])],
