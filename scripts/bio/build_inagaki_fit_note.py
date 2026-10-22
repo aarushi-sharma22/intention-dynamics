@@ -1,7 +1,7 @@
 """Build the stage 7 note of the Inagaki fit from its run file, with the figures section 8 names:
 the lag-variance curves of the multi-lag noise and the fitted drifts (#128).
 
-Reads reports/bio/inagaki_fit/runs/fit.json and writes reports/bio/inagaki_fit/fit_note.md, with
+Reads reports/bio/inagaki_fit/runs/fit.json.gz and writes reports/bio/inagaki_fit/fit_note.md, with
 figures under reports/bio/inagaki_fit/figures/. Every number comes from the run file. The note
 reports the fit and does not read it against the law, which waits for the held-out score (D-127).
 Figures are committed only after Aarushi has seen them (D-37).
@@ -11,6 +11,7 @@ Figures are committed only after Aarushi has seen them (D-37).
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -289,7 +290,8 @@ def _choices(run: dict[str, Any]) -> list[str]:
 
 
 def build() -> str:
-    run = json.loads((OUT / "runs" / "fit.json").read_text(encoding="utf-8"))
+    with gzip.open(OUT / "runs" / "fit.json.gz", "rt", encoding="utf-8") as fh:
+        run = json.load(fh)
     sessions = run["sessions"]
     stamp = f"Inagaki, commit {run['commit'][:7]}"
     figures = OUT / "figures"

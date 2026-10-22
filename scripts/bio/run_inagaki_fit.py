@@ -4,7 +4,7 @@ Stage 1 builds every session's analysis set, writes its counts to
 reports/bio/inagaki_fit/analysis_set.md and compares the scored silenced trials with the minimum
 of section 9, 250. Below it the run stops. Stages 2 to 6 fit every session that holds a silenced
 trial of the primary set, then fit the pooled landscape and compute the secondary outcomes that
-use positions only. The records go to reports/bio/inagaki_fit/runs/fit.json. Nothing here calls
+use positions only. The records go to reports/bio/inagaki_fit/runs/fit.json.gz. Nothing here calls
 the held-out scoring function (D-127).
 
     caffeinate -i uv run python scripts/bio/run_inagaki_fit.py
@@ -13,6 +13,7 @@ the held-out scoring function (D-127).
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 import time
@@ -156,8 +157,9 @@ def main() -> int:
         "finished": f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ}",
     }
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
-    path = OUT / "runs" / "fit.json"
-    path.write_text(json.dumps(run, indent=1, default=float) + "\n", encoding="utf-8")
+    path = OUT / "runs" / "fit.json.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps(run, indent=1, default=float) + "\n")
     print(f"wrote {path.relative_to(REPO_ROOT)} in {run['seconds']} s", flush=True)
     return 0
 
