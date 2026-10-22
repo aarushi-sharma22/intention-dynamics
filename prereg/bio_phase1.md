@@ -317,8 +317,9 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   the gate of D-113, which stands (D-126), on the filtered read in 6 and 8 of 9, and on true
   positions in 9 of 9 (toy report, section The noise estimate). The flag above and the
   exclusion of D-123 are the treatment. The linear decode is reported under lines through
-  lags 1 to 8 and 1 to 4, within 25% in 2 and 3 of 9 and in 0 and 3 of 9, because its
-  correlated error makes neither fit reliable, one reason it is not the estimator (D-125).
+  lags 1 to 8 and 1 to 4, within 25% in 2 and 3 of 9 at 100 and 400 cells under the first
+  and in 0 and 3 of 9 under the second, because its correlated error makes neither fit
+  reliable, one reason it is not the estimator (D-125).
   The error budget under the current instrument is in the toy report, section of that
   name.
 
