@@ -6,9 +6,10 @@ decisions of section 1 are fixed at the values given there (D-115, D-120, D-127)
 held-out lock of section 5 is in place. From the tag onward this file changes only by a
 dated amendment section at its end, which names what changed and why and confirms that the
 held-out scoring function has not been called on real data. Amendment 1, of 22 October 2026,
-closes the questions the tag left open and makes the fit's choices rules (D-129). Beyond it,
-the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the
-nested penalty, are the only amendments expected. The primary outcome is the pooled held-out path log-likelihood of
+closes the questions the tag left open and makes the fit's choices rules (D-129), and
+Amendment 2, of the same day, adds the blur check before scoring (D-130). Beyond them, the
+three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested
+penalty, are the only further amendments expected. The primary outcome is the pooled held-out path log-likelihood of
 section 7, and switching is a secondary outcome. On the toy, the rival criterion of section
 7 passes at 40 and 100 cells and fails at 20 (D-121, T-T14). The held-out scoring function
 is not called on real data until Aarushi writes "score" in chat (D-127).
@@ -517,8 +518,8 @@ The stage 7 note's sixth choice, the sessions without a sigma, already follows D
 
 ## Amendment 2, 22 October 2026
 
-This amendment adds one sensitivity analysis to section 10, run before scoring (D-130). The
-body above is changed to match, and this section is the record. Line numbers are those of this
+This amendment adds one sensitivity analysis to section 10, run before scoring, and names
+itself in the status block (D-130). The body above is changed to match, and this section is the record. Line numbers are those of this
 file as Amendment 1 left it, at 51ad3e5. The list file `prereg/bio_phase1_heldout.tsv` does
 not change, so its hash in section 5 does not change. The held-out scoring function has not
 been called on real data.
@@ -526,3 +527,6 @@ been called on real data.
 1. The blur check.
    - Section 10, after line 425. New text: "Before scoring, a check reads whether each session's fitted drift is dynamics or reading blur (Amendment 2). For each session with a sigma, the slope a pure-blur process would give on the fitting bins is k_blur = R / (Var(z) dt), where R is the reading error from the multi-lag intercept, Var(z) the across-pair variance of the decoded start positions of the pairs the session's drift is fitted on, and dt the bin width. It is set beside the fitted single_well k. Each session's R, Var(z), k_blur, k and the ratio k / k_blur are reported, with the Pearson correlation between k and k_blur across the sessions with a sigma. A ratio near 1 means the fitted drift is what blur alone would produce, and a ratio well above 1 means the fitted drift holds pull that blur does not account for. The same computation runs on the toy's small-grid records at 40 cells, on two_wells and single_well, wherever R is recorded, so that the real ratios have a comparison under a known landscape, and the toy is not rerun for it. The check uses positions only, changes nothing in sections 1 to 9, and the primary outcome runs as written whatever it shows."
    - Reason: the drift figures of #129 show the signature of reading blur in most sessions, and the toy showed the instrument failing where blur is as wide as the well separation. This check reads whether the fitted drift is dynamics or blur. It is registered before scoring so it cannot be read as a response to the primary result.
+2. The status block, which names this amendment.
+   - Lines 8 to 11. Old text: "Amendment 1, of 22 October 2026, closes the questions the tag left open and makes the fit's choices rules (D-129). Beyond it, the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only amendments expected." New text: "Amendment 1, of 22 October 2026, closes the questions the tag left open and makes the fit's choices rules (D-129), and Amendment 2, of the same day, adds the blur check before scoring (D-130). Beyond them, the three questions put to Charlie, the bootstrap rule, the minimum pooled count and the nested penalty, are the only further amendments expected."
+   - Reason: the status block named Amendment 1 alone and called Charlie's three questions the only amendments expected after it, which Amendment 2 makes untrue.
