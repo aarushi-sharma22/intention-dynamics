@@ -9,13 +9,14 @@ from each silenced trial's laser trace by rule C6, for Inagaki inferred from the
 since Inagaki stores no trace. Pooled medians close each dataset. No drift is fitted beyond the
 linear blur subtraction, no landscape, and no silenced trial's outcome is read.
 
-Writes reports/bio/nuisance_table.md and reports/bio/runs/nuisance_table.json.
+Writes reports/bio/nuisance_table.md and reports/bio/runs/nuisance_table.json.gz.
 
     caffeinate -i uv run python scripts/bio/build_nuisance_table.py
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -102,10 +103,8 @@ def main() -> int:
     with ProcessPoolExecutor(max_workers=3) as pool:
         records = list(pool.map(one, jobs))
     OUT.joinpath("runs").mkdir(parents=True, exist_ok=True)
-    (OUT / "runs" / "nuisance_table.json").write_text(
-        json.dumps({"commit": commit, "sessions": records}, indent=1, default=float) + "\n",
-        encoding="utf-8",
-    )
+    with gzip.open(OUT / "runs" / "nuisance_table.json.gz", "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps({"commit": commit, "sessions": records}, indent=1, default=float))
     lines = [
         "# The nuisance table of the v2 toy",
         "",
