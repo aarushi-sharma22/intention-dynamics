@@ -153,3 +153,14 @@ def test_the_score_half_is_decoded_with_the_fits_own_instrument() -> None:
     found = scoring.switching(fit, half, made_up, seed=1)
     assert found["trials"] == half.rows.size
     assert sum(map(sum, found["store"]["confusion"])) == half.rows.size
+
+
+def test_reading_error_alone_leaves_no_pull_after_the_blur_subtraction() -> None:
+    from intention.bio.fit import reading  # noqa: PLC0415
+
+    rng = np.random.default_rng(5)
+    r, dt = 0.5, 0.05
+    still = rng.normal(0.0, 0.8, size=(3000, 1)) + rng.normal(0.0, np.sqrt(r), size=(3000, 12))
+    now, step = still[:, :-1].ravel(), np.diff(still, axis=1).ravel()
+    _, k, k_blur = reading.blur_subtracted(now, step, r, dt)
+    assert abs(k - k_blur) < 0.05 * k_blur  # a still ball read with error R has no pull left

@@ -9,6 +9,13 @@ trials it records, and a trial's likelihood over the units that record it, and i
 are rescaled so that the training trials' mean over the last 100 ms of the delay is +1 on right
 trials and -1 on left. The multi-lag line through lags 1 to 8 on the other trials' bins in the
 last 600 ms of the delay gives sigma from its slope and R, half its intercept (D-125).
+
+The undisturbed drift after subtracting blur, the v2 toy's measure of how still the ball sits
+(D-134), comes from the same bins and nothing more. On the pairs of consecutive bins in that
+window, the least-squares slope of each step over dt on its start position, with an intercept,
+gives a pull to the centre k. Reading error alone gives k_blur = R / (Var(z) dt), Amendment 2's
+blur slope, and with an intercept in the fit the subtraction is exact, so k - k_blur is the
+pull that blur does not account for. No other drift and no landscape is fitted.
 """
 
 from __future__ import annotations
@@ -19,6 +26,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
+from intention.bio.data import chen2021
 from intention.bio.data.format import Session
 from intention.bio.fit import analysis_set
 from intention.bio.fit.session import SETTINGS, _rates, _rescale, log_likelihoods, tuning_curves
@@ -29,6 +37,16 @@ from intention.bio.toy.routes import projection, tuned
 def seed_of(dataset: str, session_id: str, tag: str) -> int:
     digest = hashlib.sha256(f"{dataset}/{session_id}/{tag}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
+
+
+def blur_subtracted(
+    now: npt.NDArray[np.float64], step: npt.NDArray[np.float64], reading: float, bin_s: float
+) -> tuple[float, float, float]:
+    """Var(z), the pull k from the least-squares slope with an intercept of each step over dt
+    on its start position, and k_blur = R / (Var(z) dt), the pull reading error alone gives."""
+    var_z = float(np.var(now, ddof=1))
+    k = -float(np.cov(now, step)[0, 1]) / (var_z * bin_s)
+    return var_z, k, reading / (var_z * bin_s)
 
 
 def reading_error(
@@ -65,6 +83,11 @@ def reading_error(
     usable = projection.fitting_bins(ml.shape, others, window, starts, None)
     lags = projection.multi_lag_noise(ml, usable, bin_s=st.bin_s)
     slope = lags["slope"]
+    reading = lags["intercept"] / 2
+    window_cols = np.flatnonzero(window)
+    now = ml[np.ix_(others, window_cols[:-1])].ravel()
+    step = (ml[np.ix_(others, window_cols[1:])] - ml[np.ix_(others, window_cols[:-1])]).ravel()
+    var_z, k, k_blur = blur_subtracted(now, step, reading, st.bin_s)
     return {
         "session": sid,
         "failure": "" if lags["sigma"] is not None else "noise",
@@ -73,10 +96,52 @@ def reading_error(
         "training": int(train.size),
         "scored": int(others.size),
         "seed": seed,
-        "R": lags["intercept"] / 2,
+        "R": reading,
         "sigma": lags["sigma"],
         "slope": slope,
         "intercept": lags["intercept"],
         "ratio": lags["intercept"] / slope if slope > 0 else None,
         "variances": lags["variances"],
+        "units_recording": float(np.median(t["units_recording"][rows])),
+        "var_z": var_z,
+        "k": k,
+        "k_blur": k_blur,
+        "k_net": k - k_blur,
     }
+
+
+#: Chen's trial: the sample epoch and the 1.7 s delay (#136).
+CHEN_SAMPLE_S, CHEN_DELAY_S, DELAY_TOLERANCE_S = 1.3, 1.7, 0.01
+MIN_UNITS = 40  # decision 5 of the Phase 1 preregistration, as the Inagaki fit applied it
+
+
+def chen_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """Chen's undisturbed trials that R reads, and the count each step removes in order: the
+    silenced trials, the rules CE5 to CE8 (D-137), outcomes other than correct or incorrect
+    (D-89), the delay, decision 5, and an unknown side or go cue."""
+    t = session.trials
+    excluded = np.zeros(len(t), dtype=bool)
+    for mask in chen2021.analysis_exclusions(session).values():
+        excluded |= mask
+    steps = {
+        "silenced": t["perturbed"].astype(bool),
+        "CE5 to CE8": excluded,
+        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
+        "delay": ~(np.abs(t["delay_length_s"] - CHEN_DELAY_S) <= DELAY_TOLERANCE_S),
+        "decision 5": t["units_recording"] < MIN_UNITS,
+        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
+    }
+    out = np.zeros(len(t), dtype=bool)
+    removed = {}
+    for name, mask in steps.items():
+        removed[name] = int((mask & ~out).sum())
+        out |= mask
+    return np.flatnonzero(~out).astype(np.int64), removed
+
+
+def inagaki_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """Inagaki's undisturbed trials that R reads: the analysis set's correct and incorrect
+    trials (``analysis_set``), with the count each of its steps removes."""
+    aset = analysis_set.build(session)
+    rows = np.sort(np.concatenate([aset.rows["correct"], aset.rows["incorrect"]]))
+    return rows.astype(np.int64), dict(aset.removed)
