@@ -5,8 +5,11 @@ approved the download on 22 October 2026, to start once the Inagaki fit is past 
 The script runs three steps.
 
 1. It reads the record's file list from the Zenodo API.
-2. It downloads each file into data/raw/chen2021/, smallest first, resuming a partial download.
-3. It checks each file's size and MD5 against the API's listing.
+2. It downloads each file into data/raw/chen2021/, smallest first, through a .part file that it
+   resumes after a dropped connection or a stream that ends early, giving up after five tries
+   in a row that add nothing.
+3. It checks each file's size and MD5 against the API's listing, and deletes a file only when it
+   is whole and its MD5 is wrong.
 
 A file whose size and MD5 already match is not fetched again. Nothing is extracted, and the
 manifest and registry entries wait until the files are opened, which the scouting note's
@@ -25,7 +28,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from intention.bio.data.fetch import FetchError, download
+from intention.bio.data.fetch import CHUNK, FetchError, matches, md5_file
 from intention.bio.data.registry import RAW_ROOT
 
 DATASET = "chen2021"
@@ -37,6 +40,40 @@ def record() -> dict[str, Any]:
     with urllib.request.urlopen(RECORD, timeout=60) as resp:
         data: dict[str, Any] = json.load(resp)
     return data
+
+
+def fetch(url: str, dest: Path, *, size: int, md5: str) -> None:
+    """Download ``url`` to ``dest`` through a .part file, resuming from its end after a dropped
+    connection or a stream that ends early, then check the MD5. ``fetch.download`` treats a short
+    file as wrong and starts again, which on a connection that drops every few gigabytes never
+    finishes a large file."""
+    if matches(dest, size, md5):
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    idle = 0
+    while (start := part.stat().st_size if part.exists() else 0) < size:
+        headers = {"Range": f"bytes={start}-"} if start else {}
+        try:
+            request = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(request, timeout=120) as resp:
+                resumed = bool(start) and resp.status == 206
+                with part.open("ab" if resumed else "wb") as fh:
+                    while block := resp.read(CHUNK):
+                        fh.write(block)
+        except OSError as err:
+            print(f"{dest.name}: {err}, resuming", flush=True)
+        if part.stat().st_size > start:
+            idle = 0
+            continue
+        idle += 1
+        if idle >= ATTEMPTS:
+            raise FetchError(f"{dest.name}: {ATTEMPTS} tries in a row added nothing")
+        time.sleep(30 * idle)
+    if part.stat().st_size != size or md5_file(part) != md5:
+        part.unlink()
+        raise FetchError(f"{dest.name}: size or MD5 differs from the repository's listing")
+    part.replace(dest)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -62,15 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         algorithm, md5 = str(f["checksum"]).split(":", 1)
         if algorithm != "md5":
             raise FetchError(f"{name}: Zenodo lists a {algorithm} checksum, not MD5")
-        for attempt in range(1, ATTEMPTS + 1):
-            try:
-                download(str(f["links"]["self"]), folder / name, size=size, md5=md5, progress=False)
-                break
-            except (OSError, FetchError) as err:
-                print(f"{name}: attempt {attempt} failed, {err}", flush=True)
-                if attempt == ATTEMPTS:
-                    raise
-                time.sleep(30 * attempt)
+        fetch(str(f["links"]["self"]), folder / name, size=size, md5=md5)
         done += size
         hours = (time.time() - started) / 3600
         print(f"{name}: {size:,} B, MD5 matches Zenodo. {done / total:.1%} after {hours:.2f} h",
