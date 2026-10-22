@@ -423,6 +423,19 @@ drift, recorded as a check on the depth input (section 4, the model fit's analys
 The toy is run at 40 cells under the real fit's instrument, the tuned decode with the
 multi-lag noise, for the rate at which A-plus puts a ridge inside the data on two_wells and
 on single_well, to set beside the real fits' count (#132). It runs after scoring, not before.
+Before scoring, a check reads whether each session's fitted drift is dynamics or reading blur
+(Amendment 2). For each session with a sigma, the slope a pure-blur process would give on the
+fitting bins is k_blur = R / (Var(z) dt), where R is the reading error from the multi-lag
+intercept, Var(z) the across-pair variance of the decoded start positions of the pairs the
+session's drift is fitted on, and dt the bin width. It is set beside the fitted single_well k.
+Each session's R, Var(z), k_blur, k and the ratio k / k_blur are reported, with the Pearson
+correlation between k and k_blur across the sessions with a sigma. A ratio near 1 means the
+fitted drift is what blur alone would produce, and a ratio well above 1 means the fitted drift
+holds pull that blur does not account for. The same computation runs on the toy's small-grid
+records at 40 cells, on two_wells and single_well, wherever R is recorded, so that the real
+ratios have a comparison under a known landscape, and the toy is not rerun for it. The check
+uses positions only, changes nothing in sections 1 to 9, and the primary outcome runs as
+written whatever it shows.
 
 ## 11. Per-session tests
 
@@ -501,3 +514,15 @@ data.
     - Reason: the stage 7 note sets the real fits' count of a ridge inside the data beside the toy's small grid at 40 cells, which read the linear decode with the one-bin noise, the only toy records that keep fitted ridges at 40 cells. No toy is run before scoring.
 
 The stage 7 note's sixth choice, the sessions without a sigma, already follows D-123 and needs no rule here.
+
+## Amendment 2, 22 October 2026
+
+This amendment adds one sensitivity analysis to section 10, run before scoring (D-130). The
+body above is changed to match, and this section is the record. Line numbers are those of this
+file as Amendment 1 left it, at 51ad3e5. The list file `prereg/bio_phase1_heldout.tsv` does
+not change, so its hash in section 5 does not change. The held-out scoring function has not
+been called on real data.
+
+1. The blur check.
+   - Section 10, after line 425. New text: "Before scoring, a check reads whether each session's fitted drift is dynamics or reading blur (Amendment 2). For each session with a sigma, the slope a pure-blur process would give on the fitting bins is k_blur = R / (Var(z) dt), where R is the reading error from the multi-lag intercept, Var(z) the across-pair variance of the decoded start positions of the pairs the session's drift is fitted on, and dt the bin width. It is set beside the fitted single_well k. Each session's R, Var(z), k_blur, k and the ratio k / k_blur are reported, with the Pearson correlation between k and k_blur across the sessions with a sigma. A ratio near 1 means the fitted drift is what blur alone would produce, and a ratio well above 1 means the fitted drift holds pull that blur does not account for. The same computation runs on the toy's small-grid records at 40 cells, on two_wells and single_well, wherever R is recorded, so that the real ratios have a comparison under a known landscape, and the toy is not rerun for it. The check uses positions only, changes nothing in sections 1 to 9, and the primary outcome runs as written whatever it shows."
+   - Reason: the drift figures of #129 show the signature of reading blur in most sessions, and the toy showed the instrument failing where blur is as wide as the well separation. This check reads whether the fitted drift is dynamics or blur. It is registered before scoring so it cannot be read as a response to the primary result.
