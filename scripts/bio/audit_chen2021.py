@@ -183,16 +183,18 @@ def main() -> int:
         "",
         "## Units whose waveform count differs from their spike count (T-C16)",
         "",
-        *(
-            _table(
-                ["session", "unit", "waveforms", "spikes"],
-                [
-                    [r["session"], f"{r['session']}_u{m['unit']:03d}", m["waveforms"], m["spikes"]]
-                    for r in records
-                    for m in r["waveform_mismatch"]
-                ],
-            )
-            or ["None."]
+        f"{sum(len(r['waveform_mismatch']) for r in records):,} units in "
+        f"{sum(bool(r['waveform_mismatch']) for r in records)} sessions. Every unit is named, with "
+        "its counts, in `reports/bio/runs/chen_audit.json.gz`, under each session's "
+        "waveform_mismatch. Per session:",
+        "",
+        *_table(
+            ["session", "units", "units mismatched"],
+            [
+                [r["session"], sum(r["units"].values()), len(r["waveform_mismatch"])]
+                for r in records
+                if r["waveform_mismatch"]
+            ],
         ),
         "",
         "## CueTime",

@@ -552,6 +552,22 @@ def audit_info(relative: str, *, raw_root: Path = RAW_ROOT) -> dict[str, Any]:
     return out
 
 
+#: The exclusion rules in force, none until Aarushi rules on the drafts below (#136).
+ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {}
+SESSION_EXCLUSIONS: dict[str, tuple[str, str]] = {}
+
+
+def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
+    """Each rule in ``ANALYSIS_EXCLUSIONS`` -> the trials it excludes. None is in force yet."""
+    drafts = draft_exclusions(session)
+    return {k: drafts[k] for k in ANALYSIS_EXCLUSIONS}
+
+
+def session_exclusions(session: Session) -> dict[str, bool]:
+    """Each rule in ``SESSION_EXCLUSIONS`` -> whether it excludes the whole session."""
+    return {}
+
+
 #: Rules drafted from Li's E5 to E8, not applied until Aarushi rules on them (#136).
 DRAFT_RULES = (
     ("CE5", "E5", "non-performing trials, GoodTrials 0"),
