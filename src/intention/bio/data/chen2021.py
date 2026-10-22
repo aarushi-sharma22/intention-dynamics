@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -124,11 +125,20 @@ def source_paths(relative: str) -> list[str]:
     return [relative, meta_path(relative)]
 
 
-def meta_path(relative: str) -> str:
-    """The metadata file that sits beside a session file once the zips are extracted."""
-    info = describe(relative)
-    folder = PurePosixPath(relative).parent
-    return str(folder / f"meta_data_{info.session_id}.mat")
+def meta_path(relative: str, manifest_path: Path = MANIFEST_PATH) -> str:
+    """The metadata file of a session, found by name among the manifest's Chen files. A
+    session file extracted from a zip has its metadata beside it, while the 18 loose session
+    files have theirs in datafiles_6_of_8/ (T-C01)."""
+    name = f"meta_data_{describe(relative).session_id}.mat"
+    found = [p for p in _chen_files(manifest_path) if PurePosixPath(p).name == name]
+    if len(found) != 1:
+        raise ChenError(f"{relative}: {len(found)} metadata files named {name}")
+    return found[0]
+
+
+@lru_cache(maxsize=4)
+def _chen_files(manifest_path: Path) -> tuple[str, ...]:
+    return tuple(load_manifest(manifest_path).dataset_files(DATASET))
 
 
 # --- reading HDF5 -------------------------------------------------------------------------

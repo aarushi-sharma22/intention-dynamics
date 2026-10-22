@@ -190,3 +190,25 @@ datasets:
       Each file's size and SHA-256 matched the digest DANDI lists. 3 of the 91 session files (_behavior+ecephys+ogen.nwb)
       are fetched so far, listed in sessions_fetched. The dandiset also holds 1 other file(s), not fetched.
       repository_bytes is the size of every asset of this version, as the DANDI API lists it.
+  chen2021:
+    name: Dataset (MATLAB format) from Chen Kang et al (2021) Modularity and robustness of frontal cortex
+      networks. Cell, 184(14):3717-3730.
+    citation: 'Chen G, Kang B, Lindsey J, Druckmann S, Li N (2021). Modularity and robustness of frontal
+      cortex networks. Cell 184(14):3717-3730. Dataset: Nuo Li, Guang Chen, Zenodo, 2022-07-01.'
+    doi: 10.5281/zenodo.6713616
+    repository_url: https://zenodo.org/records/6713616
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    date_downloaded: '2026-10-22'
+    downloaded_by: Aarushi Sharma
+    local_path: data/raw/chen2021
+    file_count: 329
+    total_bytes: 145295751889
+    repository_bytes: 74146783058
+    sessions_fetched: null
+    additional_sources: []
+    notes: Zenodo record 6713616, the CRCNS alm-7 data, downloaded by scripts/bio/download_chen2021.py
+      under D-74, approved by Aarushi on 22 October 2026. Each file's size and MD5 matched the Zenodo
+      API listing. Each zip is extracted next to itself, leaving out 0 macOS folder-metadata entries,
+      so file_count and total_bytes count the zips and their contents. Nothing is fitted on Chen under
+      the Phase 1 preregistration (D-131), and the scouting note is docs/bio/scouting_chen2021.md.
