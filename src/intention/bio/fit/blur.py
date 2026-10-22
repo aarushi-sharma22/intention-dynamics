@@ -34,20 +34,39 @@ def blur_slope(reading: float, starts: Array, bin_s: float) -> float:
     return float(reading / (np.var(starts, ddof=1) * bin_s))
 
 
+def pairs(
+    z: Array,
+    store: projection.Fit,
+    *,
+    side: npt.NDArray[np.int8],
+    window: npt.NDArray[np.bool_],
+    starts: Array,
+    go: float,
+    recovery: dict[int, float] | None,
+    bin_s: float,
+) -> tuple[Array, Array]:
+    """(start position, step) of every pair a route's drift ``store`` is fitted on from
+    positions ``z``: the drift trials' consecutive bins in the decision-3 window and, for A-plus,
+    the recovery pairs from light off to the go cue."""
+    cols = np.flatnonzero(window)
+    rows = np.ix_(store.drift_trials, cols[:-1])
+    after = np.ix_(store.drift_trials, cols[1:])
+    now = z[rows].ravel()
+    step = (z[after] - z[rows]).ravel()
+    extra_now, extra_step, _ = projection._recovery_pairs(
+        z, side, recovery or {}, starts=starts, bin_s=bin_s, go=go
+    )
+    if extra_now.size != store.recovery_pairs:
+        raise ValueError("the recovery pairs differ from the fit's")
+    return np.concatenate([now, extra_now]), np.concatenate([step, extra_step])
+
+
 def fitting_pairs(fit: SessionFit) -> tuple[Array, Array]:
     """(start position, step) of every pair the session's drift is fitted on."""
-    st = fit.store
-    cols = np.flatnonzero(fit.window)
-    rows = np.ix_(st.drift_trials, cols[:-1])
-    after = np.ix_(st.drift_trials, cols[1:])
-    now = fit.ml[rows].ravel()
-    step = (fit.ml[after] - fit.ml[rows]).ravel()
-    extra_now, extra_step, _ = projection._recovery_pairs(
-        fit.ml, fit.side, fit.recovery, starts=fit.starts, bin_s=SETTINGS.bin_s, go=fit.go
-    )
-    if extra_now.size != st.recovery_pairs:
-        raise ValueError(f"{fit.session_id}: the recovery pairs differ from the fit's")
-    return np.concatenate([now, extra_now]), np.concatenate([step, extra_step])
+    return pairs(
+        fit.ml, fit.store, side=fit.side, window=fit.window, starts=fit.starts, go=fit.go,
+        recovery=fit.recovery, bin_s=SETTINGS.bin_s,
+    )  # fmt: skip
 
 
 def check(fit: SessionFit) -> dict[str, Any] | None:
