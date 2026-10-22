@@ -210,6 +210,51 @@ def _pca(session: Any, spanning: np.ndarray) -> dict[str, Any] | None:
     }
 
 
+CARDS = ROOT / "reports" / "data_cards"
+#: Every count the page shows comes from a data card's committed sessions table, and the page
+#: recomputes nothing that needs an outcome, since the held-out lock hides silenced trials'
+#: outcomes from the processed files' readers (D-138).
+COUNT_NOTE = (
+    "Counts come from the data card's committed sessions table. The page cannot recompute a "
+    "rule that reads an outcome, such as E1, under the held-out lock (D-138)."
+)
+
+
+def card_sessions(name: str) -> dict[str, dict[str, str]]:
+    """The first table of section 3 of a committed data card, the sessions table, its rows
+    keyed by session and their cells by the header's names."""
+    text = need(CARDS / f"{name}.md")
+    section = text.split("## 3. The sessions table", 1)[1].split("\n## ", 1)[0]
+    lines = section.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("| session |"))
+    header = [c.strip() for c in lines[start].strip().strip("|").split(" | ")]
+    out = {}
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        out[cells[0]] = dict(zip(header, cells, strict=True))
+    return out
+
+
+def _card_counts(row: dict[str, str], rules: list[str], session_rules: list[str]) -> dict[str, Any]:
+    """One session's counts from its card row: units, trials, silenced, the fewest units on a
+    trial, each rule's excluded trials and each session rule."""
+    column = next(k for k in row if k.startswith("excluded ")) if rules else ""
+    values = row[column].split(",")[0].split(" / ") if rules else []
+    recording = next(k for k in row if k.startswith("units recording"))
+    named = row.get("session rule", "none")
+    return {
+        "units": int(row["units"].replace(",", "")),
+        "units_min": int(float(row[recording].split(" / ")[0])),
+        "trials": int(row["trials"].replace(",", "")),
+        "perturbed": int(row["perturbed"].replace(",", "")),
+        "opsin": row["opsin status"],
+        **{rule: int(v) for rule, v in zip(rules, values, strict=True)},
+        **{rule: rule in named for rule in session_rules},
+    }
+
+
 def _summarise(name: str) -> dict[str, Any] | None:
     """The card counts, sessions table, raster trials and PCA views of one dataset, or None
     when it has no processed sessions."""
@@ -220,29 +265,24 @@ def _summarise(name: str) -> dict[str, Any] | None:
     rows, raster, pca = [], {}, {}
     totals: Counter[str] = Counter()
     session_totals: Counter[str] = Counter()
+    card = card_sessions(name)
+    rules, session_rules = list(module.ANALYSIS_EXCLUSIONS), list(module.SESSION_EXCLUSIONS)
     for path in files:
         s = read_session(path)
         sid = s.sidecar.session_id
         span = spanning(s)
-        excluded = {k: int(m.sum()) for k, m in module.analysis_exclusions(s).items()}
-        whole = {k: int(v) for k, v in module.session_exclusions(s).items()}
+        counts = _card_counts(card[sid], rules, session_rules)
         rows.append(
             {
                 "session": sid,
                 "folder": group_of(s, name, source_dir),
                 "mouse": s.sidecar.subject_id,
                 "date": s.sidecar.session_date,
-                "units": len(s.units),
-                "units_min": int(span.min()),
-                "trials": len(s.trials),
-                "perturbed": int(s.trials["perturbed"].sum()),
-                "opsin": s.sidecar.opsin_status,
-                **excluded,
-                **whole,
+                **counts,
             }
         )
-        totals.update(excluded)
-        session_totals.update(whole)
+        totals.update({k: counts[k] for k in rules})
+        session_totals.update({k: int(counts[k]) for k in session_rules})
         if name in COUNTS_ONLY:
             continue
         raster[sid] = _raster(s)
@@ -256,6 +296,7 @@ def _summarise(name: str) -> dict[str, Any] | None:
         "perturbed": sum(r["perturbed"] for r in rows),
         "exclusions": dict(totals),
         "exclusion_rules": {k: v[1] for k, v in module.ANALYSIS_EXCLUSIONS.items()},
+        "count_note": COUNT_NOTE,
         "session_exclusions": {k: session_totals[k] for k in module.SESSION_EXCLUSIONS},
         "session_exclusion_rules": {k: v[1] for k, v in module.SESSION_EXCLUSIONS.items()},
         "sessions_table": rows,

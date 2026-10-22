@@ -1,0 +1,201 @@
+dataset: chen2021
+title: "Chen, Kang, Lindsey, Druckmann and Li 2021: Zenodo 6713616, the CRCNS alm-7 data"
+source_dir: ""
+groups:
+  ".": "Loose session files (Zenodo record, top level)"
+  datafiles_1_of_8: "datafiles_1_of_8.zip"
+  datafiles_2_of_8: "datafiles_2_of_8.zip"
+  datafiles_3_of_8: "datafiles_3_of_8.zip"
+  datafiles_4_of_8: "datafiles_4_of_8.zip"
+  datafiles_5_of_8: "datafiles_5_of_8.zip"
+  datafiles_7_of_8: "datafiles_7_of_8.zip"
+  datafiles_8_of_8: "datafiles_8_of_8.zip"
+timing_names:
+  sample: PoleInTime
+  delay: PoleOutTime
+  go: CueTime
+dictionary_intro: >-
+  Every field of the `obj` struct in the {n} session files, and of the `meta_data` struct in
+  each session's metadata file. Both are MATLAB 7.3 files, read with h5py (T-C14). A field
+  written `value{{}}` belongs to the structs held in the cell `value`. "Files" counts the files
+  that contain the field. "Values seen" lists the distinct values over every file, for
+  one-element fields with at most 6 of them. The example comes from the file named in the last
+  column, except for `trialTypeMat`, whose example would show a trial's outcome and is not shown
+  (CH2). "Source" says whether the meaning is documented in the Zenodo data description,
+  version 0.21, or inferred here.
+unknown_definition: counts undisturbed trials in no outcome row of `trialTypeMat`.
+conditions_definition: lists the silenced site and the code's line with trial counts.
+conditions_title: "Silenced trials by condition (site, code)"
+experiment: >-
+  Each of the {n_sessions} files holds one recording session from one of {n_subjects} mice.
+  Each mouse performed a delayed-response licking task, pole location discrimination with a
+  short-term memory, while two silicon probes, one in each hemisphere's ALM, recorded
+  {n_units} units in total. A pole is presented in the sample epoch, from `PoleInTime` to
+  `PoleOutTime`, the mouse withholds licking through the delay, and after the response cue at
+  `CueTime` it licks left or right. On some trials light silenced the left ALM, the right ALM
+  or both in the early delay, coded per trial in `PhotostimulationType`, and the laser power
+  delivered to tissue was recorded on every trial (T-C06). Each session names its task in
+  `obj.task`: {tasks} (T-C09). The metadata name the genotype as VGAT-ChR2-EYFP in {n_vgat}
+  sessions and as PV-ires-Cre x rosa-Cag-lsl-ReaChR-mCitrine in {n_reachr}, and no session
+  records a surgery. The delay measured as `CueTime - PoleOutTime`, rounded to 0.01 s, takes
+  the values {delays} on correct and incorrect undisturbed trials. Chen is blinded at load for
+  the next preregistration: every silenced trial's outcome and actual lick side read locked
+  in the processed files, and only the raw files keep them (CH2, #136).
+notes:
+  timeline: "Response window not stored. The silencing window is summarised in section 3 (rule C6)."
+  timeline_caption: >-
+    The response window is not stored. The silencing window is not drawn here. Its timing,
+    measured from the laser trace by rule C6, is summarised in section 3 (T-C06).
+  silencing_caption: >-
+    The site and code come from each trial's `PhotostimulationType` and the code's line in the
+    file's own description (loader decision CH5). Section 3 lists each code's description and
+    the timing and power measured from the laser trace.
+  unknown: >-
+    These trials stay in the files. Trials the authors flag as not performing are excluded from
+    every analysis set by CE5 (D-137, T-C10). Silenced trials' outcomes are locked and not
+    counted here (CH2).
+  conditions: >-
+    Section 3 lists each code's description verbatim. A code the description lists only as
+    NaN and others is excluded by CE6 (D-137, T-C04).
+  spanning: "Each unit's recording span runs from the first to the last trial holding one of its spikes (D-72)."
+  hemisphere: "Each unit's hemisphere is the first word of the file's own `hemisphere`, which reads left ALM or right ALM (loader decision CH7)."
+  opsin: "It comes from `animalGeneModification` in the session's metadata (loader decision CH10)."
+  row_source: >-
+    The raw source of each row is `data/raw/chen2021/<folder>/data_structure_<session>.mat`,
+    with its metadata file `meta_data_<session>.mat`, which for the 18 loose sessions sits in
+    `datafiles_6_of_8/` (T-C01).
+extra_column_notes:
+  "task": "the session's `obj.task` (T-C09)."
+  "units left / right": "units by the first word of the file's `hemisphere` (CH7)."
+  "units pyramidal / FS / unclassified": "units by the file's `cellType`. A unit with an empty cell type is unclassified."
+  "excluded CE5 / CE6 / CE7 / CE8, union": >-
+    trials each analysis-time rule removes from that session's analysis sets (D-137), and the
+    union. CE5 and CE6 overlap on 51 trials, all in BAYLORGC90_2019_11_21. The trials stay in the files.
+  "training pool": "undisturbed correct trials left by CE5 to CE8, from which a training split is drawn (decision 2)."
+  "R": >-
+    the reading error of the tuned decode on the session's undisturbed trials, half the
+    multi-lag intercept, in position units squared, computed as the Inagaki fit computed it
+    (section 7 of this card). No drift or landscape is fitted.
+fields:
+  - {path: obj, units: "-", meaning: "One session: its behaviour, laser trace and spikes.", source: documented, basis: '"Each .mat data file contains data from one session. The data is in the format of matlab structure."'}
+  - {path: obj.descrHash, units: "-", meaning: "The raw data file's directory and name.", source: documented, basis: '"contains the directory and filename of the raw data file"'}
+  - {path: obj.descrHash.descr, units: "-", meaning: "A longer description of each entry in keyNames. Empty in these files.", source: documented, basis: '"more detailed description of the entries in descrHash. keyNames"'}
+  - {path: obj.descrHash.keyNames, units: "-", meaning: "The type of each raw data entry.", source: documented, basis: '"type of data (e.g. original behavioral data)"'}
+  - {path: obj.descrHash.value, units: "-", meaning: "The raw data's directory and file name. Empty in these files.", source: documented, basis: '"directory and filename of the entries in descrHash. keyNames"'}
+  - {path: obj.eventSeriesHash, units: "-", meaning: "The spike times and unit information.", source: documented, basis: '"contains the spike times as well as neuron information; each entry is data from one single unit or multi-unit site"'}
+  - {path: obj.eventSeriesHash.descr, units: "-", meaning: "A description of each unit.", source: documented, basis: '"description of the entry (e.g. single unit 1)"'}
+  - {path: obj.eventSeriesHash.keyNames, units: "-", meaning: "Each unit's name.", source: documented, basis: '"name of the entry (e.g. unit1, or site1)"'}
+  - {path: obj.eventSeriesHash.value, units: "-", meaning: "A cell of unit structs.", source: documented, basis: '"each entry contains the data structure from one neuron"'}
+  - {path: "obj.eventSeriesHash.value{}", units: "-", meaning: "One unit.", source: documented, basis: '"Each structure has the following fields"'}
+  - {path: "obj.eventSeriesHash.value{}.cellType", units: "-", meaning: "pyramidal or FS by waveform shape, empty when unclassified.", source: documented, basis: '"Pyramidal, putative pyramidal neuron identified by waveform shape; FS, putative fast spiking neuron identified by waveform shape. If a cell has no entries, it is unclassified."'}
+  - {path: "obj.eventSeriesHash.value{}.channel", units: "-", meaning: "The probe channel of each spike.", source: documented, basis: '"which channel on the silicon probe the neuron is recorded from"'}
+  - {path: "obj.eventSeriesHash.value{}.depth", units: "µm", meaning: "The unit's estimated depth.", source: documented, basis: '"estimated depth of the neurons, in micrometers"'}
+  - {path: "obj.eventSeriesHash.value{}.eventTimes", units: "s", meaning: "Spike times from the session start.", source: documented, basis: '"spike times for all the events. The time is referenced to session start"'}
+  - {path: "obj.eventSeriesHash.value{}.eventTrials", units: "-", meaning: "The trial of each spike, outside the task when negative or past the last trial.", source: documented, basis: '"If the trial No. is negative or larger than behavior trial No., it means some trials in this session are passive recordings outside of the task performing period."'}
+  - {path: "obj.eventSeriesHash.value{}.hemisphere", units: "-", meaning: "The hemisphere the unit was recorded from, left ALM or right ALM.", source: documented, basis: '"which hemisphere this neuron was recorded from"'}
+  - {path: "obj.eventSeriesHash.value{}.manual_quality_score", units: "-", meaning: "1 for a high-quality unit and 0 for a low-quality one.", source: documented, basis: '"1 means high quality unit, 0 means low quality unit"'}
+  - {path: "obj.eventSeriesHash.value{}.timeUnit", units: "-", meaning: "The time unit of eventTimes, 2 for seconds.", source: documented, basis: '"time unit of the data (refers to timeUnitIds above)"'}
+  - {path: "obj.eventSeriesHash.value{}.waveforms", units: "V", meaning: "Spike waveform snippets of 30 samples at 20 kHz. Their number differs from the spike count in many units (T-C16). The loader stores none.", source: documented, basis: '"snippets of spike waveform. Each snippet is 30 samples long (sampled at 20,000Hz)"'}
+  - {path: obj.sortingMethod, units: "-", meaning: "How the session's spikes were sorted.", source: inferred, basis: "the field names a sorter, matclust or kilosort, and the description says sorting was manual or with Kilosort2"}
+  - {path: obj.task, units: "-", meaning: "The session's task, standard or one of three reversals.", source: inferred, basis: "the field holds the task's name, and its counts match the paper's four tasks (T-C09)"}
+  - {path: obj.timeSeriesArrayHash, units: "-", meaning: "The time series of the photostimulation.", source: documented, basis: '"contains the time series data for behavioral monitoring and photostimulation"'}
+  - {path: obj.timeSeriesArrayHash.descr, units: "-", meaning: "What the series holds.", source: documented, basis: '"describes the content of the data: the data contains recordings of photostimulation waveforms"'}
+  - {path: obj.timeSeriesArrayHash.keyNames, units: "-", meaning: "The series' name, EphusVars.", source: documented, basis: '"{EphusVars}, these data are collected in Ephus acquisition software"'}
+  - {path: obj.timeSeriesArrayHash.value, units: "-", meaning: "A cell holding the trace struct.", source: documented, basis: '"contains the data for each trial"'}
+  - {path: "obj.timeSeriesArrayHash.value{}", units: "-", meaning: "The EphusVars trace struct.", source: documented, basis: '"obj.timeSeriesArrayHash.value{(1)} contains"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.id", units: "-", meaning: "The acquisition channel numbers.", source: documented, basis: '"channel numbers in Ephus acquisition software"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.idStr", units: "-", meaning: "The channel names, aom_input_trace and laser_power.", source: documented, basis: '"description of the time series data from corresponding channels in id"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.idStrDetailed", units: "-", meaning: "A longer description of each channel.", source: documented, basis: '"more detailed description of idStr"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.time", units: "s", meaning: "Each sample's session time, one row of 130,000 samples per trial at 20 kHz.", source: documented, basis: '"time stamps for the time series data, this is in session time"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.timeUnit", units: "-", meaning: "The time unit, 2 for seconds.", source: documented, basis: '"time unit used in timeUnitIds"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.trial", units: "-", meaning: "Each sample's trial id.", source: documented, basis: '"trial number for each sample in the time series, the trial numbers are according to trialIds"'}
+  - {path: "obj.timeSeriesArrayHash.value{}.valueMatrix", units: "V, mW", meaning: "The two channels' samples stacked per trial, aom_input_trace then laser_power (T-C06).", source: documented, basis: '"time series data. The number of columns should match number of channels in id * time stamps in time"'}
+  - {path: obj.timeSeriesHash, units: "-", meaning: "Empty in every file.", source: inferred, basis: "the field is an empty array in every file"}
+  - {path: obj.timeUnitIds, units: "-", meaning: "Codes for the time units that other fields refer to.", source: documented, basis: '"A vector of integers, with the following convention: 1--ms; 2--second; 3--minute; 4--hour; 5--day."'}
+  - {path: obj.timeUnitNames, units: "-", meaning: "The names of the time units in timeUnitIds.", source: documented, basis: '"Description of time units in timeUnitIds"'}
+  - {path: obj.trialIds, units: "-", meaning: "Each trial's number.", source: documented, basis: '"trial number to reference to the trials"'}
+  - {path: obj.trialPropertiesHash, units: "-", meaning: "Each trial's timing, performance flag and silencing code.", source: documented, basis: '"contains detailed information about trial structures and timing information"'}
+  - {path: obj.trialPropertiesHash.descr, units: "-", meaning: "The description of each property, including each silencing code's line.", source: documented, basis: '"describes entries in keyNames"'}
+  - {path: obj.trialPropertiesHash.keyNames, units: "-", meaning: "PoleInTime, PoleOutTime, CueTime, GoodTrials and PhotostimulationType.", source: documented, basis: '"{PoleInTime PoleOutTime CueTime GoodTrials PhotostimulationType}"'}
+  - {path: obj.trialPropertiesHash.value, units: "s, -", meaning: "The properties' values per trial, times in seconds from the trial start. CueTime has two columns, the second a duplicate (T-C15).", source: documented, basis: '"contains the values of the properties in keyNames for each trial. The time is referenced to trial start"'}
+  - {path: obj.trialStartTimes, units: "s", meaning: "Each trial's start from the session start.", source: documented, basis: '"start times of the trials. The time is referenced to session start"'}
+  - {path: obj.trialTimeUnit, units: "-", meaning: "The time unit of the trial fields, 2 for seconds.", source: documented, basis: '"specifies the time unit of the data (refers to timeUnitIds above)"'}
+  - {path: obj.trialTypeMat, units: "-", meaning: "One column per trial, one row per trial type in trialTypeStr. The loader drops a silenced trial's outcome rows as it reads them (CH2).", source: documented, basis: '"each column describes one trial by the description in trialTypeMat"'}
+  - {path: obj.trialTypeStr, units: "-", meaning: "The names of trialTypeMat's rows, HitR, HitL, ErrR, ErrL, NoLickR, NoLickL, LickEarly and StimTrials.", source: documented, basis: '"description of the rows in trialTypeMat"'}
+  - {path: meta_data, units: "-", meaning: "The session's metadata.", source: documented, basis: '"contains the meta data information for one session"'}
+  - {path: meta_data.age, units: "days", meaning: "The mouse's age at the session.", source: inferred, basis: "dateOfExperiment less dateOfBirth"}
+  - {path: meta_data.animalGeneCopy, units: "-", meaning: "The copy number of each gene modification.", source: inferred, basis: "one value per entry of animalGeneModification"}
+  - {path: meta_data.animalGeneModification, units: "-", meaning: "The mouse's genotype, the opsin among it (CH10).", source: inferred, basis: "the entries name the Cre line and the opsin reporter"}
+  - {path: meta_data.animalGeneticBackground, units: "-", meaning: "The mouse's genetic background.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.animalID, units: "-", meaning: "The mouse's id, the session file's prefix.", source: inferred, basis: "it equals the BAYLORGC id in the file name"}
+  - {path: meta_data.animalSource, units: "-", meaning: "Where the mouse came from.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.animalStrain, units: "-", meaning: "The strains' stock numbers.", source: inferred, basis: "the values match the JAX stock numbers the description names"}
+  - {path: meta_data.behavior, units: "-", meaning: "Keywords for the task.", source: inferred, basis: "the field holds task_keyword"}
+  - {path: meta_data.behavior.task_keyword, units: "-", meaning: "Keywords describing the task.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.citation, units: "-", meaning: "A citation placeholder.", source: inferred, basis: "the field reads that no PMID is available"}
+  - {path: meta_data.craniotomy, units: "mm", meaning: "The craniotomy's size.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.dateOfBirth, units: "-", meaning: "The mouse's date of birth, YYYYMMDD.", source: inferred, basis: "the field's name and format"}
+  - {path: meta_data.dateOfExperiment, units: "-", meaning: "The session's date, YYYYMMDD.", source: inferred, basis: "it matches the date in the file name"}
+  - {path: meta_data.experimentType, units: "-", meaning: "The kinds of data recorded.", source: inferred, basis: "the field holds behavior, extracellular and photostim"}
+  - {path: meta_data.experimenters, units: "-", meaning: "Who ran the session.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.extracellular, units: "-", meaning: "The recording's set-up.", source: inferred, basis: "the field's sub-fields"}
+  - {path: meta_data.extracellular.ADunit, units: "-", meaning: "The digitiser's resolution.", source: inferred, basis: "the field reads 14 bits"}
+  - {path: meta_data.extracellular.amplifierRolloff, units: "-", meaning: "Empty.", source: inferred, basis: "the field is empty"}
+  - {path: meta_data.extracellular.cellType, units: "-", meaning: "The cell types identified.", source: inferred, basis: "the field's values"}
+  - {path: meta_data.extracellular.extracellularDataType, units: "-", meaning: "The kinds of extracellular data held.", source: inferred, basis: "the field's values"}
+  - {path: meta_data.extracellular.groundCoordinates, units: "mm", meaning: "Where the ground sat.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.extracellular.identificationMethod, units: "-", meaning: "How cell types were identified.", source: inferred, basis: "the field reads waveform shape"}
+  - {path: meta_data.extracellular.penetrationN, units: "-", meaning: "The probe penetration's number.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.extracellular.probeSource, units: "-", meaning: "The probes' maker.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.extracellular.probeType, units: "-", meaning: "The probes' type.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.extracellular.recordingCoordinates, units: "mm", meaning: "The probes' coordinates.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.extracellular.recordingLocation, units: "-", meaning: "Where the probes recorded, left ALM and right ALM.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.extracellular.recordingMarker, units: "-", meaning: "How the recording sites were located.", source: inferred, basis: "the field reads stereotaxic"}
+  - {path: meta_data.extracellular.recordingType, units: "-", meaning: "Acute or chronic recording.", source: inferred, basis: "the field reads acute"}
+  - {path: meta_data.extracellular.referenceCoordinates, units: "-", meaning: "Empty.", source: inferred, basis: "the field is empty"}
+  - {path: meta_data.extracellular.siteLocations, units: "-", meaning: "Empty.", source: inferred, basis: "the field is empty"}
+  - {path: meta_data.extracellular.spikeSorting, units: "-", meaning: "How spikes were sorted.", source: inferred, basis: "the field names manual and semi-manual sorting"}
+  - {path: meta_data.penetration, units: "-", meaning: "The probe penetrations.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.photostim, units: "-", meaning: "The photostimulation's set-up.", source: inferred, basis: "the field's sub-fields"}
+  - {path: meta_data.photostim.identificationMethod, units: "-", meaning: "How the stimulation sites were located.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.photostim.photostimCoordinates, units: "mm", meaning: "The stimulation sites' coordinates.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.photostim.photostimLocation, units: "-", meaning: "Where light was delivered, left ALM and right ALM.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.photostim.photostimWavelength, units: "nm", meaning: "The laser's wavelength.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.photostim.stimulationMethod, units: "-", meaning: "How the light was moved between sites.", source: inferred, basis: "the field reads Galvo scanning"}
+  - {path: meta_data.referenceAtlas, units: "-", meaning: "The atlas the coordinates refer to.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.sex, units: "-", meaning: "The mouse's sex.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.species, units: "-", meaning: "The species.", source: inferred, basis: "the field's value"}
+  - {path: meta_data.task, units: "-", meaning: "A task code.", source: inferred, basis: "a number beside obj.task's name, not described"}
+  - {path: meta_data.timeOfExperiment, units: "-", meaning: "The session's start time, HHMMSS.", source: inferred, basis: "the field's name and format"}
+  - {path: meta_data.trainingDays, units: "days", meaning: "Days of training before the session.", source: inferred, basis: "the field's name"}
+  - {path: meta_data.weightAfter, units: "g", meaning: "The mouse's weight after restriction.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.weightBefore, units: "g", meaning: "The mouse's weight before restriction.", source: inferred, basis: "the field's name and values"}
+  - {path: meta_data.whiskerConfig, units: "-", meaning: "Which whiskers were kept.", source: inferred, basis: "the field reads full"}
+other_files:
+  - {file: Data_description.pdf, holds: "The Zenodo description of the files, version 0.21 of 13 June 2022. It is the source of every field marked documented above, and differs in version from the CRCNS copy read for the scouting note, version 0.3 (T-C11)."}
+  - {file: "Demo_get_performance.m, Demo_get_trial_aligned_raster_PSTH.m", holds: "The authors' MATLAB demos for performance and a raster, the same files as alm-3's by MD5. Not run."}
+  - {file: meta_animal_info.m, holds: "The authors' MATLAB listing of the mice. Not run."}
+  - {file: "analyses_scripts.zip, extracted to analyses_scripts/", holds: "The authors' MATLAB scripts that reproduce the paper's figures, with a code instruction document. Not run (T-C12)."}
+  - {file: "datafiles_N_of_8.zip, extracted to datafiles_N_of_8/", holds: "117 sessions' data and metadata files, and in datafiles_6_of_8 the metadata of the 18 loose sessions."}
+missing:
+  - {id: T-C03, text: "The description says 4 spots for code 3, the file's own line says four spots for each side, and the paper eight sites across both hemispheres. The file supports four a side, eight in all."}
+  - {id: T-C04, text: "No late-delay or weak-power silencing is present. The 52 trials coded NaN and others are excluded by CE6 (D-137)."}
+  - {id: T-C05, text: "Whether one-sided light is a 40 Hz sinusoid and two-sided light constant, as the paper states, is not yet read from the traces."}
+  - {id: T-C08, text: "Spikes on trials outside trialIds are not stored, and each sidecar's notes count them (CH8)."}
+  - {id: T-C11, text: "The Zenodo description, version 0.21, and the CRCNS copy, version 0.3, differ in version, and their texts are not compared."}
+  - {id: T-C12, text: "The authors' analysis code is not yet read, so any unit or trial selection a reproduction must match is not known."}
+  - {id: T-C13, text: "The common format records no per-trial waveform name. The light's rises are counted per trial but not named."}
+  - {id: T-C15, text: "CueTime holds two columns. t_go is the first, and the second is a duplicate set alone on the 8,080 non-performing trials."}
+  - {id: T-C16, text: "9,209 of the 19,738 units hold a different number of waveforms than spikes. The loader stores no waveform."}
+glossary:
+  - {term: ALM, text: "Anterior lateral motor cortex, an area of the mouse frontal cortex. Chen records it in both hemispheres at once."}
+  - {term: delayed-response task, text: "A task in which the mouse must hold its planned lick through a delay before the response cue."}
+  - {term: sample epoch, text: "From PoleInTime to PoleOutTime, while the pole is presented."}
+  - {term: delay epoch, text: "From PoleOutTime to CueTime, 1.7 s in these sessions."}
+  - {term: response cue, text: "The sound at CueTime after which the mouse licks."}
+  - {term: "silencing (photoinhibition)", text: "Light that activates inhibitory neurons and silences ALM on one side or both, here for 800 ms from the delay's onset with a 200 ms ramp."}
+  - {term: "VGAT-ChR2, ReaChR", text: "The two ways the opsin is expressed: in VGAT-ChR2-EYFP mice, and in PV-ires-Cre mice crossed to a ReaChR reporter."}
+  - {term: performing, text: "The authors' GoodTrials flag. A trial with 0 is a period when the mouse was not performing, excluded by CE5."}
+  - {term: laser trace, text: "The laser power delivered to tissue on every trial, in mW, from which rule C6 measures the light's timing and peak."}
+  - {term: locked, text: "The value a silenced trial's outcome and actual lick side take in the processed files, which keeps Chen blind for the next preregistration (CH2)."}
+  - {term: R, text: "The tuned decode's reading error, half the intercept of the multi-lag line of the position's variance against lag."}

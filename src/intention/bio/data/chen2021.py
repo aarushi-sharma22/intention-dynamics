@@ -552,13 +552,19 @@ def audit_info(relative: str, *, raw_root: Path = RAW_ROOT) -> dict[str, Any]:
     return out
 
 
-#: The exclusion rules in force, none until Aarushi rules on the drafts below (#136).
-ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {}
+#: The exclusion rules, drafted from Li's E5 to E8 and approved by Aarushi as drafted (D-137).
+#: They apply when an analysis set is built and never to the files.
+ANALYSIS_EXCLUSIONS: dict[str, tuple[str, str]] = {
+    "CE5": ("D-137", "non-performing trials, GoodTrials 0 (T-C10)"),
+    "CE6": ("D-137", "a PhotostimulationType the description lists only as NaN and others (T-C04)"),
+    "CE7": ("D-137", "performing silenced trials with no light measured in the trace"),
+    "CE8": ("D-137", "silenced trials whose trace ends before the light is off"),
+}
 SESSION_EXCLUSIONS: dict[str, tuple[str, str]] = {}
 
 
 def analysis_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
-    """Each rule in ``ANALYSIS_EXCLUSIONS`` -> the trials it excludes. None is in force yet."""
+    """Each rule in ``ANALYSIS_EXCLUSIONS`` -> the trials it excludes from analysis sets."""
     drafts = draft_exclusions(session)
     return {k: drafts[k] for k in ANALYSIS_EXCLUSIONS}
 
@@ -568,7 +574,7 @@ def session_exclusions(session: Session) -> dict[str, bool]:
     return {}
 
 
-#: Rules drafted from Li's E5 to E8, not applied until Aarushi rules on them (#136).
+#: The rules as drafted from Li's E5 to E8, which D-137 approved unchanged (#136).
 DRAFT_RULES = (
     ("CE5", "E5", "non-performing trials, GoodTrials 0"),
     ("CE6", "E6", "a PhotostimulationType the description lists only as NaN and others"),
@@ -578,7 +584,7 @@ DRAFT_RULES = (
 
 
 def draft_exclusions(session: Session) -> dict[str, npt.NDArray[np.bool_]]:
-    """Each draft rule -> the trials it would exclude. Nothing applies them yet."""
+    """Each rule -> the trials it excludes."""
     t = session.trials
     perturbed = t["perturbed"].astype(bool)
     no_light = (
@@ -603,3 +609,118 @@ def site_readable(session: Session) -> npt.NDArray[np.bool_]:
     return t["perturbed"].astype(bool) & np.isin(
         t["perturbation_site"], ["alm_left", "alm_right", "alm_both"]
     )
+
+
+# --- describing the raw files (for the data card) -------------------------------------------
+
+
+@dataclass(frozen=True)
+class RawField:
+    path: str  # e.g. "obj.trialPropertiesHash.value", with {} marking a cell element
+    matlab_class: str  # double, char, logical, cell, struct, integer
+    files: int  # how many files contain the field
+    size: str  # MATLAB size in the example file
+    example: str
+    example_file: str
+    values: str  # the distinct values over every file, for short one-element fields
+
+
+def _class_of(node: Any) -> str:
+    if isinstance(node, h5py.Group):
+        return "struct"
+    cls = node.attrs.get("MATLAB_class", b"").decode()
+    return {"uint8": "integer", "uint16": "integer", "uint64": "integer"}.get(cls, cls or "double")
+
+
+def _size_of(node: Any) -> str:
+    if isinstance(node, h5py.Group):
+        return "1 x 1"
+    if node.attrs.get("MATLAB_empty", 0):
+        return "0 x 0"
+    return " x ".join(str(d) for d in reversed(node.shape))  # h5py reads MATLAB's transpose
+
+
+#: Fields whose example would show a trial's outcome, which a silenced trial's must not (CH2).
+BLINDED_FIELDS = frozenset({"/obj/trialTypeMat"})
+
+
+def _example(f: h5py.File, node: Any) -> tuple[str, str | None]:
+    """A short example of the node and, for a one-element value, its text."""
+    if isinstance(node, h5py.Group):
+        return "(struct)", None
+    if node.name in BLINDED_FIELDS:
+        return "(not shown, it holds outcomes, CH2)", None
+    return _value_example(f, node)
+
+
+def _value_example(f: h5py.File, node: Any) -> tuple[str, str | None]:
+    if node.attrs.get("MATLAB_empty", 0):
+        return "(empty)", ""
+    cls = node.attrs.get("MATLAB_class", b"")
+    if cls == b"char":
+        value = "".join(map(chr, np.asarray(node[()]).ravel()))
+        return (value if len(value) <= 60 else value[:57] + "..."), value
+    if cls == b"cell":
+        first = f[np.asarray(node[()]).ravel()[0]]
+        if isinstance(first, h5py.Group):
+            return "(struct)", None
+        return _example(f, first)[0], None
+    if node.size == 1:
+        v = float(np.asarray(node[()]).ravel()[0])
+        return f"{v:.6g}", f"{v:.6g}"
+    first = np.asarray(node[(0,) * node.ndim]).ravel()[0]
+    return f"{float(first):.6g}", None
+
+
+def _walk_fields(f: h5py.File, prefix: str, node: Any, found: dict[str, list[Any]]) -> None:
+    """Every field path under ``node``. A cell whose elements are structs is walked as
+    ``prefix{}``, every element visited so that the values seen cover all of them."""
+    found.setdefault(prefix, []).append(node)
+    if isinstance(node, h5py.Group):
+        for name in node:
+            _walk_fields(f, f"{prefix}.{name}", node[name], found)
+    elif node.attrs.get("MATLAB_class", b"") == b"cell" and node.dtype == object:
+        for ref in np.asarray(node[()]).ravel():
+            element = f[ref]
+            if isinstance(element, h5py.Group):
+                _walk_fields(f, f"{prefix}{{}}", element, found)
+
+
+def raw_fields(
+    relatives: list[str], *, raw_root: Path = RAW_ROOT, manifest_path: Path = MANIFEST_PATH
+) -> list[RawField]:
+    """Every field path of ``obj`` in the session files and of ``meta_data`` in their metadata
+    files, with class, size and an example from the first file holding it, and the distinct
+    values of short one-element fields over all files (at most 6 shown)."""
+    first: dict[str, tuple[str, str, str, str]] = {}
+    files: dict[str, int] = {}
+    seen: dict[str, set[str] | None] = {}
+    for relative in relatives:
+        meta_rel = meta_path(relative, manifest_path)
+        require_verified([relative, meta_rel], manifest_path=manifest_path, raw_root=raw_root)
+        for rel, root in ((relative, "obj"), (meta_rel, "meta_data")):
+            found: dict[str, list[Any]] = {}
+            with h5py.File(raw_root / rel, "r") as f:
+                _walk_fields(f, root, f[root], found)
+                for path, nodes in found.items():
+                    files[path] = files.get(path, 0) + 1
+                    if path not in first:
+                        example, _ = _example(f, nodes[0])
+                        first[path] = (_class_of(nodes[0]), _size_of(nodes[0]), example, rel)
+                    bucket = seen.setdefault(path, set())
+                    for node in nodes:
+                        if bucket is None:
+                            break
+                        text = _example(f, node)[1] if isinstance(node, h5py.Dataset) else None
+                        if text is None:
+                            seen[path] = bucket = None
+                        elif len(bucket) <= 6:
+                            bucket.add(text)
+    out = []
+    for path, (cls, size, example, where) in first.items():
+        bucket = seen.get(path)
+        shown = "" if bucket is None else (
+            ", ".join(sorted(bucket)) if len(bucket) <= 6 else "more than 6 distinct values"
+        )  # fmt: skip
+        out.append(RawField(path, cls, files[path], size, example, where, shown))
+    return out

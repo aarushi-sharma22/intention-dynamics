@@ -89,7 +89,7 @@ select, input[type=range] { font: inherit; }
 
 <section id="data">
   <h2>The data</h2>
-  <p class="intro">Two published mouse datasets feed Phase 1. Each card counts what is on disk and how many trials the named exclusion rules keep out of analyses.</p>
+  <p class="intro">Three published mouse datasets feed Phase 1. Each card counts what is on disk and how many trials the named exclusion rules keep out of analyses.</p>
   <div id="data-cards" class="cards"></div>
 </section>
 
@@ -246,6 +246,7 @@ if (only) {
       s += `<div class="small">Excluded from analyses by rule:</div><table>`;
       for (const [rule, n] of Object.entries(sum.exclusions)) s += `<tr><td>${esc(rule)}</td><td>${n}</td><td>${esc(sum.exclusion_rules[rule] || "")}</td></tr>`;
       s += `</table>`;
+      if (sum.count_note) s += `<div class="small">${esc(sum.count_note)}</div>`;
       const whole = Object.entries(sum.session_exclusions || {});
       if (whole.length) {
         s += `<div class="small">Whole sessions excluded by rule:</div><table>`;
