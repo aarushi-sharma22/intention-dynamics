@@ -107,3 +107,49 @@ def test_pure_blur_gives_the_blur_slope() -> None:
     now, step = z[:, :-1].ravel(), np.diff(z, axis=1).ravel()
     k_fitted = -float(np.sum(now * step) / np.sum(now**2)) / dt
     assert np.isclose(k_fitted / blur.blur_slope(reading, now, dt), 1.0, rtol=0.03)
+
+
+def test_the_margin_rule_reads_the_interval_above_zero() -> None:
+    from intention.bio.fit import scoring  # noqa: PLC0415
+
+    def session_terms(store: float, single: float, cue: float, edf: float) -> dict[str, float]:
+        return {"store": store, "single_well": single, "cue_driven": cue, "edf": edf}
+
+    better = [session_terms(-100.0, -120.0, -130.0, 4.0) for _ in range(10)]
+    out = scoring.margins(better)
+    assert out["single_well"]["margin"] == pytest.approx(160.0)  # (20 - 4) per session
+    assert out["best_rival"] == "single_well" and out["verdict"] == "pass"
+    worse = [session_terms(-100.0, -99.0, -130.0, 4.0) for _ in range(10)]
+    out = scoring.margins(worse)
+    assert out["verdict"] == "fail" and out["interval_side"] == "below zero"
+
+
+@pytest.mark.slow
+@pytest.mark.data("inagaki2019")
+def test_the_score_half_is_decoded_with_the_fits_own_instrument() -> None:
+    """Decoding the fit half through the scoring path reproduces the fit's own positions, so
+    the score half is read exactly as the fit's trials were. No score-half trial is read."""
+    from dataclasses import replace  # noqa: PLC0415
+
+    from intention.bio.data.format import read_session  # noqa: PLC0415
+    from intention.bio.fit import scoring  # noqa: PLC0415
+
+    npz = Path(REPO_ROOT / "data" / "processed" / "inagaki2019" / "HI129_040517.npz")
+    s = read_session(npz)
+    a = analysis_set.build(s)
+    fit = session.fit(s, a, lifetime=False)
+    stand_in = replace(a, rows={**a.rows, "score half": a.rows["fit half"]})
+    half = scoring.decode(s, stand_in, fit)
+    mine = np.flatnonzero(fit.silenced)
+    assert fit.filtered is not None
+    assert np.allclose(half.ml, fit.ml[mine])
+    assert np.allclose(half.filtered, fit.filtered[mine])
+    assert np.allclose(half.off, fit.off)
+    scores = scoring.path(fit, half)
+    assert scores["pairs"] > 0 and all(np.isfinite(scores[m]) for m in scoring.MODELS)
+    made_up = {
+        int(i): ("correct", "right" if k % 2 else "left") for k, i in enumerate(half.trial_ids)
+    }
+    found = scoring.switching(fit, half, made_up, seed=1)
+    assert found["trials"] == half.rows.size
+    assert sum(map(sum, found["store"]["confusion"])) == half.rows.size
