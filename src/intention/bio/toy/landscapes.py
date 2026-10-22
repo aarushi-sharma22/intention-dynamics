@@ -1,7 +1,13 @@
-"""The six landscapes of the toy mouse and their ground truth (Stage 1 brief, D-84).
+"""The landscapes of the toy mouse and their ground truth (Stage 1 brief, D-84, D-120).
 
 A landscape is a potential U(z, t) on [-z_bound, z_bound], and the ball's drift is
--U'(z, t). Its ground truth has four parts. Stable points and ridges are the interior zero
+-U'(z, t). The cue-driven landscape of D-120 is a single well whose centre the cue sets,
+drift -k (z - c side), so its potential and drift take the trial's side, and its truth is one
+stable point per side. ``cue_driven_walls`` is the earlier cue-driven landscape, a constant
+cue drift through the delay against reflecting walls. Its behaviour came from the walls, not
+from the rival it was meant to stand for, and it is no longer used (D-120).
+
+A landscape's ground truth has four parts. Stable points and ridges are the interior zero
 crossings of the drift, stable where its slope is negative and a ridge where it is
 positive. A wall bowl is a wall the drift pushes into. A neutral interval is where the
 drift is zero over a stretch. Each landscape states its truth analytically, and
@@ -28,6 +34,7 @@ NAMES = (
     "slope_barrier",
     "line",
     "two_wells_deepening",
+    "cue_driven_walls",
 )
 
 
@@ -43,7 +50,7 @@ class Truth:
 
 @dataclass(frozen=True)
 class Landscape:
-    """One landscape. ``keeps_cue`` is true for the cue-driven rival, whose cue stays on
+    """One landscape. ``keeps_cue`` is true for ``cue_driven_walls``, whose cue stays on
     through the delay."""
 
     name: str
@@ -61,7 +68,12 @@ class Landscape:
         frac = min(max((t - self.sample_s) / self.delay_s, 0.0), 1.0)
         return p["a_start"] + (p["a_end"] - p["a_start"]) * frac
 
-    def potential(self, z: Array, t: float = 0.0) -> Array:
+    def _side(self, side: npt.ArrayLike | None) -> Array:
+        if side is None:
+            raise ValueError(f"{self.name}'s drift depends on the trial's side")
+        return np.asarray(side, dtype=float)
+
+    def potential(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
         p, z = self.params, np.asarray(z, dtype=float)
         if self.name == "two_wells":
             return -p["a"] * z**2 / 2 + p["b"] * z**4 / 4
@@ -69,8 +81,9 @@ class Landscape:
             return -self.depth(t) * z**2 / 2 + p["b"] * z**4 / 4
         if self.name == "single_well":
             return p["k"] * z**2 / 2
-        if self.name == "cue_driven":
-            return np.zeros_like(z)
+        if self.name.startswith("cue_driven"):
+            walls = self.name == "cue_driven_walls"
+            return np.zeros_like(z) if walls else p["k"] * (z - p["c"] * self._side(side)) ** 2 / 2
         if self.name == "slope_barrier":
             return -p["s"] * z + p["h"] * np.exp(-(z**2) / (2 * p["w"] ** 2))
         if self.name == "line":
@@ -78,8 +91,9 @@ class Landscape:
             return beyond**2 / 2
         raise ValueError(f"unknown landscape {self.name!r}")
 
-    def drift(self, z: Array, t: float = 0.0) -> Array:
-        """-U'(z, t), in closed form."""
+    def drift(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
+        """-U'(z, t), in closed form. ``side`` is the trial's side, which only the cue-driven
+        landscape reads, broadcast against z."""
         p, z = self.params, np.asarray(z, dtype=float)
         if self.name == "two_wells":
             return p["a"] * z - p["b"] * z**3
@@ -87,8 +101,10 @@ class Landscape:
             return self.depth(t) * z - p["b"] * z**3
         if self.name == "single_well":
             return -p["k"] * z
-        if self.name == "cue_driven":
-            return np.zeros_like(z)
+        if self.name.startswith("cue_driven"):
+            walls = self.name == "cue_driven_walls"
+            out: Array = np.zeros_like(z) if walls else -p["k"] * (z - p["c"] * self._side(side))
+            return out
         if self.name == "slope_barrier":
             w2 = p["w"] ** 2
             return p["s"] + p["h"] * z / w2 * np.exp(-(z**2) / (2 * w2))
@@ -107,6 +123,8 @@ class Landscape:
         if self.name == "single_well":
             return Truth(stable=(0.0,))
         if self.name == "cue_driven":
+            return Truth(stable=(-p["c"], p["c"]))  # one per side
+        if self.name == "cue_driven_walls":
             return Truth(neutral=((-b, b),))
         if self.name == "line":
             half = p["flat_half_width"]
@@ -127,7 +145,7 @@ def make(name: str, config: ToyConfig) -> Landscape:
         bound=config.z_bound,
         sample_s=config.trial.sample_s,
         delay_s=config.trial.delay_s,
-        keeps_cue=name == "cue_driven",
+        keeps_cue=name == "cue_driven_walls",
     )
 
 
@@ -155,11 +173,30 @@ def _walls(landscape: Landscape, t: float) -> tuple[float, ...]:
 def numeric_truth(
     landscape: Landscape, t: float = 0.0, points: int = 30001, flat: float = 1e-9
 ) -> Truth:
+    """The ground truth found from U alone. For the cue-driven landscape, whose U depends
+    on the trial's side, the truths of the two sides are merged."""
+    if landscape.name != "cue_driven":
+        return _numeric_truth(landscape, t, points, flat)
+    sides = [_numeric_truth(landscape, t, points, flat, side) for side in (-1, 1)]
+    return Truth(
+        stable=tuple(sorted(x for one in sides for x in one.stable)),
+        ridges=tuple(sorted(x for one in sides for x in one.ridges)),
+        wall_bowls=tuple(sorted({x for one in sides for x in one.wall_bowls})),
+    )
+
+
+def _numeric_truth(
+    landscape: Landscape,
+    t: float = 0.0,
+    points: int = 30001,
+    flat: float = 1e-9,
+    side: float | None = None,
+) -> Truth:
     """The ground truth found from U alone: the drift is minus U's numerical derivative,
     and a stretch where it stays within ``flat`` of zero is neutral."""
     b = landscape.bound
     z = np.linspace(-b, b, points)
-    d = -np.gradient(landscape.potential(z, t), z)
+    d = -np.gradient(landscape.potential(z, t, side), z)
     still = np.abs(d) <= flat
     neutral = []
     if still.any():

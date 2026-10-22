@@ -1,4 +1,4 @@
-"""The six landscapes: their ground truth follows from U."""
+"""The landscapes: their ground truth follows from U."""
 
 from __future__ import annotations
 
@@ -28,18 +28,21 @@ def test_the_stated_truth_is_the_truth_found_from_u(config: ToyConfig, name: str
 def test_the_drift_is_minus_the_slope_of_u(config: ToyConfig, name: str) -> None:
     land = landscapes.make(name, config)
     z = np.linspace(-1.4, 1.4, 2801)
+    sides = (-1, 1) if name == "cue_driven" else (None,)  # its U depends on the side
     for t in TIMES.get(name, (0.0,)):
-        slope = np.gradient(land.potential(z, t), z)
-        # The line's U has a kink in its second derivative at +-0.8, where a central
-        # difference on this grid is off by up to a quarter of a grid step.
-        assert np.max(np.abs(land.drift(z, t) + slope)[1:-1]) < 5e-4
+        for side in sides:
+            slope = np.gradient(land.potential(z, t, side), z)
+            # The line's U has a kink in its second derivative at +-0.8, where a central
+            # difference on this grid is off by up to a quarter of a grid step.
+            assert np.max(np.abs(land.drift(z, t, side) + slope)[1:-1]) < 5e-4
 
 
 def test_the_brief_s_ground_truth(config: ToyConfig) -> None:
     two = landscapes.make("two_wells", config).truth()
     assert two.stable == pytest.approx((-1.0, 1.0)) and two.ridges == (0.0,)
     assert landscapes.make("single_well", config).truth().stable == (0.0,)
-    assert landscapes.make("cue_driven", config).truth().stable == ()
+    assert landscapes.make("cue_driven", config).truth().stable == (-1.0, 1.0)  # one per side
+    assert landscapes.make("cue_driven_walls", config).truth().stable == ()
     line = landscapes.make("line", config).truth()
     assert line.stable == () and line.ridges == () and line.neutral == ((-0.8, 0.8),)
     slope = landscapes.make("slope_barrier", config).truth()

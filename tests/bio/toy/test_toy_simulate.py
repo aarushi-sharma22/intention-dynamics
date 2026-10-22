@@ -41,11 +41,21 @@ def test_endpoints_are_bimodal_on_two_wells_and_unimodal_on_one(config: ToyConfi
     assert np.mean(np.abs(one.z[~one.silenced, -1]) < 0.5) >= 0.95
 
 
-def test_walls_reflect_and_the_cue_driven_ball_follows_the_cue(config: ToyConfig) -> None:
-    s = simulate(config, "cue_driven", 200, 0.5, seed=2, g=4.7)
+def test_walls_reflect_and_the_walled_cue_ball_follows_the_cue(config: ToyConfig) -> None:
+    s = simulate(config, "cue_driven_walls", 200, 0.5, seed=2, g=4.7)
     assert np.abs(s.z).max() <= config.z_bound
     und = ~s.silenced
     assert np.mean(s.lick[und] == s.side[und]) >= 0.95
+
+
+def test_the_cue_driven_ball_settles_in_the_well_its_cue_sets(config: ToyConfig) -> None:
+    """D-120: drift -k (z - c side), so undisturbed trials end near c times their side, and
+    silenced trials return to their own side once the light is off."""
+    s = simulate(config, "cue_driven", 400, 0.15, seed=4, g=4.7)
+    und = ~s.silenced
+    end = s.z[:, -1].astype(float)
+    assert np.mean(np.abs(end[und] - 1.0 * s.side[und]) < 0.4) >= 0.9
+    assert np.mean(s.lick[s.silenced] == s.side[s.silenced]) >= 0.9
 
 
 def test_the_push_and_the_outcomes_are_recorded(config: ToyConfig) -> None:

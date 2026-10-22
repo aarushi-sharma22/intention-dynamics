@@ -8,6 +8,12 @@ unit length. Every trial is projected onto it, and the projection is rescaled by
 affine map that puts the training trials' mean over the last 100 ms of the delay at +1 on
 right trials and -1 on left trials.
 
+The fit uses that projection, smoothed on both sides. The silenced trials' positions are
+read, for the switching prediction, from a one-sided version of the same smoothing: the
+same Gaussian weights on the current and earlier bins only, renormalised, with the same
+direction and rescaling, so that no bin after the read window enters the read (D-108,
+T-T13).
+
 The training trials are never reused for the drift fit. Drift and noise come from the
 other undisturbed trials, correct and incorrect: the pairs (z_t, z_t+1 - z_t) inside the
 late-delay window, binned by z_t into equal-width bins across the 1st to 99th percentile
@@ -24,15 +30,17 @@ to the go cue. It takes positions only. No outcome of a silenced trial enters th
 the drift estimate cannot change when those outcomes change, which a test checks.
 
 The two rivals are fitted from the same pairs. single_well is a drift -k z through the
-origin, by least squares weighted by n over the step variance in each bin. cue_driven is
-one constant drift per trial side, the mean step of that side's pairs over dt. Both use
-the noise of all pairs pooled.
+origin, by least squares weighted by n over the step variance in each bin. cue_driven is a
+single well whose centre the cue sets, drift -k (z - c side), its two parameters fitted by
+least squares of each pair's step over dt on its position and its trial's side (D-120).
+Both use the noise of all pairs pooled.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -70,6 +78,7 @@ class Fit:
     direction: Array = field(default_factory=lambda: np.zeros(0))
     scale: tuple[float, float] = (np.nan, np.nan)  # z = a * projection + b
     z: Array = field(default_factory=lambda: np.zeros((0, 0)))  # trials x bins
+    z_read: Array = field(default_factory=lambda: np.zeros((0, 0)))  # one-sided, D-108
     centres: Array = field(default_factory=lambda: np.zeros(0))
     drift: Array = field(default_factory=lambda: np.zeros(0))
     noise: Array = field(default_factory=lambda: np.zeros(0))
@@ -83,7 +92,11 @@ class Fit:
     single_k: float = np.nan
     pooled_noise: float = np.nan
     side_drift: dict[int, float] = field(default_factory=dict)
+    cue_k: float = np.nan  # the cue-driven rival's stiffness and centre, D-120
+    cue_c: float = np.nan
     recovery_pairs: int = 0  # A-plus only: pairs from the silenced trials' recovery phases
+    noise_lags: dict[str, Any] = field(default_factory=dict)  # the multi-lag estimate, D-110
+    spline_weights: Array = field(default_factory=lambda: np.zeros(0))  # 1 / standard error
 
     @property
     def ok(self) -> bool:
@@ -143,6 +156,81 @@ def _project(
     a = 2.0 / (m_right - m_left)
     b = -(m_right + m_left) / (m_right - m_left)
     return direction, a * projection + b, (a, b)
+
+
+def one_sided(x: Array, sd_bins: float) -> Array:
+    """``x`` smoothed along its last axis by the Gaussian of standard deviation ``sd_bins``
+    that gaussian_filter1d uses, truncated at four standard deviations, on the current and
+    earlier bins only and renormalised, the first bin standing in for the bins before it."""
+    radius = int(4.0 * sd_bins + 0.5)
+    weights = np.exp(-0.5 * (np.arange(radius + 1) / sd_bins) ** 2)
+    weights /= weights.sum()
+    n = x.shape[-1]
+    padded = np.concatenate([np.repeat(x[..., :1], radius, axis=-1), x], axis=-1)
+    out: Array = sum(
+        w * padded[..., radius - lag : radius - lag + n] for lag, w in enumerate(weights)
+    )
+    return out
+
+
+def spline_edf(fit: Fit, step: float = 1e-6) -> float:
+    """The effective degrees of freedom of the store's drift spline (D-116): the trace of the
+    map from the binned drifts to the spline's values at the bin centres, by finite
+    differences through the same smoothing fit, its knots chosen afresh each time."""
+    if fit.spline is None:
+        return float("nan")
+    c, d, w = fit.centres, fit.drift, fit.spline_weights
+    base = fit.spline(c)
+    eps = step * max(1.0, float(np.max(np.abs(d))))
+    trace = 0.0
+    for i in range(c.size):
+        moved = d.copy()
+        moved[i] += eps
+        again = UnivariateSpline(c, moved, w=w, k=3, s=float(c.size))
+        trace += float(again(c[i]) - base[i]) / eps
+    return trace
+
+
+def fitting_bins(
+    shape: tuple[int, ...],
+    drift_trials: npt.NDArray[np.int64],
+    window: npt.NDArray[np.bool_],
+    starts: Array,
+    recovery: Mapping[int, float] | None,
+) -> npt.NDArray[np.bool_]:
+    """The bins a route fits its dynamics on, within the decision-3 window: the drift trials'
+    window, and for A-plus the window from each recovery trial's light off (D-110)."""
+    usable = np.zeros(shape, dtype=bool)
+    usable[np.ix_(drift_trials, np.flatnonzero(window))] = True
+    for row, off in (recovery or {}).items():
+        usable[row] = window & (starts >= off - 1e-9)
+    return usable
+
+
+def multi_lag_noise(
+    z: Array, usable: npt.NDArray[np.bool_], *, bin_s: float, lags: int = 8
+) -> dict[str, Any]:
+    """The noise from position changes over several lags (D-110). For each lag k from 1 to
+    ``lags`` bins, the variance of z[t + k] - z[t] over every pair whose two bins are
+    usable, pooled over trials. A least-squares line through variance against k has slope
+    sigma^2 dt under the toy's convention, dz = f dt + sigma dW, and an intercept that
+    absorbs the decoder's per-bin error. ``sigma`` is None when the slope is not positive.
+    The line is fitted on lags 1 to 8 (D-125, which reverses D-124 for the estimator). The
+    bend above lag 4 belongs to the linear decode alone, whose smoothing correlates its error
+    across bins, and a fit through lags 1 to 4 cost the tuned decode and the filtered read
+    accuracy."""
+    variances = []
+    for k in range(1, lags + 1):
+        both = usable[:, :-k] & usable[:, k:]
+        change = (z[:, k:] - z[:, :-k])[both]
+        variances.append(float(change.var(ddof=1)) if change.size > 1 else float("nan"))
+    slope, intercept = np.polyfit(np.arange(1, lags + 1), variances, 1)
+    return {
+        "sigma": float(np.sqrt(slope / bin_s)) if slope > 0 else None,
+        "slope": float(slope),
+        "intercept": float(intercept),
+        "variances": variances,
+    }
 
 
 def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array, Array]:
@@ -211,8 +299,12 @@ def fit(
     ``recovery`` maps silenced trial rows to their measured light off in seconds from
     sample onset, and turns the fit into A-plus."""
     st = settings
-    rates = coarsen(counts, round(st.bin_s / BASE_BIN_S)) / st.bin_s
-    rates = gaussian_filter1d(rates.astype(float), st.smooth_bins, axis=2, mode="nearest")
+    per_bin = st.bin_s / BASE_BIN_S
+    if abs(per_bin - round(per_bin)) > 1e-9:
+        # coarsen sums whole base bins, so any other width would be silently rounded
+        raise ValueError(f"bin_s {st.bin_s} is not a whole number of {BASE_BIN_S} s base bins")
+    raw = coarsen(counts, round(per_bin)) / st.bin_s
+    rates = gaussian_filter1d(raw.astype(float), st.smooth_bins, axis=2, mode="nearest")
     starts = np.arange(rates.shape[2]) * st.bin_s
     go = sample_s + delay_s
     window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
@@ -224,7 +316,41 @@ def fit(
     if isinstance(projected, str):
         return Fit(st, failure=projected, train=train, drift_trials=drift_trials)
     direction, z, scale = projected
+    a, b = scale
+    z_read = a * one_sided(np.einsum("c,ctb->tb", direction, raw), st.smooth_bins) + b
+    return fit_on_positions(
+        z, side, settings=st, train=train, drift_trials=drift_trials, window=window,
+        starts=starts, go=go, recovery=recovery, direction=direction, scale=scale,
+        z_read=z_read,
+    )  # fmt: skip
 
+
+def fit_on_positions(
+    z: Array,
+    side: npt.NDArray[np.int8],
+    *,
+    settings: Settings,
+    train: npt.NDArray[np.int64],
+    drift_trials: npt.NDArray[np.int64],
+    window: npt.NDArray[np.bool_],
+    starts: Array,
+    go: float,
+    recovery: Mapping[int, float] | None = None,
+    direction: Array | None = None,
+    scale: tuple[float, float] = (np.nan, np.nan),
+    z_read: Array | None = None,
+    noise_estimator: str = "one_bin",
+) -> Fit:
+    """The drift, noise, spline, crossings and rivals of Route A, or A-plus with
+    ``recovery``, fitted on given positions, shape (trials, bins). Route A's own fit calls
+    this on its rescaled projection, and the error budget calls it on other positions
+    (T-T11). ``z_read`` holds the positions the silenced trials are read from, the given
+    positions when it is None (D-108). With ``noise_estimator`` "multi_lag" the noise of every
+    model is the multi-lag sigma over the fitting bins, constant in position, and the binned
+    one-bin noise only weights the spline (D-110). The fit fails when that sigma has no
+    positive slope."""
+    st = settings
+    direction = np.zeros(0) if direction is None else direction
     cols = np.flatnonzero(window)
     now = z[np.ix_(drift_trials, cols[:-1])].ravel()
     step = (z[np.ix_(drift_trials, cols[1:])] - z[np.ix_(drift_trials, cols[:-1])]).ravel()
@@ -245,8 +371,10 @@ def fit(
         "direction": direction,
         "scale": scale,
         "z": z,
+        "z_read": z if z_read is None else z_read,
         "pooled_noise": float(step.std(ddof=1)) / np.sqrt(st.bin_s),
         "side_drift": {s: float(step[owner == s].mean()) / st.bin_s for s in (1, -1)},
+        **_cue_well(now, step / st.bin_s, owner),
         "centres": c,
         "drift": d,
         "noise": n,
@@ -256,6 +384,18 @@ def fit(
     if c.size < 4 or np.any(n <= 0):  # a cubic spline needs four points
         return Fit(st, failure="too few bins", **common)
     standard_error = n * np.sqrt(st.bin_s) / np.sqrt(p) / st.bin_s
+    if noise_estimator == "multi_lag":
+        usable = fitting_bins(z.shape, drift_trials, window, starts, recovery)
+        lags = multi_lag_noise(z, usable, bin_s=st.bin_s)
+        sigma = lags["sigma"]
+        lags["ratio"] = lags["intercept"] / lags["slope"] if lags["slope"] > 0 else None
+        common["noise_lags"] = lags
+        if sigma is None:
+            return Fit(st, failure="noise", **common)
+        common["noise"] = np.full(n.shape, sigma)
+        common["pooled_noise"] = sigma
+    elif noise_estimator != "one_bin":
+        raise ValueError(f"unknown noise estimator {noise_estimator!r}")
     spline = UnivariateSpline(c, d, w=1.0 / standard_error, k=3, s=float(c.size))
     lo, hi = float(c[0]), float(c[-1])
     stable, ridges = _crossings(spline, lo, hi, st.grid)
@@ -265,6 +405,7 @@ def fit(
     return Fit(
         st,
         spline=spline,
+        spline_weights=1.0 / standard_error,
         lo=lo,
         hi=hi,
         stable=stable,
@@ -273,6 +414,14 @@ def fit(
         single_k=-float(np.sum(weights * c * d) / np.sum(weights * c**2)),
         **common,
     )
+
+
+def _cue_well(now: Array, velocity: Array, side: npt.NDArray[np.int8]) -> dict[str, float]:
+    """The cue-driven rival's k and c, from the least-squares fit velocity = -k z + k c side."""
+    design = np.column_stack([now, side.astype(float)])
+    (a, b), *_ = np.linalg.lstsq(design, velocity, rcond=None)
+    k = -float(a)
+    return {"cue_k": k, "cue_c": float(b) / k if k != 0 else float("nan")}
 
 
 def _crossings(

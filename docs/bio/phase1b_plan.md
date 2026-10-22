@@ -71,6 +71,35 @@ interpolation (T-T02, found in the --small run of 16 October). A-plus, which als
 silenced trials' recovery phases from the measured light off, and Route B, which fits the
 spikes directly, are the two responses.
 
+## The error budget is the gate (D-111)
+
+No estimator is adopted, no setting fixed and no preregistration value proposed without its
+row in the error budget of the switching prediction (T-T11). Any new method, decoder or
+setting is first described by which row of the budget it changes: the position, the
+scaling, the drift, the noise, the light timing, the ridge reference or the forward
+simulation.
+
+## Decision 4: the switching score is pooled across sessions (D-112, D-113)
+
+On the toy, the store's switching prediction with every quantity taken from the truth is the
+best it can do. On two_wells it beats both rivals by 21.0 to 23.1 in log-likelihood pooled
+over nine sessions and 528 scored silenced trials. Per session it cannot be told from the
+rivals, even with that perfect information: at 200, 400 and 800 trials per session, about 26,
+50 and 100 scored silenced trials each, a bootstrap interval over the sessions of that size
+includes zero, and the store loses at least one session of each size. So the held-out test
+on real data must be scored pooled across sessions, and the rule for pooling is part of
+decision 4 (#73). Pooled over all nine toy sessions the interval still includes zero, -2.9 to
+62.6 and -7.0 to 59.8 for the two light-off readings, with D-120's cue-driven rival, so the number of sessions the pooled
+score needs is open as well.
+
+The real sessions are no larger than the toy's middle size. The Inagaki card's 54 sessions
+hold 218 to 546 trials each, median 421.5, of which 0 to 160 are perturbed, median 80. The
+Li card's 91 sessions hold 113 to 413 trials, median 309, with 0 to 157 perturbed, median
+109, and the 58 sessions that pass its session rules hold 211 to 413 trials, median 315,
+with 48 to 157 perturbed, median 112. No real session reaches 800 trials. The perturbed
+counts include conditions the analysis sets exclude, such as sample-period stimulation (E4)
+and negative silencing codes (E6), so each session's scorable trials are fewer.
+
 ## Proposals for Charlie's review, not fixed (D-52)
 
 ### (a) Two routes to the store's variable

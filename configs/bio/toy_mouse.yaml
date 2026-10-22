@@ -8,7 +8,11 @@ z_bound: 1.5
 landscapes:
   two_wells: {a: 1.0, b: 1.0}
   single_well: {k: 1.0}
-  cue_driven: {}
+  # D-120: a single well whose centre the cue sets, drift -k (z - c side), with k and c
+  # chosen by Aarushi to match two_wells' wells. cue_driven_walls is the earlier version,
+  # kept and no longer used (T-T15).
+  cue_driven: {k: 2.0, c: 1.0}
+  cue_driven_walls: {}
   slope_barrier: {s: 0.5, h: 0.6, w: 0.3}
   line: {flat_half_width: 0.8}
   two_wells_deepening: {a_start: 0.3, a_end: 1.0, b: 1.0}

@@ -136,7 +136,7 @@ def simulate(
         cue = c0 if (t[k] < config.trial.sample_s or land.keeps_cue) else 0.0
         p = np.where(silenced, -gain * r[k] * now, 0.0)
         push[:, k] = p
-        now = now + (land.drift(now, t[k]) + cue + p) * dt + kicks[k]
+        now = now + (land.drift(now, t[k], side) + cue + p) * dt + kicks[k]
         now = np.where(now > bound, 2 * bound - now, now)
         now = np.where(now < -bound, -2 * bound - now, now)
         z[:, k + 1] = now
