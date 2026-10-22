@@ -94,3 +94,16 @@ def test_the_fit_never_reads_the_score_half() -> None:
         assert not set(fit.trial_rows.tolist()) & set(a.rows["score half"].tolist())
         assert set(fit.store.train.tolist()) <= set(np.flatnonzero(fit.correct).tolist())
         break
+
+
+def test_pure_blur_gives_the_blur_slope() -> None:
+    """Positions that are reading error alone, fresh in each bin, give a fitted pull to the
+    centre equal to R / (Var(z) dt), so their ratio is 1."""
+    from intention.bio.fit import blur  # noqa: PLC0415
+
+    rng = np.random.default_rng(3)
+    reading, dt = 0.4, 0.05
+    z = rng.normal(0.0, np.sqrt(reading), size=(4000, 13))
+    now, step = z[:, :-1].ravel(), np.diff(z, axis=1).ravel()
+    k_fitted = -float(np.sum(now * step) / np.sum(now**2)) / dt
+    assert np.isclose(k_fitted / blur.blur_slope(reading, now, dt), 1.0, rtol=0.03)
