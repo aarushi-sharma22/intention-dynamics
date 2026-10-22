@@ -208,15 +208,17 @@ def fitting_bins(
 
 
 def multi_lag_noise(
-    z: Array, usable: npt.NDArray[np.bool_], *, bin_s: float, lags: int = 4
+    z: Array, usable: npt.NDArray[np.bool_], *, bin_s: float, lags: int = 8
 ) -> dict[str, Any]:
     """The noise from position changes over several lags (D-110). For each lag k from 1 to
     ``lags`` bins, the variance of z[t + k] - z[t] over every pair whose two bins are
     usable, pooled over trials. A least-squares line through variance against k has slope
     sigma^2 dt under the toy's convention, dz = f dt + sigma dW, and an intercept that
     absorbs the decoder's per-bin error. ``sigma`` is None when the slope is not positive.
-    The line is fitted on lags 1 to 4, because above lag 4 a decoder's error can be
-    correlated across bins, which bends the curve over (D-124)."""
+    The line is fitted on lags 1 to 8 (D-125, which reverses D-124 for the estimator). The
+    bend above lag 4 belongs to the linear decode alone, whose smoothing correlates its error
+    across bins, and a fit through lags 1 to 4 cost the tuned decode and the filtered read
+    accuracy."""
     variances = []
     for k in range(1, lags + 1):
         both = usable[:, :-k] & usable[:, k:]

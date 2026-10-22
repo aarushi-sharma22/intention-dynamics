@@ -288,8 +288,8 @@ def fitting_bins(inp: Inputs) -> npt.NDArray[np.bool_]:
 def noise_check(inp: Inputs) -> dict[str, Any]:
     """The one-bin and the multi-lag noise (D-110), in the true position's units, on the
     positions the dynamics are fitted on, on the positions read and on the true positions,
-    against the truth's sigma. The multi-lag line is fitted on lags 1 to 4, and on lags 1 to
-    8 beside it for comparison (D-124)."""
+    against the truth's sigma. The multi-lag line is fitted on lags 1 to 8, and on lags 1 to
+    4 beside it, which the report gives for the linear decode (D-125)."""
     w, w_read = positions(inp, true_position=False, true_scaling=True)
     usable = fitting_bins(inp)
     bin_s = inp.settings.bin_s
@@ -299,7 +299,7 @@ def noise_check(inp: Inputs) -> dict[str, Any]:
         out[name] = {
             "one_bin": float(dynamics(one_bin, z, true_light=False).pooled_noise),
             "multi_lag": projection.multi_lag_noise(z, usable, bin_s=bin_s),
-            "multi_lag_8": projection.multi_lag_noise(z, usable, bin_s=bin_s, lags=8),
+            "multi_lag_4": projection.multi_lag_noise(z, usable, bin_s=bin_s, lags=4),
         }
     return out
 

@@ -637,14 +637,16 @@ def _noise_figure(errors: list[dict[str, Any]], path: Path, stamp: str) -> None:
             ax = axes[row, col]
             _style(ax)
             for e in mine:
-                check = e["noise"][decoder][which]
-                ml = check.get("multi_lag_8", check["multi_lag"])  # the whole curve, D-124
+                ml = e["noise"][decoder][which]["multi_lag"]
                 lags = np.arange(1, len(ml["variances"]) + 1)
                 scale = e["sigma"] ** 2 * BIN_S
                 colour = SERIES[sigmas.index(e["sigma"])]
                 ax.plot(lags, np.array(ml["variances"]) / scale, "o-", color=colour, lw=1.2, ms=3)
             ax.plot([1, 8], [1, 8], "--", color=MUTED, lw=0.8)
-            ax.axvline(4.5, color=MUTED, lw=0.8, ls=":")  # the line is fitted left of this
+            # the last lag of the fit: 8 for the estimator, 4 also shown for the linear decode
+            ax.axvline(
+                4 if decoder == "linear" and which == "fit" else 8, color=MUTED, lw=0.8, ls=":"
+            )
             ax.set_title(f"{label}, {cells} cells", fontsize=8, color=INK)
             if row == len(cells_list) - 1:
                 ax.set_xlabel("lag in bins", color=INK, fontsize=8)
@@ -683,7 +685,6 @@ def _noise_section(tag: str) -> list[str]:
     _noise_figure(errors, png, stamp)
     rows: list[list[Any]] = []
     verdict: dict[tuple[int, str], int] = {}
-    filtered: dict[tuple[int, str], int] = {}
     for cells in sorted({e["cells"] for e in errors}):
         for light_off in ("full_end_s", "off_s"):
             mine = sorted(
@@ -691,7 +692,7 @@ def _noise_section(tag: str) -> list[str]:
                 key=lambda e: (e["trials"], e["sigma"]),
             )
             for label, decoder, which in NOISE_SERIES:
-                ratios: dict[str, list[float | None]] = {"multi_lag": [], "multi_lag_8": []}
+                ratios: dict[str, list[float | None]] = {"multi_lag": [], "multi_lag_4": []}
                 one_bin = []
                 for e in mine:
                     check = e["noise"][decoder][which]
@@ -705,25 +706,25 @@ def _noise_section(tag: str) -> list[str]:
                 }
                 if decoder == "tuned" and which == "fit":
                     verdict[cells, light_off] = within["multi_lag"]
-                if decoder == "tuned_filter" and which == "read":
-                    filtered[cells, light_off] = within["multi_lag"]
                 rows.append(
                     [
                         cells, LIGHT[light_off], label,
                         ", ".join("none" if x is None else f"{x:.2f}" for x in ratios["multi_lag"]),
                         f"{within['multi_lag']} of {len(mine)}",
-                        f"{within['multi_lag_8']} of {len(mine)}",
+                        f"{within['multi_lag_4']} of {len(mine)}"
+                        if decoder == "linear" and which == "fit"
+                        else "",
                         f"{min(one_bin):.2f} to {max(one_bin):.2f}",
                     ]
                 )  # fmt: skip
     recovered = all(v >= 7 for v in verdict.values())
     failing = sorted({c for (c, _), v in verdict.items() if v < 7})
-    filtered_at_100 = [v for (c, _), v in filtered.items() if c == 100]
+
     return [
         "### The noise estimate (D-110)",
         "",
         "The multi-lag estimate replaces row 4's one-bin noise only if it recovers the truth. "
-        "For lags of 1 to 4 bins (D-124), the variance of the position change is pooled over "
+        "For lags of 1 to 8 bins (D-125), the variance of the position change is pooled over "
         "A-plus's "
         "fitting bins in the decision-3 window, the drift trials' window and the window from "
         "each fit-half silenced trial's measured light off, and a line is fitted through "
@@ -734,17 +735,17 @@ def _noise_section(tag: str) -> list[str]:
         "sigma in at least 7 of the 9 sessions at each cell count, on the unsmoothed tuned "
         "decode that A-plus's dynamics are fitted on under D-108. Each row gives the "
         "multi-lag sigma over the true sigma per session, ordered by trial count and then "
-        "noise, the sessions within tolerance under lags 1 to 4 and, beside them, under the "
-        "lags 1 to 8 first used, and the one-bin estimate's range over the truth:",
+        "noise, the sessions within tolerance, for the linear decode also under a line through "
+        "lags 1 to 4, and the one-bin estimate's range over the truth:",
         "",
         report.table(
             [
                 "Cells",
                 "Light off at",
                 "Positions",
-                "Multi-lag sigma over true sigma, lags 1 to 4",
+                "Multi-lag sigma over true sigma",
+                "Within 25%",
                 "Within 25%, lags 1 to 4",
-                "Within 25%, lags 1 to 8",
                 "One-bin sigma over true sigma",
             ],
             rows,
@@ -762,18 +763,16 @@ def _noise_section(tag: str) -> list[str]:
             "follows."
         ),
         "",
-        (
-            "Under lags 1 to 4 the filtered read is within 25% of the truth in "
-            + " and ".join(f"{v} of 9" for v in filtered_at_100)
-            + " sessions at 100 cells, for the two light-off readings, "
-            + (
-                "which passes the 7 of 9 gate (D-124)."
-                if filtered_at_100 and min(filtered_at_100) >= 7
-                else "short of the 7 of 9 gate, so the result stands as it was (D-124)."
-            )
-        ),
-        "",
         f"![Lag-variance curves of the noise check. {stamp}](figures/{png.name})",
+        "",
+        "The dotted line marks the last lag of the fit: 8 for the estimator, and 4 for the "
+        "linear decode's second fit. The unsmoothed tuned decode is the column the "
+        "preregistration estimates sigma from. The filtered read is shown because it is the "
+        "column the light-off read uses. Its better sigma recovery cannot be used for the "
+        "estimator, since the filter steps with sigma and the measurement would be partly "
+        "circular (D-108). The linear decode is reported under both fits because its "
+        "correlated error makes neither reliable, which is one reason it is not the "
+        "estimator (D-125).",
         "",
     ]
 
