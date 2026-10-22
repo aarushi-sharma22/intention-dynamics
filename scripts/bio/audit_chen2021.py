@@ -95,6 +95,7 @@ def main() -> int:
     files = chen2021.session_files(manifest_path=MANIFEST_PATH)
     with ProcessPoolExecutor(max_workers=3) as pool:
         records = list(pool.map(one, files))
+    (OUT / "runs").mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT / "runs" / "chen_audit.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"commit": commit, "sessions": records}, fh, indent=1, default=float)
 
