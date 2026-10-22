@@ -10,7 +10,9 @@ Every raw file it reads is verified against data/manifest.json first.
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -20,7 +22,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from intention.bio.data import inagaki2019, li2016
+from intention.bio.data import chen2021, inagaki2019, li2016
 from intention.bio.data.format import Session, read_session
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -31,6 +33,7 @@ from intention.bio.data.registry import (
     load_manifest,
     load_registry,
 )
+from intention.bio.fit.reading import reading_error
 from intention.bio.reports import datacard
 
 CARDS = REPO_ROOT / "reports" / "data_cards"
@@ -534,7 +537,255 @@ def li_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[
     }
 
 
-HOOKS = {"inagaki2019": inagaki_inputs, "li2016": li_inputs}
+#: Chen's trial: the sample epoch and the 1.7 s delay, from which R's trials are cut (#136).
+CHEN_SAMPLE_S, CHEN_DELAY_S, CHEN_DELAY_TOLERANCE_S = 1.3, 1.7, 0.01
+CHEN_MIN_UNITS = 40  # decision 5 of the Phase 1 preregistration, as the Inagaki fit applied it
+
+
+def chen_task(session: Session) -> str:
+    """The session's task, which the loader writes into the sidecar's notes."""
+    found = re.search(r"Task: ([^.]+)\.", session.sidecar.notes)
+    return found.group(1) if found else "not stated"
+
+
+def chen_condition(session: Session) -> list[str]:
+    """Site and code of each silenced trial, such as "alm_left, code 1"."""
+    t = session.trials
+    out = []
+    for site, label in zip(t["perturbation_site"][t["perturbed"]],
+                           t["perturbation_label_raw"][t["perturbed"]], strict=True):  # fmt: skip
+        found = li2016.CODE_LINE.match(str(label))
+        out.append(f"{site}, code {found.group(1)}" if found else f"{site}, {label}")
+    return out
+
+
+def chen_excluded(session: Session) -> npt.NDArray[np.bool_]:
+    out = np.zeros(len(session.trials), dtype=bool)
+    for mask in chen2021.analysis_exclusions(session).values():
+        out |= mask
+    return out
+
+
+def chen_excluded_text(sessions: list[Session]) -> dict[str, str]:
+    out = {}
+    for s in sessions:
+        masks = chen2021.analysis_exclusions(s)
+        counts = " / ".join(str(int(m.sum())) for m in masks.values())
+        out[s.sidecar.session_id] = f"{counts}, {int(chen_excluded(s).sum())}"
+    return out
+
+
+def chen_r_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """The undisturbed trials R reads, and the count each step removes in order: the rules
+    CE5 to CE8, outcomes other than correct or incorrect (D-89), the delay, decision 5, and an
+    unknown side or go cue."""
+    t = session.trials
+    steps = {
+        "silenced": t["perturbed"].astype(bool),
+        "CE5 to CE8": chen_excluded(session),
+        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
+        "delay": ~(np.abs(t["delay_length_s"] - CHEN_DELAY_S) <= CHEN_DELAY_TOLERANCE_S),
+        "decision 5": t["units_recording"] < CHEN_MIN_UNITS,
+        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
+    }
+    out = np.zeros(len(t), dtype=bool)
+    removed = {}
+    for name, mask in steps.items():
+        removed[name] = int((mask & ~out).sum())
+        out |= mask
+    return np.flatnonzero(~out).astype(np.int64), removed
+
+
+def chen_r(sessions: list[Session]) -> dict[str, dict[str, Any]]:
+    """R per session, from the tuned decode on its undisturbed trials (#136)."""
+    out = {}
+    for s in sessions:
+        rows, removed = chen_r_rows(s)
+        result = reading_error(s, rows, dataset=chen2021.DATASET,
+                               span_s=CHEN_SAMPLE_S + CHEN_DELAY_S)  # fmt: skip
+        out[s.sidecar.session_id] = {**result, "removed": removed}
+        print(f"{s.sidecar.session_id}: R {result.get('R', float('nan')):.3g}", flush=True)
+    return out
+
+
+def chen_exclusions_section(sessions: list[Session]) -> tuple[str, str]:
+    heading, body = exclusions_section(sessions, chen2021)
+    body = body.replace(f'"{excluded_column(chen2021)}"', f'"{excluded_column(chen2021)}, union"')
+    masks = [chen2021.analysis_exclusions(s) for s in sessions]
+    both = sum(int((m["CE5"] & m["CE6"]).sum()) for m in masks)
+    union = sum(int(chen_excluded(s).sum()) for s in sessions)
+    body += (
+        f"\n\nCE5 and CE6 overlap on {both} trials, all in BAYLORGC90_2019_11_21, whose 51 trials "
+        "coded NaN and others are all non-performing. Over the four rules together the "
+        f"analysis sets lose {union:,} trials. The rules apply when an analysis set is built "
+        "and never to the files (D-137)."
+    )
+    return heading, body
+
+
+def chen_blinding_section(sessions: list[Session]) -> tuple[str, str]:
+    silenced = sum(int(s.trials["perturbed"].sum()) for s in sessions)
+    locked = sum(int((s.trials["outcome"][s.trials["perturbed"]] == chen2021.LOCKED).sum())
+                 for s in sessions)  # fmt: skip
+    body = (
+        "Chen is the held-out data of the next preregistration, so it is blinded at load "
+        "(loader decision CH2, Aarushi's ruling of 22 October, #136). A trial is silenced when "
+        "its PhotostimulationType is not 0, NaN included, or its StimTrials row is set. Its "
+        "outcome rows are dropped as the file is read, and its `outcome` and `lick_side_actual` "
+        f"are written locked. Of the {silenced:,} silenced trials, {locked:,} read locked in the "
+        "processed files, and `tests/bio/test_chen_blinding.py` checks every file. This card "
+        "reads outcomes of undisturbed trials only. The Chen held-out list and its hash belong "
+        "to the next preregistration's section 5, written before any Chen fit."
+    )
+    return "Blinding", body
+
+
+def chen_tasks_section(sessions: list[Session]) -> tuple[str, str]:
+    tasks: dict[str, list[Session]] = {}
+    for s in sessions:
+        tasks.setdefault(chen_task(s), []).append(s)
+    rows = [
+        [task, len(group), len({s.sidecar.subject_id for s in group}),
+         f"{sum(len(s.trials) for s in group):,}",
+         f"{sum(int(s.trials['perturbed'].sum()) for s in group):,}"]
+        for task, group in sorted(tasks.items())
+    ]  # fmt: skip
+    body = (
+        "Each session names its task in `obj.task` (T-C09). The counts match the paper's 59 "
+        "standard, 14 reversed contingency, 21 reversed tactile and 41 fully reversed sessions. "
+        "Every session is counted. Whether reversed sessions enter any set is the next "
+        "preregistration's decision, and this card takes none.\n\n"
+        + datacard.markdown_table(["task", "sessions", "mice", "trials", "silenced"], rows)
+    )
+    return "Tasks", body
+
+
+def chen_silencing_section(sessions: list[Session]) -> tuple[str, str]:
+    rows = []
+    for site in ("alm_left", "alm_right", "alm_both", "other"):
+        values: dict[str, list[float]] = {"peak": [], "onset": [], "full": [], "ramp": []}
+        n = 0
+        for s in sessions:
+            t = s.trials
+            mine = t["perturbed"] & (t["perturbation_site"] == site)
+            n += int(mine.sum())
+            values["peak"] += t["perturbation_power_derived"][mine].tolist()
+            values["onset"] += (t["perturbation_onset_s_derived"] - t["t_delay_start"])[
+                mine
+            ].tolist()
+            values["full"] += t["perturbation_full_power_s_derived"][mine].tolist()
+            values["ramp"] += t["perturbation_ramp_s_derived"][mine].tolist()
+        med = {
+            k: f"{np.nanmedian(v):.{2 if k == 'peak' else 3}f}" if np.isfinite(v).any() else "none"
+            for k, v in values.items()
+        }
+        rows.append([site, f"{n:,}", med["peak"], med["onset"], med["full"], med["ramp"]])
+    body = (
+        "Silenced trials by site, with the medians of what rule C6 measures on each trial's "
+        "laser trace (loader decision CH6): the peak power delivered to tissue, the light's "
+        "onset from the delay's start, its time at full power and its ramp. The description "
+        "states 800 ms with a 200 ms ramp. Rule C6 counts full power from 90% of the peak and "
+        "the ramp down to 10%, so its ramp is shorter than the description's. Code 3 lights "
+        "four spots on each side, eight in all (T-C03).\n\n"
+        + datacard.markdown_table(
+            ["site", "trials", "peak (mW)", "onset from delay start (s)", "full power (s)",
+             "ramp (s)"], rows)
+    )  # fmt: skip
+    return "Silencing by site and power", body
+
+
+def chen_r_section(results: dict[str, dict[str, Any]]) -> tuple[str, str]:
+    rows = []
+    for sid, r in results.items():
+        rows.append([sid, r.get("trials", 0), r.get("training", 0),
+                     "none" if "R" not in r else f"{r['R']:.3g}",
+                     "none" if r.get("sigma") is None else f"{r['sigma']:.3g}",
+                     "none" if r.get("ratio") is None else f"{r['ratio']:.3g}"])  # fmt: skip
+    rs = np.array([r["R"] for r in results.values() if "R" in r])
+    removed: Counter[str] = Counter()
+    for r in results.values():
+        removed.update(r["removed"])
+    body = (
+        "The reading error R of the tuned decode on each session's undisturbed trials, "
+        "computed as the Inagaki fit computed it (`intention.bio.fit.reading`), with no drift "
+        "or landscape fitted and no silenced trial read. The trials are the undisturbed correct "
+        "and incorrect trials left by CE5 to CE8 at the 1.7 s delay with at least 40 units "
+        "recording, cut 3.0 s back from the go cue. Half the correct ones, drawn equal by side "
+        "with a seed from the session's id, train the decode, and the multi-lag line through "
+        "lags 1 to 8 on the others' bins in the last 600 ms of the delay gives sigma and R, half "
+        "its intercept, in the rescaled position's units squared. Over all sessions the steps "
+        "remove, in order: "
+        + ", ".join(f"{k} {v:,}" for k, v in removed.items())
+        + f". Over the {rs.size} sessions R runs from {rs.min():.3g} to {rs.max():.3g}, median "
+        f"{np.median(rs):.3g}.\n\n"
+        + datacard.markdown_table(["session", "trials", "training", "R", "sigma", "ratio"], rows)
+    )
+    return "The reading error R", body
+
+
+def chen_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[str, Any]:
+    files = chen2021.session_files(args.raw_root, args.manifest)
+    raw = chen2021.raw_fields(files, raw_root=args.raw_root, manifest_path=args.manifest)
+    results = chen_r(sessions)
+    regular: list[float] = []
+    for s in sessions:
+        t = s.trials
+        keep = ~t["perturbed"] & np.isin(t["outcome"], datacard.REGULAR)
+        keep &= np.isfinite(t["delay_length_s"])
+        regular += t["delay_length_s"][keep].tolist()
+    opsins = Counter(s.sidecar.opsin_status.split(" per ")[0] for s in sessions)
+    tasks = Counter(chen_task(s) for s in sessions)
+    return {
+        "raw_fields": raw,
+        "condition_of": chen_condition,
+        "extra_columns": {
+            "task": {s.sidecar.session_id: chen_task(s) for s in sessions},
+            "units left / right": {
+                s.sidecar.session_id: " / ".join(
+                    str(int((s.units["hemisphere"] == h).sum())) for h in ("left", "right")
+                )
+                for s in sessions
+            },
+            "units pyramidal / FS / unclassified": {
+                s.sidecar.session_id: " / ".join(
+                    str(int((s.units["cell_type"] == c).sum()))
+                    for c in ("pyramidal", "FS", "unclassified")
+                )
+                for s in sessions
+            },
+            "excluded CE5 / CE6 / CE7 / CE8, union": chen_excluded_text(sessions),
+            "training pool": {
+                s.sidecar.session_id: str(
+                    int(
+                        np.sum(
+                            ~s.trials["perturbed"]
+                            & ~chen_excluded(s)
+                            & (s.trials["outcome"] == "correct")
+                        )
+                    )
+                )
+                for s in sessions
+            },
+            "R": {sid: "none" if "R" not in r else f"{r['R']:.3g}" for sid, r in results.items()},
+        },
+        "extra_sections": [
+            chen_blinding_section(sessions),
+            chen_exclusions_section(sessions),
+            chen_tasks_section(sessions),
+            chen_silencing_section(sessions),
+            chen_r_section(results),
+        ],
+        "prose": {
+            "n_vgat": str(opsins["VGAT-ChR2"]),
+            "n_reachr": str(opsins["ReaChR"]),
+            "tasks": ", ".join(f"{k} {v}" for k, v in sorted(tasks.items())),
+            "delays": ", ".join(f"{v:g}" for v in sorted({round(x, 2) for x in regular})) + " s",
+        },
+        "r_results": results,
+    }
+
+
+HOOKS = {"chen2021": chen_inputs, "inagaki2019": inagaki_inputs, "li2016": li_inputs}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -558,6 +809,11 @@ def main(argv: list[str] | None = None) -> int:
     n_files = len(load_manifest(args.manifest).dataset_files(args.dataset))
     hooks = HOOKS[args.dataset](spec, sessions, args)
     entry = hooks.pop("registry_entry", entry)
+    r_results = hooks.pop("r_results", None)
+    if r_results is not None:
+        record = args.out / "runs" / f"{args.dataset}_reading_error.json"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps(r_results, indent=1, default=float) + "\n", encoding="utf-8")
     inputs = datacard.CardInputs(
         spec=spec, registry_entry=entry, sessions=sessions, manifest_files=n_files, **hooks
     )
