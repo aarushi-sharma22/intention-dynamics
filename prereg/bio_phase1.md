@@ -233,21 +233,25 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   (`intention.bio.toy.routes.tuned`). The read at light off comes from the forward filter
   over those likelihoods, which steps with A-plus's fitted drift and noise. The dynamics are
   fitted on the unsmoothed decode (D-108).
-- Noise and reading error: for lags of 1 to 8 bins, the variance of the position change on
+- Noise and reading error: for lags of 1 to 4 bins, the variance of the position change on
   the fitting bins, and a line through variance against lag, whose slope is sigma^2 dt and
-  whose intercept is 2R (D-110, D-113, `projection.multi_lag_noise`). Each session is
+  whose intercept is 2R (D-110, D-113, `projection.multi_lag_noise`). Lags above 4 are left
+  out because a decoder's error can be correlated across bins there, which bends the curve
+  over (D-124). Each session is
   reported with its intercept-to-slope ratio, and a session above a threshold fixed on the
   toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
-  section The noise estimate), not yet fixed. A flagged session stays in the pooled score,
+  section The noise estimate), set on fits through lags 1 to 8 and not yet rederived for
+  lags 1 to 4, and not yet fixed. A flagged session stays in the pooled score,
   and the score is also reported without the flagged sessions as a sensitivity analysis
   (D-119). A session whose multi-lag slope is negative has no sigma and is excluded from the
   pooled score, with its count reported (D-123). On the toy this happened in 4 of the
   two_wells and single_well session and cell-count pairs at 20 cells and 1 at 40 (T-T16).
-- Toy evidence for the estimator: the noise check of D-110, in which the multi-lag sigma
-  was within 25% of the truth in 7 of 9 sessions at 400 cells and 5 of 9 at 100 cells on
-  the tuned decode, and in 9 of 9 on true positions (toy report, section The noise
-  estimate), and the error budget under the current instrument (toy report, section of
-  that name).
+- Toy evidence for the estimator: the noise check of D-110 and D-124. Under lags 1 to 4 the
+  multi-lag sigma was within 25% of the truth on the tuned decode in 4 of 9 sessions at 100
+  cells and 5 of 9 at 400, against 5 and 7 under lags 1 to 8, on the filtered read in 6 and
+  8 of 9 under both, and on true positions in 9 of 9 (toy report, section The noise
+  estimate). The error budget under the current instrument is in the toy report, section of
+  that name.
 
 ## 9. Pooling and the minimum pooled count
 
