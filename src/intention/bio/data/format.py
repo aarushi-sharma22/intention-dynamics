@@ -145,8 +145,10 @@ PERTURBATION_FIELDS = (
 #: "unknown" in the trial vocabularies marks a trial whose raw labels are empty.
 HEMISPHERES = frozenset({"left", "right", "unknown"})
 LICK_SIDES_INSTRUCTED = frozenset({"left", "right", "unknown"})
-LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown"})
-OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown"})
+#: "locked" marks a silenced trial's outcome fields in a dataset blinded at load, as Chen is
+#: for the next preregistration (#136). The raw files keep the outcome.
+LICK_SIDES_ACTUAL = frozenset({"left", "right", "none", "unknown", "locked"})
+OUTCOMES = frozenset({"correct", "incorrect", "no_response", "early_lick", "unknown", "locked"})
 #: The authors' flag for whether the mouse was performing the task on a trial.
 PERFORMING = frozenset({"yes", "no", "not_stored"})
 #: Surgery on the mouse before recording, at session level (D-68).
