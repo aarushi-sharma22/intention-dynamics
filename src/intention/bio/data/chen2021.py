@@ -82,7 +82,8 @@ DECISIONS = (
     "CH6. The *_derived fields come from the laser_power channel of EphusVars by rule C6 with "
     "Li's thresholds, as li2016's C6. perturbation_power is NaN with reason no_power_token.",
     "CH7. Units keep the file's order. channel is the per-spike channel that holds most of "
-    "the unit's spikes, depth_um the unit's depth, hemisphere the unit's own field, quality "
+    "the unit's spikes, depth_um the unit's depth, hemisphere the first word of the unit's own "
+    "field, which reads left ALM or right ALM, quality "
     "the manual_quality_score as text, and cell_type the file's cellType.",
     "CH8. Spike times follow li2016's C8: eventTimes less the trialStartTimes of eventTrials, "
     "every spike kept except those whose eventTrials names no trial in trialIds, counted in "
@@ -149,6 +150,8 @@ def text(f: h5py.File, node: Any) -> Any:
     value = np.asarray(node[()])
     if value.dtype == object:
         return [text(f, f[ref]) for ref in value.ravel()]
+    if node.attrs.get("MATLAB_empty", 0):
+        return ""
     if node.attrs.get("MATLAB_class", b"") == b"char":
         return "".join(map(chr, value.ravel())) if value.dtype.kind == "u" else ""
     return value
@@ -361,7 +364,7 @@ def read_units(
         cols["unit_id"].append(f"{session_id}_u{k + 1:03d}")
         cols["channel"].append(int(values[np.argmax(counts)]))
         cols["depth_um"].append(float(np.asarray(unit["depth"][()]).ravel()[0]))
-        cols["hemisphere"].append(UNIT_SIDE.get(side, "unknown"))
+        cols["hemisphere"].append(UNIT_SIDE.get(side.split(" ")[0], "unknown"))
         score = float(np.asarray(unit["manual_quality_score"][()]).ravel()[0])
         cols["quality"].append(f"manual_quality_score {score:g}")
         cols["cell_type"].append(cell)
@@ -383,8 +386,12 @@ def read_units(
 
 
 def _first(value: Any) -> str:
-    """A text field that may come as one string or a cell of one."""
-    return str(value[0] if isinstance(value, list) and value else value or "")
+    """A text field that may come as one string, a cell of one, or an empty."""
+    if isinstance(value, list):
+        return _first(value[0]) if value else ""
+    if isinstance(value, np.ndarray):
+        return "" if value.size == 0 else str(value.ravel()[0])
+    return str(value or "")
 
 
 class _Reasons:
