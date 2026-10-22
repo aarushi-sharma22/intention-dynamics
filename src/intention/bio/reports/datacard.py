@@ -47,6 +47,11 @@ class Row:
     extra: dict[str, str] = field(default_factory=dict)
 
 
+#: The rows of the sizes tables: units recording at least this many. 40 is decision 5's
+#: draft value (D-120).
+SIZES = (5, 10, 15, 20, 40)
+
+
 def group_of(session: Session, dataset: str, source_dir: str) -> str:
     source = PurePosixPath(session.sidecar.source_files[0].path)
     return str(source.parent.relative_to(f"{dataset}/{source_dir}"))
@@ -507,7 +512,7 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
                     sum(m >= k for m in medians),
                     f"{int((recording >= k).sum()):,} ({(recording >= k).mean():.1%})",
                 ]
-                for k in (5, 10, 15, 20)
+                for k in SIZES
             ],
         ),
         "",
