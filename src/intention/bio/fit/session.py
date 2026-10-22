@@ -94,6 +94,11 @@ class SessionFit:
     seeds: dict[str, int] = field(default_factory=dict)
     lifetime: tuple[float, int] | None = None
     reads: Array | None = None  # the fit half's read at light off (decision 8)
+    # the instrument, kept so that the score half is decoded exactly as the fit's trials
+    curves: tuned.Tuning | None = field(default=None, repr=False)
+    scale: tuple[float, float] = (np.nan, np.nan)  # the rescaling's right and left means
+    scale_filtered: tuple[float, float] = (np.nan, np.nan)  # the same for the filtered read
+    own: projection.Fit | None = field(default=None, repr=False)  # the filter's dynamics
 
     def recovery_positions(self) -> Array:
         """The fit half's decoded positions in its recovery phases, from the first bin that
@@ -291,8 +296,12 @@ def fit(session: Session, aset: AnalysisSet, *, lifetime: bool = True) -> Sessio
         if own.ok
         else None
     )
-    ml, _ = _rescale(ml_raw, end, side, train)
-    filtered = None if filtered_raw is None else _rescale(filtered_raw, end, side, train)[0]
+    ml, scale = _rescale(ml_raw, end, side, train)
+    filtered, scale_filtered = (
+        (None, (np.nan, np.nan))
+        if filtered_raw is None
+        else _rescale(filtered_raw, end, side, train)
+    )
     store = projection.fit_on_positions(
         ml, side, settings=st, train=train, drift_trials=drift_trials, window=window,
         starts=starts, go=go, recovery=recovery, z_read=filtered, noise_estimator="multi_lag",
@@ -302,7 +311,7 @@ def fit(session: Session, aset: AnalysisSet, *, lifetime: bool = True) -> Sessio
         sid, len(session.units["unit_id"]), rows, side, silenced, correct,
         aset.power[rows], off, (aset.full_end_s[rows] - cut)[silenced],
         (aset.onset_s[rows] - cut)[silenced], starts, window, go, ml, filtered, store,
-        recovery, seeds,
+        recovery, seeds, curves=curves, scale=scale, scale_filtered=scale_filtered, own=own,
     )  # fmt: skip
     if store.ok and filtered is not None:
         fit_rows = np.flatnonzero(silenced)
