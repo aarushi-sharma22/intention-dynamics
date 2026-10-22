@@ -380,7 +380,8 @@ def build() -> str:
         f"{toy['two_wells, true ridge'][0]} of {toy['two_wells, true ridge'][1]} on two_wells. "
         "These toy fits read the linear decode with the one-bin noise, since the small grid's "
         "records are the only toy records that keep fitted ridges at 40 cells, while the real "
-        "fit reads the tuned decode with the multi-lag noise.",
+        "fit reads the tuned decode with the multi-lag noise. A toy run at 40 cells under the "
+        "real fit's instrument is a sensitivity analysis run after scoring (section 10, #132).",
         "",
         "The recovery phases against the fitted bottoms. Per session, the range and the central "
         "90% of the fit half's decoded positions from light off to the go cue, beside the store's "
