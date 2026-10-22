@@ -1209,36 +1209,36 @@ Position error of each decoder after step 2's least-squares map onto the true po
 | the end of the ramp | 100 | 0.338, 0.307, 0.752 | 0.208, 0.361, 1.918 | 0.157, 0.361, 1.918 |
 | the end of the ramp | 400 | 0.213, 0.212, 0.432 | 0.161, 0.230, 1.131 | 0.137, 0.230, 1.131 |
 
-Records at commit 26372b5, 84360a5, d000ae9.
+Records at commit 26372b5, bf0cd35, d000ae9.
 
 ### The noise estimate (D-110)
 
-The multi-lag estimate replaces row 4's one-bin noise only if it recovers the truth. For lags of 1 to 4 bins (D-124), the variance of the position change is pooled over A-plus's fitting bins in the decision-3 window, the drift trials' window and the window from each fit-half silenced trial's measured light off, and a line is fitted through variance against lag. Under the toy's convention, dz = f dt + sigma dW, its slope is sigma^2 dt and its intercept absorbs the decoder's per-bin error (`projection.multi_lag_noise`). Positions are first mapped onto the true position by step 2's least-squares line. The tolerance, set before looking, is 25% of the true sigma in at least 7 of the 9 sessions at each cell count, on the unsmoothed tuned decode that A-plus's dynamics are fitted on under D-108. Each row gives the multi-lag sigma over the true sigma per session, ordered by trial count and then noise, the sessions within tolerance under lags 1 to 4 and, beside them, under the lags 1 to 8 first used, and the one-bin estimate's range over the truth:
+The multi-lag estimate replaces row 4's one-bin noise only if it recovers the truth. For lags of 1 to 8 bins (D-125), the variance of the position change is pooled over A-plus's fitting bins in the decision-3 window, the drift trials' window and the window from each fit-half silenced trial's measured light off, and a line is fitted through variance against lag. Under the toy's convention, dz = f dt + sigma dW, its slope is sigma^2 dt and its intercept absorbs the decoder's per-bin error (`projection.multi_lag_noise`). Positions are first mapped onto the true position by step 2's least-squares line. The tolerance, set before looking, is 25% of the true sigma in at least 7 of the 9 sessions at each cell count, on the unsmoothed tuned decode that A-plus's dynamics are fitted on under D-108. Each row gives the multi-lag sigma over the true sigma per session, ordered by trial count and then noise, the sessions within tolerance, for the linear decode also under a line through lags 1 to 4, and the one-bin estimate's range over the truth:
 
-| Cells | Light off at | Positions | Multi-lag sigma over true sigma, lags 1 to 4 | Within 25%, lags 1 to 4 | Within 25%, lags 1 to 8 | One-bin sigma over true sigma |
+| Cells | Light off at | Positions | Multi-lag sigma over true sigma | Within 25% | Within 25%, lags 1 to 4 | One-bin sigma over true sigma |
 |---|---|---|---|---|---|---|
-| 100 | the end of full power | true positions | 0.97, 1.06, 1.00, 1.03, 0.94, 1.00, 0.99, 1.01, 0.97 | 9 of 9 | 9 of 9 | 0.81 to 0.84 |
-| 100 | the end of full power | linear decode | 5.36, 2.87, 1.80, 5.79, 3.37, 1.66, 4.96, 2.63, 1.62 | 0 of 9 | 2 of 9 | 1.39 to 5.16 |
-| 100 | the end of full power | tuned decode | 1.30, 1.25, 0.65, 1.68, 0.23, 0.84, 0.45, 0.98, 0.80 | 4 of 9 | 5 of 9 | 3.59 to 12.71 |
-| 100 | the end of full power | filtered read | 1.71, 1.17, 0.85, 1.98, 1.08, 0.90, 1.33, 1.05, 0.85 | 6 of 9 | 6 of 9 | 1.97 to 6.43 |
-| 100 | the end of the ramp | true positions | 0.97, 1.06, 1.00, 1.03, 0.94, 1.00, 0.99, 1.01, 0.97 | 9 of 9 | 9 of 9 | 0.80 to 0.84 |
-| 100 | the end of the ramp | linear decode | 5.36, 2.87, 1.80, 5.79, 3.37, 1.66, 4.96, 2.63, 1.62 | 0 of 9 | 2 of 9 | 1.40 to 5.19 |
-| 100 | the end of the ramp | tuned decode | 1.30, 1.25, 0.65, 1.68, 0.23, 0.84, 0.45, 0.98, 0.80 | 4 of 9 | 5 of 9 | 3.62 to 13.12 |
-| 100 | the end of the ramp | filtered read | 1.70, 1.15, 0.86, 1.95, 1.07, 0.89, 1.32, 1.05, 0.84 | 6 of 9 | 6 of 9 | 1.97 to 6.66 |
-| 400 | the end of full power | true positions | 0.97, 1.01, 0.99, 1.02, 0.94, 1.01, 0.99, 1.00, 0.97 | 9 of 9 | 9 of 9 | 0.81 to 0.84 |
-| 400 | the end of full power | linear decode | 2.98, 1.74, 1.05, 2.98, 1.68, 1.22, 3.12, 1.66, 1.14 | 3 of 9 | 3 of 9 | 0.86 to 2.75 |
-| 400 | the end of full power | tuned decode | none, 0.81, 0.76, none, 0.69, 0.96, 0.56, 0.92, 0.77 | 5 of 9 | 7 of 9 | 2.06 to 7.66 |
-| 400 | the end of full power | filtered read | 0.94, 0.90, 0.75, 0.90, 0.81, 0.98, 0.94, 0.93, 0.81 | 8 of 9 | 8 of 9 | 1.32 to 4.14 |
-| 400 | the end of the ramp | true positions | 0.97, 1.01, 0.99, 1.02, 0.94, 1.01, 0.99, 1.00, 0.97 | 9 of 9 | 9 of 9 | 0.81 to 0.84 |
-| 400 | the end of the ramp | linear decode | 2.98, 1.74, 1.05, 2.98, 1.68, 1.22, 3.12, 1.66, 1.14 | 3 of 9 | 3 of 9 | 0.83 to 2.76 |
-| 400 | the end of the ramp | tuned decode | none, 0.81, 0.76, none, 0.69, 0.96, 0.56, 0.92, 0.77 | 5 of 9 | 7 of 9 | 2.06 to 7.73 |
-| 400 | the end of the ramp | filtered read | 0.96, 0.90, 0.75, 0.89, 0.81, 0.98, 0.94, 0.93, 0.82 | 8 of 9 | 8 of 9 | 1.28 to 3.93 |
+| 100 | the end of full power | true positions | 0.99, 1.06, 0.90, 1.10, 0.85, 0.96, 1.03, 1.00, 0.95 | 9 of 9 |  | 0.81 to 0.84 |
+| 100 | the end of full power | linear decode | 2.79, 1.96, 1.30, 3.58, 2.28, 1.24, 3.12, 1.68, 1.23 | 2 of 9 | 0 of 9 | 1.39 to 5.16 |
+| 100 | the end of full power | tuned decode | 0.63, 1.12, 0.64, 1.11, 0.96, 0.85, 0.68, 0.76, 0.74 | 5 of 9 |  | 3.59 to 12.71 |
+| 100 | the end of full power | filtered read | 1.46, 1.13, 0.70, 1.43, 0.89, 0.86, 1.05, 0.82, 0.81 | 6 of 9 |  | 1.97 to 6.43 |
+| 100 | the end of the ramp | true positions | 0.99, 1.06, 0.90, 1.10, 0.85, 0.96, 1.03, 1.00, 0.95 | 9 of 9 |  | 0.80 to 0.84 |
+| 100 | the end of the ramp | linear decode | 2.79, 1.96, 1.30, 3.58, 2.28, 1.24, 3.12, 1.68, 1.23 | 2 of 9 | 0 of 9 | 1.40 to 5.19 |
+| 100 | the end of the ramp | tuned decode | 0.63, 1.12, 0.64, 1.11, 0.96, 0.85, 0.68, 0.76, 0.74 | 5 of 9 |  | 3.62 to 13.12 |
+| 100 | the end of the ramp | filtered read | 1.47, 1.12, 0.70, 1.42, 0.88, 0.86, 1.05, 0.82, 0.81 | 6 of 9 |  | 1.97 to 6.66 |
+| 400 | the end of full power | true positions | 0.97, 1.08, 0.91, 1.07, 0.91, 1.00, 1.03, 0.99, 0.94 | 9 of 9 |  | 0.81 to 0.84 |
+| 400 | the end of full power | linear decode | 1.94, 1.48, 0.85, 2.35, 1.29, 1.13, 2.05, 1.27, 1.04 | 3 of 9 | 3 of 9 | 0.86 to 2.75 |
+| 400 | the end of full power | tuned decode | 0.29, 0.96, 0.64, 0.89, 0.82, 0.95, 0.83, 0.95, 0.85 | 7 of 9 |  | 2.06 to 7.66 |
+| 400 | the end of full power | filtered read | 0.79, 1.03, 0.65, 1.07, 0.78, 0.95, 0.85, 0.92, 0.86 | 8 of 9 |  | 1.32 to 4.14 |
+| 400 | the end of the ramp | true positions | 0.97, 1.08, 0.91, 1.07, 0.91, 1.00, 1.03, 0.99, 0.94 | 9 of 9 |  | 0.81 to 0.84 |
+| 400 | the end of the ramp | linear decode | 1.94, 1.48, 0.85, 2.35, 1.29, 1.13, 2.05, 1.27, 1.04 | 3 of 9 | 3 of 9 | 0.83 to 2.76 |
+| 400 | the end of the ramp | tuned decode | 0.29, 0.96, 0.64, 0.89, 0.82, 0.95, 0.83, 0.95, 0.85 | 7 of 9 |  | 2.06 to 7.73 |
+| 400 | the end of the ramp | filtered read | 0.79, 1.03, 0.65, 1.07, 0.78, 0.95, 0.85, 0.92, 0.87 | 8 of 9 |  | 1.28 to 3.93 |
 
-The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells and 400 cells. D-113 closes D-110: from the true positions the estimate is within 25% in every session, so the method is sound and the tuned decode's per-bin error at 100 cells is the limit. The multi-lag sigma becomes A-plus's noise estimator, reported with each session's intercept-to-slope ratio, and the error budget under it follows.
+The multi-lag sigma is not recovered: on the tuned decode it lies within 25% of the truth in fewer than 7 of the 9 sessions at 100 cells. D-113 closes D-110: from the true positions the estimate is within 25% in every session, so the method is sound and the tuned decode's per-bin error at 100 cells is the limit. The multi-lag sigma becomes A-plus's noise estimator, reported with each session's intercept-to-slope ratio, and the error budget under it follows.
 
-Under lags 1 to 4 the filtered read is within 25% of the truth in 6 of 9 and 6 of 9 sessions at 100 cells, for the two light-off readings, short of the 7 of 9 gate, so the result stands as it was (D-124).
+![Lag-variance curves of the noise check. two_wells, grid seed 0, commit bf0cd35](figures/noise_lags_small.png)
 
-![Lag-variance curves of the noise check. two_wells, grid seed 0, commit 84360a5](figures/noise_lags_small.png)
+The dotted line marks the last lag of the fit: 8 for the estimator, and 4 for the linear decode's second fit. The unsmoothed tuned decode is the column the preregistration estimates sigma from. The filtered read is shown because it is the column the light-off read uses. Its better sigma recovery cannot be used for the estimator, since the filter steps with sigma and the measurement would be partly circular (D-108). The linear decode is reported under both fits because its correlated error makes neither reliable, which is one reason it is not the estimator (D-125).
 
 ## The error budget under the current instrument (D-113)
 

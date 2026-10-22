@@ -117,17 +117,75 @@ processed Li sessions, as reported in `reports/data_cards/li2016.md`.
 
 ## 5. Held-out lock
 
-A committed file will list the identifier of every silenced trial: dataset, session and
-trial. Its SHA-256 will be recorded here before any fitting. The loaders will refuse to
-return those trials to anything except the final comparison step.
+Not yet fixed and not implemented (D-126). This section specifies the lock so that it can be
+built from the text alone.
+
+The list file is `prereg/bio_phase1_heldout.tsv`. It is UTF-8 text, tab-separated, with one
+header row, `dataset`, `session_id` and `trial_id`, then one row per trial, sorted by
+dataset, then by session id, then by trial id as an integer, and it ends with a newline. It
+holds every silenced trial in the analysis set of both datasets after the exclusions of
+section 4. For Inagaki 2019 that is every trial whose `perturbed` field is true and which
+rules E1 to E4 leave. For Li 2016 it is every trial whose `perturbed` field is true, in a
+session that rule S1 leaves, and which rules E5 to E8 leave. The list does not depend on
+decisions 5 and 7, so a trial that either decision later sets aside stays listed and
+locked. The script that writes the list reads a trial's outcome only to apply rule E1, whose
+test is that the outcome is unknown.
+
+Each identifier is as the processed session stores it. `dataset` is the registry's name,
+`inagaki2019` or `li2016`. `session_id` is the session's id in its sidecar: for Inagaki the
+units file's name without `_units`, such as `HI124_020617`, and for Li the data-structure
+file's name without `data_structure_`, such as `ANM255200_20140910`. `trial_id` is the
+trials table's `trial_id`: for Inagaki the authors' 1-based trial number, the order of
+trials in the units file, as in `Trial_idx_of_spike`, and for Li the authors' id from
+`trialIds` in the CRCNS data-structure file.
+
+The SHA-256 of the list file as written is recorded in this section before the file is
+frozen at the tag, and the lock checks it on every read.
 
 - List file: not yet written.
 - SHA-256: not yet recorded.
-- The lock is not implemented in Phase 1a. This section is its placeholder.
-- Pre-lock reproduction (D-105, #120): Phase 1b Stage 2 reproduces Inagaki et al.'s endpoint
-  split and recovery time on their own data before the lock exists. It projects silenced trials
-  as the authors did and reads outcome codes only to copy the authors' selection (section 2). It
-  fits no landscape and predicts no outcome. The lock is still not implemented.
+
+The lock is enforced in `intention.bio.data.format.read_session`, the one function every
+analysis uses to read a processed session. On every read it checks the list file's SHA-256
+against this section and refuses to return any session if they differ. For every listed
+trial it replaces the outcome fields, `outcome` and `lick_side_actual`, with the value
+`locked` in the trials table it returns, and no argument turns this off. Every other field,
+the units and the spikes stay as they are, so a listed trial's recorded activity can be
+decoded. The outcome fields of listed trials are returned by one function only,
+`intention.bio.data.lock.listed_outcomes(dataset, session_id)`, which raises `LockError`
+unless its immediate caller is the exempt function, and which returns the score half's
+outcome fields and never the fit half's.
+
+The single exempt function is `intention.bio.score.heldout.score_held_out`. It computes the
+outcomes that need a trial's observed outcome, the switching outcome of section 7 in four
+classes, on the score half only, after the primary score has been computed and written.
+
+Two tests prove the lock, in `tests/bio/test_heldout_lock.py`, on a fixture session and a
+fixture list file. `test_listed_outcomes_are_refused` reads the fixture with `read_session`
+and finds `locked` in both outcome fields of every listed trial and the true values in every
+other trial, and calling `listed_outcomes` from the test raises `LockError`.
+`test_the_scoring_function_receives_the_score_half` runs `score_held_out` on the fixture and
+finds that it received the true outcome fields of every score-half trial and of no fit-half
+trial. A third, `test_a_changed_list_is_refused`, alters one row of the fixture list and
+finds that `read_session` refuses the session.
+
+The listed trials of each session are split into a fit half and a score half by a seeded
+rule. Within a session, the listed trials of each instructed side and each condition, the
+power label for Inagaki and the silencing code for Li, are taken in ascending trial id and
+put in a random order by NumPy's `default_rng`, seeded with the first 8 bytes, read as a
+big-endian integer, of the SHA-256 of the text `dataset/session_id`. The first half of that
+order, rounded down, is the fit half and the rest the score half, so the fit half takes the
+smaller part of an odd count (D-91). The split is a function of the list file alone, so its
+SHA-256 covers the split as well. The fit half enters only through its recovery phases, the
+recorded activity from light off to the go cue, the measured light off for Li and the
+inferred one for Inagaki (D-38), and its outcome fields are never returned to anything. The
+score half is scored by the primary outcome from its recorded activity, and its outcome
+fields reach only the exempt function.
+
+Pre-lock reproduction (D-105, #120): Phase 1b Stage 2 reproduces Inagaki et al.'s endpoint
+split and recovery time on their own data before the lock exists. It projects silenced trials
+as the authors did and reads outcome codes only to copy the authors' selection (section 2). It
+fits no landscape and predicts no outcome, and it is not rerun after the lock.
 
 ## 6. Related plans
 
@@ -189,6 +247,15 @@ true positions and won by 84 to 183 with decoded ones (T-T14). A cue_driven win 
 data is therefore read together with funnelling and the recovery endpoint, which do not
 depend on the decoder's bias.
 
+### If the store fails
+
+The primary result is reported as found. The secondary outcomes are read as planned, and
+no setting in section 1 changes. A failure on Inagaki does not reopen any decision before
+Chen has been scored. A failure on both is the paper's finding about the bio test and is
+reported in full (D-126).
+
+### Pooling of power levels
+
 Power levels are never pooled for switching (section 3). Whether the path score, which
 reads only bins after light off, pools a session's power levels is open.
 
@@ -233,25 +300,27 @@ the measured light off, within the decision-3 window (`intention.bio.toy.routes.
   (`intention.bio.toy.routes.tuned`). The read at light off comes from the forward filter
   over those likelihoods, which steps with A-plus's fitted drift and noise. The dynamics are
   fitted on the unsmoothed decode (D-108).
-- Noise and reading error: for lags of 1 to 4 bins, the variance of the position change on
-  the fitting bins, and a line through variance against lag, whose slope is sigma^2 dt and
-  whose intercept is 2R (D-110, D-113, `projection.multi_lag_noise`). Lags above 4 are left
-  out because a decoder's error can be correlated across bins there, which bends the curve
-  over (D-124). Each session is
+- Noise and reading error: for lags of 1 to 8 bins, the variance of the position change on
+  the fitting bins of the unsmoothed tuned decode, and a line through variance against lag,
+  whose slope is sigma^2 dt and whose intercept is 2R (D-110, D-113, D-125,
+  `projection.multi_lag_noise`). The filtered read's sigma cannot serve, because the filter
+  steps with sigma and the measurement would be partly circular (D-108). Each session is
   reported with its intercept-to-slope ratio, and a session above a threshold fixed on the
   toy is flagged noise-unreliable. The proposed threshold is 200 bins (T-T12, toy report
-  section The noise estimate), set on fits through lags 1 to 8 and not yet rederived for
-  lags 1 to 4, and not yet fixed. A flagged session stays in the pooled score,
+  section The noise estimate), not yet fixed. A flagged session stays in the pooled score,
   and the score is also reported without the flagged sessions as a sensitivity analysis
   (D-119). A session whose multi-lag slope is negative has no sigma and is excluded from the
   pooled score, with its count reported (D-123). On the toy this happened in 4 of the
   two_wells and single_well session and cell-count pairs at 20 cells and 1 at 40 (T-T16).
-- Toy evidence for the estimator: the noise check of D-110 and D-124. Under lags 1 to 4 the
-  multi-lag sigma was within 25% of the truth on the tuned decode in 4 of 9 sessions at 100
-  cells and 5 of 9 at 400, against 5 and 7 under lags 1 to 8, on the filtered read in 6 and
-  8 of 9 under both, and on true positions in 9 of 9 (toy report, section The noise
-  estimate). The error budget under the current instrument is in the toy report, section of
-  that name.
+- Toy evidence for the estimator: the noise check of D-110. The multi-lag sigma was within
+  25% of the truth on the tuned decode in 5 of 9 sessions at 100 cells and 7 of 9 at 400,
+  the gate of D-113, which stands (D-126), on the filtered read in 6 and 8 of 9, and on true
+  positions in 9 of 9 (toy report, section The noise estimate). The flag above and the
+  exclusion of D-123 are the treatment. The linear decode is reported under lines through
+  lags 1 to 8 and 1 to 4, within 25% in 2 and 3 of 9 and in 0 and 3 of 9, because its
+  correlated error makes neither fit reliable, one reason it is not the estimator (D-125).
+  The error budget under the current instrument is in the toy report, section of that
+  name.
 
 ## 9. Pooling and the minimum pooled count
 
