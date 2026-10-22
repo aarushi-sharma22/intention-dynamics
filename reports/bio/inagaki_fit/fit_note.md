@@ -1,14 +1,23 @@
 # Inagaki fit, stages 1 to 6: the status before scoring
 
-Run at commit 663600c on the plan tagged prereg-bio1-v1 (D-128, #128), finished 2026-10-22T14:57:13Z in 8.1 s. The held-out list's SHA-256 matched the preregistration on every read. The held-out scoring function was not called (D-127). This note reports the fit and does not read it against the law.
+Run at commit d199a0f on the plan tagged prereg-bio1-v1 as Amendment 1 amends it (D-128, D-129, #128), finished 2026-10-22T15:29:57Z in 8.4 s. It replaces the dry run of stages 2 to 6 made before the amendment. The held-out list's SHA-256 matched the preregistration on every read. The held-out scoring function was not called (D-127). This note reports the fit and does not read it against the law.
 
 ## Stage 1, the analysis set
 
-The score half holds 537 silenced trials at 0.2 and 0.3 mW, 192 at 0.2 mW, 345 at 0.3 mW, against the minimum of 250 in section 9. The counts by session and rule are in `analysis_set.md`.
+The score half holds 537 silenced trials at 0.2 and 0.3 mW, against the minimum of 250 in section 9. The primary path score sums over the full-power conditions, each under its own push (section 7). Each condition's scored count, a condition under the minimum marked as below it on its own:
+
+| condition | scored silenced trials | against the minimum on its own |
+|---|---|---|
+| alm_both 0.2 mW | 192 | below the minimum |
+| alm_both 0.3 mW | 345 | at or above it |
+
+D-123 leaves out the score half of the 2 sessions without a sigma, 34 trials, so the pooled score would hold 503. The counts by session and rule, the early licks among them, are in `analysis_set.md`.
+
+Li. Decision 5 applies to Li (section 9). Over Li's 58 analysable sessions, 101 trials have 40 or more units recording, 59 undisturbed and 42 silenced, in 1 session, so no position-based outcome runs on Li.
 
 ## Stages 2 to 5, per session
 
-Positions are in the rescaled decode's units, where the training trials' mean over the last 100 ms of the delay is +1 on right trials and -1 on left. Trials are training / drift / fit half / score half. R is the reading error, half the multi-lag intercept, in position units squared, and sigma the multi-lag noise per square root of a second. The ratio is the intercept over the slope, in bins. A session passes the gate when its slope is positive, so that it has a sigma (D-123), and its ratio is at most 200, the threshold section 8 proposes and leaves unfixed. The margin is the narrower of the two, and the lifetime the median first passage between the two bottoms in seconds, both only where the store has two bottoms and a ridge between them.
+Positions are in the rescaled decode's units, where the training trials' mean over the last 100 ms of the delay is +1 on right trials and -1 on left. Trials are training / drift / fit half / score half. R is the reading error, half the multi-lag intercept, in position units squared, and sigma the multi-lag noise per square root of a second. The ratio is the intercept over the slope, in bins. A session passes the gate when its slope is positive, so that it has a sigma (D-123), and its ratio is at most 200 bins (section 8). D-126's gate compared sigma with the truth, which real data lacks, and this gate is weaker. The margin is the narrower of the two, and the lifetime the median first passage between the two bottoms in seconds, both only where the store has two bottoms and a ridge between them.
 
 | session | units | trials | R | sigma | ratio | gate pass | ridge inside the data | margin | lifetime (s) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -35,6 +44,32 @@ Positions are in the rescaled decode's units, where the training trials' mean ov
 | HI152_060818 | 52 | 40 / 64 / 25 / 25 | 0.384 | 0.663 | 35 | yes | yes | none | none |
 
 Sessions with a sigma: 19 of 21. Flagged above the ratio: 0. Passing the gate: 19 of 21.
+
+The ridge inside the data, against the instrument on the toy. The store has a ridge inside its binned range in 3 of the 19 fitted sessions. On the toy, A-plus at 40 cells with the light off at the end of the ramp put a ridge inside the binned range in 7 of 9 two_wells sessions, whose truth has one, and in 0 of 9 single_well sessions, whose truth has none. The toy table's own measure, the true ridge inside the data, was 8 of 9 on two_wells. These toy fits read the linear decode with the one-bin noise, since the small grid's records are the only toy records that keep fitted ridges at 40 cells, while the real fit reads the tuned decode with the multi-lag noise. A toy run at 40 cells under the real fit's instrument is a sensitivity analysis run after scoring (section 10, #132).
+
+The recovery phases against the fitted bottoms. Per session, the range and the central 90% of the fit half's decoded positions from light off to the go cue, beside the store's stable points and ridges.
+
+| session | range in recovery | central 90% in recovery | stable | ridges |
+|---|---|---|---|---|
+| HI129_040417 | -4.61 to 5.37 | -1.77 to 4.74 | -0.501, 1.19 | -0.163 |
+| HI129_040517 | -1.81 to 2.32 | -1.26 to 2.10 | 0.452 | none |
+| HI129_040617 | -1.67 to 2.43 | -1.39 to 1.71 | 0.0705 | none |
+| HI129_040717 | -2.83 to 2.99 | -2.60 to 2.70 | -0.692 | none |
+| HI130_050817 | -2.08 to 2.84 | -1.74 to 2.46 | -0.205 | none |
+| HI147_051518 | -5.27 to 8.96 | -3.63 to 5.31 | -0.0814 | none |
+| HI147_051618 | -5.52 to 3.76 | -4.57 to 2.85 | 0.0281 | none |
+| HI147_051718 | -7.77 to 3.93 | -6.33 to 3.16 | -2.48 | none |
+| HI147_051818 | -4.01 to 6.88 | -3.57 to 5.88 | 0.393 | none |
+| HI147_051918 | -5.44 to 4.29 | -4.17 to 3.88 | 0.181 | none |
+| HI147_052118 | -5.88 to 4.67 | -5.31 to 4.13 | -0.511 | none |
+| HI148_051718 | -4.91 to 4.31 | -3.76 to 3.89 | 1.89 | none |
+| HI149_050818 | -4.73 to 4.65 | -3.70 to 3.65 | 0.886 | none |
+| HI151_061518 | -4.07 to 4.58 | -3.51 to 4.00 | -0.855 | none |
+| HI151_061618 | -2.83 to 6.01 | -2.32 to 3.49 | -0.226 | none |
+| HI152_060318 | -1.47 to 2.08 | -1.13 to 1.72 | -0.241 | none |
+| HI152_060518 | -2.49 to 2.42 | -2.39 to 2.00 | -1.01, 0.572 | -0.857 |
+| HI152_060718 | -2.41 to 1.81 | -1.99 to 1.61 | -0.407 | none |
+| HI152_060818 | -2.52 to 1.97 | -2.06 to 1.61 | -1.1, -0.255, 0.437 | -0.744, 0.417 |
 
 The fitted landscapes: the binned range, the store's stable points and ridges, single_well's k, cue_driven's k and c, the store's effective degrees of freedom, its nested penalty (D-116), and the fit half's recovery pairs.
 
@@ -169,16 +204,3 @@ Per power, the time from the end of full power to the centre of the first 50 ms 
 |---|---|---|---|---|
 | 0.2 mW | 15 | 15 | 0.199 | 0.067 |
 | 0.3 mW | 19 | 19 | 0.265 | 0.0536 |
-
-## Choices the plan does not settle
-
-Each is a choice the fit made where the tagged plan is silent or open, listed for a ruling before scoring.
-
-1. One trial clock. Only trials with the silenced trials' 2 s delay enter, the delay the authors' random-delay code selects for its panels by trial type (section 2, T-I17). In the fitted sessions this leaves out 3,565 trials of other delays, all in the random-delay sessions. The other course is to cut every trial back from its go cue and keep the delays long enough to hold the decision-3 window.
-2. Units. A unit outside its recording span counts as unrecorded on that trial, in the tuning curves and in the likelihood, and takes its mean rate in Route A's initial projection. Every unit in the files counts as passing the authors' isolation, since the files hold the single units the authors sorted and no isolation field (T-I14).
-3. Recovery pairs run from light off to the go cue, as `projection.fit_on_positions` takes them and as the toy's path test fitted them. Section 8's sentence can also be read as limiting them to the decision-3 window. The multi-lag noise uses the window only, as `projection.fitting_bins` does.
-4. The sigma gate. D-126's gate compares sigma with the truth, which real data lacks, so the gate column applies its treatment: a sigma exists (D-123) and the ratio is at most the proposed 200.
-5. Power levels. Each session's drift pools the fit half's 0.2 and 0.3 mW recovery phases. Section 7 leaves open whether the path score pools them. Scored alone, 0.2 mW holds 192 trials, below the minimum of 250.
-6. Sessions without a sigma. HI151_061818 and HI151_061918 have a negative multi-lag slope, so D-123 leaves their 34 score-half trials out of the pooled score, which then holds 503.
-7. Early licks. A silenced trial with an early lick has no inferred light off (D-82), so it leaves the analysis set in both halves alike. Its blank timing shows that class although the lock hides the outcome.
-8. The secondary outcomes use the undisturbed trials and the fit half only. The recovery endpoint reads the tuned decode in 50 ms bins on every fit-half trial, where Stage 2 read the authors' projection in 100 ms windows on correct and incorrect trials only. The funnelling rate is evaluated on decoded positions, whose variance includes the reading error R.
