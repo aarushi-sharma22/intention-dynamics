@@ -874,6 +874,9 @@ def stage_filter_full(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(checks, indent=1))
 
 
+WARP_BINS = 12
+
+
 def _warp_job(job: tuple[str, str]) -> list[dict[str, Any]]:
     """How the decoded position bends against the true one, per standard-task twin, on the
     undisturbed drift trials' last 600 ms under A: the slope of a cubic of decoded on true at
@@ -891,9 +894,20 @@ def _warp_job(job: tuple[str, str]) -> list[dict[str, Any]]:
         cubic = np.polyfit(x, z, 3)
         slope = np.polyder(cubic)
         edges = np.percentile(x, [5, 95])
+        # the same without a shape: the mean decode in 12 bins of the true position, equal in
+        # count, and the largest step down from one bin to the next as a share of the means'
+        # range, beside the share of steps that go down
+        cuts = np.percentile(x, np.linspace(0, 100, WARP_BINS + 1))
+        which = np.clip(np.searchsorted(cuts, x, side="right") - 1, 0, WARP_BINS - 1)
+        means = np.array([z[which == k].mean() for k in range(WARP_BINS)])
+        steps = np.diff(means)
+        span = float(means.max() - means.min())
         out.append({"twin": b["twin"], "centre": float(np.polyval(slope, np.median(x))),
                     "edges": float(np.polyval(slope, edges).mean()),
-                    "correlation": float(np.corrcoef(x, z)[0, 1])})  # fmt: skip
+                    "correlation": float(np.corrcoef(x, z)[0, 1]),
+                    "binned_means": means.tolist(),
+                    "largest_drop": float(max(0.0, -steps.min()) / span) if span > 0 else 0.0,
+                    "drops": float(np.mean(steps < 0))})  # fmt: skip
     return out
 
 
@@ -905,6 +919,10 @@ def stage_warp(args: argparse.Namespace, commit: str) -> None:
     for name, rows in got.items():
         c = np.array([r["centre"] for r in rows])
         e = np.array([r["edges"] for r in rows])
+        drop = np.array([r["largest_drop"] for r in rows])
+        print(f"{name}: binned, the largest step down as a share of the range, median "
+              f"{np.median(drop):.3f}, 90th percentile {np.percentile(drop, 90):.3f}; steps down, "
+              f"median share {np.median([r['drops'] for r in rows]):.2f}")  # fmt: skip
         print(f"{name}: slope of decoded on true at the centre, median {np.median(c):.2f}; at the "
               f"5th and 95th percentiles, median {np.median(e):.2f}; edge over centre, middle half "
               f"{np.percentile(e / c, 25):.2f} to {np.percentile(e / c, 75):.2f}; correlation "
