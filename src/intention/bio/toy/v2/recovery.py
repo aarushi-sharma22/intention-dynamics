@@ -16,9 +16,9 @@ three ways on the rescaled decode:
 The depth input deepens two_wells over the delay, U = -a(t) z^2 / 2 + b z^4 / 4 with a(t) rising
 linearly from a_start at the delay's start to a_end at its end, as v1's two_wells_deepening does,
 with a_end = b = 1 so that the wells end at -1 and +1. a_start is fitted to Inagaki's undisturbed
-selectivity in the v1 records, never to Chen's: each Inagaki session's control selectivity over
-the delay, divided by its mean over the last 600 ms, averaged over sessions, against the toy's
-the same way, on the ball itself under Inagaki's trial, by least squares over the delay's bins.
+selectivity in the v1 records, never to Chen's: the Inagaki sessions' mean control selectivity
+over the delay, divided by its own mean over the last 600 ms, against the toy's taken the same
+way, on the ball itself under Inagaki's trial, by least squares over the delay's bins.
 """
 
 from __future__ import annotations
@@ -86,9 +86,9 @@ def times(
 
 
 def inagaki_selectivity(path: Path = V1_FIT) -> tuple[Array, Array]:
-    """Inagaki's undisturbed selectivity over the delay from the v1 records: each session's
-    control selectivity divided by its mean over the last 600 ms of the delay, averaged over
-    sessions, and the bins' starts from the delay's start."""
+    """Inagaki's undisturbed selectivity over the delay from the v1 records: the sessions' mean
+    control selectivity divided by its own mean over the last 600 ms of the delay, and the bins'
+    starts from the delay's start."""
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         fit = json.load(fh)
     st = SETTINGS
@@ -102,11 +102,14 @@ def inagaki_selectivity(path: Path = V1_FIT) -> tuple[Array, Array]:
 
 
 def _normalised(curves: Array, starts: Array, timing: ss.Timing) -> tuple[Array, Array]:
+    """The sessions' mean curve over the delay, divided by its own mean over the last 600 ms.
+    Averaging before dividing keeps a session whose late selectivity is near zero from
+    dominating."""
     st = SETTINGS
     delay = (starts >= timing.sample_s - 1e-9) & (starts + st.bin_s <= timing.go + 1e-9)
     late = (starts >= timing.go - st.window_s - 1e-9) & (starts + st.bin_s <= timing.go + 1e-9)
-    norm = curves / curves[:, late].mean(axis=1, keepdims=True)
-    return norm[:, delay].mean(axis=0), starts[delay] - timing.sample_s
+    mean = curves.mean(axis=0)
+    return mean[delay] / mean[late].mean(), starts[delay] - timing.sample_s
 
 
 def toy_selectivity(
