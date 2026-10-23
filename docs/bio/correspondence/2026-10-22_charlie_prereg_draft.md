@@ -70,7 +70,11 @@ to each session's spline and is not split by condition.
    are pooled (D-118), above the roughly 200 at which the fitted store cleared zero at 40
    cells on the toy (T-T14, Amendment 1). Is a minimum taken from the toy defensible, and is
    250 enough? On Inagaki the pooled score held 503, while the 0.2 mW condition alone held
-   172, below it.
+   172, below it. Added on 23 October, as computed (D-152): on the v2 toy, where the store,
+   single_well and cue_driven are splines on the same knots held to their shape classes, the
+   store's effective degrees of freedom less cue_driven's came out from -3 to -9, since
+   cue_driven's two falling splines, one per cue side, hold more distinct coefficients than
+   the store's one spline, so that comparison is not nested (T-T31).
 
 ## The files
 
