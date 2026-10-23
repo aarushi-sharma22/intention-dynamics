@@ -900,12 +900,22 @@ def _warp_job(job: tuple[str, str]) -> list[dict[str, Any]]:
         cuts = np.percentile(x, np.linspace(0, 100, WARP_BINS + 1))
         which = np.clip(np.searchsorted(cuts, x, side="right") - 1, 0, WARP_BINS - 1)
         means = np.array([z[which == k].mean() for k in range(WARP_BINS)])
+        truth = np.array([x[which == k].mean() for k in range(WARP_BINS)])
+        # the binned slope over the two outer bins of each side against the four central ones
+        outer = np.mean(
+            [
+                (means[1] - means[0]) / (truth[1] - truth[0]),
+                (means[-1] - means[-2]) / (truth[-1] - truth[-2]),
+            ]
+        )
+        inner = (means[7] - means[4]) / (truth[7] - truth[4])
         steps = np.diff(means)
         span = float(means.max() - means.min())
         out.append({"twin": b["twin"], "centre": float(np.polyval(slope, np.median(x))),
                     "edges": float(np.polyval(slope, edges).mean()),
                     "correlation": float(np.corrcoef(x, z)[0, 1]),
-                    "binned_means": means.tolist(),
+                    "binned_means": means.tolist(), "binned_true": truth.tolist(),
+                    "outer_over_inner": float(outer / inner) if inner else None,
                     "largest_drop": float(max(0.0, -steps.min()) / span) if span > 0 else 0.0,
                     "drops": float(np.mean(steps < 0))})  # fmt: skip
     return out
@@ -921,8 +931,10 @@ def stage_warp(args: argparse.Namespace, commit: str) -> None:
         e = np.array([r["edges"] for r in rows])
         drop = np.array([r["largest_drop"] for r in rows])
         print(f"{name}: binned, the largest step down as a share of the range, median "
-              f"{np.median(drop):.3f}, 90th percentile {np.percentile(drop, 90):.3f}; steps down, "
-              f"median share {np.median([r['drops'] for r in rows]):.2f}")  # fmt: skip
+              f"{np.median(drop):.3f}, 90th percentile {np.percentile(drop, 90):.3f}")  # fmt: skip
+        bends = [r["outer_over_inner"] for r in rows if r["outer_over_inner"]]
+        print(f"   steps down, median share {np.median([r['drops'] for r in rows]):.2f}; outer "
+              f"over central binned slope, median {np.median(bends):.2f}")  # fmt: skip
         print(f"{name}: slope of decoded on true at the centre, median {np.median(c):.2f}; at the "
               f"5th and 95th percentiles, median {np.median(e):.2f}; edge over centre, middle half "
               f"{np.percentile(e / c, 25):.2f} to {np.percentile(e / c, 75):.2f}; correlation "
