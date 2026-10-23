@@ -794,6 +794,43 @@ def stage_filter_full(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(checks, indent=1))
 
 
+def _warp_job(job: tuple[str, str]) -> list[dict[str, Any]]:
+    """How the decoded position bends against the true one, per standard-task twin, on the
+    undisturbed drift trials' last 600 ms under A: the slope of a cubic of decoded on true at
+    the true centre and at the true 5th and 95th percentiles, and their correlation."""
+    setting, name = job
+    keep = {t.session for t in standard()}
+    out = []
+    for b in load(setting, name):
+        p, q = b["A"], b["A true"]
+        if isinstance(p, str) or isinstance(q, str) or b["twin"] not in keep:
+            continue
+        cols = np.flatnonzero(p.window)
+        z = p.z[np.ix_(p.drift_trials, cols)].ravel().astype(float)
+        x = q.z[np.ix_(p.drift_trials, cols)].ravel().astype(float)
+        cubic = np.polyfit(x, z, 3)
+        slope = np.polyder(cubic)
+        edges = np.percentile(x, [5, 95])
+        out.append({"twin": b["twin"], "centre": float(np.polyval(slope, np.median(x))),
+                    "edges": float(np.polyval(slope, edges).mean()),
+                    "correlation": float(np.corrcoef(x, z)[0, 1])})  # fmt: skip
+    return out
+
+
+def stage_warp(args: argparse.Namespace, commit: str) -> None:
+    """The decoder's coordinate against the true position, on every landscape (T-T25)."""
+    jobs = [("Li", name) for name in active()]
+    got = dict(zip([n for _, n in jobs], _pool(_warp_job, jobs, args.jobs), strict=True))
+    write("warp", {"setting": "Li", "landscapes": got}, commit)
+    for name, rows in got.items():
+        c = np.array([r["centre"] for r in rows])
+        e = np.array([r["edges"] for r in rows])
+        print(f"{name}: slope of decoded on true at the centre, median {np.median(c):.2f}; at the "
+              f"5th and 95th percentiles, median {np.median(e):.2f}; edge over centre, middle half "
+              f"{np.percentile(e / c, 25):.2f} to {np.percentile(e / c, 75):.2f}; correlation "
+              f"median {np.median([r['correlation'] for r in rows]):.2f}")  # fmt: skip
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -870,6 +907,7 @@ STAGES = {
     "filter": stage_filter,
     "filter_time": stage_filter_time,
     "filter_full": stage_filter_full,
+    "warp": stage_warp,
     "stage4": stage_stage4,
 }
 
