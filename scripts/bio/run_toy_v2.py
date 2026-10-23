@@ -29,21 +29,26 @@ import gzip
 import json
 import os
 import pickle
+import re
 import sys
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.fit import blur
+from intention.bio.toy import cells as toy_cells
 from intention.bio.toy.config import ToyConfig, load_config
 from intention.bio.toy.landscapes import Landscape, make
-from intention.bio.toy.routes import filtered, projection, shared
+from intention.bio.toy.routes import filtered, projection, shared, tuned
+from intention.bio.toy.simulate import simulate as v1_simulate
 from intention.bio.toy.v2 import push, realism, recovery, twins
 from intention.bio.toy.v2 import session as ss
 
@@ -113,7 +118,7 @@ def config() -> ToyConfig:
     """v1's configuration, with the realistic toy's fitted cue or the monotone toy's cells."""
     cfg = load_config()
     if toy() == "realistic":
-        trial = cfg.trial.model_copy(update={"cue_c0": float(read("flat")["chosen"]["cue"])})
+        trial = cfg.trial.model_copy(update={"cue_c0": FLAT_SHAPE["cue"]})
         cfg = cfg.model_copy(update={"trial": trial})
     if toy() == "monotone":
         cfg = cfg.model_copy(update={"cells": cfg.cells.model_copy(update={"mix": MONOTONE_MIX})})
@@ -124,9 +129,8 @@ def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, L
     out = {name: make(name, cfg) for name in LANDSCAPES if name != "two_wells_deepening"}
     out["two_wells"] = recovery.wells(depth(), timing)
     if toy() == "realistic":
-        shape = read("flat")["chosen"]
-        out["two_wells"] = realism.flat_wells(shape["z_in"], shape["z_out"], shape["h"],
-                                              FLAT_WALL, timing)  # fmt: skip
+        out["two_wells"] = realism.flat_wells(FLAT_SHAPE["z_in"], FLAT_SHAPE["z_out"],
+                                              FLAT_SHAPE["h"], FLAT_WALL, timing)  # fmt: skip
     out["two_wells_deepening"] = recovery.deepening(a_start, timing, depth())
     return out
 
@@ -320,6 +324,9 @@ def active() -> tuple[str, ...]:
 # --- flat wells, the realistic toy -------------------------------------------------------
 
 FLAT_WALL = 20.0  # the outer walls' stiffness, steep beside the flat bottoms
+#: The v2 toy's two_wells (D-149): the flat shape with cue 5 that keeps memory and a real sigma,
+#: giving up the rise (T-T29).
+FLAT_SHAPE = {"cue": 5.0, "z_in": 0.5, "z_out": 1.4, "h": 1.0}
 FLAT_GRID = {"cue": (0.5, 1.0, 2.0, 5.0), "z_in": (0.1, 0.2, 0.3, 0.5),
              "z_out": (0.8, 1.1, 1.4), "h": (1.0, 2.0, 4.0, 8.0)}  # fmt: skip
 MEMORY_FLOOR = 87.0 - 8.4  # Inagaki's stated control less one s.d. (T-I30)
@@ -991,6 +998,149 @@ def stage_shapes(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(checks, indent=1))
 
 
+# --- Route B as the second instrument (D-150) ---------------------------------------------
+
+#: Route B's finished fits on v1's toy sessions (#115), each a run folder and its input under the
+#: Route B worktree's outputs. No Route B fit is run here.
+ROUTE_B_FITS = (
+    *((f"route_b/{n}_t400_s0.15_g0_k10", f"route_b/{n}_t400_s0.15_g0_k10/input.npz") for n in
+      ("two_wells", "single_well", "cue_driven", "slope_barrier", "line", "two_wells_deepening")),
+    *((f"route_b/{n}_t400_s0.15_g0_k15", f"route_b/{n}_t400_s0.15_g0_k15/input.npz") for n in
+      ("two_wells", "single_well")),
+    *((f"route_b/two_wells_t400_s0.15_g{g}_k100_nostop",
+       f"route_b/two_wells_t400_s0.15_g{g}_k100_nostop/input.npz") for g in (0, 1, 2)),
+    ("route_b_timed/cpu_k100_e150", "route_b_timed/input_k100.npz"),
+)  # fmt: skip
+ROUTE_B_ROOT = REPO_ROOT.parent / "rp3-routeb" / "outputs" / "toy"
+#: v1's configuration before D-120, under which Route B's inputs were built: its cue_driven was
+#: the walled version, kept as cue_driven_walls.
+BEFORE_D120 = "aab70fa2b78d259e"  # pragma: allowlist secret, a configuration hash
+
+
+def _route_b_job(job: tuple[str, str, str]) -> dict[str, Any]:
+    """One Route B fit's session through D-148's filter on the trials Route B saw: the session
+    rebuilt from its input's seeds and checked against the input's true positions, the decoder's
+    direction and tuning from its training trials, the drift trials' emissions from Route B's own
+    spikes in the last 600 ms, the three shape classes fitted on each half and scored on the
+    other, beside Route B's fitted stable points for the same half at its last epoch."""
+    root, run, source = job
+    d = np.load(Path(root) / source)
+    meta = dict(re.findall(r"(\w+)=(\S+)", " ".join(str(m) for m in d["meta"])))
+    landscape, trials, sigma = meta["landscape"], int(meta["trials"]), float(meta["sigma"])
+    simulated = landscape
+    if landscape == "cue_driven" and meta["config_hash"] == BEFORE_D120:
+        simulated = "cue_driven_walls"
+    cfg = load_config()
+    sim = v1_simulate(cfg, simulated, trials, sigma, seed=int(meta["session"]),
+                      protocol="half_delay")  # fmt: skip
+    go = cfg.trial.sample_s + cfg.trial.delay_s
+    window_s = float(d["window_s"])
+    drift = d["drift_rows"]
+    steps = np.flatnonzero((sim.t >= go - window_s - 1e-9) & (sim.t <= go + 1e-9))
+    rebuilt = float(np.abs(sim.z[np.ix_(drift, steps)] - d["z_window"]).max())
+    out: dict[str, Any] = {"run": run, "landscape": landscape, "simulated": simulated,
+                           "trials": trials, "sigma": sigma, "cells": int(d["k"]),
+                           "rebuilt_max_difference": rebuilt,
+                           "truth_stable": d["stable"].tolist(),
+                           "truth_ridges": d["ridges"].tolist()}  # fmt: skip
+    if rebuilt > 1e-4:
+        return out | {"failure": "the rebuilt session differs from Route B's"}
+    drawn = toy_cells.draw_cells(cfg, seed=int(d["cells_seed"]))
+    chosen = d["chosen"]
+    base = toy_cells.base_counts(drawn, sim.z, chosen, cfg.dt_s)
+    dec = ss.decode(base, sim.side, sim.outcome == "correct", sim.silenced, go=go,
+                    split_seed=int(meta["split"]), emissions=True)  # fmt: skip
+    if isinstance(dec, str):
+        return out | {"failure": dec}
+    out["drift_rows_match"] = bool(np.array_equal(np.sort(drift), dec.drift_trials))
+    st = shared.SETTINGS
+    bins = round(window_s / st.bin_s)
+    counts = np.zeros((chosen.size, drift.size, bins), dtype=np.int32)
+    which = np.minimum((d["time"] / st.bin_s).astype(int), bins - 1)
+    np.add.at(counts, (d["unit"], d["trial"], which), 1)
+    assert dec.tuning is not None and dec.grid is not None
+    full = tuned.log_likelihoods(dec.tuning, counts, st.bin_s)
+    m_right, m_left = dec.scale
+    z = (2.0 * tuned.ml_decode(dec.tuning, full) - (m_right + m_left)) / (m_right - m_left)
+    loglik = full.astype(np.float32)
+    halves: list[filtered.Trials | None] = []
+    for h in (0, 1):
+        mine = d["half"] == h
+        lags = projection.multi_lag_noise(z[mine], np.ones(z[mine].shape, dtype=bool),
+                                          bin_s=st.bin_s)  # fmt: skip
+        halves.append(
+            None
+            if lags["sigma"] is None
+            else filtered.Trials(
+                f"{run} half {h}", dec.grid, float(lags["sigma"]), [(loglik[mine], d["side"][mine])]
+            )
+        )
+    wells = json.loads((Path(root) / run / "wells_by_epoch.json").read_text(encoding="utf-8"))
+    for h in (0, 1):
+        last = wells[f"half{h}"]["rows"][-1]
+        entry: dict[str, Any] = {"route_b": {"epoch": last["epoch"], "stable": last["stable_z"],
+                                             "ridges": last["ridges_z"]}}  # fmt: skip
+        fit_on, score_on = halves[h], halves[1 - h]
+        if fit_on is None or score_on is None:
+            out[f"half{h}"] = entry | {"failure": "noise"}
+            continue
+        out[f"half{h}"] = entry | {"filter": _route_b_half(z[d["half"] == h], fit_on, score_on)}
+    return out
+
+
+def _route_b_half(
+    zs: npt.NDArray[np.float64], fit_on: filtered.Trials, score_on: filtered.Trials
+) -> dict[str, Any]:
+    """D-148's three shape classes fitted through the filter on one half and scored on the
+    other, started from the line fitted on the half's decoded pairs."""
+    st = shared.SETTINGS
+    now, after = zs[:, :-1].ravel(), zs[:, 1:].ravel()
+    k0 = -float(np.sum(now * (after - now)) / np.sum(now**2)) / st.bin_s
+    start = {"single_well": filtered.Model("single_well", k=k0),
+             "cue_driven": filtered.Model("cue_driven", k=k0, c=1.0)}  # fmt: skip
+    rivals, _ = filtered.fit_rivals([fit_on], start)
+    lo, hi = (float(v) for v in np.percentile(zs, [1, 99]))
+    models, info = filtered.fit_shapes([fit_on], COEFFICIENTS, lo=lo, hi=hi,
+                                       line_k=rivals["single_well"].k)  # fmt: skip
+    scored = filtered.score(models, score_on)
+    edf = info["edf"]
+    penalty = {r: float(edf["store"] - edf[r]) for r in ("single_well", "cue_driven")}
+    return {
+        "fixed_points": info["fixed_points"], "edf": edf, "sigma": fit_on.sigma,
+        "range": [lo, hi], "raw": {r: scored["store"] - scored[r] for r in penalty},
+        "penalised": {r: scored["store"] - scored[r] - penalty[r] for r in penalty},
+    }  # fmt: skip
+
+
+def stage_routeb(args: argparse.Namespace, commit: str) -> None:
+    """D-150: Route B's fitted stable points beside D-148's filter on the same sessions' trials."""
+    jobs = [(str(args.route_b), run, source) for run, source in ROUTE_B_FITS]
+    results = _pool(_route_b_job, jobs, args.jobs)
+    write("routeb", {"route_b_root": str(args.route_b), "results": results}, commit)
+    for r in results:
+        head = (f"{r['landscape']} k{r['cells']} s{r['sigma']:g} ({r['run'].split('/')[-1]}), "
+                f"truth {len(r['truth_stable'])} stable, rebuilt within "
+                f"{r['rebuilt_max_difference']:.1g}")  # fmt: skip
+        if r.get("failure"):
+            print(head + f": failed, {r['failure']}")
+            continue
+        print(head + f", drift rows match {r['drift_rows_match']}")
+        for h in (0, 1):
+            e = r[f"half{h}"]
+            rb = e["route_b"]
+            line = f"   half {h}: Route B {len(rb['stable'])} stable, {len(rb['ridges'])} ridges"
+            if "filter" in e:
+                fp = e["filter"]["fixed_points"]["store"]
+                pen = e["filter"]["penalised"]
+                line += (f"; filter store {len(fp['both stable'])} stable, "
+                         f"{len(fp['both unstable'])} unstable; held-out penalised margin over "
+                         f"single_well {pen['single_well']:.1f}, over cue_driven "
+                         f"{pen['cue_driven']:.1f}")  # fmt: skip
+            else:
+                line += f"; filter {e.get('failure')}"
+            print(line)
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -1070,6 +1220,7 @@ STAGES = {
     "filter_full": stage_filter_full,
     "warp": stage_warp,
     "shapes": stage_shapes,
+    "routeb": stage_routeb,
     "stage4": stage_stage4,
 }
 
@@ -1080,6 +1231,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=JOBS)
     ap.add_argument("--w", type=float, default=None)
     ap.add_argument("--toy", choices=("first", "monotone", "realistic"), default="first")
+    ap.add_argument("--route-b", type=Path, default=ROUTE_B_ROOT)
     args = ap.parse_args(argv)
     os.environ["TOY_V2"] = args.toy
     if args.stage == "stage4" and args.w is None:

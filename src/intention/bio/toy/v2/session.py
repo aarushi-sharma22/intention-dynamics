@@ -229,6 +229,7 @@ class Decoded:
     grid: Array | None = None  # the decode's grid in rescaled units, with ``emissions``
     loglik: npt.NDArray[np.float32] | None = None  # trials x bins x grid points
     kept: npt.NDArray[np.bool_] | None = None  # the cells that build the coordinate, by rule
+    tuning: tuned.Tuning | None = None  # the tuning curves on the grid, with ``emissions``
 
 
 def reversal(rate: Array) -> tuple[Array, Array]:
@@ -305,7 +306,7 @@ def decode(
     m_right, m_left = scale
     grid = (2.0 * curves.grid - (m_right + m_left)) / (m_right - m_left)
     return Decoded(z, train, drift_trials, starts, window, end, go, scale, grid,
-                   loglik.astype(np.float32), kept)  # fmt: skip
+                   loglik.astype(np.float32), kept, curves)  # fmt: skip
 
 
 def reading(dec: Decoded) -> dict[str, Any]:
