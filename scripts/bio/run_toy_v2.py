@@ -675,6 +675,79 @@ def pass_conditions(results: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+# --- filter, full version (D-144) --------------------------------------------------------
+
+COEFFICIENTS = 10  # the store's B-spline coefficients when fitted through the filter, its penalty
+
+
+def fit_trials(b: ss.Built, variant: str) -> filtered.Trials | str:
+    """The session's fitting trials for the grid filter: the fit half's recovery phases from
+    light off to the go cue and the undisturbed drift trials' last 600 ms of the delay, both at
+    full weight, since w has no role when the spline is fitted through the filter (D-145)."""
+    dec = b.decoded[variant]
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    assert dec.loglik is not None and dec.grid is not None
+    st = shared.SETTINGS
+    off = b.timing.light().off_s
+    recovery_cols = np.flatnonzero(
+        (dec.starts >= off - 1e-9) & (dec.starts + st.bin_s <= dec.go + 1e-9)
+    )
+    rows = b.halves["fit"]
+    window_cols = np.flatnonzero(dec.window)
+    groups = [
+        (dec.loglik[np.ix_(rows, recovery_cols)], b.side[rows]),
+        (dec.loglik[np.ix_(dec.drift_trials, window_cols)], b.side[dec.drift_trials]),
+    ]
+    return filtered.Trials(b.twin, dec.grid, float(lags["sigma"]), groups)
+
+
+def _filter_data_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
+    """One twin's fitting and scoring trials for the grid filter under one variant."""
+    session, name, setting, variant = job
+    twin = next(t for t in all_twins() if t.session == session)
+    cfg = config()
+    land = landscapes(a_start(), ss.chen_timing(twin), cfg)[name]
+    b = ss.build(twin, land, cfg, pushes()[setting], lam=knobs()[(session, name)],
+                 variants=(variant,), emissions=True)  # fmt: skip
+    return {"twin": session, "fit": fit_trials(b, variant), "score": score_trials(b, variant)}
+
+
+def filter_data(setting: str, name: str, variant: str, names: tuple[str, ...], jobs: int) -> Any:
+    usable = {b["twin"] for b in load(setting, name) if not isinstance(b[variant], str)}
+    todo = [(t, name, setting, variant) for t in names if t in usable]
+    got = _pool(_filter_data_job, todo, jobs)
+    return [g for g in got if not isinstance(g["fit"], str) and not isinstance(g["score"], str)]
+
+
+def stage_filter_time(args: argparse.Namespace, commit: str) -> None:
+    """The compute estimate for fitting the spline through the filter: one pooled evaluation of
+    the store's filter likelihood on the standard-task twins' fitting trials, timed."""
+    names = tuple(t.session for t in standard())
+    started = time.perf_counter()
+    data = filter_data("Li", "two_wells", "A", names, args.jobs)
+    built = time.perf_counter() - started
+    trials = [d["fit"] for d in data]
+    fits, _ = cheap_fits("Li", "two_wells", names)
+    start = fits[("A", 0.0)]["store"]
+    beta = np.zeros(COEFFICIENTS)
+    model = filtered.spline_model(beta, start.lo, start.hi)
+    times = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        filtered.pooled(model, trials)
+        times.append(time.perf_counter() - t0)
+    one = float(np.median(times))
+    pairs = sum(t.pairs for t in trials)
+    out = {"twins": len(trials), "pairs": pairs, "data_seconds": built, "evaluation_seconds": one,
+           "coefficients": COEFFICIENTS}  # fmt: skip
+    write("filter_time", out, commit)
+    print(json.dumps(out))
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -739,10 +812,19 @@ def stage_stage4(args: argparse.Namespace, commit: str) -> None:
         print(f"entry {e['setting']} {e['kind']} {e['size']}: {e['entry']}")
 
 
-STAGES = {"push": stage_push, "depth": stage_depth, "realism": stage_realism,
-          "calibrate": stage_calibrate,
-          "stage2": stage_stage2, "build": stage_build, "stage3": stage_stage3,
-          "check3": stage_check3, "filter": stage_filter, "stage4": stage_stage4}  # fmt: skip
+STAGES = {
+    "push": stage_push,
+    "depth": stage_depth,
+    "realism": stage_realism,
+    "calibrate": stage_calibrate,
+    "stage2": stage_stage2,
+    "build": stage_build,
+    "stage3": stage_stage3,
+    "check3": stage_check3,
+    "filter": stage_filter,
+    "filter_time": stage_filter_time,
+    "stage4": stage_stage4,
+}
 
 
 def main(argv: list[str] | None = None) -> int:
