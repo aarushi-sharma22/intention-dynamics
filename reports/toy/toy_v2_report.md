@@ -1,0 +1,234 @@
+# The v2 toy
+
+Nothing in this report is a result about mice. It describes a simulated brain built to Chen's measured properties and tests on it the instrument v2 will use. Nothing here is fitted on Chen.
+
+Built by `scripts/bio/build_toy_v2_report.py` from the records of `scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at 0ab0055, 0db0aca, 1fbb4d6, 38cfb3d, 485dfdc, 498a115, 57fa405, 5bbc876, 749a5c5, 78c0b2a, 98ce2d1, abf270a, d9105d8, e57bafd (#145). The decisions are D-139 to D-152 and the ledger's entries T-T18 to T-T32, T-L28, T-I30 and T-C17.
+
+## Three toys
+
+The first toy is the one the brief describes: v1's landscapes, v1's cue of 1, v1's cells with 30% bump cells, and each twin's own Chen sigma (D-139). Its two_wells keeps v1's shape, and two_wells_deepening does not run, since the depth input fitted to Inagaki's undisturbed selectivity landed on no deepening, which is two_wells itself (T-T20). The monotone toy is the first with every cell sigmoid or flat, the bump share given to the sigmoids, built to test whether the decoder's coordinate folding was the cause of the instrument's false win (D-147). The realistic toy keeps v1's cells and takes the flat-bottomed, steep-walled two_wells of the brief with a cue of 5 (D-149), the shape that keeps memory and a real multi-lag sigma, giving up a rising selectivity (T-T29). Stage 4 runs on the realistic toy.
+
+## The twins
+
+Each toy session is a twin of one Chen session: 133 of 135, 58 of them standard-task. Each twin takes from its session's rows of the nuisance table and the audit's record the median units recording, the undisturbed trials, the silenced trials by site, scaled by the share the exclusion rules leave, the split of units between the hemispheres, sigma, R and the light's onset, time at full power and ramp (`intention.bio.toy.v2.twins`). No processed file of Chen's is read. The two sessions without a twin have no sigma, since their multi-lag slope is not positive, and would have no fit under D-123: BAYLORGC12_2018_04_03 and BAYLORGC80_2019_07_11. One is a standard-task session, so the sizes are 20, 58 and 133 twins, not 20, 59 and 135, the 20 a seeded draw of the 58. R is matched per twin by one knob on the cells, which raises every baseline rate above one and lowers every tuning depth below it, by bisection to within 10% of the twin's R.
+
+R by percentile, Chen's sessions against the twins on two_wells, with the median ratio of reached to target R, the median training trials, Chen's being 97, and the median share of undisturbed trials correct. The other landscapes reach their targets alike.
+
+|  | 5th | 25th | median | 75th | 95th | reached / target | training | correct, median over twins |
+|---|---|---|---|---|---|---|---|---|
+| Chen's sessions | 0.103 | 0.314 | 0.54 | 1.11 | 3.96 |  |  |  |
+| the first toy's two_wells | 0.103 | 0.307 | 0.56 | 1.16 | 3.95 | 1.01 | 78 | 74% |
+| the monotone toy's two_wells | 0.109 | 0.316 | 0.578 | 1.06 | 3.9 | 1.00 | 78 | 74% |
+| the realistic toy's two_wells | 0.0963 | 0.305 | 0.553 | 1.11 | 3.92 | 0.99 | 93 | 94% |
+
+## The pull after blur, a consistency check
+
+For a still ball the decoded positions' variance does not change from bin to bin, so k - k_blur reduces to sigma^2 / (2 Var z) whatever the landscape, and both real datasets match that at the median, Chen 0.217 against 0.154 measured and Inagaki 0.242 against 0.246 (T-T18, D-139). The check filters no landscape. Chen's middle half is -0.106 to 0.372 per second.
+
+| toy | landscape | k - k_blur, median | sigma^2 / (2 Var z), median | inside Chen's middle half |
+|---|---|---|---|---|
+| first | two_wells | 0.22 | 0.257 | yes |
+| first | single_well | 0.558 | 0.709 | no |
+| first | cue_driven | -0.00482 | 0.127 | yes |
+| first | slope_barrier | 0.16 | 0.147 | yes |
+| first | line | 0.265 | 0.323 | yes |
+| realistic | two_wells | 0.0524 | 0.147 | yes |
+| realistic | single_well | 0.58 | 0.676 | no |
+| realistic | cue_driven | 0.0383 | 0.13 | yes |
+| realistic | slope_barrier | 0.178 | 0.209 | yes |
+| realistic | line | 0.252 | 0.336 | yes |
+
+single_well's pull lies outside Chen's range on both toys (T-T24).
+
+## The push, from what the papers report
+
+Under A the light pushes the ball, with a strength set so that the toy's two_wells reproduces the behaviour the papers state for silenced trials, each number quoted in the ledger (D-141): Li 2016's 51.4% correct on bilateral trials and 70.3% on one-sided ones (T-L28), Chen 2021's fall from 83.9% to 77.3% on one-sided trials (T-C17), and the fall at 0.3 mW in Inagaki 2019's Supplementary Table 2, a mean of 6.80 points over its 18 sessions (T-I30). Chen states no bilateral percent and no direction of bias, and Inagaki no one-sided experiment, so nothing is filled. On bilateral trials the push is a pull toward zero, since Li reports an inconsistent bias, and on one-sided trials a force toward the lick on the silenced side, the ipsilateral bias Li reports. Where a paper states a control, the fall from it is applied to the toy's own control. The Li setting and the Chen setting differ in the one-sided force.
+
+| toy | target | toy control | toy target | fitted | reached |
+|---|---|---|---|---|---|
+| first | Li bilateral | 72.5% | 51.4% | g = 6.44 | 51.4% |
+| first | Li one side | 72.5% | 70.3% | f = 0.78 | 70.3% |
+| first | Chen one side | 72.5% | 65.9% | f = 1.42 | 65.9% |
+| first | Inagaki bilateral | 68.2% | 61.4% | g = 1.82 | 61.4% |
+| realistic | Li bilateral | 82.9% | 51.4% | g = 18.58 | 51.4% |
+| realistic | Li one side | 82.9% | 70.3% | f = 2.78 | 70.3% |
+| realistic | Chen one side | 82.9% | 76.3% | f = 2.15 | 76.3% |
+| realistic | Inagaki bilateral | 79.2% | 72.4% | g = 3.62 | 72.4% |
+
+The realistic toy's undisturbed trials are 82.9% correct, near the mice's 83.9%, where the first toy's, with v1's shallow wells and Chen's sigma, are 72.5% (T-T21).
+
+## Each landscape's behaviour on silenced trials
+
+Percent correct from the side the ball ends on, pooled over the 133 twins, under each setting's push fitted on two_wells. A rival that cannot reproduce the papers' numbers is itself a result (D-142): cue_driven, whose cue holds the ball's side through the delay, stays near its control on bilateral trials on both toys, where the mice fell to chance.
+
+| toy | setting | landscape | control | bilateral | one side | ipsilateral | contralateral |
+|---|---|---|---|---|---|---|---|
+| first | Li | two_wells | 72.5 | 51.4 | 70.3 | 77.6 | 63 |
+| first | Li | single_well | 57.4 | 49.9 | 56.6 | 65.4 | 47.8 |
+| first | Li | cue_driven | 91.8 | 91.9 | 92.2 | 92.3 | 92 |
+| first | Li | slope_barrier | 68.2 | 54 | 67.2 | 73.1 | 61.3 |
+| first | Li | line | 69.1 | 50.5 | 66.8 | 75.8 | 57.7 |
+| first | Chen | two_wells | 72.5 | 51.4 | 65.9 | 79.6 | 52.1 |
+| first | Chen | single_well | 57.4 | 49.9 | 55 | 69.1 | 40.9 |
+| first | Chen | cue_driven | 91.8 | 91.9 | 92.1 | 92.4 | 91.7 |
+| first | Chen | slope_barrier | 68.2 | 54 | 65 | 75.6 | 54.4 |
+| first | Chen | line | 69.1 | 50.5 | 62.7 | 78.5 | 46.9 |
+| realistic | Li | two_wells | 82.9 | 51.4 | 70.3 | 86.3 | 54.2 |
+| realistic | Li | single_well | 63.7 | 49.6 | 55 | 74.8 | 35.1 |
+| realistic | Li | cue_driven | 91.9 | 91.7 | 91.9 | 92.5 | 91.4 |
+| realistic | Li | slope_barrier | 78.6 | 50.1 | 62.2 | 84.4 | 40 |
+| realistic | Li | line | 74.8 | 49.8 | 56.7 | 81.6 | 31.7 |
+| realistic | Chen | two_wells | 82.9 | 51.4 | 76.3 | 86.1 | 66.5 |
+| realistic | Chen | single_well | 63.7 | 49.6 | 57.5 | 73.9 | 41 |
+| realistic | Chen | cue_driven | 91.9 | 91.7 | 92 | 92.4 | 91.6 |
+| realistic | Chen | slope_barrier | 78.6 | 50.1 | 68.4 | 84.1 | 52.6 |
+| realistic | Chen | line | 74.8 | 49.8 | 62.2 | 81.1 | 43.3 |
+
+## Recovery under Inagaki's light, A against B
+
+On the first toy's 58 standard-task twins under Inagaki's trial, every silenced trial bilateral, A with the pull fitted to Inagaki's 0.3 mW fall and B with the ball unmoved (D-140). Recovery is timed from the end of full power to the first 50 ms bin at 80% of the undisturbed trials' value, signed as the v1 results note reads it, and by magnitude, averaged and per trial (D-141). Each cell is the mean over twins, its bootstrap standard error, and in brackets the twins that never recover. The v1 results note gives 0.199 ± 0.067 s at 0.2 mW and 0.265 ± 0.054 s at 0.3 mW on the registered fit half. B alone reproduces it on two_wells, so the recovery time is a fact about the opsin and the decoder (T-T19). Magnitude comes back within a bin or two on every landscape and under B, since the decode under suppression throws positions away from zero, so it is uninformative (T-T23).
+
+| landscape | variant | signed (s) | magnitude, averaged (s) | magnitude, per trial (s) |
+|---|---|---|---|---|
+| two_wells | A | 0.330 ± 0.034 (11) | 0.047 ± 0.008 (0) | 0.040 ± 0.004 (0) |
+| two_wells | B | 0.196 ± 0.019 (0) | 0.041 ± 0.006 (0) | 0.038 ± 0.004 (0) |
+| single_well | A | 0.468 ± 0.044 (6) | 0.033 ± 0.005 (0) | 0.029 ± 0.003 (0) |
+| single_well | B | 0.171 ± 0.021 (1) | 0.032 ± 0.004 (0) | 0.028 ± 0.002 (0) |
+| cue_driven | A | 0.314 ± 0.013 (0) | 0.090 ± 0.014 (0) | 0.057 ± 0.006 (0) |
+| cue_driven | B | 0.248 ± 0.010 (0) | 0.070 ± 0.011 (0) | 0.054 ± 0.006 (0) |
+| slope_barrier | A | 0.263 ± 0.021 (2) | 0.120 ± 0.019 (0) | 0.053 ± 0.007 (0) |
+| slope_barrier | B | 0.151 ± 0.011 (1) | 0.078 ± 0.012 (0) | 0.051 ± 0.006 (0) |
+| line | A | 0.435 ± 0.053 (14) | 0.061 ± 0.017 (0) | 0.036 ± 0.004 (0) |
+| line | B | 0.183 ± 0.018 (1) | 0.036 ± 0.005 (0) | 0.035 ± 0.004 (0) |
+
+v1's push of g = 4.7 on every site, re-read per trial on two_wells under Chen's light. A ball carried to the ridge falls into one well or the other, so signed selectivity often never returns while trials come back by magnitude.
+
+| variant | signed (s) | magnitude, averaged (s) | magnitude, per trial (s) | balls ending on the wrong side |
+|---|---|---|---|---|
+| A | 0.339 ± 0.051 (27) | 0.201 ± 0.032 (0) | 0.103 ± 0.010 (0) | 47% |
+| B | 0.110 ± 0.008 (2) | 0.070 ± 0.003 (0) | 0.074 ± 0.003 (0) | 30% |
+
+## The realistic toy's two_wells
+
+A realistic two_wells should give, under Inagaki's trial on the standard-task twins with their Chen sigmas, a rising undisturbed selectivity like Inagaki's, kept memory, at least 78.6% correct, Inagaki's 87.0% less one s.d., and a real multi-lag sigma, the ball's within 0.75 to 1.25 of the twin's (D-146). With each twin's Chen sigma, v1's quartic wells lose memory and their selectivity falls through the delay. Deep quartic wells keep memory but are so stiff that the ball's motion decorrelates within one bin. None of 192 flat-bottomed, steep-walled shapes gives all three, and no shape tried rises (T-T27 to T-T29). The toy gives up the rise (D-149).
+
+| shape | cue | selectivity error | correct | sigma ratio |
+|---|---|---|---|---|
+| v1 two_wells | 1 | 7.38 | 68.2% | 0.831 |
+| best shape, quartic | 0.3 | 0.84 | 55.0% | 0.23 |
+| shape and memory, quartic | 5 | 0.791 | 85.9% | 0.107 |
+| flat, memory and sigma, the v2 toy's two_wells | 5 | 8.64 | 79.2% | 0.748 |
+| flat, selectivity and sigma | 2 | 6.89 | 74.5% | 0.755 |
+| flat, least selectivity error | 5 | 5.49 | 72.2% | 0.416 |
+
+## The instrument, as it changed
+
+The instrument of D-132 fitted one spline drift across sessions on the decoded positions' pairs and scored it against single_well's -k z and cue_driven's -k (z - c side). On the first toy it beat single_well on single_well's own data and under B at every w, while on the true positions of the same twins it did not (T-T22). Entering twins from the sharpest R up did not remove it, nor did giving every model each session's blur pull.
+
+The store over single_well, Li setting, w = 0.3, standard-task twins:
+
+| landscape | positions | store over single_well |
+|---|---|---|
+| two_wells | decoded, A | 1768.7 (1172.3 to 2549.3) |
+| two_wells | decoded, A, blur given to every model | 882.5 (588.8 to 1213.5) |
+| two_wells | true, A | 393.4 (296.7 to 535.2) |
+| two_wells | decoded, B | 2082.4 (1403.3 to 2977.0) |
+| two_wells | decoded, B, blur given to every model | 1080.8 (713.1 to 1510.9) |
+| two_wells | true, B | 363.3 (286.0 to 465.6) |
+| single_well | decoded, A | 779.2 (530.5 to 1073.9) |
+| single_well | decoded, A, blur given to every model | 238.7 (157.0 to 321.6) |
+| single_well | true, A | 14.4 (-30.3 to 43.8) |
+| single_well | decoded, B | 785.8 (568.7 to 1075.4) |
+| single_well | decoded, B, blur given to every model | 238.8 (150.8 to 330.1) |
+| single_well | true, B | 24.0 (-0.1 to 46.1) |
+
+D-144 replaced it with a grid forward filter on the tuned decode's 401 positions, every model scored on the same emissions with each session's multi-lag sigma. Fitted on the decoded pairs, the rivals carried the blur in their parameters and failed everything. Fitted through the filter, the store still beat single_well on single_well's own data. A monotone toy failed the same way, and a check without a shape found the decoder's coordinate monotone but saturating at its edges, not folding as a cubic had suggested (T-T25, T-T26).
+
+Drift formulas fitted through the filter, Li setting:
+
+| toy | own data of | variant | over | store's margin |
+|---|---|---|---|---|
+| first | single_well | A | single_well | 351.3 (167.7 to 503.2) |
+| first | single_well | B | single_well | 485.4 (380.7 to 593.7) |
+| first | cue_driven | A | cue_driven | 327.5 (165.2 to 495.0) |
+| first | two_wells | A | single_well | 1276.3 (1087.6 to 1464.3) |
+| monotone | single_well | A | single_well | 391.8 (227.4 to 543.3) |
+| monotone | single_well | B | single_well | 465.9 (362.0 to 572.9) |
+| monotone | cue_driven | A | cue_driven | 198.6 (50.3 to 340.0) |
+| monotone | two_wells | A | single_well | 1317.7 (1149.0 to 1479.2) |
+
+D-148 then compared the number and kind of stable points: all three models B-splines on the same 10 coefficients, fitted through the filter, the store free, single_well falling, cue_driven falling on each cue side. A model's effective degrees of freedom are its distinct coefficient values, and the margin is reported raw and less the store's edf over the rival's. Against cue_driven that difference is negative, cue_driven's two sides holding more distinct coefficients than the store's one spline, and the comparison is not nested. Under D-152 the store passes only on both counts, its penalised margin over the best rival clear of zero and its fit holding two stable points with one unstable point between, inside the binned range. The reason is in the ledger (T-T30): a monotone change of coordinate preserves first-passage times exactly and fixed points exactly for the deterministic motion, and for the diffusion up to Ito's term, largest where the coordinate bends.
+
+The pass conditions under D-152, Li setting, the Chen setting alike: on single_well's and cue_driven's own data the store must not pass, and on two_wells under A it must (T-T31).
+
+| toy | own data of | variant | best rival | penalised margin | store's fit | slope turns | store passes |
+|---|---|---|---|---|---|---|---|
+| first | single_well | A | single_well | 16.2 (-18.7 to 48.8) | 1 stable, 0 unstable | 6 | no |
+| first | single_well | B | cue_driven | 104.9 (64.6 to 142.2) | 1 stable, 0 unstable | 3 | no |
+| first | cue_driven | A | cue_driven | -223.4 (-306.7 to -150.0) | 2 stable, 1 unstable | 5 | no |
+| first | two_wells | A | cue_driven | 252.5 (161.9 to 353.2) | 2 stable, 1 unstable | 2 | yes |
+| monotone | single_well | A | single_well | 5.1 (-1.8 to 12.8) | 1 stable, 0 unstable | 2 | no |
+| monotone | single_well | B | single_well | 1.9 (-5.8 to 9.5) | 1 stable, 0 unstable | 2 | no |
+| monotone | cue_driven | A | cue_driven | -269.1 (-361.7 to -164.7) | 2 stable, 1 unstable | 4 | no |
+| monotone | two_wells | A | cue_driven | 285.4 (184.5 to 378.4) | 2 stable, 1 unstable | 2 | yes |
+
+They hold on both toys. On the first toy's single_well data under B the margin alone was clear of zero while the store's fit held one stable point, which D-152's second count catches.
+
+## Route B, the second instrument
+
+Route B's fitted landscapes on the v1 toy sessions it was fitted on, read at their last epoch with no new fit, beside D-148's filter fitted on the same trials, each half's undisturbed drift trials in the last 600 ms, on Route B's own spikes, scored on the other half (D-150). Each session was rebuilt from its input's seeds with no difference from the input's true positions (T-T32).
+
+| session | half | true stable points | Route B | filter's store |
+|---|---|---|---|---|
+| two_wells, 10 cells, sigma 0.15, two_wells_t400_s0.15_g0_k10 | 0 | 2 | 1 | no sigma |
+| two_wells, 10 cells, sigma 0.15, two_wells_t400_s0.15_g0_k10 | 1 | 2 | 1 | no sigma |
+| single_well, 10 cells, sigma 0.15, single_well_t400_s0.15_g0_k10 | 0 | 1 | 1 | 2 |
+| single_well, 10 cells, sigma 0.15, single_well_t400_s0.15_g0_k10 | 1 | 1 | 1 | 2 |
+| cue_driven, 10 cells, sigma 0.15, cue_driven_t400_s0.15_g0_k10 | 0 | 0 | 0 | no sigma |
+| cue_driven, 10 cells, sigma 0.15, cue_driven_t400_s0.15_g0_k10 | 1 | 0 | 0 | no sigma |
+| slope_barrier, 10 cells, sigma 0.15, slope_barrier_t400_s0.15_g0_k10 | 0 | 1 | 1 | 2 |
+| slope_barrier, 10 cells, sigma 0.15, slope_barrier_t400_s0.15_g0_k10 | 1 | 1 | 1 | 2 |
+| line, 10 cells, sigma 0.15, line_t400_s0.15_g0_k10 | 0 | 0 | 2 | no sigma |
+| line, 10 cells, sigma 0.15, line_t400_s0.15_g0_k10 | 1 | 0 | 1 | no sigma |
+| two_wells_deepening, 10 cells, sigma 0.15, two_wells_deepening_t400_s0.15_g0_k10 | 0 | 2 | 1 | no sigma |
+| two_wells_deepening, 10 cells, sigma 0.15, two_wells_deepening_t400_s0.15_g0_k10 | 1 | 2 | 1 | no sigma |
+| two_wells, 15 cells, sigma 0.15, two_wells_t400_s0.15_g0_k15 | 0 | 2 | 1 | 2 |
+| two_wells, 15 cells, sigma 0.15, two_wells_t400_s0.15_g0_k15 | 1 | 2 | 1 | 2 |
+| single_well, 15 cells, sigma 0.15, single_well_t400_s0.15_g0_k15 | 0 | 1 | 1 | 2 |
+| single_well, 15 cells, sigma 0.15, single_well_t400_s0.15_g0_k15 | 1 | 1 | 1 | 1 |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g0_k100_nostop | 0 | 2 | 1 | no sigma |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g0_k100_nostop | 1 | 2 | 2 | no sigma |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g1_k100_nostop | 0 | 2 | 2 | no sigma |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g1_k100_nostop | 1 | 2 | 2 | no sigma |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g2_k100_nostop | 0 | 2 | 3 | 2 |
+| two_wells, 100 cells, sigma 0.15, two_wells_t400_s0.15_g2_k100_nostop | 1 | 2 | 2 | 2 |
+| two_wells, 100 cells, sigma 0.3, cpu_k100_e150 | 0 | 2 | 1 | no sigma |
+| two_wells, 100 cells, sigma 0.3, cpu_k100_e150 | 1 | 2 | 2 | no sigma |
+
+On single sessions at 10 to 15 cells the two mostly disagree, and at v1's sigma of 0.15 the filter often finds no multi-lag sigma on one half. They agree on two wells only at 100 cells.
+
+## Stage 4, the realistic toy at Chen's sizes
+
+Not yet run.
+
+## What v2 can take from this
+
+The weight w of undisturbed pairs. With the spline fitted through the filter, w has no role and is dropped, the fitting trials' recovery phases and undisturbed bins entering the likelihood at full weight (D-145).
+
+The reading error above which a session stays out. The entry rule on R is replaced by the measurement model, so there is no entry R (D-144). On decoded positions, entering twins from the sharpest R up did not remove the old instrument's false win, and the filter models each bin's measurement directly.
+
+The expected margin, the minimum pooled count and the yes or no wait for Stage 4.
+
+## Known limits
+
+- Nothing here is a result about mice, and nothing is fitted on Chen.
+- There is no rising selectivity through the delay, beside v1's no ramp: no shape tried gives Inagaki's rise together with kept memory and a real multi-lag sigma (T-T29).
+- The cells carry no non-selective ramp, there is no sequential activity, and spikes are independent given the ball's position, so there is no correlated noise, as in v1.
+- Every toy cell records every trial, while Chen's units record spans of trials.
+- The recovery number the toy is read against is Inagaki's, since Chen's has not been measured.
+- The light's timing is each twin's as rule C6 read it on Chen, with no measurement noise.
+- The push's one-sided strength is the same for both hemispheres, since no paper states them apart, and its direction is Li 2016's.
+- The decoder's coordinate is monotone but saturates at its edges. Fixed points survive a monotone change of coordinate exactly only for the deterministic motion, and for the diffusion up to Ito's term (T-T30).
+- Margin in position units depends on the coordinate, while lifetime does not (D-151).
+- The store holds single_well as a special case but not cue_driven, so the comparison with cue_driven is not nested and its edf difference is negative.
+- Twins whose decoded multi-lag slope is not positive have no sigma and drop out, as under D-123, more often on stiff landscapes.
