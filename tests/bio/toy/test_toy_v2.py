@@ -167,3 +167,23 @@ def test_the_monotone_test_passes_a_sigmoid_and_fails_a_bump() -> None:
     direction, share = ss.reversal(rate)
     assert list(direction[:2]) == [1.0, -1.0]
     assert share[0] < 1e-9 and share[1] < 1e-9 and share[2] > 0.9
+
+
+def test_the_store_passes_only_with_a_clear_margin_and_two_wells() -> None:
+    clear = {"best_rival": "single_well", "single_well": {"interval": [5.0, 9.0]}}
+    across = {"best_rival": "single_well", "single_well": {"interval": [-5.0, 9.0]}}
+    wells = {"both stable": [-1.0, 1.0], "both unstable": [0.0]}
+    one = {"both stable": [0.1], "both unstable": []}
+    assert filtered.store_passes(clear, wells)["passes"]
+    assert not filtered.store_passes(clear, one)["passes"]
+    assert not filtered.store_passes(across, wells)["passes"]
+
+
+def test_slope_turns_count_a_bend_that_adds_no_well() -> None:
+    beta = np.array([3.0, 2.0, 1.0, 1.5, 1.0, 0.0, -1.0, -2.0, -3.0, -4.0])
+    model = filtered.spline_model(beta, -1.5, 1.5)
+    assert filtered.slope_turns(model, -1.5, 1.5) == 2
+    points = filtered.fixed_points(model, -1.5, 1.5)
+    assert len(points["both stable"]) == 1  # the rise adds no well
+    line = filtered.spline_model(np.linspace(2, -2, 10), -1.5, 1.5)
+    assert filtered.slope_turns(line, -1.5, 1.5) == 0

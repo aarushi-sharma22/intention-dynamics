@@ -299,6 +299,7 @@ def fit_shapes(
                          "cue_driven right": falling(sides[0].x).tolist(),
                          "cue_driven left": falling(sides[1].x).tolist()},
         "fixed_points": {name: fixed_points(m, lo, hi) for name, m in models.items()},
+        "store_slope_turns": slope_turns(models["store"], lo, hi),
     }  # fmt: skip
     return models, info
 
@@ -333,3 +334,33 @@ def margins(
     out["best_rival"] = best
     out["clear_of_zero"] = out[best]["interval"][0] > 0
     return out
+
+
+# --- the pass rule (D-152) -----------------------------------------------------------------
+
+
+def slope_turns(model: Model, lo: float, hi: float) -> int:
+    """How often the spline's slope changes sign inside [lo, hi], a diagnostic for the report
+    and not for the rule: a plateau or a bend that adds no well shows as turns with no new
+    stable point."""
+    if model.tck is None:
+        return 0
+    z = np.linspace(lo, hi, 4001)
+    slope = np.asarray(splev(z, model.tck, der=1), dtype=float)
+    signs = np.sign(slope[np.abs(slope) > 1e-9 * max(1.0, float(np.abs(slope).max()))])
+    return int(np.sum(signs[1:] != signs[:-1]))
+
+
+def two_wells(points: dict[str, list[float]]) -> bool:
+    """Whether a side-blind fit holds exactly two stable points with one unstable point between
+    them, all inside its binned range, where ``fixed_points`` searches."""
+    stable, unstable = sorted(points["both stable"]), points["both unstable"]
+    return len(stable) == 2 and len(unstable) == 1 and stable[0] < unstable[0] < stable[1]
+
+
+def store_passes(margins: dict[str, Any], points: dict[str, list[float]]) -> dict[str, bool]:
+    """D-152: the store passes only on both counts, its penalised margin over the best rival
+    clear of zero and its fit holding two wells with a ridge between them."""
+    clear = bool(margins[margins["best_rival"]]["interval"][0] > 0)
+    wells = two_wells(points)
+    return {"clear_of_zero": clear, "two_wells": wells, "passes": clear and wells}

@@ -998,6 +998,52 @@ def stage_shapes(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(checks, indent=1))
 
 
+# --- the pass rule (D-152) -----------------------------------------------------------------
+
+
+def rule_conditions(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-148's four pass conditions under D-152, per setting: on single_well's own data under A
+    and under B and on cue_driven's the store does not pass, and on two_wells under A it does,
+    the store passing only with its penalised margin clear of zero and two wells in its fit."""
+    out: dict[str, Any] = {}
+    for r in results:
+        row = out.setdefault(r["setting"], {})
+        verdict = r["store"]["passes"]
+        if r["landscape"] == "single_well":
+            row[f"single_well {r['kind']}: the store does not pass"] = not verdict
+        elif r["landscape"] == "cue_driven" and r["kind"] == "A":
+            row["cue_driven: the store does not pass"] = not verdict
+        elif r["landscape"] == "two_wells" and r["kind"] == "A":
+            row["two_wells A: the store passes"] = verdict
+    for row in out.values():
+        row["all"] = all(row.values())
+    return out
+
+
+def stage_passrule(args: argparse.Namespace, commit: str) -> None:
+    """D-148's pass conditions read again under D-152 from the shape-class record, with the
+    store's slope turns as a diagnostic. No fit is run."""
+    results = []
+    for r in read("shapes")["results"]:
+        lo, hi = r["range"]
+        store = filtered.spline_model(np.asarray(r["fit"]["coefficients"]["store"]), lo, hi)
+        points = r["fit"]["fixed_points"]["store"]
+        verdict = filtered.store_passes(r["margins"], points)
+        results.append({"setting": r["setting"], "landscape": r["landscape"],
+                        "kind": r["kind"], "store": verdict, "fixed_points": points,
+                        "slope_turns": filtered.slope_turns(store, lo, hi),
+                        "margins": r["margins"]})  # fmt: skip
+    checks = rule_conditions(results)
+    write("passrule", {"source": _stem("shapes"), "results": results, "pass": checks}, commit)
+    for r in results:
+        v = r["store"]
+        print(f"{r['setting']} {r['landscape']} {r['kind']}: clear {v['clear_of_zero']}, two "
+              f"wells {v['two_wells']}, passes {v['passes']}; stable "
+              f"{len(r['fixed_points']['both stable'])}, unstable "
+              f"{len(r['fixed_points']['both unstable'])}, turns {r['slope_turns']}")  # fmt: skip
+    print(json.dumps(checks, indent=1))
+
+
 # --- Route B as the second instrument (D-150) ---------------------------------------------
 
 #: Route B's finished fits on v1's toy sessions (#115), each a run folder and its input under the
@@ -1221,6 +1267,7 @@ STAGES = {
     "warp": stage_warp,
     "shapes": stage_shapes,
     "routeb": stage_routeb,
+    "passrule": stage_passrule,
     "stage4": stage_stage4,
 }
 
