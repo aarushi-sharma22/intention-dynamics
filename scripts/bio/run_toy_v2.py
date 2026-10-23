@@ -1,0 +1,533 @@
+"""Run the v2 toy's stages (#145). Nothing here is a result about mice, and nothing reads Chen's
+processed files: the twins come from the nuisance table's and the audit's committed records.
+
+Each stage writes its record to reports/toy/runs/toy_v2_{stage}.json.gz and prints its table.
+
+- push: the light's push under variant A for each paper setting, fitted on two_wells over every
+  twin under its own light, and the bilateral pull under Inagaki's light for the recovery check,
+  fitted on the standard-task twins (``intention.bio.toy.v2.push``).
+- depth: a_start of the depth input, fitted to Inagaki's undisturbed selectivity in the v1 records.
+- calibrate: Stage 1, the R knob of every twin on every landscape, with the reading of its
+  undisturbed trials.
+- stage2: the landscapes against the real nuisance numbers: the pull as a consistency check, each
+  landscape's behaviour on silenced trials under each push setting against the papers, the
+  recovery under Inagaki's light with A and B, and v1's push of g = 4.7 re-read per trial.
+- build: every twin's session on every landscape under each push setting, both variants, cached
+  under outputs/toy/v2 for the next two stages.
+- stage3: the shared fit's weight w swept over 0, 0.1, 0.3 and 1 on the standard-task twins.
+- stage4: the path test at 20, 58 and 133 twins at the chosen w, the true-position ceiling, the
+  entry curve by R, and the per-session ridge count and k over k_blur for the record.
+
+    caffeinate -i uv run python scripts/bio/run_toy_v2.py push
+    caffeinate -i uv run python scripts/bio/run_toy_v2.py stage4 --w 0.1
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import pickle
+import sys
+import time
+from collections.abc import Callable, Sequence
+from concurrent.futures import ProcessPoolExecutor
+from functools import cache
+from typing import Any
+
+import numpy as np
+
+from intention.bio.data.format import git_commit
+from intention.bio.data.registry import REPO_ROOT
+from intention.bio.fit import blur
+from intention.bio.toy.config import ToyConfig, load_config
+from intention.bio.toy.landscapes import Landscape, make
+from intention.bio.toy.routes import projection, shared
+from intention.bio.toy.v2 import push, recovery, twins
+from intention.bio.toy.v2 import session as ss
+
+OUT = REPO_ROOT / "reports" / "toy" / "runs"
+CACHE = REPO_ROOT / "outputs" / "toy" / "v2"
+LANDSCAPES = ("two_wells", "single_well", "cue_driven", "slope_barrier", "line",
+              "two_wells_deepening")  # fmt: skip
+VARIANTS = ("A", "B")
+W_GRID = (0.0, 0.1, 0.3, 1.0)
+JOBS = 3
+SMALL = 20  # the smallest size, a seeded draw from the standard-task twins
+CHEN_MIDDLE = (-0.106, 0.372)  # Chen's interquartile range of k - k_blur (#138, ruling 3)
+DEPTH_GRID = tuple(round(0.05 * k, 2) for k in range(1, 21))
+
+#: Supplementary Table 2 of Inagaki 2019, columns N and O, "Peformance" on unperturbed trials
+#: and on 0.3 mW trials, for the 18 sessions that state both (T-I30).
+INAGAKI_TABLE_2 = (
+    ("HI124_020817", 95.1111111111111, 81.481481481481495),
+    ("HI124_020917", 98.734177215189902, 82.352941176470594),
+    ("HI125_022817", 90.434782608695699, 84.0),
+    ("HI125_030117", 93.913043478260903, 93.877551020408205),
+    ("HI125_030217", 94.584837545126405, 93.103448275862092),
+    ("HI125_030317", 92.96875, 88.235294117647101),
+    ("HI126_032117", 96.396396396396398, 92.452830188679201),
+    ("HI127_031317", 87.5, 85.714285714285694),
+    ("HI127_031417", 85.661764705882305, 77.272727272727309),
+    ("HI127_031517", 90.0, 85.714285714285694),
+    ("HI127_031617", 85.427135678391991, 72.727272727272691),
+    ("HI129_040417", 80.933852140077803, 72.093023255813904),
+    ("HI129_040517", 81.881533101045306, 74.242424242424192),
+    ("HI129_040617", 76.995305164319205, 66.6666666666667),
+    ("HI129_040717", 78.921568627450995, 63.636363636363605),
+    ("HI130_050817", 71.844660194174807, 78.571428571428598),
+    ("HI130_050917", 73.953488372093005, 66.6666666666667),
+    ("HI130_051217", 75.90361445783131, 70.0),
+)
+TARGETS = {
+    "Li bilateral": push.Target("Li 2016", "both", 51.4, None, "T-L28"),
+    "Li one side": push.Target("Li 2016", "one side", 70.3, None, "T-L28"),
+    "Chen one side": push.Target("Chen 2021", "one side", 77.3, 83.9, "T-C17"),
+    "Inagaki bilateral": push.Target(
+        "Inagaki 2019", "both",
+        float(np.mean([r[2] for r in INAGAKI_TABLE_2])),
+        float(np.mean([r[1] for r in INAGAKI_TABLE_2])), "T-I30",
+    ),
+}  # fmt: skip
+#: The two push settings: bilateral from Li 2016, the only paper that states a percent correct
+#: for it, and one-sided from Li 2016 or from Chen 2021, which disagree (#145).
+SETTINGS = {"Li": ("Li bilateral", "Li one side"), "Chen": ("Li bilateral", "Chen one side")}
+
+
+def config() -> ToyConfig:
+    return load_config()
+
+
+def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, Landscape]:
+    out = {name: make(name, cfg) for name in LANDSCAPES if name != "two_wells_deepening"}
+    out["two_wells_deepening"] = recovery.deepening(a_start, timing)
+    return out
+
+
+def write(stage: str, payload: Any, commit: str) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    with gzip.open(OUT / f"toy_v2_{stage}.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump({"revision": commit, **payload}, fh, default=_plain)
+
+
+def read(stage: str) -> dict[str, Any]:
+    with gzip.open(OUT / f"toy_v2_{stage}.json.gz", "rt", encoding="utf-8") as fh:
+        out: dict[str, Any] = json.load(fh)
+    return out
+
+
+def _plain(x: Any) -> Any:
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.floating):
+        return float(x)
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    raise TypeError(type(x))
+
+
+@cache
+def all_twins() -> list[twins.Twin]:
+    return twins.load()[0]
+
+
+def standard() -> list[twins.Twin]:
+    return [t for t in all_twins() if t.standard]
+
+
+def small_names() -> list[str]:
+    """The 20 standard-task twins of the smallest size, drawn with a recorded seed."""
+    names = sorted(t.session for t in standard())
+    rng = np.random.default_rng(ss.seed_of("sizes", SMALL))
+    return sorted(rng.choice(names, size=SMALL, replace=False).tolist())
+
+
+@cache
+def pushes() -> dict[str, ss.Push]:
+    record = read("push")
+    out = {
+        name: ss.Push(collapse=s["collapse"], force=s["force"])
+        for name, s in record["settings"].items()
+    }
+    out["Inagaki"] = ss.Push(**record["inagaki"]["push"])
+    return out
+
+
+def bilateral_only(twin: twins.Twin) -> dict[str, int]:
+    """Inagaki's silencing was bilateral, so under Inagaki's light every silenced trial is."""
+    return {"both": sum(twin.silenced.values())}
+
+
+def inagaki_timing(_: twins.Twin) -> ss.Timing:
+    return ss.INAGAKI
+
+
+def _pool(fn: Callable[[Any], Any], jobs: Sequence[Any], workers: int) -> list[Any]:
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(fn, jobs))
+
+
+# --- push ---------------------------------------------------------------------------------
+
+
+def _push_job(name: str) -> tuple[str, dict[str, Any]]:
+    cfg = config()
+    land = make("two_wells", cfg)
+    target = TARGETS[name]
+    if name == "Inagaki bilateral":
+        _, rec = push.fit(standard(), land, cfg, both=target, one_side=None,
+                          timing=inagaki_timing, sites=bilateral_only)  # fmt: skip
+    elif target.sites == "both":
+        _, rec = push.fit(all_twins(), land, cfg, both=target, one_side=None)
+    else:
+        _, rec = push.fit(all_twins(), land, cfg, both=None, one_side=target)
+    return name, rec
+
+
+def stage_push(args: argparse.Namespace, commit: str) -> None:
+    fitted = dict(_pool(_push_job, list(TARGETS), args.jobs))
+    settings = {}
+    for setting, (both, one) in SETTINGS.items():
+        g, f = fitted[both]["both"]["g"], fitted[one]["one side"]["f"]
+        settings[setting] = {
+            "collapse": {"left": 0.0, "right": 0.0, "both": g},
+            "force": {"left": -f, "right": f, "both": 0.0},
+            "targets": {"both": both, "one side": one},
+        }
+    g = fitted["Inagaki bilateral"]["both"]["g"]
+    inagaki = {"push": {"collapse": {"left": 0.0, "right": 0.0, "both": g},
+                        "force": {"left": 0.0, "right": 0.0, "both": 0.0}}}  # fmt: skip
+    targets = {k: vars(v) for k, v in TARGETS.items()}
+    write("push", {"targets": targets, "fits": fitted, "settings": settings,
+                   "inagaki": inagaki, "inagaki_table_2": INAGAKI_TABLE_2}, commit)  # fmt: skip
+    for name, rec in fitted.items():
+        key = "both" if "both" in rec else "one side"
+        r = rec[key]
+        strength = f"g {r['g']:.3f}" if key == "both" else f"f {r['f']:.3f}"
+        print(f"{name}: target {r['target']:.1f}% correct, toy control {rec['control']:.1f}%, "
+              f"{strength}, reached {r['reached']:.1f}%")  # fmt: skip
+
+
+# --- depth --------------------------------------------------------------------------------
+
+
+def stage_depth(args: argparse.Namespace, commit: str) -> None:
+    out = recovery.fit_depth(standard(), config(), DEPTH_GRID)
+    write("depth", out, commit)
+    for row in out["grid"]:
+        print(f"a_start {row['a_start']:.2f}  sse {row['sse']:.4f}")
+    print(f"chosen a_start {out['a_start']}")
+
+
+@cache
+def a_start() -> float:
+    return float(read("depth")["a_start"])
+
+
+# --- calibrate (Stage 1) ------------------------------------------------------------------
+
+
+def _calibrate_job(job: tuple[str, str]) -> dict[str, Any]:
+    session, name = job
+    twin = next(t for t in all_twins() if t.session == session)
+    cfg = config()
+    land = landscapes(a_start(), ss.chen_timing(twin), cfg)[name]
+    started = time.perf_counter()
+    got = ss.knob_for(twin, land, cfg)
+    return {
+        "twin": session, "landscape": name, "standard": twin.standard, "units": twin.units,
+        "undisturbed": twin.undisturbed, "silenced": twin.silenced, "sigma_true": twin.sigma,
+        "R_target": twin.R, "chen_training": twin.training, "chen_k_net": twin.k_net,
+        **got, "seconds": time.perf_counter() - started,
+    }  # fmt: skip
+
+
+def stage_calibrate(args: argparse.Namespace, commit: str) -> None:
+    jobs = [(t.session, name) for name in LANDSCAPES for t in all_twins()]
+    records = _pool(_calibrate_job, jobs, args.jobs)
+    write("calibrate", {"records": records}, commit)
+    for name in LANDSCAPES:
+        mine = [r for r in records if r["landscape"] == name]
+        ratio = [r["R"] / r["R_target"] for r in mine if r["R"]]
+        failed = sum(1 for r in mine if not r["R"])
+        print(
+            f"{name}: R reached / target median {np.median(ratio):.3f}, middle half "
+            f"{np.percentile(ratio, 25):.3f} to {np.percentile(ratio, 75):.3f}, failed {failed}"
+        )
+
+
+@cache
+def knobs() -> dict[tuple[str, str], float]:
+    return {(r["twin"], r["landscape"]): r["lam"] for r in read("calibrate")["records"]}
+
+
+# --- stage 2 ------------------------------------------------------------------------------
+
+
+def _behaviour_job(job: tuple[str, str]) -> dict[str, Any]:
+    setting, name = job
+    cfg = config()
+    land = landscapes(a_start(), ss.chen_timing(all_twins()[0]), cfg)[name]
+    p = pushes()[setting]
+    return {"setting": setting, "landscape": name,
+            "behaviour": push.behaviour(all_twins(), land, cfg, p)}  # fmt: skip
+
+
+def _recovery_job(job: tuple[str, str, str]) -> dict[str, Any]:
+    """One standard-task twin's recovery under Inagaki's light, or, with kind "v1 g", under
+    Chen's light with v1's pull of 4.7 on every site."""
+    session, name, kind = job
+    twin = next(t for t in all_twins() if t.session == session)
+    cfg = config()
+    lam = knobs()[(session, name)]
+    if kind == "inagaki":
+        land = landscapes(a_start(), ss.INAGAKI, cfg)[name]
+        b = ss.build(twin, land, cfg, pushes()["Inagaki"], lam=lam, timing=ss.INAGAKI,
+                     sites=bilateral_only(twin))  # fmt: skip
+    else:
+        land = landscapes(a_start(), ss.chen_timing(twin), cfg)[name]
+        v1 = ss.Push(collapse={"left": 4.7, "right": 4.7, "both": 4.7})
+        b = ss.build(twin, land, cfg, v1, lam=lam)
+    out: dict[str, Any] = {"twin": session, "landscape": name, "kind": kind}
+    full_end = b.timing.light().full_end_s
+    for v in VARIANTS:
+        dec = b.decoded[v]
+        if isinstance(dec, str):
+            out[v] = {"failure": dec}
+            continue
+        rows = {"silenced": np.flatnonzero(b.site > 0),
+                "bilateral": np.flatnonzero(b.site == ss.SITE_CODES["both"])}  # fmt: skip
+        out[v] = {
+            k: recovery.times(
+                dec.z, b.side, r, dec.drift_trials, starts=dec.starts, full_end=full_end
+            )
+            for k, r in rows.items()
+            if r.size
+        }
+        out[v]["R"] = ss.reading(dec)["R"]
+        out[v]["wrong_side"] = float(np.mean(b.lick[v][b.site > 0] != b.side[b.site > 0]))
+    return out
+
+
+def stage_stage2(args: argparse.Namespace, commit: str) -> None:
+    calibrated = read("calibrate")["records"]
+    pull = {}
+    for name in LANDSCAPES:
+        rows = [r for r in calibrated if r["landscape"] == name and r["reading"]]
+        k_net = np.array([r["reading"]["k_net"] for r in rows])
+        still = np.array([r["reading"]["still_ball"] for r in rows if r["reading"]["still_ball"]])
+        pull[name] = {
+            "twins": len(rows), "k_net_median": float(np.median(k_net)),
+            "still_ball_median": float(np.median(still)),
+            "inside_chen_middle": bool(CHEN_MIDDLE[0] <= np.median(k_net) <= CHEN_MIDDLE[1]),
+            "k_net_quartiles": np.percentile(k_net, [25, 75]).tolist(),
+        }  # fmt: skip
+    jobs = [(s, name) for s in SETTINGS for name in LANDSCAPES]
+    behaviour = _pool(_behaviour_job, jobs, args.jobs)
+    rec_jobs = [(t.session, name, "inagaki") for name in LANDSCAPES for t in standard()]
+    rec_jobs += [(t.session, "two_wells", "v1 g") for t in standard()]
+    recoveries = _pool(_recovery_job, rec_jobs, args.jobs)
+    write("stage2", {"pull": pull, "behaviour": behaviour, "recovery": recoveries}, commit)
+    for name, p in pull.items():
+        print(
+            f"pull {name}: k - k_blur median {p['k_net_median']:.3f}, sigma^2 / (2 Var z) "
+            f"{p['still_ball_median']:.3f}, inside Chen's middle half {p['inside_chen_middle']}"
+        )
+    for b in behaviour:
+        x = b["behaviour"]
+        print(
+            f"behaviour {b['setting']} {b['landscape']}: control {x['control']['correct']:.1f}, "
+            f"bilateral {x['both']['correct']:.1f}, one side {x['one side']['correct']:.1f} "
+            f"(ipsi {x['ipsilateral']['correct']:.1f}, contra {x['contralateral']['correct']:.1f})"
+        )
+
+
+# --- build --------------------------------------------------------------------------------
+
+
+def _build_job(job: tuple[str, str, str]) -> dict[str, Any]:
+    session, name, setting = job
+    twin = next(t for t in all_twins() if t.session == session)
+    cfg = config()
+    land = landscapes(a_start(), ss.chen_timing(twin), cfg)[name]
+    b = ss.build(twin, land, cfg, pushes()[setting], lam=knobs()[(session, name)])
+    out: dict[str, Any] = {"twin": session, "standard": twin.standard}
+    for v in VARIANTS:
+        for true in (False, True):
+            p = ss.paths(b, v, true)
+            out[f"{v}{' true' if true else ''}"] = p if isinstance(p, str) else _compact(p)
+        silenced = b.site > 0
+        out[f"{v} wrong side"] = float(np.mean(b.lick[v][silenced] != b.side[silenced]))
+    return out
+
+
+def _compact(p: shared.Paths) -> shared.Paths:
+    """The paths with positions in single precision, for the cache."""
+    return shared.Paths(**{**vars(p), "z": p.z.astype(np.float32)})
+
+
+def cache_path(setting: str, name: str) -> Any:
+    return CACHE / setting / f"{name}.pkl"
+
+
+def stage_build(args: argparse.Namespace, commit: str) -> None:
+    for setting in SETTINGS:
+        for name in LANDSCAPES:
+            started = time.perf_counter()
+            jobs = [(t.session, name, setting) for t in all_twins()]
+            built = _pool(_build_job, jobs, args.jobs)
+            cache_path(setting, name).parent.mkdir(parents=True, exist_ok=True)
+            with cache_path(setting, name).open("wb") as fh:
+                pickle.dump({"revision": commit, "sessions": built}, fh)
+            failed = {k: sum(1 for b in built if isinstance(b[k], str))
+                      for k in ("A", "B", "A true", "B true")}  # fmt: skip
+            print(f"built {setting} {name}: {len(built)} twins in "
+                  f"{time.perf_counter() - started:.0f} s, failures {failed}")  # fmt: skip
+
+
+def load(setting: str, name: str) -> list[dict[str, Any]]:
+    with cache_path(setting, name).open("rb") as fh:
+        out: list[dict[str, Any]] = pickle.load(fh)["sessions"]
+    return out
+
+
+def sessions(built: list[dict[str, Any]], kind: str, names: Sequence[str] | None) -> Any:
+    """The usable paths of one kind, A or B, decoded or true, for the twins ``names``."""
+    keep = None if names is None else set(names)
+    return [b[kind] for b in built if not isinstance(b[kind], str)
+            and (keep is None or b["twin"] in keep)]  # fmt: skip
+
+
+# --- stage 3 ------------------------------------------------------------------------------
+
+
+def _fit_job(job: tuple[str, str, str, float, str, tuple[str, ...] | None]) -> dict[str, Any]:
+    setting, name, kind, w, size, names = job
+    paths = sessions(load(setting, name), kind, names)
+    seed = ss.seed_of("bootstrap", setting, name, kind, size, w)
+    result = shared.run(paths, w, seed)
+    result.pop("scored", None)
+    return {"setting": setting, "landscape": name, "kind": kind, "w": w, "size": size,
+            "sessions": len(paths), **result}  # fmt: skip
+
+
+def _margin_line(r: dict[str, Any]) -> str:
+    if "margins" not in r:
+        return f"failed: {r.get('failure')}"
+    m = r["margins"]
+    sw, cd = m["single_well"], m["cue_driven"]
+    return (f"over single_well {sw['margin']:.1f} ({sw['interval'][0]:.1f} to "
+            f"{sw['interval'][1]:.1f}), over cue_driven {cd['margin']:.1f} ({cd['interval'][0]:.1f}"
+            f" to {cd['interval'][1]:.1f}), LR {m['likelihood_ratio_single_well']:.1f}, penalty "
+            f"{m['penalty']:.1f}")  # fmt: skip
+
+
+def stage_stage3(args: argparse.Namespace, commit: str) -> None:
+    names = tuple(t.session for t in standard())
+    jobs = [(s, name, v, w, "standard", names) for s in SETTINGS for name in LANDSCAPES
+            for v in VARIANTS for w in W_GRID]  # fmt: skip
+    results = _pool(_fit_job, jobs, args.jobs)
+    choice = {}
+    for s in SETTINGS:
+
+        def margin(v: str, w: float, s: str = s) -> float:
+            r = next(x for x in results if x["setting"] == s and x["landscape"] == "two_wells"
+                     and x["kind"] == v and x["w"] == w)  # fmt: skip
+            return float(r["margins"]["single_well"]["margin"]) if "margins" in r else np.nan
+
+        a_best = max(W_GRID, key=lambda w: margin("A", w))
+        b_best = min(W_GRID, key=lambda w: abs(margin("B", w)))
+        choice[s] = {"largest A margin": a_best, "B margin nearest zero": b_best,
+                     "agree": a_best == b_best}  # fmt: skip
+    write("stage3", {"results": results, "choice": choice}, commit)
+    for r in results:
+        print(f"{r['setting']} {r['landscape']} {r['kind']} w {r['w']}: {_margin_line(r)}")
+    print(json.dumps(choice))
+
+
+# --- stage 4 ------------------------------------------------------------------------------
+
+
+def _ridge_job(job: tuple[str, str]) -> list[dict[str, Any]]:
+    """v1's per-session fit on each standard-task twin's decode under A, for the record: whether
+    the store has a ridge inside its range, and k over k_blur."""
+    setting, name = job
+    keep = {t.session for t in standard()}
+    out = []
+    for b in load(setting, name):
+        p = b["A"]
+        if isinstance(p, str) or b["twin"] not in keep:
+            continue
+        recovery_rows = {int(r): p.off for r in p.fit_rows}
+        z = p.z.astype(float)
+        dyn = projection.fit_on_positions(
+            z, p.side, settings=shared.SETTINGS, train=np.zeros(0, np.int64),
+            drift_trials=p.drift_trials, window=p.window, starts=p.starts, go=p.go,
+            recovery=recovery_rows, noise_estimator="multi_lag",
+        )  # fmt: skip
+        if not dyn.ok:
+            out.append({"twin": b["twin"], "failure": dyn.failure})
+            continue
+        now, _ = blur.pairs(z, dyn, side=p.side, window=p.window, starts=p.starts, go=p.go,
+                            recovery=recovery_rows, bin_s=shared.SETTINGS.bin_s)  # fmt: skip
+        k_blur = blur.blur_slope(float(dyn.noise_lags["intercept"]) / 2, now, shared.SETTINGS.bin_s)
+        out.append({"twin": b["twin"], "ridge_inside": bool(dyn.ridges),
+                    "ratio": float(dyn.single_k) / k_blur})  # fmt: skip
+    return out
+
+
+def _entry_job(job: tuple[str, str, str, float, str]) -> dict[str, Any]:
+    setting, name, kind, w, size = job
+    names = None if size == "all" else tuple(t.session for t in standard())
+    paths = sessions(load(setting, name), kind, names)
+    curve = shared.entry_curve(paths, w, ss.seed_of("entry", setting, name, kind, size, w))
+    return {"setting": setting, "landscape": name, "kind": kind, "w": w, "size": size,
+            "curve": curve, "entry": shared.entry_value(curve)}  # fmt: skip
+
+
+def stage_stage4(args: argparse.Namespace, commit: str) -> None:
+    w = args.w
+    sizes = {"small": tuple(small_names()), "standard": tuple(t.session for t in standard()),
+             "all": None}  # fmt: skip
+    kinds = [f"{v}{t}" for v in VARIANTS for t in ("", " true")]
+    jobs = [(s, name, k, w, size, names) for s in SETTINGS for name in LANDSCAPES
+            for k in kinds for size, names in sizes.items()]  # fmt: skip
+    results = _pool(_fit_job, jobs, args.jobs)
+    entry_jobs = [(s, "two_wells", v, w, size) for s in SETTINGS for v in VARIANTS
+                  for size in ("standard", "all")]  # fmt: skip
+    entries = _pool(_entry_job, entry_jobs, args.jobs)
+    ridges = dict(zip([f"{s} {n}" for s in SETTINGS for n in ("two_wells", "single_well")],
+                      _pool(_ridge_job, [(s, n) for s in SETTINGS
+                                         for n in ("two_wells", "single_well")], args.jobs),
+                      strict=True))  # fmt: skip
+    write("stage4", {"w": w, "sizes": {k: v for k, v in sizes.items() if v}, "results": results,
+                     "entry": entries, "ridges": ridges}, commit)  # fmt: skip
+    for r in results:
+        print(f"{r['setting']} {r['landscape']} {r['kind']} {r['size']} ({r['sessions']}): "
+              f"{_margin_line(r)}")  # fmt: skip
+    for e in entries:
+        print(f"entry {e['setting']} {e['kind']} {e['size']}: {e['entry']}")
+
+
+STAGES = {"push": stage_push, "depth": stage_depth, "calibrate": stage_calibrate,
+          "stage2": stage_stage2, "build": stage_build, "stage3": stage_stage3,
+          "stage4": stage_stage4}  # fmt: skip
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("stage", choices=list(STAGES))
+    ap.add_argument("--jobs", type=int, default=JOBS)
+    ap.add_argument("--w", type=float, default=None)
+    args = ap.parse_args(argv)
+    if args.stage == "stage4" and args.w is None:
+        ap.error("stage4 needs --w, the weight stage3 chose")
+    commit = git_commit(REPO_ROOT)
+    started = time.perf_counter()
+    STAGES[args.stage](args, commit)
+    print(f"{args.stage} took {time.perf_counter() - started:.0f} s at {commit[:7]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
