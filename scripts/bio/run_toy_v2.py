@@ -209,7 +209,7 @@ def _pool(fn: Callable[[Any], Any], jobs: Sequence[Any], workers: int) -> list[A
 
 def _push_job(name: str) -> tuple[str, dict[str, Any]]:
     cfg = config()
-    land = make("two_wells", cfg)
+    land = landscapes(a_start(), ss.INAGAKI, cfg)["two_wells"]  # the toy's own two_wells
     target = TARGETS[name]
     if name == "Inagaki bilateral":
         _, rec = push.fit(standard(), land, cfg, both=target, one_side=None,
