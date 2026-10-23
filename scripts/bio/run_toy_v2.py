@@ -224,6 +224,15 @@ def a_start() -> float:
     return float(read("depth")["a_start"])
 
 
+@cache
+def active() -> tuple[str, ...]:
+    """The landscapes that run. When the depth input's fit lands on a_start = a_end, no
+    deepening, two_wells_deepening is two_wells itself and does not run twice."""
+    if a_start() >= 1.0:
+        return tuple(n for n in LANDSCAPES if n != "two_wells_deepening")
+    return LANDSCAPES
+
+
 # --- calibrate (Stage 1) ------------------------------------------------------------------
 
 
@@ -243,10 +252,10 @@ def _calibrate_job(job: tuple[str, str]) -> dict[str, Any]:
 
 
 def stage_calibrate(args: argparse.Namespace, commit: str) -> None:
-    jobs = [(t.session, name) for name in LANDSCAPES for t in all_twins()]
+    jobs = [(t.session, name) for name in active() for t in all_twins()]
     records = _pool(_calibrate_job, jobs, args.jobs)
     write("calibrate", {"records": records}, commit)
-    for name in LANDSCAPES:
+    for name in active():
         mine = [r for r in records if r["landscape"] == name]
         ratio = [r["R"] / r["R_target"] for r in mine if r["R"]]
         failed = sum(1 for r in mine if not r["R"])
@@ -312,7 +321,7 @@ def _recovery_job(job: tuple[str, str, str]) -> dict[str, Any]:
 def stage_stage2(args: argparse.Namespace, commit: str) -> None:
     calibrated = read("calibrate")["records"]
     pull = {}
-    for name in LANDSCAPES:
+    for name in active():
         rows = [r for r in calibrated if r["landscape"] == name and r["reading"]]
         k_net = np.array([r["reading"]["k_net"] for r in rows])
         still = np.array([r["reading"]["still_ball"] for r in rows if r["reading"]["still_ball"]])
@@ -322,9 +331,9 @@ def stage_stage2(args: argparse.Namespace, commit: str) -> None:
             "inside_chen_middle": bool(CHEN_MIDDLE[0] <= np.median(k_net) <= CHEN_MIDDLE[1]),
             "k_net_quartiles": np.percentile(k_net, [25, 75]).tolist(),
         }  # fmt: skip
-    jobs = [(s, name) for s in SETTINGS for name in LANDSCAPES]
+    jobs = [(s, name) for s in SETTINGS for name in active()]
     behaviour = _pool(_behaviour_job, jobs, args.jobs)
-    rec_jobs = [(t.session, name, "inagaki") for name in LANDSCAPES for t in standard()]
+    rec_jobs = [(t.session, name, "inagaki") for name in active() for t in standard()]
     rec_jobs += [(t.session, "two_wells", "v1 g") for t in standard()]
     recoveries = _pool(_recovery_job, rec_jobs, args.jobs)
     write("stage2", {"pull": pull, "behaviour": behaviour, "recovery": recoveries}, commit)
@@ -372,7 +381,7 @@ def cache_path(setting: str, name: str) -> Any:
 
 def stage_build(args: argparse.Namespace, commit: str) -> None:
     for setting in SETTINGS:
-        for name in LANDSCAPES:
+        for name in active():
             started = time.perf_counter()
             jobs = [(t.session, name, setting) for t in all_twins()]
             built = _pool(_build_job, jobs, args.jobs)
@@ -424,7 +433,7 @@ def _margin_line(r: dict[str, Any]) -> str:
 
 def stage_stage3(args: argparse.Namespace, commit: str) -> None:
     names = tuple(t.session for t in standard())
-    jobs = [(s, name, v, w, "standard", names) for s in SETTINGS for name in LANDSCAPES
+    jobs = [(s, name, v, w, "standard", names) for s in SETTINGS for name in active()
             for v in VARIANTS for w in W_GRID]  # fmt: skip
     results = _pool(_fit_job, jobs, args.jobs)
     choice = {}
@@ -490,7 +499,7 @@ def stage_stage4(args: argparse.Namespace, commit: str) -> None:
     sizes = {"small": tuple(small_names()), "standard": tuple(t.session for t in standard()),
              "all": None}  # fmt: skip
     kinds = [f"{v}{t}" for v in VARIANTS for t in ("", " true")]
-    jobs = [(s, name, k, w, size, names) for s in SETTINGS for name in LANDSCAPES
+    jobs = [(s, name, k, w, size, names) for s in SETTINGS for name in active()
             for k in kinds for size, names in sizes.items()]  # fmt: skip
     results = _pool(_fit_job, jobs, args.jobs)
     entry_jobs = [(s, "two_wells", v, w, size) for s in SETTINGS for v in VARIANTS
