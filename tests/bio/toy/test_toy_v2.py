@@ -157,3 +157,13 @@ def test_the_filter_prefers_the_drift_that_moved_the_ball() -> None:
     right = filtered.log_likelihood(filtered.Model("single_well", k=3.0), trials)
     wrong = filtered.log_likelihood(filtered.Model("single_well", k=0.0), trials)
     assert right > wrong
+
+
+def test_the_monotone_test_passes_a_sigmoid_and_fails_a_bump() -> None:
+    x = np.linspace(-1.5, 1.5, 401)
+    rate = np.vstack(
+        [5 + 4 * np.tanh(3 * x), 5 - 4 * np.tanh(2 * x), 2 + 6 * np.exp(-(x**2) / 0.1)]
+    )
+    direction, share = ss.reversal(rate)
+    assert list(direction[:2]) == [1.0, -1.0]
+    assert share[0] < 1e-9 and share[1] < 1e-9 and share[2] > 0.9

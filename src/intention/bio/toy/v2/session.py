@@ -228,6 +228,31 @@ class Decoded:
     scale: tuple[float, float]
     grid: Array | None = None  # the decode's grid in rescaled units, with ``emissions``
     loglik: npt.NDArray[np.float32] | None = None  # trials x bins x grid points
+    kept: npt.NDArray[np.bool_] | None = None  # the cells that build the coordinate, by rule
+
+
+def reversal(rate: Array) -> tuple[Array, Array]:
+    """Each tuning curve's direction along the grid, the sign of its last value less its first,
+    and its largest reversal against that direction as a share of its range, rows of ``rate``
+    being cells. A curve with no range has no reversal."""
+    direction = np.sign(rate[:, -1] - rate[:, 0])
+    rising = rate * np.where(direction < 0, -1.0, 1.0)[:, None]
+    drawdown = (np.maximum.accumulate(rising, axis=1) - rising).max(axis=1)
+    span = rate.max(axis=1) - rate.min(axis=1)
+    share: Array = np.divide(drawdown, span, out=np.zeros_like(span), where=span > 0)
+    return direction, share
+
+
+def monotone_cells(
+    curves: tuned.Tuning, weights: Array, threshold: float
+) -> tuple[npt.NDArray[np.bool_], Array, Array]:
+    """The monotone rule (#145, the ruling on the fold): a cell builds the coordinate when its
+    tuning along the projection reverses by no more than ``threshold`` of its range and its
+    coding-direction weight has the sign of its direction. A sign-matched sum of monotone
+    functions is monotone, so the coordinate those cells build cannot fold (T-T26)."""
+    direction, share = reversal(curves.rate)
+    keep = (share <= threshold) & (direction * weights > 0)
+    return keep, direction, share
 
 
 def decode(
@@ -239,6 +264,7 @@ def decode(
     go: float,
     split_seed: int,
     emissions: bool = False,
+    threshold: float | None = None,
 ) -> Decoded | str:
     """The nuisance table's decode of base-bin counts, or the name of the step that failed. With
     ``emissions`` it keeps each bin's Poisson log-likelihood on the decode's grid and the grid in
@@ -255,20 +281,30 @@ def decode(
     projected = projection._project(rates, side, train, window, end)
     if isinstance(projected, str):
         return projected
-    _, z_proj, _ = projected
+    weights, z_proj, _ = projected
     cols = np.flatnonzero(starts + st.bin_s <= go + 1e-9)
     curves = tuned.tuning_curves(binned, z_proj, train, cols, bin_s=st.bin_s)
+    kept: npt.NDArray[np.bool_] | None = None
+    if threshold is not None:
+        kept, _, _ = monotone_cells(curves, weights, threshold)
+        if not kept.any():
+            return "no monotone cell"
+        rebuilt = projection._project(rates[kept], side, train, window, end)
+        if isinstance(rebuilt, str):
+            return rebuilt
+        _, z_proj, _ = rebuilt
+        curves = tuned.tuning_curves(binned, z_proj, train, cols, bin_s=st.bin_s)
     loglik = tuned.log_likelihoods(curves, binned, st.bin_s)
     ml = tuned.ml_decode(curves, loglik)
     z, scale = _rescale(ml, end, side, train)
     if not np.all(np.isfinite(z)):
         return "rescaling"
     if not emissions:
-        return Decoded(z, train, drift_trials, starts, window, end, go, scale)
+        return Decoded(z, train, drift_trials, starts, window, end, go, scale, kept=kept)
     m_right, m_left = scale
     grid = (2.0 * curves.grid - (m_right + m_left)) / (m_right - m_left)
     return Decoded(z, train, drift_trials, starts, window, end, go, scale, grid,
-                   loglik.astype(np.float32))  # fmt: skip
+                   loglik.astype(np.float32), kept)  # fmt: skip
 
 
 def reading(dec: Decoded) -> dict[str, Any]:
@@ -426,6 +462,7 @@ def build(
     sites: dict[str, int] | None = None,
     variants: tuple[str, ...] = ("A", "B"),
     emissions: bool = False,
+    threshold: float | None = None,
 ) -> Built:
     """The twin's session on ``landscape`` under each variant at knob ``lam``. ``timing`` and
     ``sites`` replace Chen's light and the twin's silenced trials, as the recovery check does
@@ -449,7 +486,8 @@ def build(
     for v in variants:
         base = counts(tuned_cells, z[v], left, site, light)
         decoded[v] = decode(base, side, correct, site > 0, go=timing.go,
-                            split_seed=seeds["training"], emissions=emissions)  # fmt: skip
+                            split_seed=seeds["training"], emissions=emissions,
+                            threshold=threshold)  # fmt: skip
     ok = [d for d in decoded.values() if not isinstance(d, str)]
     return Built(
         twin=twin.session,
