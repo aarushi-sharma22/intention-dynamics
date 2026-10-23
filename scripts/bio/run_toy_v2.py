@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import pickle
 import sys
 import time
@@ -94,8 +95,20 @@ TARGETS = {
 SETTINGS = {"Li": ("Li bilateral", "Li one side"), "Chen": ("Li bilateral", "Chen one side")}
 
 
+def toy() -> str:
+    """The toy's version, "first" as stage 3 found it or "realistic" with its cue and depth
+    input fitted to Inagaki's rising selectivity (D-146). Set by --toy, read by every worker."""
+    return os.environ.get("TOY_V2", "first")
+
+
+@cache
 def config() -> ToyConfig:
-    return load_config()
+    """v1's configuration, with the realistic toy's fitted cue."""
+    cfg = load_config()
+    if toy() == "realistic":
+        trial = cfg.trial.model_copy(update={"cue_c0": float(read("realism")["cue"])})
+        cfg = cfg.model_copy(update={"trial": trial})
+    return cfg
 
 
 def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, Landscape]:
@@ -104,14 +117,18 @@ def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, L
     return out
 
 
+def _stem(stage: str) -> str:
+    return f"toy_v2_{stage}" if toy() == "first" else f"toy_v2_{toy()}_{stage}"
+
+
 def write(stage: str, payload: Any, commit: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT / f"toy_v2_{stage}.json.gz", "wt", encoding="utf-8") as fh:
-        json.dump({"revision": commit, **payload}, fh, default=_plain)
+    with gzip.open(OUT / f"{_stem(stage)}.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump({"revision": commit, "toy": toy(), **payload}, fh, default=_plain)
 
 
 def read(stage: str) -> dict[str, Any]:
-    with gzip.open(OUT / f"toy_v2_{stage}.json.gz", "rt", encoding="utf-8") as fh:
+    with gzip.open(OUT / f"{_stem(stage)}.json.gz", "rt", encoding="utf-8") as fh:
         out: dict[str, Any] = json.load(fh)
     return out
 
@@ -221,7 +238,46 @@ def stage_depth(args: argparse.Namespace, commit: str) -> None:
 
 @cache
 def a_start() -> float:
-    return float(read("depth")["a_start"])
+    return float(read("depth" if toy() == "first" else "realism")["a_start"])
+
+
+# --- realism ------------------------------------------------------------------------------
+
+CUE_GRID = tuple(round(0.1 * k, 1) for k in range(1, 11))
+
+
+def _realism_job(job: tuple[float, float]) -> dict[str, Any]:
+    """The toy's undisturbed selectivity under Inagaki's trial at cue strength c0 and depth input
+    a_start, against Inagaki's, on the ball itself (D-146)."""
+    cue, depth = job
+    base = load_config()
+    cfg = base.model_copy(update={"trial": base.trial.model_copy(update={"cue_c0": cue})})
+    target, _ = recovery.inagaki_selectivity()
+    mine, _ = recovery.toy_selectivity(standard(), recovery.deepening(depth, ss.INAGAKI), cfg)
+    return {"cue": cue, "a_start": depth, "sse": float(np.sum((mine - target) ** 2)),
+            "curve": mine.tolist()}  # fmt: skip
+
+
+def stage_realism(args: argparse.Namespace, commit: str) -> None:
+    """The cue c0 and the depth input a_start fitted together so that the toy's undisturbed
+    selectivity rises through the delay as Inagaki's does, a_start = 1 being no deepening."""
+    if toy() != "realistic":
+        raise SystemExit("realism fits the realistic toy, run it with --toy realistic")
+    jobs = [(c, a) for c in CUE_GRID for a in DEPTH_GRID]
+    grid = _pool(_realism_job, jobs, args.jobs)
+    best = min(grid, key=lambda r: r["sse"])
+    plain = min((r for r in grid if r["a_start"] >= 1.0), key=lambda r: r["sse"])
+    target, at = recovery.inagaki_selectivity()
+    write("realism", {"cue": best["cue"], "a_start": best["a_start"], "grid": grid,
+                      "best_without_depth": plain, "target": target.tolist(),
+                      "from_delay_start_s": at.tolist()}, commit)  # fmt: skip
+    print(
+        f"chosen cue {best['cue']}, a_start {best['a_start']}, sse {best['sse']:.3f}; "
+        f"without depth: cue {plain['cue']}, sse {plain['sse']:.3f}"
+    )
+    print("delay s  inagaki  toy")
+    for k in range(0, len(target), 4):
+        print(f"{at[k]:6.2f}  {target[k]:7.3f}  {best['curve'][k]:7.3f}")
 
 
 @cache
@@ -376,7 +432,8 @@ def _compact(p: shared.Paths) -> shared.Paths:
 
 
 def cache_path(setting: str, name: str) -> Any:
-    return CACHE / setting / f"{name}.pkl"
+    root = CACHE if toy() == "first" else CACHE / toy()
+    return root / setting / f"{name}.pkl"
 
 
 def stage_build(args: argparse.Namespace, commit: str) -> None:
@@ -565,7 +622,8 @@ def stage_stage4(args: argparse.Namespace, commit: str) -> None:
         print(f"entry {e['setting']} {e['kind']} {e['size']}: {e['entry']}")
 
 
-STAGES = {"push": stage_push, "depth": stage_depth, "calibrate": stage_calibrate,
+STAGES = {"push": stage_push, "depth": stage_depth, "realism": stage_realism,
+          "calibrate": stage_calibrate,
           "stage2": stage_stage2, "build": stage_build, "stage3": stage_stage3,
           "check3": stage_check3, "stage4": stage_stage4}  # fmt: skip
 
@@ -575,7 +633,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("stage", choices=list(STAGES))
     ap.add_argument("--jobs", type=int, default=JOBS)
     ap.add_argument("--w", type=float, default=None)
+    ap.add_argument("--toy", choices=("first", "realistic"), default="first")
     args = ap.parse_args(argv)
+    os.environ["TOY_V2"] = args.toy
     if args.stage == "stage4" and args.w is None:
         ap.error("stage4 needs --w, the weight stage3 chose")
     commit = git_commit(REPO_ROOT)
