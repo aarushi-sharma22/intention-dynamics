@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from intention.bio.toy.config import ToyConfig
@@ -123,3 +125,12 @@ def test_weight_zero_leaves_out_the_undisturbed_pairs() -> None:
     none, *_ = shared.pairs(p, 0.0)
     some, *_ = shared.pairs(p, 0.3)
     assert some.size == none.size + 40 * (int(p.window.sum()) - 1)
+
+
+def test_the_blur_check_gives_every_model_its_session_s_pull() -> None:
+    p = replace(_paths(1.0, 0, "s"), R=0.05)
+    pull, middle = shared.blur_pull(p, 0.3)
+    now, *_ = shared.pairs(p, 0.3)
+    assert np.isclose(pull, 0.05 / np.var(now, ddof=1)) and np.isclose(middle, now.mean())
+    out = shared.run([p, replace(_paths(1.0, 1, "t"), R=0.05)], 0.3, seed=1, blur=True)
+    assert out["blur"] and out["margins"]["penalty"] == out["edf"]

@@ -454,6 +454,53 @@ def stage_stage3(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(choice))
 
 
+# --- check3 -------------------------------------------------------------------------------
+
+CHECK_W = 0.3  # the weight at which stage 3's false win was first checked (T-T22)
+
+
+def _check_job(job: tuple[str, str, str, bool]) -> dict[str, Any]:
+    """The shared fit on the standard-task twins at CHECK_W, plain or with every session's blur
+    pull given to every model."""
+    setting, name, kind, with_blur = job
+    names = {t.session for t in standard()}
+    paths = sessions(load(setting, name), kind, tuple(names))
+    seed = ss.seed_of("check3", setting, name, kind, with_blur)
+    result = shared.run(paths, CHECK_W, seed, blur=with_blur)
+    scored = result.pop("scored", [])
+    pairs = sum(x["pairs"] for x in scored)
+    return {"setting": setting, "landscape": name, "kind": kind, "blur": with_blur,
+            "sessions": len(paths), "pairs": pairs, **result}  # fmt: skip
+
+
+def stage_check3(args: argparse.Namespace, commit: str) -> None:
+    """Stage 3's checks through the runner (T-T22): decoded against true positions, the entry
+    curve by R on single_well's and two_wells' own data, and the blur pull given to every
+    model, on the sessions stage 3 used."""
+    kinds = [f"{v}{t}" for v in VARIANTS for t in ("", " true")]
+    jobs = [(s, name, k, b) for s in SETTINGS for name in active() for k in kinds
+            for b in (False, True) if not (b and k.endswith("true"))]  # fmt: skip
+    results = _pool(_check_job, jobs, args.jobs)
+    entry_jobs = [(s, name, "A", CHECK_W, "standard") for s in SETTINGS
+                  for name in ("single_well", "two_wells")]  # fmt: skip
+    entries = _pool(_entry_job, entry_jobs, args.jobs)
+    write("check3", {"w": CHECK_W, "results": results, "entry": entries}, commit)
+    for r in results:
+        print(f"{r['setting']} {r['landscape']} {r['kind']}{' blur' if r['blur'] else ''}: "
+              f"{_margin_line(r)}")  # fmt: skip
+    for e in entries:
+        first = e["curve"][0]
+        print(
+            f"entry {e['setting']} {e['landscape']}: at {first['sessions']} twins, R up to "
+            f"{first['R']:.3f}, over single_well {_margin(first)}; entry {e['entry']}"
+        )
+
+
+def _margin(c: dict[str, Any]) -> str:
+    x = c["single_well"]
+    return f"{x['margin']:.1f} ({x['interval'][0]:.1f} to {x['interval'][1]:.1f})"
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -520,7 +567,7 @@ def stage_stage4(args: argparse.Namespace, commit: str) -> None:
 
 STAGES = {"push": stage_push, "depth": stage_depth, "calibrate": stage_calibrate,
           "stage2": stage_stage2, "build": stage_build, "stage3": stage_stage3,
-          "stage4": stage_stage4}  # fmt: skip
+          "check3": stage_check3, "stage4": stage_stage4}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> int:
