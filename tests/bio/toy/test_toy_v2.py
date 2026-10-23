@@ -8,7 +8,7 @@ import numpy as np
 
 from intention.bio.toy.config import ToyConfig
 from intention.bio.toy.landscapes import make
-from intention.bio.toy.routes import shared
+from intention.bio.toy.routes import filtered, shared, tuned
 from intention.bio.toy.v2 import push, recovery, twins
 from intention.bio.toy.v2 import session as ss
 
@@ -134,3 +134,26 @@ def test_the_blur_check_gives_every_model_its_session_s_pull() -> None:
     assert np.isclose(pull, 0.05 / np.var(now, ddof=1)) and np.isclose(middle, now.mean())
     out = shared.run([p, replace(_paths(1.0, 1, "t"), R=0.05)], 0.3, seed=1, blur=True)
     assert out["blur"] and out["margins"]["penalty"] == out["edf"]
+
+
+def test_the_filter_scores_flat_emissions_at_zero() -> None:
+    grid = np.linspace(-2, 2, 41)
+    step = tuned.transition(grid, -grid, np.full(41, 0.5), 0.05)
+    assert np.allclose(filtered.forward(np.zeros((3, 6, 41)), step), 0.0)
+
+
+def test_the_filter_prefers_the_drift_that_moved_the_ball() -> None:
+    rng = np.random.default_rng(0)
+    grid = np.linspace(-3, 3, 121)
+    z = np.zeros((200, 12))
+    z[:, 0] = rng.normal(0, 1.0, 200)
+    for j in range(1, 12):
+        z[:, j] = z[:, j - 1] * (1 - 3.0 * 0.05) + 0.5 * np.sqrt(0.05) * rng.normal(size=200)
+    seen = z + rng.normal(0, 0.3, z.shape)
+    emissions = -0.5 * ((grid[None, None, :] - seen[:, :, None]) / 0.3) ** 2
+    trials = filtered.Trials(
+        "s", grid, 0.5, [(emissions.astype(np.float32), np.ones(200, np.int8))]
+    )
+    right = filtered.log_likelihood(filtered.Model("single_well", k=3.0), trials)
+    wrong = filtered.log_likelihood(filtered.Model("single_well", k=0.0), trials)
+    assert right > wrong

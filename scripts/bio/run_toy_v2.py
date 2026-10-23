@@ -43,7 +43,7 @@ from intention.bio.data.registry import REPO_ROOT
 from intention.bio.fit import blur
 from intention.bio.toy.config import ToyConfig, load_config
 from intention.bio.toy.landscapes import Landscape, make
-from intention.bio.toy.routes import projection, shared
+from intention.bio.toy.routes import filtered, projection, shared
 from intention.bio.toy.v2 import push, recovery, twins
 from intention.bio.toy.v2 import session as ss
 
@@ -569,6 +569,112 @@ def _margin(c: dict[str, Any]) -> str:
     return f"{x['margin']:.1f} ({x['interval'][0]:.1f} to {x['interval'][1]:.1f})"
 
 
+# --- filter (D-144) ----------------------------------------------------------------------
+
+
+def score_trials(b: ss.Built, variant: str) -> filtered.Trials | str:
+    """The session's score-half silenced trials for the grid filter, with the bins in the last
+    600 ms of the delay from light off, and the session's multi-lag sigma from its decode."""
+    dec = b.decoded[variant]
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    assert dec.loglik is not None and dec.grid is not None
+    cols = np.flatnonzero(dec.window & (dec.starts >= b.timing.light().off_s - 1e-9))
+    rows = b.halves["score"]
+    emissions = dec.loglik[np.ix_(rows, cols)]
+    return filtered.Trials(b.twin, dec.grid, float(lags["sigma"]), [(emissions, b.side[rows])])
+
+
+def _filter_score_job(job: tuple[str, str, str, dict[Any, Any]]) -> dict[str, Any]:
+    """One twin's filter scores under every cheap fit of its setting and landscape."""
+    session, name, setting, fits = job
+    twin = next(t for t in all_twins() if t.session == session)
+    cfg = config()
+    land = landscapes(a_start(), ss.chen_timing(twin), cfg)[name]
+    b = ss.build(twin, land, cfg, pushes()[setting], lam=knobs()[(session, name)],
+                 emissions=True)  # fmt: skip
+    out: dict[str, Any] = {"twin": session}
+    for v in VARIANTS:
+        trials = score_trials(b, v)
+        if isinstance(trials, str):
+            out[v] = trials
+            continue
+        out[v] = {str(w): filtered.score(fits[(v, w)], trials) for w in W_GRID
+                  if (v, w) in fits}  # fmt: skip
+    return out
+
+
+def cheap_fits(setting: str, name: str, names: tuple[str, ...]) -> tuple[dict[Any, Any], Any]:
+    """The cheap version's models for each variant and w, fitted on the decoded pairs of the
+    twins ``names``, and each store's effective degrees of freedom."""
+    built = load(setting, name)
+    fits, edf = {}, {}
+    for v in VARIANTS:
+        paths = sessions(built, v, names)
+        for w in W_GRID:
+            store = shared.fit(paths, w)
+            if store.ok:
+                fits[(v, w)] = filtered.models_of(store)
+                edf[(v, w)] = float(projection.spline_edf(store))
+    return fits, edf
+
+
+def stage_filter(args: argparse.Namespace, commit: str) -> None:
+    """The cheap version of D-144 on the standard-task twins: every model fitted on decoded
+    pairs as the shared fit fits them and scored through the grid filter, at every w, with the
+    pass conditions in their order."""
+    names = tuple(t.session for t in standard())
+    results = []
+    for setting in SETTINGS:
+        for name in active():
+            fits, edf = cheap_fits(setting, name, names)
+            usable = {b["twin"] for b in load(setting, name) if not isinstance(b["A"], str)}
+            jobs = [(t, name, setting, fits) for t in names if t in usable]
+            scored = _pool(_filter_score_job, jobs, args.jobs)
+            for v in VARIANTS:
+                for w in W_GRID:
+                    rows = [x[v][str(w)] for x in scored if isinstance(x[v], dict)
+                            and str(w) in x[v]]  # fmt: skip
+                    if not rows:
+                        continue
+                    seed = ss.seed_of("filter", setting, name, v, w)
+                    m = shared.margins(rows, edf[(v, w)], seed)
+                    results.append({"setting": setting, "landscape": name, "kind": v, "w": w,
+                                    "edf": edf[(v, w)], "margins": m,
+                                    "pairs": sum(r["pairs"] for r in rows)})  # fmt: skip
+            print(f"filtered {setting} {name}", flush=True)
+    checks = pass_conditions(results)
+    write("filter", {"version": "cheap", "results": results, "pass": checks}, commit)
+    for r in results:
+        print(f"{r['setting']} {r['landscape']} {r['kind']} w {r['w']}: {_margin_line(r)}")
+    print(json.dumps(checks, indent=1))
+
+
+def pass_conditions(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-144's pass conditions in order, per setting and w: single_well's own data under A and
+    under B spans zero, cue_driven's own data spans zero or favours cue_driven, and two_wells
+    under A is clear of zero, each over single_well and the last over the best rival."""
+    out: dict[str, Any] = {}
+    for r in results:
+        key = f"{r['setting']} w {r['w']}"
+        m = r["margins"]
+        row = out.setdefault(key, {})
+        if r["landscape"] == "single_well":
+            lo, hi = m["single_well"]["interval"]
+            row[f"single_well {r['kind']} spans zero"] = bool(lo <= 0 <= hi)
+        if r["landscape"] == "cue_driven" and r["kind"] == "A":
+            lo, hi = m["cue_driven"]["interval"]
+            row["cue_driven spans zero or favours cue_driven"] = bool(lo <= 0)
+        if r["landscape"] == "two_wells" and r["kind"] == "A":
+            row["two_wells A clear of zero"] = bool(m[m["best_rival"]]["interval"][0] > 0)
+    for row in out.values():
+        row["all"] = all(row.values())
+    return out
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -636,7 +742,7 @@ def stage_stage4(args: argparse.Namespace, commit: str) -> None:
 STAGES = {"push": stage_push, "depth": stage_depth, "realism": stage_realism,
           "calibrate": stage_calibrate,
           "stage2": stage_stage2, "build": stage_build, "stage3": stage_stage3,
-          "check3": stage_check3, "stage4": stage_stage4}  # fmt: skip
+          "check3": stage_check3, "filter": stage_filter, "stage4": stage_stage4}  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> int:

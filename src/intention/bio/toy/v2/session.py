@@ -226,6 +226,8 @@ class Decoded:
     end: npt.NDArray[np.bool_]
     go: float
     scale: tuple[float, float]
+    grid: Array | None = None  # the decode's grid in rescaled units, with ``emissions``
+    loglik: npt.NDArray[np.float32] | None = None  # trials x bins x grid points
 
 
 def decode(
@@ -236,8 +238,11 @@ def decode(
     *,
     go: float,
     split_seed: int,
+    emissions: bool = False,
 ) -> Decoded | str:
-    """The nuisance table's decode of base-bin counts, or the name of the step that failed."""
+    """The nuisance table's decode of base-bin counts, or the name of the step that failed. With
+    ``emissions`` it keeps each bin's Poisson log-likelihood on the decode's grid and the grid in
+    rescaled units, which the grid filter of D-144 reads."""
     st = SETTINGS
     binned = toy_cells.coarsen(base, round(st.bin_s / toy_cells.BASE_BIN_S))
     rates = gaussian_filter1d(binned.astype(float) / st.bin_s, st.smooth_bins, axis=2,
@@ -253,11 +258,17 @@ def decode(
     _, z_proj, _ = projected
     cols = np.flatnonzero(starts + st.bin_s <= go + 1e-9)
     curves = tuned.tuning_curves(binned, z_proj, train, cols, bin_s=st.bin_s)
-    ml = tuned.ml_decode(curves, tuned.log_likelihoods(curves, binned, st.bin_s))
+    loglik = tuned.log_likelihoods(curves, binned, st.bin_s)
+    ml = tuned.ml_decode(curves, loglik)
     z, scale = _rescale(ml, end, side, train)
     if not np.all(np.isfinite(z)):
         return "rescaling"
-    return Decoded(z, train, drift_trials, starts, window, end, go, scale)
+    if not emissions:
+        return Decoded(z, train, drift_trials, starts, window, end, go, scale)
+    m_right, m_left = scale
+    grid = (2.0 * curves.grid - (m_right + m_left)) / (m_right - m_left)
+    return Decoded(z, train, drift_trials, starts, window, end, go, scale, grid,
+                   loglik.astype(np.float32))  # fmt: skip
 
 
 def reading(dec: Decoded) -> dict[str, Any]:
@@ -414,6 +425,7 @@ def build(
     timing: Timing | None = None,
     sites: dict[str, int] | None = None,
     variants: tuple[str, ...] = ("A", "B"),
+    emissions: bool = False,
 ) -> Built:
     """The twin's session on ``landscape`` under each variant at knob ``lam``. ``timing`` and
     ``sites`` replace Chen's light and the twin's silenced trials, as the recovery check does
@@ -437,7 +449,7 @@ def build(
     for v in variants:
         base = counts(tuned_cells, z[v], left, site, light)
         decoded[v] = decode(base, side, correct, site > 0, go=timing.go,
-                            split_seed=seeds["training"])  # fmt: skip
+                            split_seed=seeds["training"], emissions=emissions)  # fmt: skip
     ok = [d for d in decoded.values() if not isinstance(d, str)]
     return Built(
         twin=twin.session,
