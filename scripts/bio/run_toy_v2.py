@@ -44,7 +44,7 @@ from intention.bio.fit import blur
 from intention.bio.toy.config import ToyConfig, load_config
 from intention.bio.toy.landscapes import Landscape, make
 from intention.bio.toy.routes import filtered, projection, shared
-from intention.bio.toy.v2 import push, recovery, twins
+from intention.bio.toy.v2 import push, realism, recovery, twins
 from intention.bio.toy.v2 import session as ss
 
 OUT = REPO_ROOT / "reports" / "toy" / "runs"
@@ -113,7 +113,7 @@ def config() -> ToyConfig:
     """v1's configuration, with the realistic toy's fitted cue or the monotone toy's cells."""
     cfg = load_config()
     if toy() == "realistic":
-        trial = cfg.trial.model_copy(update={"cue_c0": float(read("realism")["cue"])})
+        trial = cfg.trial.model_copy(update={"cue_c0": float(read("flat")["chosen"]["cue"])})
         cfg = cfg.model_copy(update={"trial": trial})
     if toy() == "monotone":
         cfg = cfg.model_copy(update={"cells": cfg.cells.model_copy(update={"mix": MONOTONE_MIX})})
@@ -123,6 +123,10 @@ def config() -> ToyConfig:
 def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, Landscape]:
     out = {name: make(name, cfg) for name in LANDSCAPES if name != "two_wells_deepening"}
     out["two_wells"] = recovery.wells(depth(), timing)
+    if toy() == "realistic":
+        shape = read("flat")["chosen"]
+        out["two_wells"] = realism.flat_wells(shape["z_in"], shape["z_out"], shape["h"],
+                                              FLAT_WALL, timing)  # fmt: skip
     out["two_wells_deepening"] = recovery.deepening(a_start, timing, depth())
     return out
 
@@ -251,13 +255,15 @@ def stage_depth(args: argparse.Namespace, commit: str) -> None:
 @cache
 def a_start() -> float:
     """The depth input's start as a share of its end depth."""
-    return float(read("realism" if toy() == "realistic" else "depth")["a_start"])
+    if toy() == "realistic":
+        return 1.0  # the flat wells carry no depth input
+    return float(read("depth")["a_start"])
 
 
 @cache
 def depth() -> float:
     """two_wells' depth, a = b, v1's 1 in the first toy and fitted in the realistic one."""
-    return float(read("realism")["depth"]) if toy() == "realistic" else 1.0
+    return 1.0
 
 
 # --- realism ------------------------------------------------------------------------------
@@ -309,6 +315,69 @@ def active() -> tuple[str, ...]:
     if a_start() >= 1.0:
         return tuple(n for n in LANDSCAPES if n != "two_wells_deepening")
     return LANDSCAPES
+
+
+# --- flat wells, the realistic toy -------------------------------------------------------
+
+FLAT_WALL = 20.0  # the outer walls' stiffness, steep beside the flat bottoms
+FLAT_GRID = {"cue": (0.5, 1.0, 2.0, 5.0), "z_in": (0.1, 0.2, 0.3, 0.5),
+             "z_out": (0.8, 1.1, 1.4), "h": (1.0, 2.0, 4.0, 8.0)}  # fmt: skip
+MEMORY_FLOOR = 87.0 - 8.4  # Inagaki's stated control less one s.d. (T-I30)
+SIGMA_BAND = (0.75, 1.25)  # the ball's multi-lag sigma within 25% of the twin's own
+#: The shapes rejected before the flat wells, kept as rows (T-T26, T-T27), and v1's two_wells.
+QUARTIC_ROWS = (("v1 two_wells", 1.0, 1.0, 1.0), ("best shape, quartic", 0.3, 16.0, 0.7),
+                ("shape and memory, quartic", 5.0, 32.0, 0.7))  # fmt: skip
+
+
+def _flat_job(job: tuple[str, float, float, float, float, float]) -> dict[str, Any]:
+    kind, cue, a, b, c, d = job
+    base = load_config()
+    cfg = base.model_copy(update={"trial": base.trial.model_copy(update={"cue_c0": cue})})
+    if kind == "flat":
+        land: Landscape = realism.flat_wells(a, b, c, d, ss.INAGAKI)
+        shape = {"z_in": a, "z_out": b, "h": c, "k_wall": d}
+    else:
+        land = recovery.deepening(b, ss.INAGAKI, a)
+        shape = {"depth": a, "a_start": b}
+    return {"kind": kind, "cue": cue, **shape, **realism.evaluate(standard(), land, cfg)}
+
+
+def stage_flat(args: argparse.Namespace, commit: str) -> None:
+    """The flat-bottomed, steep-walled two_wells of the realistic toy, chosen to give a rising
+    selectivity, kept memory and a real multi-lag sigma together, with the rejected quartic
+    shapes read the same way beside it."""
+    if toy() != "realistic":
+        raise SystemExit("flat fits the realistic toy, run it with --toy realistic")
+    g = FLAT_GRID
+    jobs: list[tuple[str, float, float, float, float, float]] = [
+        ("flat", c, zi, zo, h, FLAT_WALL)
+        for c in g["cue"] for zi in g["z_in"] for zo in g["z_out"] for h in g["h"]
+    ]  # fmt: skip
+    jobs += [("quartic", c, d, a, 0.0, 0.0) for _, c, d, a in QUARTIC_ROWS]
+    rows = _pool(_flat_job, jobs, args.jobs)
+    flat = [r for r in rows if r["kind"] == "flat"]
+    quartic = dict(zip([n for n, *_ in QUARTIC_ROWS], [r for r in rows if r["kind"] == "quartic"],
+                       strict=True))  # fmt: skip
+
+    def keeps(r: dict[str, Any]) -> bool:
+        ratio = r["sigma_ratio"]
+        return bool(r["correct"] >= MEMORY_FLOOR and ratio is not None
+                    and SIGMA_BAND[0] <= ratio <= SIGMA_BAND[1])  # fmt: skip
+
+    passing = [r for r in flat if keeps(r)]
+    chosen = min(passing, key=lambda r: r["sse"]) if passing else None
+    write("flat", {"grid": flat, "quartic": quartic, "chosen": chosen, "memory_floor":
+                   MEMORY_FLOOR, "sigma_band": SIGMA_BAND, "k_wall": FLAT_WALL,
+                   "best_shape": min(flat, key=lambda r: r["sse"]),
+                   "best_memory": max(flat, key=lambda r: r["correct"])}, commit)  # fmt: skip
+    for name, r in quartic.items():
+        print(f"{name}: sse {r['sse']:.2f}, correct {r['correct']:.1f}%, sigma ratio "
+              f"{r['sigma_ratio']}, no sigma {r['no_sigma']}")  # fmt: skip
+    print(f"flat shapes keeping memory and sigma: {len(passing)} of {len(flat)}")
+    for r in sorted(flat, key=lambda r: r["sse"])[:8]:
+        print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
+               if k != "curve"})  # fmt: skip
+    print("chosen:", None if chosen is None else {k: v for k, v in chosen.items() if k != "curve"})
 
 
 # --- calibrate (Stage 1) ------------------------------------------------------------------
@@ -910,6 +979,7 @@ STAGES = {
     "push": stage_push,
     "depth": stage_depth,
     "realism": stage_realism,
+    "flat": stage_flat,
     "calibrate": stage_calibrate,
     "stage2": stage_stage2,
     "build": stage_build,
