@@ -15,8 +15,9 @@ The drift forms are v1's: the store's spline, shared across sessions and held at
 edges, single_well's -k z and cue_driven's -k (z - c side). In the cheap version all three are
 fitted on the decoded pairs as the shared fit fits them (``routes.shared``) and only scored here.
 In the full version each is fitted by maximising the pooled filter likelihood of the fitting
-trials, the store over the coefficients of a cubic B-spline on its range, whose count is its
-penalty, and the rivals over their one and two parameters.
+trials, the rivals over their one and two parameters and then the store over the coefficients of
+a cubic B-spline on the decoded pairs' range, whose count is its penalty, started from the fitted
+single_well's line.
 """
 
 from __future__ import annotations
@@ -137,11 +138,18 @@ def spline_model(beta: Array, lo: float, hi: float) -> Model:
 
 
 def fit_store(
-    sessions: Sequence[Trials], start: Model, coefficients: int, max_evaluations: int = 4000
+    sessions: Sequence[Trials],
+    start: Model,
+    coefficients: int,
+    *,
+    lo: float,
+    hi: float,
+    max_evaluations: int = 4000,
 ) -> tuple[Model, dict[str, Any]]:
     """The store maximising the pooled filter likelihood over ``coefficients`` B-spline
-    coefficients, started from the least-squares fit of ``start``'s drift on its range."""
-    lo, hi = start.lo, start.hi
+    coefficients on [lo, hi], started from the least-squares fit of ``start``'s drift there.
+    Started from the fitted single_well, whose line the spline holds exactly, the store begins
+    no worse than that rival."""
     probe = np.linspace(lo, hi, 200)
     design = np.column_stack([
         np.asarray(splev(probe, spline_model(np.eye(coefficients)[j], lo, hi).tck), dtype=float)

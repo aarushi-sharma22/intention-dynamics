@@ -733,8 +733,7 @@ def stage_filter_time(args: argparse.Namespace, commit: str) -> None:
     trials = [d["fit"] for d in data]
     fits, _ = cheap_fits("Li", "two_wells", names)
     start = fits[("A", 0.0)]["store"]
-    beta = np.zeros(COEFFICIENTS)
-    model = filtered.spline_model(beta, start.lo, start.hi)
+    model = filtered.spline_model(np.zeros(COEFFICIENTS), start.lo, start.hi)
     times = []
     for _ in range(3):
         t0 = time.perf_counter()
@@ -746,6 +745,53 @@ def stage_filter_time(args: argparse.Namespace, commit: str) -> None:
            "coefficients": COEFFICIENTS}  # fmt: skip
     write("filter_time", out, commit)
     print(json.dumps(out))
+
+
+PASS_FITS = (("single_well", "A"), ("single_well", "B"), ("cue_driven", "A"), ("two_wells", "A"))
+
+
+def _filter_full_job(job: tuple[str, str, str]) -> dict[str, Any]:
+    """The full version on the standard-task twins for one setting, landscape and variant: the
+    store and both rivals fitted by maximising the pooled filter likelihood of the fitting
+    trials, each started from the cheap fit, then scored on the score half."""
+    setting, name, variant = job
+    names = tuple(t.session for t in standard())
+    usable = {b["twin"] for b in load(setting, name) if not isinstance(b[variant], str)}
+    data = [_filter_data_job((t, name, setting, variant)) for t in names if t in usable]
+    data = [d for d in data if not isinstance(d["fit"], str) and not isinstance(d["score"], str)]
+    fit_set = [d["fit"] for d in data]
+    start = cheap_fits(setting, name, names)[0][(variant, 0.0)]
+    started = time.perf_counter()
+    rivals, rival_fit = filtered.fit_rivals(fit_set, start)
+    lo, hi = start["store"].lo, start["store"].hi
+    store, store_fit = filtered.fit_store(
+        fit_set, rivals["single_well"], COEFFICIENTS, lo=lo, hi=hi
+    )
+    models = {"store": store, **rivals}
+    scored = [filtered.score(models, d["score"]) for d in data]
+    seed = ss.seed_of("filter full", setting, name, variant)
+    return {"setting": setting, "landscape": name, "kind": variant, "twins": len(data),
+            "store_fit": store_fit, "rival_fit": rival_fit, "edf": float(COEFFICIENTS),
+            "store_beta": store.tck[1][:COEFFICIENTS].tolist() if store.tck else None,
+            "range": [store.lo, store.hi], "seconds": time.perf_counter() - started,
+            "margins": shared.margins(scored, float(COEFFICIENTS), seed),
+            "pairs": sum(r["pairs"] for r in scored)}  # fmt: skip
+
+
+def stage_filter_full(args: argparse.Namespace, commit: str) -> None:
+    """D-144's pass conditions with every model fitted through the filter, w dropped (D-145)."""
+    jobs = [(s, name, v) for s in SETTINGS for name, v in PASS_FITS]
+    results = _pool(_filter_full_job, jobs, args.jobs)
+    for r in results:
+        r["w"] = "none"
+    checks = pass_conditions(results)
+    write("filter_full", {"version": "full", "coefficients": COEFFICIENTS, "results": results,
+                          "pass": checks}, commit)  # fmt: skip
+    for r in results:
+        print(f"{r['setting']} {r['landscape']} {r['kind']}: {_margin_line(r)}; store "
+              f"{r['store_fit']['evaluations']} evaluations, converged "
+              f"{r['store_fit']['converged']}, {r['seconds']:.0f} s")  # fmt: skip
+    print(json.dumps(checks, indent=1))
 
 
 # --- stage 4 ------------------------------------------------------------------------------
@@ -823,6 +869,7 @@ STAGES = {
     "check3": stage_check3,
     "filter": stage_filter,
     "filter_time": stage_filter_time,
+    "filter_full": stage_filter_full,
     "stage4": stage_stage4,
 }
 
