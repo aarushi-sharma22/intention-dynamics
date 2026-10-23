@@ -249,7 +249,8 @@ def monotone_cells(
     """The monotone rule (#145, the ruling on the fold): a cell builds the coordinate when its
     tuning along the projection reverses by no more than ``threshold`` of its range and its
     coding-direction weight has the sign of its direction. A sign-matched sum of monotone
-    functions is monotone, so the coordinate those cells build cannot fold (T-T26)."""
+    functions is monotone, so the coordinate those cells build cannot fold. Written for the
+    ruling on the fold and not adopted, since the monotone toy failed as the first did (D-147)."""
     direction, share = reversal(curves.rate)
     keep = (share <= threshold) & (direction * weights > 0)
     return keep, direction, share
