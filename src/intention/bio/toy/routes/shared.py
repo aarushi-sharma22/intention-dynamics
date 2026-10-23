@@ -231,6 +231,7 @@ def entry_curve(
             "R": ordered[n - 1].R,
             "added": ordered[n - 1].name,
             "failure": result.get("failure", ""),
+            "trials": m.get("trials"),
             "best_rival": m.get("best_rival"),
             **{r: m.get(r) for r in ("single_well", "cue_driven")},
         })  # fmt: skip
