@@ -1187,6 +1187,62 @@ def stage_routeb(args: argparse.Namespace, commit: str) -> None:
             print(line)
 
 
+# --- stage 4 on the filter (D-148, D-152) -------------------------------------------------
+
+
+def size_names(size: str) -> tuple[str, ...]:
+    """The twins of a size: 20 drawn from the standard-task twins, the 58 standard-task twins,
+    or all 133."""
+    if size == "small":
+        return tuple(small_names())
+    return tuple(t.session for t in (standard() if size == "standard" else all_twins()))
+
+
+def _stage4f_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
+    """D-148's three shape classes fitted through the filter on one setting, landscape, variant
+    and size, scored on the score half, with D-152's verdict and the store's slope turns."""
+    setting, name, variant, size = job
+    names = size_names(size)
+    usable = {b["twin"] for b in load(setting, name) if not isinstance(b[variant], str)}
+    data = [_filter_data_job((t, name, setting, variant)) for t in names if t in usable]
+    data = [d for d in data if not isinstance(d["fit"], str) and not isinstance(d["score"], str)]
+    fit_set = [d["fit"] for d in data]
+    start = cheap_fits(setting, name, names)[0][(variant, 0.0)]
+    lo, hi = start["store"].lo, start["store"].hi
+    started = time.perf_counter()
+    rivals, _ = filtered.fit_rivals(fit_set, start)
+    models, info = filtered.fit_shapes(fit_set, COEFFICIENTS, lo=lo, hi=hi,
+                                       line_k=rivals["single_well"].k)  # fmt: skip
+    scored = [filtered.score(models, d["score"]) for d in data]
+    edf = info["edf"]
+    seed = ss.seed_of("stage 4", setting, name, variant, size)
+    penalty = {r: float(edf["store"] - edf[r]) for r in ("single_well", "cue_driven")}
+    margins = filtered.margins(scored, penalty, seed)
+    return {"setting": setting, "landscape": name, "kind": variant, "size": size,
+            "twins": len(data), "trials": int(sum(x["trials"] for x in scored)),
+            "pairs": int(sum(x["pairs"] for x in scored)), "range": [lo, hi], "fit": info,
+            "raw_margins": filtered.margins(scored, {r: 0.0 for r in penalty}, seed),
+            "margins": margins,
+            "store": filtered.store_passes(margins, info["fixed_points"]["store"]),
+            "seconds": time.perf_counter() - started}  # fmt: skip
+
+
+def stage_stage4f(args: argparse.Namespace, commit: str) -> None:
+    """Stage 4 under D-148 and D-152: every landscape under A and B at 20, 58 and 133 twins, the
+    largest first. B takes no push, so it runs once, in the Li setting, and serves both."""
+    jobs = [(s, n, v, size) for s in SETTINGS for n in active() for v in VARIANTS
+            for size in ("all", "standard", "small") if not (v == "B" and s != "Li")]  # fmt: skip
+    results = _pool(_stage4f_job, jobs, args.jobs)
+    write("stage4f", {"coefficients": COEFFICIENTS, "results": results}, commit)
+    for r in results:
+        v = r["store"]
+        fp = r["fit"]["fixed_points"]["store"]
+        print(f"{r['setting']} {r['landscape']} {r['kind']} {r['size']} ({r['twins']} twins, "
+              f"{r['trials']} trials): {_margin_line(r)}; store {len(fp['both stable'])} stable, "
+              f"{len(fp['both unstable'])} unstable, turns {r['fit']['store_slope_turns']}; "
+              f"passes {v['passes']}")  # fmt: skip
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -1268,6 +1324,7 @@ STAGES = {
     "shapes": stage_shapes,
     "routeb": stage_routeb,
     "passrule": stage_passrule,
+    "stage4f": stage_stage4f,
     "stage4": stage_stage4,
 }
 
