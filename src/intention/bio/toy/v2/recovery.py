@@ -15,10 +15,12 @@ three ways on the rescaled decode:
 
 The depth input deepens two_wells over the delay, U = -a(t) z^2 / 2 + b z^4 / 4 with a(t) rising
 linearly from a_start at the delay's start to a_end at its end, as v1's two_wells_deepening does,
-with a_end = b = 1 so that the wells end at -1 and +1. a_start is fitted to Inagaki's undisturbed
-selectivity in the v1 records, never to Chen's: the Inagaki sessions' mean control selectivity
-over the delay, divided by its own mean over the last 600 ms, against the toy's taken the same
-way, on the ball itself under Inagaki's trial, by least squares over the delay's bins.
+with a_end = b so that the wells end at -1 and +1. The first toy keeps v1's a_end = b = 1. The
+realistic toy fits the end depth as well (D-146), and its two_wells takes the same depth.
+a_start is fitted to Inagaki's undisturbed selectivity in the v1 records, never to Chen's: the
+Inagaki sessions' mean control selectivity over the delay, divided by its own mean over the last
+600 ms, against the toy's taken the same way, on the ball itself under Inagaki's trial, by least
+squares over the delay's bins.
 """
 
 from __future__ import annotations
@@ -128,11 +130,26 @@ def toy_selectivity(
     return _normalised(np.array(curves), starts, ss.INAGAKI)
 
 
-def deepening(a_start: float, timing: ss.Timing, bound: float = ss.BOUND) -> Landscape:
-    """two_wells with the depth input over the trial's delay, a_end = b = 1."""
+def deepening(
+    a_start: float, timing: ss.Timing, depth: float = 1.0, bound: float = ss.BOUND
+) -> Landscape:
+    """two_wells with the depth input over the trial's delay: a(t) rises from a_start times
+    ``depth`` at the delay's start to ``depth`` at its end, with b = ``depth``, so the wells end at
+    -1 and +1 with a barrier of depth / 4. The first toy has depth 1, v1's two_wells."""
     return Landscape(
         name="two_wells_deepening",
-        params={"a_start": a_start, "a_end": 1.0, "b": 1.0},
+        params={"a_start": a_start * depth, "a_end": depth, "b": depth},
+        bound=bound,
+        sample_s=timing.sample_s,
+        delay_s=timing.delay_s,
+    )
+
+
+def wells(depth: float, timing: ss.Timing, bound: float = ss.BOUND) -> Landscape:
+    """two_wells at a fixed ``depth``, a = b = depth, wells at -1 and +1."""
+    return Landscape(
+        name="two_wells",
+        params={"a": depth, "b": depth},
         bound=bound,
         sample_s=timing.sample_s,
         delay_s=timing.delay_s,

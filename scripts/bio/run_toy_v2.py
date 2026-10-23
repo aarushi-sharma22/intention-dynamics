@@ -113,7 +113,8 @@ def config() -> ToyConfig:
 
 def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, Landscape]:
     out = {name: make(name, cfg) for name in LANDSCAPES if name != "two_wells_deepening"}
-    out["two_wells_deepening"] = recovery.deepening(a_start, timing)
+    out["two_wells"] = recovery.wells(depth(), timing)
+    out["two_wells_deepening"] = recovery.deepening(a_start, timing, depth())
     return out
 
 
@@ -238,51 +239,61 @@ def stage_depth(args: argparse.Namespace, commit: str) -> None:
 
 @cache
 def a_start() -> float:
+    """The depth input's start as a share of its end depth."""
     return float(read("depth" if toy() == "first" else "realism")["a_start"])
+
+
+@cache
+def depth() -> float:
+    """two_wells' depth, a = b, v1's 1 in the first toy and fitted in the realistic one."""
+    return 1.0 if toy() == "first" else float(read("realism")["depth"])
 
 
 # --- realism ------------------------------------------------------------------------------
 
-CUE_GRID = tuple(round(0.1 * k, 1) for k in range(1, 11))
+CUE_GRID = (0.1, 0.3, 0.5, 1.0)
+END_DEPTHS = (1.0, 2.0, 4.0, 8.0, 16.0)
+START_SHARES = (0.05, 0.1, 0.2, 0.4, 0.7, 1.0)
 
 
-def _realism_job(job: tuple[float, float]) -> dict[str, Any]:
-    """The toy's undisturbed selectivity under Inagaki's trial at cue strength c0 and depth input
-    a_start, against Inagaki's, on the ball itself (D-146)."""
-    cue, depth = job
+def _realism_job(job: tuple[float, float, float]) -> dict[str, Any]:
+    """The toy's undisturbed selectivity under Inagaki's trial at cue strength c0, end depth and
+    the depth input's start as a share of it, against Inagaki's, on the ball itself (D-146)."""
+    cue, end, share = job
     base = load_config()
     cfg = base.model_copy(update={"trial": base.trial.model_copy(update={"cue_c0": cue})})
     target, _ = recovery.inagaki_selectivity()
-    mine, _ = recovery.toy_selectivity(standard(), recovery.deepening(depth, ss.INAGAKI), cfg)
-    return {"cue": cue, "a_start": depth, "sse": float(np.sum((mine - target) ** 2)),
-            "curve": mine.tolist()}  # fmt: skip
+    land = recovery.deepening(share, ss.INAGAKI, end)
+    mine, _ = recovery.toy_selectivity(standard(), land, cfg)
+    return {"cue": cue, "depth": end, "a_start": share,
+            "sse": float(np.sum((mine - target) ** 2)), "curve": mine.tolist()}  # fmt: skip
 
 
 def stage_realism(args: argparse.Namespace, commit: str) -> None:
-    """The cue c0 and the depth input a_start fitted together so that the toy's undisturbed
-    selectivity rises through the delay as Inagaki's does, a_start = 1 being no deepening."""
+    """The cue c0, two_wells' end depth and the depth input's start fitted together so that the
+    toy's undisturbed selectivity rises through the delay as Inagaki's does, a start share of 1
+    being no deepening."""
     if toy() != "realistic":
         raise SystemExit("realism fits the realistic toy, run it with --toy realistic")
-    jobs = [(c, a) for c in CUE_GRID for a in DEPTH_GRID]
+    jobs = [(c, d, a) for c in CUE_GRID for d in END_DEPTHS for a in START_SHARES]
     grid = _pool(_realism_job, jobs, args.jobs)
     best = min(grid, key=lambda r: r["sse"])
     plain = min((r for r in grid if r["a_start"] >= 1.0), key=lambda r: r["sse"])
     target, at = recovery.inagaki_selectivity()
-    write("realism", {"cue": best["cue"], "a_start": best["a_start"], "grid": grid,
-                      "best_without_depth": plain, "target": target.tolist(),
+    write("realism", {"cue": best["cue"], "depth": best["depth"], "a_start": best["a_start"],
+                      "grid": grid, "best_without_depth_input": plain, "target": target.tolist(),
                       "from_delay_start_s": at.tolist()}, commit)  # fmt: skip
-    print(
-        f"chosen cue {best['cue']}, a_start {best['a_start']}, sse {best['sse']:.3f}; "
-        f"without depth: cue {plain['cue']}, sse {plain['sse']:.3f}"
-    )
-    print("delay s  inagaki  toy")
+    print(f"chosen cue {best['cue']}, depth {best['depth']}, a_start share {best['a_start']}, "
+          f"sse {best['sse']:.3f}; without the depth input: cue {plain['cue']}, depth "
+          f"{plain['depth']}, sse {plain['sse']:.3f}")  # fmt: skip
+    print("delay s  inagaki  toy  toy without depth input")
     for k in range(0, len(target), 4):
-        print(f"{at[k]:6.2f}  {target[k]:7.3f}  {best['curve'][k]:7.3f}")
+        print(f"{at[k]:6.2f}  {target[k]:7.3f}  {best['curve'][k]:7.3f}  {plain['curve'][k]:7.3f}")
 
 
 @cache
 def active() -> tuple[str, ...]:
-    """The landscapes that run. When the depth input's fit lands on a_start = a_end, no
+    """The landscapes that run. When the depth input's fit lands on a start share of 1, no
     deepening, two_wells_deepening is two_wells itself and does not run twice."""
     if a_start() >= 1.0:
         return tuple(n for n in LANDSCAPES if n != "two_wells_deepening")
