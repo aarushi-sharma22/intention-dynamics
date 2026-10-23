@@ -96,18 +96,27 @@ SETTINGS = {"Li": ("Li bilateral", "Li one side"), "Chen": ("Li bilateral", "Che
 
 
 def toy() -> str:
-    """The toy's version, "first" as stage 3 found it or "realistic" with its cue and depth
-    input fitted to Inagaki's rising selectivity (D-146). Set by --toy, read by every worker."""
+    """The toy's version: "first" as stage 3 found it, "monotone" the same with every cell sigmoid
+    or flat, its bump cells made sigmoid (#145, the ruling on the fold), or "realistic" with its
+    landscape fitted to Inagaki's rising selectivity (D-146). Set by --toy, read by every worker."""
     return os.environ.get("TOY_V2", "first")
+
+
+#: The monotone toy's cells: v1's bump share given to the sigmoids, so the tuned share is kept.
+MONOTONE_MIX = {"sigmoid": 0.7, "bump": 0.0, "flat": 0.3}
+#: Stages whose record the monotone toy shares with the first, since its ball is the first's.
+SHARED_WITH_FIRST = ("push", "depth")
 
 
 @cache
 def config() -> ToyConfig:
-    """v1's configuration, with the realistic toy's fitted cue."""
+    """v1's configuration, with the realistic toy's fitted cue or the monotone toy's cells."""
     cfg = load_config()
     if toy() == "realistic":
         trial = cfg.trial.model_copy(update={"cue_c0": float(read("realism")["cue"])})
         cfg = cfg.model_copy(update={"trial": trial})
+    if toy() == "monotone":
+        cfg = cfg.model_copy(update={"cells": cfg.cells.model_copy(update={"mix": MONOTONE_MIX})})
     return cfg
 
 
@@ -119,7 +128,9 @@ def landscapes(a_start: float, timing: ss.Timing, cfg: ToyConfig) -> dict[str, L
 
 
 def _stem(stage: str) -> str:
-    return f"toy_v2_{stage}" if toy() == "first" else f"toy_v2_{toy()}_{stage}"
+    if toy() == "first" or (toy() == "monotone" and stage in SHARED_WITH_FIRST):
+        return f"toy_v2_{stage}"
+    return f"toy_v2_{toy()}_{stage}"
 
 
 def write(stage: str, payload: Any, commit: str) -> None:
@@ -240,13 +251,13 @@ def stage_depth(args: argparse.Namespace, commit: str) -> None:
 @cache
 def a_start() -> float:
     """The depth input's start as a share of its end depth."""
-    return float(read("depth" if toy() == "first" else "realism")["a_start"])
+    return float(read("realism" if toy() == "realistic" else "depth")["a_start"])
 
 
 @cache
 def depth() -> float:
     """two_wells' depth, a = b, v1's 1 in the first toy and fitted in the realistic one."""
-    return 1.0 if toy() == "first" else float(read("realism")["depth"])
+    return float(read("realism")["depth"]) if toy() == "realistic" else 1.0
 
 
 # --- realism ------------------------------------------------------------------------------
@@ -917,7 +928,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("stage", choices=list(STAGES))
     ap.add_argument("--jobs", type=int, default=JOBS)
     ap.add_argument("--w", type=float, default=None)
-    ap.add_argument("--toy", choices=("first", "realistic"), default="first")
+    ap.add_argument("--toy", choices=("first", "monotone", "realistic"), default="first")
     args = ap.parse_args(argv)
     os.environ["TOY_V2"] = args.toy
     if args.stage == "stage4" and args.w is None:
