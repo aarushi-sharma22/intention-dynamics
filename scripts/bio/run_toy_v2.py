@@ -573,10 +573,15 @@ def _margin_line(r: dict[str, Any]) -> str:
         return f"failed: {r.get('failure')}"
     m = r["margins"]
     sw, cd = m["single_well"], m["cue_driven"]
-    return (f"over single_well {sw['margin']:.1f} ({sw['interval'][0]:.1f} to "
+    line = (f"over single_well {sw['margin']:.1f} ({sw['interval'][0]:.1f} to "
             f"{sw['interval'][1]:.1f}), over cue_driven {cd['margin']:.1f} ({cd['interval'][0]:.1f}"
-            f" to {cd['interval'][1]:.1f}), LR {m['likelihood_ratio_single_well']:.1f}, penalty "
-            f"{m['penalty']:.1f}")  # fmt: skip
+            f" to {cd['interval'][1]:.1f})")  # fmt: skip
+    if "likelihood_ratio_single_well" in m:
+        line += f", LR {m['likelihood_ratio_single_well']:.1f}"
+    penalty = m["penalty"]
+    if isinstance(penalty, dict):
+        return line + ", penalty " + ", ".join(f"{k} {v:g}" for k, v in penalty.items())
+    return line + f", penalty {penalty:.1f}"
 
 
 def stage_stage3(args: argparse.Namespace, commit: str) -> None:
@@ -941,6 +946,51 @@ def stage_warp(args: argparse.Namespace, commit: str) -> None:
               f"median {np.median([r['correlation'] for r in rows]):.2f}")  # fmt: skip
 
 
+# --- shapes (D-148) -----------------------------------------------------------------------
+
+
+def _shapes_job(job: tuple[str, str, str]) -> dict[str, Any]:
+    """D-148 on the standard-task twins for one setting, landscape and variant: the three shape
+    classes fitted through the filter on the fitting trials and scored on the score half."""
+    setting, name, variant = job
+    names = tuple(t.session for t in standard())
+    usable = {b["twin"] for b in load(setting, name) if not isinstance(b[variant], str)}
+    data = [_filter_data_job((t, name, setting, variant)) for t in names if t in usable]
+    data = [d for d in data if not isinstance(d["fit"], str) and not isinstance(d["score"], str)]
+    fit_set = [d["fit"] for d in data]
+    start = cheap_fits(setting, name, names)[0][(variant, 0.0)]
+    lo, hi = start["store"].lo, start["store"].hi
+    started = time.perf_counter()
+    rivals, _ = filtered.fit_rivals(fit_set, start)
+    models, info = filtered.fit_shapes(fit_set, COEFFICIENTS, lo=lo, hi=hi,
+                                       line_k=rivals["single_well"].k)  # fmt: skip
+    scored = [filtered.score(models, d["score"]) for d in data]
+    edf = info["edf"]
+    seed = ss.seed_of("shapes", setting, name, variant)
+    raw = filtered.margins(scored, {"single_well": 0.0, "cue_driven": 0.0}, seed)
+    penalty = {r: float(edf["store"] - edf[r]) for r in ("single_well", "cue_driven")}
+    return {"setting": setting, "landscape": name, "kind": variant, "twins": len(data),
+            "range": [lo, hi], "fit": info, "seconds": time.perf_counter() - started,
+            "raw_margins": raw, "margins": filtered.margins(scored, penalty, seed),
+            "pairs": sum(r["pairs"] for r in scored), "w": "none"}  # fmt: skip
+
+
+def stage_shapes(args: argparse.Namespace, commit: str) -> None:
+    """D-148's pass conditions: stable points compared through the filter by shape class."""
+    jobs = [(s, name, v) for s in SETTINGS for name, v in PASS_FITS]
+    results = _pool(_shapes_job, jobs, args.jobs)
+    checks = pass_conditions(results)
+    write("shapes", {"coefficients": COEFFICIENTS, "results": results, "pass": checks}, commit)
+    for r in results:
+        raw = r["raw_margins"]
+        print(f"{r['setting']} {r['landscape']} {r['kind']}: raw over single_well "
+              f"{raw['single_well']['margin']:.1f}, over cue_driven "
+              f"{raw['cue_driven']['margin']:.1f}; penalised {_margin_line(r)}; edf "
+              f"{r['fit']['edf']}")  # fmt: skip
+        print(f"   fixed points {r['fit']['fixed_points']}")
+    print(json.dumps(checks, indent=1))
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -1019,6 +1069,7 @@ STAGES = {
     "filter_time": stage_filter_time,
     "filter_full": stage_filter_full,
     "warp": stage_warp,
+    "shapes": stage_shapes,
     "stage4": stage_stage4,
 }
 

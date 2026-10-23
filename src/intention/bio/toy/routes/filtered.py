@@ -18,6 +18,15 @@ In the full version each is fitted by maximising the pooled filter likelihood of
 trials, the rivals over their one and two parameters and then the store over the coefficients of
 a cubic B-spline on the decoded pairs' range, whose count is its penalty, started from the fitted
 single_well's line.
+
+After the monotone toy (T-T26) the comparison is of the number and kind of stable points, not of
+drift formulas (D-148). All three models are cubic B-splines on the same knots, unpenalised and
+fitted the same way, held to their shape class: the store free, single_well with coefficients that
+never rise, so a drift that only decreases and has one stable point, and cue_driven one such drift
+per cue side (``fit_shapes``). A model's effective degrees of freedom are its distinct coefficient
+values, as for an isotonic fit, and the margin is reported raw and less the difference between
+the store's and the rival's. The store holds single_well as a special case but not cue_driven,
+whose drift differs by side.
 """
 
 from __future__ import annotations
@@ -42,20 +51,23 @@ class Model:
     """A drift form under test, evaluable on any grid."""
 
     name: str  # "store", "single_well" or "cue_driven"
-    tck: tuple[Array, Array, int] | None = None  # the store's spline
+    tck: tuple[Array, Array, int] | None = None  # a spline drift, the same for both sides
     lo: float = float("nan")
     hi: float = float("nan")
     k: float = float("nan")
     c: float = float("nan")
+    by_side: tuple[tuple[Array, Array, int], tuple[Array, Array, int]] | None = None  # right, left
 
     @property
     def sided(self) -> bool:
         return self.name == "cue_driven"
 
     def drift(self, grid: Array, side: int) -> Array:
-        if self.name == "store":
-            assert self.tck is not None
-            out: Array = np.asarray(splev(np.clip(grid, self.lo, self.hi), self.tck), dtype=float)
+        tck = self.tck
+        if self.by_side is not None:
+            tck = self.by_side[0] if side == 1 else self.by_side[1]
+        if tck is not None:
+            out: Array = np.asarray(splev(np.clip(grid, self.lo, self.hi), tck), dtype=float)
             return out
         if self.name == "single_well":
             return -self.k * grid
@@ -104,15 +116,19 @@ class Trials:
         return int(sum(e.shape[0] * (e.shape[1] - 1) for e, _ in self.groups))
 
 
-def log_likelihood(model: Model, trials: Trials) -> float:
-    """The session's summed filter log-likelihood under ``model``."""
+def log_likelihood(model: Model, trials: Trials, only: int | None = None) -> float:
+    """The session's summed filter log-likelihood under ``model``, over the trials of the cue
+    side ``only`` when it is given."""
     total = 0.0
-    sides = (1, -1) if model.sided else (0,)
+    sides = (1, -1) if model.sided or only is not None else (0,)
+    if only is not None:
+        sides = (only,)
     noise = np.full(trials.grid.shape, trials.sigma)
     for side in sides:
         step = tuned.transition(trials.grid, model.drift(trials.grid, side), noise, BIN_S)
         for emissions, owner in trials.groups:
-            mine = owner == side if model.sided else np.ones(owner.size, dtype=bool)
+            split = model.sided or only is not None
+            mine = owner == side if split else np.ones(owner.size, dtype=bool)
             if mine.any():
                 total += float(forward(emissions[mine], step).sum())
     return total
@@ -125,16 +141,21 @@ def score(models: dict[str, Model], trials: Trials) -> dict[str, Any]:
             **{name: log_likelihood(m, trials) for name, m in models.items()}}  # fmt: skip
 
 
-def pooled(model: Model, sessions: Sequence[Trials]) -> float:
-    return float(sum(log_likelihood(model, t) for t in sessions))
+def pooled(model: Model, sessions: Sequence[Trials], only: int | None = None) -> float:
+    return float(sum(log_likelihood(model, t, only) for t in sessions))
 
 
-def spline_model(beta: Array, lo: float, hi: float) -> Model:
-    """The store as a cubic B-spline with coefficients ``beta`` on equally spaced knots over
-    [lo, hi], held at its edges outside."""
+def spline_tck(beta: Array, lo: float, hi: float) -> tuple[Array, Array, int]:
+    """A cubic B-spline with coefficients ``beta`` on equally spaced knots over [lo, hi]."""
     inner = np.linspace(lo, hi, beta.size - 2)
     knots = np.concatenate([[lo] * 3, inner, [hi] * 3])
-    return Model("store", (knots, np.concatenate([beta, np.zeros(4)]), 3), lo, hi)
+    return knots, np.concatenate([beta, np.zeros(4)]), 3
+
+
+def spline_model(beta: Array, lo: float, hi: float, name: str = "store") -> Model:
+    """A drift that is the cubic B-spline with coefficients ``beta`` on equally spaced knots
+    over [lo, hi], held at its edges outside."""
+    return Model(name, spline_tck(beta, lo, hi), lo, hi)
 
 
 def fit_store(
@@ -188,3 +209,127 @@ def fit_rivals(
     return models, {"single_well": {"k": float(one.x), "log_likelihood": -float(one.fun)},
                     "cue_driven": {"k": float(two.x[0]), "c": float(two.x[1]),
                                    "log_likelihood": -float(two.fun)}}  # fmt: skip
+
+
+# --- the shape classes of D-148 ------------------------------------------------------------
+
+RESAMPLES = 1000
+LEVEL = 0.95
+
+
+def _nearest(drift: Any, lo: float, hi: float, coefficients: int) -> Array:
+    """The B-spline coefficients whose curve is nearest ``drift`` on [lo, hi], by least squares."""
+    probe = np.linspace(lo, hi, 200)
+    design = np.column_stack([
+        np.asarray(splev(probe, spline_tck(np.eye(coefficients)[j], lo, hi)), dtype=float)
+        for j in range(coefficients)
+    ])  # fmt: skip
+    beta, *_ = np.linalg.lstsq(design, drift(probe), rcond=None)
+    out: Array = beta
+    return out
+
+
+def falling(x: Array) -> Array:
+    """Coefficients that never rise: the first, then each the last less a step of at least zero.
+    A B-spline whose coefficients never rise only decreases, so it has at most one zero."""
+    out: Array = x[0] - np.concatenate([[0.0], np.cumsum(x[1:])])
+    return out
+
+
+def blocks(x: Array) -> int:
+    """The effective degrees of freedom of a falling fit: its distinct coefficient values, one
+    plus the steps not held at zero, as for an isotonic fit (Meyer and Woodroofe 2000)."""
+    scale = max(1.0, float(np.abs(falling(x)).max()))
+    return 1 + int(np.sum(x[1:] > 1e-8 * scale))
+
+
+def fit_shapes(
+    sessions: Sequence[Trials],
+    coefficients: int,
+    *,
+    lo: float,
+    hi: float,
+    line_k: float,
+    max_evaluations: int = 4000,
+) -> tuple[dict[str, Model], dict[str, Any]]:
+    """D-148's three models on the same knots, each maximising the pooled filter likelihood of
+    the fitting trials: single_well with coefficients that never rise, started from the fitted
+    line -k z, cue_driven one such spline per cue side, each fitted on its side's trials from
+    single_well's, and the store free, started from single_well's, which it holds as a special
+    case, so that the store begins no worse."""
+    k = coefficients
+    bounds = [(None, None)] + [(0.0, None)] * (k - 1)
+    options = {"maxfun": max_evaluations}
+    start = _nearest(lambda z: -line_k * z, lo, hi, k)
+    x0 = np.concatenate([[start[0]], np.maximum(-np.diff(start), 0.0)])
+
+    def single(x: Array) -> float:
+        return -pooled(spline_model(falling(x), lo, hi, "single_well"), sessions)
+
+    one = minimize(single, x0, method="L-BFGS-B", bounds=bounds, options=options)
+    sides = []
+    for side in (1, -1):
+
+        def mine(x: Array, side: int = side) -> float:
+            return -pooled(spline_model(falling(x), lo, hi, "single_well"), sessions, only=side)
+
+        sides.append(minimize(mine, one.x, method="L-BFGS-B", bounds=bounds, options=options))
+
+    def free(beta: Array) -> float:
+        return -pooled(spline_model(beta, lo, hi), sessions)
+
+    store = minimize(free, falling(one.x), method="L-BFGS-B", options=options)
+    models = {
+        "store": spline_model(store.x, lo, hi),
+        "single_well": spline_model(falling(one.x), lo, hi, "single_well"),
+        "cue_driven": Model("cue_driven", lo=lo, hi=hi,
+                            by_side=(spline_tck(falling(sides[0].x), lo, hi),
+                                     spline_tck(falling(sides[1].x), lo, hi))),
+    }  # fmt: skip
+    info = {
+        "edf": {"store": k, "single_well": blocks(one.x),
+                "cue_driven": blocks(sides[0].x) + blocks(sides[1].x)},
+        "log_likelihood": {"store": -float(store.fun), "single_well": -float(one.fun),
+                           "cue_driven": -float(sides[0].fun + sides[1].fun)},
+        "evaluations": {"store": int(store.nfev), "single_well": int(one.nfev),
+                        "cue_driven": int(sides[0].nfev + sides[1].nfev)},
+        "converged": {"store": bool(store.success), "single_well": bool(one.success),
+                      "cue_driven": bool(sides[0].success and sides[1].success)},
+        "coefficients": {"store": store.x.tolist(), "single_well": falling(one.x).tolist(),
+                         "cue_driven right": falling(sides[0].x).tolist(),
+                         "cue_driven left": falling(sides[1].x).tolist()},
+        "fixed_points": {name: fixed_points(m, lo, hi) for name, m in models.items()},
+    }  # fmt: skip
+    return models, info
+
+
+def fixed_points(model: Model, lo: float, hi: float) -> dict[str, list[float]]:
+    """The fitted drift's zeros on [lo, hi]: stable where it falls through zero and unstable
+    where it rises, for each cue side when the model has one drift per side."""
+    z = np.linspace(lo, hi, 4001)
+    out: dict[str, list[float]] = {}
+    for label, side in (("right", 1), ("left", -1)) if model.sided else (("both", 1),):
+        d = model.drift(z, side)
+        cross = np.flatnonzero(np.sign(d[:-1]) * np.sign(d[1:]) < 0)
+        out[f"{label} stable"] = [float(z[i]) for i in cross if d[i] > 0]
+        out[f"{label} unstable"] = [float(z[i]) for i in cross if d[i] < 0]
+    return out
+
+
+def margins(
+    scored: Sequence[dict[str, Any]], penalty: dict[str, float], seed: int
+) -> dict[str, Any]:
+    """The store's pooled margin over each rival less ``penalty`` for that rival, with its 95%
+    percentile interval over 1,000 resamples of sessions, the fit held fixed."""
+    draws = np.random.default_rng(seed).integers(0, len(scored), size=(RESAMPLES, len(scored)))
+    lo_q, hi_q = 100 * (1 - LEVEL) / 2, 100 * (1 + LEVEL) / 2
+    out: dict[str, Any] = {"sessions": len(scored), "penalty": dict(penalty)}
+    for rival, cost in penalty.items():
+        term = np.array([s["store"] - s[rival] for s in scored])
+        sums = term[draws].sum(axis=1) - cost
+        lo, hi = np.percentile(sums, [lo_q, hi_q])
+        out[rival] = {"margin": float(term.sum() - cost), "interval": [float(lo), float(hi)]}
+    best = min(penalty, key=lambda r: out[r]["margin"])
+    out["best_rival"] = best
+    out["clear_of_zero"] = out[best]["interval"][0] > 0
+    return out
