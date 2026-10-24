@@ -9,18 +9,19 @@ half of v1's held-out list at 0.2 and 0.3 mW, with v1's inferred light off at th
 
 - each session's tuned decode built from its undisturbed trials alone (``reading.instrument``),
   the same instrument the nuisance table read on Inagaki, with sigma and R from the multi-lag line,
-  and a session without a sigma left out (D-123);
+  and a session without a sigma left out (D-123).
 - the grid filter's fitting trials, the fit half's recovery phases from each trial's light off to
-  the go cue and the undisturbed drift trials' last 600 ms of the delay, at full weight;
+  the go cue and the undisturbed drift trials' last 600 ms of the delay, at full weight.
 - the shared fit on the decoded recovery pairs for the range, the rivals through the filter, and
-  D-148's three shapes through the filter on 10 coefficients;
+  D-148's three shapes through the filter on 10 coefficients.
 - the score half read as section 7 reads Chen's: the bins of the last 600 ms of the delay from
   light off, scored by the filter, the margins raw and less the edf difference with 95% intervals
   over 1,000 resamples of sessions, and the two counts of the pass rule as the toy applied them,
   reported as an exploratory read and not a test.
 
-No outcome of a silenced trial is read. Writes reports/bio/inagaki_v2_exploratory/
-exploratory_note.md and reports/bio/inagaki_v2_exploratory/runs/exploratory_read.json.gz.
+No outcome of a silenced trial is read. Writes
+reports/bio/inagaki_v2_exploratory/runs/exploratory_read.json.gz, from which
+``scripts/bio/build_inagaki_v2_exploratory_note.py`` writes the note.
 
     caffeinate -i uv run python scripts/bio/inagaki_v2_exploratory.py
 """
