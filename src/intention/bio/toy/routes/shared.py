@@ -65,6 +65,7 @@ class Paths:
     go: float
     sigma: float
     R: float
+    offs: dict[int, float] | None = None  # light off per fit row, from sample onset, for real data
 
     @property
     def variance(self) -> float:
@@ -87,8 +88,9 @@ def pairs(
     session's step variance. With ``blur``, the session's (pull, mean), the blur pull is added
     back to each step."""
     bin_s = SETTINGS.bin_s
+    offs = p.offs if p.offs is not None else {int(r): p.off for r in p.fit_rows}
     now, step, owner = projection._recovery_pairs(
-        p.z, p.side, {int(r): p.off for r in p.fit_rows}, starts=p.starts, bin_s=bin_s, go=p.go
+        p.z, p.side, offs, starts=p.starts, bin_s=bin_s, go=p.go
     )
     weight = np.ones(now.size)
     if w > 0:

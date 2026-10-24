@@ -21,6 +21,7 @@ pull that blur does not account for. No other drift and no landscape is fitted.
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -30,7 +31,7 @@ from intention.bio.data import chen2021
 from intention.bio.data.format import Session
 from intention.bio.fit import analysis_set
 from intention.bio.fit.session import SETTINGS, _rates, _rescale, log_likelihoods, tuning_curves
-from intention.bio.toy.cells import BASE_BIN_S
+from intention.bio.toy.cells import BASE_BIN_S, coarsen
 from intention.bio.toy.routes import projection, tuned
 
 
@@ -49,11 +50,58 @@ def blur_subtracted(
     return var_z, k, reading / (var_z * bin_s)
 
 
-def reading_error(
+@dataclass(frozen=True)
+class Instrument:
+    """One session's tuned decode, built from its undisturbed trials ``rows`` alone: the
+    training rows, the tuning curves and the rescaling, with the decoded positions of ``rows``
+    and their bins. Other trials of the session are decoded with it by ``decode``."""
+
+    session_id: str
+    rows: npt.NDArray[np.int64]  # rows of the trials table, undisturbed
+    side: npt.NDArray[np.int8]
+    train: npt.NDArray[np.int64]  # indices into ``rows``
+    others: npt.NDArray[np.int64]  # indices into ``rows``, the drift trials
+    curves: tuned.Tuning
+    scale: tuple[float, float]  # the training trials' tail means, right and left
+    ml: npt.NDArray[np.float64]  # rescaled positions, rows x bins
+    loglik: npt.NDArray[np.float64]  # rows x bins x grid points
+    starts: npt.NDArray[np.float64]
+    window: npt.NDArray[np.bool_]
+    end: npt.NDArray[np.bool_]
+    span_s: float
+    seed: int
+
+    def rescaled(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        m_right, m_left = self.scale
+        out: npt.NDArray[np.float64] = (2.0 * x - (m_right + m_left)) / (m_right - m_left)
+        return out
+
+    @property
+    def grid(self) -> npt.NDArray[np.float64]:
+        """The decode's grid in rescaled units."""
+        return self.rescaled(self.curves.grid)
+
+    def decode(
+        self, session: Session, rows: npt.NDArray[np.int64]
+    ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+        """Other trials of the session, rows of its trials table, cut and binned as ``rows``
+        were and decoded with this instrument: their rescaled positions and their
+        log-likelihoods on the grid, trials x bins x grid points."""
+        st = SETTINGS
+        cut = session.trials["t_go"][rows] - self.span_s
+        n_base = round(self.span_s / BASE_BIN_S)
+        counts = analysis_set.base_counts(session, rows, cut, n_base, BASE_BIN_S)
+        present = analysis_set.recording(session, rows)
+        binned = coarsen(counts, round(st.bin_s / BASE_BIN_S))
+        loglik = log_likelihoods(self.curves, binned, present, st.bin_s)
+        return self.rescaled(tuned.ml_decode(self.curves, loglik)), loglik
+
+
+def instrument(
     session: Session, rows: npt.NDArray[np.int64], *, dataset: str, span_s: float
-) -> dict[str, Any]:
-    """R, sigma and the multi-lag line of one session's undisturbed trials ``rows``, rows of
-    its trials table, each cut ``span_s`` back from its go cue."""
+) -> Instrument | str:
+    """The tuned decode of one session's undisturbed trials ``rows``, rows of its trials table,
+    each cut ``span_s`` back from its go cue, or the name of the step that failed."""
     st = SETTINGS
     t = session.trials
     sid = session.sidecar.session_id
@@ -74,17 +122,38 @@ def reading_error(
     rates, binned = _rates(counts, present, st)
     projected = projection._project(rates, side, train, window, end)
     if isinstance(projected, str):
-        return {"session": sid, "failure": f"Route A's {projected}"}
+        return f"Route A's {projected}"
     _, z, _ = projected
     cols = np.flatnonzero(starts + st.bin_s <= go + 1e-9)
     curves = tuning_curves(binned, z, train, cols, present, bin_s=st.bin_s)
-    ml, _ = _rescale(tuned.ml_decode(curves, log_likelihoods(curves, binned, present, st.bin_s)),
-                     end, side, train)  # fmt: skip
-    usable = projection.fitting_bins(ml.shape, others, window, starts, None)
-    lags = projection.multi_lag_noise(ml, usable, bin_s=st.bin_s)
+    loglik = log_likelihoods(curves, binned, present, st.bin_s)
+    ml, scale = _rescale(tuned.ml_decode(curves, loglik), end, side, train)
+    return Instrument(sid, rows, side, train, others, curves, scale, ml, loglik, starts, window,
+                      end, span_s, seed)  # fmt: skip
+
+
+def noise(inst: Instrument) -> dict[str, Any]:
+    """The multi-lag line on the drift trials' bins in the last 600 ms of the delay."""
+    usable = projection.fitting_bins(inst.ml.shape, inst.others, inst.window, inst.starts, None)
+    return projection.multi_lag_noise(inst.ml, usable, bin_s=SETTINGS.bin_s)
+
+
+def reading_error(
+    session: Session, rows: npt.NDArray[np.int64], *, dataset: str, span_s: float
+) -> dict[str, Any]:
+    """R, sigma and the multi-lag line of one session's undisturbed trials ``rows``, rows of
+    its trials table, each cut ``span_s`` back from its go cue."""
+    st = SETTINGS
+    t = session.trials
+    sid = session.sidecar.session_id
+    inst = instrument(session, rows, dataset=dataset, span_s=span_s)
+    if isinstance(inst, str):
+        return {"session": sid, "failure": inst}
+    ml, others = inst.ml, inst.others
+    lags = noise(inst)
     slope = lags["slope"]
     reading = lags["intercept"] / 2
-    window_cols = np.flatnonzero(window)
+    window_cols = np.flatnonzero(inst.window)
     now = ml[np.ix_(others, window_cols[:-1])].ravel()
     step = (ml[np.ix_(others, window_cols[1:])] - ml[np.ix_(others, window_cols[:-1])]).ravel()
     var_z, k, k_blur = blur_subtracted(now, step, reading, st.bin_s)
@@ -93,9 +162,9 @@ def reading_error(
         "failure": "" if lags["sigma"] is not None else "noise",
         "units": len(session.units),
         "trials": int(rows.size),
-        "training": int(train.size),
+        "training": int(inst.train.size),
         "scored": int(others.size),
-        "seed": seed,
+        "seed": inst.seed,
         "R": reading,
         "sigma": lags["sigma"],
         "slope": slope,
