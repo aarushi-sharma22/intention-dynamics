@@ -1192,9 +1192,15 @@ def stage_routeb(args: argparse.Namespace, commit: str) -> None:
 
 def size_names(size: str) -> tuple[str, ...]:
     """The twins of a size: 20 drawn from the standard-task twins, the 58 standard-task twins,
-    or all 133."""
+    all 133, or n30 and n40, the 20 with the next 10 or 20 of a seeded order of the other
+    standard-task twins, so that 20, 30, 40 and 58 nest (#147)."""
     if size == "small":
         return tuple(small_names())
+    if size.startswith("n"):
+        base = small_names()
+        rest = sorted({t.session for t in standard()} - set(base))
+        order = np.random.default_rng(ss.seed_of("sizes", "nested")).permutation(rest)
+        return tuple(sorted([*base, *order[: int(size[1:]) - len(base)].tolist()]))
     return tuple(t.session for t in (standard() if size == "standard" else all_twins()))
 
 
@@ -1208,6 +1214,7 @@ def _stage4f_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
     data = [d for d in data if not isinstance(d["fit"], str) and not isinstance(d["score"], str)]
     fit_set = [d["fit"] for d in data]
     start = cheap_fits(setting, name, names)[0][(variant, 0.0)]
+    binned = shared.fit(sessions(load(setting, name), variant, names), 0.0)
     lo, hi = start["store"].lo, start["store"].hi
     started = time.perf_counter()
     rivals, _ = filtered.fit_rivals(fit_set, start)
@@ -1223,7 +1230,9 @@ def _stage4f_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
             "pairs": int(sum(x["pairs"] for x in scored)), "range": [lo, hi], "fit": info,
             "raw_margins": filtered.margins(scored, {r: 0.0 for r in penalty}, seed),
             "margins": margins,
-            "store": filtered.store_passes(margins, info["fixed_points"]["store"]),
+            "bins": {"centres": binned.centres.tolist(), "pairs": binned.pairs.tolist()},
+            "store": filtered.store_passes(margins, info["fixed_points"]["store"],
+                                           (binned.centres, binned.pairs)),
             "seconds": time.perf_counter() - started}  # fmt: skip
 
 
@@ -1241,6 +1250,90 @@ def stage_stage4f(args: argparse.Namespace, commit: str) -> None:
               f"{r['trials']} trials): {_margin_line(r)}; store {len(fp['both stable'])} stable, "
               f"{len(fp['both unstable'])} unstable, turns {r['fit']['store_slope_turns']}; "
               f"passes {v['passes']}")  # fmt: skip
+
+
+# --- the size curve (D-154) ---------------------------------------------------------------
+
+CURVE_SIZES = ("n30", "n40")  # 20 and 58 come from Stage 4, run the same way
+CURVE_FITS = (("two_wells", "A"), ("single_well", "A"), ("single_well", "B"), ("cue_driven", "A"))
+
+
+def stage_sizecurve(args: argparse.Namespace, commit: str) -> None:
+    """The size curve of D-154 on the realistic toy: two_wells under A and the controls at 30 and
+    40 twins, nested on Stage 4's 20 and within its 58. B takes no push, so it runs in the Li
+    setting and serves both."""
+    jobs = [(s, n, v, size) for size in CURVE_SIZES for s in SETTINGS for n, v in CURVE_FITS
+            if not (v == "B" and s != "Li")]  # fmt: skip
+    results = _pool(_stage4f_job, jobs, args.jobs)
+    write("sizecurve", {"sizes": {z: list(size_names(z)) for z in CURVE_SIZES},
+                        "results": results}, commit)  # fmt: skip
+    for r in results:
+        v = r["store"]
+        print(f"{r['setting']} {r['landscape']} {r['kind']} {r['size']} ({r['twins']} twins): "
+              f"{_margin_line(r)}; passes {v['passes']}")  # fmt: skip
+
+
+# --- the rule read again (D-153, D-155) ---------------------------------------------------
+
+
+def _record(stem: str) -> dict[str, Any]:
+    with gzip.open(OUT / f"{stem}.json.gz", "rt", encoding="utf-8") as fh:
+        out: dict[str, Any] = json.load(fh)
+    return out
+
+
+def _sides(points: dict[str, list[float]], centres: Any, pairs: Any) -> list[dict[str, Any]]:
+    """Each stable point with the populated bins and pairs below and above it in the range."""
+    c, n = np.asarray(centres), np.asarray(pairs)
+    kept = n >= shared.SETTINGS.min_pairs
+    return [{"stable": s, "bins_below": int(np.sum(kept & (c < s))),
+             "bins_above": int(np.sum(kept & (c > s))),
+             "pairs_below": int(n[kept & (c < s)].sum()),
+             "pairs_above": int(n[kept & (c > s)].sum())}
+            for s in points["both stable"]]  # fmt: skip
+
+
+def stage_rules(args: argparse.Namespace, commit: str) -> None:
+    """Every earlier verdict read again with no new fit of the filter: the first and monotone
+    toys' pass conditions under D-153, and the realistic toy's Stage 4 under D-153 and D-155,
+    each case's binned data rebuilt from the cache as the size curve's jobs record it."""
+    if toy() != "realistic":
+        raise SystemExit("rules reads the realistic toy's cache, run it with --toy realistic")
+    earlier = []
+    for stem in ("toy_v2_passrule", "toy_v2_monotone_passrule"):
+        for r in _record(stem)["results"]:
+            now = filtered.store_passes(r["margins"], r["fixed_points"])
+            earlier.append({"record": stem, "setting": r["setting"], "landscape": r["landscape"],
+                            "kind": r["kind"], "before": r["store"]["passes"],
+                            "after": now["passes"], "store": now})  # fmt: skip
+    stage4 = []
+    for r in _record("toy_v2_realistic_stage4f")["results"]:
+        binned = shared.fit(sessions(load(r["setting"], r["landscape"]), r["kind"],
+                                     size_names(r["size"])), 0.0)  # fmt: skip
+        points = r["fit"]["fixed_points"]["store"]
+        now = filtered.store_passes(r["margins"], points, (binned.centres, binned.pairs))
+        best = filtered.store_passes(r["margins"], points)
+        stage4.append({"setting": r["setting"], "landscape": r["landscape"], "kind": r["kind"],
+                       "size": r["size"], "before": r["store"]["passes"],
+                       "every_rival": best["passes"], "after": now["passes"], "store": now,
+                       "sides": _sides(points, binned.centres, binned.pairs),
+                       "bins": {"centres": binned.centres.tolist(),
+                                "pairs": binned.pairs.tolist()}})  # fmt: skip
+    write("rules", {"earlier": earlier, "stage4": stage4}, commit)
+    changed = [e for e in earlier if e["before"] != e["after"]]
+    print(f"first and monotone toys: {len(changed)} of {len(earlier)} verdicts change under D-153")
+    for r in stage4:
+        if r["before"] != r["every_rival"]:
+            print(f"D-153 changes {r['setting']} {r['landscape']} {r['kind']} {r['size']}")
+    for r in stage4:
+        if r["size"] == "standard" and r["landscape"] in ("slope_barrier", "two_wells",
+                                                          "single_well"):  # fmt: skip
+            sides = ", ".join(f"{x['stable']:.2f}: {x['bins_below']} bins below, "
+                              f"{x['bins_above']} above" for x in r["sides"])  # fmt: skip
+            print(f"{r['setting']} {r['landscape']} {r['kind']} 58: before {r['before']}, "
+                  f"after {r['after']} ({sides})")  # fmt: skip
+    print("D-155 changes:", [(r["setting"], r["landscape"], r["kind"], r["size"])
+                             for r in stage4 if r["every_rival"] != r["after"]])  # fmt: skip
 
 
 # --- stage 4 ------------------------------------------------------------------------------
@@ -1325,6 +1418,8 @@ STAGES = {
     "routeb": stage_routeb,
     "passrule": stage_passrule,
     "stage4f": stage_stage4f,
+    "sizecurve": stage_sizecurve,
+    "rules": stage_rules,
     "stage4": stage_stage4,
 }
 

@@ -56,7 +56,11 @@ to each session's spline and is not split by condition.
    likelihood, or would you use another? On the toy the store's ratio over the single well
    on single-well data was -0.5, -4.3 and 10.3 at 20, 40 and 100 cells against penalties of
    19.9, 25.1 and 27.0, and with true positions -2.2, -2.4 and -2.0, the expected nested
-   result (T-T14).
+   result (T-T14). Added on 24 October, as computed (D-152, D-156): on the v2 toy, where the
+   store, single_well and cue_driven are splines on the same knots held to their shape
+   classes, the store's effective degrees of freedom less cue_driven's came out from -3 to -9,
+   since cue_driven's two falling splines, one per cue side, hold more distinct coefficients
+   than the store's one spline, so that comparison is not nested (T-T31).
 
 2. The rule for passing. The store passes when its pooled margin over the best rival has a
    95% percentile interval, from 1,000 bootstrap resamples of sessions, wholly above zero,
@@ -70,11 +74,7 @@ to each session's spline and is not split by condition.
    are pooled (D-118), above the roughly 200 at which the fitted store cleared zero at 40
    cells on the toy (T-T14, Amendment 1). Is a minimum taken from the toy defensible, and is
    250 enough? On Inagaki the pooled score held 503, while the 0.2 mW condition alone held
-   172, below it. Added on 23 October, as computed (D-152): on the v2 toy, where the store,
-   single_well and cue_driven are splines on the same knots held to their shape classes, the
-   store's effective degrees of freedom less cue_driven's came out from -3 to -9, since
-   cue_driven's two falling splines, one per cue side, hold more distinct coefficients than
-   the store's one spline, so that comparison is not nested (T-T31).
+   172, below it.
 
 ## The files
 

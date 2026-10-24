@@ -2,7 +2,7 @@
 
 Nothing in this report is a result about mice. It describes a simulated brain built to Chen's measured properties and tests on it the instrument v2 will use. Nothing here is fitted on Chen.
 
-Built by `scripts/bio/build_toy_v2_report.py` from the records of `scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at 0ab0055, 0db0aca, 1fbb4d6, 38cfb3d, 485dfdc, 498a115, 57fa405, 5bbc876, 749a5c5, 78c0b2a, 98ce2d1, abf270a, d358eb4, d9105d8, e57bafd (#145). The decisions are D-139 to D-152 and the ledger's entries T-T18 to T-T32, T-L28, T-I30 and T-C17.
+Built by `scripts/bio/build_toy_v2_report.py` from the records of `scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at 0ab0055, 0db0aca, 1c7ac62, 1fbb4d6, 38cfb3d, 485dfdc, 498a115, 57fa405, 5bbc876, 6299a07, 749a5c5, 78c0b2a, 98ce2d1, abf270a, d358eb4, d9105d8, e57bafd (#145, #147). The decisions are D-139 to D-156 and the ledger's entries T-T18 to T-T36, T-L28, T-I30 and T-C17.
 
 ## Three toys
 
@@ -157,9 +157,9 @@ Drift formulas fitted through the filter, Li setting:
 | monotone | cue_driven | A | cue_driven | 198.6 (50.3 to 340.0) |
 | monotone | two_wells | A | single_well | 1317.7 (1149.0 to 1479.2) |
 
-D-148 then compared the number and kind of stable points: all three models B-splines on the same 10 coefficients, fitted through the filter, the store free, single_well falling, cue_driven falling on each cue side. A model's effective degrees of freedom are its distinct coefficient values, and the margin is reported raw and less the store's edf over the rival's. Against cue_driven that difference is negative, cue_driven's two sides holding more distinct coefficients than the store's one spline, and the comparison is not nested. Under D-152 the store passes only on both counts, its penalised margin over the best rival clear of zero and its fit holding two stable points with one unstable point between, inside the binned range. The reason is in the ledger (T-T30): a monotone change of coordinate preserves first-passage times exactly and fixed points exactly for the deterministic motion, and for the diffusion up to Ito's term, largest where the coordinate bends.
+D-148 then compared the number and kind of stable points: all three models B-splines on the same 10 coefficients, fitted through the filter, the store free, single_well falling, cue_driven falling on each cue side. A model's effective degrees of freedom are its distinct coefficient values, and the margin is reported raw and less the store's edf over the rival's. Against cue_driven that difference is negative, cue_driven's two sides holding more distinct coefficients than the store's one spline, and the comparison is not nested. Under D-152, as D-153 and D-155 complete it, the store passes only on both counts: its penalised margin clear of zero against every rival, and its fit holding two stable points with one unstable point between, inside the binned range, each stable point with binned data on both sides. The reason is in the ledger (T-T30): a monotone change of coordinate preserves first-passage times exactly and fixed points exactly for the deterministic motion, and for the diffusion up to Ito's term, largest where the coordinate bends.
 
-The pass conditions under D-152, Li setting, the Chen setting alike: on single_well's and cue_driven's own data the store must not pass, and on two_wells under A it must (T-T31).
+The pass conditions, Li setting, the Chen setting alike: on single_well's and cue_driven's own data the store must not pass, and on two_wells under A it must (T-T31). Read against every rival (D-153) no verdict changes (T-T34).
 
 | toy | own data of | variant | best rival | penalised margin | store's fit | slope turns | store passes |
 |---|---|---|---|---|---|---|---|
@@ -266,6 +266,17 @@ D-148's instrument under D-152 on the realistic toy, every landscape under A and
 | two_wells | A | 58 | 3,826 | cue_driven | 431.0 (314.5 to 549.0) | 692.9 | 2 stable, 1 unstable | 4 | yes |
 | two_wells | A | 133 | 8,577 | cue_driven | 583.4 (418.2 to 743.0) | 724.4 | 2 stable, 1 unstable | 2 | yes |
 
+## The size curve
+
+Where the controls start holding (D-154): two_wells under A and the controls, single_well's own data under A and under B and cue_driven's under A, at 20, 30 and 40 twins, nested in the 58 standard-task twins, the 30 and 40 being the 20 and a seeded order of the rest. Each cell says whether the store passes under the rule as D-153 and D-155 complete it, with the lower bound of its penalised margin over the rival nearest zero. On two_wells it must pass, and on a control it must not.
+
+| twins | two_wells A, Li | two_wells A, Chen | single_well A, Li | single_well A, Chen | single_well B, Li | cue_driven A, Li | cue_driven A, Chen | every control holds, Li | every control holds, Chen |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 | passes (87.4) | passes (84.2) | no (-29.2) | no (-21.6) | passes (15.6) | no (-101.4) | no (-136.8) | no | no |
+| 30 | passes (167.6) | passes (144.3) | no (-44.6) | no (-39.4) | no (-12.1) | no (-194.3) | no (-210.9) | yes | yes |
+| 40 | passes (168.1) | passes (119.8) | no (-18.0) | no (-11.6) | no (-23.1) | no (-265.9) | no (-266.2) | yes | yes |
+| 58 | passes (254.6) | passes (314.5) | no (-20.7) | no (-30.5) | no (-9.7) | no (-427.2) | no (-414.8) | yes | yes |
+
 ## What v2 can take from this
 
 The weight w of undisturbed pairs. With the spline fitted through the filter, w has no role and is dropped, the fitting trials' recovery phases and undisturbed bins entering the likelihood at full weight (D-145).
@@ -274,21 +285,22 @@ The reading error above which a session stays out. The entry rule on R is replac
 
 In the Li setting, the expected margin at 58 twins is 347.8 (254.6 to 438.4) over cue_driven, the best rival, on 3,826 scored trials, and 410.0 (304.8 to 515.0) over single_well.
 
-The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 58 twins, 3,826 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
+The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 30 twins, 2,074 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
 
 Whether the instrument separates two_wells from single_well under Chen's nuisance properties, at 58 twins: yes. The store passes on two_wells under A, and on single_well's own data under A and under B and on cue_driven's it does not pass.
 
 In the Chen setting, the expected margin at 58 twins is 431.0 (314.5 to 549.0) over cue_driven, the best rival, on 3,826 scored trials, and 689.9 (539.7 to 850.0) over single_well.
 
-The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 58 twins, 3,826 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
+The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 30 twins, 2,074 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
 
 Whether the instrument separates two_wells from single_well under Chen's nuisance properties, at 58 twins: yes. The store passes on two_wells under A, and on single_well's own data under A and under B and on cue_driven's it does not pass.
 
-Two landscapes beyond the pass conditions. On slope_barrier, whose truth is one interior stable point with a ridge and a wall the drift pushes into, the store passes at every size, its fit reading the wall bowl as a second well. On line, flat between -0.8 and +0.8, the store's margin is clear but its fit holds three stable points and two unstable ones, so it fails the second count.
+Two landscapes beyond the pass conditions. slope_barrier's truth is one interior stable point with a ridge and a wall the drift pushes into, and the store's fit reads the wall bowl as a second well. Under D-155, which asks each stable point for binned data on both sides, slope_barrier at 58 twins still passes (Li setting, under A). The stable point at -1.16 has 7 populated bins below it and 18 above. The stable point at 1.06 has 15 populated bins below it and 10 above. The decoded positions spread past the true wall by their reading error, so the wall bowl has data on both sides in the decoded coordinate. It is a landscape the instrument cannot exclude, and it stands in v2's known limits. On line, flat between -0.8 and +0.8, the store's margin is clear but its fit holds three stable points and two unstable ones, so it fails the second count.
 
 ## Known limits
 
 - Nothing here is a result about mice, and nothing is fitted on Chen.
+- slope_barrier, one interior stable point with a ridge and a wall the drift pushes into, is a landscape the instrument cannot exclude. The store's fit reads the wall bowl as a second well, and since reading error spreads the decoded positions past the wall, the bowl has binned data on both sides (D-155, T-T36).
 - There is no rising selectivity through the delay, beside v1's no ramp: no shape tried gives Inagaki's rise together with kept memory and a real multi-lag sigma (T-T29).
 - The cells carry no non-selective ramp, there is no sequential activity, and spikes are independent given the ball's position, so there is no correlated noise, as in v1.
 - Every toy cell records every trial, while Chen's units record spans of trials.

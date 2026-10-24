@@ -358,9 +358,28 @@ def two_wells(points: dict[str, list[float]]) -> bool:
     return len(stable) == 2 and len(unstable) == 1 and stable[0] < unstable[0] < stable[1]
 
 
-def store_passes(margins: dict[str, Any], points: dict[str, list[float]]) -> dict[str, bool]:
-    """D-152: the store passes only on both counts, its penalised margin over the best rival
-    clear of zero and its fit holding two wells with a ridge between them."""
-    clear = bool(margins[margins["best_rival"]]["interval"][0] > 0)
+def data_both_sides(
+    points: dict[str, list[float]], bins: tuple[npt.ArrayLike, npt.ArrayLike], min_pairs: int = 20
+) -> bool:
+    """D-155: each stable point has binned data on both sides within the range, a populated bin,
+    of at least ``min_pairs`` pairs as the binned fit keeps, centred below it and one above. A
+    well has data on both sides, and a wall at the edge of the range on one side only."""
+    centres, pairs = (np.asarray(x, dtype=float) for x in bins)
+    kept = centres[pairs >= min_pairs]
+    return all(bool(np.any(kept < s) and np.any(kept > s)) for s in points["both stable"])
+
+
+def store_passes(
+    margins: dict[str, Any],
+    points: dict[str, list[float]],
+    bins: tuple[npt.ArrayLike, npt.ArrayLike] | None = None,
+) -> dict[str, bool]:
+    """The store passes only on both counts (D-152): its penalised margin clear of zero against
+    every rival (D-153), and its fit holding two stable points with one unstable point between,
+    each stable point with binned data on both sides when ``bins`` are given (D-155)."""
+    rivals = [r for r in ("single_well", "cue_driven") if r in margins]
+    clear = all(margins[r]["interval"][0] > 0 for r in rivals)
     wells = two_wells(points)
-    return {"clear_of_zero": clear, "two_wells": wells, "passes": clear and wells}
+    sides = True if bins is None else data_both_sides(points, bins)
+    return {"clear_of_zero": clear, "two_wells": wells, "data_both_sides": sides,
+            "passes": clear and wells and sides}  # fmt: skip
