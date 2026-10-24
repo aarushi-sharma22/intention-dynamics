@@ -100,6 +100,19 @@ only for the whole range. With two delay onsets only, the gate is sampled at two
 holds strong distractors at both, where S2 lacks the early one, the condition S3 says flips most
 often.
 
+What that test would read is the share of lick-left trials that end in a right lick by the
+distractor's onset. The table gives it for one session, S5, counted from the stored outcomes with
+no fitting. It holds S5's lick-left trials with a response and no early lick. In each counted
+miss the first lick after the go cue is right, and in each hit it is left. Two trials stored as
+no response hold a right lick after the go cue and are not counted.
+
+| Condition, one session (S5), no fitting | Onset from the go cue | Onset from the delay's start | Trials | Right licks | Share |
+|---|---|---|---|---|---|
+| No distractor | none | none | 51 | 19 | 37% |
+| Strong presample distractor | −3.8 s | −1.8 s | 58 | 56 | 97% |
+| Strong early-delay distractor | −1.6 s | 0.4 s | 55 | 35 | 64% |
+| Strong late-delay distractor | −0.8 s | 1.2 s | 63 | 25 | 40% |
+
 ## 6. Traps
 
 - The deposit has no licence, so its terms of reuse are not stated (S1, T-F01).
