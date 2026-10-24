@@ -857,6 +857,10 @@ def section_limits() -> list[str]:
         "## Known limits",
         "",
         "- Nothing here is a result about mice, and nothing is fitted on Chen.",
+        "- slope_barrier, one interior stable point with a ridge and a wall the drift pushes "
+        "into, is a landscape the instrument cannot exclude. The store's fit reads the wall bowl "
+        "as a second well, and since reading error spreads the decoded positions past the wall, "
+        "the bowl has binned data on both sides (D-155, T-T36).",
         "- There is no rising selectivity through the delay, beside v1's no ramp: no shape tried "
         "gives Inagaki's rise together with kept memory and a real multi-lag sigma (T-T29).",
         "- The cells carry no non-selective ramp, there is no sequential activity, and spikes are "
