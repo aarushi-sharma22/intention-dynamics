@@ -16,6 +16,7 @@ instructed side is read from the rows' sides alone.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import lru_cache
@@ -228,19 +229,28 @@ class Trials:
     cue_second: npt.NDArray[np.float64]
 
 
-def read_trials(f: h5py.File) -> Trials:
-    """The trials of one open session, blinded by CH2 as they are read."""
+def _trial_rows(f: h5py.File) -> tuple[npt.NDArray[np.int64], list[str], npt.NDArray[np.bool_]]:
+    """The trial ids, the names of trialTypeMat's rows and the rows, one column a trial, as
+    stored, outcome rows included. Only this module uses it, which a test checks."""
     obj = f["obj"]
-    props = hash_values(f, obj["trialPropertiesHash"])
-    descr = hash_descr(f, obj["trialPropertiesHash"])
     ids = np.asarray(obj["trialIds"][()]).ravel().astype(np.int64)
     n = ids.size
-    code = np.asarray(props["PhotostimulationType"][()], dtype=float).ravel()
     names = [str(x) for x in text(f, obj["trialTypeStr"])]
     rows = np.asarray(obj["trialTypeMat"][()]).astype(bool)
     rows = rows.T if rows.shape == (n, len(names)) else rows  # h5py reads MATLAB's transpose
     if rows.shape != (len(names), n):
         raise ChenError(f"trialTypeMat is {rows.shape}, not {len(names)} x {n}")
+    return ids, names, rows
+
+
+def read_trials(f: h5py.File) -> Trials:
+    """The trials of one open session, blinded by CH2 as they are read."""
+    obj = f["obj"]
+    props = hash_values(f, obj["trialPropertiesHash"])
+    descr = hash_descr(f, obj["trialPropertiesHash"])
+    ids, names, rows = _trial_rows(f)
+    n = ids.size
+    code = np.asarray(props["PhotostimulationType"][()], dtype=float).ravel()
     stim_row = rows[names.index("StimTrials")] if "StimTrials" in names else np.zeros(n, bool)
     silenced = (code != 0) | stim_row  # NaN != 0, so a NaN code counts as silenced
     outcomes = _outcomes(names, rows, silenced)
@@ -457,6 +467,41 @@ def trial_columns(trials: Trials, trace: dict[int, Any]) -> tuple[dict[str, list
             if name != "units_recording":  # filled from the spikes once they are read
                 cols[name].append(row[name])
     return cols, why
+
+
+def _outcomes_of(
+    ids: npt.NDArray[np.int64],
+    names: list[str],
+    rows: npt.NDArray[np.bool_],
+    wanted: Iterable[int],
+) -> dict[int, tuple[str, str]]:
+    """Each wanted trial id -> its ``outcome`` and ``lick_side_actual`` by li2016's C2, CH2's
+    blinding not applied. Only this module uses it, which a test checks."""
+    keep = {int(t) for t in wanted}
+    unblinded = _outcomes(names, rows, np.zeros(ids.size, dtype=bool))
+    return {
+        int(t): (outcome, actual)
+        for t, (outcome, _, actual) in zip(ids.tolist(), unblinded, strict=True)
+        if int(t) in keep
+    }
+
+
+def _unblinded_outcomes(
+    relative: str,
+    trial_ids: Iterable[int],
+    *,
+    raw_root: Path = RAW_ROOT,
+    manifest_path: Path = MANIFEST_PATH,
+) -> dict[int, tuple[str, str]]:
+    """The one exception to CH2, for the v2 held-out lock (D-157): the outcome and
+    lick_side_actual of each of ``trial_ids``, read from the verified raw session file named by
+    its manifest path. Only ``intention.bio.data.lock.listed_outcomes`` calls it, with the score
+    half's trial ids, which a test checks. It is not called on real data before scoring."""
+    paths = source_paths(relative)
+    require_verified(paths, manifest_path=manifest_path, raw_root=raw_root)
+    with h5py.File(raw_root / relative, "r") as f:
+        ids, names, rows = _trial_rows(f)
+    return _outcomes_of(ids, names, rows, trial_ids)
 
 
 def load_session(
