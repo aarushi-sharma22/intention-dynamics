@@ -208,3 +208,22 @@ def test_the_toy_s_restated_constants_match_the_real_fit() -> None:
                                fit_session._rescale(x, tail, side, train)[0])  # fmt: skip
     now, step = rng.normal(size=200), rng.normal(size=200)
     assert ss.blur_subtracted(now, step, 0.3, 0.05) == reading.blur_subtracted(now, step, 0.3, 0.05)
+
+
+def test_the_margin_must_be_clear_against_every_rival() -> None:
+    wells = {"both stable": [-1.0, 1.0], "both unstable": [0.0]}
+    margins = {"best_rival": "cue_driven", "single_well": {"interval": [-2.0, 30.0]},
+               "cue_driven": {"interval": [3.0, 20.0]}}  # fmt: skip
+    assert not filtered.store_passes(margins, wells)["passes"]
+
+
+def test_a_stable_point_with_data_on_one_side_is_not_a_well() -> None:
+    clear = {"single_well": {"interval": [5.0, 9.0]}, "cue_driven": {"interval": [5.0, 9.0]}}
+    wells = {"both stable": [-1.4, 1.0], "both unstable": [0.0]}
+    centres = np.linspace(-1.3, 1.5, 15)
+    full = (centres, np.full(15, 100))
+    assert not filtered.store_passes(clear, wells, full)["passes"]  # nothing below -1.4
+    inside = {"both stable": [-1.0, 1.0], "both unstable": [0.0]}
+    assert filtered.store_passes(clear, inside, full)["passes"]
+    thin = (centres, np.where(centres < -0.9, 5, 100))  # bins below -1 too thin to count
+    assert not filtered.store_passes(clear, inside, thin)["passes"]

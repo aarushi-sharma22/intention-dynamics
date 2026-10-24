@@ -1192,9 +1192,15 @@ def stage_routeb(args: argparse.Namespace, commit: str) -> None:
 
 def size_names(size: str) -> tuple[str, ...]:
     """The twins of a size: 20 drawn from the standard-task twins, the 58 standard-task twins,
-    or all 133."""
+    all 133, or n30 and n40, the 20 with the next 10 or 20 of a seeded order of the other
+    standard-task twins, so that 20, 30, 40 and 58 nest (#147)."""
     if size == "small":
         return tuple(small_names())
+    if size.startswith("n"):
+        base = small_names()
+        rest = sorted({t.session for t in standard()} - set(base))
+        order = np.random.default_rng(ss.seed_of("sizes", "nested")).permutation(rest)
+        return tuple(sorted([*base, *order[: int(size[1:]) - len(base)].tolist()]))
     return tuple(t.session for t in (standard() if size == "standard" else all_twins()))
 
 
@@ -1208,6 +1214,7 @@ def _stage4f_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
     data = [d for d in data if not isinstance(d["fit"], str) and not isinstance(d["score"], str)]
     fit_set = [d["fit"] for d in data]
     start = cheap_fits(setting, name, names)[0][(variant, 0.0)]
+    binned = shared.fit(sessions(load(setting, name), variant, names), 0.0)
     lo, hi = start["store"].lo, start["store"].hi
     started = time.perf_counter()
     rivals, _ = filtered.fit_rivals(fit_set, start)
@@ -1223,7 +1230,9 @@ def _stage4f_job(job: tuple[str, str, str, str]) -> dict[str, Any]:
             "pairs": int(sum(x["pairs"] for x in scored)), "range": [lo, hi], "fit": info,
             "raw_margins": filtered.margins(scored, {r: 0.0 for r in penalty}, seed),
             "margins": margins,
-            "store": filtered.store_passes(margins, info["fixed_points"]["store"]),
+            "bins": {"centres": binned.centres.tolist(), "pairs": binned.pairs.tolist()},
+            "store": filtered.store_passes(margins, info["fixed_points"]["store"],
+                                           (binned.centres, binned.pairs)),
             "seconds": time.perf_counter() - started}  # fmt: skip
 
 
@@ -1241,6 +1250,27 @@ def stage_stage4f(args: argparse.Namespace, commit: str) -> None:
               f"{r['trials']} trials): {_margin_line(r)}; store {len(fp['both stable'])} stable, "
               f"{len(fp['both unstable'])} unstable, turns {r['fit']['store_slope_turns']}; "
               f"passes {v['passes']}")  # fmt: skip
+
+
+# --- the size curve (D-154) ---------------------------------------------------------------
+
+CURVE_SIZES = ("n30", "n40")  # 20 and 58 come from Stage 4, run the same way
+CURVE_FITS = (("two_wells", "A"), ("single_well", "A"), ("single_well", "B"), ("cue_driven", "A"))
+
+
+def stage_sizecurve(args: argparse.Namespace, commit: str) -> None:
+    """The size curve of D-154 on the realistic toy: two_wells under A and the controls at 30 and
+    40 twins, nested on Stage 4's 20 and within its 58. B takes no push, so it runs in the Li
+    setting and serves both."""
+    jobs = [(s, n, v, size) for size in CURVE_SIZES for s in SETTINGS for n, v in CURVE_FITS
+            if not (v == "B" and s != "Li")]  # fmt: skip
+    results = _pool(_stage4f_job, jobs, args.jobs)
+    write("sizecurve", {"sizes": {z: list(size_names(z)) for z in CURVE_SIZES},
+                        "results": results}, commit)  # fmt: skip
+    for r in results:
+        v = r["store"]
+        print(f"{r['setting']} {r['landscape']} {r['kind']} {r['size']} ({r['twins']} twins): "
+              f"{_margin_line(r)}; passes {v['passes']}")  # fmt: skip
 
 
 # --- stage 4 ------------------------------------------------------------------------------
@@ -1325,6 +1355,7 @@ STAGES = {
     "routeb": stage_routeb,
     "passrule": stage_passrule,
     "stage4f": stage_stage4f,
+    "sizecurve": stage_sizecurve,
     "stage4": stage_stage4,
 }
 
