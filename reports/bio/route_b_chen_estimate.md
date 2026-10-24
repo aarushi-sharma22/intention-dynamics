@@ -27,4 +27,4 @@ D-159 names the sessions and the settings but not the trials Route B reads. Two 
 | A | 808,614 | 22.1 | 13.0 |
 | B | 1,645,134 | 45.0 | 26.4 |
 
-Either is over four hours, so the run is plugged in under the mains rule, under caffeinate, at most three fits at once, and spans a night. Which reading Route B takes is Aarushi's to rule before it starts.
+Either is over four hours, so the run is plugged in under the mains rule, under caffeinate, at most three fits at once, and spans a night. Aarushi chose reading A, the drift trials only, on 24 October (D-166).

@@ -117,8 +117,8 @@ def main() -> int:
         f"| B | {both:,} | {b_alone:.1f} | {b_three:.1f} |",
         "",
         "Either is over four hours, so the run is plugged in under the mains rule, under "
-        "caffeinate, at most three fits at once, and spans a night. Which reading Route B takes "
-        "is Aarushi's to rule before it starts.",
+        "caffeinate, at most three fits at once, and spans a night. Aarushi chose reading A, "
+        "the drift trials only, on 24 October (D-166).",
         "",
     ]
     OUT.write_text("\n".join(lines), encoding="utf-8")
