@@ -7,6 +7,10 @@ file's SHA-256 against the hash recorded in the preregistration on every read an
 every listed trial's outcome fields as ``locked``. ``listed_outcomes`` is the one function
 that returns real outcomes, those of the score half only, and only
 ``intention.bio.score.heldout`` imports it, which a test checks by reading every module.
+
+The v2 lock does the same for Chen 2021 (D-157, #157). Its list file names every silenced trial
+of every Chen session, split by session, instructed side and site with v1's seeded rule and
+rounding rule, and its hash is recorded in D-157 of docs/decisions.md.
 """
 
 from __future__ import annotations
@@ -34,6 +38,10 @@ COLUMNS = ("dataset", "session_id", "trial_id", "half")
 OUTCOME_FIELDS = ("outcome", "lick_side_actual")
 LOCKED = "locked"
 _RECORDED = re.compile(r"^- SHA-256: `([0-9a-f]{64})`", re.MULTILINE)
+#: The v2 lock: Chen's list, split by instructed side and site (D-157).
+V2_LIST_FILE = REPO_ROOT / "prereg" / "bio_phase1_v2_heldout.tsv"
+V2_DATASETS = ("chen2021",)
+V2_CONDITION = "perturbation_site"
 
 
 class LockError(Exception):
@@ -107,15 +115,18 @@ def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]
     return out
 
 
-def split(dataset: str, session_id: str, trials: np.ndarray) -> dict[int, str]:
+def split(
+    dataset: str, session_id: str, trials: np.ndarray, condition: str = "perturbation_label_raw"
+) -> dict[int, str]:
     """The seeded split of one session's listed trials, ``trials`` being their rows of the
-    trials table. Groups by instructed side and silencing condition, each permuted by one
-    generator per session, the first half of each, rounded down, to ``fit``."""
+    trials table. Groups by instructed side and the ``condition`` column, the silencing
+    condition in v1 and the site in v2, each permuted by one generator per session, the first
+    half of each, rounded down, to ``fit``."""
     digest = hashlib.sha256(f"{dataset}/{session_id}".encode()).digest()
     rng = np.random.default_rng(int.from_bytes(digest[:8], "big"))
     groups: dict[tuple[str, str], list[int]] = {}
     for row in trials:
-        key = (str(row["lick_side_instructed"]), str(row["perturbation_label_raw"]))
+        key = (str(row["lick_side_instructed"]), str(row[condition]))
         groups.setdefault(key, []).append(int(row["trial_id"]))
     out = {}
     for key in sorted(groups):
@@ -126,27 +137,39 @@ def split(dataset: str, session_id: str, trials: np.ndarray) -> dict[int, str]:
     return out
 
 
-def rows_of(sessions: Iterable[Session]) -> Iterator[tuple[str, str, int, str]]:
+def rows_of(
+    sessions: Iterable[Session], condition: str = "perturbation_label_raw"
+) -> Iterator[tuple[str, str, int, str]]:
     """The list file's rows for these sessions: every trial whose ``perturbed`` is true."""
     for session in sessions:
         dataset, session_id = session.sidecar.dataset, session.sidecar.session_id
         silenced = session.trials[np.asarray(session.trials["perturbed"], dtype=bool)]
-        for trial, half in split(dataset, session_id, silenced).items():
+        for trial, half in split(dataset, session_id, silenced, condition).items():
             yield dataset, session_id, trial, half
+
+
+def _write(datasets: Iterable[str], condition: str, processed_root: Path, target: Path) -> str:
+    from intention.bio.data.format import _read_unmasked  # noqa: PLC0415
+
+    sessions = (
+        _read_unmasked(npz)
+        for dataset in datasets
+        for npz in sorted((processed_root / dataset).glob("*.npz"))
+    )
+    rows = sorted(rows_of(sessions, condition), key=lambda r: (r[0], r[1], r[2]))
+    text = "\t".join(COLUMNS) + "\n" + "".join(f"{d}\t{s}\t{t}\t{h}\n" for d, s, t, h in rows)
+    target.write_text(text, encoding="utf-8")
+    return sha256(target)
 
 
 def write_list(processed_root: Path = PROCESSED_ROOT, out: Path | None = None) -> str:
     """Write the list file from every processed session of both datasets and return its
     SHA-256. It reads no outcome field."""
-    from intention.bio.data.format import _read_unmasked  # noqa: PLC0415
+    return _write(DATASETS, "perturbation_label_raw", processed_root, out or LIST_FILE)
 
-    target = out or LIST_FILE
-    sessions = (
-        _read_unmasked(npz)
-        for dataset in DATASETS
-        for npz in sorted((processed_root / dataset).glob("*.npz"))
-    )
-    rows = sorted(rows_of(sessions), key=lambda r: (r[0], r[1], r[2]))
-    text = "\t".join(COLUMNS) + "\n" + "".join(f"{d}\t{s}\t{t}\t{h}\n" for d, s, t, h in rows)
-    target.write_text(text, encoding="utf-8")
-    return sha256(target)
+
+def write_v2_list(processed_root: Path = PROCESSED_ROOT, out: Path | None = None) -> str:
+    """Write the v2 list file from every processed Chen session, split by instructed side and
+    site, and return its SHA-256. It reads no outcome field, and Chen's processed files hold
+    none for a silenced trial (CH2)."""
+    return _write(V2_DATASETS, V2_CONDITION, processed_root, out or V2_LIST_FILE)
