@@ -39,10 +39,6 @@ import numpy as np
 import numpy.typing as npt
 from scipy.ndimage import gaussian_filter1d
 
-from intention.bio.data import inagaki2019
-from intention.bio.fit import analysis_set
-from intention.bio.fit.reading import blur_subtracted
-from intention.bio.fit.session import SETTINGS, _rescale
 from intention.bio.toy import cells as toy_cells
 from intention.bio.toy import score
 from intention.bio.toy.config import ToyConfig
@@ -52,6 +48,8 @@ from intention.bio.toy.simulate import Light
 from intention.bio.toy.v2.twins import SITES, Twin
 
 Array = npt.NDArray[np.float64]
+#: Route A's settings at decisions 1 to 3's values, as the real fit takes them.
+SETTINGS = projection.Settings()
 #: Site codes on the trials: 0 undisturbed, then left, right and both.
 SITE_CODES = {"left": 1, "right": 2, "both": 3}
 SUPPRESSION = 0.9
@@ -88,11 +86,10 @@ def chen_timing(twin: Twin) -> Timing:
     return Timing(twin.sample_s, twin.delay_s, twin.onset_s, twin.full_s, twin.ramp_s)
 
 
-#: Inagaki's trial and light (D-38): the light from the delay's start, 0.6 s at full power and a
-#: 0.4 s ramp.
-INAGAKI = Timing(
-    analysis_set.SAMPLE_S, analysis_set.DELAY_S, 0.0, inagaki2019.FULL_POWER_S, inagaki2019.RAMP_S
-)
+#: Inagaki's trial and light: the 1.15 s sample epoch and 2 s delay of the analysis set, and the
+#: light from the delay's start, 0.6 s at full power and a 0.4 s ramp (D-38). They are restated
+#: here, as are the two helpers below, since the toy imports no real-data module.
+INAGAKI = Timing(1.15, 2.0, 0.0, 0.6, 0.4)
 
 
 @dataclass(frozen=True)
@@ -230,6 +227,31 @@ class Decoded:
     loglik: npt.NDArray[np.float32] | None = None  # trials x bins x grid points
     kept: npt.NDArray[np.bool_] | None = None  # the cells that build the coordinate, by rule
     tuning: tuned.Tuning | None = None  # the tuning curves on the grid, with ``emissions``
+
+
+def _rescale(
+    x: Array,
+    tail_cols: npt.NDArray[np.bool_],
+    side: npt.NDArray[np.int8],
+    train: npt.NDArray[np.int64],
+) -> tuple[Array, tuple[float, float]]:
+    """The real fit's rescaling (``intention.bio.fit.session._rescale``): the training trials'
+    mean over the last 100 ms is +1 on right trials and -1 on left."""
+    tail = x[:, tail_cols].mean(axis=1)
+    m_right = float(tail[train[side[train] == 1]].mean())
+    m_left = float(tail[train[side[train] == -1]].mean())
+    return (2.0 * x - (m_right + m_left)) / (m_right - m_left), (m_right, m_left)
+
+
+def blur_subtracted(
+    now: Array, step: Array, reading: float, bin_s: float
+) -> tuple[float, float, float]:
+    """The nuisance table's pull after blur (``intention.bio.fit.reading.blur_subtracted``):
+    Var(z), the pull k from the least-squares slope with an intercept of each step over dt on its
+    start position, and k_blur = R / (Var(z) dt)."""
+    var_z = float(np.var(now, ddof=1))
+    k = -float(np.cov(now, step)[0, 1]) / (var_z * bin_s)
+    return var_z, k, reading / (var_z * bin_s)
 
 
 def reversal(rate: Array) -> tuple[Array, Array]:

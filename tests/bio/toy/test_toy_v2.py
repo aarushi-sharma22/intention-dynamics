@@ -6,6 +6,10 @@ from dataclasses import replace
 
 import numpy as np
 
+from intention.bio.data import inagaki2019
+from intention.bio.fit import analysis_set, reading
+from intention.bio.fit import session as fit_session
+from intention.bio.reproduction.inagaki import RECOVERED_SHARE
 from intention.bio.toy.config import ToyConfig
 from intention.bio.toy.landscapes import make
 from intention.bio.toy.routes import filtered, shared, tuned
@@ -187,3 +191,20 @@ def test_slope_turns_count_a_bend_that_adds_no_well() -> None:
     assert len(points["both stable"]) == 1  # the rise adds no well
     line = filtered.spline_model(np.linspace(2, -2, 10), -1.5, 1.5)
     assert filtered.slope_turns(line, -1.5, 1.5) == 0
+
+
+def test_the_toy_s_restated_constants_match_the_real_fit() -> None:
+    real = ss.Timing(analysis_set.SAMPLE_S, analysis_set.DELAY_S, 0.0, inagaki2019.FULL_POWER_S,
+                     inagaki2019.RAMP_S)  # fmt: skip
+    assert real == ss.INAGAKI
+    assert (twins.CHEN_SAMPLE_S, twins.CHEN_DELAY_S) == (reading.CHEN_SAMPLE_S,
+                                                         reading.CHEN_DELAY_S)  # fmt: skip
+    assert recovery.RECOVERED_SHARE == RECOVERED_SHARE
+    assert ss.SETTINGS == fit_session.SETTINGS
+    rng = np.random.default_rng(0)
+    x, side = rng.normal(size=(40, 12)), np.where(np.arange(40) % 2, 1, -1).astype(np.int8)
+    tail, train = np.arange(12) >= 10, np.arange(0, 40, 2)
+    np.testing.assert_allclose(ss._rescale(x, tail, side, train)[0],
+                               fit_session._rescale(x, tail, side, train)[0])  # fmt: skip
+    now, step = rng.normal(size=200), rng.normal(size=200)
+    assert ss.blur_subtracted(now, step, 0.3, 0.05) == reading.blur_subtracted(now, step, 0.3, 0.05)

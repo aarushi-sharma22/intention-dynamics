@@ -27,7 +27,6 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from intention.bio.fit.session import SETTINGS
 from intention.bio.toy import score
 from intention.bio.toy.config import ToyConfig
 from intention.bio.toy.landscapes import Landscape, Truth
@@ -80,7 +79,7 @@ def evaluate(twins: Sequence[Twin], landscape: Landscape, config: ToyConfig) -> 
     median ratio of the ball's multi-lag sigma to the twins' own, under Inagaki's trial."""
     curves, ratios = [], []
     hits = total = 0
-    st = SETTINGS
+    st = ss.SETTINGS
     for twin in twins:
         side, site = ss.layout(twin, ss.seed_of(twin.session, "layout"), {})
         z = ss.ball(landscape, ss.INAGAKI, side, site, twin.sigma, push=None,

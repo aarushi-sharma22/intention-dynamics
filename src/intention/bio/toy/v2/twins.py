@@ -23,13 +23,15 @@ from pathlib import Path
 from typing import Any
 
 from intention.bio.data.registry import REPO_ROOT
-from intention.bio.fit.reading import CHEN_DELAY_S, CHEN_SAMPLE_S
 
 NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "nuisance_table.json.gz"
 AUDIT = REPO_ROOT / "reports" / "bio" / "runs" / "chen_audit.json.gz"
 SITES = ("left", "right", "both")
 AUDIT_SITES = {"left": "alm_left", "right": "alm_right", "both": "alm_both"}
 STANDARD = "Standard task"
+#: Chen's trial, the sample epoch and the 1.7 s delay, as the nuisance table cut it
+#: (``intention.bio.fit.reading``), restated since the toy imports no real-data module.
+CHEN_SAMPLE_S, CHEN_DELAY_S = 1.3, 1.7
 
 
 @dataclass(frozen=True)

@@ -35,8 +35,6 @@ import numpy as np
 import numpy.typing as npt
 
 from intention.bio.data.registry import REPO_ROOT
-from intention.bio.fit.session import SETTINGS
-from intention.bio.reproduction.inagaki import RECOVERED_SHARE
 from intention.bio.toy import score
 from intention.bio.toy.config import ToyConfig
 from intention.bio.toy.landscapes import Landscape
@@ -45,12 +43,15 @@ from intention.bio.toy.v2.twins import Twin
 
 Array = npt.NDArray[np.float64]
 V1_FIT = REPO_ROOT / "reports" / "bio" / "inagaki_fit" / "runs" / "fit.json.gz"
+#: Recovered at 80% of the undisturbed trials' value (D-105), as ``intention.bio.reproduction``
+#: reads it.
+RECOVERED_SHARE = 0.8
 
 
 def _first(sel: Array, control: Array, starts: Array, full_end: float) -> float | None:
     """The time from full_end to the centre of the first bin at or after it whose value reaches
     80% of the control's, or None."""
-    half = SETTINGS.bin_s / 2
+    half = ss.SETTINGS.bin_s / 2
     for k, start in enumerate(starts.tolist()):
         if start < full_end - 1e-9:
             continue
@@ -93,7 +94,7 @@ def inagaki_selectivity(path: Path = V1_FIT) -> tuple[Array, Array]:
     starts from the delay's start."""
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         fit = json.load(fh)
-    st = SETTINGS
+    st = ss.SETTINGS
     curves = [
         np.asarray(s["secondary"]["recovery"]["control"]["selectivity"], dtype=float)
         for s in fit["sessions"]
@@ -107,7 +108,7 @@ def _normalised(curves: Array, starts: Array, timing: ss.Timing) -> tuple[Array,
     """The sessions' mean curve over the delay, divided by its own mean over the last 600 ms.
     Averaging before dividing keeps a session whose late selectivity is near zero from
     dominating."""
-    st = SETTINGS
+    st = ss.SETTINGS
     delay = (starts >= timing.sample_s - 1e-9) & (starts + st.bin_s <= timing.go + 1e-9)
     late = (starts >= timing.go - st.window_s - 1e-9) & (starts + st.bin_s <= timing.go + 1e-9)
     mean = curves.mean(axis=0)
@@ -124,9 +125,9 @@ def toy_selectivity(
         side, site = ss.layout(twin, ss.seed_of(twin.session, "layout"), {})
         z = ss.ball(landscape, ss.INAGAKI, side, site, twin.sigma, push=None,
                     seed=ss.seed_of(twin.session, "ball"), config=config)  # fmt: skip
-        binned = score.binned_truth(z, SETTINGS.bin_s, ss.DT_S)
+        binned = score.binned_truth(z, ss.SETTINGS.bin_s, ss.DT_S)
         curves.append(binned[side == 1].mean(axis=0) - binned[side == -1].mean(axis=0))
-    starts = np.arange(curves[0].size) * SETTINGS.bin_s
+    starts = np.arange(curves[0].size) * ss.SETTINGS.bin_s
     return _normalised(np.array(curves), starts, ss.INAGAKI)
 
 
