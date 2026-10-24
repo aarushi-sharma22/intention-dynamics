@@ -4,8 +4,8 @@ fitted drifts (#159).
 Reads reports/bio/chen_fit/runs/chen_fit.json.gz and writes reports/bio/chen_fit/fit_note.md, with
 the figure under reports/bio/chen_fit/figures/. Every number comes from the run file. The note
 reports the fit per session and pooled and does not read it against the law, which waits for the
-held-out score after the v2 preregistration is tagged (D-158). The figure is committed only after
-Aarushi has seen it (D-37).
+held-out score after the v2 preregistration is tagged (D-158). A redrawn figure is committed only
+after Aarushi has seen it (D-37).
 
     uv run python scripts/bio/build_chen_fit_note.py
 """
@@ -329,11 +329,12 @@ def main() -> int:
                 ],
             ),
             "",
-            "Figure, not committed until Aarushi has seen it (D-37): "
-            "`reports/bio/chen_fit/figures/chen_fit_drifts.png`. Left, the three shapes' drifts "
-            "fitted through the filter over the range, with the store's stable and unstable "
-            "points. Right, on its own axis, the binned drift of the decoded recovery pairs, the "
-            "shared fit at w = 0 whose bins set the range and give D-155's data.",
+            "![The three shapes' fitted drifts](figures/chen_fit_drifts.png)",
+            "",
+            "*Left, the three shapes' drifts fitted through the filter over the range, with the "
+            "store's stable and unstable points. Right, on its own axis, the binned drift of the "
+            "decoded recovery pairs, the shared fit at w = 0 whose bins set the range and give "
+            "D-155's data. Source: `reports/bio/chen_fit/runs/chen_fit.json.gz`.*",
             "",
         ]
     lines += [

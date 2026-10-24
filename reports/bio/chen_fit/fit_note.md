@@ -161,7 +161,9 @@ The shared fit's bins, which D-155 reads for data on both sides of a stable poin
 | 3.66 | 374 | -34.9 |
 | 4.04 | 290 | -41.9 |
 
-Figure, not committed until Aarushi has seen it (D-37): `reports/bio/chen_fit/figures/chen_fit_drifts.png`. Left, the three shapes' drifts fitted through the filter over the range, with the store's stable and unstable points. Right, on its own axis, the binned drift of the decoded recovery pairs, the shared fit at w = 0 whose bins set the range and give D-155's data.
+![The three shapes' fitted drifts](figures/chen_fit_drifts.png)
+
+*Left, the three shapes' drifts fitted through the filter over the range, with the store's stable and unstable points. Right, on its own axis, the binned drift of the decoded recovery pairs, the shared fit at w = 0 whose bins set the range and give D-155's data. Source: `reports/bio/chen_fit/runs/chen_fit.json.gz`.*
 
 ## What waits
 
