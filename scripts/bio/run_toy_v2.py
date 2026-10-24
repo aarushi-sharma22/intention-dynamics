@@ -1273,6 +1273,69 @@ def stage_sizecurve(args: argparse.Namespace, commit: str) -> None:
               f"{_margin_line(r)}; passes {v['passes']}")  # fmt: skip
 
 
+# --- the rule read again (D-153, D-155) ---------------------------------------------------
+
+
+def _record(stem: str) -> dict[str, Any]:
+    with gzip.open(OUT / f"{stem}.json.gz", "rt", encoding="utf-8") as fh:
+        out: dict[str, Any] = json.load(fh)
+    return out
+
+
+def _sides(points: dict[str, list[float]], centres: Any, pairs: Any) -> list[dict[str, Any]]:
+    """Each stable point with the populated bins and pairs below and above it in the range."""
+    c, n = np.asarray(centres), np.asarray(pairs)
+    kept = n >= shared.SETTINGS.min_pairs
+    return [{"stable": s, "bins_below": int(np.sum(kept & (c < s))),
+             "bins_above": int(np.sum(kept & (c > s))),
+             "pairs_below": int(n[kept & (c < s)].sum()),
+             "pairs_above": int(n[kept & (c > s)].sum())}
+            for s in points["both stable"]]  # fmt: skip
+
+
+def stage_rules(args: argparse.Namespace, commit: str) -> None:
+    """Every earlier verdict read again with no new fit of the filter: the first and monotone
+    toys' pass conditions under D-153, and the realistic toy's Stage 4 under D-153 and D-155,
+    each case's binned data rebuilt from the cache as the size curve's jobs record it."""
+    if toy() != "realistic":
+        raise SystemExit("rules reads the realistic toy's cache, run it with --toy realistic")
+    earlier = []
+    for stem in ("toy_v2_passrule", "toy_v2_monotone_passrule"):
+        for r in _record(stem)["results"]:
+            now = filtered.store_passes(r["margins"], r["fixed_points"])
+            earlier.append({"record": stem, "setting": r["setting"], "landscape": r["landscape"],
+                            "kind": r["kind"], "before": r["store"]["passes"],
+                            "after": now["passes"], "store": now})  # fmt: skip
+    stage4 = []
+    for r in _record("toy_v2_realistic_stage4f")["results"]:
+        binned = shared.fit(sessions(load(r["setting"], r["landscape"]), r["kind"],
+                                     size_names(r["size"])), 0.0)  # fmt: skip
+        points = r["fit"]["fixed_points"]["store"]
+        now = filtered.store_passes(r["margins"], points, (binned.centres, binned.pairs))
+        best = filtered.store_passes(r["margins"], points)
+        stage4.append({"setting": r["setting"], "landscape": r["landscape"], "kind": r["kind"],
+                       "size": r["size"], "before": r["store"]["passes"],
+                       "every_rival": best["passes"], "after": now["passes"], "store": now,
+                       "sides": _sides(points, binned.centres, binned.pairs),
+                       "bins": {"centres": binned.centres.tolist(),
+                                "pairs": binned.pairs.tolist()}})  # fmt: skip
+    write("rules", {"earlier": earlier, "stage4": stage4}, commit)
+    changed = [e for e in earlier if e["before"] != e["after"]]
+    print(f"first and monotone toys: {len(changed)} of {len(earlier)} verdicts change under D-153")
+    for r in stage4:
+        if r["before"] != r["every_rival"]:
+            print(f"D-153 changes {r['setting']} {r['landscape']} {r['kind']} {r['size']}")
+    for r in stage4:
+        if r["size"] == "standard" and r["landscape"] in ("slope_barrier", "two_wells",
+                                                          "single_well"):  # fmt: skip
+            sides = ", ".join(f"{x['stable']:.2f}: {x['bins_below']} bins below, "
+                              f"{x['bins_above']} above" for x in r["sides"])  # fmt: skip
+            print(f"{r['setting']} {r['landscape']} {r['kind']} 58: before {r['before']}, "
+                  f"after {r['after']} ({sides})")  # fmt: skip
+    print("D-155 changes:", [(r["setting"], r["landscape"], r["kind"], r["size"])
+                             for r in stage4 if r["every_rival"] != r["after"]])  # fmt: skip
+
+
 # --- stage 4 ------------------------------------------------------------------------------
 
 
@@ -1356,6 +1419,7 @@ STAGES = {
     "passrule": stage_passrule,
     "stage4f": stage_stage4f,
     "sizecurve": stage_sizecurve,
+    "rules": stage_rules,
     "stage4": stage_stage4,
 }
 

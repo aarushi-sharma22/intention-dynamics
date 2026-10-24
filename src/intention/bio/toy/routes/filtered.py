@@ -359,7 +359,7 @@ def two_wells(points: dict[str, list[float]]) -> bool:
 
 
 def data_both_sides(
-    points: dict[str, list[float]], bins: tuple[Array, Array], min_pairs: int = 20
+    points: dict[str, list[float]], bins: tuple[npt.ArrayLike, npt.ArrayLike], min_pairs: int = 20
 ) -> bool:
     """D-155: each stable point has binned data on both sides within the range, a populated bin,
     of at least ``min_pairs`` pairs as the binned fit keeps, centred below it and one above. A
@@ -372,7 +372,7 @@ def data_both_sides(
 def store_passes(
     margins: dict[str, Any],
     points: dict[str, list[float]],
-    bins: tuple[Array, Array] | None = None,
+    bins: tuple[npt.ArrayLike, npt.ArrayLike] | None = None,
 ) -> dict[str, bool]:
     """The store passes only on both counts (D-152): its penalised margin clear of zero against
     every rival (D-153), and its fit holding two stable points with one unstable point between,
