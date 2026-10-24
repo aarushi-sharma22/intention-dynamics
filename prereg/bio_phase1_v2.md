@@ -439,8 +439,7 @@ is used to choose a value.
   BAYLORGC86_2019_07_26. It runs under its v1 settings: a grid of 16, C held out of the fit, on the
   CPU, for 200 epochs with no stopping rule. 200 is the cap every v1 Route B fit ran under, and
   D-99's seed check ran to it with the stop hook off (D-92, D-93, D-96, D-99). D-98's stopping rule
-  is not used (D-162). These decisions are recorded on the branch of #115, not yet in the
-  decision log on main. A compute estimate is given before it starts. It reports its count of stable points beside the filter's on the same sessions. On the
+  is not used (D-162). A compute estimate is given before it starts. It reports its count of stable points beside the filter's on the same sessions. On the
   toy the two agreed on two wells only at 100 cells, and on single sessions of 10 to 15 cells they
   mostly disagreed (the toy report's section Route B, the second instrument, T-T32).
 - v1's Amendment 2 blur check, run once for the record: per session R, Var(z), k_blur = R / (Var(z)

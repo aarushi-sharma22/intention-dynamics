@@ -190,3 +190,7 @@ Two points from this round.
 22. Route B's decisions. D-92 to D-103, which section 10 cites for Route B's settings, are
     recorded on the branch of #115 and are not in the decision log on main. Section 10 says so.
     Merging that branch, or copying the rows, would put them on main before the tag.
+
+Item 22 is closed. D-92 to D-103 and the ledger entries they cite, T-T04 to T-T10, were copied
+onto main verbatim in #165 (e6ccc7f), and every decision and ledger entry the draft cites, 49 and
+21, resolves on main. Section 10 no longer says the rows are elsewhere.
