@@ -1,7 +1,8 @@
 """Run Route B on the ten lowest-R Chen sessions, at most three fits at once (D-159, D-162, D-166,
 #173).
 
-Each input from ``route_b_chen_input.py`` is fitted by ``route_b_fit_halves.py`` on the CPU for
+Each input in the inputs folder, from ``route_b_chen_input.py`` or ``route_b_toy_twin_input.py``,
+is fitted by ``route_b_fit_halves.py`` on the CPU for
 200 epochs with the stop hook off, under its v1 settings, a grid of 16 and C out of Adam's update
 (D-92, D-93, D-96). NeuralFlow is not a dependency of the main environment, so the fits run under
 a Python that has it, the Route B environment of #115, given by --python. Each fit writes its own
@@ -27,6 +28,19 @@ EPOCHS = 200  # D-162
 AT_ONCE = 3
 
 
+def fits_running() -> int:
+    """Every Route B fit running on the machine, whatever started it, so that a run sharing the
+    machine with another keeps to three at once in all (D-92). A fit is a process whose arguments
+    are a Python, -I and this folder's fit script."""
+    ps = subprocess.run(["ps", "-axww", "-o", "args="], capture_output=True, text=True, check=True)
+    count = 0
+    for line in ps.stdout.splitlines():
+        words = line.split()
+        if len(words) > 2 and words[1] == "-I" and words[2].endswith("route_b_fit_halves.py"):
+            count += 1
+    return count
+
+
 def stamp() -> str:
     return f"{datetime.now(UTC):%Y-%m-%dT%H:%M:%SZ}"
 
@@ -35,12 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run Route B on the ten Chen sessions.")
     ap.add_argument("--python", required=True, help="a Python with NeuralFlow installed")
     ap.add_argument("--inputs", type=Path, default=REPO_ROOT / "outputs" / "route_b_chen")
+    ap.add_argument("--share", action="store_true", help="count every Route B fit on the machine")
     args = ap.parse_args(argv)
     queue = sorted(args.inputs.glob("input_*.npz"))
     running: dict[str, subprocess.Popen[bytes]] = {}
     print(f"{stamp()} {len(queue)} fits, {AT_ONCE} at once, {EPOCHS} epochs", flush=True)
     while queue or running:
-        while queue and len(running) < AT_ONCE:
+        while queue and len(running) < AT_ONCE and (not args.share or fits_running() < AT_ONCE):
             source = queue.pop(0)
             name = source.stem.removeprefix("input_")
             out = args.inputs / name
