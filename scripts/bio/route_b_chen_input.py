@@ -60,7 +60,7 @@ def build(sid: str, out: Path, commit: str) -> str:
     cols_spk = np.array([unit_of.get(int(u), -1) for u in s.spike_unit_index], dtype=np.int64)
     use = (rows_spk >= 0) & (cols_spk >= 0)
     time = s.spike_time_s[use] - start[rows_spk[use]]
-    keep = (time >= -1e-9) & (time < WINDOW_S - 1e-9)
+    keep = (time >= 0.0) & (time < WINDOW_S)  # NeuralFlow refuses a spike before the start
     half = np.zeros(drift.size, dtype=np.int8)
     for side_value in (1, -1):
         mine = np.flatnonzero(side == side_value)
