@@ -1,10 +1,10 @@
 # Exploratory: spec for the first cross-lab prediction, Chen's landscape on Inagaki's silencing
 
-Exploratory, not registered, and a spec only (#180). No number was computed for it, nothing runs
-until Aarushi approves it, and it bears on no registered outcome. It predicts the share of
-Inagaki's bilateral-silencing trials at 0.3 mW that end on the wrong side, from the v2 toy's ball
-engine (`toy.v2.session.ball`) loaded with Chen's fitted landscape and sigma and a push read from
-Inagaki's own trials. Nothing in it is taken from Inagaki's behaviour.
+Exploratory, not registered, and a spec only (#180). No number was computed for it, and it bears on
+no registered outcome. Aarushi approved it on 24 October with the three rulings at its end (#181).
+It predicts the share of Inagaki's bilateral-silencing trials at 0.3 mW that end on the wrong side,
+from the v2 toy's ball engine (`toy.v2.session.ball`) loaded with Chen's fitted landscape and sigma
+and a push read from Inagaki's own trials. Nothing in it is taken from Inagaki's behaviour.
 
 ## The published number and its figure
 
@@ -63,8 +63,10 @@ intervals, and the note says whether it does.
   right lick.
 - The table leaves out early-lick and no-response trials, and every run ends on a side.
 
-## For Aarushi to rule
+## Aarushi's rulings
 
-1. The trace read as the decoded trace, since the files hold none of the light.
-2. The wrong side read at the unstable point, -0.257, rather than at zero.
-3. The table as the target and Extended Data Fig. 7b as a visual check.
+Ruled by Aarushi on 24 October, on #181.
+
+1. The trace is the decoded trace, since Inagaki's files hold none of the light.
+2. The wrong side is read at the unstable point, -0.257, and not at zero.
+3. Supplementary Table 2 is the target, and Extended Data Fig. 7b a visual check.
