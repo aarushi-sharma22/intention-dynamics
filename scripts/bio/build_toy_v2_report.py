@@ -22,7 +22,8 @@ from intention.bio.toy.v2 import twins
 RUNS = REPO_ROOT / "reports" / "toy" / "runs"
 OUT = REPO_ROOT / "reports" / "toy" / "toy_v2_report.md"
 CHEN_MIDDLE = (-0.106, 0.372)
-SIZES = {"small": "20", "standard": "58", "all": "133"}
+SIZES = {"small": "20", "n30": "30", "n40": "40", "standard": "58", "all": "133"}
+SIZES_CURVE: list[dict[str, Any]] = []  # the size curve's results, set in main
 REVISIONS: set[str] = set()
 
 
@@ -487,9 +488,11 @@ def section_instrument() -> list[str]:
         "distinct coefficient values, and the margin is reported raw and less the store's edf over "
         "the rival's. Against cue_driven that difference is negative, cue_driven's two sides "
         "holding more distinct coefficients than the store's one spline, and the comparison is not "
-        "nested. Under D-152 the store passes only on both counts, its penalised margin over the "
-        "best rival clear of zero and its fit holding two stable points with one unstable point "
-        "between, inside the binned range. The reason is in the ledger (T-T30): a monotone change "
+        "nested. Under D-152, as D-153 and D-155 complete it, the store passes only on both "
+        "counts: its penalised margin clear of zero against every rival, and its fit holding two "
+        "stable points with one unstable point between, inside the binned range, each stable "
+        "point with binned data on both sides. The reason is in the ledger (T-T30): a monotone "
+        "change "
         "of coordinate preserves first-passage times exactly and fixed points exactly for the "
         "deterministic motion, and for the diffusion up to Ito's term, largest where the "
         "coordinate bends.",
@@ -518,8 +521,9 @@ def section_instrument() -> list[str]:
                 ]
             )
     lines += [
-        "The pass conditions under D-152, Li setting, the Chen setting alike: on single_well's and "
-        "cue_driven's own data the store must not pass, and on two_wells under A it must (T-T31).",
+        "The pass conditions, Li setting, the Chen setting alike: on single_well's and "
+        "cue_driven's own data the store must not pass, and on two_wells under A it must (T-T31). "
+        "Read against every rival (D-153) no verdict changes (T-T34).",
         "",
         *table(
             [
@@ -639,6 +643,91 @@ def section_stage4(rec: dict[str, Any] | None) -> list[str]:
     return lines
 
 
+def current(stage4: dict[str, Any] | None, rules: dict[str, Any] | None) -> Any:
+    """Stage 4's results with each verdict as the rule now reads it, D-153 and D-155, from the
+    rules record, and the binned data on each side of the store's stable points."""
+    if stage4 is None or rules is None:
+        return stage4
+    now = {(r["setting"], r["landscape"], r["kind"], r["size"]): r for r in rules["stage4"]}
+    out = []
+    for r in stage4["results"]:
+        key = (r["setting"], r["landscape"], r["kind"], r["size"])
+        out.append(
+            {
+                **r,
+                "store": now[key]["store"],
+                "sides": now[key]["sides"],
+                "before": now[key]["before"],
+            }
+        )
+    return {**stage4, "results": out}
+
+
+CURVE = (("small", "20"), ("n30", "30"), ("n40", "40"), ("standard", "58"))
+CURVE_COLUMNS = (
+    ("two_wells", "A", "Li"),
+    ("two_wells", "A", "Chen"),
+    ("single_well", "A", "Li"),
+    ("single_well", "A", "Chen"),
+    ("single_well", "B", "Li"),
+    ("cue_driven", "A", "Li"),
+    ("cue_driven", "A", "Chen"),
+)
+
+
+def curve_rows(stage4: dict[str, Any] | None, sizes: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Every result of the size curve: Stage 4's 20 and 58 twins as the rule now reads them and
+    the size curve's 30 and 40."""
+    out = (
+        []
+        if stage4 is None
+        else [r for r in stage4["results"] if r["size"] in ("small", "standard")]
+    )
+    return out + ([] if sizes is None else sizes["results"])
+
+
+def section_sizes(stage4: dict[str, Any] | None, sizes: dict[str, Any] | None) -> list[str]:
+    lines = ["## The size curve", ""]
+    if sizes is None:
+        return [*lines, "Not yet run.", ""]
+    rows_by = {
+        (r["landscape"], r["kind"], r["setting"], r["size"]): r for r in curve_rows(stage4, sizes)
+    }
+    lines += [
+        "Where the controls start holding (D-154): two_wells under A and the controls, "
+        "single_well's own data under A and under B and cue_driven's under A, at 20, 30 and 40 "
+        "twins, nested in the 58 standard-task twins, the 30 and 40 being the 20 and a seeded "
+        "order of the rest. Each cell says whether the store passes under the rule as D-153 and "
+        "D-155 complete it, with the lower bound of its penalised margin over the rival nearest "
+        "zero. On two_wells it must pass, and on a control it must not.",
+        "",
+    ]
+    rows = []
+    for size, label in CURVE:
+        row: list[Any] = [label]
+        holds = {"Li": True, "Chen": True}
+        for name, kind, setting in CURVE_COLUMNS:
+            r = rows_by.get((name, kind, setting, size))
+            if r is None:
+                row.append("not run")
+                continue
+            m = r["margins"]
+            low = min(m[x]["interval"][0] for x in ("single_well", "cue_driven") if x in m)
+            row.append(f"{'passes' if r['store']['passes'] else 'no'} ({low:.1f})")
+            if name != "two_wells" and r["store"]["passes"]:
+                for st in ("Li", "Chen") if kind == "B" else (setting,):
+                    holds[st] = False
+        row += ["yes" if holds["Li"] else "no", "yes" if holds["Chen"] else "no"]
+        rows.append(row)
+    header = [
+        "twins",
+        *[f"{n} {k}, {st}" for n, k, st in CURVE_COLUMNS],
+        "every control holds, Li",
+        "every control holds, Chen",
+    ]
+    return [*lines, *table(header, rows), ""]
+
+
 def section_take(rec: dict[str, Any] | None) -> list[str]:
     lines = [
         "## What v2 can take from this",
@@ -672,7 +761,8 @@ def section_take(rec: dict[str, Any] | None) -> list[str]:
             None,
         )
 
-    order = ("small", "standard", "all")
+    order = ("small", "n30", "n40", "standard", "all")
+    res = res + list(SIZES_CURVE)
 
     def controls(setting: str, size: str) -> list[dict[str, Any] | None]:
         """single_well's own data under A and under B, B taken from the Li setting, which serves
@@ -731,12 +821,32 @@ def section_take(rec: dict[str, Any] | None) -> list[str]:
             f"cue_driven's it {'does not pass' if held(setting, 'standard') else 'passes'}.",
             "",
         ]
+    barrier = [r for r in res if r["landscape"] == "slope_barrier" and r["size"] == "standard"]
+    still = any(r["store"]["passes"] for r in barrier)
+    sides = (
+        ""
+        if not barrier or "sides" not in barrier[0]
+        else " ".join(
+            f"The stable point at {x['stable']:.2f} has {x['bins_below']} populated bins below it "
+            f"and {x['bins_above']} above."
+            for x in barrier[0]["sides"]
+        )
+    )
     lines += [
-        "Two landscapes beyond the pass conditions. On slope_barrier, whose truth is one interior "
-        "stable point with a ridge and a wall the drift pushes into, the store passes at every "
-        "size, its fit reading the wall bowl as a second well. On line, flat between -0.8 and "
-        "+0.8, the store's margin is clear but its fit holds three stable points and two unstable "
-        "ones, so it fails the second count.",
+        "Two landscapes beyond the pass conditions. slope_barrier's truth is one interior stable "
+        "point with a ridge and a wall the drift pushes into, and the store's fit reads the wall "
+        "bowl as a second well. Under D-155, which asks each stable point for binned data on both "
+        "sides, slope_barrier at 58 twins "
+        + ("still passes" if still else "no longer passes")
+        + f" (Li setting, under A). {sides} The decoded positions spread past the true wall by "
+        "their reading error, so the wall bowl has data on both sides in the decoded coordinate. "
+        + (
+            "It is a landscape the instrument cannot exclude, and it stands in v2's known limits."
+            if still
+            else ""
+        )
+        + " On line, flat between -0.8 and +0.8, the store's margin is clear but its fit holds "
+        "three stable points and two unstable ones, so it fails the second count.",
         "",
     ]
     return lines
@@ -771,7 +881,9 @@ def section_limits() -> list[str]:
 
 
 def main() -> int:
-    stage4 = read("toy_v2_realistic_stage4f")
+    stage4 = current(read("toy_v2_realistic_stage4f"), read("toy_v2_realistic_rules"))
+    sizes = read("toy_v2_realistic_sizecurve")
+    SIZES_CURVE.extend([] if sizes is None else sizes["results"])
     body = [
         *section_toys(),
         *section_twins(),
@@ -783,6 +895,7 @@ def main() -> int:
         *section_instrument(),
         *section_route_b(),
         *section_stage4(stage4),
+        *section_sizes(stage4, sizes),
         *section_take(stage4),
         *section_limits(),
     ]
@@ -796,7 +909,8 @@ def main() -> int:
         "Built by `scripts/bio/build_toy_v2_report.py` from the records of "
         "`scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at "
         + ", ".join(sorted(REVISIONS))
-        + " (#145). The decisions are D-139 to D-152 and the ledger's entries T-T18 to T-T32, "
+        + " (#145, #147). The decisions are D-139 to D-156 and the ledger's entries T-T18 to "
+        "T-T36, "
         "T-L28, T-I30 and T-C17.",
         "",
         *body,
