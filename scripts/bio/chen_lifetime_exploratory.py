@@ -10,7 +10,7 @@ session's sigma. No trial of any kind is read, held-out or not.
 
 - Lifetime, as v1 read it (D-89, ``predict.lifetime``): runs of the shared store's drift with the
   session's sigma, Euler at 1 ms, reflecting at the range's edges, 1,000 from each of the two stable
-  points until first reaching the other, capped at 60 s, and the median over the 2,000 runs. Per
+  points until first reaching the other, capped at 600 s, and the median over the 2,000 runs. Per
   session, then the mean over sessions with its 95% percentile interval over 1,000 resamples of
   sessions.
 - The descriptive margin in the decoder's coordinate, coordinate-dependent (D-151, T-T30): v1's
@@ -44,7 +44,8 @@ from intention.bio.toy.routes import filtered
 
 OUT = REPO_ROOT / "reports" / "bio" / "chen_fit"
 FIT = OUT / "runs" / "chen_fit.json.gz"
-DT_S, RUNS, CAP_S = 0.001, 1000, 60.0  # v1's lifetime settings (D-89)
+# v1's lifetime settings (D-89), with the cap raised from v1's 60 s to 600 s at Aarushi's request
+DT_S, RUNS, CAP_S = 0.001, 1000, 600.0
 RESAMPLES = 1000
 
 
@@ -156,6 +157,7 @@ def main() -> int:
 
 def write_note(run: dict[str, Any]) -> None:
     p, m, t = run["pooled"], run["margin"], run["third"]
+    cap = run["settings"]["cap_s"]
     pair = run["pair"]
     lo, hi = run["range"]
     lines = [
@@ -175,15 +177,22 @@ def write_note(run: dict[str, Any]) -> None:
         f"side of the unstable point at {pair['unstable']:.3f}, in the rescaled decode's units. "
         "Per session, runs of the shared store's drift with that session's sigma, Euler at 1 ms, "
         f"reflecting at the range's edges, {lo:.2f} and {hi:.2f}, 1,000 from each stable point "
-        "until first reaching the other, capped at 60 s, and the median over the 2,000 runs, as "
-        "v1 read lifetime (D-89). Pooled as the mean over sessions with its 95% percentile "
+        f"until first reaching the other, capped at {cap:.0f} s, and the median "
+        "over the 2,000 runs, as v1 read lifetime (D-89), with the cap raised from v1's 60 s at "
+        "Aarushi's request. Pooled as the mean over sessions with its 95% percentile "
         "interval over 1,000 resamples of sessions.",
         "",
         f"Over {p['sessions']} sessions the mean lifetime is {p['mean_s']:.3f} s, 95% interval "
         f"{p['interval_s'][0]:.3f} to {p['interval_s'][1]:.3f} s, and the median over sessions "
         f"{p['median_s']:.3f} s. {p['sessions_with_capped_runs']} sessions had runs that reached "
-        f"the 60 s cap, and in {p['sessions_at_cap']} the median itself is at the cap. Such a "
-        "session's lifetime is at least 60 s, so the mean and its interval are lower bounds.",
+        f"the {cap:.0f} s cap, and in {p['sessions_at_cap']} the median itself is at the cap. "
+        + (
+            f"Such a session's lifetime is at least {cap:.0f} s, so the mean and its interval are "
+            "lower bounds."
+            if p["sessions_at_cap"]
+            else "A median is exact while fewer than half of a session's runs reach the cap, so "
+            "every session's lifetime is exact, and the cap does not move the mean or its interval."
+        ),
         "",
         "| session | sigma | lifetime (s) | runs at the cap |",
         "|---|---|---|---|",
