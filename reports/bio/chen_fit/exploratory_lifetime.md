@@ -6,7 +6,7 @@ Exploratory, not registered. Section 7 of prereg-bio1-v2 defines lifetime and th
 
 Between the stable points at -1.51 and 1.49, either side of the unstable point at -0.257, in the rescaled decode's units. Per session, runs of the shared store's drift with that session's sigma, Euler at 1 ms, reflecting at the range's edges, -5.18 and 4.04, 1,000 from each stable point until first reaching the other, capped at 60 s, and the median over the 2,000 runs, as v1 read lifetime (D-89). Pooled as the mean over sessions with its 95% percentile interval over 1,000 resamples of sessions.
 
-Over 58 sessions the mean lifetime is 22.704 s, 95% interval 17.381 to 28.304 s, and the median over sessions 12.045 s. 43 sessions had runs that reached the 60 s cap, and in 10 the median itself is at the cap. Such a session's lifetime is at least 60 s, so the mean and its interval are bounded by the cap.
+Over 58 sessions the mean lifetime is 22.704 s, 95% interval 17.381 to 28.304 s, and the median over sessions 12.045 s. 43 sessions had runs that reached the 60 s cap, and in 10 the median itself is at the cap. Such a session's lifetime is at least 60 s, so the mean and its interval are lower bounds.
 
 | session | sigma | lifetime (s) | runs at the cap |
 |---|---|---|---|

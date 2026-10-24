@@ -183,7 +183,7 @@ def write_note(run: dict[str, Any]) -> None:
         f"{p['interval_s'][0]:.3f} to {p['interval_s'][1]:.3f} s, and the median over sessions "
         f"{p['median_s']:.3f} s. {p['sessions_with_capped_runs']} sessions had runs that reached "
         f"the 60 s cap, and in {p['sessions_at_cap']} the median itself is at the cap. Such a "
-        "session's lifetime is at least 60 s, so the mean and its interval are bounded by the cap.",
+        "session's lifetime is at least 60 s, so the mean and its interval are lower bounds.",
         "",
         "| session | sigma | lifetime (s) | runs at the cap |",
         "|---|---|---|---|",
