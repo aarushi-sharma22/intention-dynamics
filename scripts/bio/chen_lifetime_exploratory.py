@@ -119,6 +119,7 @@ def main() -> int:
         "interval_s": [float(v) for v in np.percentile(means, [2.5, 97.5])],
         "median_s": float(np.median(times)),
         "sessions_with_capped_runs": int(sum(r["capped_runs"] > 0 for r in rows)),
+        "sessions_at_cap": int(sum(r["lifetime_s"] >= CAP_S for r in rows)),
     }
     m_left, m_right = toy_score.margins((left, right), (ridge,))
     margin = {
@@ -181,7 +182,8 @@ def write_note(run: dict[str, Any]) -> None:
         f"Over {p['sessions']} sessions the mean lifetime is {p['mean_s']:.3f} s, 95% interval "
         f"{p['interval_s'][0]:.3f} to {p['interval_s'][1]:.3f} s, and the median over sessions "
         f"{p['median_s']:.3f} s. {p['sessions_with_capped_runs']} sessions had runs that reached "
-        "the 60 s cap.",
+        f"the 60 s cap, and in {p['sessions_at_cap']} the median itself is at the cap. Such a "
+        "session's lifetime is at least 60 s, so the mean and its interval are bounded by the cap.",
         "",
         "| session | sigma | lifetime (s) | runs at the cap |",
         "|---|---|---|---|",
@@ -196,7 +198,8 @@ def write_note(run: dict[str, Any]) -> None:
         "it is measured in, while lifetime does not, so these numbers are descriptive only (D-151, "
         "T-T30). v1's margin is each stable point's distance to the unstable point between them "
         "over the two stable points' separation (`score.margins`), and the depth is the rise of "
-        "the potential, U = -integral of the drift, from each stable point to the unstable point.",
+        "the potential, U = -integral of the drift, from each stable point to the unstable point, "
+        "in squared rescaled position units per second.",
         "",
         "| stable point | margin, v1's | depth to the unstable point |",
         "|---|---|---|",
