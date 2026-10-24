@@ -2,7 +2,7 @@
 
 Nothing in this report is a result about mice. It describes a simulated brain built to Chen's measured properties and tests on it the instrument v2 will use. Nothing here is fitted on Chen.
 
-Built by `scripts/bio/build_toy_v2_report.py` from the records of `scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at 0ab0055, 0db0aca, 1fbb4d6, 38cfb3d, 485dfdc, 498a115, 57fa405, 5bbc876, 749a5c5, 78c0b2a, 98ce2d1, abf270a, d9105d8, e57bafd (#145). The decisions are D-139 to D-152 and the ledger's entries T-T18 to T-T32, T-L28, T-I30 and T-C17.
+Built by `scripts/bio/build_toy_v2_report.py` from the records of `scripts/bio/run_toy_v2.py` in `reports/toy/runs/toy_v2_*.json.gz`, run at 0ab0055, 0db0aca, 1fbb4d6, 38cfb3d, 485dfdc, 498a115, 57fa405, 5bbc876, 749a5c5, 78c0b2a, 98ce2d1, abf270a, d358eb4, d9105d8, e57bafd (#145). The decisions are D-139 to D-152 and the ledger's entries T-T18 to T-T32, T-L28, T-I30 and T-C17.
 
 ## Three toys
 
@@ -209,7 +209,62 @@ On single sessions at 10 to 15 cells the two mostly disagree, and at v1's sigma 
 
 ## Stage 4, the realistic toy at Chen's sizes
 
-Not yet run.
+D-148's instrument under D-152 on the realistic toy, every landscape under A and B at 20, 58 and 133 twins, each fitted through the filter on its fitting trials and scored on its score half. B takes no push, so it ran once, in the Li setting, and serves both. Each margin is the store's over the best rival, less the store's edf over the rival's, with its 95% interval over 1,000 resamples of twins, and the raw margin over single_well beside it.
+
+### Setting Li
+
+| landscape | variant | twins | scored trials | best rival | penalised margin | raw over single_well | store's fit | slope turns | store passes |
+|---|---|---|---|---|---|---|---|---|---|
+| cue_driven | A | 20 | 1,142 | cue_driven | -49.6 (-101.4 to 1.7) | 306.5 | 2 stable, 1 unstable | 5 | no |
+| cue_driven | A | 58 | 3,685 | cue_driven | -327.4 (-427.2 to -221.0) | 783.1 | 2 stable, 1 unstable | 3 | no |
+| cue_driven | A | 133 | 7,896 | cue_driven | -607.2 (-802.1 to -380.3) | 3000.7 | 2 stable, 1 unstable | 2 | no |
+| cue_driven | B | 20 | 1,142 | cue_driven | -57.3 (-94.1 to -23.4) | 164.3 | 2 stable, 1 unstable | 4 | no |
+| cue_driven | B | 58 | 3,685 | cue_driven | -241.8 (-322.8 to -161.5) | 622.0 | 2 stable, 1 unstable | 2 | no |
+| cue_driven | B | 133 | 7,896 | cue_driven | -417.7 (-537.0 to -286.6) | 733.5 | 2 stable, 1 unstable | 2 | no |
+| line | A | 20 | 1,485 | single_well | 54.2 (-5.3 to 110.8) | 57.2 | 3 stable, 2 unstable | 8 | no |
+| line | A | 58 | 4,096 | cue_driven | 142.2 (66.8 to 228.3) | 340.2 | 3 stable, 2 unstable | 6 | no |
+| line | A | 133 | 9,171 | cue_driven | 221.5 (115.6 to 322.2) | 230.4 | 3 stable, 2 unstable | 4 | no |
+| line | B | 20 | 1,485 | cue_driven | 77.3 (18.4 to 128.5) | 116.8 | 3 stable, 2 unstable | 7 | no |
+| line | B | 58 | 4,096 | cue_driven | 244.4 (165.5 to 323.3) | 424.5 | 3 stable, 2 unstable | 6 | no |
+| line | B | 133 | 9,171 | cue_driven | 245.6 (156.3 to 346.9) | 386.9 | 3 stable, 2 unstable | 4 | no |
+| single_well | A | 20 | 1,485 | single_well | 0.9 (-29.2 to 24.8) | 2.9 | 2 stable, 1 unstable | 4 | no |
+| single_well | A | 58 | 4,155 | cue_driven | 73.7 (-15.6 to 154.3) | 107.6 | 1 stable, 0 unstable | 5 | no |
+| single_well | A | 133 | 9,469 | cue_driven | 31.0 (-60.4 to 110.6) | 64.4 | 2 stable, 1 unstable | 5 | no |
+| single_well | B | 20 | 1,485 | cue_driven | 50.0 (15.6 to 81.5) | 73.7 | 2 stable, 1 unstable | 5 | yes |
+| single_well | B | 58 | 4,155 | single_well | 19.5 (-9.7 to 47.9) | 19.5 | 1 stable, 0 unstable | 4 | no |
+| single_well | B | 133 | 9,469 | single_well | 67.1 (-19.4 to 165.6) | 70.1 | 1 stable, 0 unstable | 5 | no |
+| slope_barrier | A | 20 | 1,360 | single_well | 142.7 (56.2 to 235.1) | 145.7 | 2 stable, 1 unstable | 3 | yes |
+| slope_barrier | A | 58 | 3,740 | cue_driven | 270.1 (180.7 to 366.7) | 276.0 | 2 stable, 1 unstable | 2 | yes |
+| slope_barrier | A | 133 | 8,722 | cue_driven | 719.4 (559.9 to 882.5) | 729.4 | 2 stable, 1 unstable | 2 | yes |
+| slope_barrier | B | 20 | 1,360 | cue_driven | 90.5 (38.3 to 140.2) | 162.0 | 2 stable, 1 unstable | 4 | yes |
+| slope_barrier | B | 58 | 3,740 | cue_driven | 175.6 (112.9 to 238.7) | 332.6 | 2 stable, 1 unstable | 2 | yes |
+| slope_barrier | B | 133 | 8,722 | cue_driven | 406.5 (307.6 to 516.4) | 1293.5 | 2 stable, 1 unstable | 4 | yes |
+| two_wells | A | 20 | 1,393 | cue_driven | 169.6 (87.4 to 249.5) | 178.5 | 2 stable, 1 unstable | 4 | yes |
+| two_wells | A | 58 | 3,826 | cue_driven | 347.8 (254.6 to 438.4) | 414.0 | 2 stable, 1 unstable | 3 | yes |
+| two_wells | A | 133 | 8,577 | cue_driven | 746.5 (578.2 to 911.9) | 1740.6 | 2 stable, 1 unstable | 3 | yes |
+| two_wells | B | 20 | 1,393 | cue_driven | 141.1 (61.6 to 220.3) | 349.1 | 2 stable, 1 unstable | 6 | yes |
+| two_wells | B | 58 | 3,826 | cue_driven | 173.0 (103.4 to 235.5) | 443.0 | 2 stable, 1 unstable | 4 | yes |
+| two_wells | B | 133 | 8,577 | cue_driven | 347.9 (233.8 to 466.3) | 1782.3 | 2 stable, 1 unstable | 3 | yes |
+
+### Setting Chen
+
+| landscape | variant | twins | scored trials | best rival | penalised margin | raw over single_well | store's fit | slope turns | store passes |
+|---|---|---|---|---|---|---|---|---|---|
+| cue_driven | A | 20 | 1,142 | cue_driven | -105.5 (-136.8 to -78.3) | 154.3 | 2 stable, 1 unstable | 3 | no |
+| cue_driven | A | 58 | 3,685 | cue_driven | -331.7 (-414.8 to -255.5) | 518.2 | 2 stable, 1 unstable | 2 | no |
+| cue_driven | A | 133 | 7,896 | cue_driven | -614.5 (-771.1 to -423.4) | 804.4 | 2 stable, 1 unstable | 2 | no |
+| line | A | 20 | 1,485 | single_well | 70.1 (-0.5 to 135.2) | 74.1 | 3 stable, 2 unstable | 7 | no |
+| line | A | 58 | 4,096 | cue_driven | 174.4 (108.7 to 238.7) | 215.5 | 3 stable, 2 unstable | 7 | no |
+| line | A | 133 | 9,171 | cue_driven | 262.8 (167.2 to 359.7) | 1794.9 | 3 stable, 2 unstable | 4 | no |
+| single_well | A | 20 | 1,485 | single_well | 6.6 (-21.6 to 28.4) | 9.6 | 2 stable, 1 unstable | 5 | no |
+| single_well | A | 58 | 4,155 | single_well | 10.3 (-30.5 to 42.2) | 13.3 | 1 stable, 0 unstable | 4 | no |
+| single_well | A | 133 | 9,469 | cue_driven | -0.2 (-108.3 to 99.5) | 86.9 | 2 stable, 1 unstable | 4 | no |
+| slope_barrier | A | 20 | 1,360 | single_well | 137.1 (56.9 to 227.4) | 141.1 | 2 stable, 1 unstable | 5 | yes |
+| slope_barrier | A | 58 | 3,740 | cue_driven | 268.8 (175.8 to 361.7) | 272.7 | 2 stable, 1 unstable | 2 | yes |
+| slope_barrier | A | 133 | 8,722 | cue_driven | 638.2 (506.2 to 777.5) | 730.9 | 2 stable, 1 unstable | 2 | yes |
+| two_wells | A | 20 | 1,393 | cue_driven | 157.3 (84.2 to 232.0) | 302.1 | 2 stable, 1 unstable | 6 | yes |
+| two_wells | A | 58 | 3,826 | cue_driven | 431.0 (314.5 to 549.0) | 692.9 | 2 stable, 1 unstable | 4 | yes |
+| two_wells | A | 133 | 8,577 | cue_driven | 583.4 (418.2 to 743.0) | 724.4 | 2 stable, 1 unstable | 2 | yes |
 
 ## What v2 can take from this
 
@@ -217,7 +272,19 @@ The weight w of undisturbed pairs. With the spline fitted through the filter, w 
 
 The reading error above which a session stays out. The entry rule on R is replaced by the measurement model, so there is no entry R (D-144). On decoded positions, entering twins from the sharpest R up did not remove the old instrument's false win, and the filter models each bin's measurement directly.
 
-The expected margin, the minimum pooled count and the yes or no wait for Stage 4.
+In the Li setting, the expected margin at 58 twins is 347.8 (254.6 to 438.4) over cue_driven, the best rival, on 3,826 scored trials, and 410.0 (304.8 to 515.0) over single_well.
+
+The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 58 twins, 3,826 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
+
+Whether the instrument separates two_wells from single_well under Chen's nuisance properties, at 58 twins: yes. The store passes on two_wells under A, and on single_well's own data under A and under B and on cue_driven's it does not pass.
+
+In the Chen setting, the expected margin at 58 twins is 431.0 (314.5 to 549.0) over cue_driven, the best rival, on 3,826 scored trials, and 689.9 (539.7 to 850.0) over single_well.
+
+The minimum pooled count, read as the smallest size at which the store passes on two_wells under A and fails on every control, single_well's own data under A and under B and cue_driven's: 58 twins, 3,826 scored trials on two_wells. Read on two_wells alone it would be 20 twins, 1,393 scored trials, but the store also passes on single_well under B at 20 twins.
+
+Whether the instrument separates two_wells from single_well under Chen's nuisance properties, at 58 twins: yes. The store passes on two_wells under A, and on single_well's own data under A and under B and on cue_driven's it does not pass.
+
+Two landscapes beyond the pass conditions. On slope_barrier, whose truth is one interior stable point with a ridge and a wall the drift pushes into, the store passes at every size, its fit reading the wall bowl as a second well. On line, flat between -0.8 and +0.8, the store's margin is clear but its fit holds three stable points and two unstable ones, so it fails the second count.
 
 ## Known limits
 

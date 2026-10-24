@@ -607,7 +607,7 @@ def section_stage4(rec: dict[str, Any] | None) -> list[str]:
                     r["landscape"],
                     r["kind"],
                     SIZES[r["size"]],
-                    r["trials"],
+                    f"{r['trials']:,}",
                     rival,
                     interval(m[rival]),
                     f"{r['raw_margins']['single_well']['margin']:.1f}",
@@ -672,39 +672,73 @@ def section_take(rec: dict[str, Any] | None) -> list[str]:
             None,
         )
 
+    order = ("small", "standard", "all")
+
+    def controls(setting: str, size: str) -> list[dict[str, Any] | None]:
+        """single_well's own data under A and under B, B taken from the Li setting, which serves
+        both, and cue_driven's under A."""
+        return [
+            find(setting, "single_well", "A", size),
+            find("Li", "single_well", "B", size),
+            find(setting, "cue_driven", "A", size),
+        ]
+
+    def held(setting: str, size: str) -> bool:
+        return all(c is not None and not c["store"]["passes"] for c in controls(setting, size))
+
     for setting in dict.fromkeys(r["setting"] for r in res):
         main = find(setting, "two_wells", "A", "standard")
         if main is None:
             continue
-        sizes = [find(setting, "two_wells", "A", s) for s in ("small", "standard", "all")]
-        passing = [r for r in sizes if r is not None and r["store"]["passes"]]
-        least = min(passing, key=lambda r: r["trials"]) if passing else None
-        controls = [
-            find(setting, "single_well", "A", "standard"),
-            find("Li", "single_well", "B", "standard"),
-            find(setting, "cue_driven", "A", "standard"),
-        ]
-        held = all(c is not None and not c["store"]["passes"] for c in controls)
+        found = {size: find(setting, "two_wells", "A", size) for size in order}
+        rows = {z: r for z, r in found.items() if r is not None}
+        alone = next((r for z, r in rows.items() if r["store"]["passes"]), None)
+        both = next((r for z, r in rows.items() if r["store"]["passes"] and held(setting, z)), None)
         m = main["margins"]
-        count = (
-            (
-                f"{SIZES[least['size']]} twins, {least['trials']} scored trials, the smallest size "
-                f"at which the store passes on two_wells under A"
-            )
-            if least
-            else ("not reached, since the store passes at no size")
-        )
+        failed = [
+            f"{c['landscape']} under {c['kind']} at {SIZES[c['size']]} twins"
+            for z in order
+            for c in controls(setting, z)
+            if c and c["store"]["passes"]
+        ]
         lines += [
             f"In the {setting} setting, the expected margin at 58 twins is "
-            f"{interval(m[m['best_rival']])} over {m['best_rival']}, on {main['trials']} scored "
-            f"trials. The minimum pooled count is {count}. Whether the instrument separates "
-            f"two_wells from single_well under Chen's nuisance properties: "
-            + ("yes" if main["store"]["passes"] and held else "no")
-            + f". At 58 twins the store {'passes' if main['store']['passes'] else 'does not pass'} "
-            f"on two_wells under A, and on single_well's own data under A and under B and on "
-            f"cue_driven's it {'does not pass' if held else 'passes on at least one'}.",
+            f"{interval(m[m['best_rival']])} over {m['best_rival']}, the best rival, on "
+            f"{main['trials']:,} scored trials, and "
+            f"{interval(m['single_well'])} over single_well.",
+            "",
+            "The minimum pooled count, read as the smallest size at which the store passes on "
+            "two_wells under A and fails on every control, single_well's own data under A and "
+            "under B and cue_driven's: "
+            + (
+                f"{SIZES[both['size']]} twins, {both['trials']:,} scored trials on two_wells"
+                if both
+                else "not reached"
+            )
+            + ". Read on two_wells alone it would be "
+            + (
+                f"{SIZES[alone['size']]} twins, {alone['trials']:,} scored trials"
+                if alone
+                else "not reached"
+            )
+            + (", but the store also passes on " + " and ".join(failed) + "." if failed else "."),
+            "",
+            "Whether the instrument separates two_wells from single_well under Chen's nuisance "
+            "properties, at 58 twins: "
+            + ("yes" if main["store"]["passes"] and held(setting, "standard") else "no")
+            + f". The store {'passes' if main['store']['passes'] else 'does not pass'} on "
+            "two_wells under A, and on single_well's own data under A and under B and on "
+            f"cue_driven's it {'does not pass' if held(setting, 'standard') else 'passes'}.",
             "",
         ]
+    lines += [
+        "Two landscapes beyond the pass conditions. On slope_barrier, whose truth is one interior "
+        "stable point with a ridge and a wall the drift pushes into, the store passes at every "
+        "size, its fit reading the wall bowl as a second well. On line, flat between -0.8 and "
+        "+0.8, the store's margin is clear but its fit holds three stable points and two unstable "
+        "ones, so it fails the second count.",
+        "",
+    ]
     return lines
 
 
