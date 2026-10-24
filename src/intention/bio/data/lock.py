@@ -42,6 +42,11 @@ _RECORDED = re.compile(r"^- SHA-256: `([0-9a-f]{64})`", re.MULTILINE)
 V2_LIST_FILE = REPO_ROOT / "prereg" / "bio_phase1_v2_heldout.tsv"
 V2_DATASETS = ("chen2021",)
 V2_CONDITION = "perturbation_site"
+V2_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
+_V2_RECORDED = re.compile(r"^\| D-157 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
+#: Datasets blinded at load, whose processed files hold no listed trial's outcome (CH2), so the
+#: score half's outcomes are read from the raw files.
+BLINDED_AT_LOAD = ("chen2021",)
 
 
 class LockError(Exception):
@@ -58,15 +63,26 @@ def recorded_sha256() -> str | None:
     return found.group(1) if found else None
 
 
-def _checked_rows() -> list[tuple[str, str, int, str]]:
-    """The list file's rows, after checking its hash against the preregistration."""
-    if not LIST_FILE.is_file():
-        raise LockError(f"{LIST_FILE} is missing, so no session is returned")
-    if sha256(LIST_FILE) != recorded_sha256():
-        raise LockError(f"{LIST_FILE.name} does not match the hash in {PREREG_FILE.name}")
-    lines = LIST_FILE.read_text(encoding="utf-8").splitlines()
+def recorded_v2_sha256() -> str | None:
+    """The v2 list file's hash as D-157 records it, or None."""
+    found = _V2_RECORDED.search(V2_RECORD_FILE.read_text(encoding="utf-8"))
+    return found.group(1) if found else None
+
+
+def _checked_rows(dataset: str = "") -> list[tuple[str, str, int, str]]:
+    """The rows of the list file that covers ``dataset``, v2's for Chen and v1's otherwise,
+    after checking its hash against the hash recorded for it."""
+    if dataset in V2_DATASETS:
+        list_file, record, recorded = V2_LIST_FILE, V2_RECORD_FILE, recorded_v2_sha256()
+    else:
+        list_file, record, recorded = LIST_FILE, PREREG_FILE, recorded_sha256()
+    if not list_file.is_file():
+        raise LockError(f"{list_file} is missing, so no session is returned")
+    if sha256(list_file) != recorded:
+        raise LockError(f"{list_file.name} does not match the hash in {record.name}")
+    lines = list_file.read_text(encoding="utf-8").splitlines()
     if tuple(lines[0].split("\t")) != COLUMNS:
-        raise LockError(f"{LIST_FILE.name}: the header must be {COLUMNS}")
+        raise LockError(f"{list_file.name}: the header must be {COLUMNS}")
     rows = []
     for line in lines[1:]:
         dataset, session_id, trial_id, half = line.split("\t")
@@ -76,7 +92,8 @@ def _checked_rows() -> list[tuple[str, str, int, str]]:
 
 def listed(dataset: str, session_id: str) -> dict[int, str]:
     """Each listed trial of one session -> its half, ``fit`` or ``score``."""
-    return {t: h for d, s, t, h in _checked_rows() if d == dataset and s == session_id}
+    rows = _checked_rows(dataset)
+    return {t: h for d, s, t, h in rows if d == dataset and s == session_id}
 
 
 def mask(session: Session) -> Session:
@@ -102,11 +119,17 @@ def mask(session: Session) -> Session:
 
 def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]:
     """The one function that returns real outcomes: for each score-half trial of one
-    session, its ``outcome`` and ``lick_side_actual``. No fit-half trial's are returned."""
+    session, its ``outcome`` and ``lick_side_actual``. No fit-half trial's are returned. For
+    a dataset blinded at load they come from its verified raw file."""
     from intention.bio.data.format import _read_unmasked  # noqa: PLC0415
 
     halves = listed(dataset, session_id)
     session = _read_unmasked(PROCESSED_ROOT / dataset / f"{session_id}.npz")
+    if dataset in BLINDED_AT_LOAD:
+        from intention.bio.data import chen2021  # noqa: PLC0415  # chen2021 imports format
+
+        score = [t for t, h in halves.items() if h == "score"]
+        return chen2021._unblinded_outcomes(session.sidecar.source_files[0].path, score)
     out = {}
     for row in session.trials:
         trial = int(row["trial_id"])

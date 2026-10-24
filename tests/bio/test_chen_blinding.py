@@ -41,6 +41,18 @@ def test_a_silenced_early_lick_is_locked_too() -> None:
     assert out[1] == ("early_lick", "right", "left")
 
 
+def test_the_score_half_reader_returns_only_the_trials_asked_for() -> None:
+    rows = _rows(
+        ("HitR",), ("ErrL", "StimTrials"), ("HitL", "StimTrials"), ("NoLickR", "StimTrials")
+    )
+    ids = np.array([11, 12, 13, 14], dtype=np.int64)
+    out = chen2021._outcomes_of(ids, NAMES, rows, [12, 14])
+    assert set(out) == {12, 14}
+    assert out[12] == ("incorrect", "right")
+    assert out[14] == ("no_response", "none")
+    assert chen2021.LOCKED not in {x for pair in out.values() for x in pair}
+
+
 @pytest.mark.slow
 @pytest.mark.data("chen2021")
 def test_the_processed_files_hold_no_silenced_outcome() -> None:
