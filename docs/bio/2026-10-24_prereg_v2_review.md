@@ -164,3 +164,29 @@ Items 7, 8, 9, 10, 12, 13 and 14 had no ruling and stand as the draft gives them
     the CPU. The draft adds D-98's stopping rule as part of them.
 20. The paper's Figure 3 legend gives 6, 14 and 30 sessions for the three reversed tasks, and its
     Methods 14, 21 and 41. The files match the Methods (T-C21).
+
+## The rulings for the tag
+
+Aarushi ruled on the revised draft the same day (D-162, D-163), and the draft applies them.
+
+- T-C21 is confirmed, and the reversed tactile stimulus task leaves the reversed-task
+  secondary's pooled figure, keeping its row marked identical by construction, margin zero. The
+  pooled figure is the fully reversed and reversed contingency tasks, 54 sessions and 4,917
+  scored trials, at or above the minimum. Fitting both versions on the standard set stands, and
+  the coordinate point is a limit in section 10 (D-162). Items 15 to 18 above are closed.
+- Route B drops D-98's stopping rule and runs for 200 epochs, the cap every v1 Route B fit ran
+  under, as D-99's seed check ran with the stop hook off (D-162). Item 19 is closed.
+- The pass rule stands as the toy applied it, exactly two stable points and one unstable point
+  between them, and section 7 now says so with the function that applies it (D-163). A reading
+  that would judge a fit with more than two stable points on the two that qualify was put forward
+  after the Chen fit half's store was seen to hold three. It was not adopted, since it would have
+  changed the rule after that result and did not say which two count when all three have binned
+  data on both sides. The three stable points are recorded in section 7 as seen before the tag.
+
+Two points from this round.
+
+21. The commit. The ruling dates the third stable point to 64a72c3, which is the draft's
+    revision. The fit ran at 650ea8e, and section 7 and D-162 give that commit.
+22. Route B's decisions. D-92 to D-103, which section 10 cites for Route B's settings, are
+    recorded on the branch of #115 and are not in the decision log on main. Section 10 says so.
+    Merging that branch, or copying the rows, would put them on main before the tag.
