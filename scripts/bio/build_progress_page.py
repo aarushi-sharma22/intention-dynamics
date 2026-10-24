@@ -439,7 +439,7 @@ def traps() -> list[dict[str, str]]:
     keys = ["id", "dataset", "field", "expected", "found", "resolution", "date"]
     out = []
     for row in table_rows(need(ROOT / "docs" / "bio" / "traps.md")):
-        if row and re.match(r"^T-[ILCT]\d+$", row[0]) and len(row) == len(keys):
+        if row and re.match(r"^T-[ILCTF]\d+$", row[0]) and len(row) == len(keys):
             out.append(dict(zip(keys, row, strict=True)))
     if not out:
         raise SourceError("docs/bio/traps.md has no trap rows")
