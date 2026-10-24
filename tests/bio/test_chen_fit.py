@@ -32,7 +32,9 @@ NAN = float("nan")
 RECORD = REPO_ROOT / "reports" / "bio" / "chen_fit" / "runs" / "chen_fit.json.gz"
 
 
-def chen_like(sid: str, seed: int, trials: int = 160, units: int = 45) -> Session:
+def chen_like(
+    sid: str, seed: int, trials: int = 160, units: int = 45, task: str = "Standard task"
+) -> Session:
     """A synthetic session in Chen's layout: the 1.3 s sample and 1.7 s delay, silenced trials
     at the three ALM sites with the light measured from the delay's start, 0.6 s at full power
     and a 0.2 s ramp, their outcomes locked as Chen's processed files hold them, and units whose
@@ -116,7 +118,7 @@ def chen_like(sid: str, seed: int, trials: int = 160, units: int = 45) -> Sessio
             "session_date": "2026-10-24", "opsin_status": "test", "surgery": "none",
             "source_files": [{"path": f"chen2021/{sid}.mat", "sha256": "0" * 64}],
             "loader_version": "test", "git_commit": "unknown",
-            "created_at": datetime(2026, 10, 24, tzinfo=UTC), "notes": "Task: Standard task.",
+            "created_at": datetime(2026, 10, 24, tzinfo=UTC), "notes": f"Task: {task}.",
             "inferred_fields": {name: "a test rule" for name in INFERRED_FIELDS},
             "derived_fields": {name: "a test rule" for name in DERIVED_FIELDS},
         }),
