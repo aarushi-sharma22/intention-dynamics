@@ -120,3 +120,47 @@ What would change a value.
 14. The order of the review questions. The draft follows the plan's order, the bootstrap rule
     first. The correspondence draft puts the penalty first, where D-156 placed the edf note. The
     subjects are unchanged.
+
+## The rulings of 24 October and the revision
+
+Aarushi ruled on the draft the same day (D-159, D-160, D-161). Line numbers above refer to the
+first version, e6858c3. The revision applies the rulings as follows.
+
+- Item 1, Route B: moved from section 7 to section 10, on the ten standard-task sessions with the
+  lowest R, named there, after scoring, for the landscape only under its v1 settings, with a
+  compute estimate before it starts (D-159, amending D-150).
+- Item 2, the share of monotone cells: removed, and D-147 stands (D-161).
+- Item 3: the recovery endpoint is read on the fit half, and bimodality on undisturbed correct
+  trials only. Neither reads a trial of the score half (D-161).
+- Item 4, numbering: the draft already used D-152 and CH2, and the ruling keeps them (D-161).
+- Item 5, smoothing: "same smoothing" replaces "unpenalised" in decision 14 (D-161).
+- Item 6, the reversed-task secondary: now decision 19 (D-160), with each task's scored count
+  against the minimum in section 7, where the reversed contingency and the reversed tactile
+  stimulus tasks are marked below it.
+- Item 11, the delay: the rule stands, T-C20 records the 179 trials and that the files give no
+  reason, and 4,867 stands (D-161).
+
+Items 7, 8, 9, 10, 12, 13 and 14 had no ruling and stand as the draft gives them.
+
+### Found while applying the rulings
+
+15. No stimulus field. D-160 indexes one version of cue_driven by the physical cue as the file's
+    stimulus field gives it. Chen's files store no pole position per trial (T-C21). Decision 19
+    reads it from the instructed lick through the session's task, `obj.task`, with the paper's
+    mapping, quoted in T-C21, which stays open until this reading is confirmed.
+16. The reversed tactile stimulus task. By the paper's words its contingency is the standard
+    task's, so its two versions coincide trial by trial, as in standard sessions, and its margin is
+    zero by construction. Its 21 sessions still enter the pooled margin, as zeros. Whether they stay
+    in the pooled figure is open.
+17. Where the two versions are fitted. Fitted within one task, the two would give the same
+    likelihood, since there the cue's mapping to the lick is fixed and the two versions only
+    relabel the same split of the trials. Decision 19 fits them once on the primary set, where they
+    coincide, and scores both on the reversed sessions. This reading of D-160 is the draft's.
+18. The coordinate. Each session's decoded position is rescaled so that its training trials end
+    at +1 on lick right and -1 on lick left (decision 9), so the coordinate is set by the
+    instructed lick at the delay's end. The secondary reads where the recovery goes in that
+    coordinate, which bears on what a margin for the lick-indexed version can show.
+19. Route B's stopping. The ruling names Route B's v1 settings as the grid of 16, C held out and
+    the CPU. The draft adds D-98's stopping rule as part of them.
+20. The paper's Figure 3 legend gives 6, 14 and 30 sessions for the three reversed tasks, and its
+    Methods 14, 21 and 41. The files match the Methods (T-C21).
