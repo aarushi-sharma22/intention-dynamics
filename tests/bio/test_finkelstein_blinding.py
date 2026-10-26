@@ -122,7 +122,7 @@ def test_every_trial_type_maps_to_its_distractor() -> None:
     assert fk.distractor_of("r_-3.8Full") == 3.8 and fk.distractor_of("l_-0.8Mini") == 0.8
 
 
-@pytest.mark.data
+@pytest.mark.data("finkelstein2021")
 def test_the_processed_files_hold_no_blinded_outcome() -> None:
     folder = PROCESSED_ROOT / fk.DATASET
     paths = sorted(folder.glob("*.npz"))
