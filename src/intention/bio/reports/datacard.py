@@ -461,8 +461,8 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
             PurePosixPath(r.example_file).name,
         ])  # fmt: skip
     md.append(markdown_table(
-        ["field", "MATLAB class", "size in example file", "files", "units", "meaning",
-         "example", "values seen", "source", "example file"],
+        ["field", spec.get("class_header", "MATLAB class"), "size in example file", "files",
+         "units", "meaning", "example", "values seen", "source", "example file"],
         dict_rows,
     ))  # fmt: skip
     md += ["", "Other files in the archive:", ""]

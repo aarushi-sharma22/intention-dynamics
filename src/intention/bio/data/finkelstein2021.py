@@ -228,26 +228,44 @@ def _outcomes(
     return out
 
 
+def event_times(
+    f: h5py.File,
+    name: str,
+    start: npt.NDArray[np.float64],
+    stop: npt.NDArray[np.float64],
+    *,
+    first: bool = False,
+) -> npt.NDArray[np.float64]:
+    """Each trial's ``name`` event of LabeledEvents, in seconds from the trial's start, NaN
+    where the trial holds none, and refused where it holds two unless ``first`` keeps the
+    earlier. Only the label codes and that event's own timestamps are read, and ``name`` is
+    never a lick (FK2)."""
+    if "lick" in name:
+        raise FinkelsteinError("a lick event is never read (FK2)")
+    events = f["acquisition/LabeledEvents"]
+    labels = [_text(x) for x in events["data"].attrs["labels"]]
+    rows = np.flatnonzero(events["data"][()] == labels.index(name))
+    stamps = events["timestamps"][rows] if rows.size else np.empty(0)
+    owner = owner_of(stamps, start, stop)
+    keep = owner >= 0
+    if first:
+        order = np.lexsort((stamps, owner))
+        once = np.zeros(owner.size, dtype=bool)
+        once[order] = np.concatenate([[True], np.diff(owner[order]) != 0])
+        keep &= once
+    kept = owner[keep]
+    if np.unique(kept).size != kept.size:
+        raise FinkelsteinError(f"two {name} events share a trial")
+    per_trial = np.full(start.size, np.nan)
+    per_trial[kept] = stamps[keep] - start[kept]
+    return per_trial
+
+
 def _events(
     f: h5py.File, start: npt.NDArray[np.float64], stop: npt.NDArray[np.float64]
 ) -> dict[str, npt.NDArray[np.float64]]:
-    """Each task event's time from its trial's start, NaN where the trial holds none. Only the
-    events' label codes and these events' own timestamps are read, never a lick's (FK2)."""
-    events = f["acquisition/LabeledEvents"]
-    labels = [_text(x) for x in events["data"].attrs["labels"]]
-    codes = events["data"][()]
-    out = {}
-    for field, name in EVENTS.items():
-        rows = np.flatnonzero(codes == labels.index(name))
-        stamps = events["timestamps"][rows] if rows.size else np.empty(0)
-        owner = owner_of(stamps, start, stop)
-        kept = owner[owner >= 0]
-        if np.unique(kept).size != kept.size:
-            raise FinkelsteinError(f"two {name} events share a trial")
-        per_trial = np.full(start.size, np.nan)
-        per_trial[kept] = stamps[owner >= 0] - start[kept]
-        out[field] = per_trial
-    return out
+    """Each task event's time from its trial's start (FK4)."""
+    return {field: event_times(f, name, start, stop) for field, name in EVENTS.items()}
 
 
 def read_trials(f: h5py.File) -> Trials:
@@ -504,3 +522,116 @@ def load_session(
         spike_time_s=spikes[2],
         sidecar=sidecar,
     )
+
+
+# --- the raw fields, for the data card ------------------------------------------------------
+
+#: Columns read at the plain trials' rows alone, so that no blinded trial's value is shown (FK2).
+BLINDED_COLUMNS = ("intervals/trials/outcome", "intervals/trials/early_lick")
+#: A dataset whose values are never read for the card: the event times, a lick's among them.
+UNREAD = ("acquisition/LabeledEvents/timestamps",)
+VARIABLE = (
+    (re.compile(r"extracellular_ephys/(?!electrodes)[^/]+"), "extracellular_ephys/{group}"),
+    (re.compile(r"devices/[^/]+"), "devices/{device}"),
+    (re.compile(r"optogenetics/[^/]+"), "optogenetics/{site}"),
+)
+
+
+@dataclass(frozen=True)
+class RawField:
+    path: str  # the dataset's path in the file, with {group}, {device} or {site} for a name
+    matlab_class: str  # the HDF5 type, kept under the card's field name for the dictionary
+    files: int  # how many files contain the field
+    size: str  # its shape in the example file
+    example: str
+    example_file: str
+    values: str  # the distinct values over every file, for scalars and text columns
+
+
+def _field_path(name: str) -> str:
+    for pattern, repl in VARIABLE:
+        name = pattern.sub(repl, name)
+    return name
+
+
+def _type_of(node: h5py.Dataset) -> str:
+    if node.dtype.kind == "O":
+        return "reference" if h5py.check_dtype(ref=node.dtype) else "text"
+    if node.dtype.kind == "S":
+        return "text"
+    return str(node.dtype)
+
+
+def _shown(value: Any) -> str:
+    text = _text(value) if not isinstance(value, float) else f"{value:g}"
+    return text if len(text) <= 60 else text[:57] + "..."
+
+
+def _read_for_card(node: h5py.Dataset, path: str, plain: npt.NDArray[np.int64]) -> list[Any] | None:
+    """The values the card may show: none for an unread dataset or a reference, a blinded column
+    at the plain rows alone, and otherwise a scalar or a one-dimensional column."""
+    if path in UNREAD or _type_of(node) == "reference" or node.ndim > 1:
+        return None
+    if path in BLINDED_COLUMNS:
+        return [_text(v) for v in node[plain]] if plain.size else []
+    if node.ndim == 0:
+        return [node[()]]
+    if _type_of(node) != "text":
+        return [node[0]] if node.shape[0] else []
+    return list(node[()])
+
+
+def raw_fields(
+    relatives: list[str], *, raw_root: Path = RAW_ROOT, manifest_path: Path = MANIFEST_PATH
+) -> list[RawField]:
+    """Every dataset of the session files, outside the NWB schema copies, with its type, shape
+    and an example from the first file holding it, and the distinct values of scalars and of
+    text columns over every file, at most 6 shown. A blinded trial's outcome or early lick is
+    never read, nor any event time (FK2)."""
+    require_verified(relatives, manifest_path=manifest_path, raw_root=raw_root)
+    first: dict[str, tuple[str, str, str, str]] = {}
+    files: dict[str, int] = {}
+    seen: dict[str, set[str] | None] = {}
+    for relative in relatives:
+        with h5py.File(raw_root / relative, "r") as f:
+            types = _column(f, "intervals/trials/trial_type_name")
+            plain = np.flatnonzero(np.isin(types, PLAIN))
+            found: dict[str, h5py.Dataset] = {}
+
+            def visit(name: str, node: Any, found: dict[str, h5py.Dataset] = found) -> None:
+                if isinstance(node, h5py.Dataset) and not name.startswith("specifications"):
+                    found.setdefault(_field_path(name), node)
+
+            f.visititems(visit)
+            for path, node in found.items():
+                files[path] = files.get(path, 0) + 1
+                values = _read_for_card(node, path, plain)
+                if path not in first:
+                    if path in UNREAD:
+                        example = "not shown, since a lick's time is among them (FK2)"
+                    elif values is None:
+                        example = f"{_type_of(node)} of shape {node.shape}"
+                    else:
+                        example = _shown(values[0]) if values else "none read"
+                    size = " x ".join(str(n) for n in node.shape) or "1"
+                    first[path] = (_type_of(node), size, example, relative)
+                bucket = seen.setdefault(path, set())
+                if bucket is None:
+                    continue
+                if values is None or (node.ndim and _type_of(node) != "text"):
+                    seen[path] = None
+                    continue
+                bucket.update(_shown(v) for v in values)
+                if len(bucket) > 6:
+                    seen[path] = None if len(bucket) > 200 else bucket
+    out = []
+    for path, (cls, size, example, where) in sorted(first.items()):
+        bucket = seen.get(path)
+        quoted = sorted(f'"{v}"' if "," in v else v for v in bucket or ())
+        shown = (
+            ""
+            if bucket is None
+            else (", ".join(quoted) if len(quoted) <= 6 else "more than 6 distinct values")
+        )
+        out.append(RawField(path, cls, files[path], size, example, where, shown))
+    return out
