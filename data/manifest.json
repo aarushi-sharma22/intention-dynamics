@@ -1316,6 +1316,398 @@
       "sha256": "857010f9efe6771a1e7f8a0d5ee7cf69c886dd89be740bcba468fa616a8d4b86",
       "bytes": 28082
     },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170519_behavior+ecephys+ogen.nwb": {
+      "sha256": "fe48b1796a696241a187c5385b962dd52771ad31f9ec61ce5e16b22d7f14f61f",
+      "bytes": 14170028
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170608_behavior+ecephys+ogen.nwb": {
+      "sha256": "88cb7bdbc2b6d0bf6f74dad1b68b3c2387c819da094e864543d5f4d54493fdcc",
+      "bytes": 21673120
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170609_behavior+ecephys+ogen.nwb": {
+      "sha256": "35380e45cccebe604a7cc27f77569b6fde49ed7d921dbc3e5e6284687ee1a395",
+      "bytes": 13006744
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170610_behavior+ecephys+ogen.nwb": {
+      "sha256": "ee21a93fd88e74cc31bd00d04fc4374f80dffc3fe037963c913fad6d7d03c39c",
+      "bytes": 21236404
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170611_behavior+ecephys+ogen.nwb": {
+      "sha256": "22dd0e9e37d9ae9d89e00cf2032a8ea6716d8cb0289ca325400fae882221cc4b",
+      "bytes": 7574336
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170612_behavior+ecephys+ogen.nwb": {
+      "sha256": "35cc750fbca2ae116f0775c28007c988634c327b471e3efb1b138349a24bae69",
+      "bytes": 14018144
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170617_behavior+ecephys+ogen.nwb": {
+      "sha256": "bd4e2ef4533863b90ce85f6c5834a1c7efcca7164e95adeb12fbd9afe8f88df7",
+      "bytes": 35969044
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170618_behavior+ecephys+ogen.nwb": {
+      "sha256": "9e288422d52429b3afc867f7cbdcbdf735231f0346d53e73003846f82f911392",
+      "bytes": 8591932
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170619_behavior+ecephys+ogen.nwb": {
+      "sha256": "3280d2d0e3aa0646bc36778e0d99493691ea177072df89d03eb628c04b7e5d9f",
+      "bytes": 22142966
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170621_behavior+ecephys+ogen.nwb": {
+      "sha256": "c4fb9dbe0c4198badf767244ac074bf96311d65ae5bead913bc89ed3199c199d",
+      "bytes": 15179828
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170622_behavior+ecephys+ogen.nwb": {
+      "sha256": "6b309508915a85915fad75d489650c0fed80494c56c229845f53e571aea0ea5d",
+      "bytes": 13020544
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170623_behavior+ecephys+ogen.nwb": {
+      "sha256": "71f9809b1b13471ba6a7ec4a5f6eeb3c49b68395eb1e19e8900ac705af065a1d",
+      "bytes": 18372604
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170624_behavior+ecephys+ogen.nwb": {
+      "sha256": "e40dde180c1b9ab56026b575bbe4fbfceed29affb55527bfe40e2867995742c7",
+      "bytes": 7640664
+    },
+    "finkelstein2021/sub-353936/sub-353936_ses-20170625_behavior+ecephys+ogen.nwb": {
+      "sha256": "e786646db60ec0b722bc84cd6b03c0c159e32af5a51e11aab9ee4784187d28b4",
+      "bytes": 4532460
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170612_behavior+ecephys+ogen.nwb": {
+      "sha256": "b534e1b11c297106e83a61768d716e2b1494161d63778d2a1042b62b05adf376",
+      "bytes": 9310154
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170614_behavior+ecephys+ogen.nwb": {
+      "sha256": "0b6b4de35011f2e464c06d2f740a33786073654c47951b59d5467e71a9ad8de5",
+      "bytes": 13275254
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170615_behavior+ecephys+ogen.nwb": {
+      "sha256": "1dfc3330292cd933cb53ffd937a88db7dc6e1c34e593b5c3868b5838c8ed9111",
+      "bytes": 4479460
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170616_behavior+ecephys+ogen.nwb": {
+      "sha256": "3adc4248adab5c87db835bb4ad7bffc57f3bf06bd9df916809f9eca369209463",
+      "bytes": 11546464
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170617_behavior+ecephys+ogen.nwb": {
+      "sha256": "ddfcdc145b591aa01a7f173c5251e8230a2552ecc34a0faef0ecd76ef453ee7a",
+      "bytes": 7762632
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170618_behavior+ecephys+ogen.nwb": {
+      "sha256": "271f10b88b79d9178ae6a8e1126f65705e3e443effbe196c05888ad3c136cf3d",
+      "bytes": 12918587
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170619_behavior+ecephys+ogen.nwb": {
+      "sha256": "79f6fe6a16f3d9ea94e5b8ec817c10ba7365b063c49c820be669e3cf3edc7e19",
+      "bytes": 7410982
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170621_behavior+ecephys+ogen.nwb": {
+      "sha256": "ee06705ada8d3f64ebeebb127cdef7d71d19930569d41c2386e135cad0558bce",
+      "bytes": 6006748
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170622_behavior+ecephys+ogen.nwb": {
+      "sha256": "ceee235a0405bb01736b5bfdb9b0817df2a3ea45056d906549053f911e80b7f4",
+      "bytes": 1815784
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170623_behavior+ecephys+ogen.nwb": {
+      "sha256": "276bd2af8a3ee48830cd77525bddddef8a87c34c4a285befe2efda87c7bab68d",
+      "bytes": 8002968
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170624_behavior+ecephys+ogen.nwb": {
+      "sha256": "02026640607d5357aca1c2345af5172126a79ad3a676520f8ba96bea0f80969f",
+      "bytes": 11115120
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170625_behavior+ecephys+ogen.nwb": {
+      "sha256": "1ed354292e06d77fd911953b58ce25d0d2bf27ae7211c9fb4c52070ccb28006f",
+      "bytes": 11574692
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170626_behavior+ecephys+ogen.nwb": {
+      "sha256": "323b02b6ee954ef9d27d46c11ef85aca3c15c3aea7c17f437f58aa6893c93c20",
+      "bytes": 8931068
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170628_behavior+ecephys+ogen.nwb": {
+      "sha256": "0c37d2e7570cd5149aae3cf94d86126ca5ec1e141ba05dee99472277677536d7",
+      "bytes": 7435472
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170629_behavior+ecephys+ogen.nwb": {
+      "sha256": "b053cb392281de70f4b14b34764b58e1b612ca5e21a06c96747027d373ee6a87",
+      "bytes": 19372960
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170630_behavior+ecephys+ogen.nwb": {
+      "sha256": "f8bb05fc8fc6a3fb5fda950a8b5925a36d3ae3686dc09b299d00e792841f8923",
+      "bytes": 14435412
+    },
+    "finkelstein2021/sub-353938/sub-353938_ses-20170701_behavior+ecephys+ogen.nwb": {
+      "sha256": "81fdd6fe19ea3a5a5e374dd194ed97472e75b779ae033f47ddaa8a1652b44a82",
+      "bytes": 3096356
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170112_behavior+ecephys+ogen.nwb": {
+      "sha256": "d3acdbd7bc435c0a0c90a70ceb89807169778d3055f538788c2d22ac27b99cc4",
+      "bytes": 7614808
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170113_behavior+ecephys+ogen.nwb": {
+      "sha256": "115c989c5017285eddbd1d60b38a50552dd0b47086ede10c16581d1f443f323f",
+      "bytes": 4145888
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170114_behavior+ecephys+ogen.nwb": {
+      "sha256": "9c756a3958ce3313b5b8fc460c0f81ac6fefd5ce2a968db9f90ea6b3474b6e13",
+      "bytes": 15055580
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170115_behavior+ecephys+ogen.nwb": {
+      "sha256": "f8cc5ca751a9887223abefeb42701c8068590c5b2a5af33bee8803e6f3a4ba3d",
+      "bytes": 11546992
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170116_behavior+ecephys+ogen.nwb": {
+      "sha256": "d319686487c1b0e5e34af78c14f6e42a0a195b72427883d7334376e5b7e07a84",
+      "bytes": 10832980
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170119_behavior+ecephys+ogen.nwb": {
+      "sha256": "f288a8b119e80a2122e2ac2e47e076ef4ed1c8c99b795ee210f31c2998243aa9",
+      "bytes": 11268684
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170120_behavior+ecephys+ogen.nwb": {
+      "sha256": "e83c54fa645a9d3d3470267caa95b76271ecfe18ce3857fa841efb4788e7d5dc",
+      "bytes": 6690460
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170122_behavior+ecephys+ogen.nwb": {
+      "sha256": "b10fab6c0177eed0dc32f454a3547718f71fa7d9745eef3e06a571f8cb23f673",
+      "bytes": 4827428
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170123_behavior+ecephys+ogen.nwb": {
+      "sha256": "12f349da0c0c16338a78ffb5eb875884625932da45c47263d7195cc2015e9b51",
+      "bytes": 11676588
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170124_behavior+ecephys+ogen.nwb": {
+      "sha256": "1131520f4cd2ed40eb2e6537182f61d19415431979abc774e7c43ed426a682c0",
+      "bytes": 24746456
+    },
+    "finkelstein2021/sub-353939/sub-353939_ses-20170125_behavior+ecephys+ogen.nwb": {
+      "sha256": "a7172299ddc225710a2684def78c3bacfc545a45d9bd064c9a5569031a7517bc",
+      "bytes": 2932196
+    },
+    "finkelstein2021/sub-359855/sub-359855_ses-20161220_behavior+ecephys+ogen.nwb": {
+      "sha256": "a9088bff5f7ef2fbf5776c498b75538de14f07b870a1243270cbcfa6e420ebeb",
+      "bytes": 10132428
+    },
+    "finkelstein2021/sub-359855/sub-359855_ses-20161221_behavior+ecephys+ogen.nwb": {
+      "sha256": "763d0ccb992a75609ed26a5fe2c6d6a6234fe10749b4ba546ed48c5fedcc3898",
+      "bytes": 2181884
+    },
+    "finkelstein2021/sub-359855/sub-359855_ses-20161222_behavior+ecephys+ogen.nwb": {
+      "sha256": "465659a6c0ad0f38607e24564903c4a974eea68c4ac35433dd82fa0547a3c521",
+      "bytes": 6156388
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170218_behavior+ecephys+ogen.nwb": {
+      "sha256": "d1400a3f5204c32a1fe7e649356bfaca9e61dafcb6f76fc64dbdf983e07af274",
+      "bytes": 12872388
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170219_behavior+ecephys+ogen.nwb": {
+      "sha256": "ed07b3c41f7f7b8a3e52f647b6b160e294aa28dbafb93a9eb17a4b781f9bb949",
+      "bytes": 15581024
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170220_behavior+ecephys+ogen.nwb": {
+      "sha256": "032ae8d623b18a77c997112fdfe717092043df6015eba886234a746fcc47faf4",
+      "bytes": 10676668
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170221_behavior+ecephys+ogen.nwb": {
+      "sha256": "7d634c95e2384098d1bf12e3610f01b16cddf7e05889fe6eb4d51738c7474859",
+      "bytes": 5934672
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170222_behavior+ecephys+ogen.nwb": {
+      "sha256": "490b359442fb4c4d7b1ddefa4527abc09d8f4d9faeec389ffd331d5a004f305a",
+      "bytes": 6659080
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170223_behavior+ecephys+ogen.nwb": {
+      "sha256": "83474807014c5b0887779585f505ee91009c3c658f7d199795f3eaa19bf760f4",
+      "bytes": 4256508
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170224_behavior+ecephys+ogen.nwb": {
+      "sha256": "a82b735844d4d03c024308a900360593c475940a9bf58a507d7287e1ae17d7d8",
+      "bytes": 6511672
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170227_behavior+ecephys+ogen.nwb": {
+      "sha256": "e46ed8f6c8f85e737c7dcc17602df08edd5ec29c15c6329d96630c6ddeb65e5d",
+      "bytes": 18281812
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170228_behavior+ecephys+ogen.nwb": {
+      "sha256": "99968437978cde411f0479f9691bc41e33edf02af1b77d483a54a2cbefbfba26",
+      "bytes": 15692488
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170301_behavior+ecephys+ogen.nwb": {
+      "sha256": "3672b7c230025ded82e3923760e3281e5ca099f4577b9035e3b599a92ca3cb74",
+      "bytes": 5252620
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170302_behavior+ecephys+ogen.nwb": {
+      "sha256": "28ce8288bfd351eef003c71082ef2eb7c9007bc9a120c03ab9c94340b8dcdc66",
+      "bytes": 11193860
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170303_behavior+ecephys+ogen.nwb": {
+      "sha256": "ed00f85276ec48fc05fb7f88fa3bceba67b9aa55237e13905dbef3c791105841",
+      "bytes": 5003212
+    },
+    "finkelstein2021/sub-359856/sub-359856_ses-20170309_behavior+ecephys+ogen.nwb": {
+      "sha256": "6f568db8572ce0b69f945f175596fc75b0edb36f37b3f98e0934ba09806d119d",
+      "bytes": 4988784
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171017_behavior+ecephys+ogen.nwb": {
+      "sha256": "88b127bd63e94fcdd7bf78033b987a07b5310319a8134011082fef413d66f527",
+      "bytes": 8519414
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171019_behavior+ecephys+ogen.nwb": {
+      "sha256": "00d37123478a3342168930e744e93dcd7f4a0eef064c775e033d4df6c2f6285d",
+      "bytes": 12537398
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171020_behavior+ecephys+ogen.nwb": {
+      "sha256": "4e8e85b202b36e7a963cbbb5e855c0b9593dda81ea69f52ea67898cc685f8ede",
+      "bytes": 9095204
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171021_behavior+ecephys+ogen.nwb": {
+      "sha256": "7f24076e0ca4c1adf8c2428fb89a9a66aad9b9cd30e78c18d1956b727884dc81",
+      "bytes": 6673660
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171024_behavior+ecephys+ogen.nwb": {
+      "sha256": "a72b59dc4852a235f54e2efceddfddce1b6f2a9d748558b0b12c17c3796bf42b",
+      "bytes": 14745146
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171025_behavior+ecephys+ogen.nwb": {
+      "sha256": "79cd58400e967d9b7f32bb4ff6b7dfcd9d0c03d99c70b959b470f6e4560adaa4",
+      "bytes": 15164781
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171027_behavior+ecephys+ogen.nwb": {
+      "sha256": "cf7309a3e2958fae77fd4f838e6a7641e22111c6f559ce29fd2b21aea3ae05f0",
+      "bytes": 5359748
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171030_behavior+ecephys+ogen.nwb": {
+      "sha256": "778bdf3747143bc73a5120fd842c21a9f16fad7f43f28a4f63691afb33a2e158",
+      "bytes": 10344176
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171031_behavior+ecephys+ogen.nwb": {
+      "sha256": "7957710c5057ed9791b49f32d66f3a83f7a9fe934aabe5b741614cdc005b2873",
+      "bytes": 5438532
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171101_behavior+ecephys+ogen.nwb": {
+      "sha256": "44944ea38f9c0e2fdde228d63d6b9ab73c4ba07b892b7b3e928176f430afa656",
+      "bytes": 14865227
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171102_behavior+ecephys+ogen.nwb": {
+      "sha256": "82c2bd21d9bd1c633a7d3aea8772f4e388a295a1a7b15886b0899725252f3db1",
+      "bytes": 5414812
+    },
+    "finkelstein2021/sub-365938/sub-365938_ses-20171103_behavior+ecephys+ogen.nwb": {
+      "sha256": "84525c27f31e948c98e71f9742788bae38bec457c65f741446457b20c37a3771",
+      "bytes": 6199300
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171017_behavior+ecephys+ogen.nwb": {
+      "sha256": "5b6ad60edbf6b9373de3bca3b94f849711e863fbd792617dcd423a1aa7fc6b44",
+      "bytes": 11182288
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171018_behavior+ecephys+ogen.nwb": {
+      "sha256": "d19c5ee630a9ee43199bd4401751bd2ca2752e8d423e9325ffeb44c376b5307e",
+      "bytes": 15220827
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171019_behavior+ecephys+ogen.nwb": {
+      "sha256": "de59826d85e544e9b2bcdb953a60fd666ecbd8bc19103a2777208bb589d1e7bc",
+      "bytes": 7517704
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171020_behavior+ecephys+ogen.nwb": {
+      "sha256": "e9b0f3a6d4c94c2ca1adcd8247393aeca46f01d181a86904536c4e1b4bfc9d6d",
+      "bytes": 5800192
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171021_behavior+ecephys+ogen.nwb": {
+      "sha256": "0161cc316fc8ee30d433233119b48c2eed4f9eab0036eb3f9bebe21a448afa7d",
+      "bytes": 3648856
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171102_behavior+ecephys+ogen.nwb": {
+      "sha256": "061c5ffdc5fc1047077f0b0715086e33a5dcb7ea1b625a8fd5a21a3d6e1444bc",
+      "bytes": 3478388
+    },
+    "finkelstein2021/sub-365939/sub-365939_ses-20171103_behavior+ecephys+ogen.nwb": {
+      "sha256": "292c59fd358f4ff7d81d1348944e6e6526d121ad8dd8c1b0ca0d4bc6cc5a4432",
+      "bytes": 4569356
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170708_behavior+ecephys+ogen.nwb": {
+      "sha256": "44d2b5bd9ab2c9f73950c36a3ab32afe182e4e3619833d297e0efe6099026018",
+      "bytes": 5038432
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170709_behavior+ecephys+ogen.nwb": {
+      "sha256": "d3740c119a7791c9a82ead55c1943069163ee5bf778154ec7f422406d93bfc6a",
+      "bytes": 12402586
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170710_behavior+ecephys+ogen.nwb": {
+      "sha256": "652e7b50c41c5f56a5311b97dfddac8f31dc514e2d65abd5df78a4c7c9b6af02",
+      "bytes": 18451468
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170711_behavior+ecephys+ogen.nwb": {
+      "sha256": "d8f6f2f2ee92e7d305e4d1ce6018226bf36716e06c7549fb6b735dac31585c9e",
+      "bytes": 10395712
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170712_behavior+ecephys+ogen.nwb": {
+      "sha256": "d4a8ecb534bb0abb0ca2fbf57c9b9c2f4d238671e016c8297d99f9caec95d1d2",
+      "bytes": 12048891
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170713_behavior+ecephys+ogen.nwb": {
+      "sha256": "593fc35d5dca0eda993c178548c30ddcf9bd6bd3a00e4f3babaf057c2cce8421",
+      "bytes": 29253054
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170714_behavior+ecephys+ogen.nwb": {
+      "sha256": "4c0d590d4c5bb67e8ec7cfb6b316d7c4d5ae833cd32c32d32dba224454da8f5d",
+      "bytes": 18042150
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170715_behavior+ecephys+ogen.nwb": {
+      "sha256": "753674b6b04748920017ff110aab46abe6aa38af1f8c55fa753d567227c7c48d",
+      "bytes": 16776942
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170717_behavior+ecephys+ogen.nwb": {
+      "sha256": "0136b49197d5b6ac047737dd4ccdc8d83e55355c30a929023803039951c386a5",
+      "bytes": 14441900
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170718_behavior+ecephys+ogen.nwb": {
+      "sha256": "82cd78f848bacb20a9f32e0356ccdecc4265ffd11e9032d8fb6e2b51b0983d2d",
+      "bytes": 10864218
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170719_behavior+ecephys+ogen.nwb": {
+      "sha256": "4407cd448a09a9f21b8ffbef46463605e3dccbd6d48f25f15ca3ddb39d8742cb",
+      "bytes": 9418650
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170720_behavior+ecephys+ogen.nwb": {
+      "sha256": "9d8208dde39fc54cc61ddaaedf53a23f428370c6b660e1de6364942c2ae6c28f",
+      "bytes": 1976904
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170724_behavior+ecephys+ogen.nwb": {
+      "sha256": "5e5dd81ea832a2575574fe1f100673895e3e93cd32063ff4558cb3386eb1c23c",
+      "bytes": 9891160
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170725_behavior+ecephys+ogen.nwb": {
+      "sha256": "f17c6eeb841fc051c73f06e95bf6f8167e1ef1e91ff15eee870fc11307e557a0",
+      "bytes": 3204320
+    },
+    "finkelstein2021/sub-365942/sub-365942_ses-20170726_behavior+ecephys+ogen.nwb": {
+      "sha256": "e799977efa38c2ac5a457bcddda571c9497db0ffc649ab44f359ed338addec53",
+      "bytes": 10220086
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170708_behavior+ecephys+ogen.nwb": {
+      "sha256": "32ae4ad073358db50cf6b1bf56cc9f72d1bd26bbb42b58545fd614e151e11560",
+      "bytes": 5742612
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170711_behavior+ecephys+ogen.nwb": {
+      "sha256": "2200918c71ba7c7d366bcee7baffa890c600bcedfed32cc0e68ec77c38ff062d",
+      "bytes": 3063232
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170712_behavior+ecephys+ogen.nwb": {
+      "sha256": "2012408c73d6ca81d7e550988edaef456a2f308fdb5f452583830e66456c0c84",
+      "bytes": 3399332
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170713_behavior+ecephys+ogen.nwb": {
+      "sha256": "fa63332b8ce875bb98d47e6a5b83e8f1a1ed77cdddc85228a92a4f9325a1fa6c",
+      "bytes": 1089268
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170719_behavior+ecephys+ogen.nwb": {
+      "sha256": "21e8322664c1cf7d8a94805755a89b309594e2d9ef862288289c5d0adb10c993",
+      "bytes": 14105180
+    },
+    "finkelstein2021/sub-365943/sub-365943_ses-20170720_behavior+ecephys+ogen.nwb": {
+      "sha256": "a399c2894ec037525b213f8a172a134d166795692e831e631c59f8c171642786",
+      "bytes": 5153960
+    },
     "inagaki2019/SiliconProbeData.zip": {
       "sha256": "b58096ab5d88cbe543af60868c2cf044ff21c15e0b407dd03e1a15546ef6e38b",
       "bytes": 367461814
