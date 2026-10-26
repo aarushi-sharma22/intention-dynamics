@@ -134,3 +134,38 @@ def test_the_processed_files_hold_no_blinded_outcome() -> None:
         assert np.all(t["outcome"][blinded] == fk.LOCKED)
         assert np.all(t["lick_side_actual"][blinded] == fk.LOCKED)
         assert not np.any(t["outcome"][~blinded] == fk.LOCKED)
+
+
+def test_the_cards_reader_never_shows_a_blinded_value(tmp_path: Path) -> None:
+    trials = [
+        {
+            "trial_type_name": "l",
+            "trial_instruction": "left",
+            "outcome": "hit",
+            "early_lick": "no early",
+            "go": 4.7,
+        },
+        {
+            "trial_type_name": "l_-1.6Mini",
+            "trial_instruction": "left",
+            "outcome": "SECRET",
+            "early_lick": "SECRET",
+            "go": 4.7,
+        },
+    ]
+    _file(tmp_path / "s.nwb", trials, [(14.7 - 1.6, 0.75)])
+    plain = np.array([0])
+    with h5py.File(tmp_path / "s.nwb", "r") as f:
+        for path in fk.BLINDED_COLUMNS:
+            assert fk._read_for_card(f[path], path, plain) == [
+                "hit" if "outcome" in path else "no early"
+            ]
+        stamps = "acquisition/LabeledEvents/timestamps"
+        assert fk._read_for_card(f[stamps], stamps, plain) is None
+        with pytest.raises(fk.FinkelsteinError):
+            fk.event_times(
+                f,
+                "left lick",
+                f["intervals/trials/start_time"][()],
+                f["intervals/trials/stop_time"][()],
+            )

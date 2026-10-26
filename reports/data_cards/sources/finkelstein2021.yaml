@@ -1,0 +1,455 @@
+# Curated text for the Finkelstein 2021 data card. scripts/bio/build_data_cards.py merges it
+# with numbers computed from the files. Every number in the card comes from the builder,
+# never from this file. The builder refuses to run when a raw field has no entry here, or
+# when an entry here names a field that no raw file has.
+dataset: finkelstein2021
+title: "Finkelstein, Fontolan, Economo, Li, Romani and Svoboda 2021: DANDI 000060"
+source_dir: ""
+groups:
+  sub-353936: "Mouse 353936 (folder sub-353936)"
+  sub-353938: "Mouse 353938 (folder sub-353938)"
+  sub-353939: "Mouse 353939 (folder sub-353939)"
+  sub-359855: "Mouse 359855 (folder sub-359855)"
+  sub-359856: "Mouse 359856 (folder sub-359856)"
+  sub-365938: "Mouse 365938 (folder sub-365938)"
+  sub-365939: "Mouse 365939 (folder sub-365939)"
+  sub-365942: "Mouse 365942 (folder sub-365942)"
+  sub-365943: "Mouse 365943 (folder sub-365943)"
+timing_names:
+  sample: sample_start_times
+  delay: delay_start_times
+  go: go_start_times
+class_header: HDF5 type
+dictionary_intro: >-
+  Every dataset of the {n} NWB 2 session files, read with h5py, outside the copies of the NWB
+  schema each file carries under `specifications`. A name in braces stands for a group whose
+  name varies by file: an electrode group, a device or a stimulation site. "Files" counts the
+  files that contain the dataset. "Values seen" lists the distinct values over every file, for
+  scalars and text columns with at most 6 of them. The example comes from the file named in the
+  last column. The `outcome` and `early_lick` columns are read at the plain l and r trials' rows
+  alone, so their example and values come from those trials, and no event time of
+  `LabeledEvents` is shown, since a lick's time is among them (FK2). "Source" says whether the
+  meaning is documented, by the dataset's own description attribute or the NWB schema, or
+  inferred here.
+unknown_definition: counts plain trials whose instruction is neither left nor right, of which there are none.
+conditions_definition: lists each perturbed trial's distractor by its onset before the go cue and its strength, as its trial type names them, with trial counts.
+conditions_title: "Perturbed trials by distractor (onset before the go cue, strength)"
+experiment: >-
+  Each of the {n_sessions} files holds one recording session from one of {n_subjects} mice,
+  {areas}. Each mouse performed a delayed-response licking task in which the instruction is a
+  vS1 photostimulus: light on left vS1 in the sample epoch instructs a lick right, and no light
+  a lick left. After a delay the go cue sounds and the mouse licks left or right, while two
+  silicon probe shanks recorded {n_units} units in total in one area. On some trials a second
+  vS1 pulse, a distractor, came before the sample, during it on a lick-left trial, or in the
+  early or late delay, named in each trial's `trial_type_name` by its onset before the go cue
+  and its strength, Full or Mini. The delay measured as `go_start_times - delay_start_times`,
+  rounded to 0.01 s, takes {delays} on correct and incorrect plain trials. An early
+  lick restarts the delay, so it runs longer on some trials (T-F05). Finkelstein is blinded at
+  load for the next preregistration: the {blinded} trials whose type is not plain l or r read
+  locked in the processed files, {perturbed} of them with a distractor, and only the raw files
+  keep their outcomes (FK2, D-171). Each file's `general/data_collection` reads good behavior
+  or bad behavior, the latter in {bad} files.
+notes:
+  timeline: "Response window not stored. The distractor's timing is summarised in section 3."
+  timeline_caption: >-
+    The response window is not stored. The distractor is not drawn here. Its timing, from the
+    PhotostimEvents pulses, is summarised in section 3 (FK5).
+  silencing_caption: >-
+    The distractor's onset and strength come from each perturbed trial's `trial_type_name`
+    (loader decision FK5). Section 3 lists the measured pulse timing and power.
+  unknown: >-
+    Blinded trials' outcomes are locked and not counted here (FK2). The files hold no flag for
+    a mouse not performing, so every plain trial counts.
+  conditions: >-
+    A lick-left trial's distractor at -2.5 s falls in the sample epoch. A lick-right trial's
+    own sample pulse is its instruction, not a distractor.
+  spanning: "Each unit's recording span runs from the first to the last trial holding one of its spikes (D-72)."
+  hemisphere: >-
+    It comes from each unit's electrode location, whose JSON names a hemisphere and a brain
+    area, one area per session (FK7).
+  opsin: >-
+    Every file's `general/subject/genotype` is empty, so no session's opsin is stated in the
+    files (FK10).
+  row_source: "The raw source of each row is `data/raw/finkelstein2021/<subject>/<session>_behavior+ecephys+ogen.nwb`."
+extra_column_notes:
+  "area": "the recorded area and hemisphere, from the electrodes' locations (FK10)."
+  "data collection": "`general/data_collection` as the file states it."
+  "blinded": "the trials whose type is not plain l or r, whose outcomes are locked (FK2)."
+  "early lick shown": "blinded trials whose delay exceeds 2.05 s, which an early lick that restarts the delay leaves, so their early-lick class shows though their side and outcome do not, stored as ruled (FK2, T-F05)."
+  "units left / right": "units by hemisphere."
+  "units pyramidal / FS / unclassified": "units by the authors' cell type (FK7)."
+fields:
+  - path: acquisition/LabeledEvents/data
+    units: "-"
+    meaning: "Each event's label code, an index into the dataset's labels attribute, which names the sample, delay and go starts and stops, the two chirps, and the right and left licks."
+    source: inferred
+    basis: "Its labels attribute and the event counts per trial."
+  - path: acquisition/LabeledEvents/timestamps
+    units: s
+    meaning: "Each event's time on the session clock. The loader reads only the sample, delay and go starts' times (FK2, FK4)."
+    source: documented
+    basis: "NWB schema, LabeledEvents timestamps."
+  - path: acquisition/PhotostimEvents/photostim_start_times/control
+    units: "-"
+    meaning: "The stimulation site of each pulse start, an index into the control description."
+    source: documented
+    basis: "NWB schema, TimeSeries control."
+  - path: acquisition/PhotostimEvents/photostim_start_times/control_description
+    units: "-"
+    meaning: "The stimulation site the control index names, the left vS1 laser site."
+    source: documented
+    basis: "NWB schema, TimeSeries control_description."
+  - path: acquisition/PhotostimEvents/photostim_start_times/data
+    units: mW
+    meaning: "Each pulse's power at its start."
+    source: documented
+    basis: "The dataset's unit attribute, mW."
+  - path: acquisition/PhotostimEvents/photostim_start_times/timestamps
+    units: s
+    meaning: "Each vS1 pulse's start on the session clock, instruction and distractor alike (FK5)."
+    source: documented
+    basis: "NWB schema, TimeSeries timestamps."
+  - path: acquisition/PhotostimEvents/photostim_stop_times/control
+    units: "-"
+    meaning: "The stimulation site of each pulse stop."
+    source: documented
+    basis: "NWB schema, TimeSeries control."
+  - path: acquisition/PhotostimEvents/photostim_stop_times/control_description
+    units: "-"
+    meaning: "The stimulation site the control index names."
+    source: documented
+    basis: "NWB schema, TimeSeries control_description."
+  - path: acquisition/PhotostimEvents/photostim_stop_times/data
+    units: mW
+    meaning: "The power at each pulse's stop, 0."
+    source: documented
+    basis: "The dataset's unit attribute, mW."
+  - path: acquisition/PhotostimEvents/photostim_stop_times/timestamps
+    units: s
+    meaning: "Each vS1 pulse's stop on the session clock (FK5)."
+    source: documented
+    basis: "NWB schema, TimeSeries timestamps."
+  - path: file_create_date
+    units: "-"
+    meaning: "When the NWB file was written."
+    source: documented
+    basis: "NWB schema."
+  - path: general/data_collection
+    units: "-"
+    meaning: "The authors' note on the session's behaviour, good behavior or bad behavior."
+    source: inferred
+    basis: "Its values. No description attribute."
+  - path: general/experiment_description
+    units: "-"
+    meaning: "The experiment as the authors describe it."
+    source: documented
+    basis: "NWB schema."
+  - path: general/experimenter
+    units: "-"
+    meaning: "The experimenter's initials."
+    source: documented
+    basis: "NWB schema."
+  - path: general/extracellular_ephys/electrodes/filtering
+    units: "-"
+    meaning: "The hardware filtering of each channel."
+    source: documented
+    basis: "Its description, description of hardware filtering."
+  - path: general/extracellular_ephys/electrodes/group
+    units: "-"
+    meaning: "Each electrode's electrode group."
+    source: documented
+    basis: "Its description, a reference to the ElectrodeGroup this electrode is a part of."
+  - path: general/extracellular_ephys/electrodes/group_name
+    units: "-"
+    meaning: "Each electrode's group name, the shank, 1 or 2."
+    source: documented
+    basis: "Its description, the name of the ElectrodeGroup this electrode is a part of."
+  - path: general/extracellular_ephys/electrodes/id
+    units: "-"
+    meaning: "Each electrode's id, the channel a unit names (FK7)."
+    source: documented
+    basis: "NWB schema."
+  - path: general/extracellular_ephys/electrodes/imp
+    units: ohm
+    meaning: "Each channel's impedance, stored as -1."
+    source: documented
+    basis: "Its description, the impedance of the channel."
+  - path: general/extracellular_ephys/electrodes/location
+    units: "-"
+    meaning: "Each channel's location as JSON, with its brain area and hemisphere (FK7, FK10)."
+    source: documented
+    basis: "Its description, the location of channel within the subject e.g. brain region."
+  - path: general/extracellular_ephys/electrodes/x
+    units: um
+    meaning: "Each channel's x coordinate, stored as NaN."
+    source: documented
+    basis: "Its description, the x coordinate of the channel location."
+  - path: general/extracellular_ephys/electrodes/y
+    units: um
+    meaning: "Each channel's y coordinate, stored as NaN."
+    source: documented
+    basis: "Its description, the y coordinate of the channel location."
+  - path: general/extracellular_ephys/electrodes/z
+    units: um
+    meaning: "Each channel's z coordinate, stored as NaN."
+    source: documented
+    basis: "Its description, the z coordinate of the channel location."
+  - path: general/institution
+    units: "-"
+    meaning: "The institution."
+    source: documented
+    basis: "NWB schema."
+  - path: general/keywords
+    units: "-"
+    meaning: "The session's keywords."
+    source: documented
+    basis: "NWB schema."
+  - path: "general/optogenetics/{site}/description"
+    units: "-"
+    meaning: "The stimulation site's description, the pulse's duration of 0.4 s."
+    source: documented
+    basis: "NWB schema, OptogeneticStimulusSite description."
+  - path: "general/optogenetics/{site}/excitation_lambda"
+    units: nm
+    meaning: "The light's wavelength."
+    source: documented
+    basis: "NWB schema, OptogeneticStimulusSite excitation_lambda."
+  - path: "general/optogenetics/{site}/location"
+    units: "-"
+    meaning: "The stimulation site as JSON, left vS1, the site the loader names vs1_left (FK5)."
+    source: documented
+    basis: "NWB schema, OptogeneticStimulusSite location."
+  - path: general/related_publications
+    units: "-"
+    meaning: "The paper, by its DOI."
+    source: documented
+    basis: "NWB schema."
+  - path: general/subject/date_of_birth
+    units: "-"
+    meaning: "A placeholder date of birth, the same in every file."
+    source: inferred
+    basis: "Its one value, 2000-01-01, across every file."
+  - path: general/subject/description
+    units: "-"
+    meaning: "A placeholder description of the mouse's source and cage, the same in every file."
+    source: inferred
+    basis: "Its one value across every file."
+  - path: general/subject/genotype
+    units: "-"
+    meaning: "The genotype, empty in every file (FK10)."
+    source: documented
+    basis: "NWB schema."
+  - path: general/subject/sex
+    units: "-"
+    meaning: "The sex, Unknown in every file."
+    source: documented
+    basis: "NWB schema."
+  - path: general/subject/species
+    units: "-"
+    meaning: "The species."
+    source: documented
+    basis: "NWB schema."
+  - path: general/subject/subject_id
+    units: "-"
+    meaning: "The mouse's id, as its folder names it."
+    source: documented
+    basis: "NWB schema."
+  - path: identifier
+    units: "-"
+    meaning: "The file's identifier, the mouse and the session number."
+    source: documented
+    basis: "NWB schema."
+  - path: intervals/trials/early_lick
+    units: "-"
+    meaning: "Whether the mouse licked early, no early, early, or early, presample only. Read at the plain trials' rows alone (FK2, FK3)."
+    source: inferred
+    basis: "Its values on plain trials. No description attribute."
+  - path: intervals/trials/id
+    units: "-"
+    meaning: "The trial's id, its trial_id in the processed files."
+    source: documented
+    basis: "NWB schema."
+  - path: intervals/trials/outcome
+    units: "-"
+    meaning: "The trial's outcome, hit, miss or ignore. Read at the plain trials' rows alone (FK2, FK3)."
+    source: inferred
+    basis: "Its values on plain trials, mapped as li2016's L1. No description attribute."
+  - path: intervals/trials/photostim_duration
+    units: s
+    meaning: "Each of the trial's pulses' duration as text, N/A on a trial without one."
+    source: documented
+    basis: "Its description, total stimulation duration (s)."
+  - path: intervals/trials/photostim_onset
+    units: s
+    meaning: "Each of the trial's pulses' onset before the go cue as text. Not read by the loader, since it disagrees with the pulse events on some trials (T-F06)."
+    source: documented
+    basis: "Its description, onset of the stimulation relative to the go-cue (s), None for no-stim trials."
+  - path: intervals/trials/photostim_power
+    units: mW
+    meaning: "Each of the trial's pulses' power as text."
+    source: documented
+    basis: "Its description, laser power (mW)."
+  - path: intervals/trials/start_time
+    units: s
+    meaning: "The trial's start on the session clock, the zero of every processed time (FK4)."
+    source: documented
+    basis: "Its description, Start time of epoch, in seconds."
+  - path: intervals/trials/stop_time
+    units: s
+    meaning: "The trial's end on the session clock."
+    source: documented
+    basis: "Its description, Stop time of epoch, in seconds."
+  - path: intervals/trials/task
+    units: "-"
+    meaning: "The task, s1 stim on every trial."
+    source: documented
+    basis: "Its description, task type."
+  - path: intervals/trials/task_protocol
+    units: "-"
+    meaning: "The task protocol's number."
+    source: documented
+    basis: "Its description, task ptotcol, as stored."
+  - path: intervals/trials/trial_instruction
+    units: "-"
+    meaning: "The instructed lick, left or right, the instructed side of every trial (FK2)."
+    source: inferred
+    basis: "Its values and their agreement with each trial type's l or r. No description attribute."
+  - path: intervals/trials/trial_type_name
+    units: "-"
+    meaning: "The trial type: l or r, or with a distractor named by its onset before the go cue and strength, a changed instruction or r_NoAudCue. It decides blinding and perturbation (FK2, FK5)."
+    source: documented
+    basis: "Its description, trial-type name."
+  - path: session_description
+    units: "-"
+    meaning: "The session as JSON: mouse, session number, task and protocol."
+    source: documented
+    basis: "NWB schema."
+  - path: session_start_time
+    units: "-"
+    meaning: "The session's date, the session_date of the processed files."
+    source: documented
+    basis: "NWB schema."
+  - path: timestamps_reference_time
+    units: "-"
+    meaning: "The zero of the session clock."
+    source: documented
+    basis: "NWB schema."
+  - path: units/cell_type
+    units: "-"
+    meaning: "The unit's cell type, Pyr, FS or not classified (FK7)."
+    source: documented
+    basis: "Its description, cell type."
+  - path: units/electrode_group
+    units: "-"
+    meaning: "The unit's electrode group."
+    source: documented
+    basis: "Its description, the electrode group that each spike unit came from."
+  - path: units/electrodes
+    units: "-"
+    meaning: "The row of the unit's electrode, one per unit (FK7)."
+    source: documented
+    basis: "Its description, the electrodes that each spike unit came from."
+  - path: units/electrodes_index
+    units: "-"
+    meaning: "Where each unit's electrode rows end."
+    source: documented
+    basis: "Its description, Index for VectorData 'electrodes'."
+  - path: units/id
+    units: "-"
+    meaning: "The unit's id, the number in its processed unit_id."
+    source: documented
+    basis: "NWB schema."
+  - path: units/obs_intervals
+    units: s
+    meaning: "Each unit's observation intervals on the session clock."
+    source: documented
+    basis: "Its description, the observation intervals for each unit."
+  - path: units/obs_intervals_index
+    units: "-"
+    meaning: "Where each unit's observation intervals end."
+    source: documented
+    basis: "Its description, Index for VectorData 'obs_intervals'."
+  - path: units/quality
+    units: "-"
+    meaning: "The unit's quality from clustering, good, ok or multi (FK7)."
+    source: documented
+    basis: "Its description, unit quality from clustering."
+  - path: units/sampling_rate
+    units: Hz
+    meaning: "The sampling rate of the raw voltage."
+    source: documented
+    basis: "Its description, Sampling rate of the raw voltage traces (Hz)."
+  - path: units/spike_times
+    units: s
+    meaning: "Every unit's spike times on the session clock, stored from the trial's start (FK8)."
+    source: documented
+    basis: "Its description, the spike times for each unit."
+  - path: units/spike_times_index
+    units: "-"
+    meaning: "Where each unit's spike times end."
+    source: documented
+    basis: "Its description, Index for VectorData 'spike_times'."
+  - path: units/spk_width_ms
+    units: ms
+    meaning: "The unit's average spike width."
+    source: documented
+    basis: "Its description, unit average spike width, in ms."
+  - path: units/unit_ap_location
+    units: um
+    meaning: "The unit's anterior-posterior position from the reference."
+    source: documented
+    basis: "Its description, um from ref, anterior is positive."
+  - path: units/unit_dv_location
+    units: um
+    meaning: "The unit's depth from the dura, its processed depth_um (FK7)."
+    source: documented
+    basis: "Its description, um from dura, ventral is positive."
+  - path: units/unit_ml_location
+    units: um
+    meaning: "The unit's medial-lateral position from the reference."
+    source: documented
+    basis: "Its description, um from ref, right is positive."
+  - path: units/waveform_amplitude
+    units: uV
+    meaning: "The unit's peak amplitude."
+    source: documented
+    basis: "Its description, unit amplitude (peak) in microvolts."
+  - path: units/waveform_mean
+    units: "-"
+    meaning: "The unit's mean spike waveform."
+    source: documented
+    basis: "Its description, the spike waveform mean for each spike unit."
+  - path: units/waveform_sd
+    units: "-"
+    meaning: "The standard deviation of the unit's spike waveform."
+    source: documented
+    basis: "Its description, the spike waveform standard deviation for each spike unit."
+other_files:
+  - file: "none"
+    holds: "The draft version of DANDI 000060 holds the 98 session files and nothing else (S1)."
+missing:
+  - id: T-F01
+    text: "The dandiset has no licence. The authors were emailed and have not replied, and the data are used as deposited under the paper's data availability statement (D-171)."
+  - id: T-F02
+    text: "The sample epoch is 0.7 s in the files, where the preprint states 1 s."
+  - id: T-F03
+    text: "A weak distractor is a 0.4 s pulse at half the strong one's power in the files, where the preprint states 0.1 s at a third."
+  - id: T-F04
+    text: "The presample distractor sits 3.8 s before the go cue in the files, where the preprint states 3.5 s."
+  - id: T-F05
+    text: "An early lick restarts the delay, so a blinded trial's delay can show the early lick's class. Stored as ruled, and the sessions table counts it per session."
+  - id: T-F06
+    text: "The trials table's photostim_onset disagrees with the pulse events on some trials and is not read."
+  - id: T-F07
+    text: "A few trials have anomalous event times, and one perturbed trial lacks the pulses its type names."
+glossary:
+  - term: Plain trial
+    text: "A trial of type l or r, with no distractor and the instruction unchanged. Only plain trials' outcomes are read (FK2)."
+  - term: Blinded trial
+    text: "Any other trial. Its outcome and actual lick side read locked in the processed files (FK2)."
+  - term: Distractor
+    text: "A vS1 pulse other than a lick-right trial's sample instruction, named in the trial type by its onset before the go cue."
+  - term: Full and Mini
+    text: "The strong and the weak distractor, as the trial types name them (T-F03)."
+  - term: Instruction
+    text: "The vS1 pulse in the sample epoch of a lick-right trial, which tells the mouse to lick right."

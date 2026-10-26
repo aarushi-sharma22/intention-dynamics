@@ -19,10 +19,11 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import h5py
 import numpy as np
 import numpy.typing as npt
 
-from intention.bio.data import chen2021, inagaki2019, li2016
+from intention.bio.data import chen2021, finkelstein2021, inagaki2019, li2016
 from intention.bio.data.format import Session, read_session
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -32,6 +33,7 @@ from intention.bio.data.registry import (
     REPO_ROOT,
     load_manifest,
     load_registry,
+    require_verified,
 )
 from intention.bio.fit import reading
 from intention.bio.fit.reading import reading_error
@@ -286,18 +288,24 @@ def li_codes_section(sessions: list[Session]) -> tuple[str, str]:
     for s in sessions:
         t = s.trials
         for label, perf in zip(
-            t["perturbation_label_raw"][t["perturbed"]], t["performing"][t["perturbed"]],
+            t["perturbation_label_raw"][t["perturbed"]],
+            t["performing"][t["perturbed"]],
             strict=True,
-        ):  # fmt: skip
+        ):
             code = li2016.code_of(str(label))
             lines[code] = str(label)
             counts[code, str(perf)] += 1
             where.setdefault(code, set()).add(s.sidecar.session_id)
     rows = [
-        [code, f"`{lines[code]}`", counts[code, "yes"] + counts[code, "no"], counts[code, "yes"],
-         len(where[code])]
+        [
+            code,
+            f"`{lines[code]}`",
+            counts[code, "yes"] + counts[code, "no"],
+            counts[code, "yes"],
+            len(where[code]),
+        ]
         for code in sorted(lines, key=lambda c: (c < 0, abs(c)))
-    ]  # fmt: skip
+    ]
     body = (
         "Each silencing code that occurs, with its line from the file's own description of "
         "`PhotostimulationType`, verbatim (T-L13, T-L18). Codes 10 to 12 come from mice "
@@ -338,10 +346,17 @@ def li_derived_section(sessions: list[Session]) -> tuple[str, str]:
 
     state_rows = [[r, state[r, "yes"], state[r, "no"]] for r in sorted({k for k, _ in state})]
     code_rows = [
-        [code, len(d["onset"]), spread(d["onset"]), spread(d["full"]), spread(d["ramp"]),
-         spread(d["peak"], 2), f"{np.std(d['peak'], ddof=1) if len(d['peak']) > 1 else 0.0:.3f}"]
+        [
+            code,
+            len(d["onset"]),
+            spread(d["onset"]),
+            spread(d["full"]),
+            spread(d["ramp"]),
+            spread(d["peak"], 2),
+            f"{np.std(d['peak'], ddof=1) if len(d['peak']) > 1 else 0.0:.3f}",
+        ]
         for code, d in sorted(per_code.items(), key=lambda kv: (kv[0] < 0, abs(kv[0])))
-    ]  # fmt: skip
+    ]
     rule = sessions[0].sidecar.derived_fields["perturbation_onset_s_derived"]
     body = (
         "The CRCNS files store the laser power on every trial as a trace (T-L14), so the "
@@ -452,13 +467,15 @@ def li_recording_section(sessions: list[Session]) -> tuple[str, str]:
     kept_sessions = [v for v in kept if v.size]
     pooled = np.concatenate(kept_sessions)
     for k in datacard.SIZES:
-        rows.append([
-            k,
-            sum(float(np.median(datacard.spanning(s))) >= k for s in sessions),
-            f"{int((every >= k).sum()):,} ({(every >= k).mean():.1%})",
-            sum(float(np.median(v)) >= k for v in kept_sessions),
-            f"{int((pooled >= k).sum()):,} ({(pooled >= k).mean():.1%})",
-        ])  # fmt: skip
+        rows.append(
+            [
+                k,
+                sum(float(np.median(datacard.spanning(s))) >= k for s in sessions),
+                f"{int((every >= k).sum()):,} ({(every >= k).mean():.1%})",
+                sum(float(np.median(v)) >= k for v in kept_sessions),
+                f"{int((pooled >= k).sum()):,} ({(pooled >= k).mean():.1%})",
+            ]
+        )
     body = (
         "Decision 5 will be applied per trial to the analysable set (D-72, D-73): the "
         "trials left after session rule S1 and trial rules E5 to E8. The table counts "
@@ -551,8 +568,11 @@ def chen_condition(session: Session) -> list[str]:
     """Site and code of each silenced trial, such as "alm_left, code 1"."""
     t = session.trials
     out = []
-    for site, label in zip(t["perturbation_site"][t["perturbed"]],
-                           t["perturbation_label_raw"][t["perturbed"]], strict=True):  # fmt: skip
+    for site, label in zip(
+        t["perturbation_site"][t["perturbed"]],
+        t["perturbation_label_raw"][t["perturbed"]],
+        strict=True,
+    ):
         found = li2016.CODE_LINE.match(str(label))
         out.append(f"{site}, code {found.group(1)}" if found else f"{site}, {label}")
     return out
@@ -579,8 +599,9 @@ def chen_r(sessions: list[Session]) -> dict[str, dict[str, Any]]:
     out = {}
     for s in sessions:
         rows, removed = reading.chen_rows(s)
-        result = reading_error(s, rows, dataset=chen2021.DATASET,
-                               span_s=CHEN_SAMPLE_S + CHEN_DELAY_S)  # fmt: skip
+        result = reading_error(
+            s, rows, dataset=chen2021.DATASET, span_s=CHEN_SAMPLE_S + CHEN_DELAY_S
+        )
         out[s.sidecar.session_id] = {**result, "removed": removed}
         print(f"{s.sidecar.session_id}: R {result.get('R', float('nan')):.3g}", flush=True)
     return out
@@ -603,8 +624,9 @@ def chen_exclusions_section(sessions: list[Session]) -> tuple[str, str]:
 
 def chen_blinding_section(sessions: list[Session]) -> tuple[str, str]:
     silenced = sum(int(s.trials["perturbed"].sum()) for s in sessions)
-    locked = sum(int((s.trials["outcome"][s.trials["perturbed"]] == chen2021.LOCKED).sum())
-                 for s in sessions)  # fmt: skip
+    locked = sum(
+        int((s.trials["outcome"][s.trials["perturbed"]] == chen2021.LOCKED).sum()) for s in sessions
+    )
     body = (
         "Chen is the held-out data of the next preregistration, so it is blinded at load "
         "(loader decision CH2, Aarushi's ruling of 22 October, #136). A trial is silenced when "
@@ -623,11 +645,15 @@ def chen_tasks_section(sessions: list[Session]) -> tuple[str, str]:
     for s in sessions:
         tasks.setdefault(chen_task(s), []).append(s)
     rows = [
-        [task, len(group), len({s.sidecar.subject_id for s in group}),
-         f"{sum(len(s.trials) for s in group):,}",
-         f"{sum(int(s.trials['perturbed'].sum()) for s in group):,}"]
+        [
+            task,
+            len(group),
+            len({s.sidecar.subject_id for s in group}),
+            f"{sum(len(s.trials) for s in group):,}",
+            f"{sum(int(s.trials['perturbed'].sum()) for s in group):,}",
+        ]
         for task, group in sorted(tasks.items())
-    ]  # fmt: skip
+    ]
     body = (
         "Each session names its task in `obj.task` (T-C09). The counts match the paper's 59 "
         "standard, 14 reversed contingency, 21 reversed tactile and 41 fully reversed sessions. "
@@ -666,19 +692,33 @@ def chen_silencing_section(sessions: list[Session]) -> tuple[str, str]:
         "the ramp down to 10%, so its ramp is shorter than the description's. Code 3 lights "
         "four spots on each side, eight in all (T-C03).\n\n"
         + datacard.markdown_table(
-            ["site", "trials", "peak (mW)", "onset from delay start (s)", "full power (s)",
-             "ramp (s)"], rows)
-    )  # fmt: skip
+            [
+                "site",
+                "trials",
+                "peak (mW)",
+                "onset from delay start (s)",
+                "full power (s)",
+                "ramp (s)",
+            ],
+            rows,
+        )
+    )
     return "Silencing by site and power", body
 
 
 def chen_r_section(results: dict[str, dict[str, Any]]) -> tuple[str, str]:
     rows = []
     for sid, r in results.items():
-        rows.append([sid, r.get("trials", 0), r.get("training", 0),
-                     "none" if "R" not in r else f"{r['R']:.3g}",
-                     "none" if r.get("sigma") is None else f"{r['sigma']:.3g}",
-                     "none" if r.get("ratio") is None else f"{r['ratio']:.3g}"])  # fmt: skip
+        rows.append(
+            [
+                sid,
+                r.get("trials", 0),
+                r.get("training", 0),
+                "none" if "R" not in r else f"{r['R']:.3g}",
+                "none" if r.get("sigma") is None else f"{r['sigma']:.3g}",
+                "none" if r.get("ratio") is None else f"{r['ratio']:.3g}",
+            ]
+        )
     rs = np.array([r["R"] for r in results.values() if "R" in r])
     removed: Counter[str] = Counter()
     for r in results.values():
@@ -763,7 +803,233 @@ def chen_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dic
     }
 
 
-HOOKS = {"chen2021": chen_inputs, "inagaki2019": inagaki_inputs, "li2016": li_inputs}
+def finkelstein_area(session: Session) -> str:
+    match = re.search(r"Recorded area: ([^.]*)\.", session.sidecar.notes)
+    return match.group(1) if match else "unknown"
+
+
+def finkelstein_condition(session: Session) -> list[str]:
+    """Each perturbed trial's distractor by its onset before the go cue and strength (FK5)."""
+    out = []
+    for label in session.trials["perturbation_label_raw"][session.trials["perturbed"]]:
+        match = finkelstein2021.DISTRACTOR_TOKEN.search(str(label))
+        assert match is not None
+        out.append(f"-{match.group(1)} s, {str(label)[match.end(1) :]}")
+    return out
+
+
+def finkelstein_blinded(session: Session) -> npt.NDArray[np.bool_]:
+    return np.asarray(session.trials["perturbation_label_raw"] != "")
+
+
+def finkelstein_early_shown(session: Session) -> npt.NDArray[np.bool_]:
+    """Blinded trials whose delay exceeds 2.05 s, the trace an early lick that restarts the
+    delay leaves (FK2, T-F05)."""
+    delay = session.trials["delay_length_s"]
+    shown: npt.NDArray[np.bool_] = (
+        finkelstein_blinded(session) & np.isfinite(delay) & (delay > 2.05)
+    )
+    return shown
+
+
+def finkelstein_blinding_section(sessions: list[Session]) -> tuple[str, str]:
+    by_type: Counter[str] = Counter()
+    perturbed: Counter[str] = Counter()
+    for s in sessions:
+        t = s.trials
+        blinded = finkelstein_blinded(s)
+        by_type.update(t["perturbation_label_raw"][blinded].tolist())
+        perturbed.update(t["perturbation_label_raw"][blinded & t["perturbed"]].tolist())
+    total = sum(len(s.trials) for s in sessions)
+    shown = sum(int(finkelstein_early_shown(s).sum()) for s in sessions)
+    rows = [[f"`{k}`", f"{v:,}", f"{perturbed[k]:,}"] for k, v in sorted(by_type.items())]
+    body = (
+        f"Of {total:,} trials, {sum(by_type.values()):,} are blinded at load, every trial whose "
+        "type is not plain l or r (FK2, Aarushi's ruling of 26 October). Their `outcome` and "
+        "`lick_side_actual` read locked, their `outcome` and `early_lick` entries were never "
+        "read, and no lick event was read for any trial. Each carries its type in "
+        "`perturbation_label_raw`. Their event times are stored as measured, so on "
+        f"{shown:,} blinded trials a delay longer than 2.05 s shows an early lick's class, not "
+        "its side or the outcome, as ruled (T-F05). The sessions table counts these per "
+        "session. S2, sub-365942_ses-20170724, and S5, sub-353936_ses-20170617, whose distractor "
+        "outcomes the scout read, go to the fit half by rule in the held-out design and are "
+        "never scored (D-172).\n\n"
+        + datacard.markdown_table(["trial type", "blinded trials", "perturbed"], rows)
+    )
+    return "Blinding (FK2, D-172)", body
+
+
+def finkelstein_distractor_section(sessions: list[Session]) -> tuple[str, str]:
+    rows: dict[str, dict[str, list[float]]] = {}
+    for s in sessions:
+        t = s.trials
+        hit = np.flatnonzero(t["perturbed"])
+        for row, name in zip(hit.tolist(), finkelstein_condition(s), strict=True):
+            d = rows.setdefault(name, {"before": [], "length": [], "power": [], "missing": []})
+            onset = float(t["perturbation_onset_s"][row])
+            if not np.isfinite(onset):
+                d["missing"].append(1.0)
+                continue
+            d["before"].append(float(t["t_go"][row]) - onset)
+            d["length"].append(float(t["perturbation_offset_s"][row]) - onset)
+            d["power"].append(round(float(t["perturbation_power"][row]), 3))
+    table = []
+    for name, d in sorted(rows.items()):
+        named = float(name.split(" s,")[0].lstrip("-"))
+        before = np.asarray(d["before"])
+        on_time = np.abs(before - named) <= finkelstein2021.ONSET_TOLERANCE_S
+        powers = sorted(set(d["power"]))
+        table.append(
+            [
+                name,
+                f"{before.size + len(d['missing']):,}",
+                f"{int(on_time.sum()):,}",
+                f"{int((~on_time).sum()):,}",
+                f"{np.median(before[on_time]):.3f}" if on_time.any() else "none",
+                f"{np.median(d['length']):.3f}" if d["length"] else "none",
+                ", ".join(f"{p:g}" for p in powers[:6]) + (" and more" if len(powers) > 6 else ""),
+                str(len(d["missing"])),
+            ]
+        )
+    body = (
+        "Each perturbed trial's distractor pulse, from `PhotostimEvents` (FK5). On time means "
+        "the pulse starts within 0.05 s of its named onset before the go cue, and late means the "
+        "go cue came later, after a delay an early lick restarted (T-F05). Powers are the start "
+        "events' values in mW.\n\n"
+        + datacard.markdown_table(
+            [
+                "distractor",
+                "trials",
+                "on time",
+                "go cue late",
+                "median onset before the go cue on time (s)",
+                "median pulse length (s)",
+                "powers (mW)",
+                "no pulse found",
+            ],
+            table,
+        )
+    )
+    return "The distractors", body
+
+
+def finkelstein_area_section(sessions: list[Session]) -> tuple[str, str]:
+    areas: Counter[str] = Counter(finkelstein_area(s) for s in sessions)
+    units: Counter[str] = Counter()
+    for s in sessions:
+        units[finkelstein_area(s)] += len(s.units)
+    rows = [[a, n, f"{units[a]:,}"] for a, n in sorted(areas.items())]
+    body = (
+        "Sessions and units by recorded area and hemisphere, from the electrodes' locations "
+        "(FK10). The preprint counts 49 left ALM, 22 right ALM and 26 vS1 sessions, 97 in all "
+        "(S3), one fewer than the files.\n\n"
+        + datacard.markdown_table(["area", "sessions", "units"], rows)
+    )
+    return "Areas", body
+
+
+def finkelstein_timing_section(sessions: list[Session], args: Any) -> tuple[str, str]:
+    """The sample epoch on correct and incorrect plain trials, from the processed timings and
+    the raw sample stop and sample-end chirp events, which the format does not hold."""
+    parts: dict[str, list[float]] = {"sample": [], "chirp": [], "start to start": []}
+    short = 0
+    for s in sessions:
+        t = s.trials
+        keep = ~finkelstein_blinded(s) & np.isin(t["outcome"], datacard.REGULAR)
+        relative = s.sidecar.source_files[0].path
+        require_verified([relative], manifest_path=args.manifest, raw_root=args.raw_root)
+        with h5py.File(args.raw_root / relative, "r") as f:
+            tr = finkelstein2021.read_trials(f)
+            stop = finkelstein2021.event_times(
+                f, "sample_stop_times", tr.start, tr.stop, first=True
+            )
+            chirp = finkelstein2021.event_times(
+                f, "sample-end chirp_start_times", tr.start, tr.stop
+            )
+        parts["sample"] += (stop - t["t_sample_start"])[keep].tolist()
+        parts["chirp"] += (t["t_delay_start"] - chirp)[keep].tolist()
+        parts["start to start"] += (t["t_delay_start"] - t["t_sample_start"])[keep].tolist()
+        short += int(np.sum(np.isfinite(t["delay_length_s"]) & (t["delay_length_s"] < 1.95)))
+    med = {k: float(np.nanmedian(v)) for k, v in parts.items()}
+    body = (
+        "On correct and incorrect plain trials, the sample epoch runs a median of "
+        f"{med['sample']:.3f} s from `sample_start_times` to `sample_stop_times`, where the "
+        "preprint states 1 s (T-F02). The sample-end chirp starts at the sample's stop, and the "
+        f"delay starts a median of {med['chirp']:.3f} s after it, so `delay_start_times - "
+        f"sample_start_times` has a median of {med['start to start']:.3f} s. {short} trials "
+        "over all sessions have a delay shorter than 1.95 s, stored as measured, and where a "
+        "trial holds two sample stops or chirps the earlier is used here (T-F07)."
+    )
+    return "Trial timing", body
+
+
+def finkelstein_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[str, Any]:
+    files = finkelstein2021.session_files(args.raw_root, args.manifest)
+    raw = finkelstein2021.raw_fields(files, raw_root=args.raw_root, manifest_path=args.manifest)
+    collected = {}
+    for s in sessions:
+        relative = s.sidecar.source_files[0].path
+        require_verified([relative], manifest_path=args.manifest, raw_root=args.raw_root)
+        with h5py.File(args.raw_root / relative, "r") as f:
+            collected[s.sidecar.session_id] = finkelstein2021._text(
+                f["general/data_collection"][()]
+            )
+    regular: list[float] = []
+    for s in sessions:
+        t = s.trials
+        keep = ~finkelstein_blinded(s) & np.isin(t["outcome"], datacard.REGULAR)
+        keep &= np.isfinite(t["delay_length_s"])
+        regular += t["delay_length_s"][keep].tolist()
+    areas: Counter[str] = Counter(finkelstein_area(s) for s in sessions)
+    area_text = [f"{n} in {a.split()[1]} {a.split()[0]}" for a, n in sorted(areas.items())]
+    return {
+        "raw_fields": raw,
+        "condition_of": finkelstein_condition,
+        "extra_columns": {
+            "area": {s.sidecar.session_id: finkelstein_area(s) for s in sessions},
+            "data collection": collected,
+            "blinded": {
+                s.sidecar.session_id: f"{int(finkelstein_blinded(s).sum()):,}" for s in sessions
+            },
+            "early lick shown": {
+                s.sidecar.session_id: str(int(finkelstein_early_shown(s).sum())) for s in sessions
+            },
+            "units left / right": {
+                s.sidecar.session_id: " / ".join(
+                    str(int((s.units["hemisphere"] == h).sum())) for h in ("left", "right")
+                )
+                for s in sessions
+            },
+            "units pyramidal / FS / unclassified": {
+                s.sidecar.session_id: " / ".join(
+                    str(int((s.units["cell_type"] == c).sum()))
+                    for c in ("pyramidal", "FS", "unclassified")
+                )
+                for s in sessions
+            },
+        },
+        "extra_sections": [
+            finkelstein_blinding_section(sessions),
+            finkelstein_distractor_section(sessions),
+            finkelstein_area_section(sessions),
+            finkelstein_timing_section(sessions, args),
+        ],
+        "prose": {
+            "areas": ", ".join(area_text[:-1]) + " and " + area_text[-1],
+            "delays": ", ".join(f"{v:g}" for v in sorted({round(x, 2) for x in regular})) + " s",
+            "blinded": f"{sum(int(finkelstein_blinded(s).sum()) for s in sessions):,}",
+            "perturbed": f"{sum(int(s.trials['perturbed'].sum()) for s in sessions):,}",
+            "bad": str(sum(v == "bad behavior" for v in collected.values())),
+        },
+    }
+
+
+HOOKS = {
+    "chen2021": chen_inputs,
+    "finkelstein2021": finkelstein_inputs,
+    "inagaki2019": inagaki_inputs,
+    "li2016": li_inputs,
+}
 
 
 def main(argv: list[str] | None = None) -> int:
