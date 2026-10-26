@@ -157,7 +157,8 @@ SURGERIES = frozenset({"callosotomy", "none", "not_stored"})
 #: "unknown" a dataset that states no type.
 CELL_TYPES = frozenset({"pyramidal", "FS", "unclassified", "unknown"})
 #: ``perturbation_site`` of an undisturbed trial. Mapped sites are ``alm_left``,
-#: ``alm_right`` and ``alm_both``. A label that does not map is kept verbatim.
+#: ``alm_right`` and ``alm_both``, and Finkelstein's distractor light ``vs1_left``. A label that
+#: does not map is kept verbatim.
 NO_PERTURBATION = "none"
 
 #: Why a value in ``REASONED_FIELDS`` is NaN. Add a code only when a loader needs it.
@@ -185,6 +186,10 @@ NAN_REASONS: dict[str, str] = {
         "that needs the light's end cannot be read from it"
     ),
     "no_modulation": "the light rises at most once on this trial, so no rise rate is defined",
+    "stored_instead": (
+        "the raw files store this trial's perturbation timing, so nothing is inferred from a "
+        "label or a paper"
+    ),
 }
 
 NPZ_KEYS = frozenset(
