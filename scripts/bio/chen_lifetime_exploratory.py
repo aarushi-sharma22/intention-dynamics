@@ -47,6 +47,10 @@ FIT = OUT / "runs" / "chen_fit.json.gz"
 # v1's lifetime settings (D-89), with the cap raised from v1's 60 s to 600 s at Aarushi's request
 DT_S, RUNS, CAP_S = 0.001, 1000, 600.0
 RESAMPLES = 1000
+#: Section 7, decision 4 of prereg-bio1-v2: a session whose multi-lag intercept-to-slope ratio
+#: exceeds 200 bins is flagged noise-unreliable, stays in the pooled figure, and the figure is also
+#: reported without it (D-119).
+FLAG_RATIO = 200.0
 
 
 def _fit() -> dict[str, Any]:
@@ -99,6 +103,22 @@ def _depth(store: filtered.Model, start: float, ridge: float) -> float:
     return float(value)
 
 
+def _pooled(rows: list[dict[str, Any]], tag: str) -> dict[str, Any]:
+    """The mean lifetime over ``rows`` with its 95% percentile interval over resamples of
+    sessions, the median over them, and their counts at the cap."""
+    times = np.array([r["lifetime_s"] for r in rows])
+    rng = np.random.default_rng(reading.seed_of("chen2021", "exploratory", tag))
+    means = times[rng.integers(0, times.size, size=(RESAMPLES, times.size))].mean(axis=1)
+    return {
+        "sessions": int(times.size),
+        "mean_s": float(times.mean()),
+        "interval_s": [float(v) for v in np.percentile(means, [2.5, 97.5])],
+        "median_s": float(np.median(times)),
+        "sessions_with_capped_runs": int(sum(r["capped_runs"] > 0 for r in rows)),
+        "sessions_at_cap": int(sum(r["lifetime_s"] >= CAP_S for r in rows)),
+    }
+
+
 def main() -> int:
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -111,16 +131,13 @@ def main() -> int:
     sessions = [(s["session"], float(s["sigma"])) for s in fit["sessions"] if not s["failure"]]
     with ProcessPoolExecutor(max_workers=3) as pool:
         rows = list(pool.map(_one, sessions))
-    times = np.array([r["lifetime_s"] for r in rows])
-    rng = np.random.default_rng(reading.seed_of("chen2021", "exploratory", "lifetime/bootstrap"))
-    means = times[rng.integers(0, times.size, size=(RESAMPLES, times.size))].mean(axis=1)
-    pooled = {
-        "sessions": int(times.size),
-        "mean_s": float(times.mean()),
-        "interval_s": [float(v) for v in np.percentile(means, [2.5, 97.5])],
-        "median_s": float(np.median(times)),
-        "sessions_with_capped_runs": int(sum(r["capped_runs"] > 0 for r in rows)),
-        "sessions_at_cap": int(sum(r["lifetime_s"] >= CAP_S for r in rows)),
+    ratio = {s["session"]: float(s["ratio"]) for s in fit["sessions"] if not s["failure"]}
+    for r in rows:
+        r["ratio"] = ratio[r["session"]]
+    pooled = _pooled(rows, "lifetime/bootstrap")
+    reliable = [r for r in rows if r["ratio"] <= FLAG_RATIO]
+    unflagged = _pooled(reliable, "lifetime/bootstrap/unflagged") | {
+        "excluded": [r["session"] for r in rows if r["ratio"] > FLAG_RATIO]
     }
     m_left, m_right = toy_score.margins((left, right), (ridge,))
     margin = {
@@ -145,6 +162,7 @@ def main() -> int:
         "settings": {"dt_s": DT_S, "runs_each_way": RUNS, "cap_s": CAP_S, "resamples": RESAMPLES},
         "sessions": rows,
         "pooled": pooled,
+        "pooled_unflagged": unflagged,
         "margin": margin,
         "third": third_point,
     }
@@ -158,6 +176,8 @@ def main() -> int:
 def write_note(run: dict[str, Any]) -> None:
     p, m, t = run["pooled"], run["margin"], run["third"]
     cap = run["settings"]["cap_s"]
+    u = run["pooled_unflagged"]
+    flagged = [r for r in run["sessions"] if r["session"] in u["excluded"]]
     pair = run["pair"]
     lo, hi = run["range"]
     lines = [
@@ -194,10 +214,36 @@ def write_note(run: dict[str, Any]) -> None:
             "every session's lifetime is exact, and the cap does not move the mean or its interval."
         ),
         "",
-        "| session | sigma | lifetime (s) | runs at the cap |",
-        "|---|---|---|---|",
+        "Section 7 of prereg-bio1-v2 flags a session noise-unreliable when its multi-lag "
+        "intercept-to-slope ratio exceeds 200 bins, keeps it in the pooled figure, and reports the "
+        "figure without it as well (D-119). The flag marks "
+        + ", ".join(f"{r['session']} at {r['ratio']:,.0f}" for r in flagged)
+        + f". Without {'it' if len(flagged) == 1 else 'them'}, at Aarushi's request:",
+        "",
+        "| sessions | mean (s) | 95% interval (s) | median (s) | medians at the cap |",
+        "|---|---|---|---|---|",
         *[
-            f"| {r['session']} | {r['sigma']:.3f} | {r['lifetime_s']:.3f} | {r['capped_runs']} |"
+            f"| {label} | {q['mean_s']:.3f} | {q['interval_s'][0]:.3f} to "
+            f"{q['interval_s'][1]:.3f} | {q['median_s']:.3f} | {q['sessions_at_cap']} |"
+            for label, q in (
+                (f"all {p['sessions']}", p),
+                (f"{u['sessions']}, without the flagged", u),
+            )
+        ],
+        "",
+        (
+            f"Without the flagged {'session' if len(flagged) == 1 else 'sessions'} no median is at "
+            "the cap, so those figures are exact."
+            if not u["sessions_at_cap"]
+            else "Without the flagged sessions some medians are still at the cap, so those "
+            "figures are lower bounds too."
+        ),
+        "",
+        "| session | sigma | ratio | lifetime (s) | runs at the cap |",
+        "|---|---|---|---|---|",
+        *[
+            f"| {r['session']} | {r['sigma']:.3f} | {r['ratio']:,.1f} | {r['lifetime_s']:.3f} | "
+            f"{r['capped_runs']} |"
             for r in sorted(run["sessions"], key=lambda r: r["sigma"])
         ],
         "",
