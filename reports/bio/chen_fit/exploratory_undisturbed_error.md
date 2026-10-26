@@ -1,6 +1,6 @@
 # Exploratory: the undisturbed-error check on Chen's fitted store
 
-Exploratory, not registered, at Aarushi's request of 24 October (#182). Per session, the store's lifetime and the session's sigma give a predicted share of undisturbed trials that end on the wrong side over the 1.7 s delay, set against the share the session's mice got wrong. Only undisturbed trials are read, and the run stops if any is silenced, so no trial of the v2 held-out list is read. Built by `scripts/bio/chen_undisturbed_error_exploratory.py` at 0fcd111, from the fit record of 650ea8e and the lifetime record of 80ba427.
+Exploratory, not registered, at Aarushi's request of 24 October (#182). Per session, the store's lifetime and the session's sigma give a predicted share of undisturbed trials that end on the wrong side over the 1.7 s delay, set against the share the session's mice got wrong. Only undisturbed trials are read, and the run stops if any is silenced, so no trial of the v2 held-out list is read. Built by `scripts/bio/chen_undisturbed_error_exploratory.py` at 6c77a30, from the fit record of 650ea8e and the lifetime record of 40b9460.
 
 ## How each share is made
 
@@ -26,6 +26,8 @@ Over 58 sessions and 13,846 undisturbed trials, the mean over sessions with its 
 
 From the lifetime, the predicted share runs from 0.20% to 64.41% over sessions, above the observed share in 18 of 58, with a rank correlation with the observed share of 0.39 (Spearman).
 From sigma, the predicted share runs from 0.00% to 43.72% over sessions, above the observed share in 23 of 58, with a rank correlation with the observed share of 0.41 (Spearman).
+
+The spread follows each session's sigma, from 0.00% at sigma 0.125 to 43.72% at the highest, 3.910, and the toy found the same pull of Chen's measured sigma, its ball crossing the ridge more often than the mice err ([T-T21](../../../docs/bio/traps.md)).
 
 | session | sigma | lifetime (s) | trials | observed | from the lifetime | from sigma |
 |---|---|---|---|---|---|---|
