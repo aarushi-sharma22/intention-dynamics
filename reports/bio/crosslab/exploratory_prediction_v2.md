@@ -1,6 +1,6 @@
 # Exploratory: the cross-lab prediction under the spec's version 2
 
-Exploratory, not registered, and run once under version 2 of its spec ([2026-10-24_crosslab_prediction_spec.md](../../../docs/bio/2026-10-24_crosslab_prediction_spec.md)), dated 26 October and recorded as D-169, which was written after version 1's run (#185) failed its light-off control (#186). It bears on no registered outcome. No trial of the v2 held-out list was read, and no Inagaki outcome entered any input. Built by `scripts/bio/crosslab_prediction_v2_exploratory.py` at 4a8d74d from Chen's fit record of 650ea8e, in 302 s. The rivals' rows with their own g come from `scripts/bio/crosslab_rival_g_exploratory.py` at ff4c787, in 431 s (#190, D-170), and the note was rebuilt at 152c11d.
+Exploratory, not registered, and run once under version 2 of its spec ([2026-10-24_crosslab_prediction_spec.md](../../../docs/bio/2026-10-24_crosslab_prediction_spec.md)), dated 26 October and recorded as D-169, which was written after version 1's run (#185) failed its light-off control (#186). It bears on no registered outcome. No trial of the v2 held-out list was read, and no Inagaki outcome entered any input. Built by `scripts/bio/crosslab_prediction_v2_exploratory.py` at 4a8d74d from Chen's fit record of 650ea8e, in 302 s. The rivals' rows with their own g come from `scripts/bio/crosslab_rival_g_exploratory.py` at ff4c787, in 431 s (#190, D-170), and the note was rebuilt at 55057dd.
 
 ## The table
 
@@ -54,4 +54,4 @@ Outside the gate and the hit, as D-119 reports a flagged session's figures. The 
 Two proposals of Aarushi's, recorded on 26 October (D-170) and not tested here.
 
 1. The posterior starts show the plan is not in its well at Inagaki's light onset: the posteriors hold 39.54% of their mass on the wrong side of -0.257 there. That is consistent with T-T20, where Inagaki's undisturbed selectivity at the delay's start is 0.74 of its late mean and rises to it over the delay.
-2. The engine has no depth schedule, its landscape fixed through the delay, so it cannot represent that moment, and the store's miss is read as a missing part of the engine rather than a wrong landscape.
+2. The store's miss is consistent with Chen's landscape being read at a shallower depth than Inagaki's push meets, which Finkelstein's data can test. The cue-set landscape hits this target, and in Chen's reversed-task secondary, which is descriptive, its cue-indexed version trails the lick-indexed one by 958, and the two results are set beside each other without a verdict.
