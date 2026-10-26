@@ -27,9 +27,13 @@ at -0.257, and changes the starts, the push's fit, the gate and the interval.
 
 No trial of the v2 held-out list is read, and no Inagaki outcome enters any input. Writes
 reports/bio/crosslab/exploratory_prediction_v2.md and
-reports/bio/crosslab/runs/exploratory_prediction_v2.json.gz.
+reports/bio/crosslab/runs/exploratory_prediction_v2.json.gz. With ``--note`` it only rebuilds the
+note from that record, adding the rivals' rows with their own g from
+`crosslab_rival_g_exploratory.py` when its record exists, and Aarushi's two proposals (#190,
+D-170).
 
     caffeinate -i uv run python scripts/bio/crosslab_prediction_v2_exploratory.py
+    uv run python scripts/bio/crosslab_prediction_v2_exploratory.py --note
 """
 
 from __future__ import annotations
@@ -61,6 +65,8 @@ SPEC = Path("docs/bio/2026-10-24_crosslab_prediction_spec.md")
 FIT = CHEN / "chen_fit.json.gz"
 SIDES = CHEN / "exploratory_undisturbed_error.json.gz"
 OUT = REPO_ROOT / "reports" / "bio" / "crosslab"
+RECORD = OUT / "runs" / "exploratory_prediction_v2.json.gz"
+RIVAL_G = OUT / "runs" / "exploratory_prediction_v2_rival_g.json.gz"
 RUNS, RESAMPLES = 1000, 1000
 TOLERANCE_S = 0.001  # the light's onset and off against the bins, as in version 1
 G_HIGH = 200.0  # version 1's bound on g
@@ -289,6 +295,10 @@ def main() -> int:
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
         return 1
+    if "--note" in sys.argv[1:]:
+        rival = _load(RIVAL_G) if RIVAL_G.exists() else None
+        write_note(_load(RECORD), rival, rebuilt=commit)
+        return 0
     clock = time.time()
     fit = _load(FIT)
     lo, hi = fit["pooled"]["range"]
@@ -391,7 +401,17 @@ def _pc(m: dict[str, Any]) -> str:
     return f"{100 * m['mean']:.2f}% ({100 * a:.2f} to {100 * b:.2f})"
 
 
-def write_note(run: dict[str, Any]) -> None:
+def _status(d: dict[str, Any]) -> str:
+    if not d["gate"]:
+        return "not a prediction, the gate failed"
+    return (
+        "prediction, a hit" if d["holds_target"] else f"prediction, a miss, target {d['target_is']}"
+    )
+
+
+def write_note(
+    run: dict[str, Any], rival: dict[str, Any] | None = None, rebuilt: str | None = None
+) -> None:
     p, v, target, st = run["pooled"], run["verdicts"], run["table"]["wrong_side"], run["starts"]
     used = [s for s in run["inagaki"] if not s["failure"]]
     flagged = [r["session"] for r in run["sessions"] if r["ratio"] > run["settings"]["flag_ratio"]]
@@ -399,13 +419,18 @@ def write_note(run: dict[str, Any]) -> None:
 
     def status(variant: str, name: str) -> str:
         d = v[variant][name]
-        if not d["gate"]:
-            return "not a prediction, the gate failed"
-        return (
-            "prediction, a hit"
-            if d["holds_target"]
-            else f"prediction, a miss, target {d['target_is']}"
-        )
+        if name != "store" and d["gate"] and d["holds_target"]:
+            later = (
+                "read with its own g below" if rival else "not called a hit until its own g's run"
+            )
+            return f"holds the target under the store's g, {later}"
+        return _status(d)
+
+    def label(name: str) -> str:
+        return name if name == "store" or rival is None else f"{name}, store's g"
+
+    own = [] if rival is None else list(rival["verdicts"])
+    rv: dict[str, Any] = rival if rival is not None else {}
 
     lines = [
         "# Exploratory: the cross-lab prediction under the spec's version 2",
@@ -416,7 +441,15 @@ def write_note(run: dict[str, Any]) -> None:
         "failed its light-off control (#186). It bears on no registered outcome. No trial of the "
         "v2 held-out list was read, and no Inagaki outcome entered any input. Built by "
         f"`scripts/bio/crosslab_prediction_v2_exploratory.py` at {run['commit'][:7]} from Chen's "
-        f"fit record of {run['fit_commit'][:7]}, in {run['seconds']:.0f} s.",
+        f"fit record of {run['fit_commit'][:7]}, in {run['seconds']:.0f} s."
+        + (
+            ""
+            if rival is None
+            else " The rivals' rows with their own g come from "
+            f"`scripts/bio/crosslab_rival_g_exploratory.py` at {rival['commit'][:7]}, in "
+            f"{rival['seconds']:.0f} s (#190, D-170)"
+            + (f", and the note was rebuilt at {rebuilt[:7]}." if rebuilt else ".")
+        ),
         "",
         "## The table",
         "",
@@ -432,15 +465,30 @@ def write_note(run: dict[str, Any]) -> None:
         "reported as |",
         "|---|---|---|---|---|---|---|",
         *[
-            f"| {variant} | {name} | {_pc(p[f'{variant}/{name}/off'])} | "
+            f"| {variant} | {label(name)} | {_pc(p[f'{variant}/{name}/off'])} | "
             f"{'yes' if v[variant][name]['gate'] else 'no'} | {_pc(p[f'{variant}/{name}/on'])} | "
             f"{100 * p[f'{variant}/{name}/on']['width']:.2f} | {status(variant, name)} |"
             for variant in VARIANTS
             for name in MODELS
         ],
+        *[
+            f"| {rv['variant']} | {name}, own g | {_pc(rv['pooled'][f'{name}/off'])} | "
+            f"{'yes' if rv['verdicts'][name]['gate'] else 'no'} | "
+            f"{_pc(rv['pooled'][f'{name}/on'])} | "
+            f"{100 * rv['pooled'][f'{name}/on']['width']:.2f} | "
+            f"{_status(rv['verdicts'][name])} |"
+            for name in own
+        ],
         "",
-        "The rivals take the store's starts and push, so within a variant the rows differ only "
-        "in the landscape.",
+        "The rivals' rows marked store's g take the store's starts and push, so within a variant "
+        "those rows differ only in the landscape."
+        + (
+            ""
+            if rival is None
+            else " The rows marked own g refit g with the rival's own drift, cue_driven's on each "
+            "trial's instructed side, through the same filter from the same stable point states, "
+            "and run the engine on the same draws, whose light-off shares they reproduce exactly."
+        ),
         "",
         "## The push",
         "",
@@ -451,6 +499,11 @@ def write_note(run: dict[str, Any]) -> None:
             f"| {variant} | {d['g']:.3f} | {d['interval'][0]:.3f} to {d['interval'][1]:.3f} | "
             f"{d['log_likelihood'] - d['log_likelihood_at_zero']:,.1f} |"
             for variant, d in run["g"].items()
+        ],
+        *[
+            f"| {rv['variant']}, {name}'s own | {d['g']:.3f} | {d['interval'][0]:.3f} to "
+            f"{d['interval'][1]:.3f} | {d['log_likelihood'] - d['log_likelihood_at_zero']:,.1f} |"
+            for name, d in rv.get("g", {}).items()
         ],
         "",
         f"Fitted on {st['trials']} fit-half 0.3 mW trials in {len(used)} Inagaki sessions with a "
@@ -482,12 +535,39 @@ def write_note(run: dict[str, Any]) -> None:
         "| starts | model | light off | light on |",
         "|---|---|---|---|",
         *[
-            f"| {variant} | {name} | {_pc(run['pooled_unflagged'][f'{variant}/{name}/off'])} | "
+            f"| {variant} | {label(name)} | "
+            f"{_pc(run['pooled_unflagged'][f'{variant}/{name}/off'])} | "
             f"{_pc(run['pooled_unflagged'][f'{variant}/{name}/on'])} |"
             for variant in VARIANTS
             for name in MODELS
         ],
+        *[
+            f"| {rv['variant']} | {name}, own g | "
+            f"{_pc(rv['pooled_unflagged'][f'{name}/off'])} | "
+            f"{_pc(rv['pooled_unflagged'][f'{name}/on'])} |"
+            for name in own
+        ],
         "",
+        *(
+            []
+            if rival is None
+            else [
+                "## Proposals, not findings",
+                "",
+                "Two proposals of Aarushi's, recorded on 26 October (D-170) and not tested here.",
+                "",
+                "1. The posterior starts show the plan is not in its well at Inagaki's light "
+                "onset: the posteriors hold "
+                f"{100 * st['posterior_mass_wrong_side']:.2f}% of their mass on the wrong side of "
+                f"{run['settings']['ridge']:.3f} there. That is consistent with T-T20, where "
+                "Inagaki's undisturbed selectivity at the delay's start is 0.74 of its late mean "
+                "and rises to it over the delay.",
+                "2. The engine has no depth schedule, its landscape fixed through the delay, so it "
+                "cannot represent that moment, and the store's miss is read as a missing part of "
+                "the engine rather than a wrong landscape.",
+                "",
+            ]
+        ),
     ]
     (OUT / "exploratory_prediction_v2.md").write_text("\n".join(lines), encoding="utf-8")
 
