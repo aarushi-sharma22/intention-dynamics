@@ -208,6 +208,32 @@ def chen_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
     return np.flatnonzero(~out).astype(np.int64), removed
 
 
+#: Finkelstein's trial, from the sample's start to the go cue: the 0.85 s from the sample's start
+#: to the delay's start, the 0.700 s sample and the 0.150 s after its chirp, then the 2 s delay
+#: (the data card's section Trial timing, T-F02).
+FINKELSTEIN_SAMPLE_S, FINKELSTEIN_DELAY_S = 0.85, 2.0
+
+
+def finkelstein_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """Finkelstein's undisturbed trials that R reads, and the count each step removes in order:
+    the blinded trials, every type but plain l or r (FK2), outcomes other than correct or
+    incorrect, the delay, and an unknown side or go cue. Decision 5's 40 units is not applied,
+    since whether it holds for Finkelstein is for its preregistration (D-173)."""
+    t = session.trials
+    steps = {
+        "blinded": t["perturbation_label_raw"] != "",
+        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
+        "delay": ~(np.abs(t["delay_length_s"] - FINKELSTEIN_DELAY_S) <= DELAY_TOLERANCE_S),
+        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
+    }
+    out = np.zeros(len(t), dtype=bool)
+    removed = {}
+    for name, mask in steps.items():
+        removed[name] = int((mask & ~out).sum())
+        out |= mask
+    return np.flatnonzero(~out).astype(np.int64), removed
+
+
 def inagaki_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
     """Inagaki's undisturbed trials that R reads: the analysis set's correct and incorrect
     trials (``analysis_set``), with the count each of its steps removes."""
