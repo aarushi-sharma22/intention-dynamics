@@ -131,11 +131,15 @@ def ball(
     push: Push | None,
     seed: int,
     config: ToyConfig,
+    start: npt.ArrayLike | None = None,
+    edges: tuple[float, float] | None = None,
 ) -> npt.NDArray[np.float32]:
     """The ball's trajectories, shape (trials, steps + 1), under variant A with ``push`` or
     variant B with None. The noise is drawn the same way for both, and each trial's draws do not
     depend on how many trials follow it, so the undisturbed trials, which come first, are the
-    same whatever silenced trials the session holds."""
+    same whatever silenced trials the session holds. ``start`` gives each trial's first position
+    in place of the drawn one, and ``edges`` the reflecting ends in place of the bound, as the
+    cross-lab prediction needs them (#184)."""
     trials = side.size
     steps = round(timing.go / DT_S)
     t: Array = np.arange(steps + 1, dtype=float) * DT_S
@@ -143,7 +147,11 @@ def ball(
     g, f = (np.zeros(trials), np.zeros(trials)) if push is None else push.per_trial(site)
     lit = site > 0
     g, f = np.where(lit, g, 0.0), np.where(lit, f, 0.0)
-    now = np.random.default_rng([seed, 0]).normal(0.0, config.trial.z0_sd, trials)
+    if start is None:
+        now = np.random.default_rng([seed, 0]).normal(0.0, config.trial.z0_sd, trials)
+    else:
+        now = np.array(start, dtype=float).reshape(trials)
+    lo, hi = (-BOUND, BOUND) if edges is None else edges
     noise = np.random.default_rng([seed, 1]).standard_normal((trials, steps))
     kicks = noise.T * sigma * np.sqrt(DT_S)
     c0 = config.trial.cue_c0 * side
@@ -153,8 +161,8 @@ def ball(
         cue = c0 if (t[k] < timing.sample_s or landscape.keeps_cue) else 0.0
         p = r[k] * (f - g * now)
         now = now + (landscape.drift(now, t[k], side) + cue + p) * DT_S + kicks[k]
-        now = np.where(now > BOUND, 2 * BOUND - now, now)
-        now = np.where(now < -BOUND, -2 * BOUND - now, now)
+        now = np.where(now > hi, 2 * hi - now, now)
+        now = np.where(now < lo, 2 * lo - now, now)
         z[:, k + 1] = now
     return z
 

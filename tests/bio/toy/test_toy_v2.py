@@ -52,6 +52,21 @@ def test_only_variant_a_moves_the_ball_and_only_on_silenced_trials(config: ToyCo
     assert np.all(np.abs(a[site > 0, -1] - b[site > 0, -1]).max() > 0)
 
 
+def test_a_given_start_and_edges_replace_the_drawn_start_and_the_bound(config: ToyConfig) -> None:
+    land = make("two_wells", config)
+    side, site = ss.layout(TWIN, 1)
+    timing = ss.chen_timing(TWIN)
+    plain = ss.ball(land, timing, side, site, 0.5, push=None, seed=2, config=config)
+    same = ss.ball(land, timing, side, site, 0.5, push=None, seed=2, config=config,
+                   start=plain[:, 0], edges=(-ss.BOUND, ss.BOUND))  # fmt: skip
+    np.testing.assert_allclose(same, plain, atol=1e-6)
+    start = np.linspace(-0.4, 0.4, side.size)
+    narrow = ss.ball(land, timing, side, site, 2.0, push=None, seed=2, config=config,
+                     start=start, edges=(-0.5, 0.5))  # fmt: skip
+    np.testing.assert_allclose(narrow[:, 0], start, atol=1e-6)
+    assert np.abs(narrow).max() <= 0.5 + 1e-6
+
+
 def test_suppression_reaches_only_the_silenced_side_during_the_light(config: ToyConfig) -> None:
     cells = ss.draw(config, TWIN.units, 3)
     left = ss.hemispheres(TWIN.units, 0.5)
