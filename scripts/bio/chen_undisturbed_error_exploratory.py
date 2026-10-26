@@ -182,6 +182,8 @@ def write_note(run: dict[str, Any]) -> None:
     p, pair = run["pooled"], run["pair"]
     cap = run["settings"]["lifetime_cap_s"]
     at_cap = sum(r["lifetime_s"] >= cap for r in run["sessions"])
+    low = min(run["sessions"], key=lambda r: r["from_sigma"])
+    high = max(run["sessions"], key=lambda r: r["from_sigma"])
     lines = [
         "# Exploratory: the undisturbed-error check on Chen's fitted store",
         "",
@@ -243,6 +245,16 @@ def write_note(run: dict[str, Any]) -> None:
                 ("sigma", p["by_session_from_sigma"]),
             )
         ],
+        "",
+        f"The spread follows each session's sigma, from {100 * low['from_sigma']:.2f}% at sigma "
+        f"{low['sigma']:.3f} to {100 * high['from_sigma']:.2f}% "
+        + (
+            f"at the highest, {high['sigma']:.3f}"
+            if high["sigma"] == max(r["sigma"] for r in run["sessions"])
+            else f"at sigma {high['sigma']:.3f}"
+        )
+        + ", and the toy found the same pull of Chen's measured sigma, its ball crossing the ridge "
+        "more often than the mice err ([T-T21](../../../docs/bio/traps.md)).",
         "",
         "| session | sigma | lifetime (s) | trials | observed | from the lifetime | from sigma |",
         "|---|---|---|---|---|---|---|",
