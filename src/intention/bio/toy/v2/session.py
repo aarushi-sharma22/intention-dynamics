@@ -139,7 +139,7 @@ def ball(
     depend on how many trials follow it, so the undisturbed trials, which come first, are the
     same whatever silenced trials the session holds. ``start`` gives each trial's first position
     in place of the drawn one, and ``edges`` the reflecting ends in place of the bound, as the
-    cross-lab prediction needs them (#184)."""
+    exploratory cross-lab prediction needs them (#184)."""
     trials = side.size
     steps = round(timing.go / DT_S)
     t: Array = np.arange(steps + 1, dtype=float) * DT_S

@@ -53,6 +53,7 @@ def test_only_variant_a_moves_the_ball_and_only_on_silenced_trials(config: ToyCo
 
 
 def test_a_given_start_and_edges_replace_the_drawn_start_and_the_bound(config: ToyConfig) -> None:
+    """The engine's two options for the exploratory cross-lab prediction (#184)."""
     land = make("two_wells", config)
     side, site = ss.layout(TWIN, 1)
     timing = ss.chen_timing(TWIN)
