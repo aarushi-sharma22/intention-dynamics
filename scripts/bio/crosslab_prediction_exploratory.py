@@ -320,18 +320,17 @@ def main() -> int:
     target = {k: interval(v, f"table/{k}") for k, v in wrong.items()}
     goal = target["0.3 mW"]["mean"]
 
-    def inside(key: str) -> bool:
-        a, b = pooled[key]["interval"]
-        return bool(a <= goal <= b)
+    def holds(key: str) -> bool:
+        return inside(pooled[key], goal)
 
     store_on = pooled["store on"]
     verdict = {
         "target": goal,
-        "hit": inside("store on"),
+        "hit": holds("store on"),
         "side": "inside"
-        if inside("store on")
-        else ("below" if store_on["interval"][1] < goal else "above"),
-        "rivals_inside": {m: inside(f"{m} on") for m in ("single_well", "cue_driven")},
+        if holds("store on")
+        else ("above" if store_on["interval"][1] < goal else "below"),
+        "rivals_inside": {m: holds(f"{m} on") for m in ("single_well", "cue_driven")},
     }
     verdict["tells_apart"] = verdict["hit"] and not any(verdict["rivals_inside"].values())
     run = {
@@ -445,7 +444,11 @@ def write_note(run: dict[str, Any]) -> None:
             else (
                 "A rival's interval also holds it, so the hit does not tell the store apart."
                 if v["hit"]
-                else ""
+                else (
+                    "Neither rival's interval holds it either."
+                    if not any(v["rivals_inside"].values())
+                    else "A rival's interval holds it."
+                )
             )
         ),
         "",
@@ -463,8 +466,16 @@ def write_note(run: dict[str, Any]) -> None:
         "",
         "The light off column is the spec's check on the engine, the same starts with no push, "
         f"against the table's unperturbed {100 * target['unperturbed']['mean']:.2f}%, and is not "
-        "part of the hit. The rivals run under the store's push, so the rows differ only in the "
-        "landscape.",
+        "part of the hit. "
+        + (
+            f"The check fails: with the light off the store gives {_pc(p['store off'])}, so "
+            "most of the predicted share is there before any push acts, and "
+            f"{100 * st['wrong_side_at_onset']:.2f}% of the starts already sit on the wrong side "
+            f"of {run['settings']['ridge']:.3f} at the light's onset. "
+            if not inside(p["store off"], target["unperturbed"]["mean"])
+            else f"The check holds: with the light off the store gives {_pc(p['store off'])}. "
+        )
+        + "The rivals run under the store's push, so the rows differ only in the landscape.",
         "",
         "## The push and the starts",
         "",
