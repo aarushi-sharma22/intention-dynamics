@@ -562,9 +562,11 @@ def write_note(
                 f"{run['settings']['ridge']:.3f} there. That is consistent with T-T20, where "
                 "Inagaki's undisturbed selectivity at the delay's start is 0.74 of its late mean "
                 "and rises to it over the delay.",
-                "2. The engine has no depth schedule, its landscape fixed through the delay, so it "
-                "cannot represent that moment, and the store's miss is read as a missing part of "
-                "the engine rather than a wrong landscape.",
+                "2. The store's miss is consistent with Chen's landscape being read at a "
+                "shallower depth than Inagaki's push meets, which Finkelstein's data can test. "
+                "The cue-set landscape hits this target, and in Chen's reversed-task secondary, "
+                "which is descriptive, its cue-indexed version trails the lick-indexed one by "
+                "958, and the two results are set beside each other without a verdict.",
                 "",
             ]
         ),
