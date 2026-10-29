@@ -49,10 +49,12 @@ def one(path: str) -> dict[str, Any]:
     }
     if rows.size < 20:
         return base | {"failure": "too few trials", "trials": int(rows.size)}
-    correct = float(np.mean(s.trials["outcome"][rows] == "correct"))
+    t = s.trials
+    correct = float(np.mean(t["outcome"][rows] == "correct"))
+    sample = float(np.median(t["t_delay_start"][rows] - t["t_sample_start"][rows]))
     return (
         base
-        | {"correct": correct}
+        | {"correct": correct, "sample_s": sample}
         | reading.reading_error(s, rows, dataset=map2024.DATASET, span_s=SPAN_S)
     )
 
@@ -96,12 +98,14 @@ def main() -> int:
         f"recording a trial {median('units_recording')}, R {median('R')}, sigma "
         f"{median('sigma')}, k - k_blur {median('k_net')}, correct share {median('correct')}.",
         "",
-        "| session | mouse | protocol | ALM units | left share | trials | units recording | R | "
+        "| session | mouse | protocol | ALM units | left share | trials | units recording | "
+        "sample (s) | R | "
         "sigma | k - k_blur | correct | failure |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         *[
             f"| {r['session']} | {r['subject']} | {r['protocol']} | {r['alm_units']} | "
             f"{_fmt(r['left_share'])} | {r.get('trials', '')} | {_fmt(r.get('units_recording'))} "
+            f"| {_fmt(r.get('sample_s'))} "
             f"| {_fmt(r.get('R'))} | {_fmt(r.get('sigma'))} | {_fmt(r.get('k_net'))} | "
             f"{_fmt(r.get('correct'))} | {r.get('failure', '')} |"
             for r in rows
