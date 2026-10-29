@@ -562,7 +562,8 @@ def load_session(asset: Asset, transfer: dict[str, int] | None = None) -> Any:
     try:
         trials = read_trials(f, halves, lock.LOCKED)
         unit_cols, spikes, dropped = read_alm(f, trials, sid)
-        genotype = _text(f["general/subject/genotype"][()])
+        subject = f["general/subject"]
+        genotype = _text(subject["genotype"][()]) if "genotype" in subject else ""
         kind, _ = protocol(f)
     finally:
         f.close()
@@ -588,7 +589,10 @@ def load_session(asset: Asset, transfer: dict[str, int] | None = None) -> Any:
         session_id=sid,
         subject_id=trials.subject,
         session_date=f"{day[:4]}-{day[4:6]}-{day[6:]}",
-        opsin_status=f"{genotype} (the NWB subject genotype)",
+        opsin_status=f"{genotype} (the NWB subject genotype)"
+        if genotype
+        else "not stored in the file, whose subject group holds no genotype (the data card gives "
+        "the paper's line for each mouse)",
         surgery="not_stored",
         source_files=(SourceFile(path=asset.path, sha256=asset.sha256),),
         loader_version=LOADER_VERSION,
