@@ -60,7 +60,10 @@ def one(path: str) -> dict[str, Any] | None:
     }
     if rows.size < 20:
         return base | {"failure": "too few trials", "trials": int(rows.size)}
-    return base | reading.reading_error(s, rows, dataset=DATASET, span_s=SPAN_S)
+    correct = float(np.mean(t["outcome"][rows] == "correct"))
+    return (
+        base | {"correct": correct} | reading.reading_error(s, rows, dataset=DATASET, span_s=SPAN_S)
+    )
 
 
 def _fmt(v: Any) -> str:
@@ -80,7 +83,14 @@ def main() -> int:
     usable = [r for r in rows if not r.get("failure")]
     k_net = np.array([r["k_net"] for r in usable])
     middle = [float(v) for v in np.percentile(k_net, [25, 75])]
-    record = {"commit": commit, "span_s": SPAN_S, "sessions": rows, "k_net_middle": middle}
+    correct = 100.0 * float(np.mean([r["correct"] for r in usable]))
+    record = {
+        "commit": commit,
+        "span_s": SPAN_S,
+        "sessions": rows,
+        "k_net_middle": middle,
+        "correct_percent": correct,
+    }
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT / "runs" / "finkelstein_nuisance.json.gz", "wt", encoding="utf-8") as fh:
         fh.write(json.dumps(record, indent=1, default=float) + "\n")
@@ -101,13 +111,17 @@ def main() -> int:
             else "Every one has a sigma."
         )
         + f" The middle half of k - k_blur over those with a sigma is {middle[0]:.3f} to "
-        f"{middle[1]:.3f} per second, the band the twins' pull is read against.",
+        f"{middle[1]:.3f} per second, the band the twins' pull is read against. Their plain "
+        f"trials are {correct:.1f}% correct on average over sessions, beside the toy's kept "
+        "memory.",
         "",
-        "| session | area | units recording | trials | training | R | sigma | k - k_blur |",
-        "|---|---|---|---|---|---|---|---|",
+        "| session | area | units recording | trials | correct | training | R | sigma | "
+        "k - k_blur |",
+        "|---|---|---|---|---|---|---|---|---|",
         *[
             f"| {r['session']} | {r['area']} | {_fmt(r.get('units_recording'))} | "
-            f"{r.get('trials', 0)} | {r.get('training', 'none')} | {_fmt(r.get('R'))} | "
+            f"{r.get('trials', 0)} | {_fmt(r.get('correct'))} | {r.get('training', 'none')} | "
+            f"{_fmt(r.get('R'))} | "
             f"{_fmt(r.get('sigma'))} | {_fmt(r.get('k_net'))} |"
             for r in rows
         ],
