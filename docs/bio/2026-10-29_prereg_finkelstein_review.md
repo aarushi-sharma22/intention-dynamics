@@ -115,8 +115,17 @@ The Known limits' account of the toy's amended pass conditions is a record, not 
 
 Still open, one line each:
 
-- Item 7: a Mini pulse at half a Full one, where the files' Mini powers run from 0.4 to 1.125 mW.
 - Item 8: D-170 to D-172 and T-F01 sit on #191 and #197 and land on 1 November.
-- Decision 18's side is read at zero in the rescaled coordinate, a setting not ruled.
 - Decision 18's 200 draws per trial, Euler at 1 ms and positions held at the grid's ends, settings
   not ruled.
+
+## Ruled on 29 October, after the fit stages (D-189 to D-191)
+
+- Item 7, the Mini share: each session's measured power share of a Full pulse, 0.333 to 0.500,
+  set against its Full distractors or, with Mini distractors only, its instruction pulse (D-189).
+- The gain of gate and both held at zero or above, after the first fit half had them end below
+  zero (D-189).
+- Decision 18's side: read at zero, since every form's fitted drift holds one stable point and no
+  hill between plan wells (D-191).
+- Section 9's expected margin and minimum: taken from the toy's gate truth rerun at the fit half's
+  push, the run at 1 times the cue kept as the validation (D-190).
