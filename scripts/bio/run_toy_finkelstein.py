@@ -1842,18 +1842,31 @@ def _spans(m: dict[str, Any]) -> bool:
     return bool(m["interval"][0] <= 0 <= m["interval"][1])
 
 
-def path_pass(summaries: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """D-179's pass conditions: on each truth's twins its own form's penalised margin over
-    neither is clear of zero and larger than the other form's, whose margin spans zero, so that
-    neither loses on both."""
+def half_conditions(margins: dict[str, Any], truth: str, *, d187: bool = True) -> dict[str, bool]:
+    """One half of D-179's pass conditions on a truth's twins: its own form's penalised margin
+    over neither clear of zero and larger than the other form's, the other form's not clear of
+    zero (D-187, which replaced "spans zero" after D-186's result, since a form fitted at its
+    bound sits at minus its penalty), and so neither loses. ``d187`` False reads D-179's words."""
+    other = "depth" if truth == "gate" else "gate"
+    m = margins
+    second = (
+        (f"{other} not clear of zero", not _clear(m[other]))
+        if d187
+        else (f"{other} spans zero", _spans(m[other]))
+    )
+    return {
+        f"{truth} wins": _clear(m[truth]) and m[truth]["margin"] > m[other]["margin"],
+        second[0]: second[1],
+        "neither loses": _clear(m[truth]),
+    }
+
+
+def path_pass(summaries: dict[str, dict[str, Any]], *, d187: bool = True) -> dict[str, Any]:
+    """D-179's pass conditions on both truths, under D-187's wording unless ``d187`` is False,
+    with D-179's verdict on both halves and D-186's on the gate half."""
     out: dict[str, Any] = {}
-    for truth, other in (("gate", "depth"), ("depth", "gate")):
-        m = summaries[truth]["margins"]
-        out[truth] = {
-            f"{truth} wins": _clear(m[truth]) and m[truth]["margin"] > m[other]["margin"],
-            f"{other} spans zero": _spans(m[other]),
-            "neither loses": _clear(m[truth]),
-        }
+    for truth in ("gate", "depth"):
+        out[truth] = half_conditions(summaries[truth]["margins"], truth, d187=d187)
     out["all"] = all(all(v.values()) for v in out.values())
     out["gate half"] = all(out["gate"].values())  # D-186's pass rule, after D-185's result
     return out
@@ -1916,11 +1929,116 @@ def stage_path_size(args: argparse.Namespace, commit: str) -> None:
         print(f"{s['truth']} truth, {s['twins']} twins: {line}")
 
 
+def stage_path_restate(args: argparse.Namespace, commit: str) -> None:
+    """D-187's restatement: the pass conditions recomputed from the committed fits of D-186's
+    run, under D-187's wording and under D-179's, for the full set and each size of the curve.
+    Nothing is refitted."""
+    rec = read(PASS_RECORD)
+    size = read(SIZE_RECORD)
+    out = {
+        "from": rec["revision"],
+        "full": {
+            "d187": path_pass(rec["summaries"]),
+            "d179_words": path_pass(rec["summaries"], d187=False),
+        },
+        "sizes": [
+            {
+                "twins": s["twins"],
+                "d187": half_conditions(s["margins"], "gate"),
+                "d179_words": half_conditions(s["margins"], "gate", d187=False),
+            }
+            for s in size["summaries"]
+        ],
+    }
+    write("path_restate", out, commit)
+    print(json.dumps(out, indent=1))
+
+
+def stage_path_counts(args: argparse.Namespace, commit: str) -> None:
+    """The scored trials behind each size of the gate truth's curve and its full set: the score
+    halves' trials, by class, of the twins each size draws."""
+    sessions, _ = path_sessions("gate")
+    rows = []
+    for size in (*SIZES, None):
+        mine = list(sessions) if size is None else drawn(sessions, size)
+        codes = np.concatenate([s.score[1] for s in mine])
+        rows.append(
+            {
+                "twins": len(mine),
+                "scored": int(codes.size),
+                "plain": int(np.sum(codes == 0)),
+                "distractor": int(np.sum(codes > 0)),
+                "early": int(np.sum(np.isin(codes, (1, 2)))),
+                "late": int(np.sum(np.isin(codes, (3, 4)))),
+            }
+        )
+    write("path_counts", {"truth": "gate", "rows": rows}, commit)
+    print(json.dumps(rows, indent=1))
+
+
 def _margin_cells(m: dict[str, Any]) -> str:
     return (
         f"{m['raw']:+.1f} | {m['penalty']:.0f} | {m['margin']:+.1f} | "
         f"{m['interval'][0]:+.1f} to {m['interval'][1]:+.1f}"
     )
+
+
+def _restated_lines() -> list[str]:
+    """The pass conditions restated under D-187, from the committed fits, once restated."""
+    if not (RUNS / "toy_finkelstein_path_restate.json.gz").exists():
+        return []
+    rec = read("path_restate")
+    full = rec["full"]["d187"]
+    return [
+        "## The pass conditions under D-187",
+        "",
+        "D-187 reads the second condition as the other form not clear of zero, its interval's "
+        "lower end at or below zero, in place of D-179's \"spans zero\", after D-186's run showed "
+        "that a form fitted at its bound sits at minus its penalty with an interval below zero. "
+        f"Recomputed from the fits of {rec['from'][:7]}, nothing refitted.",
+        "",
+        "| truth | twins | condition | met under D-187 | met under D-179's words |",
+        "|---|---|---|---|---|",
+        *[
+            f"| {truth} | full set | {cond} | {_yes(met)} | "
+            f"{_yes(list(rec['full']['d179_words'][truth].values())[k])} |"
+            for truth in ("gate", "depth")
+            for k, (cond, met) in enumerate(full[truth].items())
+        ],
+        *[
+            f"| gate | {s['twins']} | {cond} | {_yes(met)} | "
+            f"{_yes(list(s['d179_words'].values())[k])} |"
+            for s in rec["sizes"]
+            for k, (cond, met) in enumerate(s["d187"].items())
+        ],
+        "",
+        f"Under D-187 the gate half is met on the full set and at every size: "
+        f"{_yes(full['gate half'] and all(all(s['d187'].values()) for s in rec['sizes']))}. "
+        f"Both halves, D-179's rule: {_yes(full['all'])}.",
+        "",
+    ]
+
+
+def _count_lines() -> list[str]:
+    if not (RUNS / "toy_finkelstein_path_counts.json.gz").exists():
+        return []
+    rows = read("path_counts")["rows"]
+    return [
+        "## The scored trials",
+        "",
+        "The score halves' trials of the gate truth's twins at each size of the curve and on the "
+        "full set, by class. The early and late distractors are the trials pushed 1.6 and 0.8 s "
+        "before the go cue.",
+        "",
+        "| twins | scored trials | plain | distractor | early | late |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {r['twins']} | {r['scored']:,} | {r['plain']:,} | {r['distractor']:,} | "
+            f"{r['early']:,} | {r['late']:,} |"
+            for r in rows
+        ],
+        "",
+    ]
 
 
 def stage_path_report(args: argparse.Namespace, commit: str) -> None:
@@ -2013,6 +2131,7 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
             ],
             "",
         ]
+    lines += _restated_lines() + _count_lines()
     (OUT / PATH_REPORT).write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
@@ -2042,6 +2161,8 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "store-knob": stage_store_knob,
     "store-report": stage_store_report,
     "path-report": stage_path_report,
+    "path-restate": stage_path_restate,
+    "path-counts": stage_path_counts,
 }
 
 
