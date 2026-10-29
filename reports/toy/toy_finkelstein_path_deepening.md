@@ -92,3 +92,15 @@ The score halves' trials of the gate truth's twins at each size of the curve and
 | 16 | 1,901 | 317 | 1,584 | 716 | 868 |
 | 24 | 2,915 | 579 | 2,336 | 1,097 | 1,239 |
 | 32 | 3,868 | 761 | 3,107 | 1,460 | 1,647 |
+
+## The margins by trial class
+
+The fits above rescored on their score halves by trial class, nothing refitted (b283123). On a plain trial the push is absent, so gate and neither share a form there, but each is fitted on its own and their splines differ, so the plain trials carry part of the margin. The margins on the distractor trials alone are less one parameter for gate and depth and two for both, as above.
+
+| truth | twins | plain trials, gate over neither, raw | gate over neither, distractor trials | depth over neither, distractor trials |
+|---|---|---|---|---|
+| gate | 32 | +16.8 | +325.9 (+111.9 to +632.1) | -0.7 (-1.3 to -0.1) |
+| depth | 35 | +1.2 | +0.9 (-9.5 to +12.1) | -1.2 (-2.8 to +0.3) |
+| gate | 8 | +1.5 | +64.1 (+7.5 to +144.6) | -1.0 (-1.2 to -0.7) |
+| gate | 16 | +2.5 | +84.4 (+22.9 to +171.6) | -1.0 (-1.4 to -0.5) |
+| gate | 24 | +2.8 | +163.3 (+72.3 to +266.7) | -0.8 (-1.5 to -0.0) |
