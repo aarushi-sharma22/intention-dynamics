@@ -15,8 +15,11 @@ import json
 import sys
 from typing import Any
 
+import numpy as np
+
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.fit import finkelstein
+from intention.bio.toy.routes import filtered
 
 OUT = REPO_ROOT / "reports" / "bio" / "finkelstein_fit"
 RATIO_LIMIT = 200.0  # bins, the noise-unreliable flag (v2 section 8, D-119)
@@ -24,6 +27,14 @@ RATIO_LIMIT = 200.0  # bins, the noise-unreliable flag (v2 section 8, D-119)
 
 def _f(v: Any, digits: int = 3) -> str:
     return "none" if v is None else f"{v:.{digits}f}"
+
+
+def _points(f: dict[str, Any], pooled: dict[str, Any], kind: str) -> str:
+    """The fitted drift's stable or unstable points inside the spline's range."""
+    lo, hi = pooled["range"]
+    model = filtered.spline_model(np.asarray(f["beta"], dtype=float), lo, hi)
+    found = filtered.fixed_points(model, lo, hi)[f"both {kind}"]
+    return ", ".join(f"{z:.3f}" for z in found) or "none"
 
 
 def _share(s: dict[str, Any]) -> str:
@@ -85,13 +96,15 @@ def main() -> int:
         f"{pooled['v2_range'][1]:.2f} (D-181).",
         "",
         "| form | parameters | fit log-likelihood | over neither, fit half, raw | evaluations "
-        "| converged | depth ratio | gain at the delay's start and end |",
-        "|---|---|---|---|---|---|---|---|",
+        "| converged | depth ratio | gain at the delay's start and end | stable points | unstable "
+        "points |",
+        "|---|---|---|---|---|---|---|---|---|---|",
         *[
             f"| {form} | {f['edf']} | {f['log_likelihood']:.1f} | "
             f"{f['log_likelihood'] - base:+.1f} | {f['evaluations']} | "
             f"{'yes' if f['converged'] else 'no'} | {f['ratio']:.3f} | {f['gain'][0]:.3f}, "
-            f"{f['gain'][1]:.3f} |"
+            f"{f['gain'][1]:.3f} | {_points(f, pooled, 'stable')} | "
+            f"{_points(f, pooled, 'unstable')} |"
             for form, f in fits.items()
         ],
         "",
