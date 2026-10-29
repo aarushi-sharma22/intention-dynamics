@@ -233,6 +233,59 @@ def multi_lag_noise(
     }
 
 
+def lag_variances(z: Array, usable: npt.NDArray[np.bool_], lags: int = 8) -> Array:
+    """The variance of z[t + k] - z[t] for each lag k from 1 to ``lags`` bins over every pair
+    whose two bins are usable, pooled over trials, as ``multi_lag_noise`` reads it."""
+    out = []
+    for k in range(1, lags + 1):
+        both = usable[:, :-k] & usable[:, k:]
+        change = (z[:, k:] - z[:, :-k])[both]
+        out.append(float(change.var(ddof=1)) if change.size > 1 else float("nan"))
+    return np.array(out)
+
+
+def multi_lag_curvature(
+    z: Array,
+    usable: npt.NDArray[np.bool_],
+    *,
+    bin_s: float,
+    seed: int,
+    lags: int = 8,
+    resamples: int = 1000,
+) -> dict[str, Any]:
+    """Exploratory, D-182: the variance against lag fitted as an intercept, a linear and a
+    quadratic term, beside the straight line ``multi_lag_noise`` fits, which it leaves unchanged.
+    A spread of ramps from trial to trial adds variance that grows as the square of the lag, so
+    it shows as a positive quadratic term and inflates the straight line's slope. The quadratic
+    term carries a 95% percentile interval over ``resamples`` resamples of the trials with a
+    usable bin, and its share of the fitted variance at the last lag is given."""
+    k = np.arange(1, lags + 1, dtype=float)
+    v = lag_variances(z, usable, lags)
+    quadratic, linear, intercept = np.polyfit(k, v, 2)
+    slope, line_intercept = np.polyfit(k, v, 1)
+    rows = np.flatnonzero(usable.any(axis=1))
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(resamples):
+        pick = rows[rng.integers(0, rows.size, rows.size)]
+        draws.append(np.polyfit(k, lag_variances(z[pick], usable[pick], lags), 2)[0])
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    last = intercept + linear * lags + quadratic * lags**2
+    return {
+        "quadratic": float(quadratic),
+        "linear": float(linear),
+        "intercept": float(intercept),
+        "interval": [float(lo), float(hi)],
+        "share_at_last_lag": float(quadratic * lags**2 / last) if last > 0 else None,
+        "sigma_linear": float(np.sqrt(linear / bin_s)) if linear > 0 else None,
+        "sigma_line": float(np.sqrt(slope / bin_s)) if slope > 0 else None,
+        "line_slope": float(slope),
+        "line_intercept": float(line_intercept),
+        "variances": v.tolist(),
+        "trials": int(rows.size),
+    }
+
+
 def _binned(now: Array, step: Array, st: Settings) -> tuple[Array, Array, Array, Array]:
     """Bin centres, drift, noise and pair counts of the bins with enough pairs."""
     lo_q, hi_q = np.percentile(now, [1, 99])
