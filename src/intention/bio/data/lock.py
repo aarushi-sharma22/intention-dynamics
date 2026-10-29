@@ -72,7 +72,7 @@ MAP_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
 _MAP_RECORDED = re.compile(r"^\| D-204 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
 #: Datasets blinded at load, whose processed files hold no listed trial's outcome (CH2, FK2), so
 #: the score half's outcomes are read from the raw files.
-BLINDED_AT_LOAD = ("chen2021", "finkelstein2021")
+BLINDED_AT_LOAD = ("chen2021", "finkelstein2021", "map2024")
 
 
 class LockError(Exception):
@@ -141,12 +141,18 @@ def listed(dataset: str, session_id: str) -> dict[int, str]:
 
 
 def mask(session: Session) -> Session:
-    """The session with every listed trial's outcome fields replaced by ``locked``."""
+    """The session with every listed trial's outcome fields replaced by ``locked``. The v3 MAP
+    list names every trial, so there the score half's trials and every silenced trial are
+    locked, and the fit half's undisturbed trials keep their outcomes (D-200, D-204)."""
     halves = listed(session.sidecar.dataset, session.sidecar.session_id)
     if not halves:
         return session
     trials = session.trials
-    rows = np.isin(trials["trial_id"], np.fromiter(halves, dtype=np.int64))
+    if session.sidecar.dataset in MAP_DATASETS:
+        score = np.fromiter((t for t, h in halves.items() if h == "score"), dtype=np.int64)
+        rows = np.isin(trials["trial_id"], score) | np.asarray(trials["perturbed"], dtype=bool)
+    else:
+        rows = np.isin(trials["trial_id"], np.fromiter(halves, dtype=np.int64))
     dtype = [
         (name, f"<U{max(trials.dtype[name].itemsize // 4, len(LOCKED))}")
         if name in OUTCOME_FIELDS
@@ -169,6 +175,11 @@ def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]
 
     halves = listed(dataset, session_id)
     session = _read_unmasked(PROCESSED_ROOT / dataset / f"{session_id}.npz")
+    if dataset in MAP_DATASETS:
+        from intention.bio.data import map2024  # noqa: PLC0415
+
+        score = [t for t, h in halves.items() if h == "score"]
+        return map2024.unblinded_outcomes(session.sidecar.source_files[0].path, score)
     if dataset in BLINDED_AT_LOAD:
         # both loaders import format, which imports this module
         from intention.bio.data import chen2021, finkelstein2021  # noqa: PLC0415
