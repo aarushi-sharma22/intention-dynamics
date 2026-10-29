@@ -316,7 +316,7 @@ def write_note(r: dict[str, Any]) -> None:
         "so two widths are shown. v1's middle share, between 0.25 and 0.75, is beside them with "
         "its interval over 1,000 resamples of sessions.",
         "",
-        "| trials | sessions | endpoints | middle share, 0.25 to 0.75 | width 0.1: at 0, 0.5, 1 | "
+        "| set | sessions | endpoints | middle share, 0.25 to 0.75 | width 0.1: at 0, 0.5, 1 | "
         "p | width 0.2: at 0, 0.5, 1 | p |",
         "|---|---|---|---|---|---|---|---|",
     ]
