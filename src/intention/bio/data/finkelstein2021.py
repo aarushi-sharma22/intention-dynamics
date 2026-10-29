@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -226,6 +227,32 @@ def _outcomes(
     if next(plain, None) is not None:
         raise FinkelsteinError("more plain outcomes than plain trials")
     return out
+
+
+def _unblinded_outcomes(
+    relative: str,
+    trial_ids: Iterable[int],
+    *,
+    raw_root: Path = RAW_ROOT,
+    manifest_path: Path = MANIFEST_PATH,
+) -> dict[int, tuple[str, str]]:
+    """The one exception to FK2, for the Finkelstein held-out lock (D-188): the outcome and
+    lick_side_actual of each of ``trial_ids``, read by FK3 from the verified raw session file
+    named by its manifest path, at those trials' rows alone. Only
+    ``intention.bio.data.lock.listed_outcomes`` calls it, with the score half's trial ids, which
+    a test checks. It is not called on real data before scoring."""
+    require_verified([relative], manifest_path=manifest_path, raw_root=raw_root)
+    wanted = sorted({int(t) for t in trial_ids})
+    with h5py.File(raw_root / relative, "r") as f:
+        ids = np.asarray(f["intervals/trials/id"][()], dtype=np.int64)
+        rows = np.flatnonzero(np.isin(ids, wanted))
+        if rows.size != len(wanted):
+            raise FinkelsteinError(f"{relative}: {len(wanted) - rows.size} trial ids not found")
+        sides = _column(f, "intervals/trials/trial_instruction", rows)
+        outcome = _column(f, "intervals/trials/outcome", rows)
+        early = _column(f, "intervals/trials/early_lick", rows)
+    read = _outcomes(sides, np.zeros(rows.size, dtype=bool), outcome, early)
+    return {int(ids[r]): (o, actual) for r, (o, _, actual) in zip(rows, read, strict=True)}
 
 
 def event_times(

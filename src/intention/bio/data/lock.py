@@ -11,6 +11,11 @@ that returns real outcomes, those of the score half only, and only
 The v2 lock does the same for Chen 2021 (D-157, #157). Its list file names every silenced trial
 of every Chen session, split by session, instructed side and site with v1's seeded rule and
 rounding rule, and its hash is recorded in D-157 of docs/decisions.md.
+
+The Finkelstein lock does the same for Finkelstein 2021 (D-188, `prereg/bio_phase1_finkelstein.md`
+section 5). Its list file names every distractor trial of every ALM session, split by instructed
+side and trial type with the same rules, every trial of S5 in the fit half by rule (D-172), and
+its hash is recorded in D-188 of docs/decisions.md.
 """
 
 from __future__ import annotations
@@ -44,9 +49,18 @@ V2_DATASETS = ("chen2021",)
 V2_CONDITION = "perturbation_site"
 V2_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
 _V2_RECORDED = re.compile(r"^\| D-157 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
-#: Datasets blinded at load, whose processed files hold no listed trial's outcome (CH2), so the
-#: score half's outcomes are read from the raw files.
-BLINDED_AT_LOAD = ("chen2021",)
+#: The Finkelstein lock: the distractor trials of the ALM sessions, split by instructed side and
+#: trial type, S5's all in the fit half (D-172, D-188).
+FINKELSTEIN_LIST_FILE = REPO_ROOT / "prereg" / "bio_phase1_finkelstein_heldout.tsv"
+FINKELSTEIN_DATASETS = ("finkelstein2021",)
+FINKELSTEIN_CONDITION = "perturbation_label_raw"
+FINKELSTEIN_FIT_ONLY = ("sub-353936_ses-20170617",)  # S5, whose outcomes the scout read
+FINKELSTEIN_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
+_FINKELSTEIN_RECORDED = re.compile(r"^\| D-188 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
+_AREA = re.compile(r"Recorded area: ([^.]*)\.")
+#: Datasets blinded at load, whose processed files hold no listed trial's outcome (CH2, FK2), so
+#: the score half's outcomes are read from the raw files.
+BLINDED_AT_LOAD = ("chen2021", "finkelstein2021")
 
 
 class LockError(Exception):
@@ -69,11 +83,20 @@ def recorded_v2_sha256() -> str | None:
     return found.group(1) if found else None
 
 
+def recorded_finkelstein_sha256() -> str | None:
+    """The Finkelstein list file's hash as D-188 records it, or None."""
+    found = _FINKELSTEIN_RECORDED.search(FINKELSTEIN_RECORD_FILE.read_text(encoding="utf-8"))
+    return found.group(1) if found else None
+
+
 def _checked_rows(dataset: str = "") -> list[tuple[str, str, int, str]]:
-    """The rows of the list file that covers ``dataset``, v2's for Chen and v1's otherwise,
-    after checking its hash against the hash recorded for it."""
+    """The rows of the list file that covers ``dataset``, v2's for Chen, Finkelstein's for
+    Finkelstein and v1's otherwise, after checking its hash against the hash recorded for it."""
     if dataset in V2_DATASETS:
         list_file, record, recorded = V2_LIST_FILE, V2_RECORD_FILE, recorded_v2_sha256()
+    elif dataset in FINKELSTEIN_DATASETS:
+        list_file, record = FINKELSTEIN_LIST_FILE, FINKELSTEIN_RECORD_FILE
+        recorded = recorded_finkelstein_sha256()
     else:
         list_file, record, recorded = LIST_FILE, PREREG_FILE, recorded_sha256()
     if not list_file.is_file():
@@ -126,10 +149,14 @@ def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]
     halves = listed(dataset, session_id)
     session = _read_unmasked(PROCESSED_ROOT / dataset / f"{session_id}.npz")
     if dataset in BLINDED_AT_LOAD:
-        from intention.bio.data import chen2021  # noqa: PLC0415  # chen2021 imports format
+        # both loaders import format, which imports this module
+        from intention.bio.data import chen2021, finkelstein2021  # noqa: PLC0415
 
         score = [t for t, h in halves.items() if h == "score"]
-        return chen2021._unblinded_outcomes(session.sidecar.source_files[0].path, score)
+        source = session.sidecar.source_files[0].path
+        if dataset in FINKELSTEIN_DATASETS:
+            return finkelstein2021._unblinded_outcomes(source, score)
+        return chen2021._unblinded_outcomes(source, score)
     out = {}
     for row in session.trials:
         trial = int(row["trial_id"])
@@ -171,18 +198,39 @@ def rows_of(
             yield dataset, session_id, trial, half
 
 
-def _write(datasets: Iterable[str], condition: str, processed_root: Path, target: Path) -> str:
+def in_alm(session: Session) -> bool:
+    """Whether the session's units lie in ALM, as its sidecar's notes name the area (FK10)."""
+    found = _AREA.search(session.sidecar.notes)
+    return bool(found and found.group(1).startswith("ALM"))
+
+
+def finkelstein_rows_of(sessions: Iterable[Session]) -> Iterator[tuple[str, str, int, str]]:
+    """The Finkelstein list file's rows: every trial whose ``perturbed`` is true in every ALM
+    session, split by instructed side and trial type, every trial of S5 in the fit half (D-172)."""
+    for session in sessions:
+        if not in_alm(session):
+            continue
+        for dataset, session_id, trial, half in rows_of([session], FINKELSTEIN_CONDITION):
+            yield dataset, session_id, trial, "fit" if session_id in FINKELSTEIN_FIT_ONLY else half
+
+
+def _sessions(datasets: Iterable[str], processed_root: Path) -> Iterator[Session]:
     from intention.bio.data.format import _read_unmasked  # noqa: PLC0415
 
-    sessions = (
-        _read_unmasked(npz)
-        for dataset in datasets
-        for npz in sorted((processed_root / dataset).glob("*.npz"))
-    )
-    rows = sorted(rows_of(sessions, condition), key=lambda r: (r[0], r[1], r[2]))
-    text = "\t".join(COLUMNS) + "\n" + "".join(f"{d}\t{s}\t{t}\t{h}\n" for d, s, t, h in rows)
+    for dataset in datasets:
+        for npz in sorted((processed_root / dataset).glob("*.npz")):
+            yield _read_unmasked(npz)
+
+
+def _write_rows(rows: Iterable[tuple[str, str, int, str]], target: Path) -> str:
+    ordered = sorted(rows, key=lambda r: (r[0], r[1], r[2]))
+    text = "\t".join(COLUMNS) + "\n" + "".join(f"{d}\t{s}\t{t}\t{h}\n" for d, s, t, h in ordered)
     target.write_text(text, encoding="utf-8")
     return sha256(target)
+
+
+def _write(datasets: Iterable[str], condition: str, processed_root: Path, target: Path) -> str:
+    return _write_rows(rows_of(_sessions(datasets, processed_root), condition), target)
 
 
 def write_list(processed_root: Path = PROCESSED_ROOT, out: Path | None = None) -> str:
@@ -196,3 +244,11 @@ def write_v2_list(processed_root: Path = PROCESSED_ROOT, out: Path | None = None
     site, and return its SHA-256. It reads no outcome field, and Chen's processed files hold
     none for a silenced trial (CH2)."""
     return _write(V2_DATASETS, V2_CONDITION, processed_root, out or V2_LIST_FILE)
+
+
+def write_finkelstein_list(processed_root: Path = PROCESSED_ROOT, out: Path | None = None) -> str:
+    """Write the Finkelstein list file from every processed ALM session and return its SHA-256.
+    It reads no outcome field, and Finkelstein's processed files hold none for a listed trial
+    (FK2)."""
+    sessions = _sessions(FINKELSTEIN_DATASETS, processed_root)
+    return _write_rows(finkelstein_rows_of(sessions), out or FINKELSTEIN_LIST_FILE)
