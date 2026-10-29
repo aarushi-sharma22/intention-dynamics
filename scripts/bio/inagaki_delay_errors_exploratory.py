@@ -1,5 +1,6 @@
 """Exploratory, not registered: the error rate against delay length on Inagaki's random-delay
-sessions, beside what a static store with Chen's lifetime predicts (D-197).
+sessions, beside what a static store with Chen's lifetime predicts (D-197), pooled and within
+session (D-198).
 
 On the 34 random-delay sessions, those whose trial types carry ``_dd_<n>`` with n / 100 the
 programmed delay in seconds (T-I17), the undisturbed trials that ended correct or incorrect are
@@ -70,6 +71,46 @@ def predicted(delay: np.ndarray, lifetime: float) -> np.ndarray:
     return out
 
 
+def within_session(
+    errors: np.ndarray, trials: np.ndarray, delays: np.ndarray, draws: np.ndarray
+) -> dict[str, Any]:
+    """D-198: each session's own slope of its error rate against its delays, weighted by its
+    trials at each, pooled as the mean over sessions weighted by their trials, with its interval
+    over the same resamples of sessions, and the static store's prediction taken the same way at
+    each session's own delays."""
+    lives = {"lifetime": LIFETIME_S, "short": LIFETIME_LOW_S, "long": LIFETIME_HIGH_S}
+    slopes: list[float] = []
+    predicted_slopes: dict[str, list[float]] = {k: [] for k in lives}
+    weights: list[float] = []
+    kept: list[int] = []
+    for i in range(errors.shape[0]):
+        mine = trials[i] > 0
+        if int(mine.sum()) < 2:
+            continue
+        kept.append(i)
+        d, n = delays[mine], trials[i][mine]
+        slopes.append(slope(d, errors[i][mine] / n, n))
+        for k, life in lives.items():
+            predicted_slopes[k].append(slope(d, predicted(d, life), n))
+        weights.append(float(n.sum()))
+    s, w = np.array(slopes), np.array(weights)
+    index = {orig: j for j, orig in enumerate(kept)}
+    boot = []
+    for row in draws:
+        pick = np.array([index[i] for i in row if i in index])
+        boot.append(float(np.sum(s[pick] * w[pick]) / np.sum(w[pick])))
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return {
+        "sessions": len(kept),
+        "slope": float(np.sum(s * w) / w.sum()),
+        "interval": [float(lo), float(hi)],
+        "predicted": {
+            k: float(np.sum(np.array(v) * w) / w.sum()) for k, v in predicted_slopes.items()
+        },
+        "per_session": [float(x) for x in s],
+    }
+
+
 def main() -> int:
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -114,10 +155,12 @@ def main() -> int:
             ("long", LIFETIME_HIGH_S),
         )
     }
+    within = within_session(errors, trials, delays, draws)
     record = {
         "commit": commit,
         "sessions": len(names),
         "rows": rows,
+        "within": within,
         "observed_slope": observed,
         "observed_interval": [float(lo), float(hi)],
         "predicted_slope": expect,
@@ -157,6 +200,18 @@ def main() -> int:
         f"{100 * expect['lifetime']:.2f} points per second at {LIFETIME_S:.1f} s, "
         f"{100 * expect['long']:.2f} to {100 * expect['short']:.2f} over the lifetime's interval, "
         "on the same weights.",
+        "",
+        "## Within session (D-198)",
+        "",
+        "The pooled slope mixes groups of sessions that ran different delays at different "
+        "baselines. Within each session, its own error rate against its own delays, weighted by "
+        f"its trials, gives a slope, and over the {within['sessions']} sessions the mean slope "
+        f"weighted by their trials is {100 * within['slope']:.2f} points per second, 95% interval "
+        f"{100 * within['interval'][0]:.2f} to {100 * within['interval'][1]:.2f} over the same "
+        "resamples of sessions. The static store's prediction taken the same way, at each "
+        f"session's own delays, is {100 * within['predicted']['lifetime']:.2f} points per second "
+        f"at {LIFETIME_S:.1f} s, {100 * within['predicted']['long']:.2f} to "
+        f"{100 * within['predicted']['short']:.2f} over the lifetime's interval.",
         "",
     ]
     (OUT / "exploratory_delay_errors.md").write_text("\n".join(lines), encoding="utf-8")
