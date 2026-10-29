@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from intention.bio.data.registry import REPO_ROOT
+from intention.bio.fit import exploratory
 
 OUT = REPO_ROOT / "reports" / "bio" / "chen_fit"
 RUN = OUT / "runs" / "score.json.gz"
@@ -338,6 +339,9 @@ def main() -> int:
         "trial was read. The record is `reports/bio/chen_fit/runs/score.json.gz`, and the tag "
         "bio1-chen-scored marks the commit (D-165). <!-- pragma: allowlist secret -->",
         "",
+        *exploratory.delay_prediction_lines(
+            "## Exploratory: Chen's lifetime carried to Inagaki's random delays"
+        ),
     ]
     (OUT / "results_note.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {(OUT / 'results_note.md').relative_to(REPO_ROOT)}")
