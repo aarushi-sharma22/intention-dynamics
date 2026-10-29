@@ -138,28 +138,36 @@ def mini_share(session: Session) -> tuple[float, str]:
     return float(np.median(mini) / stimulus), "instruction"
 
 
-def plan_instrument(session: Session, rows: npt.NDArray[np.int64]) -> reading.Instrument | str:
+def plan_instrument(
+    session: Session,
+    rows: npt.NDArray[np.int64],
+    *,
+    dataset: str = DATASET,
+    span_s: float = SPAN_S,
+) -> reading.Instrument | str:
     """D-195's coordinate, the plan's: ``reading.instrument`` on the plain trials ``rows`` with
     the training set half of the plain correct and incorrect trials labelled by the lick made,
     drawn equal by lick side with the session's seed as before, and the coding direction, the
     tuning curves and the rescaling fitted to that label, so that the training trials' last 100
     ms sit at +1 on a right lick and -1 on a left. The other half are the drift trials. The
-    instrument's ``side`` is the lick made. A string names the step that failed."""
+    instrument's ``side`` is the lick made. ``dataset`` and ``span_s`` give another dataset's
+    seed and cut, as D-195's exploratory check on Chen takes them. A string names the step that
+    failed."""
     st = SETTINGS
     t = session.trials
     sid = session.sidecar.session_id
     actual = t["lick_side_actual"][rows]
     lick = np.where(actual == "right", 1, -1).astype(np.int8)
     known = np.isin(actual, ("left", "right"))
-    cut = t["t_go"][rows] - SPAN_S
-    n_base = round(SPAN_S / BASE_BIN_S)
+    cut = t["t_go"][rows] - span_s
+    n_base = round(span_s / BASE_BIN_S)
     counts = analysis_set.base_counts(session, rows, cut, n_base, BASE_BIN_S)
     present = analysis_set.recording(session, rows)
     per = round(st.bin_s / BASE_BIN_S)
     starts: Array = np.arange(n_base // per, dtype=float) * st.bin_s
-    window = (starts >= SPAN_S - st.window_s - 1e-9) & (starts + st.bin_s <= SPAN_S + 1e-9)
-    end = (starts >= SPAN_S - st.end_s - 1e-9) & (starts + st.bin_s <= SPAN_S + 1e-9)
-    seed = reading.seed_of(DATASET, sid, "training")
+    window = (starts >= span_s - st.window_s - 1e-9) & (starts + st.bin_s <= span_s + 1e-9)
+    end = (starts >= span_s - st.end_s - 1e-9) & (starts + st.bin_s <= span_s + 1e-9)
+    seed = reading.seed_of(dataset, sid, "training")
     train = projection.split(lick, known, st.train_fraction, seed)
     others = np.setdiff1d(np.flatnonzero(known), train)
     rates, binned = _rates(counts, present, st)
@@ -167,12 +175,12 @@ def plan_instrument(session: Session, rows: npt.NDArray[np.int64]) -> reading.In
     if isinstance(projected, str):
         return f"Route A's {projected}"
     _, z, _ = projected
-    cols = np.flatnonzero(starts + st.bin_s <= SPAN_S + 1e-9)
+    cols = np.flatnonzero(starts + st.bin_s <= span_s + 1e-9)
     curves = tuning_curves(binned, z, train, cols, present, bin_s=st.bin_s)
     loglik = log_likelihoods(curves, binned, present, st.bin_s)
     ml, scale = _rescale(tuned.ml_decode(curves, loglik), end, lick, train)
     return reading.Instrument(
-        sid, rows, lick, train, others, curves, scale, ml, loglik, starts, window, end, SPAN_S, seed
+        sid, rows, lick, train, others, curves, scale, ml, loglik, starts, window, end, span_s, seed
     )
 
 
