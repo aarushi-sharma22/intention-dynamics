@@ -113,6 +113,26 @@ def half_rows(
     return rows, codes[rows], removed
 
 
+def mini_share(session: Session) -> tuple[float, str]:
+    """The share of a Full pulse's push a Mini one takes in the session, by measured power: the
+    Mini distractors' power over the session's Full distractors' or, when it has none, over its
+    instruction pulse's, which the paper sets a weak distractor against (T-F03, D-189). A session
+    without a Mini trial keeps the toy's share, unused."""
+    t = session.trials
+    codes = np.array([class_of(str(x)) for x in t["perturbation_label_raw"]])
+    power = np.asarray(t["perturbation_power"], dtype=float)
+    mini = power[np.isin(codes, (2, 4)) & np.isfinite(power)]
+    if not mini.size:
+        return fk.MINI, "no Mini trial"
+    full = power[np.isin(codes, (1, 3)) & np.isfinite(power)]
+    if full.size:
+        return float(np.median(mini) / np.median(full)), "Full distractors"
+    stimulus = finkelstein2021.instruction_power(session.sidecar.source_files[0].path)
+    if stimulus is None:
+        raise ValueError(f"{session.sidecar.session_id}: no Full pulse to set Mini against")
+    return float(np.median(mini) / stimulus), "instruction"
+
+
 def delay_columns(inst: reading.Instrument) -> npt.NDArray[np.int64]:
     """The delay's 50 ms bins, from the delay's start to the go cue."""
     starts = inst.starts
@@ -140,6 +160,7 @@ def prepare(session: Session, halves: dict[int, str]) -> Prepared:
     t = session.trials
     rows, removed_plain = reading.finkelstein_rows(session)
     fit_rows, fit_codes, removed_fit = half_rows(session, halves, "fit")
+    share, reference = mini_share(session)
     record: dict[str, Any] = {
         "session": sid,
         "units": len(session.units),
@@ -148,6 +169,8 @@ def prepare(session: Session, halves: dict[int, str]) -> Prepared:
             "fit": sum(h == "fit" for h in halves.values()),
             "score": sum(h == "score" for h in halves.values()),
         },
+        "mini_share": share,
+        "mini_reference": reference,
         "trial_ids": {
             "plain": t["trial_id"][rows].astype(int).tolist(),
             "fit": t["trial_id"][fit_rows].astype(int).tolist(),
@@ -183,7 +206,7 @@ def prepare(session: Session, halves: dict[int, str]) -> Prepared:
     emissions = np.concatenate([plain, distractor])
     codes = np.concatenate([np.zeros(inst.others.size, dtype=np.int8), fit_codes])
     empty = (np.zeros((0, cols.size, grid.size), dtype=np.float32), np.zeros(0, dtype=np.int8))
-    trials = fp.Session(sid, grid, float(lags["sigma"]), (emissions, codes), empty, {})
+    trials = fp.Session(sid, grid, float(lags["sigma"]), (emissions, codes), empty, {}, share)
     record |= {
         "failure": "",
         "fit_half": int(fit_rows.size),
@@ -273,6 +296,7 @@ def score_session(
         prepared.trials.fit,
         (emissions, codes),
         {},
+        prepared.trials.mini,
     )
     lo, hi = pooled["range"]
     scores = {
@@ -335,6 +359,22 @@ def posterior_at(emissions: npt.NDArray[np.floating[Any]], chain: list[Array], u
     return out
 
 
+def plan_boundary(info: dict[str, Any], lo: float, hi: float) -> float | None:
+    """The fitted drift's unstable point between the plan wells (D-189): its stable points
+    nearest -1 and +1, where the rescaled coordinate puts the training trials' ends, and the
+    unstable point between them, the one nearest zero when there are more. None when the fit
+    holds no such pair."""
+    model = filtered.spline_model(np.asarray(info["beta"], dtype=float), lo, hi)
+    points = filtered.fixed_points(model, lo, hi)
+    stable, unstable = points["both stable"], points["both unstable"]
+    if len(stable) < 2:
+        return None
+    left = min(stable, key=lambda z: abs(z + 1.0))
+    right = min(stable, key=lambda z: abs(z - 1.0))
+    between = [u for u in unstable if left < u < right]
+    return min(between, key=abs) if left < right and between else None
+
+
 def predicted_right(
     session: fp.Session,
     codes: npt.NDArray[np.int8],
@@ -344,14 +384,15 @@ def predicted_right(
     lo: float,
     hi: float,
     latency: float,
+    boundary: float,
     seed: int,
 ) -> dict[str, list[float]]:
     """The gate form's predicted chance of a right lick for each of a session's score-half
     lick-left distractor trials, by onset: ``DRAWS`` starts drawn from the trial's filtered
     posterior at its pulse's onset, run by Euler at 1 ms under the fitted drift, the fitted gain's
     push over the pulse and the session's sigma to the go cue plus ``latency``, held at the
-    grid's ends, where the filter puts the mass beyond them, the side read at zero in the
-    rescaled coordinate. Reads no outcome."""
+    grid's ends, where the filter puts the mass beyond them, the side read at ``boundary``, the
+    fitted drift's unstable point between the plan wells (``plan_boundary``). Reads no outcome."""
     p = fp.unpack("gate", _form_x(gate, "gate"))
     f = _drift(gate, lo, hi)
     grid = session.grid
@@ -369,7 +410,7 @@ def predicted_right(
         post = posterior_at(emissions[mine], chain, upto)
         middle = at + fk.PULSE_S / 2
         gain = p.gain[0] + (p.gain[1] - p.gain[0]) * middle / DELAY_S
-        push = gain * (fk.MINI if pulse == "Mini" else 1.0)
+        push = gain * (session.mini if pulse == "Mini" else 1.0)
         steps = round((DELAY_S - at + latency) / ENGINE_DT_S)
         pulse_steps = round(fk.PULSE_S / ENGINE_DT_S)
         for row in post:
@@ -378,5 +419,5 @@ def predicted_right(
             for j in range(steps):
                 z = z + (f(z) + (push if j < pulse_steps else 0.0)) * ENGINE_DT_S + kicks[j]
                 z = np.clip(z, grid[0], grid[-1])
-            out[onset].append(float(np.mean(z >= 0.0)))
+            out[onset].append(float(np.mean(z >= boundary)))
     return out

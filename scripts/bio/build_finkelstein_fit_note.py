@@ -26,6 +26,30 @@ def _f(v: Any, digits: int = 3) -> str:
     return "none" if v is None else f"{v:.{digits}f}"
 
 
+def _share(s: dict[str, Any]) -> str:
+    if s.get("mini_reference") in (None, "no Mini trial"):
+        return "none"
+    return f"{s['mini_share']:.3f}"
+
+
+def _mini_sentence(fitted: list[dict[str, Any]]) -> str:
+    """The Mini shares' range and what each was set against (D-189)."""
+    if "mini_share" not in fitted[0]:
+        return "A Mini pulse takes half a Full one's push."
+    used = [s for s in fitted if s["mini_reference"] != "no Mini trial"]
+    by = {
+        ref: sum(s["mini_reference"] == ref for s in used)
+        for ref in ("Full distractors", "instruction")
+    }
+    shares = [s["mini_share"] for s in used]
+    return (
+        f"A Mini pulse takes {min(shares):.3f} to {max(shares):.3f} of a Full one's push, by its "
+        f"session's measured power, set against the session's Full distractors in "
+        f"{by['Full distractors']} sessions and against its instruction pulse in "
+        f"{by['instruction']} (D-189). {len(fitted) - len(used)} sessions hold no Mini trial."
+    )
+
+
 def main() -> int:
     with gzip.open(OUT / "runs" / "finkelstein_fit.json.gz", "rt", encoding="utf-8") as fh:
         run = json.load(fh)
@@ -71,9 +95,10 @@ def main() -> int:
             for form, f in fits.items()
         ],
         "",
-        "The gain is in the rescaled units of the coordinate per second, on a Full pulse, a Mini "
-        "one taking half. The likelihoods are on the fit half, where every form was fitted, so a "
-        "difference here is not a held-out margin.",
+        "The gain is in the rescaled units of the coordinate per second, on a Full pulse. "
+        + _mini_sentence(fitted)
+        + " The likelihoods are on the fit half, where every form was fitted, so a difference "
+        "here is not a held-out margin.",
         "",
         "## By session",
         "",
@@ -87,13 +112,13 @@ def main() -> int:
             else "No session is flagged noise-unreliable."
         ),
         "",
-        "| session | plain trials | training | drift trials | sigma | R | ratio | fit half | "
-        + " | ".join(classes)
-        + " |",
-        "|---|---|---|---|---|---|---|---|" + "---|" * len(classes),
+        "| session | plain trials | training | drift trials | sigma | R | ratio | Mini share | "
+        "fit half | " + " | ".join(classes) + " |",
+        "|---|---|---|---|---|---|---|---|---|" + "---|" * len(classes),
         *[
             f"| {s['session']} | {s['plain']} | {s['training']} | {s['drift_trials']} | "
-            f"{_f(s['sigma'])} | {_f(s['R'], 4)} | {_f(s['ratio'], 1)} | {s['fit_half']} | "
+            f"{_f(s['sigma'])} | {_f(s['R'], 4)} | {_f(s['ratio'], 1)} | {_share(s)} | "
+            f"{s['fit_half']} | "
             + " | ".join(str(s["fit_half_by_class"][c]) for c in classes)
             + " |"
             for s in fitted

@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from intention.bio.data import finkelstein2021
 from intention.bio.fit import finkelstein as fz
 from intention.bio.toy.routes import filtered, tuned
 from intention.bio.toy.v2 import finkelstein_path as fp
@@ -121,9 +122,72 @@ def test_the_prediction_follows_the_push() -> None:
     def share(gain: float) -> float:
         gate = {"beta": beta.tolist(), "ratio": 1.0, "gain": [gain, gain]}
         got = fz.predicted_right(
-            session, codes, emissions, gate, lo=-2.0, hi=2.0, latency=0.0, seed=1
+            session, codes, emissions, gate, lo=-2.0, hi=2.0, latency=0.0, boundary=0.0, seed=1
         )
         return got["early"][0]
 
     assert share(0.0) < 0.05
     assert share(20.0) > 0.95
+
+
+def _powered(kinds: list[tuple[str, float]], source: str = "finkelstein2021/s.nwb") -> Any:
+    trials = np.array(
+        kinds, dtype=[("perturbation_label_raw", "<U24"), ("perturbation_power", "<f8")]
+    )
+    sidecar = SimpleNamespace(session_id="s", source_files=[SimpleNamespace(path=source)])
+    return SimpleNamespace(sidecar=sidecar, trials=trials)
+
+
+def test_mini_is_set_against_the_session_s_full_or_its_instruction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    both = _powered([("", np.nan), ("l_-1.6Full", 2.25), ("r_-0.8Mini", 0.75)])
+    share, reference = fz.mini_share(both)
+    assert share == pytest.approx(1 / 3) and reference == "Full distractors"
+    monkeypatch.setattr(finkelstein2021, "instruction_power", lambda path: 3.0)
+    alone = _powered([("", np.nan), ("l_-1.6Mini", 1.5)])
+    share, reference = fz.mini_share(alone)
+    assert share == pytest.approx(0.5) and reference == "instruction"
+    assert fz.mini_share(_powered([("l_-0.8Full", 2.25)]))[1] == "no Mini trial"
+
+
+def test_the_side_is_read_at_the_unstable_point_between_the_plan_wells() -> None:
+    beta = filtered._nearest(
+        lambda z: -(z + 1.0) * (z - 0.1) * (z - 1.0), -2.0, 2.0, fp.COEFFICIENTS
+    )
+    got = fz.plan_boundary({"beta": beta.tolist()}, -2.0, 2.0)
+    assert got is not None and abs(got - 0.1) < 0.05
+    line = filtered._nearest(lambda z: -z, -2.0, 2.0, fp.COEFFICIENTS)
+    assert fz.plan_boundary({"beta": line.tolist()}, -2.0, 2.0) is None
+
+
+def test_the_gate_s_gain_stays_non_negative_under_d189() -> None:
+    rng = np.random.default_rng(7)
+    grid = np.linspace(-2.0, 2.0, 21)
+    emissions = rng.normal(size=(6, 8, grid.size)).astype(np.float32)
+    code = np.array([1, 1, 3, 3, 0, 0], dtype=np.int8)
+    session = fp.Session("s", grid, 0.7, (emissions, code), (emissions, code), {})
+    start = fp.Params(np.linspace(1.0, -1.0, fp.COEFFICIENTS), 0.0, (0.0, 0.0))
+    for form in ("gate", "both"):
+        p, _ = fp.fit(form, [session], start, lo=-1.5, hi=1.5, max_evaluations=80)
+        assert min(p.gain) >= 0.0
+
+
+def test_the_instruction_power_is_read_from_the_lick_right_plain_trials(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import h5py  # noqa: PLC0415
+
+    relative = "finkelstein2021/sub-1/sub-1_ses-20170101_behavior+ecephys+ogen.nwb"
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    with h5py.File(path, "w") as f:
+        t = f.create_group("intervals/trials")
+        t["start_time"] = np.array([0.0, 10.0, 20.0, 30.0])
+        t["stop_time"] = np.array([9.0, 19.0, 29.0, 39.0])
+        t["trial_type_name"] = np.array([b"r", b"l", b"r_-0.8Mini", b"r"])
+        light = f.create_group("acquisition/PhotostimEvents")
+        light["photostim_start_times/timestamps"] = np.array([1.0, 21.0, 23.0, 31.0])
+        light["photostim_start_times/data"] = np.array([2.25, 2.25, 0.75, 2.25])
+    monkeypatch.setattr(finkelstein2021, "require_verified", lambda *a, **k: None)
+    assert finkelstein2021.instruction_power(relative, raw_root=tmp_path) == 2.25
