@@ -4,6 +4,8 @@ Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.p
 
 Kept memory at the lick is 61.0% to 74.7% and passes its floor on 0 of the 20 landscapes, 0 of them plausible. No landscape keeps memory at any h, which says the read sigma is not the ball's noise, a question about the noise estimator before it is one about the toy, and the work stops here (D-180).
 
+On the static wells kept memory is 74.7%, 70.6%, 68.7%, 61.1% at h 1, 2, 4, 8. The true sigma that matches the read rises with the barrier, 1.22 to 2.18 times the session's, while the ball's own multi-lag sigma in the delay's last 600 ms falls, 0.73 to 0.42 of the true sigma that drives it. A taller barrier holds the ball closer inside its well, so the same read sigma takes more driving noise, which carries the ball over the barrier more often.
+
 | landscape | twins | true sigma over the session's, median | read sigma over the session's | R reached over target | k - k_blur | kept memory | plausible |
 |---|---|---|---|---|---|---|---|
 | h 1, static | 49 | 1.22 | 1.002 | 1.008 | 0.144 | 74.7% | no |
