@@ -1105,6 +1105,158 @@ def h_report(
     print("\n".join(lines[:6]))
 
 
+# --- D-182: the read sigma taken apart at h 1 static, and a spread of ramps injected ----------
+
+
+def _decompose_job(job: tuple[str, bool]) -> dict[str, Any]:
+    session, ramp = job
+    all_twins, _, latency, _ = sweep_twins()
+    twin = next(t for t in all_twins if t.session == session)
+    x = next(
+        r
+        for r in read("h_calibrate")["records"]
+        if r["twin"] == session and r["h"] == 1.0 and r["ratio"] == 1.0
+    )
+    return fk.decomposition(
+        replace(twin, sigma=x["sigma_true"]),
+        fk.wells_at(1.0, 1.0),
+        fk.config(),
+        latency[session],
+        lam=x["lam"],
+        ramp=ramp,
+    )
+
+
+def _variance(fit: dict[str, Any]) -> float:
+    """The straight line's sigma squared, its slope per second."""
+    return float(fit["line_slope"]) / ss.SETTINGS.bin_s
+
+
+def _med(values: Sequence[float | None]) -> float | None:
+    v = [x for x in values if x is not None]
+    return float(np.median(v)) if v else None
+
+
+def _decompose_summary(records: list[dict[str, Any]], ramp: bool) -> dict[str, Any]:
+    mine = [r for r in records if r["ramp"] == ramp and not r["failure"]]
+    read_v = [_variance(r["read"]) for r in mine]
+    parts = {
+        "inside a well": [_variance(r["within"]) for r in mine],
+        "crossings": [_variance(r["ball"]) - _variance(r["within"]) for r in mine],
+        "decode error": [_variance(r["read"]) - _variance(r["ball"]) for r in mine],
+    }
+    out: dict[str, Any] = {
+        "twins": len(mine),
+        "crossing_share": _med([r["crossing_share"] for r in mine]),
+        "sigma_true": _med([r["sigma_true_rescaled"] for r in mine]),
+        "expected_quadratic": _med([r["expected_quadratic"] for r in mine]),
+        "read_variance": _med(read_v),
+        "parts": {k: _med(v) for k, v in parts.items()},
+        "shares": {
+            k: _med([p / q for p, q in zip(v, read_v, strict=True) if q > 0])
+            for k, v in parts.items()
+        },
+    }
+    for name in ("read", "ball", "within", "seen"):
+        fits = [r[name] for r in mine]
+        out[name] = {
+            "sigma_line": _med([f["sigma_line"] for f in fits]),
+            "sigma_linear": _med([f["sigma_linear"] for f in fits]),
+            "quadratic": _med([f["quadratic"] for f in fits]),
+            "above_zero": sum(f["interval"][0] > 0 for f in fits),
+            "below_zero": sum(f["interval"][1] < 0 for f in fits),
+            "linear_not_positive": sum(f["sigma_linear"] is None for f in fits),
+        }
+    return out
+
+
+def stage_decompose(args: argparse.Namespace, commit: str) -> None:
+    """D-182's toy run: every twin at h 1 static, without and with the spread of ramps."""
+    names = [t.session for t in sweep_twins()[0]]
+    jobs = [(n, ramp) for ramp in (False, True) for n in names]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        records = list(pool.map(_decompose_job, jobs))
+    summaries = {
+        "none": _decompose_summary(records, False),
+        "ramp": _decompose_summary(records, True),
+    }
+    write(
+        "decompose",
+        {"ramp_lag_s": fk.RAMP_LAG_S, "summaries": summaries, "records": records},
+        commit,
+    )
+    decompose_report(summaries, records, commit)
+
+
+def decompose_report(
+    summaries: dict[str, dict[str, Any]], records: list[dict[str, Any]], commit: str
+) -> None:
+    plain, ramp = summaries["none"], summaries["ramp"]
+    failed = sorted({r["twin"] for r in records if r["failure"]})
+
+    def row(label: str, s: dict[str, Any], name: str) -> str:
+        f = s[name]
+        return (
+            f"| {label} | {_f3(f['sigma_line'])} | {_f3(f['sigma_linear'])} | "
+            f"{_f5(f['quadratic'])} | {f['above_zero']} | {f['below_zero']} | "
+            f"{f['linear_not_positive']} |"
+        )
+
+    lines = [
+        "# The Finkelstein toy twins: the read sigma taken apart (D-182)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-182 (#202), on every twin at h 1 static, its true sigma and knob "
+        "as D-180's calibration set them. Every line is the multi-lag line on the drift trials' "
+        "last 600 ms, lags 1 to 8, beside D-182's quadratic fit, in the decode's rescaled units. "
+        "The read is the decode's line, the registered read sigma. The ball is the same line on "
+        "the ball's own binned positions, rescaled as the decode is. Inside a well is the "
+        "ball's line on the drift trials that keep one sign through the window, so crossings "
+        "are the ball's variance less that, and decode error the read's less the ball's, each a "
+        "difference of slopes and not a clean split, since the trials that stay are the calmer "
+        "ones. "
+        + (f"Twins without a decode: {', '.join(failed)}. " if failed else "")
+        + f"{plain['twins']} twins.",
+        "",
+        "## Without a ramp",
+        "",
+        f"The median true sigma in rescaled units is {_f3(plain['sigma_true'])}, and the median "
+        f"share of drift trials that cross the barrier in the window is "
+        f"{100 * plain['crossing_share']:.0f}%. The median read variance per second, sigma "
+        f"squared, is {_f3(plain['read_variance'])}, and as a share of each twin's read: "
+        + ", ".join(f"{k} {_f3(v)}" for k, v in plain["shares"].items())
+        + " (medians, so they need not sum to 1).",
+        "",
+        "## With a spread of ramps",
+        "",
+        "Each trial's cells read the ball plus a ramp from the window's start, its velocity "
+        "drawn from a normal whose standard deviation is the twin's true sigma over the square "
+        f"root of {fk.RAMP_LAG_S:g} s, so that at lag 8 the ramp adds as much variance as the "
+        "noise driving the ball. The ball itself is unchanged. Seen is the line on the positions "
+        "the cells read, the ball plus its ramp, before the decode. The quadratic term the ramp "
+        f"puts there is known, median {_f5(ramp['expected_quadratic'])} per lag squared.",
+        "",
+        "| line | sigma, straight line, median | sigma, linear term, median | quadratic, median "
+        "| quadratic above zero | below zero | linear term not positive |",
+        "|---|---|---|---|---|---|---|",
+        row("ball, no ramp", plain, "ball"),
+        row("read, no ramp", plain, "read"),
+        row("seen, ramp", ramp, "seen"),
+        row("read, ramp", ramp, "read"),
+        "",
+    ]
+    (OUT / "toy_finkelstein_decompose.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[4:]))
+
+
+def _f3(v: float | None) -> str:
+    return "none" if v is None else f"{v:.3f}"
+
+
+def _f5(v: float | None) -> str:
+    return "none" if v is None else f"{v:.5f}"
+
+
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
 
 #: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
@@ -1360,6 +1512,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "h-calibrate": stage_h_calibrate,
     "h-realism": stage_h_realism,
     "h-report": stage_h_report,
+    "decompose": stage_decompose,
 }
 
 

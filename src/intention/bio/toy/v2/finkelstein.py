@@ -513,3 +513,84 @@ def knob_and_sigma(
         "correct": best["correct"],
         "tried": tried,
     }
+
+
+# --- D-182: the read sigma taken apart, and a spread of ramps injected ----------------------------
+
+#: The ramp's spread (D-182): each trial's ramp is a constant velocity drawn from a normal whose
+#: standard deviation is the twin's true sigma over the square root of 0.4 s, so that at lag 8,
+#: 0.4 s, it adds as much variance as the noise that drives the ball.
+RAMP_LAG_S = 0.4
+
+
+def decomposition(
+    twin: Twin, landscape: Landscape, cfg: ToyConfig, latency: float, *, lam: float, ramp: bool
+) -> dict[str, Any]:
+    """D-182 at one twin and knob ``lam``: the read sigma, the multi-lag line of the decode,
+    beside the same line on the ball's own binned positions, rescaled as the decode is, over
+    every drift trial and over the drift trials that stay inside one well through the window,
+    so that the read splits into movement inside a well, crossings and decode error. With
+    ``ramp`` the cells read the ball plus a ramp from the window's start, each trial's at its own
+    velocity, the ball itself unchanged, and the line on those positions is given too. Each line
+    comes with D-182's quadratic fit (``projection.multi_lag_curvature``)."""
+    st = ss.SETTINGS
+    seeds = {tag: ss.seed_of(twin.session, tag) for tag in ss.TAGS}
+    side, site = ss.layout(twin, seeds["layout"], {})
+    z = ss.ball(
+        landscape,
+        at_lick(TIMING, latency),
+        side,
+        site,
+        twin.sigma,
+        push=None,
+        seed=seeds["ball"],
+        config=cfg,
+    )
+    correct = np.where(z[:, -1] >= 0, 1, -1) == side
+    z = np.asarray(z[:, : round(TIMING.go / ss.DT_S) + 1], dtype=float)
+    t = np.arange(z.shape[1], dtype=float) * ss.DT_S
+    spread = twin.sigma / np.sqrt(RAMP_LAG_S) if ramp else 0.0
+    velocity = np.random.default_rng(ss.seed_of(twin.session, "ramp")).normal(0.0, 1.0, side.size)
+    seen = z + spread * velocity[:, None] * np.clip(t - (TIMING.go - st.window_s), 0.0, None)
+    cells = ss.knob(ss.draw(cfg, twin.units, seeds["cells"]), lam)
+    left = ss.hemispheres(twin.units, twin.left_share)
+    base = ss.counts(cells, seen, left, site, TIMING.light())
+    dec = ss.decode(
+        base,
+        side,
+        correct,
+        np.zeros(side.size, dtype=bool),
+        go=TIMING.go,
+        split_seed=seeds["training"],
+    )
+    if isinstance(dec, str):
+        return {"twin": twin.session, "ramp": ramp, "failure": dec}
+    ball, (m_right, m_left) = ss._rescale(
+        score.binned_truth(z, st.bin_s, ss.DT_S), dec.end, side, dec.train
+    )
+    seen_binned = (2.0 * score.binned_truth(seen, st.bin_s, ss.DT_S) - (m_right + m_left)) / (
+        m_right - m_left
+    )
+    scale = 2.0 / (m_right - m_left)
+    usable = projection.fitting_bins(dec.z.shape, dec.drift_trials, dec.window, dec.starts, None)
+    signs = np.sign(ball[np.ix_(dec.drift_trials, np.flatnonzero(dec.window))])
+    stay = dec.drift_trials[np.all(signs == signs[:, :1], axis=1)]
+    inside = projection.fitting_bins(dec.z.shape, stay, dec.window, dec.starts, None)
+    seed = ss.seed_of(twin.session, "curvature", ramp)
+
+    def fit(x: Array, mask: npt.NDArray[np.bool_]) -> dict[str, Any]:
+        return projection.multi_lag_curvature(x, mask, bin_s=st.bin_s, seed=seed)
+
+    return {
+        "twin": twin.session,
+        "ramp": ramp,
+        "failure": "",
+        "sigma_true_rescaled": twin.sigma * scale,
+        "ramp_sd_rescaled": spread * scale,
+        "expected_quadratic": (spread * scale * st.bin_s) ** 2,
+        "crossing_share": 1.0 - stay.size / dec.drift_trials.size,
+        "read": fit(dec.z, usable),
+        "ball": fit(ball, usable),
+        "within": fit(ball, inside),
+        "seen": fit(seen_binned, usable),
+    }
