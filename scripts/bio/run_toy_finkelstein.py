@@ -1518,6 +1518,44 @@ def stage_store_realism(args: argparse.Namespace, commit: str) -> None:
     store_sweep_report(rows, truths, middle, commit)
 
 
+def _store_finding(rows: list[dict[str, Any]]) -> list[str]:
+    """The finding of the sweep (D-179, D-185), in its own paragraph, as a finding about the model
+    on the toy and not about mice, its numbers from the rows."""
+    static = next(x for x in rows if x["ratio"] == 1.0)
+    gate = max((c for c in static["cells"] if c["gain"] < 1.0), key=lambda c: c["fall"])
+    depth = [c for x in rows if x["ratio"] > 1.0 for c in x["cells"]]
+    rises = [-c["fall"] for c in depth]
+    return [
+        "## The finding",
+        "",
+        "On Chen's fitted store, each twin's true sigma its session's read sigma, only a push "
+        "whose gain falls through the delay reproduces S5's fall. At gain ratio "
+        f"{_label('gate', gate['gain'])} and {gate['strength']:g} times the cue the flip share "
+        f"falls {gate['fall']:.1f} points, from {100 * gate['early']:.1f}% at the early "
+        f"distractor to {100 * gate['late']:.1f}% at the late, against S5's 64% to 40%. "
+        "Deepening the store never does: at every depth ratio from "
+        f"{min(x['ratio'] for x in rows if x['ratio'] > 1.0):g} to "
+        f"{max(x['ratio'] for x in rows):g} and every push "
+        + (
+            f"the flip share rises from early to late, by {min(rises):.1f} to {max(rises):.1f} "
+            "points, much as on the static store at a constant gain."
+            if min(rises) > 0
+            else f"the change from early to late runs from {-max(rises):+.1f} to "
+            f"{-min(rises):+.1f} points."
+        )
+        + " This is a finding about the model on the toy and not about mice: in this engine, on "
+        "this landscape, the distractor's fall comes from the push's gain and not from the "
+        "landscape's depth.",
+        "",
+    ]
+
+
+def stage_store_report(args: argparse.Namespace, commit: str) -> None:
+    """The store sweep's report rebuilt from its record, at the commit that built the record."""
+    rec = read("store_realism")
+    store_sweep_report(rec["landscapes"], rec["truths"], rec["middle"], rec["revision"])
+
+
 def store_sweep_report(
     rows: list[dict[str, Any]], truths: dict[str, Any], middle: list[float], commit: str
 ) -> None:
@@ -1568,6 +1606,7 @@ def store_sweep_report(
             for x in rows
         ],
         "",
+        *_store_finding(rows),
         "## The flips, against S5's 24-point fall",
         "",
         "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
@@ -1588,22 +1627,46 @@ def store_sweep_report(
 
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
 
-#: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
-SIZES = (12, 24, 36)
+#: The twins the size curve refits at, each a nested draw, with a recorded seed, from the twins
+#: that have a path session under the truth, 32 on the store's gate truth (D-185).
+SIZES = (8, 16, 24)
 
 
-#: Where the path test's truths come from: D-183's sweep on Chen's store, after D-180's h grid
-#: gave none.
-TRUTH_GRID = "store_realism"
+#: D-179's truths as D-185 fixes them on Chen's store: the gate truth static with the push's gain
+#: falling to 1/10 at 1 times the cue, and the depth truth at depth ratio 10 with a constant gain
+#: at 1 times the cue, the largest plausible deepening and not a match to S5's fall.
+TRUTH_CELLS: dict[str, dict[str, Any]] = {
+    "gate": {
+        "form": "store",
+        "h": fk.FLAT_SHAPE["h"],
+        "ratio": 1.0,
+        "gain": 1 / 10,
+        "strength": 1.0,
+    },
+    "depth": {
+        "form": "store",
+        "h": fk.FLAT_SHAPE["h"],
+        "ratio": 10.0,
+        "gain": 1.0,
+        "strength": 1.0,
+    },
+}
 
 
 def truth_of(name: str) -> tuple[dict[str, Any], fp.Truth]:
-    """The truth ``name`` as the grid of ``TRUTH_GRID`` chose it, its cell and the truth."""
-    t = read(TRUTH_GRID)["truths"][name]
-    if t is None:
-        raise SystemExit(f"{TRUTH_GRID} has no plausible {name} cell of S5's order")
-    land = landscape_of(t.get("form", "flat"), t["ratio"], t["h"])
-    return t, fp.Truth(name, land, t["strength"], t["gain"])
+    """The truth ``name`` of D-185, its cell with its flips from the store sweep's record, and
+    the truth."""
+    cell = dict(TRUTH_CELLS[name])
+    for x in read("store_realism")["landscapes"]:
+        for c in x["cells"]:
+            if (x["ratio"], c["gain"], c["strength"]) == (
+                cell["ratio"],
+                cell["gain"],
+                cell["strength"],
+            ):
+                cell |= {k: c[k] for k in ("fall", "two_se", "early", "late")}
+    land = landscape_of(cell["form"], cell["ratio"], cell["h"])
+    return cell, fp.Truth(name, land, cell["strength"], cell["gain"])
 
 
 def truth_records(cell: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1675,13 +1738,14 @@ def stage_path_time(args: argparse.Namespace, commit: str) -> None:
 
 
 def _path_fit_job(
-    job: tuple[str, str, tuple[str, ...] | None, dict[str, Any] | None],
+    job: tuple[str, str, int | None, dict[str, Any] | None],
 ) -> dict[str, Any]:
-    """One form fitted on the fit halves of the twins ``names`` (all when None) under one truth,
-    from ``x0`` or, for neither, from the line, then scored on each twin's score half."""
-    name, form, names, x0 = job
+    """One form fitted on the fit halves of the first ``size`` twins of the size curve's order
+    that have a session under one truth (all when None), from ``x0`` or, for neither, from the
+    line, then scored on each twin's score half."""
+    name, form, size, x0 = job
     sessions, _ = path_sessions(name)
-    mine = [s for s in sessions if names is None or s.name in names]
+    mine = list(sessions) if size is None else drawn(sessions, size)
     lo, hi = fp.span(mine)
     if x0 is None:
         begin = fp.start(lo, hi)
@@ -1705,13 +1769,22 @@ def _path_fit_job(
     }
 
 
+def drawn(sessions: Sequence[fp.Session], size: int) -> list[fp.Session]:
+    """The first ``size`` sessions in the size curve's order, one seeded permutation of every
+    twin, so that the draws nest."""
+    names = [t.session for t in sweep_twins()[0]]
+    order = np.random.default_rng(ss.seed_of("finkelstein path sizes")).permutation(len(names))
+    rank = {names[i]: k for k, i in enumerate(order)}
+    return sorted(sessions, key=lambda s: rank[s.name])[:size]
+
+
 def _both_start(fits: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """The both form's start: the better fitting of depth and gate, so that it begins no worse."""
     return max((fits["depth"], fits["gate"]), key=lambda f: f["log_likelihood"])
 
 
 def path_fits(
-    truths: Sequence[str], draws: Sequence[tuple[str, ...] | None], jobs: int
+    truths: Sequence[str], draws: Sequence[int | None], jobs: int
 ) -> list[dict[str, dict[str, Any]]]:
     """Every truth's four forms on every draw of twins, neither first, then depth and gate from
     it, then both from the better of the two."""
@@ -1808,21 +1881,21 @@ def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
 
 
 def stage_path_size(args: argparse.Namespace, commit: str) -> None:
-    """The size curve: the four forms refitted on nested draws of 12, 24 and 36 twins."""
-    order = [t.session for t in sweep_twins()[0]]
-    order = [
-        order[i]
-        for i in np.random.default_rng(ss.seed_of("finkelstein path sizes")).permutation(len(order))
-    ]
-    draws = [tuple(order[:n]) for n in SIZES]
-    fits = path_fits(("gate", "depth"), draws, args.jobs)
+    """The size curve: the four forms refitted on nested draws of 8, 16 and 24 twins of each
+    truth's sessions, after the pass conditions passed (D-181)."""
+    if not read("path_pass")["pass"]["all"]:
+        raise SystemExit("the pass conditions failed, so the size curve does not run (D-181)")
+    fits = path_fits(("gate", "depth"), list(SIZES), args.jobs)
     summaries = [_summary(f) for f in fits]
     write(
         "path_size",
         {
             "truths": {t: truth_of(t)[0] for t in ("gate", "depth")},
             "sizes": SIZES,
-            "draws": draws,
+            "draws": {
+                s["truth"] + f" {s['twins']}": sorted(x for x in fits[k]["neither"]["scored"])
+                for k, s in enumerate(summaries)
+            },
             "summaries": summaries,
         },
         commit,
@@ -1835,6 +1908,103 @@ def stage_path_size(args: argparse.Namespace, commit: str) -> None:
             for form in fp.FORMS[1:]
         )
         print(f"{s['truth']} truth, {s['twins']} twins: {line}")
+
+
+def _margin_cells(m: dict[str, Any]) -> str:
+    return (
+        f"{m['raw']:+.1f} | {m['penalty']:.0f} | {m['margin']:+.1f} | "
+        f"{m['interval'][0]:+.1f} to {m['interval'][1]:+.1f}"
+    )
+
+
+def stage_path_report(args: argparse.Namespace, commit: str) -> None:
+    """The path test's report from its records: the pass conditions, every form's margin over
+    neither on each truth's twins, the fitted depth and gain, and the size curve once run."""
+    rec = read("path_pass")
+    size = read("path_size") if (RUNS / "toy_finkelstein_path_size.json.gz").exists() else None
+    lines = [
+        "# The Finkelstein toy twins: the path test (D-179, D-185)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{rec['revision'][:7]} under D-179 as D-185 amends it, with D-181's settings (#202). "
+        "Four engine forms are fitted through the grid filter on the twins' fit halves and "
+        "scored on their score halves, on Chen's fitted store with each twin's true sigma its "
+        "session's read sigma (D-184). Each form's margin is its score-half log-likelihood over "
+        "neither's, summed over twins, less its added parameters, with a 95% percentile interval "
+        "over 1,000 resamples of twins, the fit held fixed.",
+        "",
+    ]
+    for name, cell in rec["truths"].items():
+        s = rec["summaries"][name]
+        lo, hi = s["fits"]["neither"]["range"]
+        v2 = rec["v2_range"][name]
+        kind = (
+            f"static with the push's gain falling to {_label('gate', cell['gain'])}"
+            if cell["ratio"] == 1.0
+            else f"at depth ratio {cell['ratio']:g} with a constant gain"
+        )
+        lines += [
+            f"## The {name} truth",
+            "",
+            f"Chen's store, {kind}, at {cell['strength']:g} times the cue, its flip share "
+            f"{100 * cell['early']:.1f}% at the early distractor and {100 * cell['late']:.1f}% "
+            f"at the late. {s['twins']} twins have a path session, "
+            f"{len(rec['failed'][name])} dropped under D-123 since their session gives no "
+            f"sigma (D-181). The spline's range is {lo:.2f} to {hi:.2f}, the 5th to 95th "
+            f"percentile, where v2's 1st to 99th would give {v2[0]:.2f} to {v2[1]:.2f}.",
+            "",
+            "| form | over neither, raw | penalty | margin | 95% interval |",
+            "|---|---|---|---|---|",
+            *[f"| {form} | {_margin_cells(s['margins'][form])} |" for form in fp.FORMS[1:]],
+            "",
+            "| form | fit log-likelihood | evaluations | converged | depth ratio | gain at the "
+            "delay's start and end |",
+            "|---|---|---|---|---|---|",
+            *[
+                f"| {form} | {f['log_likelihood']:.1f} | {f['evaluations']} | "
+                f"{_yes(f['converged'])} | {f['ratio']:.3f} | {f['gain'][0]:.3f}, "
+                f"{f['gain'][1]:.3f} |"
+                for form, f in s["fits"].items()
+            ],
+            "",
+        ]
+    checks = rec["pass"]
+    lines += [
+        "## The pass conditions",
+        "",
+        "| truth | condition | met |",
+        "|---|---|---|",
+        *[
+            f"| {truth} | {cond} | {_yes(met)} |"
+            for truth in ("gate", "depth")
+            for cond, met in checks[truth].items()
+        ],
+        "",
+        f"All met: {_yes(checks['all'])}.",
+        "",
+    ]
+    if size is not None:
+        lines += [
+            "## The size curve",
+            "",
+            "| truth | twins | "
+            + " | ".join(f"{f} over neither (95% interval)" for f in fp.FORMS[1:])
+            + " |",
+            "|---|---|---|---|---|",
+            *[
+                f"| {s['truth']} | {s['twins']} | "
+                + " | ".join(
+                    f"{s['margins'][f]['margin']:+.1f} ({s['margins'][f]['interval'][0]:+.1f} "
+                    f"to {s['margins'][f]['interval'][1]:+.1f})"
+                    for f in fp.FORMS[1:]
+                )
+                + " |"
+                for s in [*size["summaries"], *rec["summaries"].values()]
+            ],
+            "",
+        ]
+    (OUT / "toy_finkelstein_path.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
 
 
 STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
@@ -1860,6 +2030,8 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "store-memory": stage_store_memory,
     "store-realism": stage_store_realism,
     "store-knob": stage_store_knob,
+    "store-report": stage_store_report,
+    "path-report": stage_path_report,
 }
 
 
