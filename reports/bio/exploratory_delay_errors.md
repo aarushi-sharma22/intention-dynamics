@@ -1,6 +1,6 @@
 # Exploratory: the error rate against delay on Inagaki's random-delay sessions
 
-Exploratory, not registered, at Aarushi's request of 29 October (D-197). Built by `scripts/bio/inagaki_delay_errors_exploratory.py` at abd08f4. On the 34 random-delay sessions of Inagaki 2019, the undisturbed trials that ended correct or incorrect, grouped by their programmed delay from the `_dd_` of their trial type (T-I17). The error rate at each delay is pooled over sessions with a 95% interval over 1,000 resamples of sessions. Beside it, a static store with Chen's fitted lifetime, 27.7 s, interval 19.5 to 36.0 s (`reports/bio/chen_fit/exploratory_lifetime.md`), predicts the share switched by the delay's end as 1 - 2^(-delay / lifetime). That prediction holds no error made for any other reason, so the slopes are what compare.
+Exploratory, not registered, at Aarushi's request of 29 October (D-197). Built by `scripts/bio/inagaki_delay_errors_exploratory.py` at 00a9dd2. On the 34 random-delay sessions of Inagaki 2019, the undisturbed trials that ended correct or incorrect, grouped by their programmed delay from the `_dd_` of their trial type (T-I17). The error rate at each delay is pooled over sessions with a 95% interval over 1,000 resamples of sessions. Beside it, a static store with Chen's fitted lifetime, 27.7 s, interval 19.5 to 36.0 s (`reports/bio/chen_fit/exploratory_lifetime.md`), predicts the share switched by the delay's end as 1 - 2^(-delay / lifetime). That prediction holds no error made for any other reason, so the slopes are what compare.
 
 | delay (s) | sessions | trials | error rate | 95% interval | predicted at 27.7 s | predicted over 19.5 to 36.0 s |
 |---|---|---|---|---|---|---|
@@ -19,3 +19,7 @@ Exploratory, not registered, at Aarushi's request of 29 October (D-197). Built b
 | 5.0 | 9 | 228 | 33.3% | 28.2% to 38.3% | 11.8% | 9.2% to 16.3% |
 
 The observed error rate rises 2.72 points per second of delay, 95% interval 1.69 to 3.61, a least-squares line over the delays each weighted by its trials. The static store predicts 2.38 points per second at 27.7 s, 1.85 to 3.30 over the lifetime's interval, on the same weights.
+
+## Within session (D-198)
+
+The pooled slope mixes groups of sessions that ran different delays at different baselines. Within each session, its own error rate against its own delays, weighted by its trials, gives a slope, and over the 34 sessions the mean slope weighted by their trials is 1.83 points per second, 95% interval 0.88 to 2.75 over the same resamples of sessions. The static store's prediction taken the same way, at each session's own delays, is 2.38 points per second at 27.7 s, 1.85 to 3.31 over the lifetime's interval.
