@@ -40,8 +40,10 @@ ratio (that report's section The finding). The path test's pass conditions on it
 after their first result, and each amendment is in the ledger and in the Known limits below
 (D-185, D-186, D-187).
 
-Nothing has been fitted on Finkelstein. The held-out scoring function is not called on
-Finkelstein until this file is approved and tagged and Aarushi writes "score" in chat.
+The stages of the Finkelstein fit that read no outcome ran before this draft was approved, under
+D-188, at commit ad44795, from 16:50 to 17:40 GMT on 29 October. Their record and stage note are in
+`reports/bio/finkelstein_fit/`. The held-out scoring function is not called on Finkelstein until
+this file is approved and tagged and Aarushi writes "score" in chat.
 
 Where this draft and the ledger disagree, the ledger is the plan until Aarushi rules, and the
 read-through note lists each place.
@@ -221,6 +223,14 @@ The rule for passing. The gate passes only on both parts together.
 - Its fitted gain at the delay's end is below its fitted gain at the delay's start.
 
 Either part failing is a fail.
+
+Seen before the tag. The stages of the fit that read no outcome ran before this file was tagged
+(D-188). On the fit half, where every form was fitted, the gate form's gain falls from 0.253 at the
+delay's start to -0.089 at its end, its likelihood 2.7 above neither's, the depth form deepens to a
+ratio of 1.475, 12.3 above neither's, both is 18.2 above, and neither's constant gain is 0.065, in
+the rescaled coordinate per second on a Full pulse (`reports/bio/finkelstein_fit/fit_note.md`, run
+at ad44795). On the toy's gate truth the fitted gain started at 4.146 (the path report). These are
+fit-half likelihoods, not held-out margins, and are recorded here before the tag.
 
 What the toy shows about this rule. On the gate truth's 32 twins, Chen's static store with the
 push's gain falling to 1/10 at 1 times the cue, the gate form's penalised margin over neither on
