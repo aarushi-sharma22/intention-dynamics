@@ -237,9 +237,11 @@ def finkelstein_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str,
 
 
 #: The MAP's trial, DANDI 000363 (D-203): the delay is 1.2 s in every source and file read, and the
-#: sample's length is set from the first sessions loaded, before R is read (``MAP_SAMPLE_S``).
+#: sample is 0.65 s, from the delay's start less the sample's on every undisturbed correct or
+#: incorrect trial of the scouted session, the first loaded, before R was read. The nuisance table
+#: reports each session's own sample length beside it.
 MAP_DELAY_S = 1.2
-MAP_SAMPLE_S = float("nan")
+MAP_SAMPLE_S = 0.65
 
 
 def map_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
