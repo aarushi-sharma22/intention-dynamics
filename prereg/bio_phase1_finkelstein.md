@@ -5,12 +5,12 @@
 Draft, not frozen. This is a new preregistration with its own held-out lock, hash and tag. It is
 not an amendment of `prereg/bio_phase1.md`, v1, or of `prereg/bio_phase1_v2.md`, v2.
 
-Before the tag, every decision of section 1 is fixed at the value given there, the lock of
-section 5 is built and tested, its list file's hash is recorded in section 5, and Aarushi approves
-the draft after its read-through (`docs/bio/2026-10-29_prereg_finkelstein_review.md`). From the
-tag onward this file changes only by dated amendment sections at its end, each naming what
-changed and why and confirming that the held-out scoring function has not been called on
-Finkelstein.
+Before the tag, every decision of section 1 is fixed at the value given there, the lock of section
+5 is built and tested, which D-188 did, its list file's hash is recorded in section 5, which it is,
+and Aarushi approves the draft after its read-through
+(`docs/bio/2026-10-29_prereg_finkelstein_review.md`). From the tag onward this file changes only by
+dated amendment sections at its end, each naming what changed and why and confirming that the
+held-out scoring function has not been called on Finkelstein.
 
 The dataset is Finkelstein, Fontolan, Economo, Li, Romani and Svoboda 2021, DANDI 000060, used as
 deposited. The deposit states no licence, and DANDI marks the draft version invalid for that
@@ -62,17 +62,18 @@ or new, with the table that set it. "The toy reports" below are `reports/toy/toy
 | 4 | The read | Causal. The forward filter of decision 13 is causal by construction. Carried from v2. | v2 section 1, decision 4 |
 | 5 | The distractor's timing | Each distractor is a 0.4 s vS1 pulse starting 1.6 s, the early delay, or 0.8 s, the late delay, before the go cue, 0.4 s and 1.2 s after the delay's start on a 2 s delay. The forms place it there. Its timing is read from the pulses in `PhotostimEvents` (FK5), not from the trials table's `photostim_onset` (T-F06). | The card's section The distractors: median onsets 1.601 and 0.801 s before the go cue and median pulse length 0.400 s on time, D-173 |
 | 6 | Units recording a trial | At least 40, applied per trial, as the card applies it. | D-176, decision 5 of v1 |
-| 7 | The trials | Plain trials, types l and r, and distractor trials at the early and late delay onsets, Full and Mini, at the 2 s delay within 0.01 s, with a known instructed side and go cue. A trial whose delay an early lick restarted fails the delay and does not enter (T-F05). Presample and sample-epoch distractor trials are listed in the lock and not scored, since their pulse comes before the delay the filter reads. | `reading.finkelstein_rows`, the card's sections Blinding and The distractors, D-173 |
-| 8 | The primary set | Finkelstein's ALM sessions whose plain trials' decode has a multi-lag sigma: 49 of the 72 ALM sessions, 21 having too few trials and 2 no positive slope. S5, sub-353936_ses-20170617, is among them and goes to the fit half by rule, so 48 sessions are scored. S2, sub-365942_ses-20170724, is a vS1 session and is not in the set. | The nuisance table's opening paragraph and its row for S5, the card's section Areas, the scouting note, D-123, D-172 |
+| 7 | The trials | Plain trials, types l and r, and distractor trials at the early and late delay onsets, Full and Mini, at the 2 s delay within 0.01 s, with a known instructed side and go cue. A trial whose delay an early lick restarted fails the delay and does not enter (T-F05). Presample and sample-epoch distractor trials are listed in the lock and not scored, since their pulse comes before the delay the filter reads, as v2's list holds every silenced trial whatever excludes it later (v2 section 5). | `reading.finkelstein_rows`, the card's sections Blinding and The distractors, D-173 |
+| 8 | The primary set | Finkelstein's ALM sessions whose plain trials' decode has a multi-lag sigma: 49 of the 72 ALM sessions, 21 having too few trials and 2 no positive slope. S5, sub-353936_ses-20170617, is among them and goes to the fit half by rule, so 48 sessions are scored. S2, sub-365942_ses-20170724, is a vS1 session and is not in the set, so in this ALM-only lock D-172's rule binds S5 alone (D-188). | The nuisance table's opening paragraph and its row for S5, the card's section Areas, the scouting note, D-123, D-172 |
 | 9 | The coordinate | The tuned decode on a grid of 401 positions, rescaled so that the training trials' mean over the last 100 ms of the delay is +1 on right trials and -1 on left, its tuning curves and emissions as v2 builds them. Carried from v2. | v2 section 1, decision 9 |
 | 10 | Sigma and R | Per session, from the line through the variance of the decoded position's change against lag, lags 1 to 8, on the plain drift trials' bins in the last 600 ms of the delay: sigma from its slope, R half its intercept. The read sigma is the model's sigma (D-184), held fixed in the filter. A session whose slope is not positive has no sigma and no fit. No quadratic term (D-182, D-183). | D-123, D-125, D-184, the nuisance table, `reports/bio/noise_curvature.md` |
-| 11 | The halves | The distractor trials are split by the lock of section 5. The plain trials not used for training are split into a fit half and a score half within each side by the same seeded rule, and the training trials are in neither half. The fit half fits the forms and the score half scores them. | D-181, the path report's sections The gate truth and The scored trials |
+| 11 | The halves | The distractor trials are split by the lock of section 5, the fit half fitting the forms and the score half scoring them. The plain trials are fit data: the drift trials, those not used for training, enter the fit, and no plain trial is scored (D-188). On a plain trial the push is absent, so gate and neither share a form there. | D-188, the path report's section The margins by trial class |
 | 12 | One landscape across sessions | One drift f for each form, a cubic B-spline with 10 coefficients on equally spaced knots, shared across sessions in the rescaled units of decision 9, with each session's own sigma. Its range runs from the 5th to the 95th percentile of the fit halves' most likely positions over the delay's bins, pooled over sessions, held at its edges outside. | D-181, the path report's sections The gate truth and The depth truth, section 10 |
 | 13 | The path likelihood | The grid forward filter over the delay's 50 ms bins, the first bin conditioned on. Each step's transition is the Gaussian step of the equation with the form's drift, the push where the pulse acts and the session's sigma, integrated over each grid cell, the mass beyond the grid's ends going to its end points. Every form is scored on the same emissions. | D-144, D-179, `intention.bio.toy.v2.finkelstein_path` |
 | 14 | The forms | neither: f static and g constant. gate: f static and g linear through the delay, from its start to its end, read at each pulse's middle. depth: f scaled linearly through the delay, its mean scale 1 and its end-to-start ratio at least 1, with g constant. both: the depth and the falling gain together. On a Mini trial the push is half a Full one's, an assumption (T-F03). | D-179, D-181, D-186 |
 | 15 | The penalty | A form's effective degrees of freedom are its parameters: 11 for neither, 12 for gate and depth, 13 for both. The margin over neither is reported raw and less the difference. | D-181 |
 | 16 | The rule for passing | Section 7: both parts, the gate form's penalised margin over neither clear of zero and its fitted gain at the delay's end below its gain at the start. | Aarushi's ruling on this draft, the path report's sections The pass conditions under D-187 and The size curve |
 | 17 | The fits | L-BFGS-B, at most 4,000 evaluations each, convergence reported. neither starts from the spline nearest the line -2 z with no push, gate and depth start from neither's fit, and both from the better fitting of the two. | `finkelstein_path.fit`, the path report's tables of fits |
+| 18 | The secondary's engine | For each score-half lick-left distractor trial, 200 starts drawn from the filter's posterior at its pulse's onset under the gate form's fit, which reads positions and no outcome, run by Euler at 1 ms under the fitted drift, the fitted gain's push over the pulse and the session's sigma to the go cue plus the session's median first-lick latency on plain trials, positions held at the grid's ends, where the filter puts the mass beyond them, and the side read at zero in the rescaled coordinate. | D-188, D-169, D-174, `intention.bio.fit.finkelstein.predicted_right` |
 
 ## 2. Fixed so far
 
@@ -84,7 +85,8 @@ or new, with the table that set it. "The toy reports" below are `reports/toy/toy
   cue, from its responded plain trials' first licks, the lick block read and every other lick
   dropped at once (D-174, the nuisance table's column first lick).
 - S2 and S5, whose distractor outcomes the scout read, go to the fit half by rule and are never
-  scored (D-172).
+  scored (D-172). S2 is a vS1 session and holds no listed trial, so in this ALM-only lock the rule
+  binds S5 alone, all 494 of its listed trials in the fit half (D-188).
 - An early lick restarts the delay, so a blinded trial's delay can show the early lick's class,
   stored as ruled (T-F05). Decision 7's delay rule keeps those trials out.
 
@@ -115,7 +117,8 @@ applied at analysis time, and reports the count per session (`reading.finkelstei
 
 - Plain trials enter the decode only when correct or incorrect, since the coding direction is
   built from correct trials and the drift from both (D-89). A distractor trial's outcome is locked,
-  so no outcome rule can apply to it, and it enters whatever its outcome.
+  so no outcome rule can apply to it, and it enters whatever its outcome, as v2 kept its early-lick
+  silenced trials for the same reason (v2 section 2).
 - Every trial needs the 2 s delay within 0.01 s, 40 units recording (decision 6), and a known
   instructed side and go cue.
 
@@ -150,11 +153,17 @@ trial id, are put in the order of that generator's `permutation`. The first half
 order, rounded down, is `fit` and the rest `score`. Every listed trial of S5 is `fit` by rule
 (D-172). This is v2's seeded rule and rounding rule with the trial type in place of v2's site.
 
-The SHA-256 of the list file, its count and its fit and score halves are recorded here when the
-list is built, before anything is fitted on Finkelstein.
+The list holds 21,693 trials in the 72 ALM sessions, 10,955 in the fit half and 10,738 in the
+score half, all 494 of S5's in the fit half, and none of S2's, a vS1 session.
+`scripts/bio/build_heldout_list.py --finkelstein` writes it through `lock.write_finkelstein_list`,
+which reads no outcome field, and Finkelstein's processed files hold none for a listed trial.
 
-- List file: `prereg/bio_phase1_finkelstein_heldout.tsv`, its count recorded when built.
-- SHA-256: recorded when built.
+The SHA-256 of the list file is recorded here and in D-188, and the lock checks it on every read.
+
+- List file: `prereg/bio_phase1_finkelstein_heldout.tsv`, 21,693 trials.
+- SHA-256: `82f104a8d4e281d497ae3841169031331df4a3cbbd0ccdc69f8bd0659524cc20` <!-- pragma: allowlist secret -->
+- Committed in 17a0b87 at 16:45:15 GMT on 29 October 2026, before anything was fitted on
+  Finkelstein.
 
 The lock is enforced as v2's is, in `intention.bio.data.format.read_session`, which checks the list
 file's hash on every read of a Finkelstein session and returns `locked` for every listed trial's
@@ -162,9 +171,33 @@ outcome fields. One function returns real outcomes, `intention.bio.data.lock.lis
 which for Finkelstein reads each score-half trial's outcome and actual lick side from the session's
 verified raw file, given the score half's trial ids only, and is imported by
 `intention.bio.score.heldout` and by no other module. The exempt function
-`intention.bio.score.heldout.score_held_out` passes them to the scoring step of section 7, and
-only the secondary outcome reads them. It is not called on Finkelstein until Aarushi writes
-"score" in chat. The tests are v2's, pointed at Finkelstein's list, its hash and a fixture session.
+`intention.bio.score.heldout.score_held_out` passes them to the scoring step of section 7, and only
+the secondary outcome reads them. It is not called on Finkelstein until Aarushi writes "score" in
+chat. The tests are v2's, pointed at Finkelstein's list, its hash and a fixture session, in
+`tests/bio/test_heldout_lock.py`:
+
+- `test_finkelstein_listed_outcomes_are_refused`: `read_session` returns `locked` in both
+  outcome fields of every listed fixture trial and the stored values in every other trial.
+- `test_finkelstein_a_changed_list_is_refused`: after one row of the fixture list is changed,
+  `read_session` raises `LockError`.
+- `test_finkelstein_reads_the_score_half_from_its_raw_file`: `listed_outcomes` sends
+  Finkelstein's raw reader the session's source file and its score-half trial ids only, and never
+  Chen's.
+- `test_the_finkelstein_list_keeps_alm_distractor_trials_and_puts_s5_in_the_fit_half`: a vS1
+  session gives no row, the listed trials are the perturbed ones, and every row of S5 is `fit`.
+- `test_the_finkelstein_raw_reader_returns_only_the_trials_asked_for`: on a synthetic file, the
+  raw reader returns the outcomes of the trials asked for, by FK3, and refuses an id it cannot
+  find.
+- `test_the_finkelstein_list_file_hash_matches_d188`: the list file's SHA-256, recomputed, equals
+  the hash D-188 records.
+- `test_the_finkelstein_list_is_rebuilt_with_its_recorded_hash`, a slow data test: the list
+  rebuilt from the processed files has D-188's hash.
+- `test_only_the_scoring_module_imports_listed_outcomes`: no module other than the scoring module
+  imports `listed_outcomes`, and none other than the lock and the two loaders uses
+  `_unblinded_outcomes`.
+- `test_a_record_that_reads_a_score_half_trial_is_caught`, in `tests/bio/test_finkelstein_fit.py`:
+  the fit's record check finds a score-half trial or an unlisted one, and the fit's runner stops
+  when it does.
 
 ## 6. Reserved
 
@@ -173,9 +206,10 @@ only the secondary outcome reads them. It is not called on Finkelstein until Aar
 ### Primary: the pooled held-out path likelihood of the gate form over neither
 
 For each scored trial of the primary set, the score half's distractor trials at the early and late
-onsets and its plain trials, a trial's score under a form is the filter's log-likelihood of its
-delay bins after the first given the first (decision 13), with the form's drift and gain fitted on
-the fit half and the session's sigma. The score is summed over trials, conditions and sessions.
+onsets left by the steps of section 4, a trial's score under a form is the filter's log-likelihood
+of its delay bins after the first given the first (decision 13), with the form's drift and gain
+fitted on the fit half and the session's sigma. No plain trial is scored (decision 11). The score
+is summed over trials, conditions and sessions.
 
 The margin is gate's pooled score less neither's, reported raw and less the difference in
 parameters, 1 (decision 15). Its interval is the 95% percentile interval from 1,000 bootstrap
@@ -189,12 +223,13 @@ The rule for passing. The gate passes only on both parts together.
 Either part failing is a fail.
 
 What the toy shows about this rule. On the gate truth's 32 twins, Chen's static store with the
-push's gain falling to 1/10 at 1 times the cue, the gate form's penalised margin over neither is
-342.7, 117.8 to 659.0, and its fitted gain falls from 4.146 at the delay's start to 0.161 at its
-end (the path report's section The gate truth). On the depth truth's 35 twins, where nothing
-detectable changes through the delay, the gate form's margin is 2.1, -9.2 to 14.0, and its fitted
-gain rises, from 1.691 to 1.978, so the gate fails both parts there (the path report's section The
-depth truth). The gate form passes at every size of the size curve, from 8 twins up (section 9).
+push's gain falling to 1/10 at 1 times the cue, the gate form's penalised margin over neither on
+the distractor trials alone is 325.9, 111.9 to 632.1, and its fitted gain falls from 4.146 at the
+delay's start to 0.161 at its end (the path report's sections The margins by trial class and The
+gate truth). On the depth truth's 35 twins, where nothing detectable changes through the delay,
+the gate form's margin on the distractor trials is 0.9, -9.5 to 12.1, and its fitted gain rises,
+from 1.691 to 1.978, so the gate fails both parts there (the same sections and The depth truth).
+The gate form passes at every size of the size curve, from 8 twins up (section 9).
 
 ### If the gate fails
 
@@ -205,27 +240,40 @@ Any change for later work is a new preregistration with its own tag.
 
 ### Secondary: the flip share by onset against the gate form's prediction
 
-On the score half's lick-left distractor trials, by onset, early and late, the share that ends in
-a right lick, counted as S5's table counts it, over the trials with a response and no early lick,
-beside the share the gate form predicts from its fit-half parameters. It is descriptive, with no
-pass rule, and is read inside the scoring step, since only that step receives a score-half trial's
-outcome (section 5).
+The prediction comes from the fit half alone: the gate form's fitted landscape and gain schedule,
+its push on a Full and a Mini pulse, and each session's sigma (D-188). For each score-half lick-left
+distractor trial, starts are drawn from the filter's posterior at the distractor's onset, which
+reads the trial's positions up to the onset and no outcome, and the engine runs from the onset to
+the go cue plus the session's median first-lick latency on plain trials, where the side is read
+(decision 18). The predicted share of right licks is reported by onset, early and late, with its
+95% percentile interval over 1,000 resamples of sessions, beside the score half's observed share,
+read only in the scoring step, since only that step receives a score-half trial's outcome
+(section 5). It is descriptive, with no pass rule.
 
-S5's one-session table is the fit-half reading, read before this draft from the stored outcomes
-with no fitting: 35 of 55 early-delay trials and 25 of 63 late-delay trials end in a right lick,
-64% and 40%, against 19 of 51 lick-left trials with no distractor, 37% (the scouting note's table
-of S5). S5 is in the fit half by rule and is never scored (D-172).
+The start comes from the posterior because the cross-lab prediction learned it on Chen: started
+from fixed points, its engine's light-off control gave 44.02% against Inagaki's 13.82%, and its
+second version drew each start from the forward filter's posterior at the light's onset, the same
+instrument that scores, so that the start carries its own uncertainty (D-169). This draft applies
+that lesson before the fact.
+
+The observed share counts the score half's lick-left trials at each onset with a response and no
+early lick that end in a right lick, as S5's table counts them. S5's one-session table is the
+fit-half reading, read before this draft from the stored outcomes with no fitting: 35 of 55
+early-delay trials and 25 of 63 late-delay trials end in a right lick, 64% and 40%, against 19 of
+51 lick-left trials with no distractor, 37% (the scouting note's table of S5). S5 is in the fit
+half by rule and is never scored (D-172).
 
 ## 8. Estimator
 
-The steps run in this order on each session of the primary set, and then pooled. The toy ran the
-same steps on its twins (`intention.bio.toy.v2.finkelstein_path`,
-`scripts/bio/run_toy_finkelstein.py`).
+The steps run in this order on each session of the primary set, and then pooled
+(`intention.bio.fit.finkelstein`, `scripts/bio/run_finkelstein_fit.py`). The forms and the filter
+are the toy's (`intention.bio.toy.v2.finkelstein_path`), which ran the same steps on its twins.
 
 1. The training split, half the plain correct trials, drawn equal by side with the session's seed
    (decision 2). The other plain correct and incorrect trials are the drift trials.
-2. The tuning curves, on the training trials only (decision 9). The fit and score halves' trials
-   are decoded with the instrument built from the plain trials and never help build it.
+2. The tuning curves, on the training trials only (decision 9). The fit half's distractor trials
+   are decoded with the instrument built from the plain trials and never help build it, and no
+   score-half trial is binned before scoring.
 3. The emissions on the grid, each delay bin's Poisson log-likelihood at the 401 positions
    (decision 9).
 4. The multi-lag sigma and R on the drift trials (decision 10). A session whose
@@ -233,8 +281,9 @@ same steps on its twins (`intention.bio.toy.v2.finkelstein_path`,
    score, and the score is also reported without the flagged sessions (v2 section 8, D-119).
 5. The halves (decision 11) and the spline's range (decision 12).
 6. The four forms fitted through the filter on the fit half (decisions 13, 14 and 17).
-7. The scores on the score half and the bootstrap: 1,000 resamples of sessions, the fit held
-   fixed, the 95% percentile interval of each margin.
+7. The scores, after "score": the score half's distractor trials decoded with each session's
+   instrument and scored under each form, and the bootstrap, 1,000 resamples of sessions, the fit
+   held fixed, the 95% percentile interval of each margin.
 
 The path report is the evidence for the estimator as a whole: its pass conditions under D-187 on
 both truths and at each size of the curve.
@@ -245,17 +294,23 @@ The score is summed over sessions and conditions. The gate's margin over neither
 difference of the pooled sums, and its interval the 95% percentile interval from 1,000 bootstrap
 resamples of sessions.
 
-The minimum is 8 sessions. It is the smallest size of the toy's size curve, at which the gate form
-passes on the gate truth and the depth form is not clear of zero: a penalised margin of 65.6, 5.2
-to 150.5, on 8 twins whose score halves hold 1,020 trials, 857 of them distractor trials, 368 at
-the early onset and 489 at the late (the path report's sections The size curve, The pass
-conditions under D-187 and The scored trials).
+The minimum is 8 sessions, read from the toy's size curve as v2 read its minimum, the smallest size
+at which the controls hold (v2 section 9, D-154): here the smallest size at which the gate form
+passes on the gate truth and the depth form is not clear of zero. Scored on the distractor trials
+alone, the gate's penalised margin over neither there is 64.1, 7.5 to 144.6, on 8 twins whose
+score halves hold 857 distractor trials, 368 at the early onset and 489 at the late (the path
+report's sections The margins by trial class and The scored trials).
 
-The expected margin at 32 twins, the gate truth's full set, is 342.7, 117.8 to 659.0, on 3,868
-scored trials, 3,107 of them distractor trials (the same sections).
+The plain trials are not scored (decision 11). On the toy they carried part of the margin, though
+gate and neither share a form on a plain trial, since the two fits' splines differ: 16.8 of the
+gate's 342.7 at 32 twins (the same section). The expected margin at 32 twins, the gate truth's
+full set, on the distractor trials alone is 325.9, 111.9 to 632.1, on 3,107 scored distractor
+trials (the same sections).
 
-Finkelstein's primary set holds 48 scored sessions (decision 8), above the minimum. Its score
-half's count is recorded with the list (section 5).
+Finkelstein's primary set holds 48 scored sessions (decision 8). Its score half holds 7,354 listed
+distractor trials, of which 3,890 are left by the steps of section 4: 697 early Full, 1,044 early
+Mini, 1,187 late Full and 962 late Mini (`scripts/bio/count_finkelstein_scored.py`). That is above
+the minimum.
 
 There is no per-session test.
 
@@ -307,7 +362,8 @@ is used to choose a value.
 1. The bootstrap rule. The draft resamples whole sessions 1,000 times and asks the 95% percentile
    interval of the gate's penalised margin over neither to be wholly above zero, together with a
    falling fitted gain. Is resampling sessions of unequal size, with the fit held fixed, the right
-   interval? On the toy's 32 gate-truth twins it was 117.8 to 659.0 (the path report).
+   interval? On the toy's 32 gate-truth twins, on the distractor trials alone, it was 111.9 to
+   632.1 (the path report's section The margins by trial class).
 2. The minimum pooled count, 8 sessions, read from the toy's size curve at its smallest size. Is a
    minimum read from a toy's size curve, whose smallest point passes, defensible when no smaller
    size was run?
