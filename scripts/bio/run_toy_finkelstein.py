@@ -1332,6 +1332,22 @@ def side_by_side() -> dict[str, Any]:
     return out
 
 
+def at_read_sigma(records: list[dict[str, Any]], all_twins: Sequence[Twin]) -> dict[str, Any]:
+    """Kept memory and the toy's read sigma at the calibration's first step, each twin's true
+    sigma equal to its session's read sigma, as #183 took it, pooled over the twins' undisturbed
+    trials as kept memory is. Read from the calibration's record, with no run of its own."""
+    n = {t.session: t.undisturbed for t in all_twins}
+    first = [(r["twin"], r["tried"][0]) for r in records if r["tried"][0]["m"] == 1.0]
+    weight = np.array([n[s] for s, _ in first], dtype=float)
+    correct = np.array([step["correct"] for _, step in first])
+    reads = [step["read_ratio"] for _, step in first if step["read_ratio"] is not None]
+    return {
+        "twins": len(first),
+        "kept_memory": 100.0 * float((weight * correct).sum() / weight.sum()),
+        "read_ratio_median": float(np.median(reads)),
+    }
+
+
 def stage_store_memory(args: argparse.Namespace, commit: str) -> None:
     """D-183's first check: kept memory at the lick on Chen's static store at each twin's
     calibrated true sigma, against the 78.6% floor, before anything else runs, with the
@@ -1357,7 +1373,11 @@ def stage_store_memory(args: argparse.Namespace, commit: str) -> None:
     }
     row = _landscape_row(run, records, middle)
     kept = row["checks"]["kept_memory"]["pass"]
-    out = {"landscape": row, "side_by_side": None if kept else side_by_side()}
+    out = {
+        "landscape": row,
+        "side_by_side": None if kept else side_by_side(),
+        "at_read_sigma": at_read_sigma(records, all_twins),
+    }
     write("store_memory", out, commit)
     store_report(out, middle, commit)
 
@@ -1397,6 +1417,14 @@ def store_report(out: dict[str, Any], middle: list[float], commit: str) -> None:
             else "below its floor even on Chen's store at Finkelstein's read sigma, so the sweep "
             "does not run, and the two datasets' read sigma stand side by side below (D-183)."
         ),
+        "",
+        f"From the calibration's own first step, where each twin's true sigma equals its "
+        f"session's read sigma, as #183 took it on Chen, kept memory on the store is "
+        f"{out['at_read_sigma']['kept_memory']:.1f}% over {out['at_read_sigma']['twins']} twins, "
+        f"while the toy's read sigma is then {out['at_read_sigma']['read_ratio_median']:.3f} of "
+        "the session's at the median. Matching the session's read sigma takes a true sigma "
+        f"{row['sigma']['m_median']:.2f} times it, and that noise costs the memory. These come "
+        "from the calibration's record, with no run of their own.",
         "",
     ]
     if out["side_by_side"]:
