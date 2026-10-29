@@ -4,8 +4,10 @@ Written on 2026-10-29 for the scouting step of D-199, which planned one session 
 dataset to be downloaded. No session was downloaded. Neither Zenodo record holds a session as
 its own file, each session sitting inside a zip of 8.6 to 11.9 GB, and neither holds the ALM
 recordings the project wants, which are on CRCNS alm-4 behind an account. So no data file was
-read, nothing was registered and nothing was fitted. Each item says which source states it, or
-that it is not stated.
+read, nothing was registered and nothing was fitted. Later that day the one-session scout of
+D-201 read CRCNS alm-4's file list (S6) and stopped there, as alm-4 holds the ALM sessions only
+inside archives of 4.8 to 7.4 GB, so no session was fetched from CRCNS either. Each item says
+which source states it, or that it is not stated.
 
 Sources read:
 
@@ -33,6 +35,11 @@ Sources read:
   hold Supplemental Table 1 (the mice and the manipulated hemispheres) and the Supplementary
   Information, stop at PMC's download check and were not read. The publisher's version was not
   read.
+- S6. CRCNS alm-4's `filelist.txt` and `checksums.md5`, read on 2026-10-29 through the repo's
+  CRCNS client, `intention.bio.data.crcns`, logged in with Aarushi's CRCNS account, and saved
+  outside the repository. The saved `filelist.txt` has the MD5 that `checksums.md5` lists for
+  it, 3cb7544d58d6fbb734af22c824e843e2. No data file was fetched and no archive was opened or
+  streamed. CRCNS's terms of use were not read for this note.
 
 The project's interest in this paper is the push. Inagaki 2019 and Chen 2021 perturbed ALM
 itself. Here ALM is recorded while the cerebellar nuclei (CN) on the other side are excited or
@@ -47,13 +54,34 @@ http://dx.doi.org/10.6080/K0NS0S26)" (S1, S2, S3).
 |---|---|---|
 | Deposits | Zenodo 6647629 holds `datafiles_NWB.zip`, 11,886,183,325 B, md5 fb41644843d71b3d0c078f76b1e6c227, and S3, 11,886,505,849 B in all (S1). Zenodo 6653158 holds `datafiles_1_of_4.zip` to `datafiles_4_of_4.zip`, of 11,443,344,530, 8,591,181,273, 9,260,149,333 and 9,268,156,363 B, `analyses_scripts.zip` of 339,877,520 B, and S3, 38,903,031,543 B in all (S2). The paper names no deposit: "Raw and processed data are available from the corresponding author upon reasonable request" (S5, Data availability). | Stated by S1, S2, S5 |
 | What the records hold | The same 185 CN sessions from 18 mice in both: 185 `.nwb` files in the NWB zip, and 185 `data_structure_*.mat` files with 185 `meta_data_*.mat` files across the four MATLAB zips, the session names matching one to one, recorded from 25 July 2016 to 21 May 2017 (S1, S2 previews). This matches "185 sessions (18 mice), CN recording. In some sessions, ALM photoinhibition was tested" (S1, S2, S3). No ALM session is in either record. | Read in the S1 and S2 previews |
-| ALM sessions | "34 sessions (9 mice), ALM recording during fastigial or dentate photoactivation" and "20 sessions (4 mice), ALM recording during DCN photoinhibition", "(Data already available at: http://dx.doi.org/10.6080/K0NS0S26)" (S1, S2, S3). That DOI is CRCNS alm-4, in MATLAB: "Total size of the data is about 13 GB" and "A CRCNS.org account is required" (S4). | Stated by S1 to S4. Not in the Zenodo records |
+| ALM sessions | "34 sessions (9 mice), ALM recording during fastigial or dentate photoactivation" and "20 sessions (4 mice), ALM recording during DCN photoinhibition", "(Data already available at: http://dx.doi.org/10.6080/K0NS0S26)" (S1, S2, S3). That DOI is CRCNS alm-4, in MATLAB: "Total size of the data is about 13 GB" and "A CRCNS.org account is required" (S4). Its file list puts the photoactivation and the photoinhibition sessions in separate archives, each in MATLAB and again in NWB (S6), listed in the table below. | Stated by S1 to S4, listed in S6. Not in the Zenodo records |
 | Licence | Zenodo's licence id `cc-by-4.0`, CC BY 4.0, on both records (S1, S2), which covers the CN release. CRCNS alm-4 names no licence on the pages read. It asks users to cite the paper and the dataset (S4). The terms a CRCNS account signs up to were not read. | CC BY 4.0 stated for the Zenodo records. For the ALM sessions not stated, as for Finkelstein (T-F01) |
-| One session alone | Not possible from either record. Each session is an entry inside a zip of 8.6 to 11.9 GB, and Zenodo lists an md5 for each zip only (S1, S2). CRCNS alm-4 needs an account (S4). | Stated by S1, S2, S4 |
+| One session alone | Not possible from either Zenodo record or from CRCNS alm-4. Each Zenodo session is an entry inside a zip of 8.6 to 11.9 GB, and Zenodo lists an md5 for each zip only (S1, S2). CRCNS alm-4 needs an account (S4), and beyond the account it holds the ALM sessions only inside four `.tar.gz` archives of 4.8 to 7.4 GB, with `checksums.md5` giving one MD5 per archive, so no single session can be fetched alone or matched against it (S6). | Stated by S1, S2, S4, read in S6 |
 | Format of the records | NWB files named `<mouse>_<date>.nwb`, two of them `_pene1` and `_pene2` of one day, from 464.3 kB to 515.6 MB, median 93.2 MB, about 23.0 GB unpacked by the preview's sizes (S1). MATLAB session objects from 0.19 to 591.0 MB (S2). | Read in the S1 and S2 previews |
-| Format of the ALM files | MATLAB session objects in the Svoboda lab layout that the Chen scouting note lists for alm-7: `trialTypeStr` and `trialTypeMat`, `trialPropertiesHash` with `PoleInTime`, `PoleOutTime`, `CueTime`, `GoodTrials` and `PhotostimulationType`, `timeSeriesArrayHash` with the laser traces, and `eventSeriesHash` with each unit's `eventTimes`, `eventTrial`, `waveform`, `depth`, `channel` and `cellType` (S3, S4). | Stated by S3, S4. No file read |
-| Code | `analyses_scripts.zip` holds CN analysis scripts and two compiled `.mat` files, all on CN data (S2 preview). "Software used for data analysis is available from the corresponding author upon reasonable request" (S5). | Stated by S2, S5 |
+| Format of the ALM files | MATLAB session objects in the Svoboda lab layout that the Chen scouting note lists for alm-7: `trialTypeStr` and `trialTypeMat`, `trialPropertiesHash` with `PoleInTime`, `PoleOutTime`, `CueTime`, `GoodTrials` and `PhotostimulationType`, `timeSeriesArrayHash` with the laser traces, and `eventSeriesHash` with each unit's `eventTimes`, `eventTrial`, `waveform`, `depth`, `channel` and `cellType` (S3, S4). CRCNS alm-4 also holds NWB copies of both sets of ALM sessions beside the MATLAB files (S6). | Stated by S3, S4, listed in S6. No file read |
+| Code | `analyses_scripts.zip` holds CN analysis scripts and two compiled `.mat` files, all on CN data (S2 preview). CRCNS alm-4 holds its own `analyses_scripts.zip` beside each set of ALM sessions, whose contents were not read (S6). "Software used for data analysis is available from the corresponding author upon reasonable request" (S5). | Stated by S2, S5, listed in S6 |
 | Authors | Eight in the paper: Zhenyu Gao, Courtney Davis, Alyse M. Thomas, Michael N. Economo, Amada M. Abrego, Karel Svoboda, Chris I. De Zeeuw and Nuo Li (S5), matching the citation in S1 to S4. Both records list one creator, Nuo Li of Baylor College of Medicine, and the dataset's own citation is "Li N (2018)" (S1 to S4). | Stated |
+
+CRCNS alm-4's `filelist.txt` lists 12 files, 25,007,980,729 B in all, and `checksums.md5` gives
+an MD5 for each of the other 11 and one for `filelist.txt` (S6). The two `datafiles.tar.gz`
+archives hold the MATLAB files and come to 12,818,316,239 B, which matches the "about 13 GB" on
+the CRCNS page (S4). With the NWB copies and the scripts, the full set is 25.0 GB. Sizes are
+those of `filelist.txt` and MD5s those of `checksums.md5`.
+
+| File on CRCNS alm-4 (S6) | Size (B) | MD5 |
+|---|---|---|
+| `ALM_recording_DCN_photoactivation/datafiles.tar.gz` | 7,418,147,322 | 12e9d7af630523ed2511826eeacf6b48 |
+| `ALM_recording_DCN_photoactivation/NWB_files.tar.gz` | 6,930,729,211 | 392938f137664ad73ab29dc8b5b5f3fc |
+| `ALM_recording_DCN_photoactivation/analyses_scripts.zip` | 348,724,322 | 601f4b52198614dbd4761a64d2658698 |
+| `ALM_recording_DCN_photoinhibition/datafiles.tar.gz` | 5,400,168,917 | 5123dc96df58457f853e2deb5ce479c7 |
+| `ALM_recording_DCN_photoinhibition/NWB_files.tar.gz` | 4,848,772,006 | 283ac3b851a837f93b8acc9b835c6b77 |
+| `ALM_recording_DCN_photoinhibition/analyses_scripts.zip` | 61,062,496 | 4639a8478bc307fb3a5a4b8f2a53fb58 |
+| `Demo_get_performance.m` | 3,485 | 4a70eb60033dbd4c0ed7c1bdde137872 |
+| `Demo_get_trial_aligned_raster_PSTH.m` | 4,216 | 717e87873bc8169ca35518ec974e1c63 |
+| `docs/crcns_alm-4_data_description.docx` | 41,316 | 3b48240a8d48e50c2dcec44eb0585620 |
+| `docs/crcns_alm-4_data_description.pdf` | 220,787 | f29c22cd449c1b7d1567005bdb5493d6 |
+| `docs/MATNWB_Tutorial_Documentation.pdf` | 105,740 | 0943321109a93187013af087a3b97e22 |
+| `checksums.md5` | 911 | not listed, as it is the checksum file |
 
 ## 2. What the task gives us
 
@@ -113,13 +141,20 @@ this is a reading of the store, and none of it was computed here.
 What a first look at one ALM file would read: the codes present, the laser power on each
 stimulated trial, the trials by code and outcome, whether no-response and early-lick trials are
 marked, the measured delays, and the units recording each trial by D-72. None of it can be read
-from the Zenodo records.
+from the Zenodo records, or from CRCNS alm-4 without opening one of its archives (S6).
 
 ## 6. Traps
 
 - The ALM sessions are not in Zenodo 6647629 or 6653158. Both hold only the 185 CN sessions and
   point to CRCNS alm-4, which needs an account (S1 to S4). D-199's plan of one session from these
-  records cannot yield an ALM session.
+  records cannot yield an ALM session. This note first named the account as the only block on
+  CRCNS, which S6 corrects. CRCNS alm-4 holds the ALM sessions only inside four `.tar.gz`
+  archives of 4.8 to 7.4 GB, and its `checksums.md5` gives one MD5 per archive, so no single
+  session can be fetched alone or matched against it (S6). D-201's one-session scout stopped at
+  the listing for that reason.
+- The "about 13 GB" on the CRCNS page (S4) is the two MATLAB archives alone, 12,818,316,239 B.
+  CRCNS alm-4 also holds NWB copies of both sets and two script zips, 25,007,980,729 B in all
+  (S6).
 - No licence is named for the ALM sessions on CRCNS (S4). The Zenodo records' CC BY 4.0 covers
   the CN release (S1, S2).
 - No session can be fetched alone from Zenodo, and Zenodo lists md5 checksums for whole zips only
@@ -174,6 +209,8 @@ and need fewer units, and the paper's coding direction at 8 to 46 neurons, again
 and Inagaki's 48, still separated the trial types (S5, Fig 4i). The push from the cerebellum, at
 two sites and up to three powers with about 0.8 s of delay after it, is what Inagaki and Chen did
 not give. But no ALM session is in either Zenodo record, the 54 that exist sit on CRCNS behind an
-account with no licence named, and the trials by condition, the powers each session used and
-the units recording each trial are unmeasured. One ALM session file from CRCNS alm-4 would answer
-those. Claim D cannot be tested either way, as there is one delay.
+account with no licence named and inside archives of 4.8 to 7.4 GB (S6), and the trials by
+condition, the powers each session used and the units recording each trial are unmeasured. One
+ALM session from a CRCNS alm-4 archive would answer those. The one-session scout of D-201 stopped
+at alm-4's file list, because no session there can be fetched alone. Claim D cannot be tested
+either way, as there is one delay.
