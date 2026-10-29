@@ -63,7 +63,8 @@ class Truth:
 @dataclass
 class Session:
     """One twin's trials for the filter: the decode's grid in rescaled units, the read sigma,
-    and the delay's emissions (trials, bins, points) of each half, with each trial's class."""
+    and the delay's emissions (trials, bins, points) of each half, with each trial's class, and
+    the share of a Full pulse's push a Mini one takes in the session (T-F03)."""
 
     name: str
     grid: Array
@@ -71,6 +72,7 @@ class Session:
     fit: tuple[npt.NDArray[np.float32], npt.NDArray[np.int8]]
     score: tuple[npt.NDArray[np.float32], npt.NDArray[np.int8]]
     reading: dict[str, Any]
+    mini: float = fk.MINI
 
 
 def layout(twin: Twin, counts: dict[str, int], seed: int) -> tuple[Any, Any]:
@@ -96,9 +98,11 @@ def balls(
     cfg: ToyConfig,
     latency: float,
     seed: int,
+    mini: float = fk.MINI,
 ) -> npt.NDArray[np.float32]:
     """The ball of every trial run on to the lick (D-174): the plain trials undisturbed and each
-    onset's distractor trials under its pulse, the gain read at the pulse's middle (D-177)."""
+    onset's distractor trials under its pulse, the gain read at the pulse's middle (D-177), a
+    Mini pulse at ``mini`` of a Full one's push."""
     steps = round((fk.TIMING.go + latency) / ss.DT_S) + 1
     z = np.empty((side.size, steps), dtype=np.float32)
     plain = code == 0
@@ -119,7 +123,7 @@ def balls(
         if not mine.size:
             continue
         full = truth.strength * cfg.trial.cue_c0 * fk.gain_at(truth.gain_ratio, onset)
-        push = ss.Push(force={"left": fk.MINI * full, "right": 0.0, "both": full})
+        push = ss.Push(force={"left": mini * full, "right": 0.0, "both": full})
         site = np.where(np.isin(code[mine], [1, 3]), ss.SITE_CODES["both"], ss.SITE_CODES["left"])
         timing = fk.at_lick(ss.Timing(fk.SAMPLE_S, fk.DELAY_S, at, fk.PULSE_S, 0.0), latency)
         z[mine] = fk.ball(
@@ -173,6 +177,7 @@ def build(
     *,
     lam: float,
     latency: float,
+    mini: float = fk.MINI,
 ) -> Session | str:
     """The twin's session under ``truth`` at knob ``lam``, decoded with emissions as the v2 toy
     decodes it, the distractor trials kept out of the decode's training as silenced ones are, and
@@ -180,7 +185,9 @@ def build(
     that failed."""
     seeds = {tag: ss.seed_of(twin.session, "finkelstein path", tag) for tag in ss.TAGS}
     side, code = layout(twin, counts, seeds["layout"])
-    z = balls(twin, truth, side=side, code=code, cfg=cfg, latency=latency, seed=seeds["ball"])
+    z = balls(
+        twin, truth, side=side, code=code, cfg=cfg, latency=latency, seed=seeds["ball"], mini=mini
+    )
     correct = fk.sides(truth.landscape, z[:, -1]) == side
     z = z[:, : round(fk.TIMING.go / ss.DT_S) + 1]
     cells = ss.knob(ss.draw(cfg, twin.units, seeds["cells"]), lam)
@@ -210,6 +217,7 @@ def build(
         fit=(loglik[np.ix_(split["fit"], cols)], code[split["fit"]]),
         score=(loglik[np.ix_(split["score"], cols)], code[split["score"]]),
         reading=ss.reading(dec),
+        mini=mini,
     )
 
 
@@ -257,16 +265,16 @@ def steps(p: Params, bins: int) -> tuple[Array, Array]:
     return scale, tau
 
 
-def pulse_force(p: Params, tau: Array, c: int) -> Array:
+def pulse_force(p: Params, tau: Array, c: int, mini: float = fk.MINI) -> Array:
     """The push on a trial of class ``c`` at each step: its gain at the pulse's middle, times
-    the Mini share on a Mini trial, inside the pulse, and zero outside it."""
+    the Mini share ``mini`` on a Mini trial, inside the pulse, and zero outside it."""
     if c == 0:
         return np.zeros(tau.size)
     onset, pulse = CLASSES[c - 1]
     at = fk.ONSETS[onset]
     middle = at + fk.PULSE_S / 2
     gain = p.gain[0] + (p.gain[1] - p.gain[0]) * middle / fk.DELAY_S
-    share = fk.MINI if pulse == "Mini" else 1.0
+    share = mini if pulse == "Mini" else 1.0
     inside = (tau >= at - 1e-9) & (tau < at + fk.PULSE_S - 1e-9)
     return np.where(inside, gain * share, 0.0)
 
@@ -317,7 +325,7 @@ def log_likelihood(
     for c in np.unique(code).tolist():
         if classes is not None and c not in classes:
             continue
-        push = pulse_force(p, tau, c)
+        push = pulse_force(p, tau, c, session.mini)
         chain = [matrix(float(s), float(u)) for s, u in zip(scale, push, strict=True)]
         total += float(forward(emissions[code == c], chain).sum())
     return total
@@ -353,11 +361,15 @@ def fit(
     lo: float,
     hi: float,
     deepening: bool = True,
+    nonnegative_gain: bool = True,
     max_evaluations: int = 4000,
 ) -> tuple[Params, dict[str, Any]]:
     """The form maximising the pooled filter likelihood of the fit halves from ``x0``. With
     ``deepening``, D-186's constraint, a form that scales the landscape may only deepen it, its
-    end-to-start ratio at least 1, since the model states deepening. D-185's run had no bound."""
+    end-to-start ratio at least 1, since the model states deepening. D-185's run had no bound.
+    With ``nonnegative_gain``, D-189's, a form whose gain falls holds it at zero or above at the
+    delay's start and end, and so throughout, since the push is toward the lick-right well and a
+    negative gain would turn it round."""
 
     def loss(x: Array) -> float:
         return -pooled(form, x, sessions, "fit", lo=lo, hi=hi)
@@ -365,6 +377,9 @@ def fit(
     bounds: list[tuple[float | None, float | None]] = [(None, None)] * size(form)
     if deepening and form in ("depth", "both"):
         bounds[COEFFICIENTS] = (0.0, None)  # the log of the end-to-start ratio
+    if nonnegative_gain and form in ("gate", "both"):
+        first = COEFFICIENTS + (form == "both")
+        bounds[first] = bounds[first + 1] = (0.0, None)  # the gain at the start and the end
     result = minimize(
         loss, pack(form, x0), method="L-BFGS-B", bounds=bounds, options={"maxfun": max_evaluations}
     )

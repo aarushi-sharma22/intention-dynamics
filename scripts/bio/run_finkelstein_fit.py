@@ -62,8 +62,9 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             prepared.append(p)
             r = p.record
-            line = (
-                r["failure"] or f"sigma {r['sigma']:.3f}, R {r['R']:.4f}, fit half {r['fit_half']}"
+            line = r["failure"] or (
+                f"sigma {r['sigma']:.3f}, R {r['R']:.4f}, fit half {r['fit_half']}, Mini share "
+                f"{r['mini_share']:.3f} ({r['mini_reference']})"
             )
             print(f"{p.session_id}: {line}", flush=True)
     fitted = [p for p in prepared if not p.failure]
@@ -77,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     pooled = finkelstein.fit(fitted)
     run = {
         "commit": commit,
-        "decisions": "D-179, D-181, D-184, D-186, D-187, D-188",
+        "decisions": "D-179, D-181, D-184, D-186, D-187, D-188, D-189",
         "list_sha256": lock.sha256(lock.FINKELSTEIN_LIST_FILE),
         "settings": SETTINGS.__dict__,
         "span_s": finkelstein.SPAN_S,

@@ -255,6 +255,30 @@ def _unblinded_outcomes(
     return {int(ids[r]): (o, actual) for r, (o, _, actual) in zip(rows, read, strict=True)}
 
 
+def instruction_power(
+    relative: str, *, raw_root: Path = RAW_ROOT, manifest_path: Path = MANIFEST_PATH
+) -> float | None:
+    """The median power in mW of the instruction pulse, the one pulse of each plain lick-right
+    trial, read from the verified raw file's PhotostimEvents and its trial types alone, no
+    outcome. The paper sets a weak distractor as a share of this "Stimulus" power (T-F03)."""
+    require_verified([relative], manifest_path=manifest_path, raw_root=raw_root)
+    with h5py.File(raw_root / relative, "r") as f:
+        t = f["intervals/trials"]
+        start = np.asarray(t["start_time"][()], dtype=float)
+        stop = np.asarray(t["stop_time"][()], dtype=float)
+        types = _column(f, "intervals/trials/trial_type_name")
+        light = f["acquisition/PhotostimEvents"]
+        on = np.asarray(light["photostim_start_times/timestamps"][()], dtype=float)
+        power = np.asarray(light["photostim_start_times/data"][()], dtype=float)
+    owner = owner_of(on, start, stop)
+    found = [
+        float(power[owner == i][0])
+        for i, kind in enumerate(types)
+        if kind == "r" and int(np.sum(owner == i)) == 1
+    ]
+    return float(np.median(found)) if found else None
+
+
 def event_times(
     f: h5py.File,
     name: str,
