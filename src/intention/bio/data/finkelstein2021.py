@@ -635,3 +635,30 @@ def raw_fields(
         )
         out.append(RawField(path, cls, files[path], size, example, where, shown))
     return out
+
+
+def first_lick_latencies(f: h5py.File, trials: Trials) -> npt.NDArray[np.float64]:
+    """Each plain trial's first lick after its go cue, in seconds from the go cue, on the plain
+    trials that responded, correct, incorrect or with an early lick, and NaN on every other
+    trial, blinded ones included. The one exception to FK2's no lick event, ruled for plain
+    trials alone (D-174): the file stores every lick in one time-ordered block of LabeledEvents,
+    not beside its trial, so the block's timestamps are read and, as CH2 drops silenced trials'
+    outcome rows, each responded plain trial's first lick inside its own window is kept and
+    every other lick dropped at once, before any other step. No blinded trial's lick is kept,
+    counted or used."""
+    events = f["acquisition/LabeledEvents"]
+    labels = [_text(x) for x in events["data"].attrs["labels"]]
+    codes = events["data"][()]
+    rows = np.flatnonzero(np.isin(codes, [labels.index("right lick"), labels.index("left lick")]))
+    licks = np.sort(np.asarray(events["timestamps"][rows], dtype=float))
+    out = np.full(trials.start.size, np.nan)
+    responded = ("correct", "incorrect", "early_lick")
+    for row in range(trials.start.size):
+        if trials.blinded[row] or trials.outcomes[row][0] not in responded:
+            continue
+        go = float(trials.start[row] + trials.timing["t_go"][row])
+        k = int(np.searchsorted(licks, go, side="left"))
+        if k < licks.size and licks[k] <= trials.stop[row]:
+            out[row] = float(licks[k] - go)
+    del licks  # every lick but the plain trials' first ones is dropped here
+    return out

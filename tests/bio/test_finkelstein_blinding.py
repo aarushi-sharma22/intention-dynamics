@@ -169,3 +169,34 @@ def test_the_cards_reader_never_shows_a_blinded_value(tmp_path: Path) -> None:
                 f["intervals/trials/start_time"][()],
                 f["intervals/trials/stop_time"][()],
             )
+
+
+def test_the_lick_latency_reads_only_responded_plain_trials(tmp_path: Path) -> None:
+    trials = [
+        {
+            "trial_type_name": "l",
+            "trial_instruction": "left",
+            "outcome": "hit",
+            "early_lick": "no early",
+            "go": 4.7,
+        },
+        {
+            "trial_type_name": "r_-0.8Full",
+            "trial_instruction": "right",
+            "outcome": "SECRET",
+            "early_lick": "SECRET",
+            "go": 4.7,
+        },
+        {
+            "trial_type_name": "r",
+            "trial_instruction": "right",
+            "outcome": "ignore",
+            "early_lick": "no early",
+            "go": 4.7,
+        },
+    ]
+    _file(tmp_path / "s.nwb", trials, [(14.7 - 0.8, 2.25), (14.7 - 2.5, 2.25), (24.7 - 2.5, 2.25)])
+    with h5py.File(tmp_path / "s.nwb", "r") as f:
+        got = fk.first_lick_latencies(f, fk.read_trials(f))
+    assert abs(got[0] - 0.1) < 1e-9
+    assert np.isnan(got[1]) and np.isnan(got[2])
