@@ -787,15 +787,15 @@ other_files:
   - file: "none read"
     holds: "Version 0.230822.0128 holds the 174 session files. Only the 46 early-light ones are read whole here, and the trials tables and light events of all 174 (D-204)."
 missing:
-  - id: M-01
+  - id: T-M01
     text: "The files store no genotype, so each mouse's line comes from the Cell paper's Table 1 as the scouting note read it."
-  - id: M-02
+  - id: T-M02
     text: "No laser trace is stored, only each light trial's start, stop and power, so the light's ramp and waveform are not known from the files."
-  - id: M-03
+  - id: T-M03
     text: "The papers state light in the delay's final 0.5 s. The files put it at the delay's start in 46 sessions of 9 mice, the sessions processed here, and neither paper states that timing."
-  - id: M-04
+  - id: T-M04
     text: "An early lick replays the epoch, so a trial can hold more than one sample and delay start, and on a few light trials the light falls in a delay the trial later restarts. The loader reads the last of each before the go cue (M4)."
-  - id: M-05
+  - id: T-M05
     text: "The source files are streamed, so their SHA-256 is DANDI's digest and not checked locally (M1)."
 glossary:
   - term: Early light
