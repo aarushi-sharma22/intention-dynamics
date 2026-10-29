@@ -64,6 +64,7 @@ import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from functools import cache, partial
 from typing import Any
 
@@ -679,6 +680,189 @@ def stage_forms_report(args: argparse.Namespace, commit: str) -> None:
     print("\n".join(lines[:20]))
 
 
+# --- D-178: the true sigma calibrated, on the landscapes the path test can use -------------------
+
+#: Every form's landscapes (D-178): the flat wells and the quartic wells at each depth ratio, the
+#: static flat wells being the gate form's, whose push gain is swept on them.
+SIGMA_CELLS = tuple((form, r) for form in ("flat", "quartic") for r in fk.RATIOS)
+
+
+def _sigma_job(job: tuple[str, str, float]) -> dict[str, Any]:
+    session, form, ratio = job
+    all_twins, _, latency, _ = sweep_twins()
+    twin = next(t for t in all_twins if t.session == session)
+    started = time.perf_counter()
+    got = fk.knob_and_sigma(twin, landscape_of(form, ratio), fk.config(), latency[session])
+    tried = [{k: v for k, v in step.items() if k != "reading"} for step in got.pop("tried")]
+    return {
+        "twin": session,
+        "form": form,
+        "ratio": ratio,
+        "R_target": twin.R,
+        **got,
+        "tried": tried,
+        "seconds": round(time.perf_counter() - started, 2),
+    }
+
+
+def stage_sigma_calibrate(args: argparse.Namespace, commit: str) -> None:
+    all_twins, _, _, missing = sweep_twins()
+    jobs = [(t.session, f, r) for f, r in SIGMA_CELLS for t in all_twins]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        records = list(pool.map(_sigma_job, jobs))
+    write("sigma_calibrate", {"cells": SIGMA_CELLS, "records": records, "missing": missing}, commit)
+    for f, r in SIGMA_CELLS:
+        mine = [x for x in records if x["form"] == f and x["ratio"] == r]
+        ok = [x for x in mine if x["m"] is not None]
+        print(
+            f"{f} {r:g}: m median {np.median([x['m'] for x in ok]):.2f}, read ratio median "
+            f"{np.median([x['read_ratio'] for x in ok]):.3f}, failed {len(mine) - len(ok)}"
+        )
+
+
+def _sigma_realism_job(job: tuple[str, float]) -> dict[str, Any]:
+    form, ratio = job
+    all_twins, counts, latency, _ = sweep_twins()
+    calibrated = {
+        x["twin"]: x
+        for x in read("sigma_calibrate")["records"]
+        if x["form"] == form and x["ratio"] == ratio and x["m"] is not None
+    }
+    twins_ = [
+        replace(t, sigma=calibrated[t.session]["sigma_true"])
+        for t in all_twins
+        if t.session in calibrated
+    ]
+    cfg = fk.config()
+    land = landscape_of(form, ratio)
+    gains = fk.GATE_RATIOS if (form, ratio) == ("flat", 1.0) else (1.0,)
+    return {
+        "form": form,
+        "ratio": ratio,
+        "twins": len(twins_),
+        "undisturbed": fk.undisturbed_at_lick(twins_, latency, land, cfg),
+        "flips": {
+            f"{g:g}/{s:g}": fk.flips_at_lick(
+                twins_, counts, latency, land, cfg, strength=s, gain_ratio=g
+            )
+            for g in gains
+            for s in fk.STRENGTHS
+        },
+    }
+
+
+def stage_sigma_realism(args: argparse.Namespace, commit: str) -> None:
+    records = read("sigma_calibrate")["records"]
+    nuisance = fk._read(fk.NUISANCE)
+    middle = nuisance["k_net_middle"]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        runs = list(pool.map(_sigma_realism_job, SIGMA_CELLS))
+    out = []
+    for run in runs:
+        mine = [x for x in records if x["form"] == run["form"] and x["ratio"] == run["ratio"]]
+        ok = [x for x in mine if x["m"] is not None]
+        reached = float(np.median([x["R"] / x["R_target"] for x in ok]))
+        k_net = float(np.median([x["reading"]["k_net"] for x in ok]))
+        checks = {
+            "calibration": {
+                "median_ratio": reached,
+                "failed": len(mine) - len(ok),
+                "pass": len(mine) == len(ok) and RATIO_BAND[0] <= reached <= RATIO_BAND[1],
+            },
+            "pull": {"median_k_net": k_net, "pass": middle[0] <= k_net <= middle[1]},
+            "kept_memory": {
+                "correct": run["undisturbed"]["correct"],
+                "pass": run["undisturbed"]["correct"] >= MEMORY_FLOOR,
+            },
+        }
+        sigma = {
+            "m_median": float(np.median([x["m"] for x in ok])),
+            "read_ratio_median": float(np.median([x["read_ratio"] for x in ok])),
+            "true_ratio": run["undisturbed"]["true_sigma_ratio"],
+        }
+        cells = []
+        for key, f in run["flips"].items():
+            gain, strength = (float(v) for v in key.split("/"))
+            cell = {
+                "early": f["early"]["share"],
+                "late": f["late"]["share"],
+                "early_trials": f["early"]["trials"],
+                "late_trials": f["late"]["trials"],
+            }
+            cells.append(
+                {
+                    "gain": gain,
+                    "strength": strength,
+                    **cell,
+                    "fall": _fall(cell)[0],
+                    "two_se": _fall(cell)[1],
+                }
+            )
+        out.append(
+            {
+                "form": run["form"],
+                "ratio": run["ratio"],
+                "twins": run["twins"],
+                "checks": checks,
+                "sigma": sigma,
+                "plausible": all(c["pass"] for c in checks.values()),
+                "cells": cells,
+            }
+        )
+    write("sigma_realism", {"landscapes": out, "middle": middle}, commit)
+    sigma_report(out, middle, commit)
+
+
+def sigma_report(out: list[dict[str, Any]], middle: list[float], commit: str) -> None:
+    def name(x: dict[str, Any]) -> str:
+        if (x["form"], x["ratio"]) == ("flat", 1.0):
+            return "flat wells, static"
+        return f"{x['form']} wells, depth ratio {x['ratio']:g}"
+
+    lines = [
+        "# The Finkelstein toy twins: the true sigma calibrated (D-178)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-178 (#202). Each twin's true sigma is calibrated with its R knob "
+        "so that the toy's read sigma, the multi-lag sigma of its decoded plain trials, comes "
+        "within 5% of its session's read sigma, the same measure on both. The sigma check is "
+        "then met by construction and does not gate, and the true sigma is reported beside it. "
+        "It runs on every form's landscapes: the flat and the quartic wells at each depth ratio, "
+        "the static flat wells carrying the gate form's falling push gain. A landscape is "
+        "plausible when calibration, the pull, inside "
+        f"{middle[0]:.3f} to {middle[1]:.3f}, and kept memory at the lick, at least "
+        f"{MEMORY_FLOOR:.1f}%, pass.",
+        "",
+        "| landscape | twins | true sigma over the session's, median | read sigma over the "
+        "session's | R reached over target | k - k_blur | kept memory | plausible |",
+        "|---|---|---|---|---|---|---|---|",
+        *[
+            f"| {name(x)} | {x['twins']} | {x['sigma']['m_median']:.2f} | "
+            f"{x['sigma']['read_ratio_median']:.3f} | "
+            f"{x['checks']['calibration']['median_ratio']:.3f} | "
+            f"{x['checks']['pull']['median_k_net']:.3f} | "
+            f"{x['checks']['kept_memory']['correct']:.1f}% | {_yes(x['plausible'])} |"
+            for x in out
+        ],
+        "",
+        "## The flips, against S5's 24-point fall",
+        "",
+        "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
+        "fall, points (2 SE) |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {name(x)} | {_label('gate', c['gain'])} | {c['strength']:g} | "
+            f"{100 * c['early']:.1f}% | {100 * c['late']:.1f}% | {c['fall']:+.1f} "
+            f"({c['two_se']:.1f}) |"
+            for x in out
+            for c in x["cells"]
+        ],
+        "",
+    ]
+    (OUT / "toy_finkelstein_sigma.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[:14]))
+
+
 STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "calibrate": stage_calibrate,
     "realism": stage_realism,
@@ -689,6 +873,8 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "gate-calibrate": partial(stage_sweep_calibrate, form="gate"),
     "gate-realism": partial(stage_sweep_realism, form="gate"),
     "forms-report": stage_forms_report,
+    "sigma-calibrate": stage_sigma_calibrate,
+    "sigma-realism": stage_sigma_realism,
 }
 
 
