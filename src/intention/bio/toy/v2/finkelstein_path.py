@@ -319,9 +319,11 @@ def pooled(
     return float(sum(log_likelihood(form, x, s, half, lo=lo, hi=hi) for s in sessions))
 
 
-def span(sessions: Sequence[Session], share: float = 1.0) -> tuple[float, float]:
+def span(sessions: Sequence[Session], share: float = 5.0) -> tuple[float, float]:
     """The spline's range: the ``share`` and 100 less ``share`` percentiles of the fit halves'
-    most likely positions over the delay's bins, pooled over twins."""
+    most likely positions over the delay's bins, pooled over twins. The Finkelstein instrument
+    takes the 5th and 95th (D-181), since a few twins of read sigma 7 to 17 stretch v2's 1st and
+    99th far past the wells, and 1 gives v2's rule."""
     z = np.concatenate([s.grid[np.argmax(s.fit[0], axis=2)].ravel() for s in sessions])
     lo, hi = np.percentile(z, [share, 100 - share])
     return float(lo), float(hi)
