@@ -229,18 +229,16 @@ def _outcomes(
     return out
 
 
-def _unblinded_outcomes(
-    relative: str,
-    trial_ids: Iterable[int],
-    *,
-    raw_root: Path = RAW_ROOT,
-    manifest_path: Path = MANIFEST_PATH,
+#: The two sessions whose distractor outcomes the scout read before the data card, S2 and S5,
+#: which go to the fit half by rule and are never scored (D-172).
+SCOUTED = ("sub-365942_ses-20170724", "sub-353936_ses-20170617")
+
+
+def _read_outcomes(
+    relative: str, trial_ids: Iterable[int], *, raw_root: Path, manifest_path: Path
 ) -> dict[int, tuple[str, str]]:
-    """The one exception to FK2, for the Finkelstein held-out lock (D-188): the outcome and
-    lick_side_actual of each of ``trial_ids``, read by FK3 from the verified raw session file
-    named by its manifest path, at those trials' rows alone. Only
-    ``intention.bio.data.lock.listed_outcomes`` calls it, with the score half's trial ids, which
-    a test checks. It is not called on real data before scoring."""
+    """The outcome and lick_side_actual of each of ``trial_ids``, read by FK3 from the verified
+    raw session file at those trials' rows alone."""
     require_verified([relative], manifest_path=manifest_path, raw_root=raw_root)
     wanted = sorted({int(t) for t in trial_ids})
     with h5py.File(raw_root / relative, "r") as f:
@@ -253,6 +251,37 @@ def _unblinded_outcomes(
         early = _column(f, "intervals/trials/early_lick", rows)
     read = _outcomes(sides, np.zeros(rows.size, dtype=bool), outcome, early)
     return {int(ids[r]): (o, actual) for r, (o, _, actual) in zip(rows, read, strict=True)}
+
+
+def _unblinded_outcomes(
+    relative: str,
+    trial_ids: Iterable[int],
+    *,
+    raw_root: Path = RAW_ROOT,
+    manifest_path: Path = MANIFEST_PATH,
+) -> dict[int, tuple[str, str]]:
+    """The one exception to FK2 for the Finkelstein held-out lock (D-188): the outcome and
+    lick_side_actual of each of ``trial_ids``, read by FK3 from the verified raw session file
+    named by its manifest path, at those trials' rows alone. Only
+    ``intention.bio.data.lock.listed_outcomes`` calls it, with the score half's trial ids, which
+    a test checks. It is not called on real data before scoring."""
+    return _read_outcomes(relative, trial_ids, raw_root=raw_root, manifest_path=manifest_path)
+
+
+def scouted_outcomes(
+    session_id: str,
+    relative: str,
+    trial_ids: Iterable[int],
+    *,
+    raw_root: Path = RAW_ROOT,
+    manifest_path: Path = MANIFEST_PATH,
+) -> dict[int, tuple[str, str]]:
+    """D-192's one-session instrument check, a second exception to FK2: the outcomes of the
+    trials ``trial_ids`` of S2 or S5, whose distractor outcomes the scout already read (D-172),
+    and of no other session, which it refuses."""
+    if session_id not in SCOUTED:
+        raise FinkelsteinError(f"{session_id}: only the scouted sessions' outcomes are read")
+    return _read_outcomes(relative, trial_ids, raw_root=raw_root, manifest_path=manifest_path)
 
 
 def instruction_power(

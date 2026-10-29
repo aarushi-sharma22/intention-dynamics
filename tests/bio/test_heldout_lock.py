@@ -190,6 +190,8 @@ def test_only_the_scoring_module_imports_listed_outcomes() -> None:
             "bio/data/finkelstein2021.py",
             "bio/data/lock.py",
         },
+        "_read_outcomes": {"bio/data/finkelstein2021.py"},
+        "scouted_outcomes": {"bio/data/finkelstein2021.py"},
         "_outcomes_of": {"bio/data/chen2021.py"},
         "_trial_rows": {"bio/data/chen2021.py"},
     }
@@ -344,3 +346,12 @@ def test_the_finkelstein_list_file_hash_matches_d188() -> None:
 def test_the_finkelstein_list_is_rebuilt_with_its_recorded_hash(tmp_path: Path) -> None:
     out = tmp_path / "finkelstein.tsv"
     assert lock.write_finkelstein_list(out=out) == lock.recorded_finkelstein_sha256()
+
+
+def test_the_scouted_reader_refuses_every_session_but_s2_and_s5(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    relative = "finkelstein2021/sub-1/sub-1_ses-20170101_behavior+ecephys+ogen.nwb"
+    with pytest.raises(finkelstein2021.FinkelsteinError, match="scouted"):
+        finkelstein2021.scouted_outcomes("sub-1_ses-20170101", relative, [1], raw_root=tmp_path)
+    assert set(finkelstein2021.SCOUTED) == {"sub-365942_ses-20170724", "sub-353936_ses-20170617"}
