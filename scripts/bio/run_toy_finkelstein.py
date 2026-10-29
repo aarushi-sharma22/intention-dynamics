@@ -2004,6 +2004,62 @@ def stage_path_counts(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(rows, indent=1))
 
 
+def _fitted(f: dict[str, Any], form: str) -> tuple[Any, float, float]:
+    """A recorded fit's parameter vector and spline range."""
+    x = fp.pack(
+        form,
+        fp.Params(
+            np.asarray(f["beta"], dtype=float),
+            float(np.log(f["ratio"])),
+            (float(f["gain"][0]), float(f["gain"][1])),
+        ),
+    )
+    lo, hi = f["range"]
+    return x, float(lo), float(hi)
+
+
+def _class_scores(summary: dict[str, Any], sessions: Sequence[fp.Session]) -> dict[str, Any]:
+    """Each form's score-half log-likelihood per twin, split into plain and distractor trials,
+    from a recorded fit, and the margins over neither on the distractor trials alone."""
+    fits = summary["fits"]
+    rows = []
+    for s in sessions:
+        row: dict[str, Any] = {"twin": s.name}
+        for form in fp.FORMS:
+            x, lo, hi = _fitted(fits[form], form)
+            row[form] = {
+                "plain": fp.log_likelihood(form, x, s, "score", lo=lo, hi=hi, classes=[0]),
+                "distractor": fp.log_likelihood(
+                    form, x, s, "score", lo=lo, hi=hi, classes=[1, 2, 3, 4]
+                ),
+            }
+        rows.append(row)
+    plain = {form: float(sum(r[form]["plain"] for r in rows)) for form in fp.FORMS}
+    seed = ss.seed_of("finkelstein path", summary["truth"], len(rows))
+    distractor = [{form: r[form]["distractor"] for form in fp.FORMS} for r in rows]
+    return {
+        "twins": len(rows),
+        "plain_over_neither": {f: plain[f] - plain["neither"] for f in fp.FORMS[1:]},
+        "distractor_margins": fp.margins(distractor, seed),
+    }
+
+
+def stage_path_classes(args: argparse.Namespace, commit: str) -> None:
+    """The committed fits of D-186's run rescored by trial class, nothing refitted: how much of
+    each form's margin over neither the plain trials carry, and the margins on the distractor
+    trials alone, on both truths' full sets and at each size of the gate truth's curve."""
+    rec = read(PASS_RECORD)
+    size = read(SIZE_RECORD)
+    out: dict[str, Any] = {"from": rec["revision"], "full": {}, "sizes": []}
+    for truth in ("gate", "depth"):
+        out["full"][truth] = _class_scores(rec["summaries"][truth], path_sessions(truth)[0])
+    sessions = path_sessions("gate")[0]
+    for s in size["summaries"]:
+        out["sizes"].append(_class_scores(s, drawn(sessions, s["twins"])))
+    write("path_classes", out, commit)
+    print(json.dumps(out, indent=1))
+
+
 def _margin_cells(m: dict[str, Any]) -> str:
     return (
         f"{m['raw']:+.1f} | {m['penalty']:.0f} | {m['margin']:+.1f} | "
@@ -2191,6 +2247,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-report": stage_path_report,
     "path-restate": stage_path_restate,
     "path-counts": stage_path_counts,
+    "path-classes": stage_path_classes,
 }
 
 
