@@ -18,6 +18,15 @@ At m = 1 the toy reads no sigma, its multi-lag slope not positive, from 13 twins
 
 On Chen's fitted store, each twin's true sigma its session's read sigma, only a push whose gain falls through the delay reproduces S5's fall. At gain ratio 1/10 and 1 times the cue the flip share falls 22.8 points, from 66.5% at the early distractor to 43.7% at the late, against S5's 64% to 40%. Deepening the store never does: at every depth ratio from 2 to 10 and every push the flip share rises from early to late, by 0.9 to 8.3 points, much as on the static store at a constant gain. This is a finding about the model on the toy and not about mice: in this engine, on this landscape, the distractor's fall comes from the push's gain and not from the landscape's depth.
 
+## The store's pull
+
+| where | drift's slope (per second) | time constant (s) |
+|---|---|---|
+| left stable point, -1.509 | -1.461 | 0.68 |
+| right stable point, 1.491 | -1.365 | 0.73 |
+
+Between the two wells the drift is at most 0.52 per second, against the push of 5 per second at 1 times the cue over its 0.4 s pulse. Deepening the store to 10 times its start scales the drift by at most 1.82 at the go cue.
+
 ## The flips, against S5's 24-point fall
 
 | landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | fall, points (2 SE) |
