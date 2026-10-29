@@ -556,12 +556,30 @@ def _label(form: str, ratio: float) -> str:
     return f"1/{round(1 / ratio):d}" if form == "gate" and ratio < 1 else f"{ratio:g}"
 
 
+def _finding_line(
+    title: str, form: str, cells: list[dict[str, Any]], best: tuple[float, str]
+) -> str:
+    if not cells:
+        return f"- {title}: no fall of that order, its largest {best[0]:.1f} points, {best[1]}."
+    shown = ", ".join(
+        f"ratio {_label(form, c['ratio'])} and {c['strength']:g} times the cue, "
+        f"{_fall(c)[0]:.1f} points from {100 * c['early']:.1f}% to {100 * c['late']:.1f}%"
+        + ("" if c["plausible"] else ", not plausible")
+        for c in cells
+    )
+    return f"- {title}: falls of that order at {shown}."
+
+
 def stage_forms_report(args: argparse.Namespace, commit: str) -> None:
     records = {form: read(f"{prefix}_realism") for form, (prefix, _) in FORMS.items()}
     titles = {
         "flat": "flat wells, depth",
         "quartic": "quartic wells, depth",
         "gate": "flat wells, push gain",
+    }
+    order = {
+        form: [c for c in rec["cells"] if 0.5 * S5_FALL_POINTS <= _fall(c)[0] <= 2 * S5_FALL_POINTS]
+        for form, rec in records.items()
     }
     best: dict[str, tuple[float, str]] = {}
     for form, rec in records.items():
@@ -592,10 +610,19 @@ def stage_forms_report(args: argparse.Namespace, commit: str) -> None:
         "",
         "## The finding",
         "",
-        *[
-            f"- {titles[form]}: its largest fall is {pts:.1f} points, {where}."
-            for form, (pts, where) in best.items()
-        ],
+        "A fall of S5's order is read here as within a factor of two of its 24 points, 12 to 48.",
+        "",
+        *[_finding_line(titles[form], form, order[form], best[form]) for form in FORMS],
+        "",
+        "In this toy a fall of S5's order comes from the gate form, a push whose gain falls "
+        "through the delay, whose shares lie near S5's own, and from deepening only in the stiff "
+        "quartic wells and only at the strongest push, from lower shares. The flat wells' depth "
+        "gives none. The gate form's cells are not plausible as the read sigma check is applied, "
+        "since its static landscape's read sigma is "
+        f"{records['gate']['checks']['1']['read_sigma']['median_ratio']:.3f} of the sessions', "
+        "while its ball's own is "
+        f"{records['gate']['checks']['1']['read_sigma']['true_ratio']:.3f}, within v2's band. "
+        "None of the quartic wells' ratios passes the read sigma check.",
         "",
         "## Plausibility by ratio",
         "",
