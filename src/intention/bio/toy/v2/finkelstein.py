@@ -241,16 +241,16 @@ def load_with_latency(
     return twins, counts, latency, missing
 
 
-def wells_at(ratio: float) -> ScaledWells:
+def wells_at(ratio: float, h: float = FLAT_SHAPE["h"]) -> ScaledWells:
     """The flat two_wells whose depth runs from s to ``ratio`` times s over the delay, the mean
-    of the two being 1 (D-176)."""
+    of the two being 1 (D-176), with the barrier between the bottoms ``h`` high (D-180)."""
     s_start = 2.0 / (1.0 + ratio)
     return ScaledWells(
-        name=f"ratio {ratio:g}",
+        name=f"ratio {ratio:g}, h {h:g}",
         params={
             "z_in": FLAT_SHAPE["z_in"],
             "z_out": FLAT_SHAPE["z_out"],
-            "h": FLAT_SHAPE["h"],
+            "h": h,
             "k_wall": FLAT_WALL,
             "s_start": s_start,
             "s_go": ratio * s_start,

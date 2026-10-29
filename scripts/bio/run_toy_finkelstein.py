@@ -316,10 +316,10 @@ FORMS = {
 }
 
 
-def landscape_of(form: str, ratio: float) -> Any:
+def landscape_of(form: str, ratio: float, h: float = fk.FLAT_SHAPE["h"]) -> Any:
     if form == "quartic":
         return fk.quartic_at(ratio)
-    return fk.wells_at(1.0 if form == "gate" else ratio)
+    return fk.wells_at(1.0 if form == "gate" else ratio, h)
 
 
 def _sweep_calibrate_job(job: tuple[str, float, str]) -> dict[str, Any]:
@@ -690,17 +690,18 @@ def stage_forms_report(args: argparse.Namespace, commit: str) -> None:
 SIGMA_CELLS = tuple((form, r) for form in ("flat", "quartic") for r in fk.RATIOS)
 
 
-def _sigma_job(job: tuple[str, str, float]) -> dict[str, Any]:
-    session, form, ratio = job
+def _sigma_job(job: tuple[str, str, float, float]) -> dict[str, Any]:
+    session, form, ratio, h = job
     all_twins, _, latency, _ = sweep_twins()
     twin = next(t for t in all_twins if t.session == session)
     started = time.perf_counter()
-    got = fk.knob_and_sigma(twin, landscape_of(form, ratio), fk.config(), latency[session])
+    got = fk.knob_and_sigma(twin, landscape_of(form, ratio, h), fk.config(), latency[session])
     tried = [{k: v for k, v in step.items() if k != "reading"} for step in got.pop("tried")]
     return {
         "twin": session,
         "form": form,
         "ratio": ratio,
+        "h": h,
         "R_target": twin.R,
         **got,
         "tried": tried,
@@ -710,7 +711,7 @@ def _sigma_job(job: tuple[str, str, float]) -> dict[str, Any]:
 
 def stage_sigma_calibrate(args: argparse.Namespace, commit: str) -> None:
     all_twins, _, _, missing = sweep_twins()
-    jobs = [(t.session, f, r) for f, r in SIGMA_CELLS for t in all_twins]
+    jobs = [(t.session, f, r, fk.FLAT_SHAPE["h"]) for f, r in SIGMA_CELLS for t in all_twins]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         records = list(pool.map(_sigma_job, jobs))
     write("sigma_calibrate", {"cells": SIGMA_CELLS, "records": records, "missing": missing}, commit)
@@ -910,6 +911,35 @@ def sigma_report(out: list[dict[str, Any]], middle: list[float], commit: str) ->
     ]
     (OUT / "toy_finkelstein_sigma.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[:14]))
+
+
+# --- D-180: the flat wells' barrier height swept, the true sigma calibrated at each ------------
+
+#: The barrier heights between the flat bottoms (D-180), 1 being the v2 toy's.
+H_VALUES = (1.0, 2.0, 4.0, 8.0)
+
+
+def _h_record(ratios: Sequence[float]) -> str:
+    return "h_calibrate" if tuple(ratios) == (1.0,) else "h_calibrate_depth"
+
+
+def stage_h_calibrate(args: argparse.Namespace, commit: str) -> None:
+    """D-178's calibration on the flat wells at every barrier height of D-180, static unless
+    ``--ratios`` names the depth ratios too."""
+    ratios = tuple(float(v) for v in args.ratios.split(","))
+    all_twins, _, _, missing = sweep_twins()
+    cells = [("flat", r, h) for h in H_VALUES for r in ratios]
+    jobs = [(t.session, f, r, h) for f, r, h in cells for t in all_twins]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        records = list(pool.map(_sigma_job, jobs))
+    write(_h_record(ratios), {"cells": cells, "records": records, "missing": missing}, commit)
+    for _, r, h in cells:
+        ok = [x for x in records if x["ratio"] == r and x["h"] == h and x["m"] is not None]
+        print(
+            f"h {h:g}, ratio {r:g}: m median {np.median([x['m'] for x in ok]):.2f}, read "
+            f"ratio median {np.median([x['read_ratio'] for x in ok]):.3f}, {len(ok)} of "
+            f"{len(all_twins)} calibrated"
+        )
 
 
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
@@ -1163,6 +1193,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-time": stage_path_time,
     "path-pass": stage_path_pass,
     "path-size": stage_path_size,
+    "h-calibrate": stage_h_calibrate,
 }
 
 
@@ -1172,6 +1203,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("stage", choices=sorted(STAGES))
     ap.add_argument("--jobs", type=int, default=JOBS)
+    ap.add_argument("--ratios", default="1", help="h-calibrate's depth ratios, comma separated")
     args = ap.parse_args(argv)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
