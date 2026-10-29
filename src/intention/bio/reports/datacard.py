@@ -295,6 +295,9 @@ class CardInputs:
     manifest_files: int = 0
     #: The condition of each perturbed trial, for datasets that do not use site and power.
     condition_of: Callable[[Session], list[str]] | None = None
+    #: Each session's group, for a dataset streamed and not downloaded, whose source paths are
+    #: the repository's and not under data/raw/ (D-203).
+    groups: Mapping[str, str] | None = None
 
 
 def load_spec(path: Path) -> dict[str, Any]:
@@ -394,7 +397,11 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     spec, sessions = inputs.spec, inputs.sessions
     dataset, source_dir = spec["dataset"], spec["source_dir"]
     check_dictionary(spec, inputs.raw_fields)
-    groups = {s.sidecar.session_id: group_of(s, dataset, source_dir) for s in sessions}
+    groups = (
+        dict(inputs.groups)
+        if inputs.groups is not None
+        else {s.sidecar.session_id: group_of(s, dataset, source_dir) for s in sessions}
+    )
     rows = [summarise(s, groups[s.sidecar.session_id], inputs.condition_of) for s in sessions]
     tn = spec.get("timing_names", TIMING_NAMES)
     unknown_def = spec.get("unknown_definition", "counts trials whose raw labels are empty.")

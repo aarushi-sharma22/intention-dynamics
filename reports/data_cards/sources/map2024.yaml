@@ -1,0 +1,808 @@
+# Curated text for the MAP data card, DANDI 000363 (D-203). scripts/bio/build_data_cards.py merges
+# it with numbers computed from the processed sessions and the streamed records. Every number in
+# the card comes from the builder, never from this file. The builder refuses to run when a raw
+# field has no entry here, or when an entry here names a field that no file read has.
+dataset: map2024
+title: "Chen, Liu, Wang and others 2024, the Mesoscale Activity Map: DANDI 000363, version 0.230822.0128"
+source_dir: ""
+groups:
+  sub-440956: "Mouse SC015 (folder sub-440956)"
+  sub-440957: "Mouse SC016 (folder sub-440957)"
+  sub-440958: "Mouse SC017 (folder sub-440958)"
+  sub-440959: "Mouse SC011 (folder sub-440959)"
+  sub-441666: "Mouse SC013 (folder sub-441666)"
+  sub-442571: "Mouse SC022 (folder sub-442571)"
+  sub-449141: "Mouse SC023 (folder sub-449141)"
+  sub-455219: "Mouse SC026 (folder sub-455219)"
+  sub-455220: "Mouse SC027 (folder sub-455220)"
+timing_names:
+  sample: sample_start_times
+  delay: delay_start_times
+  go: go_start_times
+class_header: HDF5 type
+dictionary_intro: >-
+  Every dataset of the {n} NWB 2 session files of the early-light sessions, streamed and read with
+  h5py, outside the copies of the NWB schema each file carries under `specifications`. A name in
+  braces stands for a group whose name varies by file: an electrode group, a device or a light
+  site. "Files" counts the files that contain the dataset. "Values seen" lists the distinct values
+  over every file, for scalars and text columns with at most 6 of them. The example comes from the
+  file named in the last column. The `outcome` and `early_lick` columns are read at the fit half's
+  undisturbed rows alone, so their example and values come from those trials, and no lick time is
+  shown (M2). "Source" says whether the meaning is documented, by the dataset's own description
+  attribute or the NWB schema, or inferred here.
+unknown_definition: counts trials whose instruction is neither left nor right, of which there are none.
+experiment: >-
+  Each of the {n_sessions} files processed here holds one recording session from one of
+  {n_subjects} mice, the early-light sessions of the {n_files} files of the dandiset from
+  {n_mice_all} mice ({n_early} early, {n_late} late). Each mouse performed a delayed-response
+  licking task in which the instruction is a tone, high or low (`general/experiment_description`),
+  in the sample epoch. After a delay the go cue sounds and the mouse licks left or right, while
+  Neuropixels probes recorded across the brain. Only ALM units are kept, by D-203, {n_units} in
+  all. On some trials light silenced the left ALM, the right ALM or both, coded per trial in the
+  light events' control codes, from the delay's start for 0.5 s in these sessions. The delay
+  measured as `go_start_times - delay_start_times`, from the last delay start before the go cue,
+  rounded to 0.01 s, takes {delays} on correct and incorrect undisturbed trials. The MAP is
+  blinded at load for v3: {locked} trials, every score-half trial and every silenced trial, read
+  locked in the processed files, and only the stream keeps their outcomes (M2, D-204).
+notes:
+  timeline: "Response window not stored. The light's timing is summarised in section 3."
+  timeline_caption: >-
+    The response window is not stored. The light is not drawn here. In these sessions it runs
+    from the delay's start for 0.5 s, from each light trial's start and stop events (M5).
+  silencing_caption: >-
+    The site comes from each light event's control code and the code's locations in the
+    optogenetics table, the power from the event's data (loader decision M5).
+  unknown: >-
+    Score-half and silenced trials' outcomes are locked and not counted here (M2). The files hold
+    no flag for a mouse not performing, so every readable trial counts.
+  conditions: >-
+    The site is left ALM, right ALM or both, read from the signs of the code's medio-lateral
+    locations. Every light trial stores one power, 5.5 mW.
+  spanning: "Each unit's recording span runs from the first to the last trial holding one of its spikes (D-72)."
+  hemisphere: >-
+    It is the first word of the probe's target in its electrode group's location, left ALM or
+    right ALM (M6).
+  opsin: >-
+    The files store no genotype. Section 3 gives each mouse's line from the Cell paper's Table 1,
+    as the scouting note read it.
+  row_source: >-
+    The source of each row is the DANDI asset `sub-<id>/sub-<id>_ses-<time>_<kinds>.nwb` of
+    version 0.230822.0128, streamed and not downloaded, named with DANDI's SHA-256 (M1).
+extra_column_notes:
+  "mouse": "the mouse's name in `general/subject/description`, the Cell paper's Table 1 name."
+  "line": "the mouse's line from the Cell paper's Table 1, as the scouting note read it."
+  "protocol": "the light protocol, early from the delay's start, from the light events and go cues."
+  "units left / right": "ALM units by the probe's target hemisphere (M6)."
+  "R": >-
+    the reading error of the tuned decode on the session's fit-half undisturbed trials, half the
+    multi-lag intercept, in position units squared (the card's section The reading error R).
+fields:
+- path: acquisition/BehavioralEvents/delay_start_times/data
+  units: '-'
+  meaning: One value per start of the delay, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/delay_start_times/timestamps
+  units: s
+  meaning: Each start of the delay on the session clock. An early lick replays the presample, sample and
+    delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/delay_stop_times/data
+  units: '-'
+  meaning: One value per stop of the delay, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/delay_stop_times/timestamps
+  units: s
+  meaning: Each stop of the delay on the session clock. An early lick replays the presample, sample and
+    delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/go_start_times/data
+  units: '-'
+  meaning: One value per start of the go cue, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/go_start_times/timestamps
+  units: s
+  meaning: Each start of the go cue on the session clock. An early lick replays the presample, sample
+    and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/go_stop_times/data
+  units: '-'
+  meaning: One value per stop of the go cue, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/go_stop_times/timestamps
+  units: s
+  meaning: Each stop of the go cue on the session clock. An early lick replays the presample, sample and
+    delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/left_lick_times/data
+  units: '-'
+  meaning: One value per left lick. Never read here (M2).
+  source: inferred
+  basis: Its name and its length, equal to the timestamps'.
+- path: acquisition/BehavioralEvents/left_lick_times/timestamps
+  units: s
+  meaning: Each left lick's time on the session clock. Never read here, since a lick shows a trial's outcome
+    (M2).
+  source: documented
+  basis: NWB schema, TimeSeries timestamps, and its name.
+- path: acquisition/BehavioralEvents/photostim_start_times/control
+  units: '-'
+  meaning: 'Each light event''s code, which names its site through the optogenetics table''s entry of
+    the same number: 4, 5 or 6 in the files read (M5).'
+  source: documented
+  basis: NWB schema, TimeSeries control, and the optogenetics entries named by code.
+- path: acquisition/BehavioralEvents/photostim_start_times/control_description
+  units: '-'
+  meaning: The codes the control column uses, written as numbers, so the site is read from the optogenetics
+    table (M5).
+  source: documented
+  basis: NWB schema, TimeSeries control_description.
+- path: acquisition/BehavioralEvents/photostim_start_times/data
+  units: mW
+  meaning: Each light event's power, 5.5 mW on every light trial of the files read (M5).
+  source: inferred
+  basis: Its values, and the trials table's photostim_power on the same trials.
+- path: acquisition/BehavioralEvents/photostim_start_times/timestamps
+  units: s
+  meaning: Each light trial's light onset on the session clock (M5).
+  source: inferred
+  basis: Its name, one event per light trial, and the scout's reading of S2's spikes.
+- path: acquisition/BehavioralEvents/photostim_stop_times/control
+  units: '-'
+  meaning: 'Each light event''s code, which names its site through the optogenetics table''s entry of
+    the same number: 4, 5 or 6 in the files read (M5).'
+  source: documented
+  basis: NWB schema, TimeSeries control, and the optogenetics entries named by code.
+- path: acquisition/BehavioralEvents/photostim_stop_times/control_description
+  units: '-'
+  meaning: The codes the control column uses, written as numbers, so the site is read from the optogenetics
+    table (M5).
+  source: documented
+  basis: NWB schema, TimeSeries control_description.
+- path: acquisition/BehavioralEvents/photostim_stop_times/data
+  units: '-'
+  meaning: 0 at each light offset in the files read. Not used.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/photostim_stop_times/timestamps
+  units: s
+  meaning: Each light trial's light offset on the session clock (M5).
+  source: inferred
+  basis: Its name, one event per light trial, and the scout's reading of S2's spikes.
+- path: acquisition/BehavioralEvents/presample_start_times/data
+  units: '-'
+  meaning: One value per start of the presample epoch, 1 in every file read, which the loader does not
+    use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/presample_start_times/timestamps
+  units: s
+  meaning: Each start of the presample epoch on the session clock. An early lick replays the presample,
+    sample and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/presample_stop_times/data
+  units: '-'
+  meaning: One value per stop of the presample epoch, 1 in every file read, which the loader does not
+    use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/presample_stop_times/timestamps
+  units: s
+  meaning: Each stop of the presample epoch on the session clock. An early lick replays the presample,
+    sample and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/right_lick_times/data
+  units: '-'
+  meaning: One value per right lick. Never read here (M2).
+  source: inferred
+  basis: Its name and its length, equal to the timestamps'.
+- path: acquisition/BehavioralEvents/right_lick_times/timestamps
+  units: s
+  meaning: Each right lick's time on the session clock. Never read here, since a lick shows a trial's
+    outcome (M2).
+  source: documented
+  basis: NWB schema, TimeSeries timestamps, and its name.
+- path: acquisition/BehavioralEvents/sample_start_times/data
+  units: '-'
+  meaning: One value per start of the sample epoch, the tone, 1 in every file read, which the loader does
+    not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/sample_start_times/timestamps
+  units: s
+  meaning: Each start of the sample epoch, the tone on the session clock. An early lick replays the presample,
+    sample and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/sample_stop_times/data
+  units: '-'
+  meaning: One value per stop of the sample epoch, the tone, 1 in every file read, which the loader does
+    not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/sample_stop_times/timestamps
+  units: s
+  meaning: Each stop of the sample epoch, the tone on the session clock. An early lick replays the presample,
+    sample and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/trialend_start_times/data
+  units: '-'
+  meaning: One value per start of the trial's end, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/trialend_start_times/timestamps
+  units: s
+  meaning: Each start of the trial's end on the session clock. An early lick replays the presample, sample
+    and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralEvents/trialend_stop_times/data
+  units: '-'
+  meaning: One value per stop of the trial's end, 1 in every file read, which the loader does not use.
+  source: inferred
+  basis: Its values in the files read.
+- path: acquisition/BehavioralEvents/trialend_stop_times/timestamps
+  units: s
+  meaning: Each stop of the trial's end on the session clock. An early lick replays the presample, sample
+    and delay, so a trial can hold more than one of them (M4).
+  source: inferred
+  basis: The event counts per trial against the trials table, and the scout's reading of S2.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_JawTracking/data
+  units: '-'
+  meaning: The side camera's tracked jaw position, three columns per frame. Not read here.
+  source: inferred
+  basis: Its name and its shape. The column meanings are not stated in the files read.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_JawTracking/timestamps
+  units: s
+  meaning: Each frame's time for the jaw tracking. Only its first value is read here.
+  source: documented
+  basis: NWB schema, TimeSeries timestamps.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_NoseTracking/data
+  units: '-'
+  meaning: The side camera's tracked nose position, three columns per frame. Not read here.
+  source: inferred
+  basis: Its name and its shape. The column meanings are not stated in the files read.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_NoseTracking/timestamps
+  units: s
+  meaning: Each frame's time for the nose tracking. Only its first value is read here.
+  source: documented
+  basis: NWB schema, TimeSeries timestamps.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_TongueTracking/data
+  units: '-'
+  meaning: The side camera's tracked tongue position, three columns per frame. Not read here.
+  source: inferred
+  basis: Its name and its shape. The column meanings are not stated in the files read.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_TongueTracking/timestamps
+  units: s
+  meaning: Each frame's time for the tongue tracking. Only its first value is read here.
+  source: documented
+  basis: NWB schema, TimeSeries timestamps.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_WhiskerTracking_whisker/data
+  units: '-'
+  meaning: The side camera's tracked whisker position, three columns per frame. Not read here.
+  source: inferred
+  basis: Its name and its shape. The column meanings are not stated in the files read.
+- path: acquisition/BehavioralTimeSeries/Camera0_side_WhiskerTracking_whisker/timestamps
+  units: s
+  meaning: Each frame's time for the whisker tracking. Only its first value is read here.
+  source: documented
+  basis: NWB schema, TimeSeries timestamps.
+- path: file_create_date
+  units: '-'
+  meaning: When the file was written.
+  source: documented
+  basis: NWB schema, file_create_date.
+- path: general/data_collection
+  units: '-'
+  meaning: Empty in every file read.
+  source: documented
+  basis: NWB schema, data_collection.
+- path: general/experiment_description
+  units: '-'
+  meaning: The task's instruction, high tone vs. low tone in every file read.
+  source: documented
+  basis: NWB schema, experiment_description, and its value.
+- path: general/experimenter
+  units: '-'
+  meaning: The experimenter, susu in every file read.
+  source: documented
+  basis: NWB schema, experimenter.
+- path: general/extracellular_ephys/electrodes/electrode
+  units: '-'
+  meaning: The electrode's index on its probe, from 0.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/filtering
+  units: '-'
+  meaning: The hardware filtering, its filter name and frequency cutoffs.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/group
+  units: '-'
+  meaning: A reference to the electrode group, one per probe insertion, that holds the electrode.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/group_name
+  units: '-'
+  meaning: The name of the electrode group that holds the electrode.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/id
+  units: '-'
+  meaning: The electrode's row id.
+  source: documented
+  basis: NWB schema, DynamicTable id.
+- path: general/extracellular_ephys/electrodes/imp
+  units: ohm
+  meaning: The electrode's impedance.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/location
+  units: '-'
+  meaning: The electrode's location, a JSON text naming the probe's target, left ALM or right ALM on the
+    ALM probes, and its insertion coordinates (M6).
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/rel_x
+  units: um
+  meaning: The electrode's x position within its group.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/rel_y
+  units: um
+  meaning: The electrode's y position within its group.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/rel_z
+  units: um
+  meaning: The electrode's z position within its group.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/shank
+  units: '-'
+  meaning: The shank's index, from 0, left to right.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/shank_col
+  units: '-'
+  meaning: The column's index on the shank, from 0, left to right.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/shank_row
+  units: '-'
+  meaning: The row's index on the shank, from 0, tip to tail.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/x
+  units: um
+  meaning: The electrode's x position, positive posterior.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/y
+  units: um
+  meaning: The electrode's y position, positive inferior.
+  source: documented
+  basis: its description attribute.
+- path: general/extracellular_ephys/electrodes/z
+  units: um
+  meaning: The electrode's z position, positive right.
+  source: documented
+  basis: its description attribute.
+- path: general/institution
+  units: '-'
+  meaning: Janelia Research Campus in every file read.
+  source: documented
+  basis: NWB schema, institution.
+- path: general/keywords
+  units: '-'
+  meaning: electrophysiology in every file read.
+  source: documented
+  basis: NWB schema, keywords.
+- path: general/optogenetics/{site}/description
+  units: '-'
+  meaning: The site's light duration, 0.5000 in every file read.
+  source: documented
+  basis: NWB schema, OptogeneticStimulusSite description, and its value.
+- path: general/optogenetics/{site}/excitation_lambda
+  units: nm
+  meaning: The light's wavelength, 473 nm.
+  source: documented
+  basis: NWB schema, excitation_lambda.
+- path: general/optogenetics/{site}/location
+  units: '-'
+  meaning: The site's locations as JSON, each with a brain area, ALM, and medio-lateral and antero-posterior
+    coordinates from bregma. One location is a single site and two are both ALM, read left when the medio-lateral
+    coordinate is negative (M5).
+  source: inferred
+  basis: Its values and the scout's reading of S2's spikes under each code.
+- path: general/related_publications
+  units: '-'
+  meaning: Empty in every file read.
+  source: documented
+  basis: NWB schema, related_publications.
+- path: general/subject/date_of_birth
+  units: '-'
+  meaning: The mouse's date of birth.
+  source: documented
+  basis: NWB schema, Subject date_of_birth.
+- path: general/subject/description
+  units: '-'
+  meaning: The mouse's name in the Cell paper's Table 1, SC011 to SC067.
+  source: inferred
+  basis: The scouting note's mapping of the 28 names onto the 28 subject ids by Table 2's dates.
+- path: general/subject/sex
+  units: '-'
+  meaning: The mouse's sex.
+  source: documented
+  basis: NWB schema, Subject sex.
+- path: general/subject/species
+  units: '-'
+  meaning: Mus musculus.
+  source: documented
+  basis: NWB schema, Subject species.
+- path: general/subject/subject_id
+  units: '-'
+  meaning: The mouse's six-digit id, the folder's name.
+  source: documented
+  basis: NWB schema, Subject subject_id.
+- path: identifier
+  units: '-'
+  meaning: The session's name, the mouse, date, time and session number, SC026_20190807_134913_s20 for
+    the scouted session.
+  source: documented
+  basis: NWB schema, identifier, and its values.
+- path: intervals/trials/auto_water
+  units: '-'
+  meaning: Whether water was given without a lick on the trial, a training aid. Not read here.
+  source: inferred
+  basis: Its name and values. Not an outcome.
+- path: intervals/trials/early_lick
+  units: '-'
+  meaning: Whether the mouse licked early, early or no early. Read at the fit half's undisturbed rows
+    alone (M2, M3).
+  source: inferred
+  basis: Its values and the task's design.
+- path: intervals/trials/free_water
+  units: '-'
+  meaning: Whether free water was given on the trial. Not read here.
+  source: inferred
+  basis: Its name and values. Not an outcome.
+- path: intervals/trials/id
+  units: '-'
+  meaning: The trial's id, from 0, the trial id of the v3 list (D-204).
+  source: documented
+  basis: NWB schema, DynamicTable id.
+- path: intervals/trials/outcome
+  units: '-'
+  meaning: The trial's outcome, hit, miss or ignore, read at the fit half's undisturbed rows alone and
+    mapped to correct, incorrect and no_response (M2, M3).
+  source: inferred
+  basis: Its values and the scout's check that the first lick after the go cue agrees with it on S2.
+- path: intervals/trials/photostim_duration
+  units: s
+  meaning: The light's duration on a light trial, 0.5000, and N/A on a trial without light, as text.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/photostim_onset
+  units: s
+  meaning: The light's onset on a light trial, as text, and N/A on a trial without light. Not read, since
+    the light events give the onset (M5).
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/photostim_power
+  units: mW
+  meaning: The light's power on a light trial, 5.500, and N/A on a trial without light, as text. Read
+    only to check that the light events and this column name the same trials (M5).
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/start_time
+  units: s
+  meaning: The trial's start on the session clock.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/stop_time
+  units: s
+  meaning: The trial's end on the session clock.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/task
+  units: '-'
+  meaning: The task's name, audio delay in every file read.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/task_protocol
+  units: '-'
+  meaning: The task's protocol number.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/trial
+  units: '-'
+  meaning: The trial's number within the session, from 1.
+  source: documented
+  basis: its description attribute.
+- path: intervals/trials/trial_instruction
+  units: '-'
+  meaning: The instructed side, left or right.
+  source: inferred
+  basis: Its values and the scout's check on S2.
+- path: intervals/trials/trial_uid
+  units: '-'
+  meaning: The trial's number, unique across sessions and mice.
+  source: documented
+  basis: its description attribute.
+- path: session_description
+  units: '-'
+  meaning: Empty in every file read.
+  source: documented
+  basis: NWB schema, session_description.
+- path: session_start_time
+  units: '-'
+  meaning: The session's start, the zero of the session clock.
+  source: documented
+  basis: NWB schema, session_start_time.
+- path: timestamps_reference_time
+  units: '-'
+  meaning: The time the session clock counts from, equal to the session's start in every file read.
+  source: documented
+  basis: NWB schema, timestamps_reference_time.
+- path: units/amplitude_cutoff
+  units: '-'
+  meaning: An estimate of the share of the unit's spikes missed, from its amplitude histogram.
+  source: documented
+  basis: its description attribute.
+- path: units/anno_name
+  units: '-'
+  meaning: The unit's brain region in the Allen atlas, filled for units classified good. ALM is its secondary
+    motor area (D-203, M6).
+  source: documented
+  basis: its description attribute.
+- path: units/avg_firing_rate
+  units: Hz
+  meaning: The unit's mean firing rate.
+  source: documented
+  basis: its description attribute.
+- path: units/classification
+  units: '-'
+  meaning: The unit's label by the paper's classifier, good or unlabelled. Only good units are kept (M6).
+  source: documented
+  basis: its description attribute.
+- path: units/cumulative_drift
+  units: um
+  meaning: The cumulative change in the unit's spike depth over the recording.
+  source: documented
+  basis: its description attribute.
+- path: units/d_prime
+  units: '-'
+  meaning: The unit's classification accuracy by a linear discriminant.
+  source: documented
+  basis: its description attribute.
+- path: units/drift_metric
+  units: '-'
+  meaning: A quality metric of the sorting, a drift metric over the recording, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/duration
+  units: '-'
+  meaning: A quality metric of the sorting, the spike waveform's duration, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/electrode_group
+  units: '-'
+  meaning: A reference to the unit's electrode group, whose location names the probe's target (M6).
+  source: documented
+  basis: its description attribute.
+- path: units/electrodes
+  units: '-'
+  meaning: The rows of the electrodes table each unit came from, indexed by electrodes_index.
+  source: documented
+  basis: its description attribute.
+- path: units/electrodes_index
+  units: '-'
+  meaning: The end of each unit's rows in the electrodes column.
+  source: documented
+  basis: its description attribute.
+- path: units/halfwidth
+  units: '-'
+  meaning: A quality metric of the sorting, the spike waveform's half width, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/id
+  units: '-'
+  meaning: The unit's row id, which names the unit in the processed files (M6).
+  source: documented
+  basis: NWB schema, DynamicTable id.
+- path: units/is_good_trials
+  units: '-'
+  meaning: For each unit and trial, whether the trial was annotated good for the unit's probe insertion.
+    Not read here.
+  source: documented
+  basis: its description attribute.
+- path: units/isi_violation
+  units: '-'
+  meaning: A quality metric of the sorting, the rate of inter-spike interval violations, by its name.
+    Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/isolation_distance
+  units: '-'
+  meaning: The distance to the nearest cluster in Mahalanobis space.
+  source: documented
+  basis: its description attribute.
+- path: units/l_ratio
+  units: '-'
+  meaning: A quality metric of the sorting, the cluster's L-ratio, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/left_trials_drift_metric
+  units: '-'
+  meaning: A quality metric of the sorting, the drift metric on left trials, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/max_drift
+  units: um
+  meaning: The largest change in the unit's spike depth over the recording.
+  source: documented
+  basis: its description attribute.
+- path: units/nn_hit_rate
+  units: '-'
+  meaning: A quality metric of the sorting, the nearest-neighbour hit rate, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/nn_miss_rate
+  units: '-'
+  meaning: A quality metric of the sorting, the nearest-neighbour miss rate, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/obs_intervals
+  units: s
+  meaning: The observation intervals, the same trial windows for every unit of a file, so they mark the
+    recording and not each unit. Not read, since a unit's span runs from its first to its last spike's
+    trial (D-72).
+  source: documented
+  basis: its description attribute.
+- path: units/obs_intervals_index
+  units: '-'
+  meaning: The end of each unit's rows in the observation intervals.
+  source: documented
+  basis: its description attribute.
+- path: units/presence_ratio
+  units: '-'
+  meaning: The share of the recording in which the unit's spikes are present.
+  source: documented
+  basis: its description attribute.
+- path: units/pt_ratio
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's peak to trough ratio, by its name. Not read
+    here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/recovery_slope
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's recovery slope, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/repolarization_slope
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's repolarisation slope, by its name. Not read
+    here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/right_trials_drift_metric
+  units: '-'
+  meaning: A quality metric of the sorting, the drift metric on right trials, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/sampling_rate
+  units: Hz
+  meaning: The recording's sampling rate.
+  source: documented
+  basis: its description attribute.
+- path: units/silhouette_score
+  units: '-'
+  meaning: A measure of the unit's cluster overlap.
+  source: documented
+  basis: its description attribute.
+- path: units/spike_times
+  units: s
+  meaning: Every unit's spike times on the session clock, stored contiguous, uncompressed and unit after
+    unit. Only the ALM units' slices are read (M6).
+  source: documented
+  basis: its description attribute.
+- path: units/spike_times_index
+  units: '-'
+  meaning: The end of each unit's slice of the spike times, from which the spike pass's transfer was estimated
+    before any spike was read (D-203).
+  source: documented
+  basis: its description attribute.
+- path: units/spread
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's spatial spread, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/unit
+  units: '-'
+  meaning: The unit's number within its probe insertion.
+  source: inferred
+  basis: Its values. No description is stored.
+- path: units/unit_amp
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's amplitude, by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/unit_posx
+  units: um
+  meaning: The unit's estimated x position relative to the probe's tip.
+  source: documented
+  basis: its description attribute.
+- path: units/unit_posy
+  units: um
+  meaning: The unit's estimated y position relative to the probe's tip, stored as the unit's depth (M6).
+  source: documented
+  basis: its description attribute.
+- path: units/unit_quality
+  units: '-'
+  meaning: The sorter's quality label, good or multi. Not used, since the paper's classification decides
+    (M6).
+  source: inferred
+  basis: Its values. No description is stored.
+- path: units/unit_snr
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's signal to noise ratio, by its name. Not read
+    here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/velocity_above
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's propagation velocity above the peak channel,
+    by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/velocity_below
+  units: '-'
+  meaning: A quality metric of the sorting, the waveform's propagation velocity below the peak channel,
+    by its name. Not read here.
+  source: inferred
+  basis: Its name. No description is stored.
+- path: units/waveform_mean
+  units: uV
+  meaning: The unit's mean spike waveform. Not read here.
+  source: documented
+  basis: its description attribute.
+- path: units/waveform_sd
+  units: uV
+  meaning: The standard deviation of the unit's spike waveform. Not read here.
+  source: documented
+  basis: its description attribute.
+other_files:
+  - file: "none read"
+    holds: "Version 0.230822.0128 holds the 174 session files. Only the 46 early-light ones are read whole here, and the trials tables and light events of all 174 (D-204)."
+missing:
+  - id: M-01
+    text: "The files store no genotype, so each mouse's line comes from the Cell paper's Table 1 as the scouting note read it."
+  - id: M-02
+    text: "No laser trace is stored, only each light trial's start, stop and power, so the light's ramp and waveform are not known from the files."
+  - id: M-03
+    text: "The papers state light in the delay's final 0.5 s. The files put it at the delay's start in 46 sessions of 9 mice, the sessions processed here, and neither paper states that timing."
+  - id: M-04
+    text: "An early lick replays the epoch, so a trial can hold more than one sample and delay start, and on a few light trials the light falls in a delay the trial later restarts. The loader reads the last of each before the go cue (M4)."
+  - id: M-05
+    text: "The source files are streamed, so their SHA-256 is DANDI's digest and not checked locally (M1)."
+glossary:
+  - term: Early light
+    text: "Light from the delay's start for 0.5 s, ending 0.7 s before the go cue. The primary set for Claims A and C (D-203)."
+  - term: Late light
+    text: "Light in the delay's final 0.5 s. The set for the late-push flip share, never pooled with the early set (D-203)."
+  - term: ALM unit
+    text: "A good unit on a probe that targets ALM, with an atlas label in the secondary motor area (D-203, M6)."
+  - term: Locked
+    text: "The outcome and actual lick side of a score-half or silenced trial, written locked at load (M2, D-204)."

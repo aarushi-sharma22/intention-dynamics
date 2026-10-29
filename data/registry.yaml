@@ -235,3 +235,26 @@ datasets:
       DANDI marks the version invalid because it has no licence, and the dataset is used as deposited
       under the paper's data availability statement, with the licence question stated in any report that
       uses it (T-F01). The scouting note is docs/bio/scouting_finkelstein2021.md.
+  map2024:
+    name: Mesoscale Activity Map Dataset
+    citation: 'Chen S, Nguyen T, Li N, Svoboda K (2023). Mesoscale Activity Map Dataset (Version 0.230822.0128).
+      DANDI archive. The paper: Chen, Liu, Wang, Colonell, Liu, Hou, Tien, Wang, Harris, Druckmann, Li
+      and Svoboda (2024). Brain-wide neural activity underlying memory-guided movement. Cell 187:676,
+      10.1016/j.cell.2023.12.035.'
+    doi: 10.48324/dandi.000363/0.230822.0128
+    repository_url: https://dandiarchive.org/dandiset/000363/0.230822.0128
+    licence: CC0 1.0
+    licence_url: https://creativecommons.org/publicdomain/zero/1.0/
+    date_downloaded: null
+    downloaded_by: null
+    local_path: data/raw/map2024
+    file_count: 0
+    total_bytes: 0
+    repository_bytes: 53585631708
+    sessions_fetched: null
+    additional_sources: []
+    notes: DANDI 000363 version 0.230822.0128, the version the Cell paper cites, read by streaming only
+      and not downloaded (D-201, D-203), so no file is in the manifest and data/raw/map2024 holds only
+      the cached asset listing. The held-out lock (D-204) was built from the 174 files' trials tables,
+      and the 46 early-light sessions were processed from their trials tables and ALM units' spikes, each
+      source file named with DANDI's SHA-256, not checked locally. The scouting note is docs/bio/scouting_chen2024_map.md.
