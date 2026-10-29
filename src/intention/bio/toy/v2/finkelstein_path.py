@@ -342,14 +342,22 @@ def fit(
     *,
     lo: float,
     hi: float,
+    deepening: bool = True,
     max_evaluations: int = 4000,
 ) -> tuple[Params, dict[str, Any]]:
-    """The form maximising the pooled filter likelihood of the fit halves from ``x0``."""
+    """The form maximising the pooled filter likelihood of the fit halves from ``x0``. With
+    ``deepening``, D-186's constraint, a form that scales the landscape may only deepen it, its
+    end-to-start ratio at least 1, since the model states deepening. D-185's run had no bound."""
 
     def loss(x: Array) -> float:
         return -pooled(form, x, sessions, "fit", lo=lo, hi=hi)
 
-    result = minimize(loss, pack(form, x0), method="L-BFGS-B", options={"maxfun": max_evaluations})
+    bounds: list[tuple[float | None, float | None]] = [(None, None)] * size(form)
+    if deepening and form in ("depth", "both"):
+        bounds[COEFFICIENTS] = (0.0, None)  # the log of the end-to-start ratio
+    result = minimize(
+        loss, pack(form, x0), method="L-BFGS-B", bounds=bounds, options={"maxfun": max_evaluations}
+    )
     p = unpack(form, result.x)
     return p, {
         "form": form,

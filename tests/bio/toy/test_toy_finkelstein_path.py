@@ -84,3 +84,14 @@ def test_a_downward_grid_is_reversed_with_its_emissions_and_scores_the_same() ->
     assert fp.log_likelihood("neither", x, a, "fit", lo=-1.5, hi=1.5) == fp.log_likelihood(
         "neither", x, b, "fit", lo=-1.5, hi=1.5
     )
+
+
+def test_the_depth_form_may_only_deepen_under_d186() -> None:
+    rng = np.random.default_rng(6)
+    grid = np.linspace(-2.0, 2.0, 21)
+    emissions = rng.normal(size=(6, 8, grid.size)).astype(np.float32)
+    code = np.zeros(6, dtype=np.int8)
+    session = fp.Session("s", grid, 0.7, (emissions, code), (emissions, code), {})
+    start = fp.Params(np.linspace(1.0, -1.0, fp.COEFFICIENTS), 0.0, (0.0, 0.0))
+    p, info = fp.fit("depth", [session], start, lo=-1.5, hi=1.5, max_evaluations=60)
+    assert p.log_ratio >= 0.0 and info["ratio"] >= 1.0

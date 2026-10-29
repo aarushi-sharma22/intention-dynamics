@@ -1630,6 +1630,11 @@ def store_sweep_report(
 #: The twins the size curve refits at, each a nested draw, with a recorded seed, from the twins
 #: that have a path session under the truth, 32 on the store's gate truth (D-185).
 SIZES = (8, 16, 24)
+#: The path test's records and report under D-186, the depth and both forms bound to deepening.
+#: D-185's first run, without the bound, is ``path_pass`` and ``toy_finkelstein_path.md``, at
+#: 781a068.
+PASS_RECORD, SIZE_RECORD = "path_pass_deepening", "path_size_deepening"
+PATH_REPORT = "toy_finkelstein_path_deepening.md"
 
 
 #: D-179's truths as D-185 fixes them on Chen's store: the gate truth static with the push's gain
@@ -1850,6 +1855,7 @@ def path_pass(summaries: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "neither loses": _clear(m[truth]),
         }
     out["all"] = all(all(v.values()) for v in out.values())
+    out["gate half"] = all(out["gate"].values())  # D-186's pass rule, after D-185's result
     return out
 
 
@@ -1860,7 +1866,7 @@ def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
     v2_range = {t: fp.span(path_sessions(t)[0], 1.0) for t in summaries}
     checks = path_pass(summaries)
     write(
-        "path_pass",
+        PASS_RECORD,
         {
             "truths": {t: truth_of(t)[0] for t in summaries},
             "summaries": summaries,
@@ -1883,14 +1889,14 @@ def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
 def stage_path_size(args: argparse.Namespace, commit: str) -> None:
     """The size curve: the four forms refitted on nested draws of 8, 16 and 24 twins of each
     truth's sessions, after the pass conditions passed (D-181)."""
-    if not read("path_pass")["pass"]["all"]:
-        raise SystemExit("the pass conditions failed, so the size curve does not run (D-181)")
-    fits = path_fits(("gate", "depth"), list(SIZES), args.jobs)
+    if not read(PASS_RECORD)["pass"]["gate half"]:
+        raise SystemExit("the gate half failed, so the size curve does not run (D-181, D-186)")
+    fits = path_fits(("gate",), list(SIZES), args.jobs)
     summaries = [_summary(f) for f in fits]
     write(
-        "path_size",
+        SIZE_RECORD,
         {
-            "truths": {t: truth_of(t)[0] for t in ("gate", "depth")},
+            "truths": {"gate": truth_of("gate")[0]},
             "sizes": SIZES,
             "draws": {
                 s["truth"] + f" {s['twins']}": sorted(x for x in fits[k]["neither"]["scored"])
@@ -1920,13 +1926,16 @@ def _margin_cells(m: dict[str, Any]) -> str:
 def stage_path_report(args: argparse.Namespace, commit: str) -> None:
     """The path test's report from its records: the pass conditions, every form's margin over
     neither on each truth's twins, the fitted depth and gain, and the size curve once run."""
-    rec = read("path_pass")
-    size = read("path_size") if (RUNS / "toy_finkelstein_path_size.json.gz").exists() else None
+    rec = read(PASS_RECORD)
+    size = read(SIZE_RECORD) if (RUNS / f"toy_finkelstein_{SIZE_RECORD}.json.gz").exists() else None
     lines = [
-        "# The Finkelstein toy twins: the path test (D-179, D-185)",
+        "# The Finkelstein toy twins: the path test under D-186",
         "",
         "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
-        f"{rec['revision'][:7]} under D-179 as D-185 amends it, with D-181's settings (#202). "
+        f"{rec['revision'][:7]} under D-179 as D-185 and D-186 amend it, with D-181's settings "
+        "(#202). The depth and both forms may only deepen the landscape, their end-to-start "
+        "ratio at least 1 (D-186). D-185's first run, without that bound, is "
+        "`toy_finkelstein_path.md`. "
         "Four engine forms are fitted through the grid filter on the twins' fit halves and "
         "scored on their score halves, on Chen's fitted store with each twin's true sigma its "
         "session's read sigma (D-184). Each form's margin is its score-half log-likelihood over "
@@ -1980,7 +1989,8 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
             for cond, met in checks[truth].items()
         ],
         "",
-        f"All met: {_yes(checks['all'])}.",
+        f"All met, D-179's rule: {_yes(checks['all'])}. The gate half met, D-186's rule after "
+        f"D-185's result: {_yes(checks['gate half'])}.",
         "",
     ]
     if size is not None:
@@ -1999,11 +2009,11 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
                     for f in fp.FORMS[1:]
                 )
                 + " |"
-                for s in [*size["summaries"], *rec["summaries"].values()]
+                for s in [*size["summaries"], rec["summaries"]["gate"]]
             ],
             "",
         ]
-    (OUT / "toy_finkelstein_path.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / PATH_REPORT).write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
 
