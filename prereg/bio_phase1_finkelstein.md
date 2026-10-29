@@ -2,6 +2,11 @@
 
 ## Status
 
+Not tagged (D-196). Through this instrument the coordinate reads the plan weakly on error trials,
+and at this dataset's push the gate test is underpowered (section 9, Known limits). Finkelstein's
+role becomes what Li's is: the published behaviour as a yardstick, and S5's one-session table as a
+reading. What follows is the draft as it stood, kept as the record.
+
 Draft, not frozen. This is a new preregistration with its own held-out lock, hash and tag. It is
 not an amendment of `prereg/bio_phase1.md`, v1, or of `prereg/bio_phase1_v2.md`, v2.
 
@@ -313,23 +318,29 @@ The score is summed over sessions and conditions. The gate's margin over neither
 difference of the pooled sums, and its interval the 95% percentile interval from 1,000 bootstrap
 resamples of sessions.
 
-The minimum is 8 sessions, read from the toy's size curve as v2 read its minimum, the smallest size
-at which the controls hold (v2 section 9, D-154): here the smallest size at which the gate form
-passes on the gate truth and the depth form is not clear of zero. Scored on the distractor trials
-alone, the gate's penalised margin over neither there is 64.1, 7.5 to 144.6, on 8 twins whose
-score halves hold 857 distractor trials, 368 at the early onset and 489 at the late (the path
-report's sections The margins by trial class and The scored trials).
+At this dataset's push the gate test is underpowered through this instrument, so there is no
+minimum and no expected margin to state, and the preregistration is not tagged (D-196). The toy's
+gate truth was rerun with its push set so that the toy's fitted gate gain matches the fit half's,
+0.147 at the delay's start and 0.000 at its end against the toy's 4.146 and 0.161 at 1 times the
+cue, by their means, which puts the truth's push at 0.0341 times the cue (D-190). At that push the
+truth's flip share barely falls, 18.5% at the early distractor and 17.9% at the late, and on its
+32 twins' distractor trials the gate form's penalised margin over neither is -0.7, -4.2 to 1.9,
+not clear of zero, its fitted gain rising from 0.139 to 0.269, so the gate half of the pass
+conditions fails and no size curve ran (D-181, `reports/toy/toy_finkelstein_path_d190.md`).
 
-The plain trials are not scored (decision 11). On the toy they carried part of the margin, though
-gate and neither share a form on a plain trial, since the two fits' splines differ: 16.8 of the
-gate's 342.7 at 32 twins (the same section). The expected margin at 32 twins, the gate truth's
-full set, on the distractor trials alone is 325.9, 111.9 to 632.1, on 3,107 scored distractor
-trials (the same sections).
+The run at 1 times the cue stays as the validation at the cue's strength. There the minimum would
+be 8 sessions, read from the toy's size curve as v2 read its minimum, the smallest size at which
+the controls hold (v2 section 9, D-154): the gate's penalised margin over neither on the
+distractor trials alone is 64.1, 7.5 to 144.6, on 8 twins whose score halves hold 857 distractor
+trials, 368 at the early onset and 489 at the late, and 325.9, 111.9 to 632.1, on the 32 twins'
+3,107 (`reports/toy/toy_finkelstein_path_deepening.md`, its sections The margins by trial class and
+The scored trials). The plain trials are not scored (decision 11). On the toy they carried part of
+the margin, though gate and neither share a form on a plain trial, since the two fits' splines
+differ: 16.8 of the gate's 342.7 at 32 twins (the same section).
 
 Finkelstein's primary set holds 48 scored sessions (decision 8). Its score half holds 7,354 listed
 distractor trials, of which 3,890 are left by the steps of section 4: 697 early Full, 1,044 early
-Mini, 1,187 late Full and 962 late Mini (`scripts/bio/count_finkelstein_scored.py`). That is above
-the minimum.
+Mini, 1,187 late Full and 962 late Mini (`scripts/bio/count_finkelstein_scored.py`).
 
 There is no per-session test.
 
@@ -357,7 +368,9 @@ is used to choose a value.
 ## Known limits
 
 - Not tagged. The coordinate as built reads the plan weakly on this dataset, and the gate test is
-  not readable through it (D-195). On the fit half's lick-left trials, early distractors move the
+  not readable through it (D-195). At the fit half's push the gate form does not clear zero on the
+  toy's gate truth at 32 twins, -0.7, -4.2 to 1.9, so the test is underpowered at this dataset's
+  push through this instrument (D-190, D-196, section 9). On the fit half's lick-left trials, early distractors move the
   decoded endpoint beyond zero in 38.9% against 26.4% with none, positions only (D-192,
   `reports/bio/finkelstein_fit/endpoints.md`). On S5, a one-session instrument check and never a
   result about mice, the endpoints do not sort the licks the scout read: on its early lick-left
