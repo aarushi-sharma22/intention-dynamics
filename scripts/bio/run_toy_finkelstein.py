@@ -1444,23 +1444,69 @@ def store_report(out: dict[str, Any], middle: list[float], commit: str) -> None:
 
 
 def store_records() -> list[dict[str, Any]]:
-    """Chen's store's calibration records, static and, once run, the depth ratios."""
-    out = list(read("store_calibrate")["records"])
-    if (RUNS / "toy_finkelstein_store_calibrate_depth.json.gz").exists():
-        out += read("store_calibrate_depth")["records"]
+    """Chen's store's knob records at m = 1 (D-184), every depth ratio."""
+    out: list[dict[str, Any]] = read("store_knob")["records"]
     return out
 
 
+def _knob_job(job: tuple[str, float]) -> dict[str, Any]:
+    """One twin's R knob on Chen's store at depth ratio ``ratio``, its true sigma its session's
+    read sigma (D-184), in the calibration record's form, m being 1."""
+    session, ratio = job
+    all_twins, _, latency, _ = sweep_twins()
+    twin = next(t for t in all_twins if t.session == session)
+    started = time.perf_counter()
+    got = fk.knob_at_lick(twin, fk.store_at(ratio), fk.config(), latency[session])
+    reading = got["reading"]
+    read = None if not reading or reading["sigma"] is None else reading["sigma"] / twin.sigma
+    ok = read is not None and got["R"] is not None
+    return {
+        "twin": session,
+        "form": "store",
+        "ratio": ratio,
+        "h": fk.FLAT_SHAPE["h"],
+        "R_target": twin.R,
+        "m": 1.0 if ok else None,
+        "sigma_true": twin.sigma,
+        "lam": got["lam"],
+        "R": got["R"],
+        "read_ratio": read,
+        "reading": reading,
+        "correct": got["correct"],
+        "tried": got["tried"],
+        "seconds": round(time.perf_counter() - started, 2),
+    }
+
+
+def stage_store_knob(args: argparse.Namespace, commit: str) -> None:
+    """D-184's calibration on Chen's store: each twin's R knob at every depth ratio, its true
+    sigma its session's read sigma."""
+    all_twins, _, _, missing = sweep_twins()
+    jobs = [(t.session, r) for r in fk.RATIOS for t in all_twins]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        records = list(pool.map(_knob_job, jobs))
+    write(
+        "store_knob",
+        {"ratios": fk.RATIOS, "fit": fk.CHEN_FIT_COMMIT, "records": records, "missing": missing},
+        commit,
+    )
+    for r in fk.RATIOS:
+        ok = [x for x in records if x["ratio"] == r and x["m"] is not None]
+        print(
+            f"store, ratio {r:g}: R reached over target median "
+            f"{np.median([x['R'] / x['R_target'] for x in ok]):.3f}, toy read sigma over true "
+            f"median {np.median([x['read_ratio'] for x in ok]):.3f}, {len(ok)} of "
+            f"{len(all_twins)}"
+        )
+
+
 def stage_store_realism(args: argparse.Namespace, commit: str) -> None:
-    """D-183's sweep on Chen's store: every depth ratio's checks and flips at the calibrated true
-    sigma, the gain ratios on the static store, and the truths of S5's order it gives D-179."""
+    """D-183's sweep on Chen's store at m = 1 (D-184): every depth ratio's checks and flips, the
+    gain ratios on the static store, and the truths of S5's order it gives D-179."""
     records = store_records()
     middle = fk._read(fk.NUISANCE)["k_net_middle"]
     ratios = sorted({x["ratio"] for x in records})
-    jobs = [
-        ("store_calibrate" if r == 1.0 else "store_calibrate_depth", "store", r, fk.FLAT_SHAPE["h"])
-        for r in ratios
-    ]
+    jobs = [("store_knob", "store", r, fk.FLAT_SHAPE["h"]) for r in ratios]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         runs = list(pool.map(_sigma_realism_job, jobs))
     rows = [_landscape_row(run, records, middle) for run in runs]
@@ -1487,25 +1533,27 @@ def store_sweep_report(
         )
 
     lines = [
-        "# The Finkelstein toy twins on Chen's fitted store: the sweep (D-183)",
+        "# The Finkelstein toy twins on Chen's fitted store: the sweep (D-183, D-184)",
         "",
         "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
-        f"{commit[:7]} under D-183 (#202), on Chen's fitted store as `toy_finkelstein_store.md` "
-        "sets it out, at the depth ratios of D-176, each twin's true sigma calibrated under "
-        "D-178, the pushes at 0.5, 1 and 2 times the cue and, on the static store, the gain "
-        "ratios of D-177. A landscape is plausible when calibration, the pull, inside "
+        f"{commit[:7]} under D-183 and D-184 (#202), on Chen's fitted store as "
+        "`toy_finkelstein_store.md` sets it out, at the depth ratios of D-176, the pushes at 0.5, "
+        "1 and 2 times the cue and, on the static store, the gain ratios of D-177, the flips read "
+        "at the lick. Each twin's true sigma is its session's read sigma, m = 1, as #183 took it "
+        "on Chen (D-184), and its R knob is calibrated to its session's R. The toy's read sigma "
+        "over its true sigma is reported beside the checks as a known limit of the toy decode and "
+        "does not gate. A landscape is plausible when calibration, the pull, inside "
         f"{middle[0]:.3f} to {middle[1]:.3f}, and kept memory at the lick, at least "
         f"{MEMORY_FLOOR:.1f}%, pass. D-179's truths are the plausible gate and depth cells with "
         f"the largest fall inside S5's order, {S5_ORDER[0]:.0f} to {S5_ORDER[1]:.0f} points.",
         "",
         f"{truth_line('gate')} {truth_line('depth')}",
         "",
-        "| landscape | twins | true sigma over the session's, median | read sigma over the "
-        "session's | R reached over target | k - k_blur | kept memory | plausible |",
-        "|---|---|---|---|---|---|---|---|",
+        "| landscape | twins | the toy's read sigma over its true sigma, median, a known limit "
+        "| R reached over target | k - k_blur | kept memory | plausible |",
+        "|---|---|---|---|---|---|---|",
         *[
-            f"| {name(x)} | {x['twins']} | {x['sigma']['m_median']:.2f} | "
-            f"{x['sigma']['read_ratio_median']:.3f} | "
+            f"| {name(x)} | {x['twins']} | {x['sigma']['read_ratio_median']:.3f} | "
             f"{x['checks']['calibration']['median_ratio']:.3f} | "
             f"{x['checks']['pull']['median_k_net']:.3f} | "
             f"{x['checks']['kept_memory']['correct']:.1f}% | {_yes(x['plausible'])} |"
@@ -1803,6 +1851,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "store-calibrate": stage_store_calibrate,
     "store-memory": stage_store_memory,
     "store-realism": stage_store_realism,
+    "store-knob": stage_store_knob,
 }
 
 
