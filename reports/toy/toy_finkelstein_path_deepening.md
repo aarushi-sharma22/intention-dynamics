@@ -48,3 +48,12 @@ Chen's store, at depth ratio 10 with a constant gain, at 1 times the cue, its fl
 | depth | neither loses | no |
 
 All met, D-179's rule: no. The gate half met, D-186's rule after D-185's result: yes.
+
+## The size curve
+
+| truth | twins | depth over neither (95% interval) | gate over neither (95% interval) | both over neither (95% interval) |
+|---|---|---|---|---|
+| gate | 8 | -1.0 (-1.3 to -0.7) | +65.6 (+5.2 to +150.5) | +64.6 (+4.3 to +149.4) |
+| gate | 16 | -0.9 (-1.5 to -0.4) | +86.9 (+26.4 to +182.1) | +85.8 (+24.9 to +181.5) |
+| gate | 24 | -1.0 (-2.1 to -0.0) | +166.1 (+68.4 to +266.5) | +165.1 (+67.7 to +265.5) |
+| gate | 32 | -0.9 (-1.7 to +0.1) | +342.7 (+117.8 to +659.0) | +341.8 (+116.7 to +657.8) |
