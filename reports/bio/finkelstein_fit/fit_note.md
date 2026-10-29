@@ -6,12 +6,12 @@ Run at commit c6c35af from 2026-10-29T18:07:21Z to 2026-10-29T18:53:57Z, 47 minu
 
 72 ALM sessions, 49 with a fit. The fitting trials are 1,994 plain drift trials and 4,168 fit-half distractor trials, 831 early Full, 1,032 early Mini, 1,364 late Full, 941 late Mini. The spline's range is -3.34 to 2.10, the 5th to 95th percentile, where v2's 1st to 99th would give -6.33 to 3.30 (D-181).
 
-| form | parameters | fit log-likelihood | over neither, fit half, raw | evaluations | converged | depth ratio | gain at the delay's start and end |
-|---|---|---|---|---|---|---|---|
-| neither | 11 | -8541805.8 | +0.0 | 408 | yes | 1.000 | 0.045, 0.045 |
-| gate | 12 | -8541804.3 | +1.5 | 104 | yes | 1.000 | 0.147, 0.000 |
-| depth | 12 | -8541793.4 | +12.4 | 156 | yes | 1.479 | 0.036, 0.036 |
-| both | 13 | -8541791.1 | +14.7 | 112 | yes | 1.486 | 0.158, 0.000 |
+| form | parameters | fit log-likelihood | over neither, fit half, raw | evaluations | converged | depth ratio | gain at the delay's start and end | stable points | unstable points |
+|---|---|---|---|---|---|---|---|---|---|
+| neither | 11 | -8541805.8 | +0.0 | 408 | yes | 1.000 | 0.045, 0.045 | 1.720 | none |
+| gate | 12 | -8541804.3 | +1.5 | 104 | yes | 1.000 | 0.147, 0.000 | 1.720 | none |
+| depth | 12 | -8541793.4 | +12.4 | 156 | yes | 1.479 | 0.036, 0.036 | 1.739 | none |
+| both | 13 | -8541791.1 | +14.7 | 112 | yes | 1.486 | 0.158, 0.000 | 1.736 | none |
 
 The gain is in the rescaled units of the coordinate per second, on a Full pulse. A Mini pulse takes 0.333 to 0.500 of a Full one's push, by its session's measured power, set against the session's Full distractors in 11 sessions and against its instruction pulse in 23 (D-189). 15 sessions hold no Mini trial. The likelihoods are on the fit half, where every form was fitted, so a difference here is not a held-out margin.
 
