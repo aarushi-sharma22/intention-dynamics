@@ -62,3 +62,17 @@ def test_each_ratio_keeps_the_mean_scale_and_three_is_the_first_runs_deepening()
     assert fk.wells_at(3.0).params["s_start"] == fk.DEPTHS["deepening"][0]
     run = fk.at_lick(fk.TIMING, 0.25)
     assert abs(run.go - (fk.TIMING.go + 0.25)) < 1e-12 and run.sample_s == fk.TIMING.sample_s
+
+
+def test_the_gate_gain_falls_and_averages_one_and_the_quartic_scales_like_the_flat() -> None:
+    for ratio in fk.GATE_RATIOS:
+        early, late = fk.gain_at(ratio, "early"), fk.gain_at(ratio, "late")
+        assert early >= late if ratio <= 1 else early < late
+        start, end = 2 / (1 + ratio), 2 * ratio / (1 + ratio)
+        assert abs((start + end) / 2 - 1.0) < 1e-12
+    assert fk.gain_at(1.0, "early") == 1.0 == fk.gain_at(1.0, "late")
+    q = fk.quartic_at(5.0)
+    z = np.array([0.5, 1.0, 1.2])
+    base = fk.QUARTIC_DEPTH * z - fk.QUARTIC_DEPTH * z**3
+    np.testing.assert_allclose(q.drift(z, 2.85), q.scale(2.85) * base)
+    assert abs(q.scale(2.85) / q.scale(0.85) - 5.0) < 1e-12
