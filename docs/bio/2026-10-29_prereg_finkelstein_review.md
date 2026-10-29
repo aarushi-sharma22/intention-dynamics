@@ -129,3 +129,14 @@ Still open, one line each:
   hill between plan wells (D-191).
 - Section 9's expected margin and minimum: taken from the toy's gate truth rerun at the fit half's
   push, the run at 1 times the cue kept as the validation (D-190).
+
+## Closed on 29 October, not tagged (D-196)
+
+The fit half's endpoints, S5's one-session check, the plain-error measurement on both datasets and
+the plan coordinate's test (D-192 to D-195) showed the coordinate reading the plan weakly on error
+trials, about 57 to 60% against 80 to 85% on correct trials. At the fit half's push the gate form
+did not clear zero on the toy's gate truth at 32 twins, -0.7, -4.2 to 1.9 (D-190). Under D-196
+the draft is not tagged, the gate test being underpowered at this dataset's push through this
+instrument, and Finkelstein's role becomes Li's: the published behaviour as a yardstick and S5's
+one-session table as a reading. None of the three source papers gives a number for decoding the
+lick on error trials alone, the yardstick the Known limits asked for.
