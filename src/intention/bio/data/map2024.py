@@ -15,6 +15,7 @@ reading, S2 of the scouting note).
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -634,3 +635,137 @@ def unblinded_outcomes(path: str, score: list[int]) -> dict[int, tuple[str, str]
         int(ids[r]): _outcome(s, o, e)
         for r, s, o, e in zip(rows, side, outcome, early, strict=True)
     }
+
+
+# --- the raw fields, for the data card (D-203) ----------------------------------------------
+
+#: Columns read at the fit half's undisturbed rows alone, so that no locked trial's value is shown
+#: (M2).
+BLINDED_COLUMNS = ("intervals/trials/outcome", "intervals/trials/early_lick")
+#: Datasets whose values are never read for the card: the lick times.
+UNREAD = (
+    "acquisition/BehavioralEvents/left_lick_times/timestamps",
+    "acquisition/BehavioralEvents/right_lick_times/timestamps",
+    "acquisition/BehavioralEvents/left_lick_times/data",
+    "acquisition/BehavioralEvents/right_lick_times/data",
+)
+VARIABLE = (
+    (re.compile(r"extracellular_ephys/(?!electrodes)[^/]+"), "extracellular_ephys/{group}"),
+    (re.compile(r"devices/[^/]+"), "devices/{device}"),
+    (re.compile(r"optogenetics/[^/]+"), "optogenetics/{site}"),
+)
+
+
+@dataclass(frozen=True)
+class RawField:
+    path: str  # the dataset's path in the file, with {group}, {device} or {site} for a name
+    matlab_class: str  # the HDF5 type, kept under the card's field name for the dictionary
+    files: int  # how many files contain the field
+    size: str  # its shape in the example file
+    example: str
+    example_file: str
+    values: str  # the distinct values over every file read, for scalars and text columns
+    description: str  # the dataset's own description attribute, or its column's, or empty
+
+
+def _field_path(name: str) -> str:
+    for pattern, repl in VARIABLE:
+        name = pattern.sub(repl, name)
+    return name
+
+
+def _type_of(node: h5py.Dataset) -> str:
+    if node.dtype.kind == "O":
+        return "reference" if h5py.check_dtype(ref=node.dtype) else "text"
+    if node.dtype.kind == "S":
+        return "text"
+    return str(node.dtype)
+
+
+def _shown(value: Any) -> str:
+    text = _text(value) if not isinstance(value, float) else f"{value:g}"
+    return text if len(text) <= 60 else text[:57] + "..."
+
+
+def _read_for_card(node: h5py.Dataset, path: str, plain: list[int]) -> list[Any] | None:
+    """The values the card may show: none for an unread dataset or a reference, a blinded column
+    at the readable rows alone, and otherwise a scalar, a column's first value, or a text
+    column."""
+    if path in UNREAD or _type_of(node) == "reference" or node.ndim > 1:
+        return None
+    if path in BLINDED_COLUMNS:
+        return [_text(v) for v in node[plain]] if plain else []
+    if node.ndim == 0:
+        return [node[()]]
+    if _type_of(node) != "text":
+        return [node[0]] if node.shape[0] else []
+    return list(node[()])
+
+
+def raw_fields(chosen: list[Asset], transfer: dict[str, int] | None = None) -> list[RawField]:
+    """Every dataset of the chosen session files, outside the NWB schema copies, streamed, with
+    its type, shape, description and an example from the first file holding it, and the
+    distinct values of scalars and text columns, at most 6 shown. A locked trial's outcome or
+    early lick is never read, nor any lick time (M2)."""
+    from intention.bio.data import lock  # noqa: PLC0415
+
+    first: dict[str, tuple[str, str, str, str, str]] = {}
+    files: dict[str, int] = {}
+    seen: dict[str, set[str] | None] = {}
+    sent = got = 0
+    for asset in chosen:
+        halves = lock.listed(DATASET, asset.session_id)
+        raw, f = open_asset(asset)
+        try:
+            ids = f["intervals/trials/id"][()].astype(np.int64)
+            silenced = lock_trials(f)[0]["perturbation_site"] != NO_SITE
+            plain = [
+                k
+                for k, (i, s) in enumerate(zip(ids.tolist(), silenced.tolist(), strict=True))
+                if halves[i] == "fit" and not s
+            ]
+            found: dict[str, h5py.Dataset] = {}
+
+            def visit(name: str, node: Any, found: dict[str, h5py.Dataset] = found) -> None:
+                if isinstance(node, h5py.Dataset) and not name.startswith("specifications"):
+                    found.setdefault(_field_path(name), node)
+
+            f.visititems(visit)
+            for path, node in found.items():
+                files[path] = files.get(path, 0) + 1
+                values = _read_for_card(node, path, plain)
+                if path not in first:
+                    if path in UNREAD:
+                        example = "not shown, since a lick's time is among them (M2)"
+                    elif values is None:
+                        example = f"{_type_of(node)} of shape {node.shape}"
+                    else:
+                        example = _shown(values[0]) if values else "none read"
+                    size = " x ".join(str(n) for n in node.shape) or "1"
+                    about = _text(node.attrs.get("description", ""))
+                    first[path] = (_type_of(node), size, example, asset.path, about)
+                bucket = seen.setdefault(path, set())
+                if bucket is None:
+                    continue
+                if values is None or (node.ndim and _type_of(node) != "text"):
+                    seen[path] = None
+                    continue
+                bucket.update(_shown(v) for v in values)
+                if len(bucket) > 6:
+                    seen[path] = None if len(bucket) > 200 else bucket
+        finally:
+            f.close()
+        sent, got = sent + raw.requests, got + raw.bytes
+    if transfer is not None:
+        transfer.update(requests=sent, bytes=got)
+    out = []
+    for path, (cls, size, example, where, about) in sorted(first.items()):
+        bucket = seen.get(path)
+        quoted = sorted(f'"{v}"' if "," in v else v for v in bucket or ())
+        shown = (
+            ""
+            if bucket is None
+            else (", ".join(quoted) if len(quoted) <= 6 else "more than 6 distinct values")
+        )
+        out.append(RawField(path, cls, files[path], size, example, where, shown, about))
+    return out
