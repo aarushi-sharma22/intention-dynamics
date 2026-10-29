@@ -231,6 +231,8 @@ def protocol(f: h5py.File) -> tuple[str, float | None]:
     if "photostim_start_times" not in events:
         return "none", None
     on = events["photostim_start_times/timestamps"][()].astype(float)
+    if on.size == 0:
+        return "none", None
     go = events["go_start_times/timestamps"][()].astype(float)
     nxt = np.searchsorted(go, on)
     lead = go[np.minimum(nxt, go.size - 1)] - on
@@ -536,8 +538,9 @@ def trial_columns(
     return cols, why
 
 
-def load_session(asset: Asset) -> Any:
-    """One session streamed and converted to the common format, blinded at load (M1 to M6)."""
+def load_session(asset: Asset, transfer: dict[str, int] | None = None) -> Any:
+    """One session streamed and converted to the common format, blinded at load (M1 to M6), the
+    stream's requests and bytes put in ``transfer`` when one is given."""
     from intention.bio.data import lock  # noqa: PLC0415  # lock imports this module lazily
     from intention.bio.data.format import (  # noqa: PLC0415
         NAN_REASON_FIELDS,
@@ -563,6 +566,8 @@ def load_session(asset: Asset) -> Any:
         kind, _ = protocol(f)
     finally:
         f.close()
+    if transfer is not None:
+        transfer.update(requests=raw.requests, bytes=raw.bytes)
     n_units = len(unit_cols["unit_id"])
     counts = units_recording(trials.ids, spikes[0], spikes[1], n_units)
     cols, why = trial_columns(trials, counts, tuple(TRIAL_FIELDS), NO_PERTURBATION)
