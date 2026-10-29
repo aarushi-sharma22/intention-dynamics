@@ -60,6 +60,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -1663,6 +1664,17 @@ SIZES = (8, 16, 24)
 #: 781a068.
 PASS_RECORD, SIZE_RECORD = "path_pass_deepening", "path_size_deepening"
 PATH_REPORT = "toy_finkelstein_path_deepening.md"
+#: The run the path stages serve, read from the environment so that spawned workers see it: d186,
+#: the run under D-186 at 1 times the cue, or d190, the gate truth at the fit half's push, its
+#: distractor trials alone scored (D-190).
+RUN = os.environ.get("FINKELSTEIN_PATH_RUN", "d186")
+COUNTS_RECORD = "path_counts"
+if RUN == "d190":
+    PASS_RECORD, SIZE_RECORD = "path_pass_d190", "path_size_d190"
+    PATH_REPORT, COUNTS_RECORD = "toy_finkelstein_path_d190.md", "path_counts_d190"
+#: The real fit's record, whose gate gain and Mini shares set D-190's truth.
+REAL_FIT = REPO_ROOT / "reports" / "bio" / "finkelstein_fit" / "runs" / "finkelstein_fit.json.gz"
+SCORED = (1, 2, 3, 4) if RUN == "d190" else None
 
 
 #: D-179's truths as D-185 fixes them on Chen's store: the gate truth static with the push's gain
@@ -1698,6 +1710,10 @@ def truth_of(name: str) -> tuple[dict[str, Any], fp.Truth]:
                 cell["strength"],
             ):
                 cell |= {k: c[k] for k in ("fall", "two_se", "early", "late")}
+    if RUN == "d190" and name == "gate":
+        setup = read("d190_setup")
+        cell = {k: v for k, v in cell.items() if k not in ("fall", "two_se", "early", "late")}
+        cell |= {"strength": setup["strength"], **setup["flips"]}
     land = landscape_of(cell["form"], cell["ratio"], cell["h"])
     return cell, fp.Truth(name, land, cell["strength"], cell["gain"])
 
@@ -1721,6 +1737,7 @@ def path_sessions(name: str) -> tuple[tuple[fp.Session, ...], dict[str, str]]:
         if x["ratio"] == cell["ratio"] and x.get("h", 1.0) == cell["h"]
     }
     cfg = fk.config()
+    mini = read("d190_setup")["mini"] if RUN == "d190" else {}
     out, failed = [], {}
     for t in all_twins:
         x = calibrated[t.session]
@@ -1734,6 +1751,7 @@ def path_sessions(name: str) -> tuple[tuple[fp.Session, ...], dict[str, str]]:
             cfg,
             lam=x["lam"],
             latency=latency[t.session],
+            mini=mini.get(t.session, fk.MINI),
         )
         if isinstance(s, str):
             failed[t.session] = s
@@ -1791,7 +1809,9 @@ def _path_fit_job(
     started = time.perf_counter()
     p, info = fp.fit(form, mine, begin, lo=lo, hi=hi)
     x = fp.pack(form, p)
-    scored = {s.name: fp.log_likelihood(form, x, s, "score", lo=lo, hi=hi) for s in mine}
+    scored = {
+        s.name: fp.log_likelihood(form, x, s, "score", lo=lo, hi=hi, classes=SCORED) for s in mine
+    }
     return {
         "truth": name,
         "size": len(mine),
@@ -1901,11 +1921,16 @@ def path_pass(summaries: dict[str, dict[str, Any]], *, d187: bool = True) -> dic
 
 
 def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
-    fits = path_fits(("gate", "depth"), (None,), args.jobs)
+    truths = ("gate",) if RUN == "d190" else ("gate", "depth")
+    fits = path_fits(truths, (None,), args.jobs)
     summaries = {f["neither"]["truth"]: _summary(f) for f in fits}
     failed = {t: path_sessions(t)[1] for t in summaries}
     v2_range = {t: fp.span(path_sessions(t)[0], 1.0) for t in summaries}
-    checks = path_pass(summaries)
+    if RUN == "d190":
+        gate = half_conditions(summaries["gate"]["margins"], "gate")
+        checks: dict[str, Any] = {"gate": gate, "gate half": all(gate.values())}
+    else:
+        checks = path_pass(summaries)
     write(
         PASS_RECORD,
         {
@@ -2000,7 +2025,7 @@ def stage_path_counts(args: argparse.Namespace, commit: str) -> None:
                 "late": int(np.sum(np.isin(codes, (3, 4)))),
             }
         )
-    write("path_counts", {"truth": "gate", "rows": rows}, commit)
+    write(COUNTS_RECORD, {"truth": "gate", "rows": rows}, commit)
     print(json.dumps(rows, indent=1))
 
 
@@ -2060,6 +2085,56 @@ def stage_path_classes(args: argparse.Namespace, commit: str) -> None:
     print(json.dumps(out, indent=1))
 
 
+def stage_d190_setup(args: argparse.Namespace, commit: str) -> None:
+    """D-190's truth: the gate truth's push scaled so that the toy's fitted gate gain matches the
+    fit half's, by the mean over the delay, each twin's Mini share its session's measured one, and
+    the truth's flips at that push, on Chen's store at m = 1 (D-184)."""
+    with gzip.open(REAL_FIT, "rt", encoding="utf-8") as fh:
+        real = json.load(fh)
+    gate = real["pooled"]["fits"]["gate"]
+    toy = read("path_pass_deepening")["summaries"]["gate"]["fits"]["gate"]
+    strength = float(np.mean(gate["gain"])) / float(np.mean(toy["gain"]))
+    mini = {
+        s["session"]: s["mini_share"]
+        for s in real["sessions"]
+        if s.get("mini_reference") not in (None, "no Mini trial")
+    }
+    all_twins, counts, latency, _ = sweep_twins()
+    records = {x["twin"]: x for x in store_records() if x["ratio"] == 1.0 and x["m"] is not None}
+    twins_ = [
+        replace(t, sigma=records[t.session]["sigma_true"])
+        for t in all_twins
+        if t.session in records
+    ]
+    got = fk.flips_at_lick(
+        twins_,
+        counts,
+        latency,
+        fk.store_at(1.0),
+        fk.config(),
+        strength=strength,
+        gain_ratio=1 / 10,
+        mini=mini,
+    )
+    cell = {
+        "early": got["early"]["share"],
+        "late": got["late"]["share"],
+        "early_trials": got["early"]["trials"],
+        "late_trials": got["late"]["trials"],
+    }
+    fall, two_se = _fall(cell)
+    out = {
+        "real_fit": real["commit"],
+        "real_gate_gain": gate["gain"],
+        "toy_gate_gain": toy["gain"],
+        "strength": strength,
+        "mini": mini,
+        "flips": {"early": cell["early"], "late": cell["late"], "fall": fall, "two_se": two_se},
+    }
+    write("d190_setup", out, commit)
+    print(json.dumps({k: v for k, v in out.items() if k != "mini"}, indent=1))
+
+
 def _margin_cells(m: dict[str, Any]) -> str:
     return (
         f"{m['raw']:+.1f} | {m['penalty']:.0f} | {m['margin']:+.1f} | "
@@ -2104,9 +2179,9 @@ def _restated_lines() -> list[str]:
 
 
 def _count_lines() -> list[str]:
-    if not (RUNS / "toy_finkelstein_path_counts.json.gz").exists():
+    if not (RUNS / f"toy_finkelstein_{COUNTS_RECORD}.json.gz").exists():
         return []
-    rows = read("path_counts")["rows"]
+    rows = read(COUNTS_RECORD)["rows"]
     return [
         "## The scored trials",
         "",
@@ -2156,13 +2231,33 @@ def _class_lines() -> list[str]:
     ]
 
 
+def _d190_lines() -> list[str]:
+    """What D-190 changed: the push set to the fit half's, the Mini shares measured, and only the
+    distractor trials scored, with the run at 1 times the cue kept as the validation."""
+    setup = read("d190_setup")
+    real, toy = setup["real_gate_gain"], setup["toy_gate_gain"]
+    shares = list(setup["mini"].values())
+    return [
+        f"Under D-190 the gate truth's push is {setup['strength']:.4f} times the cue, the fit "
+        f"half's gate gain, {real[0]:.3f} at the delay's start and {real[1]:.3f} at its end, over "
+        f"the toy's at 1 times the cue, {toy[0]:.3f} and {toy[1]:.3f}, by their means "
+        f"(`reports/bio/finkelstein_fit/fit_note.md` at {setup['real_fit'][:7]}). A twin's Mini "
+        f"pulse takes its session's measured share of a Full one, {min(shares):.3f} to "
+        f"{max(shares):.3f} (D-189), only the distractor trials are scored, and D-189's bound "
+        "holds in the forms. The run at 1 times the cue stays as the validation at the cue's "
+        "strength (`reports/toy/toy_finkelstein_path_deepening.md`).",
+        "",
+    ]
+
+
 def stage_path_report(args: argparse.Namespace, commit: str) -> None:
     """The path test's report from its records: the pass conditions, every form's margin over
     neither on each truth's twins, the fitted depth and gain, and the size curve once run."""
     rec = read(PASS_RECORD)
     size = read(SIZE_RECORD) if (RUNS / f"toy_finkelstein_{SIZE_RECORD}.json.gz").exists() else None
     lines = [
-        "# The Finkelstein toy twins: the path test under D-186",
+        "# The Finkelstein toy twins: the path test under D-186"
+        + (", the gate truth at the fit half's push (D-190)" if RUN == "d190" else ""),
         "",
         "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
         f"{rec['revision'][:7]} under D-179 as D-185 and D-186 amend it, with D-181's settings "
@@ -2175,6 +2270,7 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
         "neither's, summed over twins, less its added parameters, with a 95% percentile interval "
         "over 1,000 resamples of twins, the fit held fixed.",
         "",
+        *(_d190_lines() if RUN == "d190" else []),
     ]
     for name, cell in rec["truths"].items():
         s = rec["summaries"][name]
@@ -2219,11 +2315,16 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
         *[
             f"| {truth} | {cond} | {_yes(met)} |"
             for truth in ("gate", "depth")
+            if truth in checks
             for cond, met in checks[truth].items()
         ],
         "",
-        f"All met, D-179's rule: {_yes(checks['all'])}. The gate half met, D-186's rule after "
-        f"D-185's result: {_yes(checks['gate half'])}.",
+        (
+            f"All met, D-179's rule: {_yes(checks['all'])}. "
+            if "all" in checks
+            else "Only the gate truth ran (D-190). "
+        )
+        + f"The gate half met, D-186's rule after D-185's result: {_yes(checks['gate half'])}.",
         "",
     ]
     if size is not None:
@@ -2246,7 +2347,10 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
             ],
             "",
         ]
-    lines += _restated_lines() + _count_lines() + _class_lines()
+    if RUN == "d190":
+        lines += _count_lines()
+    else:
+        lines += _restated_lines() + _count_lines() + _class_lines()
     (OUT / PATH_REPORT).write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
@@ -2279,6 +2383,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-restate": stage_path_restate,
     "path-counts": stage_path_counts,
     "path-classes": stage_path_classes,
+    "d190-setup": stage_d190_setup,
 }
 
 
