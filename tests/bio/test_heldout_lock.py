@@ -355,3 +355,54 @@ def test_the_scouted_reader_refuses_every_session_but_s2_and_s5(
     with pytest.raises(finkelstein2021.FinkelsteinError, match="scouted"):
         finkelstein2021.scouted_outcomes("sub-1_ses-20170101", relative, [1], raw_root=tmp_path)
     assert set(finkelstein2021.SCOUTED) == {"sub-365942_ses-20170724", "sub-353936_ses-20170617"}
+
+
+MAP_RECORD = (
+    "| D-204 | 2026-10-29 | The fixture's lock. Its SHA-256 is `{}`. | Aarushi | fixture |\n"
+)
+
+
+@pytest.fixture
+def locked_map(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    columns: dict[str, Any],
+    build: Callable[[dict[str, Any]], Session],
+) -> tuple[Path, dict[int, str]]:
+    """The fixture session under the v3 MAP lock: every trial listed, alternate trials in the
+    score half, its dataset counted as the MAP's, and v1's list pointed at a missing file."""
+    processed = tmp_path / "processed"
+    (processed / "synthetic").mkdir(parents=True)
+    npz, _ = write_session(build(columns), processed / "synthetic")
+    ids = [int(t) for t in columns["trials"]["trial_id"]]
+    halves = {t: "score" if k % 2 else "fit" for k, t in enumerate(ids)}
+    list_file = tmp_path / "map_heldout.tsv"
+    _write_list(list_file, halves)
+    record = tmp_path / "decisions.md"
+    record.write_text(MAP_RECORD.format(lock.sha256(list_file)), encoding="utf-8")
+    monkeypatch.setattr(lock, "MAP_DATASETS", ("synthetic",))
+    monkeypatch.setattr(lock, "MAP_LIST_FILE", list_file)
+    monkeypatch.setattr(lock, "MAP_RECORD_FILE", record)
+    monkeypatch.setattr(lock, "PROCESSED_ROOT", processed)
+    monkeypatch.setattr(lock, "LIST_FILE", tmp_path / "absent.tsv")
+    return npz, halves
+
+
+def test_map_locks_the_score_half_and_every_silenced_trial(
+    locked_map: tuple[Path, dict[int, str]], columns: dict[str, Any]
+) -> None:
+    npz, halves = locked_map
+    trials = read_session(npz).trials
+    stored = columns["trials"]
+    for i, trial in enumerate(trials["trial_id"].tolist()):
+        hidden = halves[trial] == "score" or bool(stored["perturbed"][i])
+        for field in lock.OUTCOME_FIELDS:
+            want = lock.LOCKED if hidden else stored[field][i]
+            assert trials[field][i] == want, (trial, field)
+
+
+def test_the_map_list_file_hash_matches_d204() -> None:
+    text = (REPO / "docs" / "decisions.md").read_text(encoding="utf-8")
+    recorded = re.search(r"^\| D-204 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", text, re.MULTILINE)
+    assert recorded is not None, "D-204 records no SHA-256"
+    assert lock.sha256(REPO / "prereg" / "bio_phase1_v3_map_heldout.tsv") == recorded.group(1)
