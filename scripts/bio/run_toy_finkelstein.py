@@ -62,7 +62,7 @@ import gzip
 import json
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import cache, partial
@@ -73,6 +73,7 @@ import numpy as np
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy.v2 import finkelstein as fk
+from intention.bio.toy.v2 import finkelstein_path as fp
 from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v2.twins import Twin
 
@@ -863,6 +864,242 @@ def sigma_report(out: list[dict[str, Any]], middle: list[float], commit: str) ->
     print("\n".join(lines[:14]))
 
 
+# --- D-179: the path test, four engine forms on twins of two truths ------------------------------
+
+#: The depth truth's end-to-start ratio, the quartic deepening at 2 times the cue (D-179), which
+#: waits for Aarushi's ruling on which ratio is meant.
+DEPTH_TRUTH_RATIO: float | None = None
+#: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
+SIZES = (12, 24, 36)
+
+
+def truth_of(name: str) -> tuple[str, float, fp.Truth]:
+    """The landscape's form and ratio in the sigma calibration's record, and the truth."""
+    if name == "gate":
+        return "flat", 1.0, fp.Truth("gate", fk.wells_at(1.0), 1.0, 1 / 10)
+    if DEPTH_TRUTH_RATIO is None:
+        raise SystemExit("the depth truth's ratio waits for Aarushi's ruling (D-179)")
+    ratio = DEPTH_TRUTH_RATIO
+    return "quartic", ratio, fp.Truth("depth", fk.quartic_at(ratio), 2.0, 1.0)
+
+
+@cache
+def path_sessions(name: str) -> tuple[tuple[fp.Session, ...], dict[str, str]]:
+    """Every twin's session under the truth ``name``, at its calibrated true sigma and knob
+    (D-178), and the twins whose session failed with the step."""
+    form, ratio, truth = truth_of(name)
+    all_twins, counts, latency, _ = sweep_twins()
+    calibrated = {
+        x["twin"]: x
+        for x in read("sigma_calibrate")["records"]
+        if x["form"] == form and x["ratio"] == ratio
+    }
+    cfg = fk.config()
+    out, failed = [], {}
+    for t in all_twins:
+        x = calibrated[t.session]
+        if x["m"] is None:
+            failed[t.session] = "sigma calibration"
+            continue
+        s = fp.build(
+            replace(t, sigma=x["sigma_true"]),
+            counts[t.session],
+            truth,
+            cfg,
+            lam=x["lam"],
+            latency=latency[t.session],
+        )
+        if isinstance(s, str):
+            failed[t.session] = s
+        else:
+            out.append(s)
+    return tuple(out), failed
+
+
+def stage_path_time(args: argparse.Namespace, commit: str) -> None:
+    """The compute estimate's basis: one pooled evaluation of each form's filter likelihood on
+    the gate truth's 49 fit halves, timed, beside the time to build them."""
+    started = time.perf_counter()
+    sessions, failed = path_sessions("gate")
+    built = time.perf_counter() - started
+    lo, hi = fp.span(sessions)
+    p0 = fp.start(lo, hi)
+    seconds = {}
+    for form in fp.FORMS:
+        x = fp.pack(form, fp.Params(p0.beta, 0.5, (2.0, 1.0)))
+        times = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            fp.pooled(form, x, sessions, "fit", lo=lo, hi=hi)
+            times.append(time.perf_counter() - t0)
+        seconds[form] = float(np.median(times))
+    out = {
+        "twins": len(sessions),
+        "failed": failed,
+        "build_seconds": built,
+        "evaluation_seconds": seconds,
+        "range": [lo, hi],
+    }
+    write("path_time", out, commit)
+    print(json.dumps(out, indent=1))
+
+
+def _path_fit_job(
+    job: tuple[str, str, tuple[str, ...] | None, dict[str, Any] | None],
+) -> dict[str, Any]:
+    """One form fitted on the fit halves of the twins ``names`` (all when None) under one truth,
+    from ``x0`` or, for neither, from the line, then scored on each twin's score half."""
+    name, form, names, x0 = job
+    sessions, _ = path_sessions(name)
+    mine = [s for s in sessions if names is None or s.name in names]
+    lo, hi = fp.span(mine)
+    if x0 is None:
+        begin = fp.start(lo, hi)
+    else:
+        begin = fp.Params(
+            np.array(x0["beta"]),
+            float(np.log(x0["ratio"])),
+            (float(x0["gain"][0]), float(x0["gain"][1])),
+        )
+    started = time.perf_counter()
+    p, info = fp.fit(form, mine, begin, lo=lo, hi=hi)
+    x = fp.pack(form, p)
+    scored = {s.name: fp.log_likelihood(form, x, s, "score", lo=lo, hi=hi) for s in mine}
+    return {
+        "truth": name,
+        "size": len(mine),
+        "range": [lo, hi],
+        **info,
+        "scored": scored,
+        "seconds": round(time.perf_counter() - started, 1),
+    }
+
+
+def _both_start(fits: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The both form's start: the better fitting of depth and gate, so that it begins no worse."""
+    return max((fits["depth"], fits["gate"]), key=lambda f: f["log_likelihood"])
+
+
+def path_fits(
+    truths: Sequence[str], draws: Sequence[tuple[str, ...] | None], jobs: int
+) -> list[dict[str, dict[str, Any]]]:
+    """Every truth's four forms on every draw of twins, neither first, then depth and gate from
+    it, then both from the better of the two."""
+    chains = [(t, d) for t in truths for d in draws]
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        first = list(pool.map(_path_fit_job, [(t, "neither", d, None) for t, d in chains]))
+        second = list(
+            pool.map(
+                _path_fit_job,
+                [
+                    (t, f, d, n)
+                    for (t, d), n in zip(chains, first, strict=True)
+                    for f in ("depth", "gate")
+                ],
+            )
+        )
+        fits = [
+            {"neither": n, "depth": second[2 * i], "gate": second[2 * i + 1]}
+            for i, n in enumerate(first)
+        ]
+        third = list(
+            pool.map(
+                _path_fit_job,
+                [(t, "both", d, _both_start(f)) for (t, d), f in zip(chains, fits, strict=True)],
+            )
+        )
+    for f, b in zip(fits, third, strict=True):
+        f["both"] = b
+    return fits
+
+
+def _summary(fits: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    twins = sorted(fits["neither"]["scored"])
+    scored = [{form: fits[form]["scored"][t] for form in fp.FORMS} for t in twins]
+    seed = ss.seed_of("finkelstein path", fits["neither"]["truth"], len(twins))
+    return {
+        "truth": fits["neither"]["truth"],
+        "twins": len(twins),
+        "margins": fp.margins(scored, seed),
+        "fits": {form: {k: v for k, v in f.items() if k != "scored"} for form, f in fits.items()},
+        "scored": scored,
+    }
+
+
+def _clear(m: dict[str, Any]) -> bool:
+    return bool(m["interval"][0] > 0)
+
+
+def _spans(m: dict[str, Any]) -> bool:
+    return bool(m["interval"][0] <= 0 <= m["interval"][1])
+
+
+def path_pass(summaries: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """D-179's pass conditions: on each truth's twins its own form's penalised margin over
+    neither is clear of zero and larger than the other form's, whose margin spans zero, so that
+    neither loses on both."""
+    out: dict[str, Any] = {}
+    for truth, other in (("gate", "depth"), ("depth", "gate")):
+        m = summaries[truth]["margins"]
+        out[truth] = {
+            f"{truth} wins": _clear(m[truth]) and m[truth]["margin"] > m[other]["margin"],
+            f"{other} spans zero": _spans(m[other]),
+            "neither loses": _clear(m[truth]),
+        }
+    out["all"] = all(all(v.values()) for v in out.values())
+    return out
+
+
+def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
+    fits = path_fits(("gate", "depth"), (None,), args.jobs)
+    summaries = {f["neither"]["truth"]: _summary(f) for f in fits}
+    failed = {t: path_sessions(t)[1] for t in summaries}
+    checks = path_pass(summaries)
+    write(
+        "path_pass",
+        {
+            "depth_ratio": DEPTH_TRUTH_RATIO,
+            "summaries": summaries,
+            "failed": failed,
+            "pass": checks,
+        },
+        commit,
+    )
+    for truth, s in summaries.items():
+        for form in fp.FORMS[1:]:
+            m = s["margins"][form]
+            print(
+                f"{truth} truth, {s['twins']} twins: {form} over neither {m['margin']:+.1f} "
+                f"({m['interval'][0]:+.1f} to {m['interval'][1]:+.1f})"
+            )
+    print(json.dumps(checks, indent=1))
+
+
+def stage_path_size(args: argparse.Namespace, commit: str) -> None:
+    """The size curve: the four forms refitted on nested draws of 12, 24 and 36 twins."""
+    order = [t.session for t in sweep_twins()[0]]
+    order = [
+        order[i]
+        for i in np.random.default_rng(ss.seed_of("finkelstein path sizes")).permutation(len(order))
+    ]
+    draws = [tuple(order[:n]) for n in SIZES]
+    fits = path_fits(("gate", "depth"), draws, args.jobs)
+    summaries = [_summary(f) for f in fits]
+    write(
+        "path_size",
+        {"depth_ratio": DEPTH_TRUTH_RATIO, "sizes": SIZES, "draws": draws, "summaries": summaries},
+        commit,
+    )
+    for s in summaries:
+        line = ", ".join(
+            f"{form} {s['margins'][form]['margin']:+.1f} "
+            f"({s['margins'][form]['interval'][0]:+.1f} to "
+            f"{s['margins'][form]['interval'][1]:+.1f})"
+            for form in fp.FORMS[1:]
+        )
+        print(f"{s['truth']} truth, {s['twins']} twins: {line}")
+
+
 STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "calibrate": stage_calibrate,
     "realism": stage_realism,
@@ -875,6 +1112,9 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "forms-report": stage_forms_report,
     "sigma-calibrate": stage_sigma_calibrate,
     "sigma-realism": stage_sigma_realism,
+    "path-time": stage_path_time,
+    "path-pass": stage_path_pass,
+    "path-size": stage_path_size,
 }
 
 
