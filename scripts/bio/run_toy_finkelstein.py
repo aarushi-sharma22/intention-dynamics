@@ -1001,6 +1001,30 @@ def stage_h_realism(args: argparse.Namespace, commit: str) -> None:
     h_report(rows, truths, middle, commit)
 
 
+def _h_trend(rows: list[dict[str, Any]]) -> str:
+    """How kept memory, the true sigma and the ball's own sigma move with the barrier on the
+    static wells."""
+    static = sorted((x for x in rows if x["ratio"] == 1.0), key=lambda x: x["h"])
+    memory = ", ".join(f"{x['checks']['kept_memory']['correct']:.1f}%" for x in static)
+    heights = ", ".join(f"{x['h']:g}" for x in static)
+    first, last = static[0]["sigma"], static[-1]["sigma"]
+    return (
+        f"On the static wells kept memory is {memory} at h {heights}. The true sigma that "
+        f"matches the read rises with the barrier, {first['m_median']:.2f} to "
+        f"{last['m_median']:.2f} times the session's, while the ball's own multi-lag sigma in "
+        f"the delay's last 600 ms falls, {first['true_ratio']:.2f} to {last['true_ratio']:.2f} "
+        "of the true sigma that drives it. A taller barrier holds the ball closer inside its "
+        "well, so the same read sigma takes more driving noise, which carries the ball over the "
+        "barrier more often."
+    )
+
+
+def stage_h_report(args: argparse.Namespace, commit: str) -> None:
+    """The grid's report rebuilt from its record, at the commit that built the record."""
+    rec = read("h_realism")
+    h_report(rec["landscapes"], rec["truths"], rec["middle"], rec["revision"])
+
+
 def _h_name(x: dict[str, Any]) -> str:
     depth = "static" if x["ratio"] == 1.0 else f"depth ratio {x['ratio']:g}"
     return f"h {x['h']:g}, {depth}"
@@ -1048,6 +1072,8 @@ def h_report(
             if not kept
             else f"{truth_line('gate')} {truth_line('depth')}"
         ),
+        "",
+        _h_trend(rows),
         "",
         "| landscape | twins | true sigma over the session's, median | read sigma over the "
         "session's | R reached over target | k - k_blur | kept memory | plausible |",
@@ -1333,6 +1359,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-size": stage_path_size,
     "h-calibrate": stage_h_calibrate,
     "h-realism": stage_h_realism,
+    "h-report": stage_h_report,
 }
 
 
