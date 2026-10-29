@@ -2125,6 +2125,37 @@ def _count_lines() -> list[str]:
     ]
 
 
+def _class_lines() -> list[str]:
+    """The fits rescored by trial class, once rescored."""
+    if not (RUNS / "toy_finkelstein_path_classes.json.gz").exists():
+        return []
+    rec = read("path_classes")
+    sets = [(t, v) for t, v in rec["full"].items()] + [("gate", v) for v in rec["sizes"]]
+
+    def cell(m: dict[str, Any]) -> str:
+        return f"{m['margin']:+.1f} ({m['interval'][0]:+.1f} to {m['interval'][1]:+.1f})"
+
+    return [
+        "## The margins by trial class",
+        "",
+        "The fits above rescored on their score halves by trial class, nothing refitted "
+        f"({rec['from'][:7]}). On a plain trial the push is absent, so gate and neither share a "
+        "form there, but each is fitted on its own and their splines differ, so the plain trials "
+        "carry part of the margin. The margins on the distractor trials alone are less one "
+        "parameter for gate and depth and two for both, as above.",
+        "",
+        "| truth | twins | plain trials, gate over neither, raw | gate over neither, distractor "
+        "trials | depth over neither, distractor trials |",
+        "|---|---|---|---|---|",
+        *[
+            f"| {t} | {v['twins']} | {v['plain_over_neither']['gate']:+.1f} | "
+            f"{cell(v['distractor_margins']['gate'])} | {cell(v['distractor_margins']['depth'])} |"
+            for t, v in sets
+        ],
+        "",
+    ]
+
+
 def stage_path_report(args: argparse.Namespace, commit: str) -> None:
     """The path test's report from its records: the pass conditions, every form's margin over
     neither on each truth's twins, the fitted depth and gain, and the size curve once run."""
@@ -2215,7 +2246,7 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
             ],
             "",
         ]
-    lines += _restated_lines() + _count_lines()
+    lines += _restated_lines() + _count_lines() + _class_lines()
     (OUT / PATH_REPORT).write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
