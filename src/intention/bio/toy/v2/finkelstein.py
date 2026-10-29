@@ -22,6 +22,7 @@ from __future__ import annotations
 import gzip
 import json
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -269,7 +270,7 @@ def at_lick(timing: ss.Timing, latency: float) -> ss.Timing:
 
 
 def knob_at_lick(
-    twin: Twin, landscape: ScaledWells, cfg: ToyConfig, latency: float
+    twin: Twin, landscape: Landscape, cfg: ToyConfig, latency: float
 ) -> dict[str, Any]:
     """``session.knob_for`` with the undisturbed trials' outcomes read at the lick (D-174): the
     ball runs on to the lick, its side there marks a trial correct for the decode's training
@@ -322,7 +323,7 @@ def flips_at_lick(
     twins: Sequence[Twin],
     counts: dict[str, dict[str, int]],
     latency: dict[str, float],
-    landscape: ScaledWells,
+    landscape: Landscape,
     cfg: ToyConfig,
     *,
     strength: float,
@@ -362,7 +363,7 @@ def flips_at_lick(
 
 
 def undisturbed_at_lick(
-    twins: Sequence[Twin], latency: dict[str, float], landscape: ScaledWells, cfg: ToyConfig
+    twins: Sequence[Twin], latency: dict[str, float], landscape: Landscape, cfg: ToyConfig
 ) -> dict[str, Any]:
     """``undisturbed`` with each ball's side read at the lick (D-174). The ball's own sigma is
     still read in the delay's last 600 ms before the go cue, reported beside the read sigma
@@ -450,3 +451,65 @@ def gain_at(ratio: float, onset: str) -> float:
     g_start, g_end = _mean_one(ratio)
     middle = ONSETS[onset] + PULSE_S / 2
     return g_start + (g_end - g_start) * middle / DELAY_S
+
+
+# --- D-178: the true sigma calibrated so the read sigma matches the session's ---------------------
+
+SIGMA_LOW, SIGMA_HIGH, SIGMA_TOLERANCE, SIGMA_STEPS = 0.25, 8.0, 0.05, 10
+
+
+def knob_and_sigma(
+    twin: Twin, landscape: Landscape, cfg: ToyConfig, latency: float
+) -> dict[str, Any]:
+    """The twin's true sigma and R knob together (D-178): an outer bisection on log m sets the
+    ball's sigma, m times the session's read sigma, so that the toy's read sigma, the multi-lag
+    sigma of its decoded plain trials at the R knob, comes within 5% of the session's, and at each
+    m the R knob is calibrated as ``knob_at_lick`` does. The read sigma rises with m. Returns m,
+    the true sigma, the knob, R and the read sigma reached, and every step tried."""
+    lo, hi = np.log(SIGMA_LOW), np.log(SIGMA_HIGH)
+    guess = 0.0
+    tried: list[dict[str, Any]] = []
+    for _ in range(SIGMA_STEPS):
+        m = float(np.exp(guess))
+        got = knob_at_lick(replace(twin, sigma=m * twin.sigma), landscape, cfg, latency)
+        reading = got["reading"]
+        read = None if not reading or reading["sigma"] is None else reading["sigma"] / twin.sigma
+        tried.append(
+            {
+                "m": m,
+                "lam": got["lam"],
+                "R": got["R"],
+                "read_ratio": read,
+                "reading": reading,
+                "correct": got["correct"],
+            }
+        )
+        if read is not None and abs(read - 1.0) <= SIGMA_TOLERANCE:
+            break
+        if read is None or read < 1.0:
+            lo = guess
+        else:
+            hi = guess
+        guess = (lo + hi) / 2
+    good = [t for t in tried if t["read_ratio"] is not None and t["R"]]
+    if not good:
+        return {
+            "m": None,
+            "sigma_true": None,
+            "lam": None,
+            "R": None,
+            "read_ratio": None,
+            "reading": None,
+            "tried": tried,
+        }
+    best = min(good, key=lambda t: abs(np.log(t["read_ratio"])))
+    return {
+        "m": best["m"],
+        "sigma_true": best["m"] * twin.sigma,
+        "lam": best["lam"],
+        "R": best["R"],
+        "read_ratio": best["read_ratio"],
+        "reading": best["reading"],
+        "correct": best["correct"],
+        "tried": tried,
+    }
