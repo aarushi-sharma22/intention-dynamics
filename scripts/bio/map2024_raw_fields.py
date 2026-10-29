@@ -6,7 +6,7 @@ shape, description, an example and the distinct values of scalars and text colum
 (``map2024.raw_fields``). The outcome and early-lick columns are read at the fit half's undisturbed
 rows alone and no lick time is read (M2). A probe of two files read 4,830,505 B, so the pass's
 limit is 1.25 times that rate for the files chosen, checked file by file. The record goes to
-reports/data_cards/runs/map2024_raw_fields.json, which the card builder reads.
+reports/data_cards/runs/map2024_raw_fields.json.gz, which the card builder reads.
 
     caffeinate -i uv run python scripts/bio/map2024_raw_fields.py
 """
@@ -14,6 +14,7 @@ reports/data_cards/runs/map2024_raw_fields.json, which the card builder reads.
 from __future__ import annotations
 
 import dataclasses
+import gzip
 import json
 import sys
 
@@ -21,7 +22,7 @@ from intention.bio.data import map2024
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
 
-OUT = REPO_ROOT / "reports" / "data_cards" / "runs" / "map2024_raw_fields.json"
+OUT = REPO_ROOT / "reports" / "data_cards" / "runs" / "map2024_raw_fields.json.gz"
 PROBE_BYTES_PER_FILE = 4_830_505 / 2
 MARGIN = 1.25
 
@@ -64,7 +65,8 @@ def main() -> int:
         ],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    with gzip.open(OUT, "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, indent=1) + "\n")
     print(f"{len(chosen)} files, {len(fields)} fields, {total['bytes']:,} B of {limit:,.0f} B")
     return 0
 
