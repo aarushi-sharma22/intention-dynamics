@@ -57,3 +57,38 @@ All met, D-179's rule: no. The gate half met, D-186's rule after D-185's result:
 | gate | 16 | -0.9 (-1.5 to -0.4) | +86.9 (+26.4 to +182.1) | +85.8 (+24.9 to +181.5) |
 | gate | 24 | -1.0 (-2.1 to -0.0) | +166.1 (+68.4 to +266.5) | +165.1 (+67.7 to +265.5) |
 | gate | 32 | -0.9 (-1.7 to +0.1) | +342.7 (+117.8 to +659.0) | +341.8 (+116.7 to +657.8) |
+
+## The pass conditions under D-187
+
+D-187 reads the second condition as the other form not clear of zero, its interval's lower end at or below zero, in place of D-179's "spans zero", after D-186's run showed that a form fitted at its bound sits at minus its penalty with an interval below zero. Recomputed from the fits of b283123, nothing refitted.
+
+| truth | twins | condition | met under D-187 | met under D-179's words |
+|---|---|---|---|---|
+| gate | full set | gate wins | yes | yes |
+| gate | full set | depth not clear of zero | yes | yes |
+| gate | full set | neither loses | yes | yes |
+| depth | full set | depth wins | no | no |
+| depth | full set | gate not clear of zero | yes | yes |
+| depth | full set | neither loses | no | no |
+| gate | 8 | gate wins | yes | yes |
+| gate | 8 | depth not clear of zero | yes | no |
+| gate | 8 | neither loses | yes | yes |
+| gate | 16 | gate wins | yes | yes |
+| gate | 16 | depth not clear of zero | yes | no |
+| gate | 16 | neither loses | yes | yes |
+| gate | 24 | gate wins | yes | yes |
+| gate | 24 | depth not clear of zero | yes | no |
+| gate | 24 | neither loses | yes | yes |
+
+Under D-187 the gate half is met on the full set and at every size: yes. Both halves, D-179's rule: no.
+
+## The scored trials
+
+The score halves' trials of the gate truth's twins at each size of the curve and on the full set, by class. The early and late distractors are the trials pushed 1.6 and 0.8 s before the go cue.
+
+| twins | scored trials | plain | distractor | early | late |
+|---|---|---|---|---|---|
+| 8 | 1,020 | 163 | 857 | 368 | 489 |
+| 16 | 1,901 | 317 | 1,584 | 716 | 868 |
+| 24 | 2,915 | 579 | 2,336 | 1,097 | 1,239 |
+| 32 | 3,868 | 761 | 3,107 | 1,460 | 1,647 |
