@@ -92,3 +92,31 @@ The Known limits' account of the toy's amended pass conditions is a record, not 
    land when those merge on 1 November.
 9. The minimum of 8 sessions is the size curve's smallest point, and no smaller size ran (the
    draft's question 2 for the statistical review).
+
+## Ruled on 29 October (D-188)
+
+1. Scored trials: the score half's distractor trials only, the plain trials fit data (decision
+   11). The reason given, that gate and neither are the same model on a plain trial, holds for the
+   form and not for the fits: on the toy the plain trials carried 16.8 of the gate's 342.7 at 32
+   twins, so section 9 now gives the margins on the distractor trials alone, 64.1 at 8 twins and
+   325.9 at 32 (the path report's section The margins by trial class).
+2. Presample and sample-epoch distractors: listed and not scored, as v2's list holds every
+   silenced trial whatever excludes it later (v2 section 5).
+3. Distractor trials with no response or an early lick: kept whatever their outcome, as v2 kept
+   its early-lick silenced trials for the same reason (v2 section 2).
+4. The prediction: starts from the filter's posterior at the pulse's onset, the engine to the go
+   cue plus the session's median lick latency, by onset with a bootstrap over sessions (decision
+   18, D-169).
+5. The estimator, the list writer and the raw outcome reader: built, with the lock's tests
+   (`intention.bio.fit.finkelstein`, `intention.bio.data.lock`,
+   `finkelstein2021._unblinded_outcomes`).
+6. S2: a vS1 session, so D-172's rule binds S5 alone in an ALM-only lock (decision 8, section 2).
+9. The minimum: read from the size curve as v2 read its own (v2 section 9, D-154).
+
+Still open, one line each:
+
+- Item 7: a Mini pulse at half a Full one, where the files' Mini powers run from 0.4 to 1.125 mW.
+- Item 8: D-170 to D-172 and T-F01 sit on #191 and #197 and land on 1 November.
+- Decision 18's side is read at zero in the rescaled coordinate, a setting not ruled.
+- Decision 18's 200 draws per trial, Euler at 1 ms and positions held at the grid's ends, settings
+  not ruled.
