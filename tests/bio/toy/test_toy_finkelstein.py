@@ -52,3 +52,13 @@ def test_a_session_without_a_sigma_gets_no_twin_and_counts_follow_the_types(
     assert twins[0].units == 41 and twins[0].silenced == {} and twins[0].delay_s == 2.0
     assert counts["b"]["l_early_Full"] == 7 and counts["b"]["l_late_Mini"] == 3
     assert counts["b"]["r_early_Full"] == 5 and counts["b"]["l_late_Full"] == 0
+
+
+def test_each_ratio_keeps_the_mean_scale_and_three_is_the_first_runs_deepening() -> None:
+    for ratio in fk.RATIOS:
+        land = fk.wells_at(ratio)
+        start, end = land.scale(fk.SAMPLE_S), land.scale(fk.SAMPLE_S + fk.DELAY_S)
+        assert abs((start + end) / 2 - 1.0) < 1e-12 and abs(end / start - ratio) < 1e-12
+    assert fk.wells_at(3.0).params["s_start"] == fk.DEPTHS["deepening"][0]
+    run = fk.at_lick(fk.TIMING, 0.25)
+    assert abs(run.go - (fk.TIMING.go + 0.25)) < 1e-12 and run.sample_s == fk.TIMING.sample_s

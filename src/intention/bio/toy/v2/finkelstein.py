@@ -219,3 +219,177 @@ def undisturbed(twins: Sequence[Twin], landscape: ScaledWells, cfg: ToyConfig) -
         "sigma_ratio": float(np.nanmedian(ratio)) if np.isfinite(ratio).any() else None,
         "no_sigma": int(np.sum(~np.isfinite(ratio))),
     }
+
+
+# --- the sweep of D-174 to D-176 ----------------------------------------------------------------
+
+#: The deepening's end-to-start ratios over the delay (D-176), each with the mean scale over the
+#: delay held at 1, so a ratio of 1 is the static landscape.
+RATIOS = (1.0, 2.0, 3.0, 5.0, 10.0)
+
+
+def load_with_latency(
+    nuisance: Path = NUISANCE,
+) -> tuple[list[Twin], dict[str, dict[str, int]], dict[str, float], dict[str, str]]:
+    """``load``'s twins, counts and missing sessions, with each twin's median first-lick latency
+    after the go cue on its session's responded plain trials (D-174)."""
+    twins, counts, missing = load(nuisance)
+    rows = {r["session"]: r for r in _read(nuisance)["sessions"]}
+    latency = {t.session: float(rows[t.session]["lick_latency_s"]) for t in twins}
+    return twins, counts, latency, missing
+
+
+def wells_at(ratio: float) -> ScaledWells:
+    """The flat two_wells whose depth runs from s to ``ratio`` times s over the delay, the mean
+    of the two being 1 (D-176)."""
+    s_start = 2.0 / (1.0 + ratio)
+    return ScaledWells(
+        name=f"ratio {ratio:g}",
+        params={
+            "z_in": FLAT_SHAPE["z_in"],
+            "z_out": FLAT_SHAPE["z_out"],
+            "h": FLAT_SHAPE["h"],
+            "k_wall": FLAT_WALL,
+            "s_start": s_start,
+            "s_go": ratio * s_start,
+        },
+        bound=ss.BOUND,
+        sample_s=SAMPLE_S,
+        delay_s=DELAY_S,
+    )
+
+
+def at_lick(timing: ss.Timing, latency: float) -> ss.Timing:
+    """``timing`` run on past the go cue to the lick, so that the ball's side is read there
+    (D-174). The landscape's own sample and delay set its depth, which holds after the go cue."""
+    return ss.Timing(
+        timing.sample_s, timing.delay_s + latency, timing.onset_s, timing.full_s, timing.ramp_s
+    )
+
+
+def knob_at_lick(
+    twin: Twin, landscape: ScaledWells, cfg: ToyConfig, latency: float
+) -> dict[str, Any]:
+    """``session.knob_for`` with the undisturbed trials' outcomes read at the lick (D-174): the
+    ball runs on to the lick, its side there marks a trial correct for the decode's training
+    trials, and the decode reads only the bins up to the go cue, as every reading does."""
+    seeds = {tag: ss.seed_of(twin.session, tag) for tag in ss.TAGS}
+    side, site = ss.layout(twin, seeds["layout"], {})
+    z = ss.ball(
+        landscape,
+        at_lick(TIMING, latency),
+        side,
+        site,
+        twin.sigma,
+        push=None,
+        seed=seeds["ball"],
+        config=cfg,
+    )
+    correct = np.where(z[:, -1] >= 0, 1, -1) == side
+    z = z[:, : round(TIMING.go / ss.DT_S) + 1]
+    cells = ss.draw(cfg, twin.units, seeds["cells"])
+    left = ss.hemispheres(twin.units, twin.left_share)
+    readings: dict[float, dict[str, Any] | None] = {}
+
+    def measure(value: float) -> float | None:
+        base = ss.counts(ss.knob(cells, value), z, left, site, TIMING.light())
+        dec = ss.decode(
+            base,
+            side,
+            correct,
+            np.zeros(side.size, dtype=bool),
+            go=TIMING.go,
+            split_seed=seeds["training"],
+        )
+        got = None if isinstance(dec, str) else ss.reading(dec)
+        if got is not None and not (np.isfinite(got["R"]) and got["R"] > 0):
+            got = None
+        readings[value] = got
+        return None if got is None else float(got["R"])
+
+    lam, reached, tried = ss.calibrate(measure, twin.R)
+    return {
+        "lam": lam,
+        "R": reached,
+        "tried": tried,
+        "reading": readings.get(lam),
+        "correct": float(correct.mean()),
+    }
+
+
+def flips_at_lick(
+    twins: Sequence[Twin],
+    counts: dict[str, dict[str, int]],
+    latency: dict[str, float],
+    landscape: ScaledWells,
+    cfg: ToyConfig,
+    *,
+    strength: float,
+) -> dict[str, Any]:
+    """``flips`` with each twin's side read at its session's lick latency (D-174)."""
+    full = strength * cfg.trial.cue_c0
+    push = ss.Push(force={"left": MINI * full, "right": 0.0, "both": full})
+    out: dict[str, Any] = {}
+    for onset, at in ONSETS.items():
+        right = total = 0
+        for twin in twins:
+            c = counts[twin.session]
+            n_full, n_mini = c[f"l_{onset}_Full"], c[f"l_{onset}_Mini"]
+            if n_full + n_mini == 0:
+                continue
+            timing = at_lick(ss.Timing(SAMPLE_S, DELAY_S, at, PULSE_S, 0.0), latency[twin.session])
+            site = np.array(
+                [ss.SITE_CODES["both"]] * n_full + [ss.SITE_CODES["left"]] * n_mini, dtype=np.int8
+            )
+            side = np.full(site.size, -1, dtype=np.int8)
+            z = ss.ball(
+                landscape,
+                timing,
+                side,
+                site,
+                twin.sigma,
+                push=push,
+                seed=ss.seed_of(twin.session, "finkelstein flip", onset, strength),
+                config=cfg,
+            )
+            right += int(np.sum(z[:, -1] >= 0))
+            total += site.size
+        out[onset] = {"right": right, "trials": total, "share": right / total if total else None}
+    return out
+
+
+def undisturbed_at_lick(
+    twins: Sequence[Twin], latency: dict[str, float], landscape: ScaledWells, cfg: ToyConfig
+) -> dict[str, Any]:
+    """``undisturbed`` with each ball's side read at the lick (D-174). The ball's own sigma is
+    still read in the delay's last 600 ms before the go cue, reported beside the read sigma
+    (D-175)."""
+    st = ss.SETTINGS
+    hits = total = 0
+    ratios = []
+    for twin in twins:
+        side, site = ss.layout(twin, ss.seed_of(twin.session, "layout"), {})
+        z = ss.ball(
+            landscape,
+            at_lick(TIMING, latency[twin.session]),
+            side,
+            site,
+            twin.sigma,
+            push=None,
+            seed=ss.seed_of(twin.session, "ball"),
+            config=cfg,
+        )
+        hits += int(np.sum(np.where(z[:, -1] >= 0, 1, -1) == side))
+        total += side.size
+        binned = score.binned_truth(z[:, : round(TIMING.go / ss.DT_S) + 1], st.bin_s, ss.DT_S)
+        starts = np.arange(binned.shape[1], dtype=float) * st.bin_s
+        go = TIMING.go
+        window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+        usable = projection.fitting_bins(binned.shape, np.arange(side.size), window, starts, None)
+        lags = projection.multi_lag_noise(binned, usable, bin_s=st.bin_s)
+        ratios.append(np.nan if lags["sigma"] is None else lags["sigma"] / twin.sigma)
+    ratio = np.array(ratios)
+    return {
+        "correct": 100.0 * hits / total,
+        "true_sigma_ratio": float(np.nanmedian(ratio)) if np.isfinite(ratio).any() else None,
+    }
