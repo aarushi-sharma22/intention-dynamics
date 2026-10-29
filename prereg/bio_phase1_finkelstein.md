@@ -370,6 +370,13 @@ is used to choose a value.
   give 59.1% under v2's coordinate and 60.7% under the plan coordinate, against about 80% of the
   correct trials (`reports/bio/chen_fit/exploratory_plan_coordinate.md`), so the weak hold on error
   trials is the instrument's on both datasets and not a fault of Finkelstein's.
+- A proposal, not a measurement, for reading those shares (D-196). Suppose each error trial's
+  endpoint either reads the plan, landing on the lick's side as often as a correct trial's does,
+  or holds the instruction, landing on the lick's side as often as a correct trial's lands on the
+  wrong side. The share p of error trials that read the plan then solves 57.2 = 84.5 p + 15.5
+  (1 - p), so p = (57.2 - 15.5) / (84.5 - 15.5) = 41.7 / 69.0 = 0.60 on Finkelstein, and on Chen
+  p = (59.1 - 19.0) / (81.0 - 19.0) = 40.1 / 62.0 = 0.65. Under it about four in ten of
+  Finkelstein's error trials and a third of Chen's hold the instruction to the delay's end.
 - The toy's pass conditions were amended after their first result. D-185's run failed both
   halves. D-186 then bound the depth and both forms to deepening, since the unbound depth form had
   taken part of the gate's effect by fitting a landscape that shallows, ratio 0.452, and moved the
