@@ -3,7 +3,8 @@
 Written on 29 October 2026 under D-199, on the local branch feat/v3-design. It is a design and not
 a preregistration. Nothing in it is registered, and the v3 draft follows the toy runs it names
 (D-199). Every number points at a table that exists or names the toy run of section 7 that will
-produce it. A pass rule or threshold marked proposed is a setting put forward here and not ruled.
+produce it. Every pass rule was ruled in D-200 and D-201, and the thresholds and widths they name
+are set by the toy runs of section 7.
 Nothing registered on Chen, Inagaki or Finkelstein is touched, and no held-out trial is read.
 
 ## 1. Why v3
@@ -51,8 +52,9 @@ By Aarushi's answer, a registered v3 test scores only on data no test has scored
 | Inagaki 2019 | v1 scored its held-out silenced trials (D-131). The error rate against delay on its 34 random-delay sessions was read (D-197, D-198). | development readings, and for D1 an exploratory confirmation in its cell (D-200) |
 | Chen 2021 | v2 scored its held-out silenced trials and the reversed-task comparison (D-165). Its plain error trials' endpoints were read (D-196). | development readings, and for B1 an exploratory confirmation in its cell (D-200) |
 | Finkelstein 2021 | The lock was built (D-188) and the draft was not tagged (D-196). Its fit half and its plain trials were read, the plain error trials among them (D-194). Its score half of distractor trials has never been read. | its score half may be scored |
-| Guo 2017 | nothing | may be scored if its scout says yes (`docs/bio/scouting_guo2017.md`) |
-| Gao 2018 | nothing | may be scored if its scout says yes (`docs/bio/scouting_gao2018.md`) |
+| Guo 2017 | one session's outcomes, by its scout | parked with its note, model-based no and pooled not yet (D-201, `docs/bio/scouting_guo2017.md`) |
+| Gao 2018 | nothing | one ALM session from CRCNS alm-4 is scouted for the pooled cerebellar-push test (D-201, `docs/bio/scouting_gao2018.md`) |
+| Chen et al. 2024, the Mesoscale Activity Map | nothing | scouted by streaming (D-201, `docs/bio/scouting_chen2024_map.md`), and may be scored only if none of its sessions is a Chen 2021 session |
 | Li 2016 | Decision 5 leaves 101 trials with 40 or more units recording, in one session (`reports/bio/inagaki_fit/fit_note.md`). | none for a position-based test |
 
 The reason is Claim A's model-based rule below. It is the reading D-163 declined, and under it
@@ -98,7 +100,7 @@ On a dataset chosen for scoring, in this order:
 | data | the score half's silenced trials of a dataset whose scout says yes for the pooled tests, with the analysis set's exclusions applied as v2 applied them. The endpoint is a position, not an outcome. Correct and incorrect trials are pooled, as Inagaki pooled them (S-I1, Extended Data Fig. 9g). |
 | statistic | Inagaki 2019's own (S-I1, Extended Data Fig. 9g), on single-trial endpoints (D-200). Endpoints are normalised per session so that the medians of the two sides' undisturbed trials sit at 1 and 0. The proportion of trials at the middle, 0.5, is set against the mean proportion at the two endpoints, 0 and 1, with a hierarchical bootstrap of 1,000 iterations. The p-value is "the chance that proportion of trials at the middle of two endpoints (Projection to CD = 0.5) are higher than the mean proportion of trials at the endpoints", and "Low p value indicates bimodal distribution". v1's endpoint split, the share of endpoints between 0.25 and 0.75, is the same idea read as one share (`reports/bio/stage2_inagaki_reproduction.md`). |
 | toy run | T3-A2 sets the width of the bins at 0, 0.5 and 1, which the preprint's text does not state, and the threshold on p, so that single_well and line fail at the dataset's size while two_wells passes. cue_driven gives two peaks too, one about each side's centre, so A2 does not separate the store from cue_driven. Claim B carries that. |
-| pass rule | proposed: p below the threshold T3-A2 sets, and at most 0.05. If T3-A2 finds no power at the dataset's noise, A2 is not registered on that dataset and is reported as descriptive (D-200). |
+| pass rule | p below the threshold T3-A2 sets, and at most 0.05 (D-201). If T3-A2 finds no power at the dataset's noise, A2 is not registered on that dataset and is reported as descriptive (D-200). |
 | the pilot may finalise | the endpoint window, the last 100 ms of the delay unless the fit half shows the light's offset reaching into it, and the trials the normalisation uses |
 | development reading | On undisturbed correct trials the share between 0.25 and 0.75 is 0.207 on Inagaki (`reports/bio/stage2_inagaki_reproduction.md`) and 0.175 on Chen (`reports/bio/chen_fit/results_note.md`, Bimodality). On Chen's fit half, single trials, Inagaki's test finds two peaks on the undisturbed drift trials, p 0.000 and 0.023 at widths 0.1 and 0.2, and none on the silenced trials at any site, p 0.908 and 0.864 pooled (`reports/bio/chen_fit/v3_development.md`). |
 
@@ -111,7 +113,7 @@ On a dataset chosen for scoring, in this order:
 | compares | a lick-indexed well against a cue-indexed well, the two versions of cue_driven in v2's reversed-task secondary (D-160), promoted to a registered test with its own pass rule |
 | data | sessions where the cue and the lick differ, in a dataset no test has scored. B1 is registered for whichever fresh dataset has reversed tasks. Among the datasets named only Chen has them, and Chen is scored (D-165), so on Chen B1 is an exploratory confirmation, and if no fresh dataset has the structure the cell stays exploratory and the paper says why (D-200). |
 | toy run | T3-B1, twins with the cue and the lick dissociated, under two_wells indexed by the plan and cue_driven indexed by the cue |
-| pass rule | proposed: the lick-indexed less cue-indexed margin's 95% interval over 1,000 resamples of sessions lies wholly above zero, on a scored count at or above the minimum T3-B1 sets |
+| pass rule | the lick-indexed less cue-indexed margin's 95% interval over 1,000 resamples of sessions lies wholly above zero, on a scored count at or above the minimum T3-B1 sets (D-201) |
 | the pilot may finalise | how each trial's cue is read from the files, as T-C21 read it on Chen |
 | development reading | Chen under v2, scored as a descriptive secondary: 957.9 (687.6 to 1,316.7) pooled over the fully reversed and reversed contingency tasks, 54 sessions and 4,917 scored trials, with the reversed tactile stimulus task at 0.0 by construction (`reports/bio/chen_fit/results_note.md`, The reversed-task secondary) |
 
@@ -123,7 +125,7 @@ On a dataset chosen for scoring, in this order:
 | data | the score half's plain error trials of a dataset no test has scored. It reads outcomes, which the lock covers (D-200). On Chen and Finkelstein it stays a development reading. |
 | prediction | the decomposition (D-196). With a the share of correct trials whose endpoint reads the side, an error trial's endpoint lands on the lick's side with probability a p + (1 - a)(1 - p), where p is the share of error trials whose plan switched. A store whose errors are all switches predicts a, and a state that follows the cue predicts 1 - a. T3-B2 sets how p is predicted from the fitted store. |
 | toy run | T3-B2, twins whose errors come from the store's switches and from other causes at the decomposition's share |
-| pass rule | proposed: the share on the lick's side has its 95% interval over sessions wholly above one half, and so above the share on the instruction's side, with the decomposition's prediction reported beside it |
+| pass rule | the share on the lick's side has its 95% interval over sessions wholly above one half, and so above the share on the instruction's side, with the decomposition's prediction reported beside it (D-201) |
 | the pilot may finalise | nothing that reads an error trial. The endpoint window and the coordinate follow A2's. |
 | development reading | Finkelstein: 57.2% (50.4% to 63.8%) of 493 plain incorrect trials, against 84.5% of correct trials, p = 0.60 (D-194, `reports/bio/finkelstein_fit/plain_errors.md`). Chen: 59.1% (55.9% to 62.4%) of 2,385, against 81.0%, p = 0.65 (`reports/bio/chen_fit/exploratory_plan_coordinate.md`). The arithmetic is in the Known limits of `prereg/bio_phase1_finkelstein.md`. |
 
@@ -135,9 +137,9 @@ On a dataset chosen for scoring, in this order:
 |---|---|
 | compares | First, recovery. Per site and power, the silenced trials' normalised endpoints are set against the undisturbed trials', as Inagaki found that "Endpoints of activity along CD were discrete for both perturbed and unperturbed trials with peaks at identical locations" (S-I1, Results, Fig. 6g and h), against a continuum, under which the endpoints stay where the push left them. Second, the flip share, the share of silenced trials whose endpoint lies on the other side of 0.5 from its instructed side, rising over conditions in the order the fitted store predicts. |
 | data | the score half's silenced trials of a dataset whose scout says yes for the pooled tests, at more than one site or power, positions only |
-| statistic | For recovery, per condition and instructed side, the silenced endpoints' median less the undisturbed median, as Fig. 6h set the medians side by side, with A2's test on the silenced endpoints. For the flip share, the rank correlation over conditions between the observed flip share and the flip share C2's fit-half prediction gives each condition. |
+| statistic | For recovery, per condition and instructed side, the silenced endpoints' median less the undisturbed median, as Fig. 6h set the medians side by side. For the flip share, the rank correlation over conditions between the observed flip share and the flip share C2's fit-half prediction gives each condition. |
 | toy run | T3-C1, with line as the continuum truth beside two_wells, single_well and cue_driven, under the dataset's sites and powers |
-| pass rule | proposed: every condition's median shift within a tolerance T3-C1 sets, with A2's test passing on the silenced endpoints, and the rank correlation's 95% interval over sessions wholly above zero |
+| pass rule | Recovery: every condition's median shift within the tolerance T3-C1 sets, and nothing else, with no condition on A2 (D-201). Flips: the rank correlation's 95% interval over sessions wholly above zero, registered only on a dataset with at least three site-and-power conditions, which T3-C1's power run has to show (D-201). |
 | the pilot may finalise | the grouping of conditions by site and power, the endpoint window and the normalisation |
 | development reading | On Chen's fit half, unilateral silencing at 4.4 mW leaves every median shift within 0.07 of zero with its interval spanning zero, and flip shares of 24.2% to 31.4% against 27.3% and 28.3% undisturbed. Bilateral silencing at 13.7 mW shifts the endpoints toward the middle, -0.208 (-0.277 to -0.128) and +0.187 (+0.098 to +0.276), with flip shares of 37.0% and 37.2% (`reports/bio/chen_fit/v3_development.md`). Each site has one power, so push strength is confounded with site. Chen's recovery times on the fit half, from the end of full power to the first bin at 80% of the undisturbed selectivity, are 0.407 s at left ALM, 0.310 s at right ALM and 0.505 s at both, with 54 of 57, 57 of 58 and 38 of 58 sessions recovering (`reports/bio/chen_fit/results_note.md`). |
 
@@ -148,7 +150,7 @@ On a dataset chosen for scoring, in this order:
 | compares | the engine's flip share by site and power, predicted from the fit half with each trial's start drawn from the filter's posterior, against the score half's observed flip share, the design of the Finkelstein secondary (D-185, D-188) |
 | data | the score half's silenced trials of a dataset whose scout says yes for the model-based tests. The observed flip is the lick against the instruction, an outcome read only at scoring. |
 | toy run | T3-C2, which must also show that the light-off gate holds on the toy |
-| pass rule | The light-off gate is part of the registered test, run after the tag on the fit half: an engine that fails it reports C2 as not a prediction, with the reason (D-200). Then, proposed: the observed flip share inside the prediction's 95% interval in every condition at or above a minimum count T3-C2 sets. |
+| pass rule | The light-off gate is part of the registered test, run after the tag on the fit half: an engine that fails it reports C2 as not a prediction, with the reason (D-200). Then the observed flip share inside the prediction's 95% interval in every condition at or above a minimum count T3-C2 sets, and only where that interval is narrower than the width T3-C2 sets at the dataset's size, so that a noisy dataset cannot pass by being noisy (D-201). |
 | the pilot may finalise | the push's calibration from published behaviour (D-141) and the window the start is drawn in |
 | development reading | The cross-lab prediction from Chen to Inagaki, exploratory, under spec version 2. With posterior starts every model failed the light-off gate, the store at 44.46% (43.66 to 45.16) against Inagaki's 13.82%. With starts at the plan's stable points the store held the gate, 16.25% (12.23 to 19.88), and missed, 34.46% (28.44 to 40.60) against 20.62% (D-169, `reports/bio/crosslab/exploratory_prediction_v2.md`). |
 
@@ -160,8 +162,8 @@ On a dataset chosen for scoring, in this order:
 |---|---|
 | compares | on sessions with more than one delay, each session's own slope of its error rate against delay, pooled as D-198 pooled it, against the slope a static store at the fitted lifetime predicts, from 1 - 2^(-d / lifetime). The slope is compared and not the level, which errors made for other reasons offset (D-196, D-198). |
 | data | a dataset with more than one delay that no test has read. D1 is registered for whichever fresh dataset has more than one delay. Inagaki's random-delay sessions were read in D-197 and D-198, so on Inagaki D1 is an exploratory confirmation, and if no fresh dataset has the structure the cell stays exploratory and the paper says why (D-200). Where the lifetime comes from another dataset, D1 is registered as a cross-dataset prediction, with the lifetime fixed before the tag. It reads outcomes, which the lock covers (D-200). |
-| toy run | T3-D, which sets the power to tell the predicted slope from that of a store with half or twice the lifetime, and from no store, at the dataset's size |
-| pass rule | proposed: the predicted slope inside the observed within-session slope's 95% interval, with T3-D showing that at the dataset's size the interval excludes the alternatives' slopes |
+| toy run | T3-D, which sets the width condition at the dataset's size, the width at which the interval excludes the slopes of a store with half or twice the lifetime and of no store |
+| pass rule | the predicted slope inside the observed within-session slope's 95% interval, and only when that interval is narrower than the width T3-D sets at the dataset's size, so that a noisy dataset cannot pass by being noisy (D-201) |
 | the pilot may finalise | nothing that reads an outcome. The session set and the delays are read from the trial types. |
 | development reading | Inagaki's 34 random-delay sessions, exploratory: 1.83 points per second within session (0.88 to 2.75) against 2.38 (1.85 to 3.31) at Chen's lifetime of 27.7 s (19.5 to 36.0), and 2.72 pooled (1.69 to 3.61) against 2.38 (1.85 to 3.30) (D-198, `reports/bio/exploratory_delay_errors.md`, `reports/bio/chen_fit/exploratory_lifetime.md`) |
 
@@ -203,9 +205,9 @@ estimate comes first, and runs go three at once.
 | T3-A2 | A2's bins and its threshold on p | the same four |
 | T3-B1 | B1's minimum scored count, if a dataset has the sessions | two_wells indexed by the plan, cue_driven indexed by the cue |
 | T3-B2 | how p is predicted from the fitted store, and B2's power | two_wells with errors from other causes at the decomposition's share, and cue_driven |
-| T3-C1 | C1's tolerance and its power | the four, under the dataset's sites and powers |
-| T3-C2 | C2's light-off gate on the toy and its minimum count per condition | two_wells and the three controls |
-| T3-D | D1's power against half and twice the lifetime and no store, if a dataset has more than one delay | two_wells at Chen's lifetime and the alternatives |
+| T3-C1 | C1's tolerance, and the flip test's power with at least three site-and-power conditions | the four, under the dataset's sites and powers |
+| T3-C2 | C2's light-off gate on the toy, its minimum count per condition and its width condition | two_wells and the three controls |
+| T3-D | D1's width condition, at which the interval excludes half and twice the lifetime and no store, if a dataset has more than one delay | two_wells at Chen's lifetime and the alternatives |
 
 Each run takes a T-number in the toy ledger when it runs.
 
@@ -215,6 +217,10 @@ As D-199 sets it. First, D-199 and this design. Second, the two scouts, Guo 2017
 session of each downloaded. Third, the Chen development readings of section 6. Fourth, the toy for
 whichever dataset its scout passes, after Aarushi reads the scouts. Fifth, the v3 draft on the v2
 pattern, one section per claim with the pilot phase declared, not before the toy.
+
+Steps 1 to 3 are done. Neither first scout said yes, and D-201 adds two more before the toy: the
+Mesoscale Activity Map, DANDI 000363, by streaming only, and one ALM session of Gao 2018 from
+CRCNS alm-4 for the pooled cerebellar-push test. Guo 2017 is parked with its note.
 
 ## 9. Rulings on the open items
 
@@ -233,7 +239,10 @@ Items 1 to 4 were ruled on 29 October (D-200).
 4. C2 keeps posterior starts, and the light-off gate is part of the registered test, run after the
    tag on the fit half. An engine that fails it reports C2 as not a prediction, with the reason.
 
-Item 5 is open: the pass rules marked proposed are settings until Aarushi rules on each.
+Item 5 was ruled on 29 October (D-201). A2, B1 and B2 pass as proposed. C1's recovery test rests
+on the median shift alone, with no condition on A2, and its flip test is registered only where a
+dataset has at least three site-and-power conditions. C2 and D1 pass on a prediction inside an
+interval only when the interval is narrower than the width their toy run sets.
 
 ## Sources
 
