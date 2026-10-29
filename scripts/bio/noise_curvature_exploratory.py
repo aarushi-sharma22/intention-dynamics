@@ -175,6 +175,31 @@ def _check_sentence(check: dict[str, Any]) -> str:
     )
 
 
+#: The toy's decomposition and ramp run (D-182), whose ramp half closes the diagnostic.
+TOY = REPO_ROOT / "reports" / "toy" / "runs" / "toy_finkelstein_decompose.json.gz"
+
+
+def closing(pooled: dict[str, Any]) -> list[str]:
+    """D-182 closed as found (D-183), its two halves side by side."""
+    ramp = _load(TOY)["summaries"]["ramp"]
+    above = ", ".join(
+        f"{p['above_zero']} of {p['sessions']} on {NAMES[d]}" for d, p in pooled.items()
+    )
+    return [
+        "## Closed as found (D-183)",
+        "",
+        "D-182 closes as found. The quadratic term does not go ahead and the registered estimator "
+        "is unchanged. No ramp-sign curvature shows on real data: the sessions whose interval "
+        f"lies above zero are {above}, about what a 95% interval gives by chance. And the "
+        "diagnostic is weak through a decode: on the Finkelstein toy twins at h 1 static a "
+        "spread of ramps of stated size shows above zero in "
+        f"{ramp['seen']['above_zero']} of {ramp['twins']} twins on the positions before the "
+        f"decode and in {ramp['read']['above_zero']} of {ramp['twins']} after it "
+        "(`reports/toy/toy_finkelstein_decompose.md`). So the null here is weak.",
+        "",
+    ]
+
+
 def _f(v: Any, digits: int = 3) -> str:
     return "none" if v is None else f"{v:.{digits}f}"
 
@@ -262,6 +287,7 @@ def main() -> int:
         ],
         "",
     ]
+    lines += closing(pooled)
     (OUT / "noise_curvature.md").write_text("\n".join(lines), encoding="utf-8")
     for p in pooled.values():
         print(json.dumps({k: v for k, v in p.items() if k != "failed"}))

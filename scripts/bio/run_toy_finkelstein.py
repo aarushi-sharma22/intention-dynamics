@@ -75,6 +75,7 @@ from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy.v2 import finkelstein as fk
 from intention.bio.toy.v2 import finkelstein_path as fp
 from intention.bio.toy.v2 import session as ss
+from intention.bio.toy.v2 import twins as v2_twins
 from intention.bio.toy.v2.twins import Twin
 
 OUT = REPO_ROOT / "reports" / "toy"
@@ -319,6 +320,8 @@ FORMS = {
 def landscape_of(form: str, ratio: float, h: float = fk.FLAT_SHAPE["h"]) -> Any:
     if form == "quartic":
         return fk.quartic_at(ratio)
+    if form == "store":
+        return fk.store_at(ratio)
     return fk.wells_at(1.0 if form == "gate" else ratio, h)
 
 
@@ -1271,6 +1274,137 @@ def _f5(v: float | None) -> str:
     return "none" if v is None else f"{v:.5f}"
 
 
+# --- D-183: Chen's fitted store as the twins' landscape ------------------------------------------
+
+
+def _store_record(ratios: Sequence[float]) -> str:
+    return "store_calibrate" if tuple(ratios) == (1.0,) else "store_calibrate_depth"
+
+
+def stage_store_calibrate(args: argparse.Namespace, commit: str) -> None:
+    """D-178's calibration on Chen's fitted store (D-183), static unless ``--ratios`` names the
+    depth ratios too."""
+    ratios = tuple(float(v) for v in args.ratios.split(","))
+    all_twins, _, _, missing = sweep_twins()
+    jobs = [(t.session, "store", r, fk.FLAT_SHAPE["h"]) for r in ratios for t in all_twins]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        records = list(pool.map(_sigma_job, jobs))
+    write(
+        _store_record(ratios),
+        {"ratios": ratios, "fit": fk.CHEN_FIT_COMMIT, "records": records, "missing": missing},
+        commit,
+    )
+    for r in ratios:
+        ok = [x for x in records if x["ratio"] == r and x["m"] is not None]
+        print(
+            f"store, ratio {r:g}: m median {np.median([x['m'] for x in ok]):.2f}, read ratio "
+            f"median {np.median([x['read_ratio'] for x in ok]):.3f}, {len(ok)} of "
+            f"{len(all_twins)} calibrated"
+        )
+
+
+def side_by_side() -> dict[str, Any]:
+    """The two datasets' read sigma and units recording, Finkelstein's ALM twins beside Chen's
+    standard-task twins, as their nuisance records give them."""
+    chen = [t for t in v2_twins.load()[0] if t.standard]
+    fink = sweep_twins()[0]
+    out = {}
+    for name, ts in (("Finkelstein, ALM", fink), ("Chen, standard task", chen)):
+        sigma = np.array([t.sigma for t in ts])
+        units = np.array([t.units for t in ts])
+        out[name] = {
+            "twins": len(ts),
+            "sigma_median": float(np.median(sigma)),
+            "sigma_middle": [float(v) for v in np.percentile(sigma, [25, 75])],
+            "units_median": float(np.median(units)),
+            "R_median": float(np.median([t.R for t in ts])),
+        }
+    return out
+
+
+def stage_store_memory(args: argparse.Namespace, commit: str) -> None:
+    """D-183's first check: kept memory at the lick on Chen's static store at each twin's
+    calibrated true sigma, against the 78.6% floor, before anything else runs, with the
+    calibration and the pull from the calibration's record. If memory fails, the two datasets'
+    read sigma side by side."""
+    records = read("store_calibrate")["records"]
+    middle = fk._read(fk.NUISANCE)["k_net_middle"]
+    all_twins, _, latency, _ = sweep_twins()
+    calibrated = {x["twin"]: x for x in records if x["m"] is not None}
+    twins_ = [
+        replace(t, sigma=calibrated[t.session]["sigma_true"])
+        for t in all_twins
+        if t.session in calibrated
+    ]
+    undisturbed = fk.undisturbed_at_lick(twins_, latency, fk.store_at(1.0), fk.config())
+    run = {
+        "form": "store",
+        "ratio": 1.0,
+        "h": fk.FLAT_SHAPE["h"],
+        "twins": len(twins_),
+        "undisturbed": undisturbed,
+        "flips": {},
+    }
+    row = _landscape_row(run, records, middle)
+    kept = row["checks"]["kept_memory"]["pass"]
+    out = {"landscape": row, "side_by_side": None if kept else side_by_side()}
+    write("store_memory", out, commit)
+    store_report(out, middle, commit)
+
+
+def store_report(out: dict[str, Any], middle: list[float], commit: str) -> None:
+    row = out["landscape"]
+    land = fk.store_at(1.0)
+    memory = row["checks"]["kept_memory"]["correct"]
+    lines = [
+        "# The Finkelstein toy twins on Chen's fitted store (D-183)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-183 (#202). The landscape is Chen's fitted store, the v2 fit at "
+        f"{fk.CHEN_FIT_COMMIT}, its spline as fitted over its fitted range, {land.lo:.2f} to "
+        f"{land.hi:.2f}, with stable points at {land.left:.2f} and {land.right:.2f} and the "
+        f"hill between them at {land.boundary:.3f}. Each trial is held at its instructed side's "
+        "stable point through the sample and runs from there, the ball reflecting at the "
+        "range's ends, and its side is read at the hill. Each twin's true sigma is calibrated "
+        "under D-178 so that its read sigma matches its session's. The first check is kept "
+        f"memory at the lick against the {MEMORY_FLOOR:.1f}% floor, before anything else runs.",
+        "",
+        "| twins | true sigma over the session's, median | read sigma over the session's | R "
+        "reached over target | k - k_blur | kept memory | plausible |",
+        "|---|---|---|---|---|---|---|",
+        f"| {row['twins']} | {row['sigma']['m_median']:.2f} | "
+        f"{row['sigma']['read_ratio_median']:.3f} | "
+        f"{row['checks']['calibration']['median_ratio']:.3f} | "
+        f"{row['checks']['pull']['median_k_net']:.3f} | {memory:.1f}% | "
+        f"{_yes(row['plausible'])} |",
+        "",
+        f"Kept memory is {memory:.1f}%, "
+        + (
+            f"above its floor, so the sweep of D-183 can follow. The pull, inside {middle[0]:.3f} "
+            f"to {middle[1]:.3f}, and calibration "
+            f"{'pass' if row['plausible'] else 'do not both pass'}."
+            if row["checks"]["kept_memory"]["pass"]
+            else "below its floor even on Chen's store at Finkelstein's read sigma, so the sweep "
+            "does not run, and the two datasets' read sigma stand side by side below (D-183)."
+        ),
+        "",
+    ]
+    if out["side_by_side"]:
+        lines += [
+            "| dataset | twins | read sigma, median (middle half) | R, median | units recording, "
+            "median |",
+            "|---|---|---|---|---|",
+            *[
+                f"| {name} | {s['twins']} | {s['sigma_median']:.3f} ({s['sigma_middle'][0]:.3f} "
+                f"to {s['sigma_middle'][1]:.3f}) | {s['R_median']:.3f} | {s['units_median']:.0f} |"
+                for name, s in out["side_by_side"].items()
+            ],
+            "",
+        ]
+    (OUT / "toy_finkelstein_store.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[8:]))
+
+
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
 
 #: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
@@ -1527,6 +1661,8 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "h-realism": stage_h_realism,
     "h-report": stage_h_report,
     "decompose": stage_decompose,
+    "store-calibrate": stage_store_calibrate,
+    "store-memory": stage_store_memory,
 }
 
 
