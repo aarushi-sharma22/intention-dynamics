@@ -826,13 +826,19 @@ def _sigma_findings(out: list[dict[str, Any]]) -> list[str]:
     memory = [x["checks"]["kept_memory"]["correct"] for x in out]
     failing = [x for x in out if not x["checks"]["kept_memory"]["pass"]]
     order = [(x, c) for x in out for c in x["cells"] if S5_ORDER[0] <= c["fall"] <= S5_ORDER[1]]
+    records = read("sigma_calibrate")["records"]
+    miss = [r["R_target"] for r in records if r["m"] is not None and abs(r["read_ratio"] - 1) > 0.1]
+    hit = [r["R_target"] for r in records if r["m"] is not None and abs(r["read_ratio"] - 1) <= 0.1]
+    high = float(np.mean(np.array(miss) > np.median(miss + hit)))
     biggest = max(((x, c) for x in out for c in x["cells"]), key=lambda p: p[1]["fall"])
     return [
         "The median read sigma lands within 3% of the session's on every landscape, the check's "
         f"own statistic. Twin by twin, {min(within_10)} to {max(within_10)} of "
         f"{out[0]['twins']} are within 10% and {min(within_25)} to {max(within_25)} within 25%. "
-        "The rest are mostly twins of high R, whose read sigma jumps between nearby true sigmas, "
-        "so the bisection keeps the closest step it tried.",
+        f"The misses lean to twins of high R: {100 * high:.0f}% of them are above the median R, "
+        f"their median R {np.median(miss):.2f} against {np.median(hit):.2f} for the rest, and "
+        "a high R twin's read sigma can jump between nearby true sigmas, so the bisection keeps "
+        "the closest step it tried.",
         "",
         f"Kept memory at the lick is {min(memory):.1f}% to {max(memory):.1f}% and fails its "
         f"floor of {MEMORY_FLOOR:.1f}% on {len(failing)} of the {len(out)} landscapes, so "
