@@ -1133,7 +1133,8 @@ def _variance(fit: dict[str, Any]) -> float:
 
 
 def _med(values: Sequence[float | None]) -> float | None:
-    v = [x for x in values if x is not None]
+    """The median of the values that are numbers, skipping a twin whose line is empty."""
+    v = [x for x in values if x is not None and np.isfinite(x)]
     return float(np.median(v)) if v else None
 
 
@@ -1147,6 +1148,7 @@ def _decompose_summary(records: list[dict[str, Any]], ramp: bool) -> dict[str, A
     }
     out: dict[str, Any] = {
         "twins": len(mine),
+        "none_inside": sorted(r["twin"] for r in mine if r["within"]["trials"] == 0),
         "crossing_share": _med([r["crossing_share"] for r in mine]),
         "sigma_true": _med([r["sigma_true_rescaled"] for r in mine]),
         "expected_quadratic": _med([r["expected_quadratic"] for r in mine]),
@@ -1225,7 +1227,19 @@ def decompose_report(
         f"{100 * plain['crossing_share']:.0f}%. The median read variance per second, sigma "
         f"squared, is {_f3(plain['read_variance'])}, and as a share of each twin's read: "
         + ", ".join(f"{k} {_f3(v)}" for k, v in plain["shares"].items())
-        + " (medians, so they need not sum to 1).",
+        + " (medians, so they need not sum to 1)."
+        + (
+            f" {', '.join(plain['none_inside'])} has no drift trial that stays inside one well "
+            "through the window and is left out of the parts."
+            if plain["none_inside"]
+            else ""
+        )
+        + (
+            " The decode's read is below the ball's own line, so decode error takes variance "
+            "away rather than adding it."
+            if (plain["shares"]["decode error"] or 0.0) < 0
+            else ""
+        ),
         "",
         "## With a spread of ramps",
         "",
