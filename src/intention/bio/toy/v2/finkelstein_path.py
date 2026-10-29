@@ -287,9 +287,17 @@ def forward(loglik: npt.NDArray[np.floating[Any]], step: Sequence[Array]) -> Arr
 
 
 def log_likelihood(
-    form: str, x: Array, session: Session, half: str, *, lo: float, hi: float
+    form: str,
+    x: Array,
+    session: Session,
+    half: str,
+    *,
+    lo: float,
+    hi: float,
+    classes: Sequence[int] | None = None,
 ) -> float:
-    """The session's summed filter log-likelihood on ``half`` under the form at ``x``."""
+    """The session's summed filter log-likelihood on ``half`` under the form at ``x``, over the
+    trials of the classes ``classes`` when it is given, every class otherwise."""
     p = unpack(form, x)
     emissions, code = session.fit if half == "fit" else session.score
     bins = emissions.shape[1]
@@ -307,6 +315,8 @@ def log_likelihood(
 
     total = 0.0
     for c in np.unique(code).tolist():
+        if classes is not None and c not in classes:
+            continue
         push = pulse_force(p, tau, c)
         chain = [matrix(float(s), float(u)) for s, u in zip(scale, push, strict=True)]
         total += float(forward(emissions[code == c], chain).sum())
