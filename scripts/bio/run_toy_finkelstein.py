@@ -1494,10 +1494,11 @@ def stage_store_knob(args: argparse.Namespace, commit: str) -> None:
     )
     for r in fk.RATIOS:
         ok = [x for x in records if x["ratio"] == r and x["m"] is not None]
+        reads = [x["read_ratio"] for x in ok if x["read_ratio"] is not None]
         print(
             f"store, ratio {r:g}: R reached over target median "
             f"{np.median([x['R'] / x['R_target'] for x in ok]):.3f}, toy read sigma over true "
-            f"median {np.median([x['read_ratio'] for x in ok]):.3f}, {len(ok)} of "
+            f"median {np.median(reads):.3f}, {len(ok)} of "
             f"{len(all_twins)}"
         )
 
