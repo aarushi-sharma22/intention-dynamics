@@ -1,0 +1,221 @@
+"""The Finkelstein toy twins (D-173, #202). Nothing here is a result about mice: the twins come
+from the committed nuisance record alone, and no processed file of Finkelstein's is read.
+
+- The twins: one per ALM session with a sigma (D-123), each with its session's median units
+  recording, its plain trials and their R and sigma, its share of left-hemisphere units, and its
+  trials by type for the distractor trials (``reports/bio/runs/finkelstein_nuisance.json.gz``).
+- The trial: Finkelstein's, 0.85 s from the sample's start to the delay's start and a 2 s delay.
+- The landscape: the v2 toy's flat two_wells (D-149), its drift multiplied by a scale that holds
+  at ``s_start`` through the sample, runs linearly to ``s_go`` over the delay and holds after,
+  the well's shape fixed and only its depth changing (D-173, ruling 1). ``static`` is (1, 1) and
+  ``deepening`` (0.5, 1.5), whose mean scale over the delay is the static one's.
+- The distractor: a constant force toward the lick-right well for the 0.4 s pulse, at 0.5, 1 or
+  2 times the toy's instruction cue (D-173, ruling 3), a Mini trial's at half a Full one's as
+  the files' powers have it (T-F03), on the early-delay and late-delay distractor trials, 0.4
+  and 1.2 s into the delay, -1.6 and -0.8 s before the go cue. The presample and sample-time
+  distractors are not simulated, since they fall before or inside the sample, where the toy's
+  instruction cue acts.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+
+from intention.bio.data.registry import REPO_ROOT
+from intention.bio.toy import score
+from intention.bio.toy.config import ToyConfig, load_config
+from intention.bio.toy.routes import projection
+from intention.bio.toy.v2 import session as ss
+from intention.bio.toy.v2.realism import FlatWells
+from intention.bio.toy.v2.twins import Twin
+
+Array = npt.NDArray[np.float64]
+NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "finkelstein_nuisance.json.gz"
+TASK = "Finkelstein"
+SAMPLE_S, DELAY_S = 0.85, 2.0
+TIMING = ss.Timing(SAMPLE_S, DELAY_S, 0.0, 0.0, 0.0)  # no light on an undisturbed trial
+#: Each distractor's onset from the delay's start, and the name its trial types carry.
+ONSETS = {"early": 0.4, "late": 1.2}
+NAMED = {"early": "1.6", "late": "0.8"}
+PULSE_S = 0.4
+STRENGTHS = (0.5, 1.0, 2.0)  # times the instruction cue (D-173, ruling 3)
+MINI = 0.5  # a Mini pulse's force as a share of a Full one's (T-F03)
+DEPTHS = {"static": (1.0, 1.0), "deepening": (0.5, 1.5)}
+#: The v2 toy's two_wells (D-149), restated since the runner's settings are not importable.
+FLAT_SHAPE = {"cue": 5.0, "z_in": 0.5, "z_out": 1.4, "h": 1.0}
+FLAT_WALL = 20.0
+
+
+def config() -> ToyConfig:
+    """v1's configuration with the realistic toy's instruction cue."""
+    cfg = load_config()
+    trial = cfg.trial.model_copy(update={"cue_c0": FLAT_SHAPE["cue"]})
+    return cfg.model_copy(update={"trial": trial})
+
+
+def _read(path: Path) -> dict[str, Any]:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        out: dict[str, Any] = json.load(fh)
+    return out
+
+
+def load(nuisance: Path = NUISANCE) -> tuple[list[Twin], dict[str, dict[str, int]], dict[str, str]]:
+    """Every ALM session's twin, its distractor trials by side, onset and strength, and the
+    sessions without a twin with the reason."""
+    twins: list[Twin] = []
+    counts: dict[str, dict[str, int]] = {}
+    missing: dict[str, str] = {}
+    for r in _read(nuisance)["sessions"]:
+        sid = r["session"]
+        if r.get("failure"):
+            reason = "no sigma, the multi-lag slope is not positive (D-123)"
+            missing[sid] = reason if r["failure"] == "noise" else r["failure"]
+            continue
+        twins.append(
+            Twin(
+                session=sid,
+                task=TASK,
+                units=round(r["units_recording"]),
+                left_share=float(r["left_share"]),
+                undisturbed=int(r["trials"]),
+                silenced={},
+                R=float(r["R"]),
+                sigma=float(r["sigma"]),
+                onset_s=ONSETS["early"],
+                full_s=PULSE_S,
+                ramp_s=0.0,
+                training=int(r["training"]),
+                k_net=float(r["k_net"]),
+                sample_s=SAMPLE_S,
+                delay_s=DELAY_S,
+            )
+        )
+        counts[sid] = {
+            f"{side}_{onset}_{strength}": int(
+                r["types"].get(f"{side}_-{NAMED[onset]}{strength}", 0)
+            )
+            for side in ("l", "r")
+            for onset in ONSETS
+            for strength in ("Full", "Mini")
+        }
+    return twins, counts, missing
+
+
+class ScaledWells(FlatWells):
+    """The flat two_wells with its drift scaled linearly through the delay (D-173, ruling 1)."""
+
+    def scale(self, t: float) -> float:
+        p = self.params
+        frac = min(max((t - self.sample_s) / self.delay_s, 0.0), 1.0)
+        return float(p["s_start"] + (p["s_go"] - p["s_start"]) * frac)
+
+    def potential(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
+        out: Array = self.scale(t) * super().potential(z, t, side)
+        return out
+
+    def drift(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
+        out: Array = self.scale(t) * super().drift(z, t, side)
+        return out
+
+
+def wells(name: str) -> ScaledWells:
+    s_start, s_go = DEPTHS[name]
+    return ScaledWells(
+        name=name,
+        params={
+            "z_in": FLAT_SHAPE["z_in"],
+            "z_out": FLAT_SHAPE["z_out"],
+            "h": FLAT_SHAPE["h"],
+            "k_wall": FLAT_WALL,
+            "s_start": s_start,
+            "s_go": s_go,
+        },
+        bound=ss.BOUND,
+        sample_s=SAMPLE_S,
+        delay_s=DELAY_S,
+    )
+
+
+def flips(
+    twins: Sequence[Twin],
+    counts: dict[str, dict[str, int]],
+    landscape: ScaledWells,
+    cfg: ToyConfig,
+    strength: float,
+) -> dict[str, Any]:
+    """The share of lick-left distractor trials whose ball ends on the right, by onset, pooled
+    over the twins, each twin with its own trials of each onset and strength and its own
+    sigma, the push ``strength`` times the instruction cue on a Full trial and half that on a
+    Mini one."""
+    full = strength * cfg.trial.cue_c0
+    push = ss.Push(force={"left": MINI * full, "right": 0.0, "both": full})
+    out: dict[str, Any] = {}
+    for onset, at in ONSETS.items():
+        timing = ss.Timing(SAMPLE_S, DELAY_S, at, PULSE_S, 0.0)
+        right = total = 0
+        for twin in twins:
+            c = counts[twin.session]
+            n_full, n_mini = c[f"l_{onset}_Full"], c[f"l_{onset}_Mini"]
+            if n_full + n_mini == 0:
+                continue
+            site = np.array(
+                [ss.SITE_CODES["both"]] * n_full + [ss.SITE_CODES["left"]] * n_mini, dtype=np.int8
+            )
+            side = np.full(site.size, -1, dtype=np.int8)
+            z = ss.ball(
+                landscape,
+                timing,
+                side,
+                site,
+                twin.sigma,
+                push=push,
+                seed=ss.seed_of(twin.session, "finkelstein flip", onset, strength),
+                config=cfg,
+            )
+            right += int(np.sum(z[:, -1] >= 0))
+            total += site.size
+        out[onset] = {"right": right, "trials": total, "share": right / total if total else None}
+    return out
+
+
+def undisturbed(twins: Sequence[Twin], landscape: ScaledWells, cfg: ToyConfig) -> dict[str, Any]:
+    """The share of undisturbed balls ending on their cue's side and the median ratio of the
+    ball's multi-lag sigma to the twin's own, under Finkelstein's trial, as the v2 toy's
+    realism reads them (``realism.evaluate``)."""
+    st = ss.SETTINGS
+    hits = total = 0
+    ratios = []
+    for twin in twins:
+        side, site = ss.layout(twin, ss.seed_of(twin.session, "layout"), {})
+        z = ss.ball(
+            landscape,
+            TIMING,
+            side,
+            site,
+            twin.sigma,
+            push=None,
+            seed=ss.seed_of(twin.session, "ball"),
+            config=cfg,
+        )
+        hits += int(np.sum(np.where(z[:, -1] >= 0, 1, -1) == side))
+        total += side.size
+        binned = score.binned_truth(z, st.bin_s, ss.DT_S)
+        starts = np.arange(binned.shape[1], dtype=float) * st.bin_s
+        go = TIMING.go
+        window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+        usable = projection.fitting_bins(binned.shape, np.arange(side.size), window, starts, None)
+        lags = projection.multi_lag_noise(binned, usable, bin_s=st.bin_s)
+        ratios.append(np.nan if lags["sigma"] is None else lags["sigma"] / twin.sigma)
+    ratio = np.array(ratios)
+    return {
+        "correct": 100.0 * hits / total,
+        "sigma_ratio": float(np.nanmedian(ratio)) if np.isfinite(ratio).any() else None,
+        "no_sigma": int(np.sum(~np.isfinite(ratio))),
+    }
