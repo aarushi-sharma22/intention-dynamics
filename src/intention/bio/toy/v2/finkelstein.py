@@ -22,18 +22,19 @@ from __future__ import annotations
 import gzip
 import json
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+from scipy.interpolate import splev
 
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy import score
 from intention.bio.toy.config import ToyConfig, load_config
 from intention.bio.toy.landscapes import Landscape
-from intention.bio.toy.routes import projection
+from intention.bio.toy.routes import filtered, projection
 from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v2.realism import FlatWells
 from intention.bio.toy.v2.twins import Twin
@@ -277,7 +278,7 @@ def knob_at_lick(
     trials, and the decode reads only the bins up to the go cue, as every reading does."""
     seeds = {tag: ss.seed_of(twin.session, tag) for tag in ss.TAGS}
     side, site = ss.layout(twin, seeds["layout"], {})
-    z = ss.ball(
+    z = ball(
         landscape,
         at_lick(TIMING, latency),
         side,
@@ -287,7 +288,7 @@ def knob_at_lick(
         seed=seeds["ball"],
         config=cfg,
     )
-    correct = np.where(z[:, -1] >= 0, 1, -1) == side
+    correct = sides(landscape, z[:, -1]) == side
     z = z[:, : round(TIMING.go / ss.DT_S) + 1]
     cells = ss.draw(cfg, twin.units, seeds["cells"])
     left = ss.hemispheres(twin.units, twin.left_share)
@@ -346,7 +347,7 @@ def flips_at_lick(
                 [ss.SITE_CODES["both"]] * n_full + [ss.SITE_CODES["left"]] * n_mini, dtype=np.int8
             )
             side = np.full(site.size, -1, dtype=np.int8)
-            z = ss.ball(
+            z = ball(
                 landscape,
                 timing,
                 side,
@@ -356,7 +357,7 @@ def flips_at_lick(
                 seed=ss.seed_of(twin.session, "finkelstein flip", onset, strength),
                 config=cfg,
             )
-            right += int(np.sum(z[:, -1] >= 0))
+            right += int(np.sum(sides(landscape, z[:, -1]) == 1))
             total += site.size
         out[onset] = {"right": right, "trials": total, "share": right / total if total else None}
     return out
@@ -373,7 +374,7 @@ def undisturbed_at_lick(
     ratios = []
     for twin in twins:
         side, site = ss.layout(twin, ss.seed_of(twin.session, "layout"), {})
-        z = ss.ball(
+        z = ball(
             landscape,
             at_lick(TIMING, latency[twin.session]),
             side,
@@ -383,7 +384,7 @@ def undisturbed_at_lick(
             seed=ss.seed_of(twin.session, "ball"),
             config=cfg,
         )
-        hits += int(np.sum(np.where(z[:, -1] >= 0, 1, -1) == side))
+        hits += int(np.sum(sides(landscape, z[:, -1]) == side))
         total += side.size
         binned = score.binned_truth(z[:, : round(TIMING.go / ss.DT_S) + 1], st.bin_s, ss.DT_S)
         starts = np.arange(binned.shape[1], dtype=float) * st.bin_s
@@ -594,3 +595,110 @@ def decomposition(
         "within": fit(ball, inside),
         "seen": fit(seen_binned, usable),
     }
+
+
+# --- D-183: Chen's fitted store as the twins' landscape -----------------------------------------
+
+#: The v2 Chen fit (D-183): its record, committed beside the fit, and the commit that built it.
+CHEN_FIT = REPO_ROOT / "reports" / "bio" / "chen_fit" / "runs" / "chen_fit.json.gz"
+CHEN_FIT_COMMIT = "650ea8e"
+
+
+@dataclass(frozen=True)
+class StoreWells(Landscape):
+    """Chen's fitted store as the twins' landscape (D-183): the v2 fit's spline as fitted over its
+    fitted range, held at its edges outside it, its drift scaled linearly through the delay as
+    the depth form scales a landscape (D-176), the mean scale 1. A trial is held at its
+    instructed side's stable point through the sample and runs from there (``ball``), the ball
+    reflecting at the range's ends, and its side is read at the unstable point between the two
+    wells, as #183 read an error."""
+
+    tck: tuple[Array, Array, int] | None = None
+    lo: float = float("nan")
+    hi: float = float("nan")
+    left: float = float("nan")
+    right: float = float("nan")
+    boundary: float = 0.0
+
+    def scale(self, t: float) -> float:
+        p = self.params
+        frac = min(max((t - self.sample_s) / self.delay_s, 0.0), 1.0)
+        return float(p["s_start"] + (p["s_go"] - p["s_start"]) * frac)
+
+    def drift(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
+        assert self.tck is not None
+        f = np.asarray(splev(np.clip(np.asarray(z, dtype=float), self.lo, self.hi), self.tck))
+        out: Array = self.scale(t) * f
+        return out
+
+
+def store_at(ratio: float = 1.0) -> StoreWells:
+    """Chen's fitted store whose depth runs from s to ``ratio`` times s over the delay, the mean
+    of the two being 1, from the fit record of 650ea8e."""
+    fit = _read(CHEN_FIT)
+    if not str(fit["commit"]).startswith(CHEN_FIT_COMMIT):
+        raise ValueError(f"the Chen fit record is from {fit['commit']}, not {CHEN_FIT_COMMIT}")
+    lo, hi = (float(v) for v in fit["pooled"]["range"])
+    shapes = fit["pooled"]["shapes"]
+    beta = np.asarray(shapes["coefficients"]["store"], dtype=float)
+    points = shapes["fixed_points"]["store"]
+    left = max(s for s in points["both stable"] if s < 0)
+    right = min(s for s in points["both stable"] if s > 0)
+    boundary = next(u for u in points["both unstable"] if left < u < right)
+    s_start, s_go = _mean_one(ratio)
+    return StoreWells(
+        name=f"Chen's store, ratio {ratio:g}",
+        params={"s_start": s_start, "s_go": s_go},
+        bound=max(abs(lo), abs(hi)),
+        sample_s=SAMPLE_S,
+        delay_s=DELAY_S,
+        tck=filtered.spline_tck(beta, lo, hi),
+        lo=lo,
+        hi=hi,
+        left=left,
+        right=right,
+        boundary=boundary,
+    )
+
+
+def ball(
+    landscape: Landscape,
+    timing: ss.Timing,
+    side: npt.NDArray[np.int8],
+    site: npt.NDArray[np.int8],
+    sigma: float,
+    *,
+    push: ss.Push | None,
+    seed: int,
+    config: ToyConfig,
+) -> npt.NDArray[np.float32]:
+    """``ss.ball`` on the landscape, or, on Chen's store (D-183), each trial held at its
+    instructed side's stable point through the sample and run from there with no cue, the push
+    timed from the delay's start as before and the ball reflecting at the store's range."""
+    if not isinstance(landscape, StoreWells):
+        return ss.ball(landscape, timing, side, site, sigma, push=push, seed=seed, config=config)
+    held = round(timing.sample_s / ss.DT_S)
+    delay = ss.Timing(0.0, timing.delay_s, timing.onset_s, timing.full_s, timing.ramp_s)
+    start = np.where(side == 1, landscape.right, landscape.left)
+    z = ss.ball(
+        replace(landscape, sample_s=0.0),
+        delay,
+        side,
+        site,
+        sigma,
+        push=push,
+        seed=seed,
+        config=config,
+        start=start,
+        edges=(landscape.lo, landscape.hi),
+    )
+    out: npt.NDArray[np.float32] = np.concatenate([np.repeat(z[:, :1], held, axis=1), z], axis=1)
+    return out
+
+
+def sides(landscape: Landscape, z_end: npt.ArrayLike) -> npt.NDArray[np.int8]:
+    """The side each ball is read on: right at or past the store's unstable point between its
+    wells (D-183), at or past zero on every other landscape."""
+    boundary = landscape.boundary if isinstance(landscape, StoreWells) else 0.0
+    out: npt.NDArray[np.int8] = np.where(np.asarray(z_end) >= boundary, 1, -1).astype(np.int8)
+    return out

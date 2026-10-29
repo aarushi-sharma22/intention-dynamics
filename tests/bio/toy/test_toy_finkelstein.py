@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from intention.bio.toy.v2 import finkelstein as fk
+from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v2.realism import flat_wells
 
 
@@ -76,3 +77,31 @@ def test_the_gate_gain_falls_and_averages_one_and_the_quartic_scales_like_the_fl
     base = fk.QUARTIC_DEPTH * z - fk.QUARTIC_DEPTH * z**3
     np.testing.assert_allclose(q.drift(z, 2.85), q.scale(2.85) * base)
     assert abs(q.scale(2.85) / q.scale(0.85) - 5.0) < 1e-12
+
+
+def test_chens_store_holds_its_wells_and_reads_the_side_at_its_hill() -> None:
+    land = fk.store_at(1.0)
+    assert land.left < land.boundary < 0 < land.right
+    # the record finds its zeros on a grid of 4,001 points over the range, about 0.0023 apart
+    np.testing.assert_allclose(land.drift(np.array([land.left, land.right]), 1.0), 0.0, atol=5e-3)
+    deeper = fk.store_at(3.0)
+    assert deeper.scale(fk.SAMPLE_S) == 0.5 and deeper.scale(fk.TIMING.go) == 1.5
+    side = np.array([1, -1, 1, -1], dtype=np.int8)
+    site = np.zeros(4, dtype=np.int8)
+    z = fk.ball(land, fk.TIMING, side, site, 0.5, push=None, seed=3, config=fk.config())
+    held = round(fk.SAMPLE_S / 0.001)
+    assert z.shape[1] == round(fk.TIMING.go / 0.001) + 1
+    wells = np.where(side == 1, land.right, land.left)[:, None]
+    np.testing.assert_allclose(z[:, :held], np.broadcast_to(wells, (4, held)), atol=1e-6)
+    assert np.all((z >= land.lo - 1e-6) & (z <= land.hi + 1e-6))
+    assert list(fk.sides(land, np.array([land.boundary - 0.01, land.boundary]))) == [-1, 1]
+
+
+def test_the_ball_wrapper_is_the_v2_ball_on_flat_wells() -> None:
+    land = fk.wells_at(2.0)
+    side = np.array([1, -1, 1], dtype=np.int8)
+    site = np.zeros(3, dtype=np.int8)
+    a = fk.ball(land, fk.TIMING, side, site, 0.7, push=None, seed=5, config=fk.config())
+    b = ss.ball(land, fk.TIMING, side, site, 0.7, push=None, seed=5, config=fk.config())
+    np.testing.assert_array_equal(a, b)
+    assert list(fk.sides(land, np.array([-0.01, 0.0]))) == [-1, 1]

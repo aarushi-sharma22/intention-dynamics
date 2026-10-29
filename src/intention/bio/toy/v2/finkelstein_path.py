@@ -102,7 +102,7 @@ def balls(
     steps = round((fk.TIMING.go + latency) / ss.DT_S) + 1
     z = np.empty((side.size, steps), dtype=np.float32)
     plain = code == 0
-    z[plain] = ss.ball(
+    z[plain] = fk.ball(
         truth.landscape,
         fk.at_lick(fk.TIMING, latency),
         side[plain],
@@ -122,7 +122,7 @@ def balls(
         push = ss.Push(force={"left": fk.MINI * full, "right": 0.0, "both": full})
         site = np.where(np.isin(code[mine], [1, 3]), ss.SITE_CODES["both"], ss.SITE_CODES["left"])
         timing = fk.at_lick(ss.Timing(fk.SAMPLE_S, fk.DELAY_S, at, fk.PULSE_S, 0.0), latency)
-        z[mine] = ss.ball(
+        z[mine] = fk.ball(
             truth.landscape,
             timing,
             side[mine],
@@ -181,7 +181,7 @@ def build(
     seeds = {tag: ss.seed_of(twin.session, "finkelstein path", tag) for tag in ss.TAGS}
     side, code = layout(twin, counts, seeds["layout"])
     z = balls(twin, truth, side=side, code=code, cfg=cfg, latency=latency, seed=seeds["ball"])
-    correct = np.where(z[:, -1] >= 0, 1, -1) == side
+    correct = fk.sides(truth.landscape, z[:, -1]) == side
     z = z[:, : round(fk.TIMING.go / ss.DT_S) + 1]
     cells = ss.knob(ss.draw(cfg, twin.units, seeds["cells"]), lam)
     left = ss.hemispheres(twin.units, twin.left_share)
