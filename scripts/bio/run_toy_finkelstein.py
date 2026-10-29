@@ -724,13 +724,15 @@ def stage_sigma_calibrate(args: argparse.Namespace, commit: str) -> None:
         )
 
 
-def _sigma_realism_job(job: tuple[str, float]) -> dict[str, Any]:
-    form, ratio = job
+def _sigma_realism_job(job: tuple[str, str, float, float]) -> dict[str, Any]:
+    """One landscape's undisturbed trials and flips at every twin's calibrated true sigma from
+    the record ``stage``, under each push and, on a static landscape, each gain ratio."""
+    stage, form, ratio, h = job
     all_twins, counts, latency, _ = sweep_twins()
     calibrated = {
         x["twin"]: x
-        for x in read("sigma_calibrate")["records"]
-        if x["form"] == form and x["ratio"] == ratio and x["m"] is not None
+        for x in read(stage)["records"]
+        if x["form"] == form and x["ratio"] == ratio and x.get("h", 1.0) == h and x["m"] is not None
     }
     twins_ = [
         replace(t, sigma=calibrated[t.session]["sigma_true"])
@@ -738,11 +740,12 @@ def _sigma_realism_job(job: tuple[str, float]) -> dict[str, Any]:
         if t.session in calibrated
     ]
     cfg = fk.config()
-    land = landscape_of(form, ratio)
+    land = landscape_of(form, ratio, h)
     gains = fk.GATE_RATIOS if (form, ratio) == ("flat", 1.0) else (1.0,)
     return {
         "form": form,
         "ratio": ratio,
+        "h": h,
         "twins": len(twins_),
         "undisturbed": fk.undisturbed_at_lick(twins_, latency, land, cfg),
         "flips": {
@@ -755,66 +758,67 @@ def _sigma_realism_job(job: tuple[str, float]) -> dict[str, Any]:
     }
 
 
+def _landscape_row(
+    run: dict[str, Any], records: list[dict[str, Any]], middle: list[float]
+) -> dict[str, Any]:
+    """A landscape's checks, its sigma beside the session's, and its flip cells."""
+    mine = [
+        x
+        for x in records
+        if x["form"] == run["form"] and x["ratio"] == run["ratio"] and x.get("h", 1.0) == run["h"]
+    ]
+    ok = [x for x in mine if x["m"] is not None]
+    reached = float(np.median([x["R"] / x["R_target"] for x in ok]))
+    k_net = float(np.median([x["reading"]["k_net"] for x in ok]))
+    checks = {
+        "calibration": {
+            "median_ratio": reached,
+            "failed": len(mine) - len(ok),
+            "pass": len(mine) == len(ok) and RATIO_BAND[0] <= reached <= RATIO_BAND[1],
+        },
+        "pull": {"median_k_net": k_net, "pass": middle[0] <= k_net <= middle[1]},
+        "kept_memory": {
+            "correct": run["undisturbed"]["correct"],
+            "pass": run["undisturbed"]["correct"] >= MEMORY_FLOOR,
+        },
+    }
+    sigma = {
+        "m_median": float(np.median([x["m"] for x in ok])),
+        "read_ratio_median": float(np.median([x["read_ratio"] for x in ok])),
+        "true_ratio": run["undisturbed"]["true_sigma_ratio"],
+        "within_10": sum(abs(x["read_ratio"] - 1) <= 0.1 for x in ok),
+        "within_25": sum(abs(x["read_ratio"] - 1) <= 0.25 for x in ok),
+    }
+    cells = []
+    for key, f in run["flips"].items():
+        gain, strength = (float(v) for v in key.split("/"))
+        cell = {
+            "early": f["early"]["share"],
+            "late": f["late"]["share"],
+            "early_trials": f["early"]["trials"],
+            "late_trials": f["late"]["trials"],
+        }
+        fall, two_se = _fall(cell)
+        cells.append({"gain": gain, "strength": strength, **cell, "fall": fall, "two_se": two_se})
+    return {
+        "form": run["form"],
+        "ratio": run["ratio"],
+        "h": run["h"],
+        "twins": run["twins"],
+        "checks": checks,
+        "sigma": sigma,
+        "plausible": all(c["pass"] for c in checks.values()),
+        "cells": cells,
+    }
+
+
 def stage_sigma_realism(args: argparse.Namespace, commit: str) -> None:
     records = read("sigma_calibrate")["records"]
-    nuisance = fk._read(fk.NUISANCE)
-    middle = nuisance["k_net_middle"]
+    middle = fk._read(fk.NUISANCE)["k_net_middle"]
+    jobs = [("sigma_calibrate", f, r, fk.FLAT_SHAPE["h"]) for f, r in SIGMA_CELLS]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        runs = list(pool.map(_sigma_realism_job, SIGMA_CELLS))
-    out = []
-    for run in runs:
-        mine = [x for x in records if x["form"] == run["form"] and x["ratio"] == run["ratio"]]
-        ok = [x for x in mine if x["m"] is not None]
-        reached = float(np.median([x["R"] / x["R_target"] for x in ok]))
-        k_net = float(np.median([x["reading"]["k_net"] for x in ok]))
-        checks = {
-            "calibration": {
-                "median_ratio": reached,
-                "failed": len(mine) - len(ok),
-                "pass": len(mine) == len(ok) and RATIO_BAND[0] <= reached <= RATIO_BAND[1],
-            },
-            "pull": {"median_k_net": k_net, "pass": middle[0] <= k_net <= middle[1]},
-            "kept_memory": {
-                "correct": run["undisturbed"]["correct"],
-                "pass": run["undisturbed"]["correct"] >= MEMORY_FLOOR,
-            },
-        }
-        sigma = {
-            "m_median": float(np.median([x["m"] for x in ok])),
-            "read_ratio_median": float(np.median([x["read_ratio"] for x in ok])),
-            "true_ratio": run["undisturbed"]["true_sigma_ratio"],
-            "within_10": sum(abs(x["read_ratio"] - 1) <= 0.1 for x in ok),
-            "within_25": sum(abs(x["read_ratio"] - 1) <= 0.25 for x in ok),
-        }
-        cells = []
-        for key, f in run["flips"].items():
-            gain, strength = (float(v) for v in key.split("/"))
-            cell = {
-                "early": f["early"]["share"],
-                "late": f["late"]["share"],
-                "early_trials": f["early"]["trials"],
-                "late_trials": f["late"]["trials"],
-            }
-            cells.append(
-                {
-                    "gain": gain,
-                    "strength": strength,
-                    **cell,
-                    "fall": _fall(cell)[0],
-                    "two_se": _fall(cell)[1],
-                }
-            )
-        out.append(
-            {
-                "form": run["form"],
-                "ratio": run["ratio"],
-                "twins": run["twins"],
-                "checks": checks,
-                "sigma": sigma,
-                "plausible": all(c["pass"] for c in checks.values()),
-                "cells": cells,
-            }
-        )
+        runs = list(pool.map(_sigma_realism_job, jobs))
+    out = [_landscape_row(run, records, middle) for run in runs]
     write("sigma_realism", {"landscapes": out, "middle": middle}, commit)
     sigma_report(out, middle, commit)
 
@@ -942,35 +946,162 @@ def stage_h_calibrate(args: argparse.Namespace, commit: str) -> None:
         )
 
 
+def h_records() -> list[dict[str, Any]]:
+    """The barrier height sweep's calibration records, static and, once run, the depth ratios."""
+    out = list(read("h_calibrate")["records"])
+    if (OUT / "runs" / "toy_finkelstein_h_calibrate_depth.json.gz").exists():
+        out += read("h_calibrate_depth")["records"]
+    return out
+
+
+def choose_truths(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-180's truths: among plausible landscapes, the gate cell, static with a falling gain, with
+    the largest fall, and the depth cell, deepening with a constant gain, with the largest."""
+
+    def kind(x: dict[str, Any], c: dict[str, Any]) -> str | None:
+        if x["ratio"] == 1.0 and c["gain"] < 1.0:
+            return "gate"
+        if x["ratio"] > 1.0 and c["gain"] == 1.0:
+            return "depth"
+        return None
+
+    out: dict[str, Any] = {}
+    for name in ("gate", "depth"):
+        cells = [(x, c) for x in rows if x["plausible"] for c in x["cells"] if kind(x, c) == name]
+        if not cells:
+            out[name] = None
+            continue
+        x, c = max(cells, key=lambda p: p[1]["fall"])
+        out[name] = {
+            "h": x["h"],
+            "ratio": x["ratio"],
+            "gain": c["gain"],
+            "strength": c["strength"],
+            "fall": c["fall"],
+            "two_se": c["two_se"],
+            "early": c["early"],
+            "late": c["late"],
+        }
+    return out
+
+
+def stage_h_realism(args: argparse.Namespace, commit: str) -> None:
+    """D-180's grid: every barrier height and depth ratio's checks and flips at the calibrated
+    true sigma, and the truths it gives D-179."""
+    records = h_records()
+    middle = fk._read(fk.NUISANCE)["k_net_middle"]
+    cells = sorted({(x["ratio"], x["h"]) for x in records}, key=lambda c: (c[1], c[0]))
+    stage = {1.0: "h_calibrate"}
+    jobs = [(stage.get(r, "h_calibrate_depth"), "flat", r, h) for r, h in cells]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        runs = list(pool.map(_sigma_realism_job, jobs))
+    rows = [_landscape_row(run, records, middle) for run in runs]
+    truths = choose_truths(rows)
+    write("h_realism", {"landscapes": rows, "middle": middle, "truths": truths}, commit)
+    h_report(rows, truths, middle, commit)
+
+
+def _h_name(x: dict[str, Any]) -> str:
+    depth = "static" if x["ratio"] == 1.0 else f"depth ratio {x['ratio']:g}"
+    return f"h {x['h']:g}, {depth}"
+
+
+def h_report(
+    rows: list[dict[str, Any]], truths: dict[str, Any], middle: list[float], commit: str
+) -> None:
+    kept = [x for x in rows if x["checks"]["kept_memory"]["pass"]]
+    plausible = [x for x in rows if x["plausible"]]
+    memory = [x["checks"]["kept_memory"]["correct"] for x in rows]
+
+    def truth_line(name: str) -> str:
+        t = truths.get(name)
+        if t is None:
+            return f"No plausible {name} cell, so there is no {name} truth."
+        gain = f"push gain ratio {_label('gate', t['gain'])}, " if name == "gate" else ""
+        depth = "static" if t["ratio"] == 1.0 else f"depth ratio {t['ratio']:g}"
+        return (
+            f"The {name} truth is h {t['h']:g}, {depth}, {gain}at {t['strength']:g} times the "
+            f"cue, falling {t['fall']:.1f} points ({t['two_se']:.1f} at 2 SE), "
+            f"{100 * t['early']:.1f}% early to {100 * t['late']:.1f}% late."
+        )
+
+    lines = [
+        "# The Finkelstein toy twins: the barrier height swept (D-180)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-180 (#202). The flat wells' barrier between their bottoms is "
+        f"{', '.join(f'{h:g}' for h in H_VALUES)} high, at the depth ratios of D-176, each twin's "
+        "true sigma calibrated under D-178 so that its read sigma matches its session's. A "
+        "landscape is plausible when calibration, the pull, inside "
+        f"{middle[0]:.3f} to {middle[1]:.3f}, and kept memory at the lick, at least "
+        f"{MEMORY_FLOOR:.1f}%, pass, the read sigma being matched by construction. D-179's "
+        "truths are the plausible gate cell, static with a falling push gain, and the plausible "
+        "depth cell, deepening with a constant gain, each with the largest fall.",
+        "",
+        f"Kept memory at the lick is {min(memory):.1f}% to {max(memory):.1f}% and passes its "
+        f"floor on {len(kept)} of the {len(rows)} landscapes, {len(plausible)} of them "
+        "plausible. "
+        + (
+            "No landscape keeps memory at any h, which says the read sigma is not the ball's "
+            "noise, a question about the noise estimator before it is one about the toy, and the "
+            "work stops here (D-180)."
+            if not kept
+            else f"{truth_line('gate')} {truth_line('depth')}"
+        ),
+        "",
+        "| landscape | twins | true sigma over the session's, median | read sigma over the "
+        "session's | R reached over target | k - k_blur | kept memory | plausible |",
+        "|---|---|---|---|---|---|---|---|",
+        *[
+            f"| {_h_name(x)} | {x['twins']} | {x['sigma']['m_median']:.2f} | "
+            f"{x['sigma']['read_ratio_median']:.3f} | "
+            f"{x['checks']['calibration']['median_ratio']:.3f} | "
+            f"{x['checks']['pull']['median_k_net']:.3f} | "
+            f"{x['checks']['kept_memory']['correct']:.1f}% | {_yes(x['plausible'])} |"
+            for x in rows
+        ],
+        "",
+        "## The flips, against S5's 24-point fall",
+        "",
+        "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
+        "fall, points (2 SE) |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {_h_name(x)} | {_label('gate', c['gain'])} | {c['strength']:g} | "
+            f"{100 * c['early']:.1f}% | {100 * c['late']:.1f}% | {c['fall']:+.1f} "
+            f"({c['two_se']:.1f}) |"
+            for x in rows
+            for c in x["cells"]
+        ],
+        "",
+    ]
+    (OUT / "toy_finkelstein_h.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[:6]))
+
+
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
 
-#: The depth truth's end-to-start ratio, the quartic deepening at 2 times the cue (D-179), which
-#: waits for Aarushi's ruling on which ratio is meant.
-DEPTH_TRUTH_RATIO: float | None = None
 #: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
 SIZES = (12, 24, 36)
 
 
-def truth_of(name: str) -> tuple[str, float, fp.Truth]:
-    """The landscape's form and ratio in the sigma calibration's record, and the truth."""
-    if name == "gate":
-        return "flat", 1.0, fp.Truth("gate", fk.wells_at(1.0), 1.0, 1 / 10)
-    if DEPTH_TRUTH_RATIO is None:
-        raise SystemExit("the depth truth's ratio waits for Aarushi's ruling (D-179)")
-    ratio = DEPTH_TRUTH_RATIO
-    return "quartic", ratio, fp.Truth("depth", fk.quartic_at(ratio), 2.0, 1.0)
+def truth_of(name: str) -> tuple[dict[str, Any], fp.Truth]:
+    """The truth ``name`` as D-180's grid chose it, its cell and the truth."""
+    t = read("h_realism")["truths"][name]
+    if t is None:
+        raise SystemExit(f"D-180's grid has no plausible {name} cell")
+    land = fk.wells_at(t["ratio"], t["h"])
+    return t, fp.Truth(name, land, t["strength"], t["gain"])
 
 
 @cache
 def path_sessions(name: str) -> tuple[tuple[fp.Session, ...], dict[str, str]]:
     """Every twin's session under the truth ``name``, at its calibrated true sigma and knob
-    (D-178), and the twins whose session failed with the step."""
-    form, ratio, truth = truth_of(name)
+    (D-178), and the twins whose session failed with the step, dropped under D-123 (D-181)."""
+    cell, truth = truth_of(name)
     all_twins, counts, latency, _ = sweep_twins()
     calibrated = {
-        x["twin"]: x
-        for x in read("sigma_calibrate")["records"]
-        if x["form"] == form and x["ratio"] == ratio
+        x["twin"]: x for x in h_records() if x["ratio"] == cell["ratio"] and x["h"] == cell["h"]
     }
     cfg = fk.config()
     out, failed = [], {}
@@ -1132,13 +1263,15 @@ def stage_path_pass(args: argparse.Namespace, commit: str) -> None:
     fits = path_fits(("gate", "depth"), (None,), args.jobs)
     summaries = {f["neither"]["truth"]: _summary(f) for f in fits}
     failed = {t: path_sessions(t)[1] for t in summaries}
+    v2_range = {t: fp.span(path_sessions(t)[0], 1.0) for t in summaries}
     checks = path_pass(summaries)
     write(
         "path_pass",
         {
-            "depth_ratio": DEPTH_TRUTH_RATIO,
+            "truths": {t: truth_of(t)[0] for t in summaries},
             "summaries": summaries,
             "failed": failed,
+            "v2_range": v2_range,
             "pass": checks,
         },
         commit,
@@ -1165,7 +1298,12 @@ def stage_path_size(args: argparse.Namespace, commit: str) -> None:
     summaries = [_summary(f) for f in fits]
     write(
         "path_size",
-        {"depth_ratio": DEPTH_TRUTH_RATIO, "sizes": SIZES, "draws": draws, "summaries": summaries},
+        {
+            "truths": {t: truth_of(t)[0] for t in ("gate", "depth")},
+            "sizes": SIZES,
+            "draws": draws,
+            "summaries": summaries,
+        },
         commit,
     )
     for s in summaries:
@@ -1194,6 +1332,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-pass": stage_path_pass,
     "path-size": stage_path_size,
     "h-calibrate": stage_h_calibrate,
+    "h-realism": stage_h_realism,
 }
 
 
