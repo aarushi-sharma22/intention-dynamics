@@ -8,9 +8,13 @@ of prereg/bio_phase1.md.
 With ``--v2``, the v2 list: every silenced trial of every processed Chen 2021 session, split by
 instructed side and site (#157). The hash printed goes into D-157 of docs/decisions.md.
 
+With ``--finkelstein``, the Finkelstein list: every distractor trial of every processed ALM
+session of Finkelstein 2021, split by instructed side and trial type, S5's all in the fit half
+(D-172). The hash printed goes into D-188 of docs/decisions.md.
+
 No outcome field is read.
 
-    uv run python scripts/bio/build_heldout_list.py [--v2]
+    uv run python scripts/bio/build_heldout_list.py [--v2 | --finkelstein]
 """
 
 from __future__ import annotations
@@ -24,9 +28,15 @@ from intention.bio.data import lock
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write a held-out list and print its SHA-256.")
-    parser.add_argument("--v2", action="store_true", help="write the v2 list, Chen 2021")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--v2", action="store_true", help="write the v2 list, Chen 2021")
+    which.add_argument("--finkelstein", action="store_true", help="the Finkelstein 2021 list")
     args = parser.parse_args(argv)
-    if args.v2:
+    datasets: tuple[str, ...]
+    if args.finkelstein:
+        digest = lock.write_finkelstein_list()
+        path, datasets = lock.FINKELSTEIN_LIST_FILE, lock.FINKELSTEIN_DATASETS
+    elif args.v2:
         digest, path, datasets = lock.write_v2_list(), lock.V2_LIST_FILE, lock.V2_DATASETS
     else:
         digest, path, datasets = lock.write_list(), lock.LIST_FILE, lock.DATASETS
