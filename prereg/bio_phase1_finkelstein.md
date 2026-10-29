@@ -42,8 +42,9 @@ after their first result, and each amendment is in the ledger and in the Known l
 
 The stages of the Finkelstein fit that read no outcome ran before this draft was approved, under
 D-188 at commit ad44795, from 16:50 to 17:40 GMT on 29 October, and again under D-189 at c6c35af,
-from 18:07 to 18:53 GMT. Their record and stage note are in `reports/bio/finkelstein_fit/`. The held-out scoring function is not called on Finkelstein until
-this file is approved and tagged and Aarushi writes "score" in chat.
+from 18:07 to 18:53 GMT. Their record and stage note are in `reports/bio/finkelstein_fit/`. The
+held-out scoring function is not called on Finkelstein until this file is approved and tagged and
+Aarushi writes "score" in chat.
 
 Where this draft and the ledger disagree, the ledger is the plan until Aarushi rules, and the
 read-through note lists each place.
