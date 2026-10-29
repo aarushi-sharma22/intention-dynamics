@@ -427,16 +427,27 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     experiment = " ".join(spec["experiment"].split()).format(**numbers)
 
     entry = inputs.registry_entry
+    if entry.get("date_downloaded") is None:  # streamed and not downloaded (D-203)
+        fetched = (
+            f"- Streamed and not downloaded, so no raw file is listed in `data/manifest.json` "
+            f"under `{dataset}/` (the registry's notes)."
+        )
+        sourced = "names its source file in the repository and the repository's SHA-256."
+    else:
+        fetched = (
+            f"- Downloaded {entry['date_downloaded']} by {entry['downloaded_by']}. "
+            f"{inputs.manifest_files} raw files are listed in `data/manifest.json` under "
+            f"`{dataset}/`."
+        )
+        sourced = f"names its raw source file under `{raw}` and that file's SHA-256."
     md: list[str] = [
         f"# Data card: {spec['title']}",
         "",
         f"- Citation: {entry['citation']}",
         f"- DOI: {entry['doi']}. Licence: {entry['licence']} ({entry['licence_url']}).",
-        f"- Downloaded {entry['date_downloaded']} by {entry['downloaded_by']}. "
-        f"{inputs.manifest_files} raw files are listed in `data/manifest.json` under `{dataset}/`.",
+        fetched,
         f"- Built by `scripts/bio/build_data_cards.py {dataset}` from the {len(sessions)} "
-        f"processed sessions in `{processed}`. Each processed session's sidecar names its raw "
-        f"source file under `{raw}` and that file's SHA-256.",
+        f"processed sessions in `{processed}`. Each processed session's sidecar {sourced}",
         "- Every number below comes from those files unless its sentence names another file. "
         "Derived quantities give their formula.",
         "",
