@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import binom
 
 from intention.bio.data.format import git_commit, read_session
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
@@ -180,21 +181,24 @@ TOY = REPO_ROOT / "reports" / "toy" / "runs" / "toy_finkelstein_decompose.json.g
 
 
 def closing(pooled: dict[str, Any]) -> list[str]:
-    """D-182 closed as found (D-183), its two halves side by side."""
+    """D-182 closed as found (D-183), its two halves side by side. Chance alone puts a 95%
+    interval above zero in 2.5% of sessions, and the tail gives how often chance reaches the
+    count seen."""
     ramp = _load(TOY)["summaries"]["ramp"]
     above = ", ".join(
-        f"{p['above_zero']} of {p['sessions']} on {NAMES[d]}" for d, p in pooled.items()
+        f"{p['above_zero']} of {p['sessions']} on {NAMES[d]}, against {0.025 * p['sessions']:.1f} "
+        f"by chance and a tail of {binom.sf(p['above_zero'] - 1, p['sessions'], 0.025):.2f}"
+        for d, p in pooled.items()
     )
     return [
         "## Closed as found (D-183)",
         "",
         "D-182 closes as found. The quadratic term does not go ahead and the registered estimator "
-        "is unchanged. No ramp-sign curvature shows on real data: the sessions whose interval "
-        f"lies above zero are {above}, about what a 95% interval gives by chance. And the "
-        "diagnostic is weak through a decode: on the Finkelstein toy twins at h 1 static a "
-        "spread of ramps of stated size shows above zero in "
-        f"{ramp['seen']['above_zero']} of {ramp['twins']} twins on the positions before the "
-        f"decode and in {ramp['read']['above_zero']} of {ramp['twins']} after it "
+        "is unchanged. No ramp-sign curvature shows on real data beyond chance: the sessions whose "
+        f"interval lies above zero are {above}. And the diagnostic is weak through a decode: on "
+        "the Finkelstein toy twins at h 1 static a spread of ramps of stated size shows above "
+        f"zero in {ramp['seen']['above_zero']} of {ramp['twins']} twins on the positions before "
+        f"the decode and in {ramp['read']['above_zero']} of {ramp['twins']} after it "
         "(`reports/toy/toy_finkelstein_decompose.md`). So the null here is weak.",
         "",
     ]
