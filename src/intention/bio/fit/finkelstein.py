@@ -68,6 +68,10 @@ LEVEL = 0.95
 #: the Euler step at which the gate form's fitted engine runs, as #183's sigma check ran.
 DRAWS = 200
 ENGINE_DT_S = 0.001
+#: Where the secondary reads the side (D-191): zero in the rescaled coordinate, midway between
+#: where the training trials end on left and right, since the fitted drift holds one stable point
+#: and no hill between plan wells (``plan_boundary`` finds none on the fit half).
+SIDE_AT = 0.0
 
 
 def class_of(label: str) -> int:
