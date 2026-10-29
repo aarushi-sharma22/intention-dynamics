@@ -349,8 +349,9 @@ def predicted_right(
     """The gate form's predicted chance of a right lick for each of a session's score-half
     lick-left distractor trials, by onset: ``DRAWS`` starts drawn from the trial's filtered
     posterior at its pulse's onset, run by Euler at 1 ms under the fitted drift, the fitted gain's
-    push over the pulse and the session's sigma to the go cue plus ``latency``, reflecting at the
-    grid's ends, the side read at zero in the rescaled coordinate. Reads no outcome."""
+    push over the pulse and the session's sigma to the go cue plus ``latency``, held at the
+    grid's ends, where the filter puts the mass beyond them, the side read at zero in the
+    rescaled coordinate. Reads no outcome."""
     p = fp.unpack("gate", _form_x(gate, "gate"))
     f = _drift(gate, lo, hi)
     grid = session.grid
