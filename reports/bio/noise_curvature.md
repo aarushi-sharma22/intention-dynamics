@@ -1,6 +1,6 @@
 # Curvature in the read sigma's variance against lag, exploratory
 
-Built at commit 9c3efc5 by `scripts/bio/noise_curvature_exploratory.py` under D-182 (#202). Exploratory and not registered. Per session, on undisturbed trials only, the variance of the tuned decode's position change against lag, lags 1 to 8 over the drift trials' last 600 ms as the nuisance tables read it, is refitted as an intercept, a linear and a quadratic term, the quadratic term with a 95% interval over 1,000 resamples of the session's drift trials. A spread of ramps from trial to trial grows as the square of the lag and shows as a quadratic term above zero, while the ball's own noise grows with the lag itself. The decode's smoothing correlates its error across neighbouring bins, which bends the curve the other way, below zero (D-125). The straight line is the registered read sigma (D-123). No landscape is fitted and no silenced trial is read.
+Built at commit 452af60 by `scripts/bio/noise_curvature_exploratory.py` under D-182 (#202). Exploratory and not registered. Per session, on undisturbed trials only, the variance of the tuned decode's position change against lag, lags 1 to 8 over the drift trials' last 600 ms as the nuisance tables read it, is refitted as an intercept, a linear and a quadratic term, the quadratic term with a 95% interval over 1,000 resamples of the session's drift trials. A spread of ramps from trial to trial grows as the square of the lag and shows as a quadratic term above zero, while the ball's own noise grows with the lag itself. The decode's smoothing correlates its error across neighbouring bins, which bends the curve the other way, below zero (D-125). The straight line is the registered read sigma (D-123). No landscape is fitted and no silenced trial is read.
 
 | dataset | sessions | quadratic interval excludes zero | above zero | below zero | quadratic share of the variance at lag 8, median (middle half) | sigma, straight line, median | sigma, linear term, median | linear term over straight line, median |
 |---|---|---|---|---|---|---|---|---|
@@ -197,3 +197,7 @@ The sigma columns take the sessions where both are defined. Finkelstein, ALM: 31
 | Inagaki | HI152_060818 | 64 | -0.00855 | -0.02757 to 0.00519 | -0.628 | 0.710 | 1.430 |
 | Inagaki | HI152_060918 | 0 | too few trials | | | | |
 | Inagaki | MI7_101616 | 0 | too few trials | | | | |
+
+## Closed as found (D-183)
+
+D-182 closes as found. The quadratic term does not go ahead and the registered estimator is unchanged. No ramp-sign curvature shows on real data beyond chance: the sessions whose interval lies above zero are 3 of 51 on Finkelstein, ALM, against 1.3 by chance and a tail of 0.14, 3 of 59 on Chen, standard task, against 1.5 by chance and a tail of 0.18, 1 of 21 on Inagaki, against 0.5 by chance and a tail of 0.41. And the diagnostic is weak through a decode: on the Finkelstein toy twins at h 1 static a spread of ramps of stated size shows above zero in 30 of 49 twins on the positions before the decode and in 5 of 49 after it (`reports/toy/toy_finkelstein_decompose.md`). So the null here is weak.
