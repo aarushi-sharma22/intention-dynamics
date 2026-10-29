@@ -41,8 +41,8 @@ after their first result, and each amendment is in the ledger and in the Known l
 (D-185, D-186, D-187).
 
 The stages of the Finkelstein fit that read no outcome ran before this draft was approved, under
-D-188, at commit ad44795, from 16:50 to 17:40 GMT on 29 October. Their record and stage note are in
-`reports/bio/finkelstein_fit/`. The held-out scoring function is not called on Finkelstein until
+D-188 at commit ad44795, from 16:50 to 17:40 GMT on 29 October, and again under D-189 at c6c35af,
+from 18:07 to 18:53 GMT. Their record and stage note are in `reports/bio/finkelstein_fit/`. The held-out scoring function is not called on Finkelstein until
 this file is approved and tagged and Aarushi writes "score" in chat.
 
 Where this draft and the ledger disagree, the ledger is the plan until Aarushi rules, and the
@@ -71,11 +71,11 @@ or new, with the table that set it. "The toy reports" below are `reports/toy/toy
 | 11 | The halves | The distractor trials are split by the lock of section 5, the fit half fitting the forms and the score half scoring them. The plain trials are fit data: the drift trials, those not used for training, enter the fit, and no plain trial is scored (D-188). On a plain trial the push is absent, so gate and neither share a form there. | D-188, the path report's section The margins by trial class |
 | 12 | One landscape across sessions | One drift f for each form, a cubic B-spline with 10 coefficients on equally spaced knots, shared across sessions in the rescaled units of decision 9, with each session's own sigma. Its range runs from the 5th to the 95th percentile of the fit halves' most likely positions over the delay's bins, pooled over sessions, held at its edges outside. | D-181, the path report's sections The gate truth and The depth truth, section 10 |
 | 13 | The path likelihood | The grid forward filter over the delay's 50 ms bins, the first bin conditioned on. Each step's transition is the Gaussian step of the equation with the form's drift, the push where the pulse acts and the session's sigma, integrated over each grid cell, the mass beyond the grid's ends going to its end points. Every form is scored on the same emissions. | D-144, D-179, `intention.bio.toy.v2.finkelstein_path` |
-| 14 | The forms | neither: f static and g constant. gate: f static and g linear through the delay, from its start to its end, read at each pulse's middle. depth: f scaled linearly through the delay, its mean scale 1 and its end-to-start ratio at least 1, with g constant. both: the depth and the falling gain together. On a Mini trial the push is half a Full one's, an assumption (T-F03). | D-179, D-181, D-186 |
+| 14 | The forms | neither: f static and g constant. gate: f static and g linear through the delay, from its start to its end, read at each pulse's middle. depth: f scaled linearly through the delay, its mean scale 1 and its end-to-start ratio at least 1, with g constant. both: the depth and the falling gain together. On a Mini trial the push takes its session's measured share of a Full one's, its Mini distractors' power over its Full distractors' or, where it has none, over its instruction pulse's, from 0.333 to 0.500 over the sessions with a fit. The gain of gate and both is held at zero or above throughout (D-189). | D-179, D-181, D-186, D-189, the fit note's section Pooled |
 | 15 | The penalty | A form's effective degrees of freedom are its parameters: 11 for neither, 12 for gate and depth, 13 for both. The margin over neither is reported raw and less the difference. | D-181 |
 | 16 | The rule for passing | Section 7: both parts, the gate form's penalised margin over neither clear of zero and its fitted gain at the delay's end below its gain at the start. | Aarushi's ruling on this draft, the path report's sections The pass conditions under D-187 and The size curve |
 | 17 | The fits | L-BFGS-B, at most 4,000 evaluations each, convergence reported. neither starts from the spline nearest the line -2 z with no push, gate and depth start from neither's fit, and both from the better fitting of the two. | `finkelstein_path.fit`, the path report's tables of fits |
-| 18 | The secondary's engine | For each score-half lick-left distractor trial, 200 starts drawn from the filter's posterior at its pulse's onset under the gate form's fit, which reads positions and no outcome, run by Euler at 1 ms under the fitted drift, the fitted gain's push over the pulse and the session's sigma to the go cue plus the session's median first-lick latency on plain trials, positions held at the grid's ends, where the filter puts the mass beyond them, and the side read at zero in the rescaled coordinate. | D-188, D-169, D-174, `intention.bio.fit.finkelstein.predicted_right` |
+| 18 | The secondary's engine | For each score-half lick-left distractor trial, 200 starts drawn from the filter's posterior at its pulse's onset under the gate form's fit, which reads positions and no outcome, run by Euler at 1 ms under the fitted drift, the fitted gain's push over the pulse and the session's sigma to the go cue plus the session's median first-lick latency on plain trials, positions held at the grid's ends, where the filter puts the mass beyond them, and the side read at zero in the rescaled coordinate, midway between where the training trials end on left and right. The fitted drift holds one stable point and no hill between plan wells, so there is no unstable point to read at (D-191). | D-188, D-169, D-174, D-191, `intention.bio.fit.finkelstein.predicted_right` |
 
 ## 2. Fixed so far
 
@@ -107,8 +107,13 @@ pulses are (the card's section The distractors):
 These counts are over all 98 sessions. A trial whose go cue came late is one whose delay an early
 lick restarted, and decision 7 keeps it out. One -1.6 s Full trial holds no pulse (T-F07).
 
-In the model the pulse adds g(t) to the drift over its 0.4 s on a Full trial and half that on a
-Mini one, toward the lick-right well. The light is on vS1, so ALM's recorded cells are not
+In the model the pulse adds g(t) to the drift over its 0.4 s on a Full trial, toward the
+lick-right well, and on a Mini trial its session's measured share of that. The share is the Mini
+distractors' power over the session's Full distractors' or, in a session with Mini distractors
+only, over its instruction pulse's, whose power equals Full's in 39 of the 40 ALM sessions that
+hold Full distractors (D-189). Over the 49 sessions with a fit it runs from 0.333 to 0.500, set
+against Full distractors in 11 sessions and against the instruction in 23, and 15 hold no Mini
+trial (the fit note's section Pooled). The light is on vS1, so ALM's recorded cells are not
 suppressed. Each condition, onset by strength, is scored on its own trials, and the score is
 summed over them, which is not pooling one into another.
 
@@ -224,13 +229,16 @@ The rule for passing. The gate passes only on both parts together.
 
 Either part failing is a fail.
 
-Seen before the tag. The stages of the fit that read no outcome ran before this file was tagged
-(D-188). On the fit half, where every form was fitted, the gate form's gain falls from 0.253 at the
-delay's start to -0.089 at its end, its likelihood 2.7 above neither's, the depth form deepens to a
-ratio of 1.475, 12.3 above neither's, both is 18.2 above, and neither's constant gain is 0.065, in
-the rescaled coordinate per second on a Full pulse (`reports/bio/finkelstein_fit/fit_note.md`, run
-at ad44795). On the toy's gate truth the fitted gain started at 4.146 (the path report). These are
-fit-half likelihoods, not held-out margins, and are recorded here before the tag.
+Seen before the tag. The stages of the fit that read no outcome ran before this file was tagged,
+first under D-188 and then under D-189's bound (`reports/bio/finkelstein_fit/fit_note.md`, run at
+c6c35af). On the fit half, where every form was fitted, the gate form's gain falls from 0.147 at
+the delay's start to 0.000 at its end, held at its bound, its likelihood 1.5 above neither's, the
+depth form deepens to a ratio of 1.479, 12.4 above neither's, both is 14.7 above, and neither's
+constant gain is 0.045, in the rescaled coordinate per second on a Full pulse. Every form's fitted
+drift holds one stable point, from 1.720 to 1.739, and no unstable point. On the toy's gate truth
+at 1 times the cue the fitted gain started at 4.146 (the path report). These are fit-half
+likelihoods, not held-out margins, and are recorded here before the tag. The first run, before
+D-189's bound, had the gate's gain end at -0.089 and both's at -0.167 (D-189).
 
 What the toy shows about this rule. On the gate truth's 32 twins, Chen's static store with the
 push's gain falling to 1/10 at 1 times the cue, the gate form's penalised margin over neither on
@@ -359,8 +367,13 @@ is used to choose a value.
   path session (the store sweep's report, the path report).
 - The toy's landscape is Chen's fitted store, each trial held at its instructed side's stable point
   through the sample, since the toy's cue overshot the store's wells (D-183).
-- A Mini pulse is taken as half a Full one. The files' Mini powers run from 0.4 to 1.125 mW against
-  Full's 2.25 and 3 mW (T-F03, the card's section The distractors).
+- A Mini pulse's push is its session's measured power share of a Full one's, 0.333 to 0.500. In
+  the 23 sessions with Mini distractors only it is set against the instruction pulse's power, and
+  the push is taken as proportional to the power, an assumption (T-F03, D-189).
+- The gain of gate and both is held at zero or above, a bound set after the first fit half had
+  the gate's gain end below zero and before any score (D-189).
+- Every form's fitted drift on the fit half holds one stable point and no hill between plan wells,
+  so the secondary reads the side at the coordinate's zero (D-191, section 7).
 - The sample epoch is 0.7 s in the files and 1 s in the preprint, the presample onset 3.8 s before
   the go cue against 3.5 s, and the trials table's `photostim_onset` is not read (T-F02, T-F04,
   T-F06).
