@@ -31,6 +31,7 @@ import numpy.typing as npt
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.toy import score
 from intention.bio.toy.config import ToyConfig, load_config
+from intention.bio.toy.landscapes import Landscape
 from intention.bio.toy.routes import projection
 from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v2.realism import FlatWells
@@ -325,12 +326,14 @@ def flips_at_lick(
     cfg: ToyConfig,
     *,
     strength: float,
+    gain_ratio: float = 1.0,
 ) -> dict[str, Any]:
-    """``flips`` with each twin's side read at its session's lick latency (D-174)."""
-    full = strength * cfg.trial.cue_c0
-    push = ss.Push(force={"left": MINI * full, "right": 0.0, "both": full})
+    """``flips`` with each twin's side read at its session's lick latency (D-174), and with
+    ``gain_ratio`` the gate form's falling push gain (D-177), 1 being a constant gain."""
     out: dict[str, Any] = {}
     for onset, at in ONSETS.items():
+        full = strength * cfg.trial.cue_c0 * gain_at(gain_ratio, onset)
+        push = ss.Push(force={"left": MINI * full, "right": 0.0, "both": full})
         right = total = 0
         for twin in twins:
             c = counts[twin.session]
@@ -393,3 +396,57 @@ def undisturbed_at_lick(
         "correct": 100.0 * hits / total,
         "true_sigma_ratio": float(np.nanmedian(ratio)) if np.isfinite(ratio).any() else None,
     }
+
+
+# --- the two further forms of D-177 ---------------------------------------------------------------
+
+#: T-T28's quartic two_wells, the curved-bottom shape tried at the realistic toy's cue of 5, a = b =
+#: 32 at its end, here the mean of its scale over the delay (D-177).
+QUARTIC_DEPTH = 32.0
+#: The gate form's end-to-start push gain ratios over the delay, falling (D-177).
+GATE_RATIOS = (1.0, 1 / 2, 1 / 3, 1 / 5, 1 / 10)
+
+
+def _scale(start: float, end: float, t: float) -> float:
+    frac = min(max((t - SAMPLE_S) / DELAY_S, 0.0), 1.0)
+    return start + (end - start) * frac
+
+
+def _mean_one(ratio: float) -> tuple[float, float]:
+    """The start and end of a linear schedule whose end is ``ratio`` times its start and whose
+    two ends average 1."""
+    start = 2.0 / (1.0 + ratio)
+    return start, ratio * start
+
+
+class ScaledQuartic(Landscape):
+    """two_wells, a z - b z^3, its drift scaled linearly through the delay as ``ScaledWells``."""
+
+    def scale(self, t: float) -> float:
+        return _scale(self.params["s_start"], self.params["s_go"], t)
+
+    def drift(self, z: Array, t: float = 0.0, side: npt.ArrayLike | None = None) -> Array:
+        out: Array = self.scale(t) * super().drift(z, t, side)
+        return out
+
+
+def quartic_at(ratio: float) -> ScaledQuartic:
+    """T-T28's quartic two_wells whose depth runs from s to ``ratio`` times s over the delay, the
+    mean of the two being 1 (D-177)."""
+    s_start, s_go = _mean_one(ratio)
+    return ScaledQuartic(
+        name="two_wells",
+        params={"a": QUARTIC_DEPTH, "b": QUARTIC_DEPTH, "s_start": s_start, "s_go": s_go},
+        bound=ss.BOUND,
+        sample_s=SAMPLE_S,
+        delay_s=DELAY_S,
+    )
+
+
+def gain_at(ratio: float, onset: str) -> float:
+    """The gate form's push gain over a distractor's pulse (D-177): a gain falling linearly
+    through the delay from g to ``ratio`` times g, the two ends averaging 1, taken at the pulse's
+    middle, which for a linear gain is its mean over the pulse."""
+    g_start, g_end = _mean_one(ratio)
+    middle = ONSETS[onset] + PULSE_S / 2
+    return g_start + (g_end - g_start) * middle / DELAY_S

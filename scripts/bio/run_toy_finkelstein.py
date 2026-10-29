@@ -41,7 +41,13 @@ against the session's (D-175), and decision 5 applied to the twins' plain trials
   at that cell and its neighbours. It does not run here.
 
 The sweep writes reports/toy/runs/toy_finkelstein_sweep_{stage}.json.gz and
-reports/toy/toy_finkelstein_sweep.md.
+reports/toy/toy_finkelstein_sweep.md, the flat wells' grid as found.
+
+D-177 adds two forms on the same twins, pushes and ratios: the quartic wells of T-T28 with their
+depth scaled (quartic-calibrate, quartic-realism), and the static flat wells with the push's gain
+falling through the delay at gain ratios 1, 1/2, 1/3, 1/5 and 1/10 (gate-calibrate,
+gate-realism). forms-report sets the three grids side by side against S5's 24-point fall in
+reports/toy/toy_finkelstein_forms.md.
 
     caffeinate -i uv run python scripts/bio/run_toy_finkelstein.py calibrate
     caffeinate -i uv run python scripts/bio/run_toy_finkelstein.py realism
@@ -56,8 +62,9 @@ import gzip
 import json
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
-from functools import cache
+from functools import cache, partial
 from typing import Any
 
 import numpy as np
@@ -298,12 +305,27 @@ def sweep_twins() -> tuple[list[Twin], dict[str, dict[str, int]], dict[str, floa
     return fk.load_with_latency()
 
 
-def _sweep_calibrate_job(job: tuple[str, float]) -> dict[str, Any]:
-    session, ratio = job
+#: Each form's record prefix and its ratios (D-176, D-177): the flat wells' depth, the quartic
+#: wells' depth, and the gate form's falling push gain on the static flat wells.
+FORMS = {
+    "flat": ("sweep", fk.RATIOS),
+    "quartic": ("quartic", fk.RATIOS),
+    "gate": ("gate", fk.GATE_RATIOS),
+}
+
+
+def landscape_of(form: str, ratio: float) -> Any:
+    if form == "quartic":
+        return fk.quartic_at(ratio)
+    return fk.wells_at(1.0 if form == "gate" else ratio)
+
+
+def _sweep_calibrate_job(job: tuple[str, float, str]) -> dict[str, Any]:
+    session, ratio, form = job
     all_twins, _, latency, _ = sweep_twins()
     twin = next(t for t in all_twins if t.session == session)
     started = time.perf_counter()
-    got = fk.knob_at_lick(twin, fk.wells_at(ratio), fk.config(), latency[session])
+    got = fk.knob_at_lick(twin, landscape_of(form, ratio), fk.config(), latency[session])
     reading = got["reading"]
     read_sigma = None if not reading or reading["sigma"] is None else reading["sigma"] / twin.sigma
     return {
@@ -320,13 +342,18 @@ def _sweep_calibrate_job(job: tuple[str, float]) -> dict[str, Any]:
     }
 
 
-def stage_sweep_calibrate(args: argparse.Namespace, commit: str) -> None:
+def stage_sweep_calibrate(args: argparse.Namespace, commit: str, form: str = "flat") -> None:
+    prefix, ratios = FORMS[form]
     all_twins, _, latency, missing = sweep_twins()
-    jobs = [(t.session, r) for r in fk.RATIOS for t in all_twins]
+    jobs = [(t.session, r, form) for r in ratios for t in all_twins]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         records = list(pool.map(_sweep_calibrate_job, jobs))
-    write("sweep_calibrate", {"records": records, "missing": missing, "latency": latency}, commit)
-    for r in fk.RATIOS:
+    write(
+        f"{prefix}_calibrate",
+        {"form": form, "records": records, "missing": missing, "latency": latency},
+        commit,
+    )
+    for r in ratios:
         mine = [x for x in records if x["ratio"] == r]
         ratio = [x["R"] / x["R_target"] for x in mine if x["R"]]
         print(
@@ -335,38 +362,46 @@ def stage_sweep_calibrate(args: argparse.Namespace, commit: str) -> None:
         )
 
 
-def _sweep_realism_job(ratio: float) -> dict[str, Any]:
+def _sweep_realism_job(job: tuple[float, str]) -> dict[str, Any]:
+    ratio, form = job
     all_twins, counts, latency, _ = sweep_twins()
     cfg = fk.config()
-    land = fk.wells_at(ratio)
+    land = landscape_of(form, ratio)
+    gain = ratio if form == "gate" else 1.0
     return {
         "ratio": ratio,
         "undisturbed": fk.undisturbed_at_lick(all_twins, latency, land, cfg),
         "flips": {
-            f"{s:g}": fk.flips_at_lick(all_twins, counts, latency, land, cfg, strength=s)
+            f"{s:g}": fk.flips_at_lick(
+                all_twins, counts, latency, land, cfg, strength=s, gain_ratio=gain
+            )
             for s in fk.STRENGTHS
         },
     }
 
 
-def _neighbours(cell: tuple[float, float]) -> list[tuple[float, float]]:
-    ratios, strengths = list(fk.RATIOS), list(fk.STRENGTHS)
-    i, j = ratios.index(cell[0]), strengths.index(cell[1])
+def _neighbours(
+    cell: tuple[float, float], ratios: tuple[float, ...] = fk.RATIOS
+) -> list[tuple[float, float]]:
+    order, strengths = list(ratios), list(fk.STRENGTHS)
+    i, j = order.index(cell[0]), strengths.index(cell[1])
     out = [cell]
-    out += [(ratios[k], cell[1]) for k in (i - 1, i + 1) if 0 <= k < len(ratios)]
+    out += [(order[k], cell[1]) for k in (i - 1, i + 1) if 0 <= k < len(order)]
     out += [(cell[0], strengths[k]) for k in (j - 1, j + 1) if 0 <= k < len(strengths)]
     return out
 
 
-def stage_sweep_realism(args: argparse.Namespace, commit: str) -> None:
-    calibrated = read("sweep_calibrate")["records"]
+def stage_sweep_realism(args: argparse.Namespace, commit: str, form: str = "flat") -> None:
+    prefix, ratios = FORMS[form]
+    calibrated = read(f"{prefix}_calibrate")["records"]
     nuisance = fk._read(fk.NUISANCE)
     middle = nuisance["k_net_middle"]
+    jobs = [(x, form) for x in ratios]
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        runs = {r["ratio"]: r for r in pool.map(_sweep_realism_job, fk.RATIOS)}
+        runs = {r["ratio"]: r for r in pool.map(_sweep_realism_job, jobs)}
     checks: dict[str, dict[str, Any]] = {}
     cells: list[dict[str, Any]] = []
-    for ratio in fk.RATIOS:
+    for ratio in ratios:
         mine = [r for r in calibrated if r["ratio"] == ratio]
         reached = float(np.median([r["R"] / r["R_target"] for r in mine if r["R"]]))
         failed = sum(not r["R"] for r in mine)
@@ -404,11 +439,12 @@ def stage_sweep_realism(args: argparse.Namespace, commit: str) -> None:
                 }
             )
     passing = [(c["ratio"], c["strength"]) for c in cells if c["falls"] and c["plausible"]]
-    path_cells = sorted({n for cell in passing for n in _neighbours(cell)})
+    path_cells = sorted({n for cell in passing for n in _neighbours(cell, ratios)})
     verdict = {"pass": bool(passing), "passing_cells": passing, "path_test_cells": path_cells}
     write(
-        "sweep_realism",
+        f"{prefix}_realism",
         {
+            "form": form,
             "checks": checks,
             "cells": cells,
             "verdict": verdict,
@@ -417,9 +453,10 @@ def stage_sweep_realism(args: argparse.Namespace, commit: str) -> None:
         },
         commit,
     )
-    sweep_report(
-        checks, cells, verdict, middle=middle, mice=nuisance["correct_percent"], commit=commit
-    )
+    if form == "flat":
+        sweep_report(
+            checks, cells, verdict, middle=middle, mice=nuisance["correct_percent"], commit=commit
+        )
     print(json.dumps({"verdict": verdict, "checks": checks}, default=_plain, indent=1))
 
 
@@ -502,11 +539,129 @@ def sweep_report(
     (OUT / "toy_finkelstein_sweep.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-STAGES = {
+# --- the three forms side by side, D-177 ----------------------------------------------------------
+
+S5_FALL_POINTS = 100 * (S5_TABLE["early"] - S5_TABLE["late"])  # the yardstick, 24 points
+
+
+def _fall(cell: dict[str, Any]) -> tuple[float, float]:
+    """A cell's fall from the early to the late distractor in points, and twice its standard
+    error from the two binomial shares, as a guide to noise."""
+    e, n_e, late, n_l = cell["early"], cell["early_trials"], cell["late"], cell["late_trials"]
+    se = np.sqrt(e * (1 - e) / n_e + late * (1 - late) / n_l)
+    return 100 * (e - late), 200 * se
+
+
+def _label(form: str, ratio: float) -> str:
+    return f"1/{round(1 / ratio):d}" if form == "gate" and ratio < 1 else f"{ratio:g}"
+
+
+def stage_forms_report(args: argparse.Namespace, commit: str) -> None:
+    records = {form: read(f"{prefix}_realism") for form, (prefix, _) in FORMS.items()}
+    titles = {
+        "flat": "flat wells, depth",
+        "quartic": "quartic wells, depth",
+        "gate": "flat wells, push gain",
+    }
+    best: dict[str, tuple[float, str]] = {}
+    for form, rec in records.items():
+        top = max(rec["cells"], key=lambda c: _fall(c)[0])
+        best[form] = (
+            _fall(top)[0],
+            f"ratio {_label(form, top['ratio'])} at "
+            f"{top['strength']:g} times the cue, plausible {_yes(top['plausible'])}",
+        )
+    lines = [
+        "# The Finkelstein toy twins: three forms of the gate, side by side",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-174 to D-177 (#202), from the three sweeps' records: the flat "
+        "wells with their depth scaled through the delay (D-176), the curved-bottom quartic "
+        "wells of T-T28 with their depth scaled the same way, and the flat wells static with the "
+        "push's gain falling through the delay, a gate form rather than a depth form (D-177). "
+        "Every form has the same 49 twins, the side read at the lick (D-174), the read sigma "
+        "check (D-175) and the pushes 0.5, 1 and 2 times the cue, a Mini pulse at half a Full "
+        "one an assumption. A depth ratio is the depth at the go cue over the depth at the "
+        "delay's start, a gain ratio the push's gain at the go cue over its gain at the delay's "
+        "start, each schedule averaging 1.",
+        "",
+        f"The yardstick is S5's one-session fall of {S5_FALL_POINTS:.0f} points, 64% of lick-left "
+        "trials licking right after the early-delay distractor against 40% after the late one. "
+        "A fall is in points, early less late, beside twice its standard error from the two "
+        "shares.",
+        "",
+        "## The finding",
+        "",
+        *[
+            f"- {titles[form]}: its largest fall is {pts:.1f} points, {where}."
+            for form, (pts, where) in best.items()
+        ],
+        "",
+        "## Plausibility by ratio",
+        "",
+        "A ratio is plausible when it passes calibration, the pull, kept memory at the lick and "
+        "the read sigma (D-176). The gate form's landscape is the static flat wells at every gain "
+        "ratio, so its checks are the flat sweep's ratio 1. Its read sigma ratio is under the "
+        "0.75 floor, while its ball's own sigma ratio is within v2's band, which D-175 reports and "
+        "does not gate on. Ratio 5 of the flat wells misses the read sigma floor by 0.00002, noise "
+        "against a soft threshold, noted here with the rule left alone.",
+        "",
+        "| form | ratio | read sigma ratio | true sigma ratio | kept memory | plausible |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {titles[form]} | {_label(form, float(k))} | "
+            + (
+                f"{c['read_sigma']['median_ratio']:.3f}"
+                if c["read_sigma"]["median_ratio"] is not None
+                else "none"
+            )
+            + f" | {c['read_sigma']['true_ratio']:.3f} | {c['kept_memory']['correct']:.1f}% | "
+            f"{_yes(c['plausible'])} |"
+            for form, rec in records.items()
+            for k, c in rec["checks"].items()
+        ],
+        "",
+        "## The three grids",
+        "",
+        "Each cell gives the early and late shares of lick-left distractor trials licking right "
+        "at the lick, and the fall in points with twice its standard error.",
+        "",
+        "| ratio row | push | " + " | ".join(titles[f] for f in FORMS) + " |",
+        "|---|---|---|---|---|",
+    ]
+    by_form = {form: rec["cells"] for form, rec in records.items()}
+    for i in range(len(by_form["flat"])):
+        cells = {form: by_form[form][i] for form in FORMS}
+        row = [f"{i // len(fk.STRENGTHS) + 1}", f"{cells['flat']['strength']:g}"]
+        for form in FORMS:
+            c = cells[form]
+            pts, two_se = _fall(c)
+            row.append(
+                f"{_label(form, c['ratio'])}: {100 * c['early']:.1f} to "
+                f"{100 * c['late']:.1f}, {pts:+.1f} (2 SE {two_se:.1f})"
+                + ("" if c["plausible"] else ", not plausible")
+            )
+        lines.append("| " + " | ".join(row) + " |")
+    lines += [
+        "",
+        "The path test runs only on a form that produces the fall (D-177), and not on the flat "
+        "wells' cells, whose falls are within noise and undone by more push.",
+        "",
+    ]
+    (OUT / "toy_finkelstein_forms.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[:20]))
+
+
+STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "calibrate": stage_calibrate,
     "realism": stage_realism,
     "sweep-calibrate": stage_sweep_calibrate,
     "sweep-realism": stage_sweep_realism,
+    "quartic-calibrate": partial(stage_sweep_calibrate, form="quartic"),
+    "quartic-realism": partial(stage_sweep_realism, form="quartic"),
+    "gate-calibrate": partial(stage_sweep_calibrate, form="gate"),
+    "gate-realism": partial(stage_sweep_realism, form="gate"),
+    "forms-report": stage_forms_report,
 }
 
 
