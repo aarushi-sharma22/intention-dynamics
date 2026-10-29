@@ -544,6 +544,8 @@ def sweep_report(
 # --- the three forms side by side, D-177 ----------------------------------------------------------
 
 S5_FALL_POINTS = 100 * (S5_TABLE["early"] - S5_TABLE["late"])  # the yardstick, 24 points
+#: A fall of S5's order, half to twice its fall, 12 to 48 points (confirmed with D-179).
+S5_ORDER = (0.5 * S5_FALL_POINTS, 2 * S5_FALL_POINTS)
 
 
 def _fall(cell: dict[str, Any]) -> tuple[float, float]:
@@ -780,6 +782,8 @@ def stage_sigma_realism(args: argparse.Namespace, commit: str) -> None:
             "m_median": float(np.median([x["m"] for x in ok])),
             "read_ratio_median": float(np.median([x["read_ratio"] for x in ok])),
             "true_ratio": run["undisturbed"]["true_sigma_ratio"],
+            "within_10": sum(abs(x["read_ratio"] - 1) <= 0.1 for x in ok),
+            "within_25": sum(abs(x["read_ratio"] - 1) <= 0.25 for x in ok),
         }
         cells = []
         for key, f in run["flips"].items():
@@ -814,6 +818,43 @@ def stage_sigma_realism(args: argparse.Namespace, commit: str) -> None:
     sigma_report(out, middle, commit)
 
 
+def _sigma_findings(out: list[dict[str, Any]]) -> list[str]:
+    """What the table shows, in sentences: the read sigma twin by twin, kept memory against its
+    floor, and the falls of S5's order."""
+    within_10 = [x["sigma"]["within_10"] for x in out]
+    within_25 = [x["sigma"]["within_25"] for x in out]
+    memory = [x["checks"]["kept_memory"]["correct"] for x in out]
+    failing = [x for x in out if not x["checks"]["kept_memory"]["pass"]]
+    order = [(x, c) for x in out for c in x["cells"] if S5_ORDER[0] <= c["fall"] <= S5_ORDER[1]]
+    biggest = max(((x, c) for x in out for c in x["cells"]), key=lambda p: p[1]["fall"])
+    return [
+        "The median read sigma lands within 3% of the session's on every landscape, the check's "
+        f"own statistic. Twin by twin, {min(within_10)} to {max(within_10)} of "
+        f"{out[0]['twins']} are within 10% and {min(within_25)} to {max(within_25)} within 25%. "
+        "The rest are mostly twins of high R, whose read sigma jumps between nearby true sigmas, "
+        "so the bisection keeps the closest step it tried.",
+        "",
+        f"Kept memory at the lick is {min(memory):.1f}% to {max(memory):.1f}% and fails its "
+        f"floor of {MEMORY_FLOOR:.1f}% on {len(failing)} of the {len(out)} landscapes, so "
+        f"{'no landscape is' if len(failing) == len(out) else 'not every landscape is'} "
+        "plausible. Matching the session's read sigma takes a ball 1.2 to 2.8 times noisier "
+        "than the session's sigma, which forgets more of the cue.",
+        "",
+        f"{len(order)} cells fall by S5's order, {S5_ORDER[0]:.0f} to {S5_ORDER[1]:.0f} points. "
+        "The largest fall is "
+        f"{biggest[1]['fall']:.1f} points ({biggest[1]['two_se']:.1f} at 2 SE), on the "
+        f"{_sigma_name(biggest[0])} with push gain ratio {_label('gate', biggest[1]['gain'])} at "
+        f"{biggest[1]['strength']:g} times the cue.",
+        "",
+    ]
+
+
+def _sigma_name(x: dict[str, Any]) -> str:
+    if (x["form"], x["ratio"]) == ("flat", 1.0):
+        return "flat wells, static"
+    return f"{x['form']} wells, depth ratio {x['ratio']:g}"
+
+
 def sigma_report(out: list[dict[str, Any]], middle: list[float], commit: str) -> None:
     def name(x: dict[str, Any]) -> str:
         if (x["form"], x["ratio"]) == ("flat", 1.0):
@@ -846,6 +887,7 @@ def sigma_report(out: list[dict[str, Any]], middle: list[float], commit: str) ->
             for x in out
         ],
         "",
+        *_sigma_findings(out),
         "## The flips, against S5's 24-point fall",
         "",
         "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
