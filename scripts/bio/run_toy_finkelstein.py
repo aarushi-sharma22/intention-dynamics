@@ -1550,6 +1550,33 @@ def _store_finding(rows: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+def _store_pull() -> list[str]:
+    """How strongly Chen's store pulls where the plan sits, beside the push: the drift's slope
+    at each stable point and its time constant, and the largest drift between the two wells,
+    against the push of 1 times the cue."""
+    land = fk.store_at(1.0)
+    h = 1e-3
+    rows = []
+    for name, z in (("left", land.left), ("right", land.right)):
+        slope = float(land.drift(np.array([z + h]))[0] - land.drift(np.array([z - h]))[0]) / (2 * h)
+        rows.append(f"| {name} stable point, {z:.3f} | {slope:.3f} | {-1 / slope:.2f} |")
+    between = float(np.abs(land.drift(np.linspace(land.left, land.right, 401))).max())
+    cue = fk.config().trial.cue_c0
+    return [
+        "## The store's pull",
+        "",
+        "| where | drift's slope (per second) | time constant (s) |",
+        "|---|---|---|",
+        *rows,
+        "",
+        f"Between the two wells the drift is at most {between:.2f} per second, against the push "
+        f"of {cue:g} per second at 1 times the cue over its 0.4 s pulse. Deepening the store to "
+        f"10 times its start scales the drift by at most {fk._mean_one(10.0)[1]:.2f} at the go "
+        "cue.",
+        "",
+    ]
+
+
 def stage_store_report(args: argparse.Namespace, commit: str) -> None:
     """The store sweep's report rebuilt from its record, at the commit that built the record."""
     rec = read("store_realism")
@@ -1607,6 +1634,7 @@ def store_sweep_report(
         ],
         "",
         *_store_finding(rows),
+        *_store_pull(),
         "## The flips, against S5's 24-point fall",
         "",
         "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
