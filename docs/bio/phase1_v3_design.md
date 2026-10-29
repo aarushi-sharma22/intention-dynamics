@@ -53,7 +53,7 @@ By Aarushi's answer, a registered v3 test scores only on data no test has scored
 | Chen 2021 | v2 scored its held-out silenced trials and the reversed-task comparison (D-165). Its plain error trials' endpoints were read (D-196). | development readings, and for B1 an exploratory confirmation in its cell (D-200) |
 | Finkelstein 2021 | The lock was built (D-188) and the draft was not tagged (D-196). Its fit half and its plain trials were read, the plain error trials among them (D-194). Its score half of distractor trials has never been read. | its score half may be scored |
 | Guo 2017 | one session's outcomes, by its scout | parked with its note, model-based no and pooled not yet (D-201, `docs/bio/scouting_guo2017.md`) |
-| Gao 2018 | nothing | one ALM session from CRCNS alm-4 is scouted for the pooled cerebellar-push test (D-201, `docs/bio/scouting_gao2018.md`) |
+| Gao 2018 | alm-4's file list, no session | parked: its ALM sessions sit only in archives of 4.8 to 7.4 GB, and alm-4 is left alone until the claims table shows a hole the cerebellar push would fill. Model-based no, pooled not yet (D-202, `docs/bio/scouting_gao2018.md`) |
 | Chen et al. 2024, the Mesoscale Activity Map | one session's outcomes and ALM spikes, by its scout, and the light events of the other 173 files | scouted by streaming (D-201, `docs/bio/scouting_chen2024_map.md`). Its mice are SC011 to SC067 at Janelia, and no session matched one of Chen 2021's BAYLORGC sessions from Nuo Li's lab. Model-based not yet, pooled yes. The scouted session belongs to the fit half by rule |
 | Li 2016 | Decision 5 leaves 101 trials with 40 or more units recording, in one session (`reports/bio/inagaki_fit/fit_note.md`). | none for a position-based test |
 
