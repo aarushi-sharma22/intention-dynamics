@@ -390,6 +390,21 @@ is used to choose a value.
   (1 - p), so p = (57.2 - 15.5) / (84.5 - 15.5) = 41.7 / 69.0 = 0.60 on Finkelstein, and on Chen
   p = (59.1 - 19.0) / (81.0 - 19.0) = 40.1 / 62.0 = 0.65. Under it about four in ten of
   Finkelstein's error trials and a third of Chen's hold the instruction to the delay's end.
+- The yardstick, asked (D-196): what the source papers report for decoding the lick on error trials.
+  None of the three gives a number for error trials alone to set beside our 57 to 60%. Li 2016
+  states that "Both correct and incorrect trials were used to compute the projected trajectries,
+  grouped by the instructed movements" (Methods, Analysis of population dynamics in the activity
+  space, the misspelling as printed), and gives the "Fraction of upcoming movements predicted based
+  on modes 1-5" as a plot in which "“Lick right” and “lick left” trials are pooled" (Extended Data
+  Fig. 8b). Chen 2021 predicts the lick from "both correct and incorrect trials" together (STAR
+  Methods, Choice decoder (CD) and population choice encoding), plotted as the "fraction of trials
+  the CD projections of one hemisphere correctly predict mice’ lick direction" (Figure 1H, right).
+  Finkelstein 2021 trains its choice decoder on correct and error trials labelled by "whether the
+  mouse licked left or right, irrespective of the instruction" (preprint Methods, Decoding of
+  sensory- and choice-related neural activity) and plots its accuracy as a curve (Fig. 1H, bottom),
+  and notes that "Cells in ALM often showed opposite selectivity on error trials" (published
+  Extended Data Fig. 1b). The published Finkelstein text was read through its preprint, bioRxiv
+  10.1101/2019.12.14.876425, its main text being paywalled.
 - The toy's pass conditions were amended after their first result. D-185's run failed both
   halves. D-186 then bound the depth and both forms to deepening, since the unbound depth form had
   taken part of the gate's effect by fitting a landscape that shallows, ratio 0.452, and moved the
