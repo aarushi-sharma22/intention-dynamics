@@ -744,7 +744,7 @@ def _sigma_realism_job(job: tuple[str, str, float, float]) -> dict[str, Any]:
     ]
     cfg = fk.config()
     land = landscape_of(form, ratio, h)
-    gains = fk.GATE_RATIOS if (form, ratio) == ("flat", 1.0) else (1.0,)
+    gains = fk.GATE_RATIOS if ratio == 1.0 and form in ("flat", "store") else (1.0,)
     return {
         "form": form,
         "ratio": ratio,
@@ -957,9 +957,12 @@ def h_records() -> list[dict[str, Any]]:
     return out
 
 
-def choose_truths(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def choose_truths(
+    rows: list[dict[str, Any]], band: tuple[float, float] | None = None
+) -> dict[str, Any]:
     """D-180's truths: among plausible landscapes, the gate cell, static with a falling gain, with
-    the largest fall, and the depth cell, deepening with a constant gain, with the largest."""
+    the largest fall, and the depth cell, deepening with a constant gain, with the largest. With
+    ``band``, D-183's, only a cell whose fall lies in it counts, S5's order of 12 to 48 points."""
 
     def kind(x: dict[str, Any], c: dict[str, Any]) -> str | None:
         if x["ratio"] == 1.0 and c["gain"] < 1.0:
@@ -970,12 +973,19 @@ def choose_truths(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     out: dict[str, Any] = {}
     for name in ("gate", "depth"):
-        cells = [(x, c) for x in rows if x["plausible"] for c in x["cells"] if kind(x, c) == name]
+        cells = [
+            (x, c)
+            for x in rows
+            if x["plausible"]
+            for c in x["cells"]
+            if kind(x, c) == name and (band is None or band[0] <= c["fall"] <= band[1])
+        ]
         if not cells:
             out[name] = None
             continue
         x, c = max(cells, key=lambda p: p[1]["fall"])
         out[name] = {
+            "form": x["form"],
             "h": x["h"],
             "ratio": x["ratio"],
             "gain": c["gain"],
@@ -1405,19 +1415,118 @@ def store_report(out: dict[str, Any], middle: list[float], commit: str) -> None:
     print("\n".join(lines[8:]))
 
 
+def store_records() -> list[dict[str, Any]]:
+    """Chen's store's calibration records, static and, once run, the depth ratios."""
+    out = list(read("store_calibrate")["records"])
+    if (RUNS / "toy_finkelstein_store_calibrate_depth.json.gz").exists():
+        out += read("store_calibrate_depth")["records"]
+    return out
+
+
+def stage_store_realism(args: argparse.Namespace, commit: str) -> None:
+    """D-183's sweep on Chen's store: every depth ratio's checks and flips at the calibrated true
+    sigma, the gain ratios on the static store, and the truths of S5's order it gives D-179."""
+    records = store_records()
+    middle = fk._read(fk.NUISANCE)["k_net_middle"]
+    ratios = sorted({x["ratio"] for x in records})
+    jobs = [
+        ("store_calibrate" if r == 1.0 else "store_calibrate_depth", "store", r, fk.FLAT_SHAPE["h"])
+        for r in ratios
+    ]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        runs = list(pool.map(_sigma_realism_job, jobs))
+    rows = [_landscape_row(run, records, middle) for run in runs]
+    truths = choose_truths(rows, S5_ORDER)
+    write("store_realism", {"landscapes": rows, "middle": middle, "truths": truths}, commit)
+    store_sweep_report(rows, truths, middle, commit)
+
+
+def store_sweep_report(
+    rows: list[dict[str, Any]], truths: dict[str, Any], middle: list[float], commit: str
+) -> None:
+    def name(x: dict[str, Any]) -> str:
+        return "static" if x["ratio"] == 1.0 else f"depth ratio {x['ratio']:g}"
+
+    def truth_line(kind: str) -> str:
+        t = truths.get(kind)
+        if t is None:
+            return f"No plausible {kind} cell falls by S5's order, so there is no {kind} truth."
+        gain = f"push gain ratio {_label('gate', t['gain'])}, " if kind == "gate" else ""
+        return (
+            f"The {kind} truth is Chen's store, {name(t)}, {gain}at {t['strength']:g} times the "
+            f"cue, falling {t['fall']:.1f} points ({t['two_se']:.1f} at 2 SE), "
+            f"{100 * t['early']:.1f}% early to {100 * t['late']:.1f}% late."
+        )
+
+    lines = [
+        "# The Finkelstein toy twins on Chen's fitted store: the sweep (D-183)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py` at "
+        f"{commit[:7]} under D-183 (#202), on Chen's fitted store as `toy_finkelstein_store.md` "
+        "sets it out, at the depth ratios of D-176, each twin's true sigma calibrated under "
+        "D-178, the pushes at 0.5, 1 and 2 times the cue and, on the static store, the gain "
+        "ratios of D-177. A landscape is plausible when calibration, the pull, inside "
+        f"{middle[0]:.3f} to {middle[1]:.3f}, and kept memory at the lick, at least "
+        f"{MEMORY_FLOOR:.1f}%, pass. D-179's truths are the plausible gate and depth cells with "
+        f"the largest fall inside S5's order, {S5_ORDER[0]:.0f} to {S5_ORDER[1]:.0f} points.",
+        "",
+        f"{truth_line('gate')} {truth_line('depth')}",
+        "",
+        "| landscape | twins | true sigma over the session's, median | read sigma over the "
+        "session's | R reached over target | k - k_blur | kept memory | plausible |",
+        "|---|---|---|---|---|---|---|---|",
+        *[
+            f"| {name(x)} | {x['twins']} | {x['sigma']['m_median']:.2f} | "
+            f"{x['sigma']['read_ratio_median']:.3f} | "
+            f"{x['checks']['calibration']['median_ratio']:.3f} | "
+            f"{x['checks']['pull']['median_k_net']:.3f} | "
+            f"{x['checks']['kept_memory']['correct']:.1f}% | {_yes(x['plausible'])} |"
+            for x in rows
+        ],
+        "",
+        "## The flips, against S5's 24-point fall",
+        "",
+        "| landscape | push gain ratio | push, times the cue | early, -1.6 s | late, -0.8 s | "
+        "fall, points (2 SE) |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {name(x)} | {_label('gate', c['gain'])} | {c['strength']:g} | "
+            f"{100 * c['early']:.1f}% | {100 * c['late']:.1f}% | {c['fall']:+.1f} "
+            f"({c['two_se']:.1f}) |"
+            for x in rows
+            for c in x["cells"]
+        ],
+        "",
+    ]
+    (OUT / "toy_finkelstein_store_sweep.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines[4:6]))
+
+
 # --- D-179: the path test, four engine forms on twins of two truths ------------------------------
 
 #: The twins the size curve refits at, each a nested draw from the 49 with a recorded seed.
 SIZES = (12, 24, 36)
 
 
+#: Where the path test's truths come from: D-183's sweep on Chen's store, after D-180's h grid
+#: gave none.
+TRUTH_GRID = "store_realism"
+
+
 def truth_of(name: str) -> tuple[dict[str, Any], fp.Truth]:
-    """The truth ``name`` as D-180's grid chose it, its cell and the truth."""
-    t = read("h_realism")["truths"][name]
+    """The truth ``name`` as the grid of ``TRUTH_GRID`` chose it, its cell and the truth."""
+    t = read(TRUTH_GRID)["truths"][name]
     if t is None:
-        raise SystemExit(f"D-180's grid has no plausible {name} cell")
-    land = fk.wells_at(t["ratio"], t["h"])
+        raise SystemExit(f"{TRUTH_GRID} has no plausible {name} cell of S5's order")
+    land = landscape_of(t.get("form", "flat"), t["ratio"], t["h"])
     return t, fp.Truth(name, land, t["strength"], t["gain"])
+
+
+def truth_records(cell: dict[str, Any]) -> list[dict[str, Any]]:
+    """The calibration records the truth's twins take their true sigma and knob from."""
+    if cell.get("form") == "store":
+        return store_records()
+    return h_records()
 
 
 @cache
@@ -1427,7 +1536,9 @@ def path_sessions(name: str) -> tuple[tuple[fp.Session, ...], dict[str, str]]:
     cell, truth = truth_of(name)
     all_twins, counts, latency, _ = sweep_twins()
     calibrated = {
-        x["twin"]: x for x in h_records() if x["ratio"] == cell["ratio"] and x["h"] == cell["h"]
+        x["twin"]: x
+        for x in truth_records(cell)
+        if x["ratio"] == cell["ratio"] and x.get("h", 1.0) == cell["h"]
     }
     cfg = fk.config()
     out, failed = [], {}
@@ -1663,6 +1774,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "decompose": stage_decompose,
     "store-calibrate": stage_store_calibrate,
     "store-memory": stage_store_memory,
+    "store-realism": stage_store_realism,
 }
 
 
