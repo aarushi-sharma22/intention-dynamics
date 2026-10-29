@@ -771,6 +771,7 @@ def _landscape_row(
         if x["form"] == run["form"] and x["ratio"] == run["ratio"] and x.get("h", 1.0) == run["h"]
     ]
     ok = [x for x in mine if x["m"] is not None]
+    read = [x for x in ok if x["read_ratio"] is not None]
     reached = float(np.median([x["R"] / x["R_target"] for x in ok]))
     k_net = float(np.median([x["reading"]["k_net"] for x in ok]))
     checks = {
@@ -787,10 +788,11 @@ def _landscape_row(
     }
     sigma = {
         "m_median": float(np.median([x["m"] for x in ok])),
-        "read_ratio_median": float(np.median([x["read_ratio"] for x in ok])),
+        "read_ratio_median": float(np.median([x["read_ratio"] for x in read])),
         "true_ratio": run["undisturbed"]["true_sigma_ratio"],
-        "within_10": sum(abs(x["read_ratio"] - 1) <= 0.1 for x in ok),
-        "within_25": sum(abs(x["read_ratio"] - 1) <= 0.25 for x in ok),
+        "within_10": sum(abs(x["read_ratio"] - 1) <= 0.1 for x in read),
+        "within_25": sum(abs(x["read_ratio"] - 1) <= 0.25 for x in read),
+        "no_read": len(ok) - len(read),
     }
     cells = []
     for key, f in run["flips"].items():
@@ -1459,7 +1461,7 @@ def _knob_job(job: tuple[str, float]) -> dict[str, Any]:
     got = fk.knob_at_lick(twin, fk.store_at(ratio), fk.config(), latency[session])
     reading = got["reading"]
     read = None if not reading or reading["sigma"] is None else reading["sigma"] / twin.sigma
-    ok = read is not None and got["R"] is not None
+    ok = got["R"] is not None and bool(np.isfinite(got["R"]))
     return {
         "twin": session,
         "form": "store",
@@ -1548,6 +1550,11 @@ def store_sweep_report(
         f"the largest fall inside S5's order, {S5_ORDER[0]:.0f} to {S5_ORDER[1]:.0f} points.",
         "",
         f"{truth_line('gate')} {truth_line('depth')}",
+        "",
+        "At m = 1 the toy reads no sigma, its multi-lag slope not positive, from "
+        + ", ".join(f"{x['sigma']['no_read']} twins at {name(x)}" for x in rows)
+        + ". Their knob is calibrated on R all the same, and the read-to-true ratio is over the "
+        "rest.",
         "",
         "| landscape | twins | the toy's read sigma over its true sigma, median, a known limit "
         "| R reached over target | k - k_blur | kept memory | plausible |",
