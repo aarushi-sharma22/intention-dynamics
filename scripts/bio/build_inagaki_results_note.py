@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 
 from intention.bio.data.registry import REPO_ROOT
-from intention.bio.fit import secondary
+from intention.bio.fit import exploratory, secondary
 from intention.bio.reproduction.inagaki import bootstrap_sem
 from intention.bio.toy.simulate import SILENCED_CLASSES
 
@@ -277,6 +277,9 @@ def build() -> str:
             rec_rows,
         ),
         "",
+        *exploratory.delay_prediction_lines(
+            "## Exploratory: a prediction from Chen's lifetime on the random-delay sessions"
+        ),
     ]
     text = "\n".join(lines)
     (OUT / "results_note.md").write_text(text, encoding="utf-8")
