@@ -15,7 +15,8 @@ quadratic share of the fitted variance at lag 8, and the sigma from the linear t
 straight line's, which is the registered read sigma (D-123) and is checked against the nuisance
 tables' records. No landscape is fitted and no silenced trial is read: the rows are each
 dataset's undisturbed rows (``reading.chen_rows``, ``finkelstein_rows``, ``inagaki_rows``), and
-the run stops if any of them is perturbed.
+the run stops if any of them is perturbed, or, on Finkelstein, carries a trial type other
+than plain (FK2). Inagaki's raw label names every trial's type, its plain ones included.
 
 Writes reports/bio/noise_curvature.md and reports/bio/runs/noise_curvature.json.gz.
 
@@ -89,7 +90,8 @@ def one(job: tuple[str, str]) -> dict[str, Any] | None:
     sid = s.sidecar.session_id
     rows, _ = ROWS[dataset](s)
     t = s.trials
-    if t["perturbed"][rows].astype(bool).any() or (t["perturbation_label_raw"][rows] != "").any():
+    blinded = dataset == "finkelstein2021" and (t["perturbation_label_raw"][rows] != "").any()
+    if t["perturbed"][rows].astype(bool).any() or blinded:
         raise RuntimeError(f"{dataset} {sid}: a perturbed trial among the undisturbed rows")
     base = {"dataset": dataset, "session": sid, "trials": int(rows.size)}
     if rows.size < 20:
