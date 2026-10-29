@@ -66,3 +66,21 @@ def test_a_static_form_with_the_push_off_scores_as_its_spline_does_in_the_v2_fil
     model = filtered.spline_model(beta, -1.5, 1.5)
     want = filtered.log_likelihood(model, filtered.Trials("s", grid, 0.7, [(emissions, code)]))
     assert abs(got - want) < 1e-8 * abs(want)
+
+
+def test_a_downward_grid_is_reversed_with_its_emissions_and_scores_the_same() -> None:
+    rng = np.random.default_rng(2)
+    grid = np.linspace(-2.0, 2.0, 41)
+    emissions = rng.normal(size=(4, 8, grid.size)).astype(np.float32)
+    code = np.zeros(4, dtype=np.int8)
+    down, flipped = grid[::-1].copy(), emissions[:, :, ::-1].copy()
+    up, back = fp.ascending(down, flipped)
+    np.testing.assert_array_equal(up, grid)
+    np.testing.assert_array_equal(back, emissions)
+    assert fp.ascending(grid, emissions)[0] is grid
+    x = fp.pack("neither", fp.Params(np.linspace(2.0, -2.0, fp.COEFFICIENTS), 0.0, (0.0, 0.0)))
+    a = fp.Session("a", grid, 0.7, (emissions, code), (emissions, code), {})
+    b = fp.Session("b", up, 0.7, (back, code), (back, code), {})
+    assert fp.log_likelihood("neither", x, a, "fit", lo=-1.5, hi=1.5) == fp.log_likelihood(
+        "neither", x, b, "fit", lo=-1.5, hi=1.5
+    )

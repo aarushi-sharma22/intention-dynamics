@@ -154,6 +154,17 @@ def halves(
     }
 
 
+def ascending(
+    grid: Array, loglik: npt.NDArray[np.float32]
+) -> tuple[Array, npt.NDArray[np.float32]]:
+    """The grid and the emissions' points in ascending order. The rescaled grid runs downward
+    when a session's decode axis points against the rescaled one, and the filter's transition
+    reads an ascending grid, so both are reversed together, which only re-indexes the points."""
+    if grid[0] < grid[-1]:
+        return grid, loglik
+    return grid[::-1].copy(), np.ascontiguousarray(loglik[:, :, ::-1])
+
+
 def build(
     twin: Twin,
     counts: dict[str, int],
@@ -185,6 +196,7 @@ def build(
     if lags["sigma"] is None:
         return "noise"
     assert dec.loglik is not None and dec.grid is not None
+    grid, loglik = ascending(dec.grid, dec.loglik)
     usable = np.ones(side.size, dtype=bool)
     usable[dec.train] = False
     split = halves(side, code, usable, seeds["halves"])
@@ -193,10 +205,10 @@ def build(
     )
     return Session(
         name=twin.session,
-        grid=dec.grid,
+        grid=grid,
         sigma=float(lags["sigma"]),
-        fit=(dec.loglik[np.ix_(split["fit"], cols)], code[split["fit"]]),
-        score=(dec.loglik[np.ix_(split["score"], cols)], code[split["score"]]),
+        fit=(loglik[np.ix_(split["fit"], cols)], code[split["fit"]]),
+        score=(loglik[np.ix_(split["score"], cols)], code[split["score"]]),
         reading=ss.reading(dec),
     )
 
