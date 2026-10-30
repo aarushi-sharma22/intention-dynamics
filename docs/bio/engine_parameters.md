@@ -248,3 +248,46 @@ transient may be the light's unknown ramp (T-M02).
 ## Species slots
 
 Fly and monkey have no rows. The engine refuses to run either until rows exist.
+
+## The engine's load list
+
+What `intention.bio.engine` reads from this table, one key per value it runs on, each a JSON value
+taken from a row above. A key absent here is a parameter without a row, and the engine refuses a
+trial that needs it. A grade of rule marks a convention set by a ruling, not a measurement.
+
+| key | value | grade | row above |
+|---|---|---|---|
+| `store.record` | `"reports/bio/chen_fit/runs/chen_fit.json.gz"` | B | the store, its shape at 650ea8e |
+| `store.commit` | `"650ea8e"` | B | the same |
+| `store.left` | `-1.509` | B | store, left stable point |
+| `store.ridge` | `-0.257` | B | store, the hill |
+| `store.right` | `1.491` | B | store, right stable point |
+| `store.range` | `[-5.1816, 4.0408]` | B | store, range, where the ball reflects |
+| `depth.schedule` | `"static"` | E | depth, schedule within the delay |
+| `noise.chen2021` | `{"record": "reports/bio/chen_fit/runs/chen_fit.json.gz", "median": 1.04}` | B | noise, Chen 2021 |
+| `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
+| `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |
+| `noise.map2024` | `{"record": "reports/bio/runs/map2024_nuisance.json.gz", "median": 1.29}` | B | noise, 000363 |
+| `timing.chen2021` | `{"sample": 1.3, "delay": 1.7}` | B | timing, Chen 2021 |
+| `timing.inagaki2019` | `{"sample": 1.15, "delay": 2.0}` | B | timing, Inagaki 2019 |
+| `timing.finkelstein2021` | `{"sample": 0.85, "delay": 2.0}` | B | timing, Finkelstein 2021 |
+| `timing.map2024` | `{"sample": 0.65, "delay": 1.2}` | B | timing, 000363 |
+| `timing.inagaki2019.random_delays` | `[0.3, 0.5, 0.6, 0.7, 0.9, 1.2, 1.8, 2.0, 2.4, 3.2, 3.6, 4.0, 5.0]` | B | timing, the random-delay task's thirteen delays |
+| `read.latency.finkelstein2021` | `0.284` | B | read, the time the side is read after the go cue |
+| `read.latency.chen2021` | `0.0` | rule | read at the go cue, as the cross-lab spec reads it |
+| `read.latency.inagaki2019` | `0.0` | rule | the same |
+| `read.latency.map2024` | `0.0` | rule | the same |
+| `light.inagaki2019` | `{"onset": 0.0, "full": 0.6, "ramp": 0.4}` | C | light, Inagaki's early-delay light |
+| `light.map2024` | `{"onset": 0.0, "full": 0.5, "ramp": 0.0}` | B | light, 000363's early light |
+| `direct.inagaki2019.both.0.3` | `{"form": "pull to zero", "g": 1.997}` | B | direct, both ALM, 0.3 mW, push g, stable point starts |
+| `direct.map2024.left.5.5` | `{"form": "force", "f": -0.52}` | D | direct, 000363, the force per site |
+| `direct.map2024.right.5.5` | `{"form": "force", "f": -1.61}` | D | the same |
+| `direct.map2024.both.5.5` | `{"form": "force", "f": -2.51}` | D | the same |
+| `direct.map2024.no_opsin.5.5` | `{"form": "force", "f": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
+| `gate.ratio` | `0.1` | D | gate, gain schedule |
+| `input.finkelstein2021.right` | `{"push": -0.441, "pull": 1.357}` | B | input, signed push and pull from the stable points |
+| `input.pulse` | `0.4` | B | input, onsets and pulse length |
+| `input.mini` | `0.333` | B | input, a Mini pulse against a Full one, the median over sessions |
+| `input.onsets` | `{"presample": -1.8, "early": 0.4, "late": 1.2}` | B | input, onsets, here from the delay's start |
+| `cells.config` | `"configs/bio/toy_mouse.yaml"` | D | cells, tuning shapes, with baselines from the Inagaki card (B) |
+| `engine.dt` | `0.001` | rule | Euler at 1 ms, as every engine run here |
