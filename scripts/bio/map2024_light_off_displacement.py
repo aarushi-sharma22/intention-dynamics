@@ -11,6 +11,10 @@ the silenced trials' mean less the reference mean, in the rescaled units where t
 trials end at -1 and +1, pooled over sessions weighted by their trials, with a 95% interval over
 1,000 resamples of sessions.
 
+Beside it, the same displacement in each of the six bins after that one, to 300 ms after light
+off, since the files store no laser trace (T-M02) and a light that ramps down after its stop event
+would still suppress the first bin. Its table goes to the same note.
+
 Writes reports/bio/map2024/light_off_displacement.md and its run file.
 
     uv run python scripts/bio/map2024_light_off_displacement.py
@@ -38,6 +42,7 @@ OFF_WINDOW_S = (1.10, 1.20)  # light off after the sample's start, the delay's s
 SENSITIVITY = ("SC013",)  # D-205
 SITES = ("alm_left", "alm_right", "alm_both")
 RESAMPLES, SEED = 1000, 20261030
+LAGS = 7  # the bin at light off and the six after it
 
 
 def model_set() -> list[str]:
@@ -74,14 +79,23 @@ def one(sid: str) -> dict[str, Any]:
     ref = {sd: inst.ml[drift[inst.side[drift] == sd], ref_col] for sd in (1, -1)}
     side = np.where(t["lick_side_instructed"][rows] == "right", 1, -1)
     site = t["perturbation_site"][rows].astype(str)
+    last = z.shape[1] - 1
     cells: dict[str, Any] = {}
     for name in SITES:
         for sd, label in ((1, "right"), (-1, "left")):
-            mine = at_off[(site == name) & (side == sd)]
+            mine = (site == name) & (side == sd)
+            later = [
+                (
+                    z[np.flatnonzero(mine), np.minimum(col[mine] + k, last)],
+                    inst.ml[drift[inst.side[drift] == sd], min(ref_col + k, last)],
+                )
+                for k in range(LAGS)
+            ]
             cells[f"{name} {label}"] = {
-                "trials": int(mine.size),
-                "silenced": mine.tolist(),
+                "trials": int(mine.sum()),
+                "silenced": at_off[mine].tolist(),
                 "reference": ref[sd].tolist(),
+                "by_lag": [{"silenced": s_.tolist(), "reference": r_.tolist()} for s_, r_ in later],
             }
     return {
         "session": sid,
@@ -123,7 +137,21 @@ def main() -> int:
                 "shift": shift,
                 "interval": [float(lo), float(hi)],
             }
+    lagged: dict[str, list[float]] = {}
+    for name in SITES:
+        for label in ("right", "left"):
+            key = f"{name} {label}"
+            lagged[key] = []
+            for k in range(LAGS):
+                sil = np.concatenate(
+                    [np.asarray(r["cells"][key]["by_lag"][k]["silenced"]) for r in ok]
+                )
+                ref = np.concatenate(
+                    [np.asarray(r["cells"][key]["by_lag"][k]["reference"]) for r in ok]
+                )
+                lagged[key].append(float(sil.mean() - ref.mean()))
     record = {
+        "lagged": lagged,
         "commit": commit,
         "sessions": [g["session"] for g in ok],
         "failures": {g["session"]: g["failure"] for g in got if g["failure"]},
@@ -156,6 +184,20 @@ def main() -> int:
             f"{v['reference']:+.3f} | {v['shift']:+.3f} | {v['interval'][0]:+.3f} to "
             f"{v['interval'][1]:+.3f} |"
             for k, v in table.items()
+        ],
+        "",
+        "## The displacement through the 300 ms after light off",
+        "",
+        "The same displacement in the bin at light off and each of the six 50 ms bins after it, "
+        "pooled over sessions, to tell a light still ramping down from a moved state.",
+        "",
+        "| site | instructed | " + " | ".join(f"+{50 * k} ms" for k in range(LAGS)) + " |",
+        "|---|---|" + "---|" * LAGS,
+        *[
+            f"| {k.split(' ')[0]} | {k.split(' ')[1]} | "
+            + " | ".join(f"{v:+.3f}" for v in vals)
+            + " |"
+            for k, vals in lagged.items()
         ],
         "",
     ]
