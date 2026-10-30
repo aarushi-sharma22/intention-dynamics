@@ -189,6 +189,9 @@ def analyse(path: str) -> dict[str, Any]:
         "control|right": proj[cr].mean(axis=0).tolist(),
     }
     n = {"control|left": int(cl.sum()), "control|right": int(cr.sum())}
+    for side, m in (("left", p & ~r), ("right", p & r)):
+        traj[f"plain|{side}"] = proj[m].mean(axis=0).tolist()
+        n[f"plain|{side}"] = int(m.sum())
     for name in sorted({x for x in g if x}):
         mine = g == name
         traj[name] = proj[mine].mean(axis=0).tolist()
@@ -267,7 +270,7 @@ def summarise(sessions: list[dict[str, Any]]) -> dict[str, Any]:
                                 continue
                             j = col(min(t_, 0.0))
                             m = float(np.mean([g["traj"][x][j] for x in have]))
-                            cl, cr = g["traj"]["control|left"][j], g["traj"]["control|right"][j]
+                            cl, cr = g["traj"]["plain|left"][j], g["traj"]["plain|right"][j]
                             num.append(m - cl)
                             den.append(cr - cl)
                         if num:
@@ -275,8 +278,8 @@ def summarise(sessions: list[dict[str, Any]]) -> dict[str, Any]:
                                 np.array(num), np.array(den), rng)  # fmt: skip
     out["impact"], out["shares"] = impact, shares
     out["separation"] = {
-        when: float(np.mean([g["traj"]["control|right"][col(t_)]
-                             - g["traj"]["control|left"][col(t_)]
+        when: float(np.mean([g["traj"]["plain|right"][col(t_)]
+                             - g["traj"]["plain|left"][col(t_)]
                              for g in ok]))
         for when, t_ in (("early pulse end", -1.2), ("late pulse end", -0.4), ("go cue", 0.0))
     }  # fmt: skip
@@ -384,20 +387,27 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
         "",
         "## Collapse point and pull along the choice mode, D-224's reading",
         "",
-        "Each instructed side's position as a share of the choice separation, 0 at the control "
-        "correct lick-left trajectory and 1 at the lick-right one at the same time, Full and Mini "
-        "pooled, every session. The mean separation is "
+        "Each instructed side's position as a share of the choice separation, 0 at the plain "
+        "lick-left trials' trajectory and 1 at the plain lick-right trials', correct and incorrect "
+        "alike as the distractor trials are, so that both sides of the comparison hold their "
+        "errors, as the Inagaki and Chen reproductions read it (D-222, D-225). The presample "
+        "pulse ends before the sample, when the plain trials have no choice separation yet, so its "
+        "share there is not defined. The mean separation is "
         f"{r['separation']['early pulse end']:.2f} at the early pulse's end, "
         f"{r['separation']['late pulse end']:.2f} at the late pulse's end and "
         f"{r['separation']['go cue']:.2f} at the go cue, in the same units.",
         "",
         "| onset | instructed | at the pulse's end | 0.8 s after onset | at the go cue |",
         "|---|---|---|---|---|",
+        f"| presample | left | not defined | not defined | "
+        f"{_v(sh['all|presample|both|left|go cue'])} |",
+        f"| presample | right | not defined | not defined | "
+        f"{_v(sh['all|presample|both|right|go cue'])} |",
         *[
             f"| {onset} | {side} | {_v(sh[f'all|{onset}|both|{side}|pulse end'])} | "
             f"{_v(sh[f'all|{onset}|both|{side}|0.8 s'])} | "
             f"{_v(sh[f'all|{onset}|both|{side}|go cue'])} |"
-            for onset in ONSET_S
+            for onset in ("early", "late")
             for side in ("left", "right")
             if f"all|{onset}|both|{side}|pulse end" in sh
         ],
@@ -410,12 +420,13 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
             f"| {onset} | {side} | {_v(sh[f'all|{onset}|Full|{side}|pulse end'])} | "
             f"{_v(sh[f'all|{onset}|Full|{side}|0.8 s'])} | "
             f"{_v(sh[f'all|{onset}|Full|{side}|go cue'])} |"
-            for onset in ONSET_S
+            for onset in ("early", "late")
             for side in ("left", "right")
             if f"all|{onset}|Full|{side}|pulse end" in sh
         ],
         "",
-        "By recorded hemisphere, Full and Mini pooled, at the pulse's end:",
+        "By recorded hemisphere, Full and Mini pooled, at the pulse's end, with each hemisphere's "
+        f"sessions {r['hemispheres']}:",
         "",
         "| hemisphere | onset | lick-left instructed | lick-right instructed |",
         "|---|---|---|---|",
@@ -423,7 +434,7 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
             f"| {h} | {onset} | {_v(sh[f'{h}|{onset}|both|left|pulse end'])} | "
             f"{_v(sh[f'{h}|{onset}|both|right|pulse end'])} |"
             for h in ("left", "right")
-            for onset in ONSET_S
+            for onset in ("early", "late")
             if f"{h}|{onset}|both|left|pulse end" in sh
             and f"{h}|{onset}|both|right|pulse end" in sh
         ],
