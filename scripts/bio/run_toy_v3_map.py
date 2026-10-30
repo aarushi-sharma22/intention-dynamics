@@ -10,10 +10,11 @@ Each stage writes reports/toy/runs/toy_v3_map_{stage}.json.gz and prints its tab
 - push: the constant force per site on two_wells whose decoded displacement 100 ms after light off
   matches the fit half's (D-206, `reports/bio/map2024/light_off_displacement.md`), by least squares
   over each site's two instructed sides, read on a grid of forces and refined.
-- a1: A1 on each truth at nested draws of 8, 16 and 23 twins: D-148's shapes fitted through the
+- a1: A1 on each truth at nested draws of 8, 16 and every usable twin, in one seeded order, a
+  twin whose decode gives no sigma dropped and named (D-123): D-148's shapes fitted through the
   grid filter on the fit halves and scored on the score halves, the store's penalised margin over
-  single_well and its stable points under v2's count and v3's (D-199, D-201), and at 23 twins the
-  margins without the flagged session (D-119, D-205).
+  single_well and its stable points under v2's count and v3's (D-199, D-201), and at the full size
+  the margins without the flagged session (D-119, D-205).
 
     caffeinate -i uv run python scripts/bio/run_toy_v3_map.py twins
 """
@@ -272,10 +273,14 @@ def _a1_job(truth: str) -> list[dict[str, Any]]:
     push = mp.push_of(read("push")["force"])
     twins = {t.session: t for t in mp.load()}
     built = {n: mp.build(t, truth, land, cfg, push, lam=lam[n]) for n, t in twins.items()}
+    reasons = {n: mp.paths(b) for n, b in built.items()}
+    dropped = {n: r for n, r in reasons.items() if isinstance(r, str)}  # D-123, named
+    names = [n for n in order() if n not in dropped]
+    sizes = [s for s in SIZES[:-1] if s < len(names)] + [len(names)]
     out = []
-    names = order()
-    for n_twins in SIZES:
-        mine = [n for n in names[:n_twins] if not isinstance(built[n].decoded, str)]
+    for n_twins in sizes:
+        mine = names[:n_twins]
+        print(f"{truth}: {n_twins} twins started", flush=True)
         started = time.perf_counter()
         fit_set = [mp.filter_trials(built[n], "fit") for n in mine]
         score_set = [mp.filter_trials(built[n], "score") for n in mine]
@@ -307,9 +312,10 @@ def _a1_job(truth: str) -> list[dict[str, Any]]:
             "raw_margins": filtered.margins(scored, {r: 0.0 for r in penalty}, seed),
             "v2_count": filtered.store_passes(margins, points, bins),
             "v3_count": count_v3(points, bins, lo, hi, width),
+            "dropped": dropped,
             "seconds": time.perf_counter() - started,
         }
-        if n_twins == max(SIZES):
+        if n_twins == len(names):
             flagged = [s_ for s_ in scored if s_["session"] not in mp.FLAGGED]
             row["without_flagged"] = filtered.margins(flagged, penalty, seed)
         out.append(row)
