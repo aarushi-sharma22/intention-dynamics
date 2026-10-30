@@ -550,6 +550,25 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
     print("\n".join(lines[30:]))
 
 
+KEEP_EVERY = 5  # the run file keeps every fifth window, 50 ms apart, to stay under 1 MB
+
+
+def thin(record: dict[str, Any]) -> None:
+    """The per-session curves kept every KEEP_EVERY windows to four decimals, after the summary
+    has read them in full."""
+
+    def cut(x: Any) -> Any:
+        return None if x is None else [round(v, 4) for v in x[::KEEP_EVERY]]
+
+    record["sel_ends"] = cut(record["sel_ends"])
+    record["cd_ends"] = cut(record["cd_ends"])
+    record["kept_every"] = KEEP_EVERY
+    for g in record["sessions"]:
+        for h in g.get("hemispheres", {}).values():
+            h["selectivity"] = {k: cut(v) for k, v in h["selectivity"].items()}
+            h["cd"] = {k: (v if k.endswith("|n") else cut(v)) for k, v in h["cd"].items()}
+
+
 def main() -> int:
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -562,6 +581,7 @@ def main() -> int:
               "sessions": got}  # fmt: skip
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     record["summary"] = summarise(record)
+    thin(record)
     with gzip.open(OUT / "runs" / "chen_reproduction_d225.json.gz", "wt", encoding="utf-8") as fh:
         fh.write(json.dumps(record) + "\n")
     write_note(commit, record["summary"])
