@@ -1,0 +1,3 @@
+# The real fit half's kept memory and end-of-delay separation, the controls' targets
+
+Built by `scripts/bio/map2024_memory_targets.py` at 935f8c7 (D-209), on the 23 sessions of the model-based set, from the fit half's undisturbed correct and incorrect trials alone. The kept-memory share is the share correct, and the separation is the two instructed sides' difference in decoded position at the delay's end, the drift trials' mean over the last 100 ms, over their pooled standard deviation, which no rescaling changes. Kept memory: median 0.829, 0.606 to 0.933. Separation: median 0.75, -0.01 to 1.84. The medians are the targets.
