@@ -204,13 +204,14 @@ def write_note(r: dict[str, Any]) -> None:
         f"On {h['sessions']} random-delay sessions, {h['cells']} session-and-delay cells, each "
         "session's error rate a + (1 - a) F(d), a its own share of errors no switch makes. "
         "Constant "
-        "hazard, F(d) = 1 - exp(-lambda d), against a decreasing hazard, F(d) = 1 - exp(-(lambda "
+        "hazard, F(d) = 1 - exp(-lambda d), against a Weibull hazard, F(d) = 1 - exp(-(lambda "
         "d)^k), nested at k = 1.",
         "",
         "| form | lambda per second | k | negative log-likelihood |",
         "|---|---|---|---|",
         f"| constant hazard | {h['constant']['lambda']:.4f} | 1 | {h['constant']['nll']:.2f} |",
-        f"| decreasing hazard | {h['decreasing']['lambda']:.4f} | {h['decreasing']['k']:.3f} "
+        f"| Weibull hazard, falling when k is below 1 and rising above it | "
+        f"{h['decreasing']['lambda']:.4f} | {h['decreasing']['k']:.3f} "
         f"({h['k_interval'][0]:.3f} to {h['k_interval'][1]:.3f}) | {h['decreasing']['nll']:.2f} |",
         "",
         f"The likelihood ratio is {h['lr']:.2f}, p = {h['p']:.3f} on one degree of freedom, "
