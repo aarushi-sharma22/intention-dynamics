@@ -142,13 +142,16 @@ def run(
     steps: int,
     rng: np.random.Generator,
     window: tuple[int, int] | None = None,
+    pull: Array | None = None,
 ) -> tuple[Array, Array | None]:
     """Euler at 1 ms from ``z0`` (m,) under each push ``velocity`` (K,) over the first
-    ``pulse_steps``, the same noise for every push, for ``steps``. The end positions (K, m), and
-    their mean over the steps ``window`` when given."""
+    ``pulse_steps``, with ``pull`` (K,), a rate toward the drift's ridge, over the same steps
+    when given (D-218), the same noise for every input, for ``steps``. The end positions (K, m),
+    and their mean over the steps ``window`` when given."""
     k = velocity.size
     z = np.broadcast_to(z0, (k, z0.size)).copy()
     v = velocity[:, None]
+    toward = None if pull is None else pull[:, None]
     width = drift.hi - drift.lo
     total = np.zeros_like(z) if window is not None else None
     scale = sigma * np.sqrt(DT_S)
@@ -157,6 +160,8 @@ def run(
         z += drift(z.ravel()).reshape(z.shape) * DT_S + kick
         if j < pulse_steps:
             z += v * DT_S
+            if toward is not None:
+                z -= toward * (z - drift.boundary) * DT_S
         # reflect at the range's ends, a triangle wave of period twice the range
         z = drift.lo + width - np.abs(np.mod(z - drift.lo, 2 * width) - width)
         if total is not None and window is not None and window[0] <= j < window[1]:
@@ -474,4 +479,100 @@ def pool_predict(
             for b, d in enumerate(draws)]  # fmt: skip
     out["fall"] = {"predicted": out["early"]["predicted"] - out["late"]["predicted"],
                    "interval": _ci(fall)}  # fmt: skip
+    return out
+
+
+# --- D-218: the input channel's two parameters, a signed push and a pull toward the ridge ------
+
+#: The grids the two-parameter form is read on: the signed push per second on a Full pulse at gain
+#: 1, and the pull's rate toward the ridge per second at gain 1, held at zero or above.
+FORM_PUSHES = np.concatenate([-np.geomspace(8.0, 0.02, 12), [0.0], np.geomspace(0.02, 8.0, 12)])
+FORM_PULLS = np.concatenate([[0.0], np.geomspace(0.05, 10.0, 11)])
+FORM_DRAWS = 20  # starts per trial, each cell pooling hundreds of trials
+
+
+def form_table(bundle: Bundle, drift: Drift, rng: np.random.Generator) -> Array:
+    """Each fit-half distractor trial's engine displacement in D-206's bin at every push and
+    pull of the grids, both scaled by the gain and the pulse's share, the mean over
+    ``FORM_DRAWS`` starts of the run with the pulse less the run without it, (trials, pushes,
+    pulls)."""
+    shape = (FORM_PUSHES.size, FORM_PULLS.size)
+    out = np.full((bundle.fit_codes.size, *shape), np.nan)
+    chain = step(bundle, drift)
+    pulse_steps = round(fk.PULSE_S / DT_S)
+    lag = round(LAG_S / DT_S)
+    width = round(BIN_S / DT_S)
+    push, pull = (g.ravel() for g in np.meshgrid(FORM_PUSHES, FORM_PULLS, indexing="ij"))
+    none = int(np.flatnonzero((push == 0) & (pull == 0))[0])
+    for code in range(1, len(CLASSES) + 1):
+        mine = np.flatnonzero(bundle.fit_codes == code)
+        if not mine.size:
+            continue
+        onset = onset_of(code)
+        post = posterior_at(bundle.fit[mine], chain, round(fk.ONSETS[onset] / BIN_S))
+        z0 = starts(post, bundle.grid, FORM_DRAWS, drift, rng)
+        scale = fk.gain_at(GAIN_RATIO, onset) * share_of(code, bundle.mini)
+        _, mean = run(
+            z0.ravel(), drift, bundle.sigma, push * scale, pulse_steps=pulse_steps,
+            steps=pulse_steps + lag + width, rng=rng,
+            window=(pulse_steps + lag, pulse_steps + lag + width), pull=pull * scale,
+        )  # fmt: skip
+        assert mean is not None
+        moved = (mean - mean[none]).reshape(*shape, mine.size, FORM_DRAWS).mean(axis=3)
+        out[mine] = np.moveaxis(moved, 2, 0)
+    return out
+
+
+def form_cells(table: Array, cell: npt.NDArray[np.int64], weight: Array) -> tuple[Array, Array]:
+    """Each cell's weighted count and its weighted mean engine displacement on the grids."""
+    onehot = np.eye(8)[cell] * weight[:, None]
+    n = onehot.sum(axis=0)
+    sums = np.einsum("tc,tij->cij", onehot, table)
+    return n, sums / np.maximum(n, 1e-12)[:, None, None]
+
+
+def best_form(
+    real: Array, table: Array, cell: npt.NDArray[np.int64], weight: Array | None = None
+) -> tuple[float, float]:
+    """The push and pull whose engine displacement fits the cells' mean real displacement by
+    least squares, every cell counted once (D-206), the engine's cell means interpolated between
+    grid points and the pull held at zero or above."""
+    from scipy.interpolate import RegularGridInterpolator  # noqa: PLC0415
+    from scipy.optimize import minimize  # noqa: PLC0415
+
+    w = np.ones(real.size) if weight is None else weight
+    n, got = form_cells(table, cell, w)
+    have = n > 0
+    want = np.bincount(cell, weights=w * real, minlength=8)[have] / n[have]
+    sse = ((got[have] - want[:, None, None]) ** 2).sum(axis=0)
+    i, j = np.unravel_index(int(np.argmin(sse)), sse.shape)
+    surface = RegularGridInterpolator((FORM_PUSHES, FORM_PULLS), np.moveaxis(got[have], 0, -1))
+
+    def loss(x: Array) -> float:
+        p = np.clip(x, [FORM_PUSHES[0], 0.0], [FORM_PUSHES[-1], FORM_PULLS[-1]])
+        return float(((surface(p)[0] - want) ** 2).sum())
+
+    res = minimize(loss, np.array([FORM_PUSHES[i], FORM_PULLS[j]]), method="Nelder-Mead",
+                   options={"xatol": 1e-5, "fatol": 1e-9, "maxiter": 2000})  # fmt: skip
+    x = np.clip(res.x, [FORM_PUSHES[0], 0.0], [FORM_PUSHES[-1], FORM_PULLS[-1]])
+    return float(x[0]), float(x[1])
+
+
+def form_cell_means(
+    real: Array, table: Array, cell: npt.NDArray[np.int64], push: float, pull: float
+) -> list[dict[str, Any]]:
+    """Each cell's trials, mean real displacement and the engine's at ``push`` and ``pull``."""
+    from scipy.interpolate import RegularGridInterpolator  # noqa: PLC0415
+
+    n, got = form_cells(table, cell, np.ones(real.size))
+    out = []
+    for c in range(8):
+        if not n[c]:
+            continue
+        at = RegularGridInterpolator((FORM_PUSHES, FORM_PULLS), got[c])(np.array([push, pull]))
+        onset, pulse = CLASSES[c // 2]
+        out.append({
+            "onset": onset, "pulse": pulse, "side": "right" if c % 2 else "left",
+            "trials": int(n[c]), "real": float(real[cell == c].mean()), "engine": float(at[0]),
+        })  # fmt: skip
     return out
