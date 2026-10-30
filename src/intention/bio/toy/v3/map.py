@@ -1,0 +1,297 @@
+"""The v3 toy twins of DANDI 000363 (D-205, D-206). Nothing here is a result about mice.
+
+One twin per session of the model-based set, the 23 VGAT sessions with a sigma (D-205), each from
+its row of the twins record (``scripts/bio/run_toy_v3_map.py twins``): its median units recording a
+trial, the undisturbed trials R was read on, its silenced trials by site, R, sigma and its units'
+split between the hemispheres. No processed file is read here.
+
+A twin's trial is 000363's: a 0.65 s sample and a 1.2 s delay, the light from the delay's start for
+0.5 s at full power with no ramp, since the files store no trace (T-M02). Its truths are Chen's
+fitted store as two_wells (D-183), each trial held at its instructed side's stable point through
+the sample and read at the unstable point between the wells (``fk.ball``, ``fk.sides``), and
+single_well, cue_driven and line as the controls, the toy's landscapes, with the realistic toy's
+cue (D-199, D-201).
+
+The light acts as v2's variant A on the same trials and noise: the ball is pushed by a constant
+force per site, its sign free, positive toward the right lick (D-206), and the recorded cells on
+the silenced side or sides are suppressed to 10% of their rate while it is on (``ss.counts``). The
+decode is the nuisance table's, as the v2 toy decodes, with emissions for the grid filter.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+
+from intention.bio.data.registry import REPO_ROOT
+from intention.bio.toy import cells as toy_cells
+from intention.bio.toy import score
+from intention.bio.toy.config import ToyConfig
+from intention.bio.toy.landscapes import Landscape, make
+from intention.bio.toy.routes import projection, shared
+from intention.bio.toy.v2 import finkelstein as fk
+from intention.bio.toy.v2 import session as ss
+from intention.bio.toy.v2.twins import Twin
+
+Array = npt.NDArray[np.float64]
+TWINS = REPO_ROOT / "reports" / "toy" / "runs" / "toy_v3_map_twins.json.gz"
+TIMING = ss.Timing(0.65, 1.2, 0.0, 0.5, 0.0)
+TRUTHS = ("two_wells", "single_well", "cue_driven", "line")
+SITES = ("left", "right", "both")
+TASK = "000363, early light"
+#: The bin after light off whose displacement the push matches, 100 ms after it, once the left-ALM
+#: transient has passed (D-206).
+PUSH_LAG_BINS = 2
+FLAGGED = ("sub-440959_ses-20190223T173853",)  # D-205, the ratio flag
+
+
+def config() -> ToyConfig:
+    return fk.config()
+
+
+def landscape(name: str, cfg: ToyConfig) -> Landscape:
+    """Chen's fitted store for two_wells (D-183), the toy's landscape for each control."""
+    return fk.store_at(1.0) if name == "two_wells" else make(name, cfg)
+
+
+def load(path: Path = TWINS) -> list[Twin]:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        rows = json.load(fh)["twins"]
+    return [
+        Twin(
+            session=r["session"],
+            task=TASK,
+            units=int(r["units"]),
+            left_share=float(r["left_share"]),
+            undisturbed=int(r["undisturbed"]),
+            silenced={s: int(r["silenced"][s]) for s in SITES},
+            R=float(r["R"]),
+            sigma=float(r["sigma"]),
+            onset_s=TIMING.onset_s,
+            full_s=TIMING.full_s,
+            ramp_s=TIMING.ramp_s,
+            training=int(r["training"]),
+            k_net=float(r["k_net"]),
+            sample_s=TIMING.sample_s,
+            delay_s=TIMING.delay_s,
+        )
+        for r in rows
+    ]
+
+
+def push_of(force: dict[str, float]) -> ss.Push:
+    """The constant force per site of D-206, with no pull toward zero."""
+    return ss.Push(collapse={s: 0.0 for s in SITES}, force={s: float(force[s]) for s in SITES})
+
+
+def seeds(twin: Twin) -> dict[str, int]:
+    return {tag: ss.seed_of(twin.session, "v3 map", tag) for tag in ss.TAGS}
+
+
+def subset(cells: toy_cells.Cells, keep: npt.NDArray[np.int64]) -> toy_cells.Cells:
+    """The cells ``keep`` of a twin's cells, every parameter cut alike."""
+    return replace(
+        cells,
+        shape=cells.shape[keep],
+        fs=cells.fs[keep],
+        baseline_hz=cells.baseline_hz[keep],
+        depth=cells.depth[keep],
+        sign=cells.sign[keep],
+        slope=cells.slope[keep],
+        midpoint=cells.midpoint[keep],
+        centre=cells.centre[keep],
+        width=cells.width[keep],
+    )
+
+
+# --- the knob ---------------------------------------------------------------------------------
+
+
+def knob_for(twin: Twin, land: Landscape, cfg: ToyConfig) -> dict[str, Any]:
+    """The knob that brings the twin's undisturbed R nearest its session's R, as v2's
+    ``ss.knob_for`` finds it, on 000363's trial and with Chen's store held at its wells."""
+    sd = seeds(twin)
+    side, site = ss.layout(twin, sd["layout"], {})
+    z = fk.ball(land, TIMING, side, site, twin.sigma, push=None, seed=sd["ball"], config=cfg)
+    cells = ss.draw(cfg, twin.units, sd["cells"])
+    left = ss.hemispheres(twin.units, twin.left_share)
+    correct = fk.sides(land, z[:, -1]) == side
+    readings: dict[float, dict[str, Any] | None] = {}
+
+    def measure(value: float) -> float | None:
+        base = ss.counts(ss.knob(cells, value), z, left, site, TIMING.light())
+        dec = ss.decode(base, side, correct, np.zeros(side.size, dtype=bool), go=TIMING.go,
+                        split_seed=sd["training"])  # fmt: skip
+        if isinstance(dec, str):
+            readings[value] = None
+            return None
+        got = ss.reading(dec)
+        if not (np.isfinite(got["R"]) and got["R"] > 0):
+            readings[value] = None
+            return None
+        readings[value] = got | {"training": int(dec.train.size), "correct": float(correct.mean())}
+        return float(got["R"])
+
+    lam, reached, tried = ss.calibrate(measure, twin.R)
+    return {"lam": lam, "R": reached, "tried": tried, "reading": readings.get(lam)}
+
+
+# --- a built session ------------------------------------------------------------------------
+
+
+@dataclass
+class Built:
+    """One twin's session on one truth: its trials, the ball binned like the decode, the side
+    each ball ends on, the decode with emissions, the reading and the halves of its silenced
+    trials."""
+
+    twin: str
+    truth: str
+    side: npt.NDArray[np.int8]
+    site: npt.NDArray[np.int8]
+    lam: float
+    z_true: Array
+    lick: npt.NDArray[np.int8]
+    decoded: ss.Decoded | str
+    reading: dict[str, Any]
+    halves: dict[str, npt.NDArray[np.int64]]
+
+
+def build(
+    twin: Twin,
+    truth: str,
+    land: Landscape,
+    cfg: ToyConfig,
+    push: ss.Push,
+    *,
+    lam: float,
+    units: int | None = None,
+    emissions: bool = True,
+) -> Built:
+    """The twin's session on ``truth`` under ``push`` at knob ``lam``. With ``units`` the
+    calibrated cells are cut at random down to that count, the same draw at every truth."""
+    sd = seeds(twin)
+    side, site = ss.layout(twin, sd["layout"])
+    z = fk.ball(land, TIMING, side, site, twin.sigma, push=push, seed=sd["ball"], config=cfg)
+    lick = fk.sides(land, z[:, -1])
+    correct = lick == side
+    cells = ss.knob(ss.draw(cfg, twin.units, sd["cells"]), lam)
+    left = ss.hemispheres(twin.units, twin.left_share)
+    if units is not None and units < twin.units:
+        keep = np.sort(
+            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", units)).choice(
+                twin.units, size=units, replace=False
+            )
+        )
+        cells, left = subset(cells, keep), left[keep]
+    base = ss.counts(cells, z, left, site, TIMING.light())
+    dec = ss.decode(base, side, correct, site > 0, go=TIMING.go, split_seed=sd["training"],
+                    emissions=emissions)  # fmt: skip
+    return Built(
+        twin=twin.session,
+        truth=truth,
+        side=side,
+        site=site,
+        lam=float(lam),
+        z_true=score.binned_truth(z, ss.SETTINGS.bin_s, ss.DT_S),
+        lick=lick,
+        decoded=dec,
+        reading=ss.reading(dec) if not isinstance(dec, str) else {},
+        halves=ss.halves(side, site, sd["halves"]),
+    )
+
+
+def off_col(dec: ss.Decoded) -> int:
+    """The first 50 ms bin that starts at or after light off."""
+    return int(np.flatnonzero(dec.starts >= TIMING.light().off_s - 1e-9)[0])
+
+
+def displacement(built: list[Built], lag: int = PUSH_LAG_BINS) -> dict[str, dict[str, Any]]:
+    """The fit half's decoded displacement ``lag`` bins after light off, per site and instructed
+    side, the silenced trials' mean less the undisturbed drift trials' mean in the same bin,
+    pooled over the twins as the real displacement is (D-206)."""
+    sil: dict[str, list[float]] = {}
+    ref: dict[str, list[float]] = {}
+    for b in built:
+        dec = b.decoded
+        if isinstance(dec, str):
+            continue
+        col = off_col(dec) + lag
+        fit = b.halves["fit"]
+        for name, code in ss.SITE_CODES.items():
+            for sd, label in ((1, "right"), (-1, "left")):
+                key = f"alm_{name} {label}"
+                rows = fit[(b.site[fit] == code) & (b.side[fit] == sd)]
+                sil.setdefault(key, []).extend(dec.z[rows, col].tolist())
+                drift = dec.drift_trials[b.side[dec.drift_trials] == sd]
+                ref.setdefault(key, []).extend(dec.z[drift, col].tolist())
+    return {
+        k: {"trials": len(sil[k]), "shift": float(np.mean(sil[k]) - np.mean(ref[k]))} for k in sil
+    }
+
+
+# --- the grid filter's trials ---------------------------------------------------------------
+
+
+def paths(b: Built) -> shared.Paths | str:
+    """The shared fit's view of a built session, for the range and the starting shapes."""
+    dec = b.decoded
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    return shared.Paths(
+        name=b.twin, z=dec.z, side=b.side, drift_trials=dec.drift_trials,
+        fit_rows=b.halves["fit"], score_rows=b.halves["score"], off=TIMING.light().off_s,
+        starts=dec.starts, window=dec.window, go=dec.go, sigma=float(lags["sigma"]),
+        R=float(lags["intercept"]) / 2,
+    )  # fmt: skip
+
+
+def filter_trials(b: Built, half: str) -> Any:
+    """The session's trials for the grid filter: for ``fit``, the fit half's recovery phases from
+    light off to the go cue and the undisturbed drift trials' last 600 ms of the delay, as v2's
+    full filter fits them (D-145), and for ``score``, the score half's bins in the last 600 ms of
+    the delay, all after light off here. A string names what failed."""
+    from intention.bio.toy.routes import filtered  # noqa: PLC0415
+    from intention.bio.toy.v2 import finkelstein_path as fp  # noqa: PLC0415
+
+    dec = b.decoded
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    assert dec.loglik is not None and dec.grid is not None
+    grid, loglik = fp.ascending(dec.grid, dec.loglik)
+    off = TIMING.light().off_s
+    window_cols = np.flatnonzero(dec.window)
+    if half == "fit":
+        recovery = np.flatnonzero(
+            (dec.starts >= off - 1e-9) & (dec.starts + ss.SETTINGS.bin_s <= dec.go + 1e-9)
+        )
+        rows = b.halves["fit"]
+        groups = [
+            (loglik[np.ix_(rows, recovery)], b.side[rows]),
+            (loglik[np.ix_(dec.drift_trials, window_cols)], b.side[dec.drift_trials]),
+        ]
+    else:
+        rows = b.halves["score"]
+        groups = [(loglik[np.ix_(rows, window_cols)], b.side[rows])]
+    return filtered.Trials(b.twin, grid, float(lags["sigma"]), groups)
+
+
+def start(p: list[shared.Paths]) -> tuple[dict[str, Any], projection.Fit]:
+    """The shared fit on the twins' pairs at full weight, whose range, binned pairs and models
+    start the filter's fits, as v2's stage 4 starts them."""
+    from intention.bio.toy.routes import filtered  # noqa: PLC0415
+
+    fit = shared.fit(p, 1.0)
+    return filtered.models_of(fit), fit
