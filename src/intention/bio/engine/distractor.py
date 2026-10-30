@@ -491,11 +491,17 @@ FORM_PULLS = np.concatenate([[0.0], np.geomspace(0.05, 10.0, 11)])
 FORM_DRAWS = 20  # starts per trial, each cell pooling hundreds of trials
 
 
-def form_table(bundle: Bundle, drift: Drift, rng: np.random.Generator) -> Array:
+def form_table(
+    bundle: Bundle,
+    drift: Drift,
+    rng: np.random.Generator,
+    stable: tuple[float, float] | None = None,
+) -> Array:
     """Each fit-half distractor trial's engine displacement in D-206's bin at every push and
     pull of the grids, both scaled by the gain and the pulse's share, the mean over
     ``FORM_DRAWS`` starts of the run with the pulse less the run without it, (trials, pushes,
-    pulls)."""
+    pulls). With ``stable``, the left and right stable points, each trial starts at its
+    instructed side's in place of its posterior (D-220)."""
     shape = (FORM_PUSHES.size, FORM_PULLS.size)
     out = np.full((bundle.fit_codes.size, *shape), np.nan)
     chain = step(bundle, drift)
@@ -509,8 +515,12 @@ def form_table(bundle: Bundle, drift: Drift, rng: np.random.Generator) -> Array:
         if not mine.size:
             continue
         onset = onset_of(code)
-        post = posterior_at(bundle.fit[mine], chain, round(fk.ONSETS[onset] / BIN_S))
-        z0 = starts(post, bundle.grid, FORM_DRAWS, drift, rng)
+        if stable is None:
+            post = posterior_at(bundle.fit[mine], chain, round(fk.ONSETS[onset] / BIN_S))
+            z0 = starts(post, bundle.grid, FORM_DRAWS, drift, rng)
+        else:  # each trial at its instructed side's stable point (D-220)
+            at = np.where(bundle.fit_side[mine] == 1, stable[1], stable[0])
+            z0 = np.repeat(at[:, None], FORM_DRAWS, axis=1)
         scale = fk.gain_at(GAIN_RATIO, onset) * share_of(code, bundle.mini)
         _, mean = run(
             z0.ravel(), drift, bundle.sigma, push * scale, pulse_steps=pulse_steps,

@@ -12,9 +12,14 @@ D-169 and D-215 resampled them. Positions only, and no score-half trial is read.
 
 Writes reports/bio/engine/input_form.md and reports/bio/engine/runs/input_form.json.gz, the
 engine's cell means on the grid and not each trial's table, which would pass the repository's
-size limit.
+size limit. That first run, D-219's, left every lick-left cell with the wrong sign, since the
+posterior starts at the onset sit left of the ridge on both instructed sides. With ``--stable``
+each trial starts at its instructed side's stable point, -1.51 or +1.49, the cross-lab
+prediction's second variant (D-169, D-220), and the outputs are input_form_stable.md and its run
+file.
 
     caffeinate -i uv run python scripts/bio/engine_input_form.py
+    caffeinate -i uv run python scripts/bio/engine_input_form.py --stable
 """
 
 from __future__ import annotations
@@ -60,7 +65,8 @@ def drift() -> dx.Drift:
     return dx.Drift.tabulate(lambda z: store.drift(z, 0), float(lo), float(hi), ridge)
 
 
-def one(sid: str) -> dict[str, Any]:
+def one(job: tuple[str, bool]) -> dict[str, Any]:
+    sid, stable_starts = job
     s = read_session(PROCESSED_ROOT / d215.DATASET / f"{sid}.npz")
     latency = next(
         r.get("lick_latency_s") for r in _gz(NUISANCE)["sessions"] if r["session"] == sid
@@ -71,13 +77,19 @@ def one(sid: str) -> dict[str, Any]:
     if isinstance(b, str):
         return {"session": sid, "failure": b}
     rng = np.random.default_rng(reading.seed_of(d215.DATASET, sid, "d219 form"))
+    stable = None
+    if stable_starts:
+        left, _, right = crosslab.ridge(_gz(CHEN_FIT))
+        stable = (left, right)
     return {
         "session": sid, "failure": "", "codes": b.fit_codes, "side": b.fit_side,
-        "real": b.fit_displacement, "table": dx.form_table(b, drift(), rng),
+        "real": b.fit_displacement, "table": dx.form_table(b, drift(), rng, stable),
     }  # fmt: skip
 
 
 def main() -> int:
+    stable = "--stable" in sys.argv[1:]
+    name = "input_form_stable" if stable else "input_form"
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -88,7 +100,7 @@ def main() -> int:
     started = time.time()
     sids = [s["session"] for s in _gz(FINKELSTEIN_FIT)["sessions"] if not s["failure"]]
     with ProcessPoolExecutor(max_workers=3) as pool:
-        got = list(pool.map(one, sids))
+        got = list(pool.map(one, [(s, stable) for s in sids]))
     ok = [g for g in got if not g["failure"]]
     real = np.concatenate([g["real"] for g in ok])
     table = np.concatenate([g["table"] for g in ok])
@@ -110,6 +122,7 @@ def main() -> int:
     _, means = dx.form_cells(table, cell, np.ones(n))
     record = {
         "commit": commit,
+        "starts": "stable points" if stable else "posterior",
         "seconds": round(time.time() - started, 1),
         "sessions": len(ok),
         "trials": int(n),
@@ -124,24 +137,34 @@ def main() -> int:
         "cell_means_on_grid": np.round(means, 5).tolist(),
     }
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT / "runs" / "input_form.json.gz", "wt", encoding="utf-8") as fh:
+    with gzip.open(OUT / "runs" / f"{name}.json.gz", "wt", encoding="utf-8") as fh:
         fh.write(json.dumps(record) + "\n")
-    write_note(record)
+    write_note(record, name)
     return 0
 
 
-def write_note(r: dict[str, Any]) -> None:
+def write_note(r: dict[str, Any], name: str) -> None:
+    stable = r["starts"] == "stable points"
     push_only = _gz(PUSH)["pooled"]
     signed = {(c["onset"], c["pulse"], c["side"]): c["engine"] for c in push_only["cells"]}
+    starts = (
+        "Each trial starts at its instructed side's stable point, -1.51 or +1.49, the cross-lab "
+        "prediction's second variant (D-169, D-220), since through the posterior starts of the "
+        "first run, `input_form.md`, both sides sit left of the ridge at the onset."
+        if stable
+        else "Each trial starts from draws of its own posterior at its pulse's onset."
+    )
     lines = [
-        "# The input channel's push and pull on Finkelstein's fit half (D-218, D-219)",
+        "# The input channel's push and pull on Finkelstein's fit half (D-218, D-219"
+        + (", D-220)" if stable else ")"),
         "",
         f"Built by `scripts/bio/engine_input_form.py` at {r['commit'][:7]} in {r['seconds']:.0f} "
         f"s, on {r['trials']:,} fit-half distractor trials in {r['sessions']} sessions, positions "
         "only, with D-215's engine and bundles. The push is per second on a Full pulse at gain 1, "
         "and the pull is a rate toward the ridge at -0.257 per second at gain 1, both scaled by "
         "the gain falling to 1/10 and by a Mini pulse's share. Fitted jointly to the eight cells' "
-        "mean displacements, every cell counted once, with 1,000 refits on resampled trials.",
+        "mean displacements, every cell counted once, with 1,000 refits on resampled trials. "
+        + starts,
         "",
         f"The push is {r['push']:+.3f} per second ({r['push_interval'][0]:+.3f} to "
         f"{r['push_interval'][1]:+.3f}), and the pull {r['pull']:.3f} per second "
@@ -159,7 +182,7 @@ def write_note(r: dict[str, Any]) -> None:
         f"Sessions without a bundle: {r['failed'] or 'none'}.",
         "",
     ]
-    (OUT / "input_form.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"{name}.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[4:]))
 
 
