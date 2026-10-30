@@ -198,18 +198,14 @@ timings in the same animals, read through a coordinate that holds the plan on er
 |---|---|---|---|---|---|
 | depth | schedule within the delay | static | none | D-198, D-185, D-186 | E |
 
-The reason from the depth checks: across a two-second hold neither Chen nor Inagaki shows a
-deepening the instrument can measure. Inagaki's error rate rises 2.72 points per second of delay
-(1.69 to 3.61), against 2.38 (1.85 to 3.30) that a static store at Chen's lifetime predicts, and on
-Chen the spread of the filtered positions grows through the delay, +0.737 per second on lick-left
-trials and +0.700 on lick-right (D-198). On Finkelstein's toy twins no deepening of Chen's store
-gives the early-over-late fall, and a deepening truth is not detectable through the distractor
-trials, depth over neither +1.1 (-35.4 to +34.6) (D-185, D-186). Finkelstein's own fit half gave
-the unconstrained depth form a ratio of 1.479 and +12.4 over neither on the fit half, a fit
-difference and not a held-out margin, through the weak coordinate (`fit_note.md` at c6c35af). The
-decisive experiment: graded silencing at several powers with the light off and half a second of
-delay remaining, graded input perturbations at several timings in the same animals, delays of
-several seconds, at Neuropixels resolution.
+Undecided (D-226). The engine runs static depth, grade E, while the question is open. Inagaki's
+errors rise 1.83 points per second within session (0.88 to 2.75) against 5.46 (4.56 to 6.30) from a
+static store in the engine (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts. On Chen the spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and +0.700 on lick-right, which a deepening store would pull in, though that reading passes through the decoder (D-197). On Finkelstein's toy twins no deepening of
+Chen's store gives the early-over-late fall, and a deepening truth is not detectable through the
+distractor trials, depth over neither +1.1 (-35.4 to +34.6) (D-185, D-186). The decisive
+experiment: graded silencing at several powers with the light off and half a second of delay
+remaining, graded input perturbations at several timings in the same animals, delays of several
+seconds, at Neuropixels resolution.
 
 ## Recovery and the two hemispheres
 

@@ -176,19 +176,16 @@ falls 0.6 points and the gate form's margin is -0.7 (-4.2 to +1.9), so the gate 
 underpowered on this dataset through this instrument and its preregistration was not tagged
 (D-190, D-196). The gate stays grade D. What would measure it is in the last section but one.
 
-## Depth's unobservability
+## Depth, undecided
 
-The law's depth schedule, deeper later, could not be measured. On the toy, deepening Chen's store
+The law's depth schedule, deeper later, is undecided (D-226). On the toy, deepening Chen's store
 tenfold over the delay leaves the distractor flips where they were and the path test cannot see
 it, depth over neither +1.1 (-35.4 to +34.6), because the store's pull is weak where the plan
 sits: its wells relax with time constants of 0.68 and 0.73 s and its drift between them is at most
-0.52 per second (D-185, D-186, `reports/toy/toy_finkelstein_store_sweep.md`). On the mice, two exploratory checks show no measurable deepening
-across a hold of about two seconds: Inagaki's errors rise with delay at the slope a static store
-predicts, and on Chen the spread of the filtered positions grows through the delay, +0.737 per
-second on lick-left trials and +0.700 on lick-right, where a deepening store would pull it in
-(D-197, D-198). The engine holds depth static, grade E. The place where depth is set and measured
-directly is the language model, where the landscape's depth is a quantity the experiment
-controls. That is a proposal, recorded with D-198.
+0.52 per second (D-185, D-186, `reports/toy/toy_finkelstein_store_sweep.md`). On the mice,
+Inagaki's errors rise 1.83 points per second within session (0.88 to 2.75), about a third of the
+5.46 a static store in the engine predicts (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts. On Chen the spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and +0.700 on lick-right, which a deepening store would pull in, though that reading passes through the decoder (D-197). The engine holds depth static,
+grade E, until the two computations of D-226 say which the data support.
 
 ## The identifiability rule
 
