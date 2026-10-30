@@ -654,9 +654,15 @@ function showProduction() {
 
 // --- wiring -----------------------------------------------------------------------------------
 
+const DATASET_OF = { chen: "chen2021", inagaki: "inagaki2019", finkelstein: "finkelstein2021", map2024: "map2024" }
+
 function presetRun(preset) {
   const s = preset.samples
-  if (!s.length) return null
+  if (!s.length) {
+    // a refused preset: the store alone, no runs
+    const ds = DATASET_OF[preset.name.split("_")[0]]
+    return { times: [0], sets: [], used: {}, delay: LOAD[`timing.${ds}`].value.delay, latency: LOAD[`read.latency.${ds}`].value, pulses: [], direct: null }
+  }
   const first = s[0]
   const ds = first.dataset
   const delay = first.delay ?? LOAD[`timing.${ds}`].value.delay
