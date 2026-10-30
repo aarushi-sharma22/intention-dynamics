@@ -18,3 +18,18 @@ On the fit half, positions only, 4,168 distractor trials in 49 sessions. F, the 
 | late | Mini | right | 409 | -0.203 | -0.066 |
 
 Sessions without a bundle: none.
+
+## The light-off gate, at 20da09f
+
+On the plain lick-left drift trials of 49 sessions, no pulse. The observed right-lick share over their 1,727 plain lick-left trials with a response is 15.7%.
+
+| starts drawn at | predicted | 95% interval | holds the observed share |
+|---|---|---|---|
+| the early onset's time | 33.4% | 27.8% to 39.2% | no |
+| the late onset's time | 28.2% | 23.2% to 33.5% | no |
+
+The gate fails, so the row reads not a prediction, with this table as the reason, and the prediction does not run.
+
+## The width, on the toy, at 9cb4247
+
+W, twice the gap between the gate engine and the constant-gain engine on the toy twins at this dataset's size and push: early 1.4 points, late 1.2 points (`reports/toy/toy_finkelstein_d215_width.md`).
