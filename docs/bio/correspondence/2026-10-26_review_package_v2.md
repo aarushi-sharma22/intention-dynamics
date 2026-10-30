@@ -8,17 +8,22 @@ and sections are added as it is built.
 The lifetime on Chen's fitted store, exploratory: 27.7 s, 95% interval 19.5 to 36.0 s, median
 12.0 s, over 57 sessions, with the one session the registered ratio flag marks set aside, and no
 session's median at the 600 s cap, so the figures are exact (#177,
-`reports/bio/chen_fit/exploratory_lifetime.md`).
+`reports/bio/chen_fit/exploratory_lifetime.md`). Open: which lifetime behaviour supports, the
+lifetime of the shared-landscape fit or the sessions' own lifetimes pooled, to be settled by
+computing the error slope from the shared-landscape fit's lifetime directly (D-223).
 
-The lifetime carried across datasets, exploratory (D-197, D-198). A static store with that lifetime
-predicts that the share of trials switched by the end of a delay d is 1 - 2^(-d / 27.7), 2.5% after
-1 s. Over Inagaki's 34 random-delay sessions, whose undisturbed trials run at delays from 0.3 to
-5.0 s, a least-squares line through the predicted shares at their delays, weighted by their trials,
-rises 2.38 points per second, 1.85 to 3.30 over the lifetime's interval. The mice's error rate
-rises 2.72 points per second pooled over sessions, 95% interval 1.69 to 3.61, and 1.83 within
-session, 0.88 to 2.75, against the prediction's 2.38 taken the same way, 1.85 to 3.31
-(`reports/bio/exploratory_delay_errors.md`). The prediction lies inside both observed intervals.
-The level is offset: at 0.3 s the mice err on 16.8% of trials against 0.7% predicted, since the
+The lifetime carried across datasets, exploratory (D-197, D-198, D-221). Over Inagaki's 34
+random-delay sessions, whose undisturbed trials run at delays from 0.3 to 5.0 s, the mice's error
+rate rises 1.83 points per second within session, 0.88 to 2.75, and 2.72 pooled over sessions, 1.69
+to 3.61 (`reports/bio/exploratory_delay_errors.md`). The engine, Chen's store run at each Chen
+session's sigma in turn and read at the ridge at each delay, predicts 5.46 within session, 4.56 to
+6.30 over resamples of Chen's sessions, a miss with the prediction above
+(`reports/bio/engine/row1_reconcile.md`, D-221). The figure first given here, 2.38, came from the
+mean lifetime, 1 - 2^(-d / 27.7), which understates a pooled error rate: averaging the sessions'
+switched shares weights the fast sessions, whose lifetimes have a harmonic mean of 6.5 s against the
+arithmetic 27.7 s. From each session's own lifetime pooled the same way the slope is 6.90, 5.39 to
+8.61, and the engine sits below that because a ball that crossed the ridge can come back. The level
+is offset too: at 0.3 s the mice err on 16.8% of trials against 3.8% from the engine, since the
 store predicts switches only, and errors made for other reasons set the level, as the decomposition
 in the Finkelstein draft's Known limits proposes (D-196).
 
