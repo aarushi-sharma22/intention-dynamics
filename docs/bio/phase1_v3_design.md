@@ -222,6 +222,11 @@ Steps 1 to 3 are done. Neither first scout said yes, and D-201 adds two more bef
 Mesoscale Activity Map, DANDI 000363, by streaming only, and one ALM session of Gao 2018 from
 CRCNS alm-4 for the pooled cerebellar-push test. Guo 2017 is parked with its note.
 
+Gao 2018 was parked with its listing (D-202), and 000363 became v3's main dataset (D-203). The toy
+on its twins ran (section 10), and v3 on 000363's early-light set closed as not registrable when
+D-210's replication failed (D-211). The late-light set is not scouted further now. No v3 draft is
+written, since no test is registrable on any dataset in the claims table (section 11).
+
 ## 9. Rulings on the open items
 
 Items 1 to 4 were ruled on 29 October (D-200).
@@ -287,7 +292,25 @@ registered (`reports/toy/runs/toy_v3_map_replication.json.gz`). This section sta
 and the claims table's cell for Claim A on 000363 reads that 000363's early-light set cannot carry
 Claim A through this instrument: it cannot distinguish the store from a persistent flat landscape.
 
-### A proposal on identifiability
+## 11. The claims table
+
+Every dataset touched, each claim's cell marked registered, exploratory or not testable, with its
+result and where it is recorded (D-211). Registered means a test frozen before scoring. Exploratory
+means a reading made after scoring or outside any registered test, reported as such. Not testable
+means the data or the instrument cannot carry the claim, with the reason.
+
+| dataset | A, more than one resting state | B, the state follows the plan | C, push flips or recovers | D, errors grow at the lifetime's rate |
+|---|---|---|---|---|
+| Inagaki 2019 | Registered, v1, failed: the store over single_well -107.6 (-161.3 to -61.9) (D-131). Bimodality, a registered descriptive secondary, 0.197 | Exploratory only, none run: no reversed task, and the error trials' endpoints not read | Registered descriptive secondaries of v1: switching on 483 scored trials and the recovery endpoint, 0.199 s at 0.2 mW on the fit half. Exploratory: the cross-lab prediction from Chen failed its light-off gate with posterior starts (D-169) | Exploratory confirmation: the within-session slope 1.83 points per second (0.88 to 2.75) against 2.38 (1.85 to 3.31) from Chen's lifetime (D-198, D-200) |
+| Chen 2021 | Registered, v2, the composite failed. Its clauses as registered before scoring: the store over single_well 155.9 (47.2 to 264.3), clear of zero, and against cue_driven 5.4 (-115.2 to 117.9) with three stable points, the every-rival clause and the exact count, which D-211 records as design faults (D-165). Bimodality, descriptive, 0.175 | Registered before scoring, descriptive with no pass rule: the reversed-task secondary, lick-indexed over cue-indexed 957.9 (687.6 to 1,316.7) on 54 sessions (D-160, D-165). Exploratory: 59.1% (55.9% to 62.4%) of plain error trials end on the lick's side (D-196) | Registered descriptive secondary: the recovery endpoint on the fit half, 0.407, 0.310 and 0.505 s at left, right and both ALM. Exploratory: v3's development readings (section 6) | Not testable: one delay. Its lifetime, 27.7 s (19.5 to 36.0), exploratory, carries D to Inagaki (#177) |
+| Finkelstein 2021 | Not testable here: the draft was not tagged (D-196) | Exploratory: 57.2% (50.4% to 63.8%) of 493 plain error trials end on the lick's side (D-194) | Not testable through this instrument: the gate test is underpowered at the real push (D-190, D-196) | Not testable: one delay |
+| Li 2016 | Not testable for a position-based test: 101 trials with 40 or more units, in one session. Its behaviour is a yardstick (D-141) | Not testable, as for A | Not testable, as for A | Not testable: one delay |
+| Guo 2017 | Not testable now: the light covers the whole delay, and the dataset is parked (D-201) | Not tested, parked: the pooled test is possible in form once its bias direction is settled | Not testable for recovery, the light ending at the go cue, and the flip share not read, parked | Not testable: one delay a session |
+| Gao 2018 | Not testable now: its ALM sessions sit only in archives, and alm-4 is left alone (D-202) | Not testable now, as for A | Not testable now, as for A | Not testable: one delay |
+| 000363, early light | Not testable through this instrument: no test separated two wells from persistent starting points on its twins, and the one intermediate condition failed its replication (D-210, D-211) | Not testable through this instrument: no reversed task for B1, and B2 had no power on the twins (section 10) | Not testable through this instrument: C1's shift did not separate on the twins, and C2 was not run, its engine being A1's fit (D-207, D-211) | Not testable: one delay |
+| 000363, late light | Not tested: the set is not scouted further now (D-211) | Not tested, as for A | Not tested, as for A | Not testable: one delay |
+
+## 12. Identifiability, a proposal
 
 A proposal, not a finding (D-210). Two wells are distinguishable from persistent starting points
 only through a push whose displacement is intermediate, one that leaves the trials near the hill
