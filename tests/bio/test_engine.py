@@ -56,7 +56,7 @@ def test_runs_start_at_the_instructed_stable_point_and_keep_their_paths() -> Non
     out = run_trial(TrialSpec("chen2021", "left"), 20, keep_paths=True)
     assert out.paths is not None
     assert np.allclose(out.paths[:, 0], p.get("store.left"), atol=1e-6)
-    assert out.used["store.left"] == "B" and out.used["depth.schedule"] == "E"
+    assert out.used["store.left"] == "B" and out.used["depth.schedule"] == "B"
 
 
 def test_the_same_seed_gives_the_same_runs() -> None:

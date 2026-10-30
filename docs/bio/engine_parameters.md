@@ -277,7 +277,7 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `store.ridge` | `-0.257` | B | store, the hill |
 | `store.right` | `1.491` | B | store, right stable point |
 | `store.range` | `[-5.1816, 4.0408]` | B | store, range, where the ball reflects |
-| `depth.schedule` | `"static"` | E | depth, schedule within the delay |
+| `depth.schedule` | `"static"` | B | depth, schedule within the delay, static by the curve's shape (D-226) |
 | `noise.chen2021` | `{"record": "reports/bio/chen_fit/runs/chen_fit.json.gz", "median": 1.04}` | B | noise, Chen 2021 |
 | `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
 | `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |
