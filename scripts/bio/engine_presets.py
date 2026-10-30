@@ -25,7 +25,7 @@ import numpy as np
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.engine import PRESETS, Parameters, Refusal, run_preset, run_trial
-from intention.bio.engine.trial import _store
+from intention.bio.engine.trial import _store, sigmas
 
 OUT = REPO_ROOT / "reports" / "engine"
 PRODUCTION = REPO_ROOT / "reports" / "bio" / "engine" / "runs" / "production_readout.json.gz"
@@ -76,8 +76,13 @@ def exports(p: Parameters) -> dict[str, Any]:
     ]
     keep = ("times_s", "sample_s", "left", "right", "half", "ninety", "final_gap")
     production = {ds: {k: r["production"][k] for k in keep} for ds, r in prod.items()}
+    noise = {
+        k.split(".", 1)[1]: list(sigmas(k.split(".", 1)[1], r.value["record"]))
+        for k, r in p.rows.items()
+        if k.startswith("noise.")
+    }
     return {"store": store, "load_list": load, "parameters": params, "predictions": preds,
-            "production": production}  # fmt: skip
+            "production": production, "sigmas": noise}  # fmt: skip
 
 
 def samples(preset: Any, p: Parameters) -> list[dict[str, Any]]:
