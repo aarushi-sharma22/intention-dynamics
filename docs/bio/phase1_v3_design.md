@@ -54,7 +54,7 @@ By Aarushi's answer, a registered v3 test scores only on data no test has scored
 | Finkelstein 2021 | The lock was built (D-188) and the draft was not tagged (D-196). Its fit half and its plain trials were read, the plain error trials among them (D-194). Its score half of distractor trials has never been read. | its score half may be scored |
 | Guo 2017 | one session's outcomes, by its scout | parked with its note, model-based no and pooled not yet (D-201, `docs/bio/scouting_guo2017.md`) |
 | Gao 2018 | alm-4's file list, no session | parked: its ALM sessions sit only in archives of 4.8 to 7.4 GB, and alm-4 is left alone until the claims table shows a hole the cerebellar push would fill. Model-based no, pooled not yet (D-202, `docs/bio/scouting_gao2018.md`) |
-| Chen et al. 2024, the Mesoscale Activity Map | one session's outcomes and ALM spikes, by its scout, and the light events of the other 173 files | scouted by streaming (D-201, `docs/bio/scouting_chen2024_map.md`). Its mice are SC011 to SC067 at Janelia, and no session matched one of Chen 2021's BAYLORGC sessions from Nuo Li's lab. Model-based not yet, pooled yes. The scouted session belongs to the fit half by rule |
+| Chen et al. 2024, the Mesoscale Activity Map | the trials tables of all 174 files for the lock, and the 46 early-light sessions' fit halves, outcomes of the undisturbed fit half only | v3's main dataset (D-203), locked (D-204). By the toy on its twins (section 10), its early-light set cannot carry Claim A through this instrument (D-210). Its late set waits for its own spike pass (D-206) |
 | Li 2016 | Decision 5 leaves 101 trials with 40 or more units recording, in one session (`reports/bio/inagaki_fit/fit_note.md`). | none for a position-based test |
 
 The reason is Claim A's model-based rule below. It is the reading D-163 declined, and under it
@@ -281,9 +281,35 @@ wells under the decode, and only the return after a push can tell them apart. Th
   the runs and was not named before them.
 
 So no test, as designed, separates two wells from two persistent starting points at 79 units and
-1.2 s on 000363's early-light set. Whether the one condition above is carried forward is open for
-Aarushi (section 9). If it is not, 000363's early-light set cannot distinguish the store from a
-persistent flat landscape through this instrument, and the claims table says so.
+1.2 s on 000363's early-light set. The one condition above was named and replicated once on fresh
+toy seeds (D-210): two_wells gave +13.7 (-1.1 to +35.3), not clear of zero, so it is not
+registered (`reports/toy/runs/toy_v3_map_replication.json.gz`). This section stands as written,
+and the claims table's cell for Claim A on 000363 reads that 000363's early-light set cannot carry
+Claim A through this instrument: it cannot distinguish the store from a persistent flat landscape.
+
+### A proposal on identifiability
+
+A proposal, not a finding (D-210). Two wells are distinguishable from persistent starting points
+only through a push whose displacement is intermediate, one that leaves the trials near the hill
+between the wells, so that a store splits them between its two wells while a flat landscape keeps
+them together at one displaced place. A push too weak leaves both landscapes' trials at their own
+side, and a push too strong carries both to the other side. A dataset without an intermediate
+condition cannot test Claim A through any instrument. 000363's early light has one such
+condition, right ALM on right-instructed trials, whose silenced trials sit 0.37 of the gap toward
+the other side 100 ms after light off.
+
+For the record, the conditions whose displacement was intermediate, read the same way on each
+fit half, positions only, as a share of the gap between the two sides' undisturbed means, with
+0.25 to 0.75 counted as intermediate (`reports/bio/intermediate_conditions.md`):
+
+| dataset | intermediate conditions | share of the gap |
+|---|---|---|
+| 000363 | right ALM, right-instructed | +0.37 |
+| Chen 2021 | both ALM at 13.7 mW, left-instructed and right-instructed, left ALM at 4.4 mW right-instructed, right ALM at 4.4 mW left-instructed | +0.30, +0.55, +0.35, +0.25 |
+| Inagaki 2019 | both ALM at 0.2 mW and at 0.3 mW, left-instructed | +0.35, +0.69 |
+
+Chen's and Inagaki's intermediate conditions were read after their data were scored, so they are
+for the record only and change nothing registered.
 
 ## Sources
 
