@@ -69,7 +69,7 @@ def landscape(name: str, cfg: ToyConfig, pull: float | None = None) -> Landscape
     base, key = MEMORY_BASE[name]
     value = memory()[name]["pull"] if pull is None else pull
     land = make(base, cfg)
-    return replace(land, name=name, params={**land.params, key: float(value)})
+    return replace(land, params={**land.params, key: float(value)})  # its drift reads its name
 
 
 def memory() -> dict[str, dict[str, float]]:
