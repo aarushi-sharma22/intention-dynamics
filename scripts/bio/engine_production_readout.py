@@ -19,6 +19,12 @@ D-123.
 - Readout (D-214): on the same trials, all of which responded, the share of right licks against
   the posterior mean at the go cue's bin, in bins of 0.25, and a two-parameter logistic fitted by
   maximum likelihood to the trials, its slope and midpoint with intervals over the same resamples.
+  Beside it, as a sensitivity, the same logistic with a lapse rate at each end.
+
+The decode trains on half of each side's correct trials, so the drift trials hold every error and
+half the correct trials. Each correct drift trial is weighted by its side's correct trials over its
+side's correct drift trials, and each error by one, so that the weighted trials stand for all of a
+session's undisturbed trials with a response.
 
 Only undisturbed trials are read, and the run stops if any is silenced. Undisturbed outcomes are
 not locked on either dataset (D-161, D-200), and no trial of any held-out list is read.
@@ -115,10 +121,16 @@ def one(job: tuple[str, str, float | None]) -> dict[str, Any]:
     step = tuned.transition(grid, store.drift(grid, 0), np.full(grid.shape, sigma), BIN_S)
     mean, right = posterior_paths(grid, np.asarray(loglik, dtype=float), step, ridge)
     side = inst.side[inst.others]
-    correct = t["outcome"][inst.rows[inst.others]] == "correct"
-    if not np.isin(t["outcome"][inst.rows[inst.others]], ["correct", "incorrect"]).all():
-        raise RuntimeError(f"{sid}: a drift trial without a response")
+    outcome = t["outcome"][inst.rows]
+    if not np.isin(outcome, ["correct", "incorrect"]).all():
+        raise RuntimeError(f"{sid}: an undisturbed trial without a response")
+    correct = outcome[inst.others] == "correct"
     lick_right = np.where(correct, side == 1, side == -1)
+    weight = np.ones(side.size)
+    for code in (1, -1):
+        kept = correct & (side == code)
+        if kept.any():
+            weight[kept] = ((outcome == "correct") & (inst.side == code)).sum() / kept.sum()
     out: dict[str, Any] = {
         "dataset": dataset,
         "session": sid,
@@ -131,24 +143,28 @@ def one(job: tuple[str, str, float | None]) -> dict[str, Any]:
     for name, code in (("left", -1), ("right", 1)):
         mine = side == code
         wrong = right[mine] if code == -1 else 1.0 - right[mine]
+        w = weight[mine, None]
         out[name] = {
             "trials": int(mine.sum()),
-            "sum": mean[mine].sum(axis=0).tolist(),
-            "wrong": wrong.sum(axis=0).tolist(),
+            "weight": float(w.sum()),
+            "sum": (mean[mine] * w).sum(axis=0).tolist(),
+            "wrong": (wrong * w).sum(axis=0).tolist(),
         }
     out["readout"] = {
         "z_go": mean[:, -1].tolist(),
         "lick_right": lick_right.astype(int).tolist(),
         "side": side.astype(int).tolist(),
+        "weight": weight.tolist(),
     }
     return out
 
 
 def paths(sessions: list[dict[str, Any]]) -> dict[str, Array]:
-    """The pooled mean path and wrong-side mass per instructed side over ``sessions``' trials."""
+    """The pooled mean path and wrong-side mass per instructed side over ``sessions``' weighted
+    trials."""
     out = {}
     for name in ("left", "right"):
-        n = sum(s[name]["trials"] for s in sessions)
+        n = sum(s[name]["weight"] for s in sessions)
         out[name] = np.sum([s[name]["sum"] for s in sessions], axis=0) / n
         out[f"{name} wrong"] = np.sum([s[name]["wrong"] for s in sessions], axis=0) / n
     return out
@@ -168,16 +184,36 @@ def crossing(times: Array, gap: Array, fraction: float) -> float:
     return float(times[k - 1] + (target - a) / (b - a) * (times[k] - times[k - 1]))
 
 
-def logistic(z: Array, y: Array) -> tuple[float, float]:
-    """The slope k and midpoint m of P(right) = 1 / (1 + exp(-k (z - m))) by maximum likelihood."""
+def logistic(z: Array, y: Array, w: Array) -> tuple[float, float]:
+    """The slope k and midpoint m of P(right) = 1 / (1 + exp(-k (z - m))) by weighted maximum
+    likelihood."""
 
     def neg(p: Array) -> float:
         eta = p[0] * (z - p[1])
-        return float(np.sum(np.logaddexp(0.0, -eta) * y + np.logaddexp(0.0, eta) * (1 - y)))
+        return float(w @ (np.logaddexp(0.0, -eta) * y + np.logaddexp(0.0, eta) * (1 - y)))
 
     res = minimize(neg, np.array([2.0, 0.0]), method="Nelder-Mead",
                    options={"xatol": 1e-6, "fatol": 1e-6, "maxiter": 4000})  # fmt: skip
     return float(res.x[0]), float(res.x[1])
+
+
+def lapsed(z: Array, y: Array, w: Array) -> list[float]:
+    """The slope, midpoint and the two lapse rates, each below 0.5, of P(right) = a + (1 - a - b)
+    / (1 + exp(-k (z - m))) by weighted maximum likelihood, a the right licks at the far left and b
+    the left licks at the far right."""
+
+    def unpack(p: Array) -> tuple[float, float, float, float]:
+        return float(p[0]), float(p[1]), 0.5 / (1 + np.exp(-p[2])), 0.5 / (1 + np.exp(-p[3]))
+
+    def neg(p: Array) -> float:
+        k, m, a, b = unpack(p)
+        q = a + (1 - a - b) / (1 + np.exp(-k * (z - m)))
+        q = np.clip(q, 1e-12, 1 - 1e-12)
+        return -float(w @ (y * np.log(q) + (1 - y) * np.log(1 - q)))
+
+    res = minimize(neg, np.array([2.0, 0.0, -2.0, -2.0]), method="Nelder-Mead",
+                   options={"xatol": 1e-6, "fatol": 1e-6, "maxiter": 8000})  # fmt: skip
+    return list(unpack(res.x))
 
 
 def measure(sessions: list[dict[str, Any]], rng: np.random.Generator) -> dict[str, Any]:
@@ -234,14 +270,20 @@ def measure(sessions: list[dict[str, Any]], rng: np.random.Generator) -> dict[st
     }
     z = [np.asarray(s["readout"]["z_go"]) for s in sessions]
     y = [np.asarray(s["readout"]["lick_right"]) for s in sessions]
+    w = [np.asarray(s["readout"]["weight"]) for s in sessions]
     sd_ = [np.asarray(s["readout"]["side"]) for s in sessions]
-    zz, yy, ss_ = np.concatenate(z), np.concatenate(y), np.concatenate(sd_)
-    slope, mid = logistic(zz, yy)
+    zz, yy, ww, ss_ = np.concatenate(z), np.concatenate(y), np.concatenate(w), np.concatenate(sd_)
+    slope, mid = logistic(zz, yy, ww)
+    lapse = lapsed(zz, yy, ww)
     boot_k, boot_m = [], []
+    boot_lapse = []
     for d in draws:
-        bk, bm = logistic(np.concatenate([z[i] for i in d]), np.concatenate([y[i] for i in d]))
+        dz, dy, dw = (np.concatenate([x[i] for i in d]) for x in (z, y, w))
+        bk, bm = logistic(dz, dy, dw)
         boot_k.append(bk)
         boot_m.append(bm)
+        boot_lapse.append(lapsed(dz, dy, dw))
+    bl = np.array(boot_lapse)
     lo = np.floor(zz.min() / READOUT_BIN) * READOUT_BIN
     hi = np.ceil(zz.max() / READOUT_BIN) * READOUT_BIN
     edges = np.arange(lo, hi + READOUT_BIN / 2, READOUT_BIN)
@@ -252,6 +294,7 @@ def measure(sessions: list[dict[str, Any]], rng: np.random.Generator) -> dict[st
             "to": float(edges[j + 1]),
             "trials": int((which == j).sum()),
             "right": int(yy[which == j].sum()),
+            "share_weighted": float(ww[which == j] @ yy[which == j] / ww[which == j].sum()),
         }
         for j in range(edges.size - 1)
         if (which == j).any()
@@ -260,6 +303,11 @@ def measure(sessions: list[dict[str, Any]], rng: np.random.Generator) -> dict[st
     readout = {
         "trials": int(zz.size),
         "errors": int((~correct).sum()),
+        "error_share_weighted": float(ww @ (~correct) / ww.sum()),
+        "lapsed": {
+            name: {"value": lapse[j], "interval": ci(bl[:, j].tolist())}
+            for j, name in enumerate(("slope", "midpoint", "lapse right", "lapse left"))
+        },
         "slope": slope,
         "slope_interval": ci(boot_k),
         "midpoint": mid,
@@ -319,7 +367,11 @@ def write_notes(record: dict[str, Any]) -> None:
         "session's sigma. Inagaki has no store of its own under this filter, so Chen's store is "
         "its drift, as the cross-lab record ran it (D-169), and its sigma is read from its own "
         f"drift trials. {len(failed)} sessions give no sigma or no instrument and are left out "
-        "under D-123. Intervals are 95% percentile intervals over 1,000 resamples of sessions."
+        "under D-123. The decode trains on half of each side's correct trials, so the drift "
+        "trials hold every error and half the correct trials, and each correct drift trial is "
+        "weighted by its side's correct trials over its side's correct drift trials, each error by "
+        "one, so that the weighted trials stand for all of a session's undisturbed trials with a "
+        "response. Intervals are 95% percentile intervals over 1,000 resamples of sessions."
     )
     lines = ["# Exploratory: production, the cue placing the plan, as a measured curve", "",
              f"Exploratory, on unlocked data, at Aarushi's request of 30 October (D-213). {head}",
@@ -341,6 +393,12 @@ def write_notes(record: dict[str, Any]) -> None:
         "rescaled coordinate, where the training trials end at +1 and -1. The sample lasts "
         f"{TIMING[chen.DATASET][0]:.2f} s on Chen and {TIMING[analysis_set.DATASET][0]:.2f} s on "
         "Inagaki, and the delay 1.7 s and 2.0 s.",
+        "",
+        "The coordinate's direction is set from the training trials' activity over the delay's "
+        "last 600 ms and its scale from their last 100 ms, so the curve reads when activity "
+        "reaches that direction. A plan held in another direction earlier in the trial would not "
+        "show in it, and the filter's flat prior at the sample's start holds the first bins near "
+        "zero until the bins' evidence moves them.",
         "",
         "## The posterior's mass on the wrong side",
         "",
@@ -371,22 +429,39 @@ def write_notes(record: dict[str, Any]) -> None:
           "Every drift trial responded, since the trials R reads are the correct and incorrect "
           "ones. The lick is the instructed side on a correct trial and the other side on an "
           "incorrect one. The logistic is P(right) = 1 / (1 + exp(-k (z - m))), z the posterior "
-          "mean in the go cue's bin, fitted by maximum likelihood to the trials.",
-          "", "| dataset | sessions | trials | errors | slope k | midpoint m |",
-          "|---|---|---|---|---|---|"]  # fmt: skip
+          "mean in the go cue's bin, fitted by weighted maximum likelihood to the trials. The "
+          "weighted error share stands beside the mice's as a check on the weights.",
+          "", "| dataset | sessions | drift trials | errors among them | weighted error share | "
+          "slope k | midpoint m |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     for ds, r in res.items():
         q = r["readout"]
         rl.append(
-            f"| {NAMES[ds]} | {r['sessions']} | {q['trials']} | {q['errors']} | {q['slope']:.2f} "
+            f"| {NAMES[ds]} | {r['sessions']} | {q['trials']} | {q['errors']} | "
+            f"{100 * q['error_share_weighted']:.1f}% | {q['slope']:.2f} "
             f"({q['slope_interval'][0]:.2f} to {q['slope_interval'][1]:.2f}) | "
             f"{q['midpoint']:+.2f} ({q['midpoint_interval'][0]:+.2f} to "
             f"{q['midpoint_interval'][1]:+.2f}) |"
         )
+    rl += ["", "## With a lapse rate at each end, a sensitivity", "",
+           "Set here and not ruled. P(right) = a + (1 - a - b) / (1 + exp(-k (z - m))), with a the "
+           "share of right licks far to the left and b the share of left licks far to the right, "
+           "each held below 0.5, fitted the same way. A lapse is a lick that does not follow the "
+           "position at the go cue, which is what the decomposition calls a non-switch error "
+           "(D-196).", "", "| dataset | slope k | midpoint m | lapse a, right licks far left | "
+           "lapse b, left licks far right |", "|---|---|---|---|---|"]  # fmt: skip
     for ds, r in res.items():
-        rl += ["", f"## {NAMES[ds]}, by bin", "", "| posterior mean at the go cue | trials | "
-               "right licks | share right |", "|---|---|---|---|"]  # fmt: skip
+        lp = r["readout"]["lapsed"]
+        cells = [
+            f"{lp[n]['value']:{f}} ({lp[n]['interval'][0]:{f}} to {lp[n]['interval'][1]:{f}})"
+            for n, f in (("slope", ".2f"), ("midpoint", "+.2f"), ("lapse right", ".3f"),
+                         ("lapse left", ".3f"))
+        ]  # fmt: skip
+        rl.append(f"| {NAMES[ds]} | " + " | ".join(cells) + " |")
+    for ds, r in res.items():
+        rl += ["", f"## {NAMES[ds]}, by bin", "", "| posterior mean at the go cue | drift trials | "
+               "right licks | share right, weighted |", "|---|---|---|---|"]  # fmt: skip
         for b in r["readout"]["bins"]:
-            share = 100 * b["right"] / b["trials"]
+            share = 100 * b["share_weighted"]
             rl.append(f"| {b['from']:+.2f} to {b['to']:+.2f} | {b['trials']} | {b['right']} | "
                       f"{share:.1f}% |")  # fmt: skip
     rl.append("")
