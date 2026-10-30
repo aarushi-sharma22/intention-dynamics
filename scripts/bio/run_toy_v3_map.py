@@ -1,0 +1,362 @@
+"""Run the v3 toy twins of DANDI 000363 (D-205, D-206). Nothing here is a result about mice.
+
+Each stage writes reports/toy/runs/toy_v3_map_{stage}.json.gz and prints its table.
+
+- twins: one twin per session of the model-based set (D-205), from the nuisance record and each
+  session's silenced trials by site, counted in its processed file as the twins' only real read,
+  no outcome. Written to the record the toy reads.
+- calibrate: each twin's knob on each truth, matching its undisturbed R to its session's
+  (``map.knob_for``), with the read sigma and the share correct beside it.
+- push: the constant force per site on two_wells whose decoded displacement 100 ms after light off
+  matches the fit half's (D-206, `reports/bio/map2024/light_off_displacement.md`), by least squares
+  over each site's two instructed sides, read on a grid of forces and refined.
+- a1: A1 on each truth at nested draws of 8, 16 and 23 twins: D-148's shapes fitted through the
+  grid filter on the fit halves and scored on the score halves, the store's penalised margin over
+  single_well and its stable points under v2's count and v3's (D-199, D-201), and at 23 twins the
+  margins without the flagged session (D-119, D-205).
+
+    caffeinate -i uv run python scripts/bio/run_toy_v3_map.py twins
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from typing import Any
+
+import numpy as np
+
+from intention.bio.data import map2024
+from intention.bio.data.format import git_commit, read_session
+from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
+from intention.bio.fit import reading
+from intention.bio.toy.routes import filtered
+from intention.bio.toy.v2 import session as ss
+from intention.bio.toy.v3 import map as mp
+
+OUT = REPO_ROOT / "reports" / "toy" / "runs"
+NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "map2024_nuisance.json.gz"
+DISPLACEMENT = REPO_ROOT / "reports" / "bio" / "map2024" / "light_off_displacement.json.gz"
+SENSITIVITY = ("SC013",)
+JOBS = 3
+FORCES = tuple(float(f) for f in np.arange(-12.0, 12.01, 2.0))
+SIZES = (8, 16, 23)
+COEFFICIENTS = 10
+
+
+def _gz(path: Any) -> Any:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def write(stage: str, payload: dict[str, Any], commit: str) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    with gzip.open(OUT / f"toy_v3_map_{stage}.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump({"revision": commit, **payload}, fh, default=float)
+
+
+def read(stage: str) -> dict[str, Any]:
+    out: dict[str, Any] = _gz(OUT / f"toy_v3_map_{stage}.json.gz")
+    return out
+
+
+# --- twins ------------------------------------------------------------------------------------
+
+
+def _twin_row(r: dict[str, Any]) -> dict[str, Any]:
+    s = read_session(PROCESSED_ROOT / map2024.DATASET / f"{r['session']}.npz")
+    t = s.trials
+    ok = (
+        t["perturbed"].astype(bool)
+        & np.isfinite(t["t_go"])
+        & (np.abs(t["delay_length_s"] - reading.MAP_DELAY_S) <= reading.DELAY_TOLERANCE_S)
+        & (t["units_recording"] >= reading.MIN_UNITS)
+    )
+    site = t["perturbation_site"].astype(str)
+    return {
+        "session": r["session"],
+        "subject": r["subject"],
+        "units": round(float(r["units_recording"])),
+        "left_share": float(r["left_share"]),
+        "undisturbed": int(r["trials"]),
+        "silenced": {s_: int((ok & (site == f"alm_{s_}")).sum()) for s_ in mp.SITES},
+        "R": float(r["R"]),
+        "sigma": float(r["sigma"]),
+        "training": int(r["training"]),
+        "k_net": float(r["k_net"]),
+        "flagged": r["session"] in mp.FLAGGED,
+    }
+
+
+def stage_twins(args: argparse.Namespace, commit: str) -> None:
+    rows = [
+        r
+        for r in _gz(NUISANCE)["sessions"]
+        if not r.get("failure") and r["subject"] not in SENSITIVITY
+    ]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        twins = list(pool.map(_twin_row, rows))
+    mp.TWINS.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(mp.TWINS, "wt", encoding="utf-8") as fh:
+        json.dump({"revision": commit, "twins": twins}, fh)
+    print(f"{len(twins)} twins from {len({t['subject'] for t in twins})} mice")
+    print("| session | mouse | units | undisturbed | left / right / both | R | sigma |")
+    print("|---|---|---|---|---|---|---|")
+    for t in twins:
+        s_ = t["silenced"]
+        print(f"| {t['session']} | {t['subject']} | {t['units']} | {t['undisturbed']} | "
+              f"{s_['left']} / {s_['right']} / {s_['both']} | {t['R']:.3g} | "
+              f"{t['sigma']:.3g} |")  # fmt: skip
+
+
+# --- calibrate --------------------------------------------------------------------------------
+
+
+def _calibrate_job(job: tuple[str, str]) -> dict[str, Any]:
+    truth, session = job
+    cfg = mp.config()
+    twin = next(t for t in mp.load() if t.session == session)
+    got = mp.knob_for(twin, mp.landscape(truth, cfg), cfg)
+    rd = got["reading"] or {}
+    return {
+        "truth": truth,
+        "twin": session,
+        "target_R": twin.R,
+        "lam": got["lam"],
+        "R": got["R"],
+        "tried": got["tried"],
+        "sigma_read": rd.get("sigma"),
+        "sigma_model": twin.sigma,
+        "correct": rd.get("correct"),
+        "k_net": rd.get("k_net"),
+    }
+
+
+def stage_calibrate(args: argparse.Namespace, commit: str) -> None:
+    twins = mp.load()
+    jobs = [(truth, t.session) for truth in mp.TRUTHS for t in twins]
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_calibrate_job, jobs))
+    seconds = time.perf_counter() - started
+    write("calibrate", {"rows": rows, "seconds": seconds}, commit)
+    print(f"{len(rows)} calibrations in {seconds / 60:.1f} min")
+    print("| truth | calibrated | median R reached over target | median sigma read over model | "
+          "median share correct |")  # fmt: skip
+    print("|---|---|---|---|---|")
+    for truth in mp.TRUTHS:
+        mine = [r for r in rows if r["truth"] == truth]
+        ok = [r for r in mine if r["R"] is not None]
+        ratio = np.median([r["R"] / r["target_R"] for r in ok]) if ok else float("nan")
+        sig = [r["sigma_read"] / r["sigma_model"] for r in ok if r["sigma_read"]]
+        cor = [r["correct"] for r in ok if r["correct"] is not None]
+        print(f"| {truth} | {len(ok)} of {len(mine)} | {ratio:.3f} | "
+              f"{np.median(sig) if sig else float('nan'):.3f} | "
+              f"{np.median(cor) if cor else float('nan'):.3f} |")  # fmt: skip
+
+
+def knobs(truth: str) -> dict[str, float]:
+    return {r["twin"]: r["lam"] for r in read("calibrate")["rows"] if r["truth"] == truth}
+
+
+# --- push -------------------------------------------------------------------------------------
+
+
+def _push_job(force: float) -> dict[str, Any]:
+    cfg = mp.config()
+    land = mp.landscape("two_wells", cfg)
+    lam = knobs("two_wells")
+    push = mp.push_of({s: force for s in mp.SITES})
+    built = [
+        mp.build(t, "two_wells", land, cfg, push, lam=lam[t.session], emissions=False)
+        for t in mp.load()
+    ]
+    return {"force": force, "displacement": mp.displacement(built)}
+
+
+def target() -> dict[str, float]:
+    real = _gz(DISPLACEMENT)["lagged"]
+    return {k: float(v[mp.PUSH_LAG_BINS]) for k, v in real.items()}
+
+
+def stage_push(args: argparse.Namespace, commit: str) -> None:
+    goal = target()
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        grid = list(pool.map(_push_job, FORCES))
+    chosen: dict[str, float] = {}
+    for s in mp.SITES:
+        keys = [f"alm_{s} right", f"alm_{s} left"]
+        sse = [sum((g["displacement"][k]["shift"] - goal[k]) ** 2 for k in keys) for g in grid]
+        best = int(np.argmin(sse))
+        lo, hi = max(best - 1, 0), min(best + 1, len(grid) - 1)
+        x = np.array([grid[i]["force"] for i in (lo, best, hi)])
+        y = np.array([sse[i] for i in (lo, best, hi)])
+        if lo < best < hi and np.polyfit(x, y, 2)[0] > 0:
+            a, b, _ = np.polyfit(x, y, 2)
+            chosen[s] = float(np.clip(-b / (2 * a), x[0], x[2]))
+        else:
+            chosen[s] = float(grid[best]["force"])
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        checks = list(pool.map(_push_check, [chosen]))
+    matched = checks[0]
+    seconds = time.perf_counter() - started
+    write("push", {"target": goal, "grid": grid, "force": chosen, "matched": matched,
+                   "seconds": seconds}, commit)  # fmt: skip
+    print(f"push fitted in {seconds / 60:.1f} min: force "
+          + ", ".join(f"{s} {chosen[s]:+.2f}" for s in mp.SITES))  # fmt: skip
+    print("| site | instructed | real, +100 ms | toy at the fitted force |")
+    print("|---|---|---|---|")
+    for k, v in goal.items():
+        print(f"| {k.split(' ')[0]} | {k.split(' ')[1]} | {v:+.3f} | "
+              f"{matched[k]['shift']:+.3f} |")  # fmt: skip
+
+
+def _push_check(force: dict[str, float]) -> dict[str, Any]:
+    cfg = mp.config()
+    land = mp.landscape("two_wells", cfg)
+    lam = knobs("two_wells")
+    push = mp.push_of(force)
+    built = [
+        mp.build(t, "two_wells", land, cfg, push, lam=lam[t.session], emissions=False)
+        for t in mp.load()
+    ]
+    return mp.displacement(built)
+
+
+# --- a1 ---------------------------------------------------------------------------------------
+
+
+def order() -> list[str]:
+    names = sorted(t.session for t in mp.load())
+    out: list[str] = (
+        np.random.default_rng(ss.seed_of("v3 map sizes", "nested")).permutation(names).tolist()
+    )
+    return out
+
+
+def count_v3(points: dict[str, list[float]], bins: tuple[Any, Any], lo: float, hi: float,
+             width: float) -> dict[str, Any]:  # fmt: skip
+    """v3's count (D-199, D-201): at least two stable points with an unstable point between them,
+    each with binned data on both sides, the two on opposite sides of the hill, any fixed point
+    within a bin's width of the range's edge not counted, the others reported."""
+    near = [p for p in points["both stable"] + points["both unstable"]
+            if min(p - lo, hi - p) < width]  # fmt: skip
+    stable = sorted(p for p in points["both stable"] if p not in near)
+    unstable = sorted(p for p in points["both unstable"] if p not in near)
+    centres, pairs = (np.asarray(x, dtype=float) for x in bins)
+    kept = centres[pairs >= 20]
+
+    def sided(s: float) -> bool:
+        return bool(np.any(kept < s) and np.any(kept > s))
+
+    found = [
+        (a, u, b)
+        for u in unstable
+        for a in stable
+        for b in stable
+        if a < u < b and not any(a < x < b for x in stable) and sided(a) and sided(b)
+    ]
+    return {"passes": bool(found), "triples": found, "edge": near,
+            "stable": stable, "unstable": unstable}  # fmt: skip
+
+
+def _a1_job(truth: str) -> list[dict[str, Any]]:
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    lam = knobs(truth)
+    push = mp.push_of(read("push")["force"])
+    twins = {t.session: t for t in mp.load()}
+    built = {n: mp.build(t, truth, land, cfg, push, lam=lam[n]) for n, t in twins.items()}
+    out = []
+    names = order()
+    for n_twins in SIZES:
+        mine = [n for n in names[:n_twins] if not isinstance(built[n].decoded, str)]
+        started = time.perf_counter()
+        fit_set = [mp.filter_trials(built[n], "fit") for n in mine]
+        score_set = [mp.filter_trials(built[n], "score") for n in mine]
+        keep = [i for i, (f, s_) in enumerate(zip(fit_set, score_set, strict=True))
+                if not isinstance(f, str) and not isinstance(s_, str)]  # fmt: skip
+        fit_set, score_set = [fit_set[i] for i in keep], [score_set[i] for i in keep]
+        used = [mine[i] for i in keep]
+        paths = [p for p in (mp.paths(built[n]) for n in used) if not isinstance(p, str)]
+        start, binned = mp.start(paths)
+        lo, hi = start["store"].lo, start["store"].hi
+        rivals, _ = filtered.fit_rivals(fit_set, start)
+        models, info = filtered.fit_shapes(fit_set, COEFFICIENTS, lo=lo, hi=hi,
+                                           line_k=rivals["single_well"].k)  # fmt: skip
+        scored = [filtered.score(models, s_) for s_ in score_set]
+        edf = info["edf"]
+        penalty = {r: float(edf["store"] - edf[r]) for r in ("single_well", "cue_driven")}
+        seed = ss.seed_of("v3 map a1", truth, n_twins)
+        margins = filtered.margins(scored, penalty, seed)
+        points = info["fixed_points"]["store"]
+        bins = (binned.centres, binned.pairs)
+        width = (hi - lo) / ss.SETTINGS.bins
+        row = {
+            "truth": truth,
+            "twins": len(used),
+            "names": used,
+            "range": [lo, hi],
+            "fit": info,
+            "margins": margins,
+            "raw_margins": filtered.margins(scored, {r: 0.0 for r in penalty}, seed),
+            "v2_count": filtered.store_passes(margins, points, bins),
+            "v3_count": count_v3(points, bins, lo, hi, width),
+            "seconds": time.perf_counter() - started,
+        }
+        if n_twins == max(SIZES):
+            flagged = [s_ for s_ in scored if s_["session"] not in mp.FLAGGED]
+            row["without_flagged"] = filtered.margins(flagged, penalty, seed)
+        out.append(row)
+    return out
+
+
+def stage_a1(args: argparse.Namespace, commit: str) -> None:
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = [r for part in pool.map(_a1_job, mp.TRUTHS) for r in part]
+    seconds = time.perf_counter() - started
+    write("a1", {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds}, commit)
+    print(f"A1 in {seconds / 60:.1f} min")
+    print("| truth | twins | store over single_well, penalised | clear of zero | stable / "
+          "unstable | v2 count | v3 count | store over cue_driven |")  # fmt: skip
+    print("|---|---|---|---|---|---|---|---|")
+    for r in rows:
+        m = r["margins"]["single_well"]
+        c = r["margins"]["cue_driven"]
+        fp = r["fit"]["fixed_points"]["store"]
+        print(f"| {r['truth']} | {r['twins']} | {m['margin']:+.1f} ({m['interval'][0]:+.1f} to "
+              f"{m['interval'][1]:+.1f}) | {m['interval'][0] > 0} | {len(fp['both stable'])} / "
+              f"{len(fp['both unstable'])} | {r['v2_count']['two_wells']} | "
+              f"{r['v3_count']['passes']} | {c['margin']:+.1f} ({c['interval'][0]:+.1f} to "
+              f"{c['interval'][1]:+.1f}) |")  # fmt: skip
+
+
+STAGES = {
+    "twins": stage_twins,
+    "calibrate": stage_calibrate,
+    "push": stage_push,
+    "a1": stage_a1,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("stage", choices=sorted(STAGES))
+    ap.add_argument("--jobs", type=int, default=JOBS)
+    args = ap.parse_args(argv)
+    commit = git_commit(REPO_ROOT)
+    if commit.endswith("-dirty") or commit == "unknown":
+        print(f"the tree is not clean ({commit})")
+        return 1
+    STAGES[args.stage](args, commit)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
