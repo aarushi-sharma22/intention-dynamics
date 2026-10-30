@@ -176,16 +176,25 @@ falls 0.6 points and the gate form's margin is -0.7 (-4.2 to +1.9), so the gate 
 underpowered on this dataset through this instrument and its preregistration was not tagged
 (D-190, D-196). The gate stays grade D. What would measure it is in the last section but one.
 
-## Depth, undecided
+## Depth, static by the curve's shape
 
-The law's depth schedule, deeper later, is undecided (D-226). On the toy, deepening Chen's store
-tenfold over the delay leaves the distractor flips where they were and the path test cannot see
-it, depth over neither +1.1 (-35.4 to +34.6), because the store's pull is weak where the plan
-sits: its wells relax with time constants of 0.68 and 0.73 s and its drift between them is at most
-0.52 per second (D-185, D-186, `reports/toy/toy_finkelstein_store_sweep.md`). On the mice,
-Inagaki's errors rise 1.83 points per second within session (0.88 to 2.75), about a third of the
-5.46 a static store in the engine predicts (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts. On Chen the spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and +0.700 on lick-right, which a deepening store would pull in, though that reading passes through the decoder (D-197). The engine holds depth static,
-grade E, until the two computations of D-226 say which the data support.
+A store that deepens through the hold makes switching slow, a hazard that falls with delay. On
+Inagaki's 34 random-delay sessions, each with its own share of errors no switch makes, a Weibull
+hazard fits k = 2.46 (1.25 to 33.9) and beats a constant hazard by a likelihood ratio of 6.92 (p =
+0.009), and k falls below 1 in 1.1% of resamples of sessions, so the hazard rises through the hold
+where deepening would make it fall, as a static store's does while a ball leaves its well
+(`reports/bio/engine/depth_d226.md`). A mixture of trials with different hazards would pull the
+pooled hazard down, not up, so it does not explain the rise. On Chen the spread of the filtered
+positions grows through the delay, +0.737 per second on lick-left trials and +0.700 on lick-right,
+where a deepening store would pull it in (D-197). What the static store does not fit is the level.
+At the pooled read sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts a
+rise of 9.41 points per second (7.49 to 11.34) against the mice's 1.83, and the slope the mice show
+needs a lifetime near 36 s by the same formula. So the read sigma overstates the noise that moves
+the plan, or the store's barrier is higher than the fit gives, and behaviour supports neither the
+shared fit's lifetime nor the sessions' lifetimes pooled (D-223, D-226). On the toy, deepening
+Chen's store tenfold over the delay leaves the distractor flips where they were and the path test
+cannot see it, depth over neither +1.1 (-35.4 to +34.6), because the store's pull is weak where the
+plan sits (D-185, D-186). The engine holds depth static, now grade B.
 
 ## The identifiability rule
 

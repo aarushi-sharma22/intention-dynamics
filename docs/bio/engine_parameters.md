@@ -63,9 +63,10 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
 at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
-follows that and not the arithmetic mean (D-221). Open: which lifetime behaviour supports, the
-lifetime of the shared-landscape fit or the sessions' own lifetimes pooled, to be settled by
-computing the error slope from the shared-landscape fit's lifetime directly (D-223).
+follows that and not the arithmetic mean (D-221). Which lifetime behaviour supports, the shared fit's
+or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
+sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
+second against the mice's 1.83, which needs a lifetime near 36 s.
 
 ## Plan indexing
 
@@ -153,6 +154,9 @@ the undisturbed medians sit at 0 and 1 (`reports/bio/chen_fit/v3_development.md`
 | direct, 000363, 5.5 mW | displacement 100 ms after light off, right and left instructed: left ALM, right ALM, both | -0.078 and -0.031, -0.376 and -0.257, -0.711 and -0.054 | 000363 early light | `reports/bio/map2024/light_off_displacement.md`, D-206 | B |
 | direct, 000363, 5.5 mW | constant force per site that reproduces that displacement on the toy twins, toward the left lick: left ALM, right ALM, both | -0.52, -1.61, -2.51 | 000363 early light | `reports/toy/runs/toy_v3_map_push.json.gz`, D-206 | D |
 | direct, cells | the light's suppression of the cells it reaches | 90% of firing, following the light's shape | none | D-143 | D |
+| direct, reset point | where the silenced hemisphere's state sits during its own light, along its own choice decoder as a share of the choice separation, right-instructed and left-instructed: left ALM, right ALM | -0.01 and +0.01, +0.60 and +0.57 | Chen 2021 | `reports/bio/chen_reproduction_d225.md`, D-225 | B |
+| direct, reset point | the same under bilateral silencing: left ALM, right ALM | -0.00 and +0.01, +0.57 and +0.57 | Chen 2021 | the same | B |
+| direct, the other hemisphere | the unsilenced hemisphere during the light, right-instructed and left-instructed: left ALM with right ALM silenced, right ALM with left ALM silenced | +0.80 and +0.15, +0.68 and +0.13 | Chen 2021 | the same | B |
 
 A negative share of the gap moves the mean away from the other side. Inagaki's 0.2 mW push has no
 fitted g, so the engine's Inagaki 0.2 mW preset can run only once a row exists for it.
@@ -196,16 +200,27 @@ timings in the same animals, read through a coordinate that holds the plan on er
 
 | part | parameter | value | dataset | record | grade |
 |---|---|---|---|---|---|
-| depth | schedule within the delay | static | none | D-198, D-185, D-186 | E |
+| depth | schedule within the delay | static, the switching hazard rising through the hold, Weibull k 2.46 (1.25 to 33.9) | Inagaki 2019 | `reports/bio/engine/depth_d226.md`, D-226 | B |
 
-Undecided (D-226). The engine runs static depth, grade E, while the question is open. Inagaki's
-errors rise 1.83 points per second within session (0.88 to 2.75) against 5.46 (4.56 to 6.30) from a
-static store in the engine (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts. On Chen the spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and +0.700 on lick-right, which a deepening store would pull in, though that reading passes through the decoder (D-197). On Finkelstein's toy twins no deepening of
-Chen's store gives the early-over-late fall, and a deepening truth is not detectable through the
-distractor trials, depth over neither +1.1 (-35.4 to +34.6) (D-185, D-186). The decisive
-experiment: graded silencing at several powers with the light off and half a second of delay
-remaining, graded input perturbations at several timings in the same animals, delays of several
-seconds, at Neuropixels resolution.
+Static by the curve's shape (D-226). A store that deepens through the hold makes switching slow, a
+hazard that falls with delay. On Inagaki's 34 random-delay sessions, each with its own share of
+errors no switch makes, a Weibull hazard fits k = 2.46 (1.25 to 33.9) and beats a constant hazard by
+a likelihood ratio of 6.92 (p = 0.009), and k falls below 1 in 1.1% of resamples of sessions, so the
+hazard rises through the hold where deepening would make it fall, as a static store's does while a
+ball leaves its well (`reports/bio/engine/depth_d226.md`). A mixture of trials with different
+hazards would pull the pooled hazard down, not up, so it does not explain the rise. On Chen the
+spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and
++0.700 on lick-right, where a deepening store would pull it in (D-197). What the static store does
+not fit is the level. At the pooled read sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to
+7.8) and predicts a rise of 9.41 points per second (7.49 to 11.34) against the mice's 1.83, and the
+slope the mice show needs a lifetime near 36 s by the same formula. So the read sigma overstates the
+noise that moves the plan, or the store's barrier is higher than the fit gives, and behaviour
+supports neither the shared fit's lifetime nor the sessions' lifetimes pooled (D-223, D-226). On
+Finkelstein's toy twins no deepening of Chen's store gives the early-over-late fall, and a deepening
+truth is not detectable through the distractor trials, depth over neither +1.1 (-35.4 to +34.6)
+(D-185, D-186). The decisive experiment: graded silencing at several powers with the light off and
+half a second of delay remaining, graded input perturbations at several timings in the same animals,
+delays of several seconds, at Neuropixels resolution.
 
 ## Recovery and the two hemispheres
 
