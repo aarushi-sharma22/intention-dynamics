@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -820,6 +821,62 @@ def stage_filterceiling(args: argparse.Namespace, commit: str) -> None:
     _a1_table(rows)
 
 
+# --- D-210's replication ----------------------------------------------------------------------
+
+REPLICATION = "replication 1"
+NAMED = ("right", 1)  # right-ALM silencing, right-instructed trials (D-210)
+
+
+def _replicate_job(truth: str) -> dict[str, Any]:
+    """The named condition on fresh seeds: each twin's knob recalibrated, its post-push endpoints
+    at its own units, and the free-width mixture's ratio summed over sessions."""
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    push = mp.push_of(read("push")["force"])
+    code, side = ss.SITE_CODES[NAMED[0]], NAMED[1]
+    terms, knob_rows = [], []
+    for t in twins_for(truth):
+        got = mp.knob_for(t, land, cfg)
+        knob_rows.append({"twin": t.session, "lam": got["lam"], "R": got["R"], "target": t.R})
+        e = mp.endpoints(t, truth, land, cfg, push, lam=got["lam"], units=t.units)
+        if isinstance(e, str):
+            continue
+        x = e.endpoint[(e.site == code) & (e.side == side)]
+        ref = e.drift & (e.lick == e.side)
+        left, right = e.endpoint[ref & (e.side == -1)], e.endpoint[ref & (e.side == 1)]
+        if x.size < 2 or left.size < 2 or right.size < 2:
+            continue
+        sd_l, sd_r = float(left.std(ddof=1)), float(right.std(ddof=1))
+        terms.append(pl.mixture_lr(x, sd_l, sd_r, sd_r, free_width=True))
+    total, interval = pl.summed(np.array(terms), ss.seed_of("v3 map replication", truth))
+    return {"truth": truth, "sessions": len(terms), "lr": total, "interval": interval,
+            "knobs": knob_rows}  # fmt: skip
+
+
+def stage_replicate(args: argparse.Namespace, commit: str) -> None:
+    os.environ[mp.SEEDS_ENV] = REPLICATION  # before the pool, so every worker reads it
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_replicate_job, TRUTHS_MEM))
+    seconds = time.perf_counter() - started
+    by = {r["truth"]: r for r in rows}
+    store = by["two_wells"]["interval"][0] > 0
+    controls = {t: by[t]["interval"][0] <= 0 for t in TRUTHS_MEM if t != "two_wells"}
+    verdict = {"two_wells clear of zero": store,
+               "every control not clear on the positive side": all(controls.values()),
+               "controls": controls, "registered": store and all(controls.values())}  # fmt: skip
+    write("replication", {"seeds": REPLICATION, "condition": "right ALM, right-instructed, own "
+                          "units, free width", "rows": rows, "verdict": verdict,
+                          "seconds": seconds}, commit)  # fmt: skip
+    print(f"the replication in {seconds / 60:.1f} min, seeds {REPLICATION!r}")
+    print("| truth | sessions | mixture over one component, summed | 95% interval |")
+    print("|---|---|---|---|")
+    for r in rows:
+        print(f"| {r['truth']} | {r['sessions']} | {r['lr']:+.1f} | {r['interval'][0]:+.1f} to "
+              f"{r['interval'][1]:+.1f} |")  # fmt: skip
+    print(json.dumps(verdict, indent=1))
+
+
 STAGES = {
     "twins": stage_twins,
     "calibrate": stage_calibrate,
@@ -832,6 +889,7 @@ STAGES = {
     "v2regression": stage_v2regression,
     "memory": stage_memory,
     "filterceiling": stage_filterceiling,
+    "replicate": stage_replicate,
 }
 
 

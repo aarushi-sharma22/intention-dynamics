@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,14 @@ TASK = "000363, early light"
 #: transient has passed (D-206).
 PUSH_LAG_BINS = 2
 FLAGGED = ("sub-440959_ses-20190223T173853",)  # D-205, the ratio flag
+#: A tag on every seed of the toy, empty for the runs before D-210 and "replication 1" for its
+#: replication, read from the environment so that every worker sees it.
+SEEDS_ENV = "V3_MAP_SEEDS"
+
+
+def salt() -> tuple[str, ...]:
+    tag = os.environ.get(SEEDS_ENV, "")
+    return (tag,) if tag else ()
 
 
 def config() -> ToyConfig:
@@ -118,7 +127,7 @@ def push_of(force: dict[str, float]) -> ss.Push:
 
 
 def seeds(twin: Twin) -> dict[str, int]:
-    return {tag: ss.seed_of(twin.session, "v3 map", tag) for tag in ss.TAGS}
+    return {tag: ss.seed_of(twin.session, "v3 map", *salt(), tag) for tag in ss.TAGS}
 
 
 def subset(cells: toy_cells.Cells, keep: npt.NDArray[np.int64]) -> toy_cells.Cells:
@@ -212,7 +221,7 @@ def build(
     left = ss.hemispheres(twin.units, twin.left_share)
     if units is not None and units < twin.units:
         keep = np.sort(
-            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", units)).choice(
+            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", *salt(), units)).choice(
                 twin.units, size=units, replace=False
             )
         )
@@ -362,7 +371,7 @@ def endpoints(
     left = ss.hemispheres(twin.units, twin.left_share)
     if units < twin.units:
         keep = np.sort(
-            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", units)).choice(
+            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", *salt(), units)).choice(
                 twin.units, size=units, replace=False
             )
         )
