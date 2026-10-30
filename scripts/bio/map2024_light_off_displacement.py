@@ -109,7 +109,7 @@ def main() -> int:
     ok = [g for g in got if not g["failure"]]
     rng = np.random.default_rng(SEED)
     draws = rng.integers(0, len(ok), size=(RESAMPLES, len(ok)))
-    table = {}
+    table: dict[str, dict[str, Any]] = {}
     for name in SITES:
         for label in ("right", "left"):
             key = f"{name} {label}"
