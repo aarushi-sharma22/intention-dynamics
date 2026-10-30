@@ -227,6 +227,20 @@ def col(t: float) -> int:
     return int(np.argmin(np.abs(ENDS - t)))
 
 
+def separations(ok: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
+    """The mean separation of the plain lick-right and lick-left trajectories, per hemisphere."""
+    out: dict[str, dict[str, float]] = {}
+    marks = (("early pulse end", -1.2), ("late pulse end", -0.4), ("go cue", 0.0))
+    for scope in ("all", "left", "right"):
+        mine = [g for g in ok if scope == "all" or g["hemisphere"] == scope]
+        out[scope] = {
+            when: float(np.mean([g["traj"]["plain|right"][col(t_)]
+                                 - g["traj"]["plain|left"][col(t_)] for g in mine]))
+            for when, t_ in marks
+        }  # fmt: skip
+    return out
+
+
 def summarise(sessions: list[dict[str, Any]]) -> dict[str, Any]:
     rng = np.random.default_rng(SEED)
     ok = [g for g in sessions if g.get("failure") == ""]
@@ -277,12 +291,7 @@ def summarise(sessions: list[dict[str, Any]]) -> dict[str, Any]:
                             shares[f"{scope}|{onset}|{pulse}|{side}|{when}"] = _ratio(
                                 np.array(num), np.array(den), rng)  # fmt: skip
     out["impact"], out["shares"] = impact, shares
-    out["separation"] = {
-        when: float(np.mean([g["traj"]["plain|right"][col(t_)]
-                             - g["traj"]["plain|left"][col(t_)]
-                             for g in ok]))
-        for when, t_ in (("early pulse end", -1.2), ("late pulse end", -0.4), ("go cue", 0.0))
-    }  # fmt: skip
+    out["separation"] = separations(ok)
     return out
 
 
@@ -373,16 +382,20 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
         "",
         "Lick-left distractor trials less control correct lick-left trials, in units of the "
         "correct lick-right trajectory's largest value before the go cue, from the onset in 0.1 s "
-        "steps of the 0.5 s causal boxcar, Full and Mini pooled, every session.",
+        "steps of the 0.5 s causal boxcar, Full and Mini pooled. Left ALM, as Figure 2F shows, "
+        "then every session. Each value at the onset already holds the 0.5 s before it.",
         "",
-        "| onset | " + " | ".join(f"+{d:.1f} s" for d in np.arange(0, 0.8 + 1e-9, STEP)) + " |",
-        "|---|" + "---|" * 9,
+        "| sessions | onset | "
+        + " | ".join(f"+{d:.1f} s" for d in np.arange(0, 0.8 + 1e-9, STEP))
+        + " |",
+        "|---|---|" + "---|" * 9,
         *[
-            f"| {onset} | "
-            + " | ".join(f"{v:+.2f}" for v in r["impact"][f"all|{onset}|both"]["value"])
+            f"| {scope} | {onset} | "
+            + " | ".join(f"{v:+.2f}" for v in r["impact"][f"{scope}|{onset}|both"]["value"])
             + " |"
+            for scope in ("left", "all")
             for onset in ONSET_S
-            if f"all|{onset}|both" in r["impact"]
+            if f"{scope}|{onset}|both" in r["impact"]
         ],
         "",
         "## Collapse point and pull along the choice mode, D-224's reading",
@@ -390,55 +403,49 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
         "Each instructed side's position as a share of the choice separation, 0 at the plain "
         "lick-left trials' trajectory and 1 at the plain lick-right trials', correct and incorrect "
         "alike as the distractor trials are, so that both sides of the comparison hold their "
-        "errors, as the Inagaki and Chen reproductions read it (D-222, D-225). The presample "
-        "pulse ends before the sample, when the plain trials have no choice separation yet, so its "
-        "share there is not defined. The mean separation is "
-        f"{r['separation']['early pulse end']:.2f} at the early pulse's end, "
-        f"{r['separation']['late pulse end']:.2f} at the late pulse's end and "
-        f"{r['separation']['go cue']:.2f} at the go cue, in the same units.",
+        "errors, as the Inagaki and Chen reproductions read it (D-222, D-225). The presample pulse "
+        "ends before the sample, when the plain trials have no choice separation yet, so its share "
+        "there is not defined. Left ALM leads, as the authors' Figure 2 does. Right ALM's plain "
+        "trials barely separate, so its shares divide by almost nothing and stand only as a "
+        "sensitivity. The mean separation, in the authors' units:",
         "",
-        "| onset | instructed | at the pulse's end | 0.8 s after onset | at the go cue |",
-        "|---|---|---|---|---|",
-        f"| presample | left | not defined | not defined | "
-        f"{_v(sh['all|presample|both|left|go cue'])} |",
-        f"| presample | right | not defined | not defined | "
-        f"{_v(sh['all|presample|both|right|go cue'])} |",
-        *[
-            f"| {onset} | {side} | {_v(sh[f'all|{onset}|both|{side}|pulse end'])} | "
-            f"{_v(sh[f'all|{onset}|both|{side}|0.8 s'])} | "
-            f"{_v(sh[f'all|{onset}|both|{side}|go cue'])} |"
-            for onset in ("early", "late")
-            for side in ("left", "right")
-            if f"all|{onset}|both|{side}|pulse end" in sh
-        ],
-        "",
-        "Full pulses alone:",
-        "",
-        "| onset | instructed | at the pulse's end | 0.8 s after onset | at the go cue |",
+        "| sessions | n | at the early pulse's end | at the late pulse's end | at the go cue |",
         "|---|---|---|---|---|",
         *[
-            f"| {onset} | {side} | {_v(sh[f'all|{onset}|Full|{side}|pulse end'])} | "
-            f"{_v(sh[f'all|{onset}|Full|{side}|0.8 s'])} | "
-            f"{_v(sh[f'all|{onset}|Full|{side}|go cue'])} |"
-            for onset in ("early", "late")
-            for side in ("left", "right")
-            if f"all|{onset}|Full|{side}|pulse end" in sh
+            f"| {scope} | {r['sessions'] if scope == 'all' else r['hemispheres'].get(scope, 0)} | "
+            + " | ".join(
+                f"{r['separation'][scope][w]:.2f}"
+                for w in ("early pulse end", "late pulse end", "go cue")
+            )
+            + " |"
+            for scope in ("left", "right", "all")
         ],
         "",
-        "By recorded hemisphere, Full and Mini pooled, at the pulse's end, with each hemisphere's "
-        f"sessions {r['hemispheres']}:",
-        "",
-        "| hemisphere | onset | lick-left instructed | lick-right instructed |",
-        "|---|---|---|---|",
         *[
-            f"| {h} | {onset} | {_v(sh[f'{h}|{onset}|both|left|pulse end'])} | "
-            f"{_v(sh[f'{h}|{onset}|both|right|pulse end'])} |"
-            for h in ("left", "right")
-            for onset in ("early", "late")
-            if f"{h}|{onset}|both|left|pulse end" in sh
-            and f"{h}|{onset}|both|right|pulse end" in sh
+            line
+            for scope in ("left", "right", "all")
+            for pulse, name in (("both", "Full and Mini"), ("Full", "Full pulses alone"))
+            for line in (
+                f"{scope} ALM sessions, {name}:" if scope != "all" else f"Every session, {name}:",
+                "",
+                "| onset | instructed | at the pulse's end | 0.8 s after onset | at the go cue |",
+                "|---|---|---|---|---|",
+                *[
+                    f"| {onset} | {side} | "
+                    + (
+                        "not defined | not defined | "
+                        if onset == "presample"
+                        else f"{_v(sh[f'{scope}|{onset}|{pulse}|{side}|pulse end'])} | "
+                        f"{_v(sh[f'{scope}|{onset}|{pulse}|{side}|0.8 s'])} | "
+                    )
+                    + f"{_v(sh[f'{scope}|{onset}|{pulse}|{side}|go cue'])} |"
+                    for onset in ONSET_S
+                    for side in ("left", "right")
+                    if f"{scope}|{onset}|{pulse}|{side}|go cue" in sh
+                ],
+                "",
+            )
         ],
-        "",
     ]
     (OUT / "finkelstein_reproduction_d227.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[40:]))
