@@ -1,8 +1,8 @@
 # Spec: the engine predicts Finkelstein's flip shares by onset on the score half (D-215)
 
-A spec only, sent to Aarushi for approval before anything runs. No number in it was computed for
-it. On approval it is registered as D-215, the engine's first registered cross-dataset prediction
-on data never scored. Finkelstein's score half is the unread half D-199 named for registered v3
+Approved by Aarushi on 30 October with the three rulings at its end, which amended it before
+anything ran, and registered as D-215, the engine's first registered cross-dataset prediction on
+data never scored. No number in it was computed before the approval. Finkelstein's score half is the unread half D-199 named for registered v3
 tests, and no fit has read it (D-188).
 
 ## What it predicts
@@ -20,7 +20,7 @@ it with no rule.
 | input | value | source |
 |---|---|---|
 | landscape | Chen's fitted store, its range -5.18 to 4.04, reflecting at the ends | `reports/bio/chen_fit/runs/chen_fit.json.gz` at 650ea8e |
-| noise | Chen's: each run takes the sigma of one of Chen's 58 sessions, the same number of runs for each, as the cross-lab prediction ran one engine per Chen session | the same record, D-169 |
+| noise | each Finkelstein session's own read sigma, the model's sigma on every dataset. Chen supplies the landscape's shape and nothing else | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz`, D-184 |
 | gain | the input channel's schedule as the toy located it: linear through the delay, end to start 1/10, mean 1, read at each pulse's middle | D-185, D-179's gate form |
 | push | a constant force F on a Full pulse over its 0.4 s, a Mini pulse at its session's measured share of a Full one, F set below | D-206's rule, D-189 |
 | starts | 200 per trial, drawn from the filter's posterior at the pulse's onset, the filter under Chen's store with the Finkelstein session's own read sigma over the delay's 50 ms bins, the first conditioned on, reading positions and no outcome | decision 13 of the Finkelstein draft, D-169, D-188 |
@@ -42,8 +42,9 @@ interval by refitting F on resamples of the fit-half trials, as D-169 carried g'
 1. On approval, D-215 is recorded with this spec's commit.
 2. The fit half, positions only: the eight displacements and F.
 3. The width condition, on the toy (D-201). The Finkelstein toy twins' gate truth on Chen's store
-   (D-185), its push set to the real F, run through every step below at this dataset's size, each
-   twin's score half its target with its outcomes known. W, at each onset, is twice the distance
+   (D-185), its push set to the real F, each twin's sigma its session's read sigma (D-184), run
+   through every step below at this dataset's size, each twin's score half its target with its
+   outcomes known. W, at each onset, is twice the distance
    between this engine's predicted share and the same engine's with the gain held at its mean,
    neither, so that an interval narrower than W about the prediction excludes neither's. The toy
    also shows whether the gate holds on the twins and whether the twins' observed shares fall
@@ -64,8 +65,8 @@ interval by refitting F on resamples of the fit-half trials, as D-169 carried g'
 ## The interval, and hit or miss
 
 The prediction's interval is the 95% percentile interval over 1,000 joint resamples, of
-Finkelstein's score-half sessions, which carry the starts, of Chen's sessions, which carry the
-noise, and of the fit-half trials F is refitted on.
+Finkelstein's score-half sessions, which carry the starts and the noise, and of the fit-half trials
+F is refitted on.
 
 A hit when, at both onsets, the observed share lies inside the prediction's interval and the
 interval is narrower than W. A miss when an observed share lies outside its interval, its side
@@ -81,8 +82,6 @@ count, and is not a hit (D-201).
   through it.
 - The engine runs every listed trial, and the observed share counts those with a response and no
   early lick, so the prediction assumes neither depends on where the ball is.
-- Chen's noise on Finkelstein's trials departs from D-184's convention that each dataset's read
-  sigma is its model's sigma. Finkelstein's own sigma enters only the filter that draws the starts.
 - The gain schedule was located on the toy to give S5's fall (`docs/bio/engine_predictions.md`,
   row 3), and S5 is in the fit half by rule (D-172).
 - A Mini pulse's share of a Full one is set by measured power, an assumption (T-F03).
@@ -96,23 +95,29 @@ will predict almost no fall, against the published pattern and S5's 24 points, a
 Posterior starts held 37% to 42% of their mass on the wrong side at the delay's start on Chen and
 Inagaki (`reports/bio/engine/production.md`), and the cross-lab gate failed under posterior starts
 (row 2 of the table). Finkelstein's coordinate is weaker than either, so the gate in step 4 may
-fail, and the row would then read not a prediction.
+fail, and the row would then read not a prediction, with the reason. That is a result about where
+this engine can and cannot predict, and it is reported as one.
 
 ## Compute
 
-About 1 to 2 hours on three workers under caffeinate, on battery as the standing rule allows. Step
-2 decodes the 49 sessions' plain and fit-half distractor trials and fits F on a grid, about 20
-minutes. Step 3 builds and decodes the toy twins, the least certain part, 30 to 90 minutes. Steps 4
-and 5 and the resamples take about 20 minutes. A timed pilot on three sessions and three twins
-runs first, and if it projects more than two hours a revised estimate comes before the full run.
+About an hour on three workers under caffeinate, on battery as the standing rule allows. Step 2
+decodes the 49 sessions' plain and fit-half distractor trials and fits F on a grid, about 20
+minutes. Step 3 builds and decodes the toy twins, 32 of which built in 28 s for D-190, and runs the
+steps below on them, about 15 minutes. Steps 4 and 5 and the resamples take about 20 minutes. A
+timed pilot on three sessions runs first, and if it projects more than two hours a revised
+estimate comes before the full run.
 
-## For Aarushi's ruling
+## Aarushi's rulings, 30 October
 
-1. The starts. Each score-half trial's own posterior, as D-188 set the secondary, which reads the
-   score half's spikes and no outcome before scoring, or draws from the fit half's posteriors at
-   the same onset, which leaves the score half unread until "score" and loses the per-trial match.
-   The first is the spec as written.
-2. The noise. Chen's sessions' sigma, as the brief states and the spec is written, or each
-   Finkelstein session's own read sigma, as D-184 sets for every dataset.
-3. The width condition. W as step 3 defines it, twice the gate engine's distance from neither's on
-   the toy at this dataset's size and push, or another definition.
+1. The starts: each score-half trial's own posterior at the distractor's onset, positions only, as
+   the design registers it. Positions are not what the lock protects, and the per-trial match is
+   the point of the prediction.
+2. The noise: each Finkelstein session's own read sigma. D-184 is the convention on every dataset,
+   and the brief's Chen's noise is amended before anything runs. Chen supplies the landscape's
+   shape and nothing else.
+3. The width: W as step 3 defines it, twice the toy gap between the gate engine and the same
+   engine with a constant gain at Finkelstein's size and push. An interval narrower than W rules
+   out the no-gate engine.
+
+Steps 1 to 5 run, the prediction and its interval go into the table and to Aarushi, and "score"
+comes from her after that.
