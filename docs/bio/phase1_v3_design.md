@@ -224,8 +224,8 @@ CRCNS alm-4 for the pooled cerebellar-push test. Guo 2017 is parked with its not
 
 Gao 2018 was parked with its listing (D-202), and 000363 became v3's main dataset (D-203). The toy
 on its twins ran (section 10), and v3 on 000363's early-light set closed as not registrable when
-D-210's replication failed (D-211). The late-light set is not scouted further now. No v3 draft is
-written, since no test is registrable on any dataset in the claims table (section 11).
+D-210's replication failed (D-211). The late-light set is not scouted further now. No v3 draft
+has been written, and the claims table holds no registrable test at present (section 11).
 
 ## 9. Rulings on the open items
 
