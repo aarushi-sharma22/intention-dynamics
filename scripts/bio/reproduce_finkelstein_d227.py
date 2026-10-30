@@ -405,9 +405,12 @@ def write_note(commit: str, r: dict[str, Any]) -> None:
         "alike as the distractor trials are, so that both sides of the comparison hold their "
         "errors, as the Inagaki and Chen reproductions read it (D-222, D-225). The presample pulse "
         "ends before the sample, when the plain trials have no choice separation yet, so its share "
-        "there is not defined. Left ALM leads, as the authors' Figure 2 does. Right ALM's plain "
-        "trials barely separate, so its shares divide by almost nothing and stand only as a "
-        "sensitivity. The mean separation, in the authors' units:",
+        "there is not defined. Left ALM leads, as the authors' Figure 2 does. In right ALM a few "
+        "sessions' units are small, since each session's are set by its own correct lick-right "
+        "trajectory's largest value before the go cue and in S5 and some others that value is "
+        "small, so their positions run large and the pooled shares follow them, and right ALM and "
+        "the pool of every session stand only as sensitivities. The mean separation, in the "
+        "authors' units:",
         "",
         "| sessions | n | at the early pulse's end | at the late pulse's end | at the go cue |",
         "|---|---|---|---|---|",
