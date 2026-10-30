@@ -1,11 +1,12 @@
 """Exploratory, on unlocked data: production and readout as measured curves (D-213, D-214).
 
-On Chen's 58 standard-task sessions with a sigma in the v2 fit and on Inagaki's sessions in the
-nuisance table, undisturbed trials only. Each session's instrument is built as the fits built it,
-from its undisturbed correct and incorrect trials (``reading.instrument``), and its drift trials,
-the undisturbed trials that did not train it, are run through the grid forward filter over every
-50 ms bin from the sample's start to the go cue, from a flat prior at the first bin, with Chen's
-fitted store as the drift and the session's sigma. Inagaki has no store of its own under this
+On Chen's 58 standard-task sessions with a sigma in the v2 fit and on Inagaki's 18 sessions with a
+sigma in the nuisance table, the sessions the cross-lab record ran, undisturbed trials only. Each
+session's instrument is built as the fits built it, from its undisturbed correct and incorrect
+trials (``reading.instrument``), and its drift trials, the undisturbed trials that did not train
+it, are run through the grid forward filter over every 50 ms bin from the sample's start to the go
+cue, from a flat prior at the first bin, with Chen's fitted store as the drift and the session's
+sigma. Inagaki has no store of its own under this
 filter, so Chen's store is its drift, as the cross-lab record ran it (D-169), and its sigma is the
 multi-lag sigma of its own drift trials (``reading.noise``), a session without one left out under
 D-123.
@@ -96,6 +97,8 @@ def one(job: tuple[str, str, float | None]) -> dict[str, Any]:
     if t["perturbed"][rows].astype(bool).any():
         raise RuntimeError(f"{sid}: a silenced trial among the undisturbed rows")
     sample_s, span_s = TIMING[dataset]
+    if rows.size == 0:
+        return {"dataset": dataset, "session": sid, "failure": "no undisturbed trials"}
     inst = reading.instrument(s, rows, dataset=dataset, span_s=span_s)
     if isinstance(inst, str):
         return {"dataset": dataset, "session": sid, "failure": inst}
@@ -277,7 +280,7 @@ def main() -> int:
         (chen.DATASET, r["session"], float(r["sigma"])) for r in fit["sessions"] if not r["failure"]
     ]
     jobs += [(analysis_set.DATASET, r["session"], None) for r in _gz(NUISANCE)["sessions"]
-             if r.get("dataset") == analysis_set.DATASET]  # fmt: skip
+             if r.get("dataset") == analysis_set.DATASET and not r["failure"]]  # fmt: skip
     with ProcessPoolExecutor(max_workers=3) as pool:
         got = list(pool.map(one, jobs))
     rng = np.random.default_rng(SEED)
