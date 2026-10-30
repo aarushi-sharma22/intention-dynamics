@@ -41,6 +41,9 @@ from intention.bio.toy.v2.twins import Twin
 
 Array = npt.NDArray[np.float64]
 TWINS = REPO_ROOT / "reports" / "toy" / "runs" / "toy_v3_map_twins.json.gz"
+#: The controls rebuilt with memory (D-209): each one's calibrated landscape parameter and noise.
+MEMORY = REPO_ROOT / "reports" / "toy" / "runs" / "toy_v3_map_memory.json.gz"
+MEMORY_BASE = {"single_well_mem": ("single_well", "k"), "line_mem": ("line", "flat_half_width")}
 TIMING = ss.Timing(0.65, 1.2, 0.0, 0.5, 0.0)
 TRUTHS = ("two_wells", "single_well", "cue_driven", "line")
 SITES = ("left", "right", "both")
@@ -55,9 +58,33 @@ def config() -> ToyConfig:
     return fk.config()
 
 
-def landscape(name: str, cfg: ToyConfig) -> Landscape:
-    """Chen's fitted store for two_wells (D-183), the toy's landscape for each control."""
-    return fk.store_at(1.0) if name == "two_wells" else make(name, cfg)
+def landscape(name: str, cfg: ToyConfig, pull: float | None = None) -> Landscape:
+    """Chen's fitted store for two_wells (D-183), the toy's landscape for each control, and for a
+    control rebuilt with memory its base landscape with the calibrated pull, or ``pull`` when
+    given (D-209)."""
+    if name == "two_wells":
+        return fk.store_at(1.0)
+    if name not in MEMORY_BASE:
+        return make(name, cfg)
+    base, key = MEMORY_BASE[name]
+    value = memory()[name]["pull"] if pull is None else pull
+    land = make(base, cfg)
+    return replace(land, name=name, params={**land.params, key: float(value)})
+
+
+def memory() -> dict[str, dict[str, float]]:
+    with gzip.open(MEMORY, "rt", encoding="utf-8") as fh:
+        out: dict[str, dict[str, float]] = json.load(fh)["chosen"]
+    return out
+
+
+def noise_of(truth: str) -> float:
+    """The multiplier on every twin's sigma, one but on a control rebuilt with memory."""
+    return float(memory()[truth]["noise"]) if truth in MEMORY_BASE else 1.0
+
+
+def scaled(twin: Twin, noise: float) -> Twin:
+    return replace(twin, sigma=twin.sigma * noise)
 
 
 def load(path: Path = TWINS) -> list[Twin]:
@@ -392,3 +419,60 @@ def separation(b: Built) -> dict[str, Any] | str:
         out[name] = {"right": float(r.mean()), "left": float(lf.mean()), "sd": sd,
                      "separation": float((r.mean() - lf.mean()) / sd)}  # fmt: skip
     return out
+
+
+def kept_and_separation(twin: Twin, land: Landscape, cfg: ToyConfig, lam: float) -> dict[str, Any]:
+    """The twin's undisturbed trials at knob ``lam``: the share whose ball ends on its instructed
+    side, the kept memory, and the separation of the two sides' decoded positions at the delay's
+    end over their pooled standard deviation, as the real targets read them (D-209)."""
+    sd = seeds(twin)
+    side, site = ss.layout(twin, sd["layout"], {})
+    z = fk.ball(land, TIMING, side, site, twin.sigma, push=None, seed=sd["ball"], config=cfg)
+    correct = fk.sides(land, z[:, -1]) == side
+    cells = ss.knob(ss.draw(cfg, twin.units, sd["cells"]), lam)
+    left = ss.hemispheres(twin.units, twin.left_share)
+    base = ss.counts(cells, z, left, site, TIMING.light())
+    dec = ss.decode(base, side, correct, np.zeros(side.size, dtype=bool), go=TIMING.go,
+                    split_seed=sd["training"])  # fmt: skip
+    out: dict[str, Any] = {"kept": float(correct.mean()), "separation": None}
+    if isinstance(dec, str):
+        return out
+    end = dec.z[np.ix_(dec.drift_trials, np.flatnonzero(dec.end))].mean(axis=1)
+    s_ = side[dec.drift_trials]
+    r, lf = end[s_ == 1], end[s_ == -1]
+    pooled_sd = float(np.sqrt((r.var(ddof=1) + lf.var(ddof=1)) / 2))
+    out["separation"] = float((r.mean() - lf.mean()) / pooled_sd)
+    return out
+
+
+def true_trials(b: Built, half: str, grid: Array, width: float) -> Any:
+    """The filter's ceiling (D-209): the session's trials for the grid filter with each bin's
+    emission a Gaussian of ``width`` about the ball's binned position on ``grid``, in place of the
+    decode's, the trials and bins as ``filter_trials`` takes them, and the sigma of the ball's own
+    multi-lag line."""
+    from intention.bio.toy.routes import filtered  # noqa: PLC0415
+
+    dec = b.decoded
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(b.z_true, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    emissions = (-0.5 * ((grid[None, None, :] - b.z_true[:, :, None]) / width) ** 2).astype(
+        np.float32
+    )
+    off = TIMING.light().off_s
+    window_cols = np.flatnonzero(dec.window)
+    if half == "fit":
+        recovery = np.flatnonzero(
+            (dec.starts >= off - 1e-9) & (dec.starts + ss.SETTINGS.bin_s <= dec.go + 1e-9)
+        )
+        rows = b.halves["fit"]
+        groups = [
+            (emissions[np.ix_(rows, recovery)], b.side[rows]),
+            (emissions[np.ix_(dec.drift_trials, window_cols)], b.side[dec.drift_trials]),
+        ]
+    else:
+        rows = b.halves["score"]
+        groups = [(emissions[np.ix_(rows, window_cols)], b.side[rows])]
+    return filtered.Trials(b.twin, grid, float(lags["sigma"]), groups)

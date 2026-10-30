@@ -78,11 +78,14 @@ def _gauss(x: Array, mu: float, sd: float) -> Array:
     return out
 
 
-def mixture_lr(x: Array, sd_left: float, sd_right: float, sd_one: float) -> float:
+def mixture_lr(
+    x: Array, sd_left: float, sd_right: float, sd_one: float, free_width: bool = False
+) -> float:
     """D-208: the log-likelihood of ``x`` under a mixture of two Gaussians fixed at 0 and 1, the
     undisturbed left and right endpoints, with widths ``sd_left`` and ``sd_right`` and a free
     weight, less that under one Gaussian of width ``sd_one`` at a free location, each model
-    with one free parameter."""
+    with one free parameter. With ``free_width`` the one component's width is free too, and the
+    difference gains one unit for its extra parameter, as Akaike's criterion counts it (D-209)."""
     from scipy.optimize import minimize_scalar  # noqa: PLC0415
 
     a, b = _gauss(x, 0.0, sd_left), _gauss(x, 1.0, sd_right)
@@ -92,6 +95,9 @@ def mixture_lr(x: Array, sd_left: float, sd_right: float, sd_one: float) -> floa
                                           np.log(max(1 - w, 1e-12)) + a)))  # fmt: skip
 
     mix = -minimize_scalar(neg, bounds=(0.0, 1.0), method="bounded").fun
+    if free_width:
+        width = max(float(np.std(x)), 1e-6)
+        return float(mix - float(np.sum(_gauss(x, float(np.mean(x)), width))) + 1.0)
     one = float(np.sum(_gauss(x, float(np.mean(x)), sd_one)))
     return float(mix - one)
 

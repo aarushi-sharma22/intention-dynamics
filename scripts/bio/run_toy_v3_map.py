@@ -48,6 +48,15 @@ JOBS = 3
 FORCES = tuple(float(f) for f in np.arange(-12.0, 12.01, 2.0))
 SIZES = (8, 16, 23)
 COEFFICIENTS = 10
+#: The truths with the controls rebuilt with memory (D-209).
+TRUTHS_MEM = ("two_wells", "single_well_mem", "cue_driven", "line_mem")
+
+
+def twins_for(truth: str) -> list[Any]:
+    """The twins on ``truth``, each sigma scaled by the truth's noise, one but on a control
+    rebuilt with memory (D-209)."""
+    noise = mp.noise_of(truth)
+    return [mp.scaled(t, noise) for t in mp.load()]
 
 
 def _gz(path: Any) -> Any:
@@ -121,7 +130,7 @@ def stage_twins(args: argparse.Namespace, commit: str) -> None:
 def _calibrate_job(job: tuple[str, str]) -> dict[str, Any]:
     truth, session = job
     cfg = mp.config()
-    twin = next(t for t in mp.load() if t.session == session)
+    twin = next(t for t in twins_for(truth) if t.session == session)
     got = mp.knob_for(twin, mp.landscape(truth, cfg), cfg)
     rd = got["reading"] or {}
     return {
@@ -140,17 +149,18 @@ def _calibrate_job(job: tuple[str, str]) -> dict[str, Any]:
 
 def stage_calibrate(args: argparse.Namespace, commit: str) -> None:
     twins = mp.load()
-    jobs = [(truth, t.session) for truth in mp.TRUTHS for t in twins]
+    truths = tuple(args.truths or mp.TRUTHS)
+    jobs = [(truth, t.session) for truth in truths for t in twins]
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(pool.map(_calibrate_job, jobs))
     seconds = time.perf_counter() - started
-    write("calibrate", {"rows": rows, "seconds": seconds}, commit)
+    write("calibrate" + args.suffix, {"rows": rows, "seconds": seconds}, commit)
     print(f"{len(rows)} calibrations in {seconds / 60:.1f} min")
     print("| truth | calibrated | median R reached over target | median sigma read over model | "
           "median share correct |")  # fmt: skip
     print("|---|---|---|---|---|")
-    for truth in mp.TRUTHS:
+    for truth in truths:
         mine = [r for r in rows if r["truth"] == truth]
         ok = [r for r in mine if r["R"] is not None]
         ratio = np.median([r["R"] / r["target_R"] for r in ok]) if ok else float("nan")
@@ -162,7 +172,8 @@ def stage_calibrate(args: argparse.Namespace, commit: str) -> None:
 
 
 def knobs(truth: str) -> dict[str, float]:
-    return {r["twin"]: r["lam"] for r in read("calibrate")["rows"] if r["truth"] == truth}
+    stage = "calibrate_mem" if truth in mp.MEMORY_BASE else "calibrate"
+    return {r["twin"]: r["lam"] for r in read(stage)["rows"] if r["truth"] == truth}
 
 
 # --- push -------------------------------------------------------------------------------------
@@ -272,7 +283,7 @@ def _a1_job(truth: str, recovery_only: bool = False) -> list[dict[str, Any]]:
     land = mp.landscape(truth, cfg)
     lam = knobs(truth)
     push = mp.push_of(read("push")["force"])
-    twins = {t.session: t for t in mp.load()}
+    twins = {t.session: t for t in twins_for(truth)}
     built = {n: mp.build(t, truth, land, cfg, push, lam=lam[n]) for n, t in twins.items()}
     reasons = {n: mp.paths(b) for n, b in built.items()}
     dropped = {n: r for n, r in reasons.items() if isinstance(r, str)}  # D-123, named
@@ -326,9 +337,11 @@ def _a1_job(truth: str, recovery_only: bool = False) -> list[dict[str, Any]]:
 def stage_a1(args: argparse.Namespace, commit: str) -> None:
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        rows = [r for part in pool.map(_a1_job, mp.TRUTHS) for r in part]
+        rows = [r for part in pool.map(_a1_job, args.truths or mp.TRUTHS) for r in part]
     seconds = time.perf_counter() - started
-    write("a1", {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds}, commit)
+    write(
+        "a1" + args.suffix, {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds}, commit
+    )
     print(f"A1 in {seconds / 60:.1f} min")
     print("| truth | twins | store over single_well, penalised | clear of zero | stable / "
           "unstable | v2 count | v3 count | store over cue_driven |")  # fmt: skip
@@ -346,7 +359,7 @@ def stage_a1(args: argparse.Namespace, commit: str) -> None:
 
 # --- pooled -----------------------------------------------------------------------------------
 
-UNIT_LEVELS = (10, 20, 40)
+UNIT_LEVELS = (10, 20, 40, 0)  # 0, each twin's own units (D-209)
 P_RANGE = (0.60, 0.65)
 WIDTHS = (0.1, 0.2)
 
@@ -365,8 +378,8 @@ def _pooled_job(job: tuple[str, int]) -> dict[str, Any]:
     lam = knobs(truth)
     push = mp.push_of(read("push")["force"])
     eps, failed = [], {}
-    for t in mp.load():
-        e = mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session], units=units)
+    for t in twins_for(truth):
+        e = mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session], units=units or t.units)
         if isinstance(e, str):
             failed[t.session] = e
         else:
@@ -427,12 +440,12 @@ def _pooled_job(job: tuple[str, int]) -> dict[str, Any]:
 
 
 def stage_pooled(args: argparse.Namespace, commit: str) -> None:
-    jobs = [(truth, u) for truth in mp.TRUTHS for u in UNIT_LEVELS]
+    jobs = [(truth, u) for truth in args.truths or mp.TRUTHS for u in UNIT_LEVELS]
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(pool.map(_pooled_job, jobs))
     seconds = time.perf_counter() - started
-    write("pooled", {"rows": rows, "seconds": seconds}, commit)
+    write("pooled" + args.suffix, {"rows": rows, "seconds": seconds}, commit)
     print(f"pooled tests in {seconds / 60:.1f} min")
     print("| truth | units | twins | median R | A2 p, 0.1 / 0.2, silenced | A2 p, undisturbed | "
           "C1 shift, both ALM right / left | flip share, both ALM right / left | B2 at 0.60 / "
@@ -471,7 +484,7 @@ def _diagnostics_job(truth: str) -> dict[str, Any]:
     lam = knobs(truth)
     push = mp.push_of(read("push")["force"])
     built = [mp.build(t, truth, land, cfg, push, lam=lam[t.session], emissions=False)
-             for t in mp.load()]  # fmt: skip
+             for t in twins_for(truth)]  # fmt: skip
     runs = {}
     for kind, true in (("decoded", False), ("true", True)):
         paths = [p for p in (mp.paths(b, true) for b in built) if not isinstance(p, str)]
@@ -556,14 +569,15 @@ def _a1_table(rows: list[dict[str, Any]]) -> None:
 # --- D-208's mixture test ---------------------------------------------------------------------
 
 
-def _mixture_job(job: tuple[str, int]) -> dict[str, Any]:
-    truth, units = job
+def _mixture_job(job: tuple[str, int, bool]) -> dict[str, Any]:
+    truth, units, free_width = job
     cfg = mp.config()
     land = mp.landscape(truth, cfg)
     lam = knobs(truth)
     push = mp.push_of(read("push")["force"])
-    eps = [e for e in (mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session], units=units)
-                       for t in mp.load()) if not isinstance(e, str)]  # fmt: skip
+    eps = [e for e in (mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session],
+                                    units=units or t.units)
+                       for t in twins_for(truth)) if not isinstance(e, str)]  # fmt: skip
     seed = ss.seed_of("v3 map mixture", truth, units)
     out: dict[str, Any] = {"truth": truth, "units": units, "twins": len(eps), "conditions": {}}
     for k, (name, code) in enumerate(ss.SITE_CODES.items()):
@@ -576,7 +590,7 @@ def _mixture_job(job: tuple[str, int]) -> dict[str, Any]:
                 if x.size < 2 or left.size < 2 or right.size < 2:
                     continue
                 sd_l, sd_r = float(left.std(ddof=1)), float(right.std(ddof=1))
-                terms.append(pl.mixture_lr(x, sd_l, sd_r, sd_r if sd == 1 else sd_l))
+                terms.append(pl.mixture_lr(x, sd_l, sd_r, sd_r if sd == 1 else sd_l, free_width))
             if not terms:
                 continue
             total, interval = pl.summed(np.array(terms), seed + 10 * k + (sd > 0))
@@ -591,12 +605,13 @@ def _mixture_job(job: tuple[str, int]) -> dict[str, Any]:
 
 
 def stage_mixture(args: argparse.Namespace, commit: str) -> None:
-    jobs = [(truth, u) for truth in mp.TRUTHS for u in UNIT_LEVELS]
+    jobs = [(truth, u, args.free_width) for truth in args.truths or mp.TRUTHS for u in UNIT_LEVELS]
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         rows = list(pool.map(_mixture_job, jobs))
     seconds = time.perf_counter() - started
-    write("mixture", {"rows": rows, "seconds": seconds}, commit)
+    write("mixture" + args.suffix, {"rows": rows, "seconds": seconds,
+                                    "free_width": args.free_width}, commit)  # fmt: skip
     print(f"the mixture test in {seconds / 60:.1f} min")
     names = [f"{n} {s}" for n in ss.SITE_CODES for s in ("right", "left")]
     print("| truth | units | " + " | ".join(names) + " |")
@@ -674,6 +689,133 @@ def stage_v2regression(args: argparse.Namespace, commit: str) -> None:
               f"{len(fp['both stable'])} | {r['store']['passes']} |")  # fmt: skip
 
 
+# --- D-209's controls with memory -------------------------------------------------------------
+
+TARGETS = REPO_ROOT / "reports" / "bio" / "map2024" / "memory_targets.json.gz"
+PULL_GRID = {
+    "single_well_mem": (0.05, 0.1, 0.2, 0.4, 0.8),
+    "line_mem": (0.4, 0.6, 0.8, 1.0, 1.2),
+}
+NOISE_GRID = (0.1, 0.2, 0.35, 0.5, 0.75)
+
+
+def _memory_job(job: tuple[str, float, float]) -> dict[str, Any]:
+    """One point of a control's grid: every twin with its sigma times ``noise`` on the control
+    at ``pull``, its knob calibrated to its R, and the kept memory and separation at that knob."""
+    truth, pull, noise = job
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg, pull)
+    kept, sep = [], []
+    for t in mp.load():
+        twin = mp.scaled(t, noise)
+        lam = mp.knob_for(twin, land, cfg)["lam"]
+        got = mp.kept_and_separation(twin, land, cfg, lam)
+        kept.append(got["kept"])
+        if got["separation"] is not None:
+            sep.append(got["separation"])
+    return {"truth": truth, "pull": pull, "noise": noise, "kept": float(np.median(kept)),
+            "separation": float(np.median(sep)) if sep else None}  # fmt: skip
+
+
+def _distance(row: dict[str, Any], goal: dict[str, float]) -> float:
+    if row["separation"] is None:
+        return float("inf")
+    kept = (row["kept"] - goal["kept"]) / goal["kept"]
+    sep = (row["separation"] - goal["separation"]) / goal["separation"]
+    return float(kept**2 + sep**2)
+
+
+def stage_memory(args: argparse.Namespace, commit: str) -> None:
+    goal = _gz(TARGETS)["targets"]
+    started = time.perf_counter()
+    grid: list[dict[str, Any]] = []
+    chosen: dict[str, dict[str, Any]] = {}
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        for truth, pulls in PULL_GRID.items():
+            rows = list(pool.map(_memory_job, [(truth, a, b) for a in pulls for b in NOISE_GRID]))
+            best = min(rows, key=lambda r: _distance(r, goal))
+            fine = [(truth, best["pull"] * f, best["noise"] * g)
+                    for f in (0.75, 1.0, 1.33) for g in (0.8, 1.0, 1.25)
+                    if (f, g) != (1.0, 1.0)]  # fmt: skip
+            rows += list(pool.map(_memory_job, fine))
+            best = min(rows, key=lambda r: _distance(r, goal))
+            chosen[truth] = best
+            grid += rows
+    seconds = time.perf_counter() - started
+    write("memory", {"targets": goal, "grid": grid, "chosen": chosen, "seconds": seconds}, commit)
+    print(f"controls with memory calibrated in {seconds / 60:.1f} min, targets kept "
+          f"{goal['kept']:.3f} and separation {goal['separation']:.2f}")  # fmt: skip
+    print("| control | pull | noise | kept memory | separation |")
+    print("|---|---|---|---|---|")
+    for truth, r in chosen.items():
+        print(f"| {truth} | {r['pull']:.3g} | {r['noise']:.3g} | {r['kept']:.3f} | "
+              f"{r['separation']:.2f} |")  # fmt: skip
+
+
+# --- D-209's filter ceiling -------------------------------------------------------------------
+
+CEILING_POINTS = 401
+CEILING_WIDTH_STEPS = 2.0
+
+
+def _filterceiling_job(truth: str) -> dict[str, Any]:
+    """A1 through the filter on the ball's binned positions at full size."""
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    lam = knobs(truth)
+    push = mp.push_of(read("push")["force"])
+    built = {t.session: mp.build(t, truth, land, cfg, push, lam=lam[t.session], emissions=False)
+             for t in twins_for(truth)}  # fmt: skip
+    usable = [b for b in built.values() if not isinstance(b.decoded, str)]
+    z_all = np.concatenate([b.z_true.ravel() for b in usable])
+    grid = np.linspace(float(z_all.min()), float(z_all.max()), CEILING_POINTS)
+    width = CEILING_WIDTH_STEPS * float(grid[1] - grid[0])
+    fit_set, score_set, used = [], [], []
+    for b in usable:
+        f, s_ = mp.true_trials(b, "fit", grid, width), mp.true_trials(b, "score", grid, width)
+        if not isinstance(f, str) and not isinstance(s_, str):
+            fit_set.append(f)
+            score_set.append(s_)
+            used.append(b)
+    paths = [p for p in (mp.paths(b, True) for b in used) if not isinstance(p, str)]
+    start, binned = mp.start(paths)
+    lo, hi = start["store"].lo, start["store"].hi
+    started = time.perf_counter()
+    rivals, _ = filtered.fit_rivals(fit_set, start)
+    models, info = filtered.fit_shapes(fit_set, COEFFICIENTS, lo=lo, hi=hi,
+                                       line_k=rivals["single_well"].k)  # fmt: skip
+    scored = [filtered.score(models, s_) for s_ in score_set]
+    edf = info["edf"]
+    penalty = {r: float(edf["store"] - edf[r]) for r in ("single_well", "cue_driven")}
+    seed = ss.seed_of("v3 map filter ceiling", truth)
+    margins = filtered.margins(scored, penalty, seed)
+    points = info["fixed_points"]["store"]
+    bins = (binned.centres, binned.pairs)
+    return {
+        "truth": truth,
+        "twins": len(used),
+        "grid": [float(grid[0]), float(grid[-1]), CEILING_POINTS],
+        "width": width,
+        "range": [lo, hi],
+        "fit": info,
+        "margins": margins,
+        "v2_count": filtered.store_passes(margins, points, bins),
+        "v3_count": count_v3(points, bins, lo, hi, (hi - lo) / ss.SETTINGS.bins),
+        "seconds": time.perf_counter() - started,
+    }
+
+
+def stage_filterceiling(args: argparse.Namespace, commit: str) -> None:
+    truths = tuple(args.truths or mp.TRUTHS)
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_filterceiling_job, truths))
+    seconds = time.perf_counter() - started
+    write("filterceiling" + args.suffix, {"rows": rows, "seconds": seconds}, commit)
+    print(f"the filter's ceiling in {seconds / 60:.1f} min")
+    _a1_table(rows)
+
+
 STAGES = {
     "twins": stage_twins,
     "calibrate": stage_calibrate,
@@ -684,6 +826,8 @@ STAGES = {
     "a1w0": stage_a1w0,
     "mixture": stage_mixture,
     "v2regression": stage_v2regression,
+    "memory": stage_memory,
+    "filterceiling": stage_filterceiling,
 }
 
 
@@ -691,6 +835,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("stage", choices=sorted(STAGES))
     ap.add_argument("--jobs", type=int, default=JOBS)
+    ap.add_argument("--truths", nargs="+", default=None, help="the truths, else the stage's")
+    ap.add_argument("--suffix", default="", help="added to the record's name")
+    ap.add_argument("--free-width", action="store_true", help="the mixture's free width (D-209)")
     args = ap.parse_args(argv)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
