@@ -295,3 +295,70 @@ def start(p: list[shared.Paths]) -> tuple[dict[str, Any], projection.Fit]:
 
     fit = shared.fit(p, 1.0)
     return filtered.models_of(fit), fit
+
+
+# --- the pooled tests' endpoints, along the coding direction (D-199, D-200) -------------------
+
+
+@dataclass
+class Endpoints:
+    """One twin's endpoints along Route A's coding direction with no per-trial decode, the mean
+    over the last 100 ms of the delay, normalised so that its undisturbed correct drift trials'
+    right median is 1 and left median 0, as Inagaki 2019 normalised them, with each trial's side,
+    site, the side its ball ends on and whether it is an undisturbed drift trial."""
+
+    twin: str
+    endpoint: Array
+    side: npt.NDArray[np.int8]
+    site: npt.NDArray[np.int8]
+    lick: npt.NDArray[np.int8]
+    drift: npt.NDArray[np.bool_]
+
+
+def endpoints(
+    twin: Twin, truth: str, land: Landscape, cfg: ToyConfig, push: ss.Push, *, lam: float,
+    units: int,
+) -> Endpoints | str:  # fmt: skip
+    """The twin's endpoints on ``truth`` with its calibrated cells cut to ``units``."""
+    from scipy.ndimage import gaussian_filter1d  # noqa: PLC0415
+
+    sd = seeds(twin)
+    side, site = ss.layout(twin, sd["layout"])
+    z = fk.ball(land, TIMING, side, site, twin.sigma, push=push, seed=sd["ball"], config=cfg)
+    lick = fk.sides(land, z[:, -1])
+    correct = lick == side
+    cells = ss.knob(ss.draw(cfg, twin.units, sd["cells"]), lam)
+    left = ss.hemispheres(twin.units, twin.left_share)
+    if units < twin.units:
+        keep = np.sort(
+            np.random.default_rng(ss.seed_of(twin.session, "v3 map units", units)).choice(
+                twin.units, size=units, replace=False
+            )
+        )
+        cells, left = subset(cells, keep), left[keep]
+    base = ss.counts(cells, z, left, site, TIMING.light())
+    st = ss.SETTINGS
+    binned = toy_cells.coarsen(base, round(st.bin_s / toy_cells.BASE_BIN_S))
+    rates = gaussian_filter1d(binned.astype(float) / st.bin_s, st.smooth_bins, axis=2,
+                              mode="nearest")  # fmt: skip
+    starts = np.arange(binned.shape[2], dtype=float) * st.bin_s
+    go = TIMING.go
+    window = (starts >= go - st.window_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+    end = (starts >= go - st.end_s - 1e-9) & (starts + st.bin_s <= go + 1e-9)
+    silenced = site > 0
+    train = projection.split(side, ~silenced & correct, st.train_fraction, sd["training"])
+    projected = projection._project(rates, side, train, window, end)
+    if isinstance(projected, str):
+        return projected
+    _, zp, _ = projected
+    tail = zp[:, end].mean(axis=1)
+    drift = np.zeros(side.size, dtype=bool)
+    drift[np.setdiff1d(np.flatnonzero(~silenced), train)] = True
+    ref = drift & correct
+    right, left_ = ref & (side == 1), ref & (side == -1)
+    if not right.any() or not left_.any():
+        return "no reference trials"
+    m_right, m_left = float(np.median(tail[right])), float(np.median(tail[left_]))
+    if m_right == m_left:
+        return "normalising"
+    return Endpoints(twin.session, (tail - m_left) / (m_right - m_left), side, site, lick, drift)
