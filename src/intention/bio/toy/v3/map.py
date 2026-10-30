@@ -239,23 +239,25 @@ def displacement(built: list[Built], lag: int = PUSH_LAG_BINS) -> dict[str, dict
 # --- the grid filter's trials ---------------------------------------------------------------
 
 
-def paths(b: Built) -> shared.Paths | str:
-    """The shared fit's view of a built session, for the range and the starting shapes."""
+def paths(b: Built, true: bool = False) -> shared.Paths | str:
+    """The shared fit's view of a built session, on its decode or, with ``true``, on the ball
+    binned like it, as v2's ``ss.paths`` gives the true-position ceiling (D-207)."""
     dec = b.decoded
     if isinstance(dec, str):
         return dec
-    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    z = b.z_true if true else dec.z
+    lags = shared.noise(z, dec.drift_trials, dec.window, dec.starts)
     if lags["sigma"] is None:
         return "noise"
     return shared.Paths(
-        name=b.twin, z=dec.z, side=b.side, drift_trials=dec.drift_trials,
+        name=b.twin, z=z, side=b.side, drift_trials=dec.drift_trials,
         fit_rows=b.halves["fit"], score_rows=b.halves["score"], off=TIMING.light().off_s,
         starts=dec.starts, window=dec.window, go=dec.go, sigma=float(lags["sigma"]),
         R=float(lags["intercept"]) / 2,
     )  # fmt: skip
 
 
-def filter_trials(b: Built, half: str) -> Any:
+def filter_trials(b: Built, half: str, recovery_only: bool = False) -> Any:
     """The session's trials for the grid filter: for ``fit``, the fit half's recovery phases from
     light off to the go cue and the undisturbed drift trials' last 600 ms of the delay, as v2's
     full filter fits them (D-145), and for ``score``, the score half's bins in the last 600 ms of
@@ -278,10 +280,9 @@ def filter_trials(b: Built, half: str) -> Any:
             (dec.starts >= off - 1e-9) & (dec.starts + ss.SETTINGS.bin_s <= dec.go + 1e-9)
         )
         rows = b.halves["fit"]
-        groups = [
-            (loglik[np.ix_(rows, recovery)], b.side[rows]),
-            (loglik[np.ix_(dec.drift_trials, window_cols)], b.side[dec.drift_trials]),
-        ]
+        groups = [(loglik[np.ix_(rows, recovery)], b.side[rows])]
+        if not recovery_only:  # w = 0 drops the undisturbed pairs (D-207)
+            groups.append((loglik[np.ix_(dec.drift_trials, window_cols)], b.side[dec.drift_trials]))
     else:
         rows = b.halves["score"]
         groups = [(loglik[np.ix_(rows, window_cols)], b.side[rows])]
@@ -367,3 +368,25 @@ def endpoints(
     norm = (tail - m_left) / (m_right - m_left)
     got = float(r_read) if r_read is not None and np.isfinite(r_read) else None
     return Endpoints(twin.session, norm, side, site, lick, drift, got)
+
+
+def separation(b: Built) -> dict[str, Any] | str:
+    """The undisturbed drift trials' two sides at the delay's end, the mean over its last 100 ms,
+    on the ball's positions and on the decode's before its rescaling, each as the sides' means,
+    their pooled standard deviation and the separation in its units, with the stretch the
+    rescaling applies, rescaled units per decode unit (D-207)."""
+    dec = b.decoded
+    if isinstance(dec, str):
+        return dec
+    rows = dec.drift_trials
+    m_right, m_left = dec.scale
+    raw = (dec.z * (m_right - m_left) + (m_right + m_left)) / 2.0
+    out: dict[str, Any] = {"stretch": 2.0 / (m_right - m_left)}
+    for name, z in (("ball", b.z_true), ("decode", raw)):
+        end = z[np.ix_(rows, np.flatnonzero(dec.end))].mean(axis=1)
+        side = b.side[rows]
+        r, lf = end[side == 1], end[side == -1]
+        sd = float(np.sqrt((r.var(ddof=1) + lf.var(ddof=1)) / 2))
+        out[name] = {"right": float(r.mean()), "left": float(lf.mean()), "sd": sd,
+                     "separation": float((r.mean() - lf.mean()) / sd)}  # fmt: skip
+    return out

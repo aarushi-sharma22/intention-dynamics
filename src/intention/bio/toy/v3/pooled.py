@@ -71,3 +71,34 @@ def median_shift(
 
 def middle_share(x: Array) -> float:
     return float(np.mean((x > 0.25) & (x < 0.75)))
+
+
+def _gauss(x: Array, mu: float, sd: float) -> Array:
+    out: Array = -0.5 * ((x - mu) / sd) ** 2 - np.log(sd * np.sqrt(2 * np.pi))
+    return out
+
+
+def mixture_lr(x: Array, sd_left: float, sd_right: float, sd_one: float) -> float:
+    """D-208: the log-likelihood of ``x`` under a mixture of two Gaussians fixed at 0 and 1, the
+    undisturbed left and right endpoints, with widths ``sd_left`` and ``sd_right`` and a free
+    weight, less that under one Gaussian of width ``sd_one`` at a free location, each model
+    with one free parameter."""
+    from scipy.optimize import minimize_scalar  # noqa: PLC0415
+
+    a, b = _gauss(x, 0.0, sd_left), _gauss(x, 1.0, sd_right)
+
+    def neg(w: float) -> float:
+        return -float(np.sum(np.logaddexp(np.log(max(w, 1e-12)) + b,
+                                          np.log(max(1 - w, 1e-12)) + a)))  # fmt: skip
+
+    mix = -minimize_scalar(neg, bounds=(0.0, 1.0), method="bounded").fun
+    one = float(np.sum(_gauss(x, float(np.mean(x)), sd_one)))
+    return float(mix - one)
+
+
+def summed(terms: Array, seed: int) -> tuple[float, list[float]]:
+    """A sum of per-session terms with its 95% interval over 1,000 resamples of sessions."""
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, terms.size, size=(RESAMPLES, terms.size))
+    lo, hi = np.percentile(terms[draws].sum(axis=1), [2.5, 97.5])
+    return float(terms.sum()), [float(lo), float(hi)]

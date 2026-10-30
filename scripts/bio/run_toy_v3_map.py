@@ -35,7 +35,7 @@ from intention.bio.data import map2024
 from intention.bio.data.format import git_commit, read_session
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
 from intention.bio.fit import reading
-from intention.bio.toy.routes import filtered
+from intention.bio.toy.routes import filtered, shared
 from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v3 import map as mp
 from intention.bio.toy.v3 import pooled as pl
@@ -267,7 +267,7 @@ def count_v3(points: dict[str, list[float]], bins: tuple[Any, Any], lo: float, h
             "stable": stable, "unstable": unstable}  # fmt: skip
 
 
-def _a1_job(truth: str) -> list[dict[str, Any]]:
+def _a1_job(truth: str, recovery_only: bool = False) -> list[dict[str, Any]]:
     cfg = mp.config()
     land = mp.landscape(truth, cfg)
     lam = knobs(truth)
@@ -283,7 +283,7 @@ def _a1_job(truth: str) -> list[dict[str, Any]]:
         mine = names[:n_twins]
         print(f"{truth}: {n_twins} twins started", flush=True)
         started = time.perf_counter()
-        fit_set = [mp.filter_trials(built[n], "fit") for n in mine]
+        fit_set = [mp.filter_trials(built[n], "fit", recovery_only) for n in mine]
         score_set = [mp.filter_trials(built[n], "score") for n in mine]
         keep = [i for i, (f, s_) in enumerate(zip(fit_set, score_set, strict=True))
                 if not isinstance(f, str) and not isinstance(s_, str)]  # fmt: skip
@@ -457,12 +457,233 @@ def stage_pooled(args: argparse.Namespace, commit: str) -> None:
               f"{iv(b2[0])} / {iv(b2[1])} |")  # fmt: skip
 
 
+# --- D-207's diagnostics ----------------------------------------------------------------------
+
+W_CEILING = (1.0, 0.0)
+
+
+def _diagnostics_job(truth: str) -> dict[str, Any]:
+    """On one truth at full size: v2's cheap stage 4, the shared fit on binned pairs, on the
+    ball's positions and on the decode's at w = 1 and w = 0, and each twin's separation of the
+    two sides at the delay's end before rescaling."""
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    lam = knobs(truth)
+    push = mp.push_of(read("push")["force"])
+    built = [mp.build(t, truth, land, cfg, push, lam=lam[t.session], emissions=False)
+             for t in mp.load()]  # fmt: skip
+    runs = {}
+    for kind, true in (("decoded", False), ("true", True)):
+        paths = [p for p in (mp.paths(b, true) for b in built) if not isinstance(p, str)]
+        for w in W_CEILING:
+            seed = ss.seed_of("v3 map ceiling", truth, kind, w)
+            got = shared.run(paths, w, seed)
+            got.pop("scored", None)
+            got.pop("bins", None)
+            runs[f"{kind} w {w:g}"] = got | {"sessions": len(paths)}
+    seps = [x for x in (mp.separation(b) for b in built) if not isinstance(x, str)]
+
+    def med(key: str, part: str) -> float:
+        return float(np.median([x[part][key] for x in seps]))
+
+    separation: dict[str, Any] = {
+        part: {k: med(k, part) for k in ("right", "left", "sd", "separation")}
+        for part in ("ball", "decode")
+    }
+    separation["stretch"] = float(np.median([x["stretch"] for x in seps]))
+    return {"truth": truth, "runs": runs, "separation": separation, "per_twin": seps}
+
+
+def stage_diagnostics(args: argparse.Namespace, commit: str) -> None:
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_diagnostics_job, mp.TRUTHS))
+    seconds = time.perf_counter() - started
+    write("diagnostics", {"rows": rows, "seconds": seconds}, commit)
+    print(f"diagnostics in {seconds / 60:.1f} min")
+    print("| truth | positions | w | sessions | store over single_well | stable | ridges |")
+    print("|---|---|---|---|---|---|---|")
+    for r in rows:
+        for key, g in r["runs"].items():
+            kind, _, w = key.split(" ")
+            if "margins" not in g:
+                print(f"| {r['truth']} | {kind} | {w} | {g.get('sessions')} | failed: "
+                      f"{g.get('failure')} | | |")  # fmt: skip
+                continue
+            m = g["margins"]["single_well"]
+            print(f"| {r['truth']} | {kind} | {w} | {g['sessions']} | {m['margin']:+.1f} "
+                  f"({m['interval'][0]:+.1f} to {m['interval'][1]:+.1f}) | "
+                  f"{', '.join(f'{x:.2f}' for x in g['stable'])} | "
+                  f"{', '.join(f'{x:.2f}' for x in g['ridges'])} |")  # fmt: skip
+    print()
+    print("| truth | ball: right, left, sd, separation | decode before rescaling: right, left, "
+          "sd, separation | stretch |")  # fmt: skip
+    print("|---|---|---|---|")
+    for r in rows:
+        b, d = r["separation"]["ball"], r["separation"]["decode"]
+        print(f"| {r['truth']} | {b['right']:+.2f}, {b['left']:+.2f}, {b['sd']:.2f}, "
+              f"{b['separation']:.2f} | {d['right']:+.2f}, {d['left']:+.2f}, {d['sd']:.2f}, "
+              f"{d['separation']:.2f} | {r['separation']['stretch']:.2f} |")  # fmt: skip
+
+
+def _a1w0_job(truth: str) -> list[dict[str, Any]]:
+    return _a1_job(truth, recovery_only=True)
+
+
+def stage_a1w0(args: argparse.Namespace, commit: str) -> None:
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = [r for part in pool.map(_a1w0_job, mp.TRUTHS) for r in part]
+    seconds = time.perf_counter() - started
+    write("a1w0", {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds}, commit)
+    print(f"A1 on recovery pairs only in {seconds / 60:.1f} min")
+    _a1_table(rows)
+
+
+def _a1_table(rows: list[dict[str, Any]]) -> None:
+    print("| truth | twins | store over single_well, penalised | clear of zero | stable / "
+          "unstable | v2 count | v3 count |")  # fmt: skip
+    print("|---|---|---|---|---|---|---|")
+    for r in rows:
+        m = r["margins"]["single_well"]
+        fp = r["fit"]["fixed_points"]["store"]
+        print(f"| {r['truth']} | {r['twins']} | {m['margin']:+.1f} ({m['interval'][0]:+.1f} to "
+              f"{m['interval'][1]:+.1f}) | {m['interval'][0] > 0} | {len(fp['both stable'])} / "
+              f"{len(fp['both unstable'])} | {r['v2_count']['two_wells']} | "
+              f"{r['v3_count']['passes']} |")  # fmt: skip
+
+
+# --- D-208's mixture test ---------------------------------------------------------------------
+
+
+def _mixture_job(job: tuple[str, int]) -> dict[str, Any]:
+    truth, units = job
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    lam = knobs(truth)
+    push = mp.push_of(read("push")["force"])
+    eps = [e for e in (mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session], units=units)
+                       for t in mp.load()) if not isinstance(e, str)]  # fmt: skip
+    seed = ss.seed_of("v3 map mixture", truth, units)
+    out: dict[str, Any] = {"truth": truth, "units": units, "twins": len(eps), "conditions": {}}
+    for k, (name, code) in enumerate(ss.SITE_CODES.items()):
+        for sd, label in ((1, "right"), (-1, "left")):
+            terms = []
+            for e in eps:
+                x = e.endpoint[(e.site == code) & (e.side == sd)]
+                ref = e.drift & (e.lick == e.side)
+                left, right = e.endpoint[ref & (e.side == -1)], e.endpoint[ref & (e.side == 1)]
+                if x.size < 2 or left.size < 2 or right.size < 2:
+                    continue
+                sd_l, sd_r = float(left.std(ddof=1)), float(right.std(ddof=1))
+                terms.append(pl.mixture_lr(x, sd_l, sd_r, sd_r if sd == 1 else sd_l))
+            if not terms:
+                continue
+            total, interval = pl.summed(np.array(terms), seed + 10 * k + (sd > 0))
+            out["conditions"][f"{name} {label}"] = {
+                "sessions": len(terms),
+                "lr": total,
+                "interval": interval,
+                "mixture": interval[0] > 0,
+                "one": interval[1] < 0,
+            }
+    return out
+
+
+def stage_mixture(args: argparse.Namespace, commit: str) -> None:
+    jobs = [(truth, u) for truth in mp.TRUTHS for u in UNIT_LEVELS]
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_mixture_job, jobs))
+    seconds = time.perf_counter() - started
+    write("mixture", {"rows": rows, "seconds": seconds}, commit)
+    print(f"the mixture test in {seconds / 60:.1f} min")
+    names = [f"{n} {s}" for n in ss.SITE_CODES for s in ("right", "left")]
+    print("| truth | units | " + " | ".join(names) + " |")
+    print("|---|---|" + "---|" * len(names))
+    for r in rows:
+        cells = []
+        for n in names:
+            c = r["conditions"].get(n)
+            cells.append("none" if c is None else f"{c['lr']:+.1f} ({c['interval'][0]:+.1f} to "
+                         f"{c['interval'][1]:+.1f})")  # fmt: skip
+        print(f"| {r['truth']} | {r['units']} | " + " | ".join(cells) + " |")
+
+
+# --- D-207's regression of v2 -----------------------------------------------------------------
+
+V2_SETTING, V2_VARIANT, V2_SIZES = "Li", "A", ("small", "n23")
+
+
+def _v2() -> Any:
+    import importlib.util  # noqa: PLC0415
+    import os  # noqa: PLC0415
+
+    os.environ["TOY_V2"] = "realistic"
+    spec = importlib.util.spec_from_file_location("run_toy_v2", REPO_ROOT / "scripts" / "bio" /
+                                                  "run_toy_v2.py")  # fmt: skip
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _v2_build(job: tuple[str, str]) -> dict[str, Any]:
+    session, name = job
+    out: dict[str, Any] = _v2()._build_job((session, name, V2_SETTING))
+    return out
+
+
+def _v2_stage4(job: tuple[str, str]) -> dict[str, Any]:
+    name, size = job
+    out: dict[str, Any] = _v2()._stage4f_job((V2_SETTING, name, V2_VARIANT, size))
+    return out
+
+
+def stage_v2regression(args: argparse.Namespace, commit: str) -> None:
+    import pickle  # noqa: PLC0415
+
+    v2 = _v2()
+    names = sorted(set(v2.size_names("small")) | set(v2.size_names("n23")))
+    landscapes = v2.active()
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        for name in landscapes:
+            built = list(pool.map(_v2_build, [(n, name) for n in names]))
+            path = v2.cache_path(V2_SETTING, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("wb") as fh:
+                pickle.dump({"revision": commit, "sessions": built}, fh)
+        rows = list(pool.map(_v2_stage4, [(n, s) for n in landscapes for s in V2_SIZES]))
+    record = {r["landscape"]: r for r in v2.read("stage4f")["results"]
+              if r["setting"] == V2_SETTING and r["kind"] == V2_VARIANT
+              and r["size"] == "small"}  # fmt: skip
+    seconds = time.perf_counter() - started
+    write("v2regression", {"rows": rows, "seconds": seconds, "record": record}, commit)
+    print(f"v2 regression in {seconds / 60:.1f} min")
+    print("| landscape | size | twins | store over single_well now | recorded at 20 | "
+          "stable now | passes now |")  # fmt: skip
+    print("|---|---|---|---|---|---|---|")
+    for r in rows:
+        m = r["margins"]["single_well"]
+        rec = record.get(r["landscape"]) if r["size"] == "small" else None
+        recorded = "" if rec is None else f"{rec['margins']['single_well']['margin']:+.2f}"
+        fp = r["fit"]["fixed_points"]["store"]
+        print(f"| {r['landscape']} | {r['size']} | {r['twins']} | {m['margin']:+.2f} "
+              f"({m['interval'][0]:+.2f} to {m['interval'][1]:+.2f}) | {recorded} | "
+              f"{len(fp['both stable'])} | {r['store']['passes']} |")  # fmt: skip
+
+
 STAGES = {
     "twins": stage_twins,
     "calibrate": stage_calibrate,
     "push": stage_push,
     "a1": stage_a1,
     "pooled": stage_pooled,
+    "diagnostics": stage_diagnostics,
+    "a1w0": stage_a1w0,
+    "mixture": stage_mixture,
+    "v2regression": stage_v2regression,
 }
 
 
