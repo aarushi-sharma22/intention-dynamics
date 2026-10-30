@@ -244,6 +244,47 @@ on the median shift alone, with no condition on A2, and its flip test is registe
 dataset has at least three site-and-power conditions. C2 and D1 pass on a prediction inside an
 interval only when the interval is narrower than the width their toy run sets.
 
+## 10. The toy on 000363
+
+Nothing is registered from this toy as it stands (D-207), and nothing in this section is a result
+about mice. The finding, in plain words: on a short delay, two unmerged starting points mimic two
+wells under the decode, and only the return after a push can tell them apart. The records are
+`reports/toy/runs/toy_v3_map_*.json.gz`.
+
+- A1 through the filter put two stable points near -1.1 and +1.1 on every truth's decoded
+  positions, so single_well, cue_driven and line passed with two_wells (D-206's run). On the
+  ball's own positions, the binned ceiling gave two_wells +114 (+16 to +302), single_well +5.8
+  (+0.0 to +11.6) and line +13.3 (-11.5 to +29.0), single_well and line each with one stable
+  point, so the coordinate makes the controls pass (D-207). The filter's own ceiling on the
+  ball's positions finds one stable point on single_well, line and both rebuilt controls, so the
+  fit does not share the blame (D-209). On two_wells' ball positions it gives +21.2 (-3.9 to
+  +66.9).
+- The decode's rescaling stretches by 1.02 to 1.05 only. The training trials end about 1.9 decode
+  units apart on every truth, since the coding direction and the tuning curves are fitted to
+  separate them, where single_well's held-out trials end 0.03 units apart.
+- Fitting on recovery pairs alone, w = 0, does not remove the wells.
+- v2's margins at 20 twins reproduce exactly under the current code, and v2's controls hold at 23
+  twins, so nothing in the code moved.
+- Controls rebuilt with memory (D-209): single_well at k 0.3 and line at a half-width of 0.45, each
+  at 0.75 of every twin's sigma, keep 0.816 and 0.799 of their trials and separate their sides
+  by 0.85 and 0.78, against the real 0.829 and 0.75. On them A1 does not separate: single_well
+  with memory passes at 22 twins, +237 (+185 to +290) with two stable points, and line with memory
+  has a clear margin, +157 (+96 to +231), with three stable points, failing v2's exact count and
+  passing v3's.
+- The pooled tests do not separate. A2 passes on every truth at the twins' own units, and neither
+  C1's shift nor B2 tells two_wells from the controls.
+- The mixture with a free width (D-208, D-209) separates in one of six conditions, right ALM on
+  right-instructed trials, at 40 units and at the twins' own: two_wells favours the mixture,
+  +24.1 (+5.9 to +51.0) and +61.0 (+21.1 to +107.1), while no control's interval lies above zero,
+  line with memory reaching +27.1 (-0.1 to +63.8) at its own units. In the other five conditions,
+  and at 10 and 20 units in every condition, it does not separate. That condition was found after
+  the runs and was not named before them.
+
+So no test, as designed, separates two wells from two persistent starting points at 79 units and
+1.2 s on 000363's early-light set. Whether the one condition above is carried forward is open for
+Aarushi (section 9). If it is not, 000363's early-light set cannot distinguish the store from a
+persistent flat landscape through this instrument, and the claims table says so.
+
 ## Sources
 
 - S-I1. Inagaki, Fontolan, Romani and Svoboda, "Discrete attractor dynamics underlying selective
