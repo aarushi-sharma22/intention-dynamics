@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bio engine, mouse v1</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2;
+  --surface-1: #fcfcfb;
+  --border: #dcdbd6;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7974;
+  --right: #2a78d6;
+  --left: #eb6834;
+  --input: #1baf7a;
+  --direct: #52514e;
+  --land: #c9c8c2;
+  --land-edge: #9a9992;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-0: #121211;
+    --surface-1: #1a1a19;
+    --border: #3a3a37;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8e86;
+    --right: #3987e5;
+    --left: #d95926;
+    --input: #199e70;
+    --direct: #c3c2b7;
+    --land: #4a4a46;
+    --land-edge: #6a6a64;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211;
+  --surface-1: #1a1a19;
+  --border: #3a3a37;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8f8e86;
+  --right: #3987e5;
+  --left: #d95926;
+  --input: #199e70;
+  --direct: #c3c2b7;
+  --land: #4a4a46;
+  --land-edge: #6a6a64;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif
+}
+header, main { max-width: 1280px; margin: 0 auto; padding: 0 16px }
+header { padding-top: 20px }
+h1 { font-size: 20px; margin: 0 0 4px }
+h2 { font-size: 15px; margin: 0 0 8px }
+p { margin: 0 0 8px; color: var(--text-secondary) }
+.lede { max-width: 900px }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-top: 12px }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0 }
+#scene { width: 100%; height: 520px; border-radius: 6px; overflow: hidden; position: relative }
+#scene canvas { display: block }
+.overlay { position: absolute; left: 10px; top: 8px; font-size: 12px; color: var(--text-secondary); pointer-events: none }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 8px 0 0 }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block }
+.sw.dash { background: repeating-linear-gradient(90deg, var(--direct) 0 4px, transparent 4px 7px) }
+.controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 13px }
+.controls label { color: var(--text-secondary) }
+select, button, input[type=range] { font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; min-width: 0 }
+button { cursor: pointer }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap }
+.playback { display: flex; gap: 8px; align-items: center; margin-top: 8px }
+.playback input { flex: 1 }
+.refusal { border-left: 3px solid var(--text-muted); padding: 6px 10px; color: var(--text-secondary); background: var(--surface-0); margin-top: 8px; display: none }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 13px }
+.kv dt { color: var(--text-muted) }
+.kv dd { margin: 0; overflow-wrap: anywhere }
+.chip { display: inline-block; min-width: 22px; text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 0 6px; font-size: 11px; color: var(--text-secondary) }
+table { border-collapse: collapse; width: 100%; font-size: 12px }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere }
+th { color: var(--text-muted); font-weight: 600 }
+.scroll { max-height: 360px; overflow: auto }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px }
+.filters button[aria-pressed=true] { border-color: var(--text-secondary); background: var(--surface-1) }
+.hemis { display: none; margin-top: 8px }
+.hemis svg { width: 100%; height: 120px }
+svg text { fill: var(--text-secondary); font-size: 11px }
+.small { font-size: 12px; color: var(--text-muted) }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; z-index: 5 }
+.theme { float: right }
+footer { max-width: 1280px; margin: 16px auto 32px; padding: 0 16px; font-size: 12px; color: var(--text-muted) }
+</style>
+</head>
+<body>
+<header>
+  <button class="theme" id="theme" type="button">Theme</button>
+  <h1>The bio engine, mouse v1</h1>
+  <p class="lede">The engine as it stands after the brief of 30 October (D-212 to D-220). The surface is
+  the potential of Chen's fitted store along the plan coordinate, carried along the trial's time,
+  static through the delay. Each ball is one run of the engine. Inputs reach the ball through the
+  gate, whose gain falls through the delay, as a signed push and a pull toward the ridge. Direct
+  perturbations act on the ball without the gate. Every number on this page comes from
+  <code>docs/bio/engine_parameters.md</code> with its grade.</p>
+</header>
+<main>
+  <div class="grid">
+    <section class="card">
+      <div id="scene"><div class="overlay" id="clock">t = 0.00 s from the delay's start</div></div>
+      <div class="legend" aria-label="Legend">
+        <span><i class="sw" style="background:var(--right)"></i>right-instructed run</span>
+        <span><i class="sw" style="background:var(--left)"></i>left-instructed run</span>
+        <span><i class="sw" style="background:var(--input)"></i>input channel and gate gain</span>
+        <span><i class="sw dash"></i>direct perturbation</span>
+        <span><i class="sw" style="background:var(--land-edge)"></i>ridge and wells</span>
+      </div>
+      <div class="playback">
+        <button id="play" type="button">Play</button>
+        <input id="time" type="range" min="0" max="1000" value="0" aria-label="Time through the trial">
+      </div>
+      <p class="small" id="sceneNote"></p>
+    </section>
+    <aside class="card">
+      <h2>Scenario</h2>
+      <div class="controls">
+        <label for="preset">Preset</label>
+        <select id="preset"></select>
+      </div>
+      <p class="small" id="presetNote"></p>
+      <h2 style="margin-top:12px">Set by hand</h2>
+      <div class="controls">
+        <label for="hDataset">Dataset</label>
+        <select id="hDataset">
+          <option value="chen2021">Chen 2021</option>
+          <option value="inagaki2019">Inagaki 2019</option>
+          <option value="finkelstein2021">Finkelstein 2021</option>
+          <option value="map2024">000363</option>
+          <option value="fly">fly slot</option>
+          <option value="monkey">monkey slot</option>
+        </select>
+        <label for="hSide">Instructed</label>
+        <select id="hSide"><option value="left">left</option><option value="right">right</option></select>
+        <label for="hInput">Input</label>
+        <select id="hInput">
+          <option value="">none</option>
+          <option value="early">early delay</option>
+          <option value="late">late delay</option>
+          <option value="presample">presample</option>
+        </select>
+        <label for="hPulse">Pulse</label>
+        <select id="hPulse"><option>Full</option><option>Mini</option></select>
+        <label for="hDirect">Direct</label>
+        <select id="hDirect">
+          <option value="">none</option>
+          <option value="both|13.7">both ALM, 13.7 mW</option>
+          <option value="left|4.4">left ALM, 4.4 mW</option>
+          <option value="both|0.3">both ALM, 0.3 mW</option>
+          <option value="both|0.2">both ALM, 0.2 mW</option>
+          <option value="left|5.5">left ALM, 5.5 mW</option>
+          <option value="right|5.5">right ALM, 5.5 mW</option>
+          <option value="both|5.5">both ALM, 5.5 mW</option>
+          <option value="no_opsin|5.5">no opsin, 5.5 mW</option>
+        </select>
+      </div>
+      <div class="row"><button id="runHand" type="button">Run 16 trials</button></div>
+      <div class="refusal" id="refusal" role="status"></div>
+      <div class="hemis" id="hemis">
+        <h2 style="margin-top:12px">The two hemispheres</h2>
+        <svg viewBox="0 0 320 120" role="img" aria-label="Left and right ALM under one-sided light">
+          <rect id="hL" x="20" y="20" width="120" height="60" rx="8" fill="none" stroke="var(--land-edge)"></rect>
+          <rect id="hR" x="180" y="20" width="120" height="60" rx="8" fill="none" stroke="var(--land-edge)"></rect>
+          <text x="80" y="54" text-anchor="middle">left ALM</text>
+          <text x="240" y="54" text-anchor="middle">right ALM</text>
+          <path d="M140 42 L180 42 M140 58 L180 58" stroke="var(--land-edge)"></path>
+          <text x="160" y="104" text-anchor="middle" id="hText"></text>
+        </svg>
+        <p class="small">Mouse v1 holds one store variable. Compensation between the hemispheres
+        enters only as the one-sided sites' smaller displacement, grade E (Li, Daie, Svoboda and
+        Druckmann 2016). Measured on 000363, left ALM moved right-instructed trials by -0.52 at
+        light off and by -0.08 100 ms later (D-206), a transient the light's ramp may leave (T-M02).</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Prediction and measurement</h2>
+      <dl class="kv" id="pred"></dl>
+    </section>
+    <section class="card">
+      <h2>Gate gain through the delay</h2>
+      <svg id="gateChart" viewBox="0 0 360 170" role="img" aria-label="Gate gain over the delay"></svg>
+      <p class="small">The input channel's gain, linear through the delay to a tenth of its start with
+      mean 1, grade D, located on the toy (D-185). Pulses are drawn where the scenario has them.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Provenance</h2>
+      <div class="filters" id="gradeFilters"></div>
+      <div class="scroll"><table id="prov"><thead><tr><th>part</th><th>parameter</th><th>value</th><th>dataset</th><th>record</th><th>grade</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>Used by this scenario</h2>
+      <div class="scroll"><table id="used"><thead><tr><th>key</th><th>value</th><th>grade</th></tr></thead><tbody></tbody></table></div>
+      <h2 style="margin-top:12px">Production, measured</h2>
+      <svg id="prodChart" viewBox="0 0 360 170" role="img" aria-label="Posterior mean path by instructed side, Chen 2021"></svg>
+      <p class="small">Chen 2021's filter posterior mean of the plan coordinate by instructed side,
+      undisturbed trials, from the sample's start, grade B (D-213). Mouse v1 does not simulate
+      production and starts each run at its stable point.</p>
+    </section>
+  </div>
+</main>
+<footer id="foot"></footer>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = /*DATA*/null
+const $ = id => document.getElementById(id)
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+const LOAD = Object.fromEntries(DATA.load_list.map(r => [r.key, r]))
+
+// --- the engine's equation, run in the page for hand-set trials -------------------------------
+
+class Refusal extends Error {}
+
+function rng(seed) {
+  let a = seed >>> 0
+  const uni = () => {
+    a = (a + 0x6D2B79F5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  return () => Math.sqrt(-2 * Math.log(uni() + 1e-12)) * Math.cos(2 * Math.PI * uni())
+}
+
+function driftAt(z) {
+  const zs = DATA.store.z, fs = DATA.store.drift
+  if (z <= zs[0]) return fs[0]
+  if (z >= zs[zs.length - 1]) return fs[fs.length - 1]
+  const step = zs[1] - zs[0]
+  const i = Math.min(Math.floor((z - zs[0]) / step), zs.length - 2)
+  const w = (z - zs[i]) / step
+  return fs[i] * (1 - w) + fs[i + 1] * w
+}
+
+function lightAt(row, t) {
+  const on = row.onset, full = on + row.full, off = full + row.ramp
+  if (t >= on && t < full) return 1
+  if (t >= full && t < off && off > full) return (off - t) / (off - full)
+  return 0
+}
+
+function runHand(spec, n, seed) {
+  const used = {}
+  const get = key => {
+    if (!(key in LOAD)) throw new Refusal(`no row for ${key} in docs/bio/engine_parameters.md`)
+    used[key] = LOAD[key]
+    return LOAD[key].value
+  }
+  if (spec.dataset === "fly" || spec.dataset === "monkey") throw new Refusal(`the ${spec.dataset} slot is empty`)
+  const ds = spec.dataset
+  const timing = get(`timing.${ds}`)
+  const delay = timing.delay
+  const latency = get(`read.latency.${ds}`)
+  const [lo, hi] = get("store.range")
+  const ridge = get("store.ridge")
+  const dt = get("engine.dt")
+  get("depth.schedule")
+  const pool = DATA.sigmas[ds]
+  get(`noise.${ds}`)
+  let direct = null
+  if (spec.direct) {
+    const row = get(`direct.${ds}.${spec.direct.site}.${spec.direct.power}`)
+    direct = { row, light: get(`light.${ds}`) }
+  }
+  const pulses = []
+  if (spec.input) {
+    const ratio = get("gate.ratio"), width = get("input.pulse")
+    const onset = get("input.onsets")[spec.input.at]
+    if (onset < 0 || onset + width > delay) throw new Refusal("no row for the gate's gain outside the delay: mouse v1 holds the ball at its stable point through the sample (D-183), and the gain schedule runs over the delay alone")
+    const form = get(`input.${ds}.right`)
+    const share = spec.input.pulse === "Full" ? 1 : get("input.mini")
+    const gs = 2 / (1 + ratio)
+    const gain = gs + (ratio - 1) * gs * (onset + width / 2) / delay
+    pulses.push({ on: onset, off: onset + width, a: gain * share, push: form.push, pull: form.pull })
+  }
+  const start = get(spec.side === "right" ? "store.right" : "store.left")
+  const steps = Math.round((delay + latency) / dt)
+  const every = Math.round(0.01 / dt)
+  const span = hi - lo
+  const normal = rng(seed)
+  const paths = [], licks = []
+  for (let k = 0; k < n; k++) {
+    const sigma = pool[k % pool.length] * Math.sqrt(dt)
+    let z = start
+    const path = [z]
+    for (let j = 0; j < steps; j++) {
+      const t = j * dt
+      let v = driftAt(z)
+      if (direct) {
+        const r = lightAt(direct.light, t)
+        if (r) {
+          if (direct.row.form === "pull to zero") v += z * Math.expm1(-direct.row.g * r * dt) / dt
+          else v += direct.row.f * r
+        }
+      }
+      for (const p of pulses) if (t >= p.on && t < p.off) v += p.a * (p.push - p.pull * (z - ridge))
+      z += v * dt + normal() * sigma
+      z = lo + span - Math.abs((((z - lo) % (2 * span)) + 2 * span) % (2 * span) - span)
+      if ((j + 1) % every === 0) path.push(z)
+    }
+    paths.push(path)
+    licks.push(z >= ridge ? 1 : -1)
+  }
+  const times = paths[0].map((_, i) => i * 0.01)
+  return { times, sets: [{ side: spec.side, paths, lick: licks }], used, delay, latency, pulses, direct, hand: true }
+}
+
+// --- the scene --------------------------------------------------------------------------------
+
+const scene = new THREE.Scene()
+const host = $("scene")
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+host.appendChild(renderer.domElement)
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
+camera.position.set(1.0, 5.5, 10.5)
+const controls = new THREE.OrbitControls(camera, renderer.domElement)
+controls.target.set(0, 0, 0)
+scene.add(new THREE.AmbientLight(0xffffff, 0.75))
+const sun = new THREE.DirectionalLight(0xffffff, 0.55)
+sun.position.set(3, 8, 6)
+scene.add(sun)
+
+const Z_LO = -3.2, Z_HI = 3.2  // the plan coordinate drawn, where the runs live
+const T_SCALE = 3.0             // scene units per second of trial time
+const U_SCALE = 3.0
+const U_CAP = 1.6
+let world = new THREE.Group()
+scene.add(world)
+
+function potentialAt(z) {
+  const zs = DATA.store.z, us = DATA.store.potential
+  const step = zs[1] - zs[0]
+  const i = Math.max(0, Math.min(Math.floor((z - zs[0]) / step), zs.length - 2))
+  const w = Math.max(0, Math.min(1, (z - zs[i]) / step))
+  const u = us[i] * (1 - w) + us[i + 1] * w
+  return Math.min(u, U_CAP) * U_SCALE
+}
+const tz = t => -t * T_SCALE + 3
+
+function color(name) { return new THREE.Color(css(name)) }
+
+function label(text, size = 0.32) {
+  const c = document.createElement("canvas")
+  const ctx = c.getContext("2d")
+  ctx.font = "28px -apple-system, Helvetica, Arial, sans-serif"
+  const w = Math.ceil(ctx.measureText(text).width) + 16
+  c.width = w
+  c.height = 40
+  ctx.font = "28px -apple-system, Helvetica, Arial, sans-serif"
+  ctx.fillStyle = css("--text-secondary")
+  ctx.fillText(text, 8, 29)
+  const tex = new THREE.CanvasTexture(c)
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }))
+  s.scale.set(size * w / 40, size, 1)
+  return s
+}
+
+function line(points, colorName, dashed = false, width = 1) {
+  const g = new THREE.BufferGeometry().setFromPoints(points)
+  const m = dashed
+    ? new THREE.LineDashedMaterial({ color: color(colorName), dashSize: 0.12, gapSize: 0.08, linewidth: width })
+    : new THREE.LineBasicMaterial({ color: color(colorName), linewidth: width })
+  const l = new THREE.Line(g, m)
+  if (dashed) l.computeLineDistances()
+  return l
+}
+
+function arrow(from, to, colorName) {
+  const dir = new THREE.Vector3().subVectors(to, from)
+  const len = dir.length()
+  if (len < 1e-3) return new THREE.Group()
+  return new THREE.ArrowHelper(dir.normalize(), from, len, color(colorName), Math.min(0.18, len * 0.4), 0.1)
+}
+
+let current = null, balls = [], trails = []
+
+function build(run) {
+  scene.remove(world)
+  world = new THREE.Group()
+  scene.add(world)
+  const tEnd = run.delay + run.latency
+  // the surface, static along time
+  const nz = 160, nt = 24
+  const geo = new THREE.PlaneGeometry(1, 1, nz, nt)
+  const pos = geo.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const ix = i % (nz + 1), it = Math.floor(i / (nz + 1))
+    const z = Z_LO + (Z_HI - Z_LO) * ix / nz
+    const t = tEnd * it / nt
+    pos.setXYZ(i, z, potentialAt(z), tz(t))
+  }
+  geo.computeVertexNormals()
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: color("--land"), side: THREE.DoubleSide, transparent: true, opacity: 0.92 }))
+  world.add(mesh)
+  // ridge and wells along time
+  for (const [z, dashed] of [[DATA.store.ridge, true], [DATA.store.left, false], [DATA.store.right, false]]) {
+    world.add(line([new THREE.Vector3(z, potentialAt(z) + 0.02, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.02, tz(tEnd))], "--land-edge", dashed))
+  }
+  const rl = label("ridge -0.257")
+  rl.position.set(DATA.store.ridge, potentialAt(DATA.store.ridge) + 0.45, tz(0) + 0.3)
+  world.add(rl)
+  const dl = label("depth static through the delay, grade E", 0.26)
+  dl.position.set(0.2, U_CAP * U_SCALE + 0.4, tz(tEnd * 0.55))
+  world.add(dl)
+  // time axis and the go cue
+  world.add(line([new THREE.Vector3(Z_LO, 0, tz(0)), new THREE.Vector3(Z_LO, 0, tz(tEnd))], "--text-muted"))
+  for (const [t, txt] of [[0, "delay starts"], [run.delay, "go cue"]]) {
+    const s = label(txt, 0.26)
+    s.position.set(Z_LO - 0.2, 0.25, tz(t))
+    world.add(s)
+    world.add(line([new THREE.Vector3(Z_LO, 0, tz(t)), new THREE.Vector3(Z_HI, 0, tz(t))], "--text-muted", true))
+  }
+  const ax = label("plan coordinate", 0.26)
+  ax.position.set(Z_HI - 0.6, -0.35, tz(0) + 0.4)
+  world.add(ax)
+  // the gate, on its own wall, its gain over the delay
+  const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio)
+  const wallX = Z_HI + 0.6, gScale = 1.2
+  const gate = []
+  for (let i = 0; i <= 40; i++) {
+    const t = run.delay * i / 40
+    gate.push(new THREE.Vector3(wallX, gScale * (gs + (ratio - 1) * gs * t / run.delay), tz(t)))
+  }
+  world.add(line(gate, "--input"))
+  const gl = label("gate gain, grade D", 0.26)
+  gl.position.set(wallX + 0.2, gScale * gs + 0.4, tz(0))
+  world.add(gl)
+  // inputs: a band, an arrow through the gate, and the pull toward the ridge scaled by the gain
+  for (const p of run.pulses) {
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(Z_HI - Z_LO, (p.off - p.on) * T_SCALE),
+      new THREE.MeshBasicMaterial({ color: color("--input"), transparent: true, opacity: 0.18, side: THREE.DoubleSide }))
+    band.rotation.x = -Math.PI / 2
+    band.position.set((Z_HI + Z_LO) / 2, 0.03, tz((p.on + p.off) / 2))
+    world.add(band)
+    const tm = (p.on + p.off) / 2
+    const gainY = gScale * (gs + (ratio - 1) * gs * tm / run.delay)
+    world.add(arrow(new THREE.Vector3(wallX, gainY, tz(tm)), new THREE.Vector3(Z_HI - 0.1, potentialAt(Z_HI) * 0 + 0.6, tz(tm)), "--input"))
+    for (const z of [DATA.store.left, DATA.store.right]) {
+      const dz = p.a * (p.push - p.pull * (z - DATA.store.ridge)) * 0.4
+      const y = potentialAt(z) + 0.5
+      world.add(arrow(new THREE.Vector3(z, y, tz(tm)), new THREE.Vector3(z + dz, y, tz(tm)), "--input"))
+    }
+    const il = label(`input through the gate, gain ${(p.a).toFixed(2)}`, 0.26)
+    il.position.set(0.2, 1.9, tz(tm))
+    world.add(il)
+  }
+  // a direct perturbation: its light, acting on the ball without the gate
+  if (run.direct) {
+    const L = run.direct.light, on = L.onset, off = L.onset + L.full + L.ramp
+    const edges = [on, off].map(t => line([new THREE.Vector3(Z_LO, 0.05, tz(t)), new THREE.Vector3(Z_HI, 0.05, tz(t))], "--direct", true))
+    edges.forEach(e => world.add(e))
+    const tm = (on + Math.min(off, on + L.full)) / 2
+    const row = run.direct.row
+    for (const z of [DATA.store.left, DATA.store.right]) {
+      const dz = row.form === "pull to zero" ? -row.g * z * 0.3 : row.f * 0.3
+      const y = potentialAt(z) + 0.9
+      world.add(arrow(new THREE.Vector3(z, y, tz(tm)), new THREE.Vector3(z + dz, y, tz(tm)), "--direct"))
+    }
+    const lab = row.form === "pull to zero" ? `direct, pull to zero, g ${row.g}` : `direct, force ${row.f}`
+    const s = label(`${lab}, no gate`, 0.26)
+    s.position.set(-0.6, 2.4, tz(tm))
+    world.add(s)
+  }
+  // the balls and their trails
+  balls = []
+  trails = []
+  for (const set of run.sets) {
+    const cname = set.side === "right" ? "--right" : "--left"
+    for (const path of set.paths) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshLambertMaterial({ color: color(cname) }))
+      world.add(ball)
+      const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: color(cname), transparent: true, opacity: 0.55 }))
+      world.add(trail)
+      balls.push({ ball, path })
+      trails.push({ trail, path })
+    }
+  }
+  current = run
+  setTime(0)
+}
+
+function zClamp(z) { return Math.max(Z_LO, Math.min(Z_HI, z)) }
+
+function setTime(frac) {
+  if (!current) return
+  const times = current.times
+  const k = Math.min(times.length - 1, Math.round(frac * (times.length - 1)))
+  for (const b of balls) {
+    const z = zClamp(b.path[k])
+    b.ball.position.set(z, potentialAt(z) + 0.08, tz(times[k]))
+  }
+  for (const tr of trails) {
+    const pts = []
+    for (let i = 0; i <= k; i += 2) {
+      const z = zClamp(tr.path[i])
+      pts.push(new THREE.Vector3(z, potentialAt(z) + 0.04, tz(times[i])))
+    }
+    tr.trail.geometry.dispose()
+    tr.trail.geometry = new THREE.BufferGeometry().setFromPoints(pts)
+  }
+  $("clock").textContent = `t = ${times[k].toFixed(2)} s from the delay's start`
+  $("time").value = Math.round(frac * 1000)
+}
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight
+  renderer.setSize(w, h)
+  camera.aspect = w / h
+  camera.updateProjectionMatrix()
+}
+window.addEventListener("resize", resize)
+let playing = false, last = 0
+function loop(ts) {
+  if (playing && current) {
+    const f = Math.min(1, $("time").value / 1000 + (ts - last) / 1000 / (current.delay + current.latency) / 1.5)
+    setTime(f)
+    if (f >= 1) { playing = false; $("play").textContent = "Play" }
+  }
+  last = ts
+  controls.update()
+  renderer.setClearColor(color("--surface-1"))
+  renderer.render(scene, camera)
+  requestAnimationFrame(loop)
+}
+
+// --- the panels -------------------------------------------------------------------------------
+
+function pct(x) { return `${(100 * x).toFixed(1)}%` }
+
+function engineText(r) {
+  if (r.refused) return `refused: ${r.refused}`
+  const e = r.engine, out = []
+  for (const [k, v] of Object.entries(e)) {
+    if (v && typeof v === "object" && "value" in v) out.push(`${k} ${pct(v.value)} (${pct(v.interval[0])} to ${pct(v.interval[1])})`)
+    else if (typeof v === "number") out.push(`${k} ${v >= 0 ? "+" : ""}${v.toFixed(3)}`)
+  }
+  if (e["slope points per second"] !== undefined) out.push(`slope over the thirteen delays ${e["slope points per second"].toFixed(2)} points per second`)
+  return out.join(", ")
+}
+
+function showPrediction(preset, run) {
+  const rows = []
+  if (preset) {
+    rows.push(["scenario", preset.title], ["channel", preset.channel], ["engine, mouse v1", engineText(preset)], ["measured", preset.measured], ["source", preset.source])
+    const pr = preset.prediction_row ? DATA.predictions.find(r => r.row === String(preset.prediction_row)) : null
+    if (pr) rows.push(["prediction table, row " + pr.row, `${pr.predicted}. ${pr.result}`], ["hit or miss", pr.verdict])
+    else rows.push(["prediction table", "no row: the engine was built from this experiment or has not predicted it"])
+  } else if (run) {
+    const right = run.sets[0].lick.filter(x => x === 1).length / run.sets[0].lick.length
+    rows.push(["scenario", "set by hand, run in the page"], ["engine, 16 runs", `right licks ${pct(right)}`], ["measured", "none for a hand-set trial"])
+  }
+  $("pred").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")
+}
+
+let gradeFilter = null
+function showProvenance() {
+  const grades = ["A", "B", "C", "D", "E", "none"]
+  $("gradeFilters").innerHTML = ["all", ...grades].map(g => `<button type="button" data-g="${g}" aria-pressed="${(gradeFilter ?? "all") === g}">${g === "all" ? "every grade" : "grade " + g}</button>`).join("")
+  $("gradeFilters").querySelectorAll("button").forEach(b => b.onclick = () => { gradeFilter = b.dataset.g === "all" ? null : b.dataset.g; showProvenance() })
+  const body = $("prov").querySelector("tbody")
+  body.innerHTML = DATA.parameters.filter(r => !gradeFilter || r.grade === gradeFilter)
+    .map(r => `<tr><td>${r.part}</td><td>${r.parameter}</td><td>${r.value}</td><td>${r.dataset}</td><td>${r.record.replace(/`/g, "")}</td><td><span class="chip">${r.grade}</span></td></tr>`).join("")
+}
+
+function showUsed(used) {
+  const body = $("used").querySelector("tbody")
+  body.innerHTML = Object.entries(used || {}).map(([k, g]) => {
+    const r = LOAD[k]
+    const v = r ? JSON.stringify(r.value) : ""
+    const grade = typeof g === "string" ? g : (r ? r.grade : "")
+    return `<tr><td>${k}</td><td>${v.length > 60 ? v.slice(0, 57) + "..." : v}</td><td><span class="chip">${grade}</span></td></tr>`
+  }).join("") || `<tr><td colspan="3">nothing ran</td></tr>`
+}
+
+function svgLine(svg, series, opts) {
+  const W = 360, H = 170, L = 40, R = 10, T = 12, B = 28
+  const xs = series.flatMap(s => s.x), ys = series.flatMap(s => s.y)
+  const x0 = opts.x0 ?? Math.min(...xs), x1 = opts.x1 ?? Math.max(...xs)
+  const y0 = opts.y0 ?? Math.min(...ys), y1 = opts.y1 ?? Math.max(...ys)
+  const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => H - B - (y - y0) / (y1 - y0) * (H - T - B)
+  let html = ""
+  for (const t of opts.yt) html += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--border)"/><text x="${L - 6}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`
+  for (const t of opts.xt) html += `<text x="${sx(t)}" y="${H - B + 16}" text-anchor="middle">${t}</text>`
+  html += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">${opts.xl}</text>`
+  for (const b of opts.bands || []) html += `<rect x="${sx(b[0])}" y="${T}" width="${sx(b[1]) - sx(b[0])}" height="${H - T - B}" fill="var(--input)" opacity="0.18"/><text x="${sx((b[0] + b[1]) / 2)}" y="${T + 10}" text-anchor="middle">${b[2]}</text>`
+  for (const s of series) html += `<polyline fill="none" stroke="var(${s.c})" stroke-width="2" points="${s.x.map((x, i) => `${sx(x)},${sy(s.y[i])}`).join(" ")}"/>` + (s.label ? `<text x="${sx(s.x[s.x.length - 1]) - 4}" y="${sy(s.y[s.y.length - 1]) - 6}" text-anchor="end">${s.label}</text>` : "")
+  html += `<line id="${svg.id}X" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" visibility="hidden"/>`
+  svg.innerHTML = html
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
+    const x = x0 + (px - L) / (W - L - R) * (x1 - x0)
+    if (x < x0 || x > x1) { svg.onmouseleave(); return }
+    const cross = $(svg.id + "X")
+    cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.setAttribute("visibility", "visible")
+    const vals = series.map(s => {
+      let i = 0
+      while (i < s.x.length - 1 && s.x[i + 1] <= x) i++
+      return `${s.name} ${s.y[i].toFixed(2)}`
+    })
+    const tip = $("tip")
+    tip.style.display = "block"; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"
+    tip.textContent = `${opts.xn} ${x.toFixed(2)}: ${vals.join(", ")}`
+  }
+  svg.onmouseleave = () => { $("tip").style.display = "none"; const c = $(svg.id + "X"); if (c) c.setAttribute("visibility", "hidden") }
+}
+
+function showGate(run) {
+  const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio), d = run ? run.delay : 2.0
+  const x = Array.from({ length: 41 }, (_, i) => d * i / 40)
+  const y = x.map(t => gs + (ratio - 1) * gs * t / d)
+  const bands = (run ? run.pulses : []).map(p => [p.on, p.off, `gain ${p.a.toFixed(2)}`])
+  svgLine($("gateChart"), [{ x, y, c: "--input", name: "gain" }], { x0: 0, x1: d, y0: 0, y1: 2, yt: [0, 1, 2], xt: [0, d / 2, d].map(v => +v.toFixed(2)), xl: "seconds from the delay's start", xn: "t", bands })
+}
+
+function showProduction() {
+  const p = DATA.production.chen2021
+  const x = p.times_s.map(t => t - p.sample_s)
+  svgLine($("prodChart"), [
+    { x, y: p.right, c: "--right", name: "right-instructed", label: "right" },
+    { x, y: p.left, c: "--left", name: "left-instructed", label: "left" },
+  ], { y0: -1, y1: 1, yt: [-1, 0, 1], xt: [-1, 0, 1], xl: "seconds from the delay's start", xn: "t" })
+}
+
+// --- wiring -----------------------------------------------------------------------------------
+
+function presetRun(preset) {
+  const s = preset.samples
+  if (!s.length) return null
+  const first = s[0]
+  const ds = first.dataset
+  const delay = first.delay ?? LOAD[`timing.${ds}`].value.delay
+  const latency = LOAD[`read.latency.${ds}`].value
+  const pulses = []
+  for (const inp of first.inputs) {
+    const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio), width = LOAD["input.pulse"].value
+    const form = LOAD[`input.${ds}.right`].value
+    const share = inp.pulse === "Full" ? 1 : LOAD["input.mini"].value
+    pulses.push({ on: inp.onset_s, off: inp.onset_s + width, a: (gs + (ratio - 1) * gs * (inp.onset_s + width / 2) / delay) * share, push: form.push, pull: form.pull })
+  }
+  let direct = null
+  if (first.direct) direct = { row: LOAD[`direct.${ds}.${first.direct.site}.${first.direct.power_mw}`].value, light: LOAD[`light.${ds}`].value }
+  return { times: first.times, sets: s.map(x => ({ side: x.side, paths: x.paths, lick: x.lick })), used: first.used, delay, latency, pulses, direct }
+}
+
+function select(preset, run) {
+  $("refusal").style.display = "none"
+  if (preset && preset.refused) {
+    $("refusal").style.display = "block"
+    $("refusal").textContent = `This preset is refused: ${preset.refused}. The measured number stands below without an engine number.`
+  }
+  const site = preset ? (preset.samples[0]?.direct?.site ?? (preset.name.includes("one_sided") ? "left" : null)) : run?.direct ? $("hDirect").value.split("|")[0] : null
+  $("hemis").style.display = site === "left" || site === "right" ? "block" : "none"
+  if (site === "left" || site === "right") {
+    $("hL").setAttribute("stroke-dasharray", site === "left" ? "4 3" : "")
+    $("hR").setAttribute("stroke-dasharray", site === "right" ? "4 3" : "")
+    $("hText").textContent = `${site} ALM under the light, dashed`
+  }
+  if (run) build(run)
+  showPrediction(preset, run)
+  showUsed(run ? run.used : (preset?.samples[0]?.used || {}))
+  showGate(run)
+  $("presetNote").textContent = preset ? `${preset.channel === "none" ? "No perturbation" : preset.channel === "input" ? "Input channel, through the gate" : "Direct channel, no gate"}. Sample runs are the Python engine's.` : ""
+}
+
+function init() {
+  const sel = $("preset")
+  sel.innerHTML = DATA.presets.map((p, i) => `<option value="${i}">${p.title}${p.refused ? " (refused)" : ""}</option>`).join("")
+  sel.onchange = () => { const p = DATA.presets[+sel.value]; select(p, presetRun(p)) }
+  $("runHand").onclick = () => {
+    const spec = { dataset: $("hDataset").value, side: $("hSide").value }
+    if ($("hInput").value) spec.input = { at: $("hInput").value, pulse: $("hPulse").value }
+    if ($("hDirect").value) { const [site, power] = $("hDirect").value.split("|"); spec.direct = { site, power } }
+    try {
+      const run = runHand(spec, 16, 20261030)
+      select(null, run)
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e
+      $("refusal").style.display = "block"
+      $("refusal").textContent = `The engine refuses this trial: ${e.message}.`
+    }
+  }
+  $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; if (playing && $("time").value >= 1000) setTime(0) }
+  $("time").oninput = () => setTime($("time").value / 1000)
+  $("theme").onclick = () => {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches)
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark")
+    sel.onchange()
+    showProduction()
+  }
+  showProvenance()
+  showProduction()
+  $("foot").textContent = `Built from reports/engine/mouse_v1_data.json, the engine's run at ${DATA.commit}. Preset trials are the Python engine's sample runs. Hand-set trials run the same equation in the page from the engine's exported drift, at 801 points, its rows and each dataset's session sigmas.`
+  const params = new URLSearchParams(location.search)
+  const start = DATA.presets.findIndex(p => p.name === (params.get("preset") || "finkelstein_early"))
+  sel.value = String(Math.max(0, start))
+  resize()
+  sel.onchange()
+  if (params.has("t")) setTime(+params.get("t"))
+  requestAnimationFrame(loop)
+}
+init()
+</script>
+</body>
+</html>
