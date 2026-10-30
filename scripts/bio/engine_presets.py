@@ -112,10 +112,10 @@ def main() -> int:
         r["samples"] = samples(preset, p)
         results.append(r)
         print(preset.name, r.get("refused") or json.dumps(r["engine"])[:160], flush=True)
-    data = {"commit": commit, "seconds": round(time.time() - started, 1), "presets": results,
+    data = {"commit": commit[:7], "seconds": round(time.time() - started, 1), "presets": results,
             **exports(p)}  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "mouse_v1_data.json").write_text(json.dumps(data, separators=(",", ":")), "utf-8")
+    (OUT / "mouse_v1_data.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", "utf-8")
     write_note(data)
     return 0
 
