@@ -27,11 +27,21 @@ is offset too: at 0.3 s the mice err on 16.8% of trials against 3.8% from the en
 store predicts switches only, and errors made for other reasons set the level, as the decomposition
 in the Finkelstein draft's Known limits proposes (D-196).
 
-## A proposal on depth
+## Depth
 
-Undecided (D-226), first written as a proposal with D-198. On Inagaki's random delays the error rate
-rises 1.83 points per second within session, about a third of the 5.46 a static store in the engine
-predicts, above (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts.  On Chen the spread across trials of the filtered
+Static by the curve's shape (D-226), first written as a proposal with D-198. A store that deepens
+through the hold makes switching slow, a hazard that falls with delay. On Inagaki's 34 random-delay
+sessions, each with its own share of errors no switch makes, a Weibull hazard fits k = 2.46 (1.25 to
+33.9) and beats a constant hazard by a likelihood ratio of 6.92 (p = 0.009), and k falls below 1 in
+1.1% of resamples of sessions, so the hazard rises through the hold where deepening would make it
+fall, as a static store's does while a ball leaves its well (`reports/bio/engine/depth_d226.md`). A
+mixture of trials with different hazards would pull the pooled hazard down, not up, so it does not
+explain the rise. What the static store does not fit is the level. At the pooled read sigma, 1.513,
+the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts a rise of 9.41 points per second
+(7.49 to 11.34) against the mice's 1.83, and the slope the mice show needs a lifetime near 36 s by
+the same formula. So the read sigma overstates the noise that moves the plan, or the store's barrier
+is higher than the fit gives, and behaviour supports neither the shared fit's lifetime nor the
+sessions' lifetimes pooled (D-223, D-226). On Chen the spread across trials of the filtered
 positions grows through the delay, +0.74 per second on trials instructed left and +0.70 on trials
 instructed right. On the left it rises from its low near 0.3 s to the go cue, and on the right to
 1.76 at 1.5 s, then dips to near 1.71 over the last 0.15 s. Apart from that dip it does not narrow
