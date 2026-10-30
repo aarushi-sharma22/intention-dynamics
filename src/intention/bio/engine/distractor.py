@@ -1,0 +1,302 @@
+"""The input channel's prediction of D-215, its pieces shared by Finkelstein's sessions and the
+toy twins (`docs/bio/2026-10-30_d215_finkelstein_prediction_spec.md`).
+
+A session enters as a ``Bundle``: its decode's grid, its read sigma, its Mini share, its first-lick
+latency and the delay's emissions of three sets of trials, the plain lick-left drift trials for the
+light-off gate, the fit half's distractor trials with their decoded displacement for the push, and
+the score half's lick-left distractor trials for the prediction. The engine is one Euler step at
+1 ms of dz = f(z) dt + F g(t) u(t) dt + sigma dW on a tabulated drift f, reflecting at the drift's
+range, where u is 1 over a Full pulse and the session's Mini share over a Mini one, and g is the
+input channel's gain, linear through the delay to ``GAIN_RATIO`` of its start with mean 1, read at
+the pulse's middle (D-185, ``finkelstein.gain_at``). A run starts from draws of the trial's filter
+posterior at the pulse's onset, the filter stepping through the delay's 50 ms bins with the same
+drift and sigma, the first bin conditioned on. Nothing here reads a file or an outcome.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+
+from intention.bio.toy.routes import tuned
+from intention.bio.toy.v2 import finkelstein as fk
+from intention.bio.toy.v2 import finkelstein_path as fp
+
+Array = npt.NDArray[np.float64]
+DT_S = 0.001
+BIN_S = 0.05
+DRAWS = 200  # starts per trial for the gate and the prediction, decision 18's number
+FORCE_DRAWS = 50  # starts per trial for the push's fit, its cells pooling thousands of trials
+GAIN_RATIO = 0.1  # the gain schedule as the toy located it (D-185)
+LAG_S = 0.1  # D-206: the bin 100 ms after the light, here the pulse, ends
+CLASSES = fp.CLASSES
+#: The forces the push's fit is read on, per second on a Full pulse at gain 1, its sign free.
+FORCES = np.concatenate([-np.geomspace(20.0, 0.005, 40), [0.0], np.geomspace(0.005, 20.0, 40)])
+ZERO = 40  # the index of the zero force in ``FORCES``
+
+
+@dataclass(frozen=True)
+class Drift:
+    """A drift tabulated on ``z``, held at its ends beyond them, the ball reflecting at ``lo`` and
+    ``hi``, and the side read right of ``boundary``."""
+
+    z: Array
+    f: Array
+    lo: float
+    hi: float
+    boundary: float
+
+    @classmethod
+    def tabulate(cls, fn: Callable[[Array], Array], lo: float, hi: float, boundary: float) -> Drift:
+        z = np.linspace(lo, hi, 20001)
+        return cls(z, np.asarray(fn(z), dtype=float), lo, hi, boundary)
+
+    def __call__(self, x: Array) -> Array:
+        out: Array = np.interp(x, self.z, self.f)
+        return out
+
+
+@dataclass
+class Bundle:
+    """One session's or twin's trials for D-215. Emissions are the delay's bins from its start,
+    (trials, bins, points), on the ascending ``grid``."""
+
+    name: str
+    grid: Array
+    sigma: float
+    mini: float
+    latency: float
+    plain: npt.NDArray[np.float32]  # the plain lick-left drift trials
+    plain_weight: Array  # each correct one standing for its side's correct trials (D-213)
+    plain_right: int  # right licks among every plain lick-left trial with a response
+    plain_total: int
+    fit: npt.NDArray[np.float32]  # the fit half's distractor trials, both sides
+    fit_codes: npt.NDArray[np.int8]
+    fit_side: npt.NDArray[np.int8]
+    fit_displacement: Array  # decoded, against the plain drift trials of its side, in its bin
+    score: npt.NDArray[np.float32]  # the score half's lick-left distractor trials
+    score_codes: npt.NDArray[np.int8]
+    score_right: npt.NDArray[np.int8] | None = None  # the toy's true lick, never real data's
+
+
+def onset_of(code: int) -> str:
+    return CLASSES[code - 1][0]
+
+
+def share_of(code: int, mini: float) -> float:
+    return mini if CLASSES[code - 1][1] == "Mini" else 1.0
+
+
+def bin_after(onset: str) -> float:
+    """The start of D-206's bin, from the delay's start: 100 ms after the pulse ends."""
+    return fk.ONSETS[onset] + fk.PULSE_S + LAG_S
+
+
+def step(bundle: Bundle, drift: Drift) -> Array:
+    """The filter's transition between consecutive 50 ms bins."""
+    g = bundle.grid
+    return tuned.transition(g, drift(g), np.full(g.shape, bundle.sigma), BIN_S)
+
+
+def posterior_at(emissions: npt.NDArray[np.floating[Any]], chain: Array, upto: int) -> Array:
+    """Each trial's filtered posterior after its first ``upto`` bins, the first conditioned on
+    (``finkelstein.posterior_at`` with one transition)."""
+    e = np.asarray(emissions[:, :upto], dtype=float)
+    weight = np.exp(e - e.max(axis=2, keepdims=True))
+    alpha = weight[:, 0] / weight[:, 0].sum(axis=1, keepdims=True)
+    for t in range(1, upto):
+        joint = (alpha @ chain) * weight[:, t]
+        alpha = joint / np.maximum(joint.sum(axis=1, keepdims=True), 1e-300)
+    out: Array = alpha
+    return out
+
+
+def starts(post: Array, grid: Array, n: int, drift: Drift, rng: np.random.Generator) -> Array:
+    """``n`` draws per trial from its posterior on the grid, (trials, n), held inside the drift's
+    range."""
+    cdf = np.cumsum(post, axis=1)
+    cdf /= cdf[:, -1:]
+    u = rng.random((post.shape[0], n))
+    idx = np.minimum((cdf[:, None, :] < u[:, :, None]).sum(axis=2), grid.size - 1)
+    out: Array = np.clip(grid[idx], drift.lo, drift.hi)
+    return out
+
+
+def run(
+    z0: Array,
+    drift: Drift,
+    sigma: float,
+    velocity: Array,
+    *,
+    pulse_steps: int,
+    steps: int,
+    rng: np.random.Generator,
+    window: tuple[int, int] | None = None,
+) -> tuple[Array, Array | None]:
+    """Euler at 1 ms from ``z0`` (m,) under each push ``velocity`` (K,) over the first
+    ``pulse_steps``, the same noise for every push, for ``steps``. The end positions (K, m), and
+    their mean over the steps ``window`` when given."""
+    k = velocity.size
+    z = np.broadcast_to(z0, (k, z0.size)).copy()
+    v = velocity[:, None]
+    width = drift.hi - drift.lo
+    total = np.zeros_like(z) if window is not None else None
+    scale = sigma * np.sqrt(DT_S)
+    for j in range(steps):
+        kick = rng.standard_normal(z0.size) * scale
+        z += drift(z.ravel()).reshape(z.shape) * DT_S + kick
+        if j < pulse_steps:
+            z += v * DT_S
+        # reflect at the range's ends, a triangle wave of period twice the range
+        z = drift.lo + width - np.abs(np.mod(z - drift.lo, 2 * width) - width)
+        if total is not None and window is not None and window[0] <= j < window[1]:
+            total += z
+    mean = None if total is None or window is None else total / (window[1] - window[0])
+    return z, mean
+
+
+def force_table(bundle: Bundle, drift: Drift, rng: np.random.Generator) -> Array:
+    """Each fit-half distractor trial's engine displacement in D-206's bin at every force of
+    ``FORCES``, the mean over ``FORCE_DRAWS`` starts of the run with the pulse less the run
+    without it, (trials, forces)."""
+    out = np.full((bundle.fit_codes.size, FORCES.size), np.nan)
+    chain = step(bundle, drift)
+    pulse_steps = round(fk.PULSE_S / DT_S)
+    lag = round(LAG_S / DT_S)
+    width = round(BIN_S / DT_S)
+    for code in range(1, len(CLASSES) + 1):
+        mine = np.flatnonzero(bundle.fit_codes == code)
+        if not mine.size:
+            continue
+        onset = onset_of(code)
+        post = posterior_at(bundle.fit[mine], chain, round(fk.ONSETS[onset] / BIN_S))
+        z0 = starts(post, bundle.grid, FORCE_DRAWS, drift, rng)
+        velocity = FORCES * fk.gain_at(GAIN_RATIO, onset) * share_of(code, bundle.mini)
+        _, mean = run(
+            z0.ravel(),
+            drift,
+            bundle.sigma,
+            velocity,
+            pulse_steps=pulse_steps,
+            steps=pulse_steps + lag + width,
+            rng=rng,
+            window=(pulse_steps + lag, pulse_steps + lag + width),
+        )
+        assert mean is not None
+        moved = (mean - mean[ZERO]).reshape(FORCES.size, mine.size, FORCE_DRAWS).mean(axis=2)
+        out[mine] = moved.T
+    return out
+
+
+def cells(codes: npt.NDArray[np.int8], side: npt.NDArray[np.int8]) -> npt.NDArray[np.int64]:
+    """Each trial's cell of D-206's fit, class and instructed side, 0 to 7."""
+    out: npt.NDArray[np.int64] = ((codes.astype(np.int64) - 1) * 2 + (side == 1)).astype(np.int64)
+    return out
+
+
+def best_force(
+    real: Array, table: Array, cell: npt.NDArray[np.int64], weight: Array | None = None
+) -> float:
+    """The force whose engine displacement fits the cells' mean real displacement by least
+    squares, every cell counted once (D-206), refined by a parabola through the best grid point
+    and its neighbours."""
+    w = np.ones(real.size) if weight is None else weight
+    n = np.bincount(cell, weights=w, minlength=8)
+    have = n > 0
+    want = np.bincount(cell, weights=w * real, minlength=8)[have] / n[have]
+    got = (
+        np.stack(
+            [
+                np.bincount(cell, weights=w * table[:, j], minlength=8)[have]
+                for j in range(FORCES.size)
+            ]
+        )
+        / n[have]
+    )
+    sse = ((got - want) ** 2).sum(axis=1)
+    j = int(np.argmin(sse))
+    if j in (0, FORCES.size - 1):
+        return float(FORCES[j])
+    x, y = FORCES[j - 1 : j + 2], sse[j - 1 : j + 2]
+    a, b, _ = np.polyfit(x, y, 2)
+    if a <= 0:
+        return float(FORCES[j])
+    return float(np.clip(-b / (2 * a), x[0], x[2]))
+
+
+def cell_means(
+    real: Array, table: Array, cell: npt.NDArray[np.int64], force: float
+) -> list[dict[str, Any]]:
+    """Each cell's trials, mean real displacement and the engine's at ``force``."""
+    out = []
+    for c in range(8):
+        mine = cell == c
+        if not mine.any():
+            continue
+        eng = np.array([np.interp(force, FORCES, row) for row in table[mine]])
+        onset, pulse = CLASSES[c // 2]
+        out.append({
+            "onset": onset, "pulse": pulse, "side": "right" if c % 2 else "left",
+            "trials": int(mine.sum()), "real": float(real[mine].mean()),
+            "engine": float(eng.mean()),
+        })  # fmt: skip
+    return out
+
+
+def gate_table(bundle: Bundle, drift: Drift, rng: np.random.Generator) -> dict[str, Array]:
+    """Each plain lick-left drift trial's predicted chance of a right lick with no pulse, its
+    start drawn at each onset's time and the run going on to the go cue plus the latency."""
+    chain = step(bundle, drift)
+    out = {}
+    for onset, at in fk.ONSETS.items():
+        if not bundle.plain.shape[0]:
+            out[onset] = np.zeros(0)
+            continue
+        post = posterior_at(bundle.plain, chain, round(at / BIN_S))
+        z0 = starts(post, bundle.grid, DRAWS, drift, rng)
+        end, _ = run(
+            z0.ravel(),
+            drift,
+            bundle.sigma,
+            np.zeros(1),
+            pulse_steps=0,
+            steps=round((fk.DELAY_S - at + bundle.latency) / DT_S),
+            rng=rng,
+        )
+        out[onset] = (end[0] >= drift.boundary).reshape(-1, DRAWS).mean(axis=1)
+    return out
+
+
+def predict_table(
+    bundle: Bundle, drift: Drift, forces: Array, ratio: float, rng: np.random.Generator
+) -> Array:
+    """Each score-half lick-left distractor trial's predicted chance of a right lick at each of
+    ``forces``, under a gain falling to ``ratio`` of its start, (trials, forces). A ratio of 1 is
+    the constant gain, neither."""
+    out = np.full((bundle.score_codes.size, forces.size), np.nan)
+    chain = step(bundle, drift)
+    pulse_steps = round(fk.PULSE_S / DT_S)
+    for code in range(1, len(CLASSES) + 1):
+        mine = np.flatnonzero(bundle.score_codes == code)
+        if not mine.size:
+            continue
+        onset = onset_of(code)
+        at = fk.ONSETS[onset]
+        post = posterior_at(bundle.score[mine], chain, round(at / BIN_S))
+        z0 = starts(post, bundle.grid, DRAWS, drift, rng)
+        velocity = forces * fk.gain_at(ratio, onset) * share_of(code, bundle.mini)
+        end, _ = run(
+            z0.ravel(),
+            drift,
+            bundle.sigma,
+            velocity,
+            pulse_steps=pulse_steps,
+            steps=round((fk.DELAY_S - at + bundle.latency) / DT_S),
+            rng=rng,
+        )
+        out[mine] = (end >= drift.boundary).reshape(forces.size, mine.size, DRAWS).mean(axis=2).T
+    return out
