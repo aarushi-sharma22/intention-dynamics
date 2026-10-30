@@ -216,6 +216,17 @@ intermediate (`reports/bio/intermediate_conditions.md`):
 Chen's and Inagaki's conditions were read after their data were scored, so they are for the
 record only.
 
+## The open problem: the lifetime's level
+
+Recorded as the open problem the next instrument must resolve (D-228). Read through the one-line
+instrument, Chen's shared store at the pooled read sigma, 1.513, has a lifetime of 5.8 s (4.6 to
+7.8), while the slope of the mice's errors against delay, 1.83 points per second within session,
+implies about 36 s, and the hazard of switching rises through the hold (D-226). The proposal, not a
+finding: variance in the population's overall activity level, projected onto the choice axis,
+inflates the read noise and flattens the read landscape, so that the store looks shallower and
+noisier than the plan is. A second axis for activity level, per hemisphere, would take that variance
+off the choice axis (`docs/bio/two_axis_instrument_design.md`).
+
 ## The prediction table
 
 Every prediction the engine has made on data it was not built from (`docs/bio/engine_predictions.md`):

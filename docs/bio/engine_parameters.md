@@ -63,7 +63,7 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
 at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
-follows that and not the arithmetic mean (D-221). Which lifetime behaviour supports, the shared fit's
+follows that and not the arithmetic mean (D-221). The lifetime misfit is the open problem the next instrument must resolve (D-228). Which lifetime behaviour supports, the shared fit's
 or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
 sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
 second against the mice's 1.83, which needs a lifetime near 36 s.
@@ -130,6 +130,13 @@ non-switch errors the decomposition proposes (D-196).
 
 ## Direct perturbation (D-217)
 
+Form, adopted on two datasets (D-224, D-229): a pull toward a reset point, its location, its
+strength and the light's profile the parameters, with flips made by the landscape after the pull.
+Inagaki's silenced trajectories and Chen's silenced hemispheres collapse to one place whatever the
+instruction, and recover by the go cue after unilateral or weak light (D-222, D-225). The rows below
+still give the forms the engine runs, a pull toward zero on Inagaki and a constant force per site on
+000363, until the reset points are fitted as the engine's own rows.
+
 Moves the state without passing through the gate. Each site has one power on Chen and in 000363, so
 strength and site are confounded there. The share of the gap is the silenced trials' mean decoded
 position 100 ms after light off, as a share of the distance from its own side's undisturbed mean
@@ -165,6 +172,10 @@ fitted g, so the engine's Inagaki 0.2 mW preset can run only once a row exists f
 
 Enters through the channel the cue came through, scaled by the gate's gain at that moment. Its form
 has two parameters, a signed push and a pull toward the ridge, both scaled by the gain (D-218).
+Form, adopted provisionally on one dataset (D-224, D-229): the same pull toward a reset point,
+scaled by the gate's gain. On Finkelstein's left ALM a distractor leaves lick-left trials in place
+and pulls lick-right trials to about the middle of the choice separation (D-227), which D-220's push
+and pull, toward the ridge, already fit.
 
 | part | parameter | value | dataset | record | grade |
 |---|---|---|---|---|---|
