@@ -241,7 +241,9 @@ def displacement(built: list[Built], lag: int = PUSH_LAG_BINS) -> dict[str, dict
 
 def paths(b: Built, true: bool = False) -> shared.Paths | str:
     """The shared fit's view of a built session, on its decode or, with ``true``, on the ball
-    binned like it, as v2's ``ss.paths`` gives the true-position ceiling (D-207)."""
+    binned like it, as v2's ``ss.paths`` gives the true-position ceiling (D-207). The ball's own
+    positions carry no reading error, so their R is held at zero or above, where the multi-lag
+    intercept can fall just below zero and make a pair's variance negative."""
     dec = b.decoded
     if isinstance(dec, str):
         return dec
@@ -253,7 +255,7 @@ def paths(b: Built, true: bool = False) -> shared.Paths | str:
         name=b.twin, z=z, side=b.side, drift_trials=dec.drift_trials,
         fit_rows=b.halves["fit"], score_rows=b.halves["score"], off=TIMING.light().off_s,
         starts=dec.starts, window=dec.window, go=dec.go, sigma=float(lags["sigma"]),
-        R=float(lags["intercept"]) / 2,
+        R=max(float(lags["intercept"]) / 2, 0.0) if true else float(lags["intercept"]) / 2,
     )  # fmt: skip
 
 
