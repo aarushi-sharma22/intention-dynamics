@@ -31,3 +31,21 @@ engine's, and no test has yet set the two channels against one margin and lifeti
 - `docs/bio/engine_parameters.md`, every part and parameter with its value, source and grade.
 - `docs/bio/engine_predictions.md`, every prediction the engine has made on data it was not built
   from, hit or miss.
+
+## Running it
+
+`run_trial(TrialSpec(...))` is the one entry point. A trial names its dataset, its instructed
+side, its input perturbations (onset from the delay's start, the instruction they carry, Full or
+Mini), its direct perturbation (site and power), its delay, its depth schedule, its noise and its
+species slot, and the engine returns each run's path, lick, flip or recovery and, when asked, the
+toy's cells' spikes. Every number comes from the load list at the end of
+`docs/bio/engine_parameters.md`, and a trial that needs a parameter without a row is refused with
+the row it lacks. Mouse v1 starts each run at its instructed side's stable point at the delay's
+start, held there through the sample (D-183), so production is a measured row (D-213) and not a
+simulated epoch.
+
+The presets (`presets.py`, `scripts/bio/engine_presets.py`) are the experiments the engine was
+built from or predicted: Chen's two-sided and one-sided light, Inagaki's early silencing at 0.2 and
+0.3 mW, Finkelstein's presample, early and late distractors, Inagaki's thirteen delays, 000363's
+no-opsin control and its three sites. Each carries its measured number, its source and its
+channel. The fly and monkey slots exist and are empty.
