@@ -62,7 +62,10 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 
 The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
-at the 600 s cap.
+at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
+follows that and not the arithmetic mean (D-221). Open: which lifetime behaviour supports, the
+lifetime of the shared-landscape fit or the sessions' own lifetimes pooled, to be settled by
+computing the error slope from the shared-landscape fit's lifetime directly (D-223).
 
 ## Plan indexing
 
