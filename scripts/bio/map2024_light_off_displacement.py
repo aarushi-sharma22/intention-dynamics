@@ -143,13 +143,13 @@ def main() -> int:
             key = f"{name} {label}"
             lagged[key] = []
             for k in range(LAGS):
-                sil = np.concatenate(
+                sil_k = np.concatenate(
                     [np.asarray(r["cells"][key]["by_lag"][k]["silenced"]) for r in ok]
                 )
-                ref = np.concatenate(
+                ref_k = np.concatenate(
                     [np.asarray(r["cells"][key]["by_lag"][k]["reference"]) for r in ok]
                 )
-                lagged[key].append(float(sil.mean() - ref.mean()))
+                lagged[key].append(float(sil_k.mean() - ref_k.mean()))
     record = {
         "lagged": lagged,
         "commit": commit,
