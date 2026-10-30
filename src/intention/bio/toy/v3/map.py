@@ -313,6 +313,7 @@ class Endpoints:
     site: npt.NDArray[np.int8]
     lick: npt.NDArray[np.int8]
     drift: npt.NDArray[np.bool_]
+    R: float | None  # the tuned decode's R on the same spikes, as the unit cut leaves it
 
 
 def endpoints(
@@ -361,4 +362,8 @@ def endpoints(
     m_right, m_left = float(np.median(tail[right])), float(np.median(tail[left_]))
     if m_right == m_left:
         return "normalising"
-    return Endpoints(twin.session, (tail - m_left) / (m_right - m_left), side, site, lick, drift)
+    dec = ss.decode(base, side, correct, silenced, go=go, split_seed=sd["training"])
+    r_read = None if isinstance(dec, str) else ss.reading(dec)["R"]
+    norm = (tail - m_left) / (m_right - m_left)
+    got = float(r_read) if r_read is not None and np.isfinite(r_read) else None
+    return Endpoints(twin.session, norm, side, site, lick, drift, got)

@@ -38,6 +38,7 @@ from intention.bio.fit import reading
 from intention.bio.toy.routes import filtered
 from intention.bio.toy.v2 import session as ss
 from intention.bio.toy.v3 import map as mp
+from intention.bio.toy.v3 import pooled as pl
 
 OUT = REPO_ROOT / "reports" / "toy" / "runs"
 NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "map2024_nuisance.json.gz"
@@ -343,11 +344,125 @@ def stage_a1(args: argparse.Namespace, commit: str) -> None:
               f"{c['interval'][1]:+.1f}) |")  # fmt: skip
 
 
+# --- pooled -----------------------------------------------------------------------------------
+
+UNIT_LEVELS = (10, 20, 40)
+P_RANGE = (0.60, 0.65)
+WIDTHS = (0.1, 0.2)
+
+
+def _flip(side: int) -> Any:
+    if side == 1:
+        return lambda x: float(np.mean(x < 0.5))
+    return lambda x: float(np.mean(x > 0.5))
+
+
+def _pooled_job(job: tuple[str, int]) -> dict[str, Any]:
+    """A2, C1 and B2 on one truth with every twin's cells cut to ``units``."""
+    truth, units = job
+    cfg = mp.config()
+    land = mp.landscape(truth, cfg)
+    lam = knobs(truth)
+    push = mp.push_of(read("push")["force"])
+    eps, failed = [], {}
+    for t in mp.load():
+        e = mp.endpoints(t, truth, land, cfg, push, lam=lam[t.session], units=units)
+        if isinstance(e, str):
+            failed[t.session] = e
+        else:
+            eps.append(e)
+    seed = ss.seed_of("v3 map pooled", truth, units)
+    sil = [e.endpoint[e.site > 0] for e in eps if (e.site > 0).any()]
+    und = [e.endpoint[e.drift] for e in eps]
+    a2 = {
+        name: {
+            "trials": int(sum(g.size for g in groups)),
+            "middle_share": pl.by_sessions(groups, pl.middle_share, seed),
+            **{f"width {w}": pl.inagaki_test(groups, w, seed + j) for j, w in enumerate(WIDTHS)},
+        }
+        for name, groups in (("silenced", sil), ("undisturbed", und))
+    }
+    c1: dict[str, Any] = {}
+    for k, (name, code) in enumerate(ss.SITE_CODES.items()):
+        for sd, label in ((1, "right"), (-1, "left")):
+            pairs = []
+            for e in eps:
+                mine = (e.site == code) & (e.side == sd)
+                ref = e.drift & (e.side == sd)
+                pairs.append((e.endpoint[mine], e.endpoint[ref], (e.lick != e.side)[mine] * 1.0))
+            pairs = [p for p in pairs if p[0].size and p[1].size]
+            if not pairs:
+                continue
+            base = seed + 10 * k + (sd > 0)
+            c1[f"{name} {label}"] = {
+                "trials": int(sum(p[0].size for p in pairs)),
+                "shift": pl.median_shift([p[0] for p in pairs], [p[1] for p in pairs], base),
+                "flip": pl.by_sessions([p[0] for p in pairs], _flip(sd), base + 100),
+                "flip_outcome": pl.by_sessions([p[2] for p in pairs], np.mean, base + 200),
+            }
+    b2: dict[str, Any] = {}
+    for p in P_RANGE:
+        rng = np.random.default_rng([seed, round(100 * p)])
+        groups, n_switch, n_other = [], 0, 0
+        for e in eps:
+            switch = np.flatnonzero(e.drift & (e.lick != e.side))
+            right = np.flatnonzero(e.drift & (e.lick == e.side))
+            n = min(round(switch.size * (1 - p) / p), right.size)
+            other = rng.choice(right, size=n, replace=False) if n else np.zeros(0, dtype=int)
+            lick = np.concatenate([e.lick[switch], -e.side[other]])
+            end = np.concatenate([e.endpoint[switch], e.endpoint[other]])
+            on = np.where(lick == 1, end > 0.5, end < 0.5).astype(float)
+            if on.size:
+                groups.append(on)
+            n_switch, n_other = n_switch + switch.size, n_other + other.size
+        b2[f"{p:.2f}"] = {
+            "switch": n_switch,
+            "other": n_other,
+            "share": pl.by_sessions(groups, np.mean, seed + 7) if groups else None,
+        }
+    rs = [e.R for e in eps if e.R is not None]
+    return {"truth": truth, "units": units, "twins": len(eps), "failed": failed,
+            "R": {"median": float(np.median(rs)) if rs else None, "read": len(rs)},
+            "a2": a2, "c1": c1, "b2": b2}  # fmt: skip
+
+
+def stage_pooled(args: argparse.Namespace, commit: str) -> None:
+    jobs = [(truth, u) for truth in mp.TRUTHS for u in UNIT_LEVELS]
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        rows = list(pool.map(_pooled_job, jobs))
+    seconds = time.perf_counter() - started
+    write("pooled", {"rows": rows, "seconds": seconds}, commit)
+    print(f"pooled tests in {seconds / 60:.1f} min")
+    print("| truth | units | twins | median R | A2 p, 0.1 / 0.2, silenced | A2 p, undisturbed | "
+          "C1 shift, both ALM right / left | flip share, both ALM right / left | B2 at 0.60 / "
+          "0.65 |")  # fmt: skip
+    print("|---|---|---|---|---|---|---|---|---|")
+    for r in rows:
+        a2s, a2u, c1 = r["a2"]["silenced"], r["a2"]["undisturbed"], r["c1"]
+        both_r, both_l = c1.get("both right"), c1.get("both left")
+        b2 = [r["b2"][f"{p:.2f}"]["share"] for p in P_RANGE]
+
+        def iv(x: Any) -> str:
+            return "none" if x is None else f"{x[0]:.2f} ({x[1][0]:.2f} to {x[1][1]:.2f})"
+
+        print(f"| {r['truth']} | {r['units']} | {r['twins']} | "
+              f"{r['R']['median'] if r['R']['median'] is None else round(r['R']['median'], 2)} | "
+              f"{a2s['width 0.1']['p']:.3f} / {a2s['width 0.2']['p']:.3f} | "
+              f"{a2u['width 0.1']['p']:.3f} / {a2u['width 0.2']['p']:.3f} | "
+              f"{iv(both_r['shift']) if both_r else 'none'} / "
+              f"{iv(both_l['shift']) if both_l else 'none'} | "
+              f"{iv(both_r['flip']) if both_r else 'none'} / "
+              f"{iv(both_l['flip']) if both_l else 'none'} | "
+              f"{iv(b2[0])} / {iv(b2[1])} |")  # fmt: skip
+
+
 STAGES = {
     "twins": stage_twins,
     "calibrate": stage_calibrate,
     "push": stage_push,
     "a1": stage_a1,
+    "pooled": stage_pooled,
 }
 
 
