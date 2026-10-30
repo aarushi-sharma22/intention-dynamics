@@ -61,9 +61,8 @@ FINKELSTEIN_FIT = (
 )
 NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "finkelstein_nuisance.json.gz"
 WIDTH = REPO_ROOT / "reports" / "toy" / "runs" / "toy_finkelstein_d215_width.json.gz"
-RESAMPLES, SEED = 1000, 20261030
+SEED = 20261030
 SPREAD = 9  # forces across the refitted F's range the prediction is run at, beside F itself
-GROUPS = ("early", "late", "early Full", "early Mini", "late Full", "late Mini")
 
 
 def _gz(path: Any) -> Any:
@@ -139,91 +138,6 @@ def _predict_job(job: tuple[str, list[float], float]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def _ci(x: Any) -> list[float]:
-    lo, hi = np.percentile(np.asarray(x, dtype=float), [2.5, 97.5])
-    return [float(lo), float(hi)]
-
-
-def pool_push(got: list[dict[str, Any]]) -> dict[str, Any]:
-    ok = [g for g in got if not g["failure"]]
-    real = np.concatenate([np.asarray(g["real"], dtype=float) for g in ok])
-    table = np.concatenate([np.asarray(g["table"], dtype=float).reshape(-1, dx.FORCES.size)
-                            for g in ok])  # fmt: skip
-    cell = dx.cells(np.concatenate([np.asarray(g["codes"], dtype=np.int8) for g in ok]),
-                    np.concatenate([np.asarray(g["side"], dtype=np.int8) for g in ok]))  # fmt: skip
-    keep = np.isfinite(real) & np.isfinite(table).all(axis=1)
-    real, table, cell = real[keep], table[keep], cell[keep]
-    force = dx.best_force(real, table, cell)
-    rng = np.random.default_rng(SEED)
-    n = real.size
-    boot = [
-        dx.best_force(
-            real, table, cell, np.bincount(rng.integers(0, n, n), minlength=n).astype(float)
-        )
-        for _ in range(RESAMPLES)
-    ]
-    return {
-        "sessions": len(ok), "trials": int(n), "force": force, "interval": _ci(boot),
-        "boot": boot, "cells": dx.cell_means(real, table, cell, force),
-    }  # fmt: skip
-
-
-def pool_gate(got: list[dict[str, Any]]) -> dict[str, Any]:
-    ok = [g for g in got if not g["failure"] and g["weight"]]
-    rng = np.random.default_rng(SEED)
-    draws = rng.integers(0, len(ok), size=(RESAMPLES, len(ok)))
-    observed = sum(g["right"] for g in ok) / sum(g["total"] for g in ok)
-    out: dict[str, Any] = {"sessions": len(ok), "observed": observed,
-                           "plain_trials": sum(g["total"] for g in ok)}  # fmt: skip
-    for onset in ("early", "late"):
-        num = np.array([np.dot(g["weight"], g[onset]) for g in ok])
-        den = np.array([np.sum(g["weight"]) for g in ok])
-        boot = [float(num[d].sum() / den[d].sum()) for d in draws]
-        lo, hi = _ci(boot)
-        out[onset] = {"predicted": float(num.sum() / den.sum()), "interval": [lo, hi],
-                      "holds": bool(lo <= observed <= hi)}  # fmt: skip
-    out["holds"] = bool(out["early"]["holds"] and out["late"]["holds"])
-    return out
-
-
-def pool_predict(
-    got: list[dict[str, Any]], forces: Array, boot_f: Array, force: float
-) -> dict[str, Any]:
-    ok = [g for g in got if not g["failure"] and g["codes"]]
-    at = int(np.argmin(np.abs(forces - force)))
-    rng = np.random.default_rng(SEED)
-    draws = rng.integers(0, len(ok), size=(RESAMPLES, len(ok)))
-    groups = {"early": (1, 2), "late": (3, 4), "early Full": (1,), "early Mini": (2,),
-              "late Full": (3,), "late Mini": (4,)}  # fmt: skip
-    tables = [(np.asarray(g["codes"]), np.asarray(g["gate"], dtype=float),
-               np.asarray(g["neither"], dtype=float)) for g in ok]  # fmt: skip
-
-    def share(picks: Any, f: float | None, group: tuple[int, ...]) -> float:
-        num = den = 0.0
-        for i in picks:
-            codes, gate, _ = tables[i]
-            mine = np.isin(codes, group)
-            if not mine.any():
-                continue
-            rows = gate[mine]
-            p = rows[:, at] if f is None else np.array([np.interp(f, forces, r) for r in rows])
-            num, den = num + p.sum(), den + mine.sum()
-        return num / den if den else float("nan")
-
-    out: dict[str, Any] = {"sessions": len(ok), "forces": forces.tolist()}
-    for name, group in groups.items():
-        trials = int(sum(np.isin(c, group).sum() for c, _, _ in tables))
-        neither = sum(n[np.isin(c, group)].sum() for c, _, n in tables) / max(trials, 1)
-        boot = [share(d, float(boot_f[b]), group) for b, d in enumerate(draws)]
-        out[name] = {"trials": trials, "predicted": share(range(len(ok)), None, group),
-                     "interval": _ci(boot), "neither": float(neither)}  # fmt: skip
-    fall = [share(d, float(boot_f[b]), (1, 2)) - share(d, float(boot_f[b]), (3, 4))
-            for b, d in enumerate(draws)]  # fmt: skip
-    out["fall"] = {"predicted": out["early"]["predicted"] - out["late"]["predicted"],
-                   "interval": _ci(fall)}  # fmt: skip
-    return out
-
-
 def write(stage: str, payload: dict[str, Any], commit: str) -> None:
     RUNS.mkdir(parents=True, exist_ok=True)
     with gzip.open(RUNS / f"{stage}.json.gz", "wt", encoding="utf-8") as fh:
@@ -244,11 +158,11 @@ def run_stage(stage: str, sids: list[str]) -> dict[str, Any] | str:
     if stage == "push":
         with ProcessPoolExecutor(max_workers=3) as pool:
             got = list(pool.map(_push_job, sids))
-        return {"pooled": pool_push(got), "failed": _failed(got), "per_session": got}
+        return {"pooled": dx.pool_push(got, SEED), "failed": _failed(got), "per_session": got}
     if stage == "gate":
         with ProcessPoolExecutor(max_workers=3) as pool:
             got = list(pool.map(_gate_job, sids))
-        return {"pooled": pool_gate(got), "failed": _failed(got), "per_session": got}
+        return {"pooled": dx.pool_gate(got, SEED), "failed": _failed(got), "per_session": got}
     gate, push = read("gate"), read("push")
     if gate is None or push is None or not WIDTH.exists():
         return "the push, the gate and the width come first"
@@ -260,7 +174,7 @@ def run_stage(stage: str, sids: list[str]) -> dict[str, Any] | str:
     forces = np.unique(np.concatenate([[force], spread]))
     with ProcessPoolExecutor(max_workers=3) as pool:
         got = list(pool.map(_predict_job, [(s, forces.tolist(), force) for s in sids]))
-    pooled = pool_predict(got, forces, boot_f, force)
+    pooled = dx.pool_predict(got, forces, boot_f, force, SEED)
     return {"pooled": pooled, "failed": _failed(got), "per_session": got}
 
 
@@ -341,8 +255,7 @@ def write_note() -> None:
                   ""]  # fmt: skip
     if WIDTH.exists():
         w = _gz(WIDTH)
-        w = w.get("payload", w)
-        lines += [f"## The width, on the toy, at {str(w.get('commit', ''))[:7]}", "",
+        lines += [f"## The width, on the toy, at {str(w['revision'])[:7]}", "",
                   f"W, twice the gap between the gate engine and the constant-gain engine on the "
                   f"toy twins at this dataset's size and push: early {100 * w['W']['early']:.1f} "
                   f"points, late {100 * w['W']['late']:.1f} points "
@@ -359,7 +272,7 @@ def write_note() -> None:
                     f"{_pc(q[k]['interval'][0])} to {_pc(q[k]['interval'][1])} | "
                     f"{100 * (q[k]['interval'][1] - q[k]['interval'][0]):.1f} points | "
                     f"{_pc(q[k]['neither'])} |"
-                    for k in GROUPS],
+                    for k in dx.GROUPS],
                   "", "The predicted fall from early to late is "
                   f"{100 * q['fall']['predicted']:+.1f} "
                   f"points ({100 * q['fall']['interval'][0]:+.1f} to "

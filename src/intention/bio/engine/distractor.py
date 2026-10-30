@@ -22,9 +22,12 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from intention.bio.toy.routes import tuned
+from intention.bio.toy.config import ToyConfig
+from intention.bio.toy.routes import shared, tuned
 from intention.bio.toy.v2 import finkelstein as fk
 from intention.bio.toy.v2 import finkelstein_path as fp
+from intention.bio.toy.v2 import session as ss
+from intention.bio.toy.v2.twins import Twin
 
 Array = npt.NDArray[np.float64]
 DT_S = 0.001
@@ -37,6 +40,9 @@ CLASSES = fp.CLASSES
 #: The forces the push's fit is read on, per second on a Full pulse at gain 1, its sign free.
 FORCES = np.concatenate([-np.geomspace(20.0, 0.005, 40), [0.0], np.geomspace(0.005, 20.0, 40)])
 ZERO = 40  # the index of the zero force in ``FORCES``
+RESAMPLES = 1000
+#: The prediction's groups of trials: each onset, Full and Mini pooled, then each class.
+GROUPS = ("early", "late", "early Full", "early Mini", "late Full", "late Mini")
 
 
 @dataclass(frozen=True)
@@ -299,4 +305,173 @@ def predict_table(
             rng=rng,
         )
         out[mine] = (end >= drift.boundary).reshape(forces.size, mine.size, DRAWS).mean(axis=2).T
+    return out
+
+
+def twin_bundle(
+    twin: Twin,
+    counts: dict[str, int],
+    truth: fp.Truth,
+    cfg: ToyConfig,
+    *,
+    lam: float,
+    latency: float,
+    mini: float,
+) -> Bundle | str:
+    """A Finkelstein toy twin as a bundle, simulated and decoded as ``finkelstein_path.build``
+    builds it, with its seeds, so that the twin is the path test's, and with what that build
+    drops: each trial's instructed side, its decoded positions and its true lick, the side the
+    ball is on at the lick. A string names the step that failed."""
+    seeds = {tag: ss.seed_of(twin.session, "finkelstein path", tag) for tag in ss.TAGS}
+    side, code = fp.layout(twin, counts, seeds["layout"])
+    z = fp.balls(
+        twin, truth, side=side, code=code, cfg=cfg, latency=latency, seed=seeds["ball"], mini=mini
+    )
+    lick = fk.sides(truth.landscape, z[:, -1])
+    z = z[:, : round(fk.TIMING.go / ss.DT_S) + 1]
+    cells_ = ss.knob(ss.draw(cfg, twin.units, seeds["cells"]), lam)
+    left = ss.hemispheres(twin.units, twin.left_share)
+    quiet = np.zeros(side.size, dtype=np.int8)
+    base = ss.counts(cells_, z, left, quiet, fk.TIMING.light())
+    dec = ss.decode(
+        base, side, lick == side, code > 0, go=fk.TIMING.go, split_seed=seeds["training"],
+        emissions=True,
+    )  # fmt: skip
+    if isinstance(dec, str):
+        return dec
+    lags = shared.noise(dec.z, dec.drift_trials, dec.window, dec.starts)
+    if lags["sigma"] is None:
+        return "noise"
+    assert dec.loglik is not None and dec.grid is not None
+    grid, loglik = fp.ascending(dec.grid, dec.loglik)
+    usable = np.ones(side.size, dtype=bool)
+    usable[dec.train] = False
+    split = fp.halves(side, code, usable, seeds["halves"])
+    cols = np.flatnonzero(
+        (dec.starts >= fk.SAMPLE_S - 1e-9) & (dec.starts + BIN_S <= dec.go + 1e-9)
+    )
+    plain_left = (code == 0) & (side == -1)
+    drift_left = dec.drift_trials[plain_left[dec.drift_trials]]
+    right_ok = lick == side
+    kept = int(right_ok[drift_left].sum())
+    share = (right_ok & plain_left).sum() / kept if kept else 1.0
+    fit_rows = split["fit"][code[split["fit"]] > 0]
+    moved = np.full(fit_rows.size, np.nan)
+    for onset in fk.ONSETS:
+        col = int(np.flatnonzero(np.isclose(dec.starts, fk.SAMPLE_S + bin_after(onset)))[0])
+        for sd in (1, -1):
+            ref = dec.z[dec.drift_trials[side[dec.drift_trials] == sd], col].mean()
+            mine = np.array([onset_of(int(c)) == onset for c in code[fit_rows]]) & (
+                side[fit_rows] == sd
+            )
+            moved[mine] = dec.z[fit_rows[mine], col] - ref
+    score_rows = split["score"][(code[split["score"]] > 0) & (side[split["score"]] == -1)]
+    return Bundle(
+        name=twin.session,
+        grid=grid,
+        sigma=float(lags["sigma"]),
+        mini=mini,
+        latency=latency,
+        plain=loglik[np.ix_(drift_left, cols)],
+        plain_weight=np.where(right_ok[drift_left], share, 1.0),
+        plain_right=int((plain_left & (lick == 1)).sum()),
+        plain_total=int(plain_left.sum()),
+        fit=loglik[np.ix_(fit_rows, cols)],
+        fit_codes=code[fit_rows],
+        fit_side=side[fit_rows],
+        fit_displacement=moved,
+        score=loglik[np.ix_(score_rows, cols)],
+        score_codes=code[score_rows],
+        score_right=(lick[score_rows] == 1).astype(np.int8),
+    )
+
+
+# --- pooling over sessions or twins ------------------------------------------------------------
+
+
+def _ci(x: Any) -> list[float]:
+    lo, hi = np.percentile(np.asarray(x, dtype=float), [2.5, 97.5])
+    return [float(lo), float(hi)]
+
+
+def pool_push(got: list[dict[str, Any]], seed: int) -> dict[str, Any]:
+    """F on the pooled fit-half trials of ``got``'s sessions, with its refits on resamples of
+    those trials (D-169), and each cell's mean displacement, decoded and the engine's at F."""
+    ok = [g for g in got if not g["failure"]]
+    real = np.concatenate([np.asarray(g["real"], dtype=float) for g in ok])
+    table = np.concatenate([np.asarray(g["table"], dtype=float).reshape(-1, FORCES.size)
+                            for g in ok])  # fmt: skip
+    cell = cells(np.concatenate([np.asarray(g["codes"], dtype=np.int8) for g in ok]),
+                    np.concatenate([np.asarray(g["side"], dtype=np.int8) for g in ok]))  # fmt: skip
+    keep = np.isfinite(real) & np.isfinite(table).all(axis=1)
+    real, table, cell = real[keep], table[keep], cell[keep]
+    force = best_force(real, table, cell)
+    rng = np.random.default_rng(seed)
+    n = real.size
+    boot = [
+        best_force(real, table, cell, np.bincount(rng.integers(0, n, n), minlength=n).astype(float))
+        for _ in range(RESAMPLES)
+    ]
+    return {
+        "sessions": len(ok), "trials": int(n), "force": force, "interval": _ci(boot),
+        "boot": boot, "cells": cell_means(real, table, cell, force),
+    }  # fmt: skip
+
+
+def pool_gate(got: list[dict[str, Any]], seed: int) -> dict[str, Any]:
+    """The predicted right-lick share of the plain lick-left trials at each onset's time, its
+    interval over resamples of sessions, and whether it holds the observed share."""
+    ok = [g for g in got if not g["failure"] and g["weight"]]
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(ok), size=(RESAMPLES, len(ok)))
+    observed = sum(g["right"] for g in ok) / sum(g["total"] for g in ok)
+    out: dict[str, Any] = {"sessions": len(ok), "observed": observed,
+                           "plain_trials": sum(g["total"] for g in ok)}  # fmt: skip
+    for onset in ("early", "late"):
+        num = np.array([np.dot(g["weight"], g[onset]) for g in ok])
+        den = np.array([np.sum(g["weight"]) for g in ok])
+        boot = [float(num[d].sum() / den[d].sum()) for d in draws]
+        lo, hi = _ci(boot)
+        out[onset] = {"predicted": float(num.sum() / den.sum()), "interval": [lo, hi],
+                      "holds": bool(lo <= observed <= hi)}  # fmt: skip
+    out["holds"] = bool(out["early"]["holds"] and out["late"]["holds"])
+    return out
+
+
+def pool_predict(
+    got: list[dict[str, Any]], forces: Array, boot_f: Array, force: float, seed: int
+) -> dict[str, Any]:
+    """The predicted share by onset and class at ``force``, its interval over joint resamples of
+    sessions and of the refitted force ``boot_f``, and the constant-gain engine's share."""
+    ok = [g for g in got if not g["failure"] and g["codes"]]
+    at = int(np.argmin(np.abs(forces - force)))
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(ok), size=(RESAMPLES, len(ok)))
+    groups = dict(zip(GROUPS, ((1, 2), (3, 4), (1,), (2,), (3,), (4,)), strict=True))
+    tables = [(np.asarray(g["codes"]), np.asarray(g["gate"], dtype=float),
+               np.asarray(g["neither"], dtype=float)) for g in ok]  # fmt: skip
+
+    def share(picks: Any, f: float | None, group: tuple[int, ...]) -> float:
+        num = den = 0.0
+        for i in picks:
+            codes, gate, _ = tables[i]
+            mine = np.isin(codes, group)
+            if not mine.any():
+                continue
+            rows = gate[mine]
+            p = rows[:, at] if f is None else np.array([np.interp(f, forces, r) for r in rows])
+            num, den = num + p.sum(), den + mine.sum()
+        return num / den if den else float("nan")
+
+    out: dict[str, Any] = {"sessions": len(ok), "forces": forces.tolist()}
+    for name, group in groups.items():
+        trials = int(sum(np.isin(c, group).sum() for c, _, _ in tables))
+        neither = sum(n[np.isin(c, group)].sum() for c, _, n in tables) / max(trials, 1)
+        boot = [share(d, float(boot_f[b]), group) for b, d in enumerate(draws)]
+        out[name] = {"trials": trials, "predicted": share(range(len(ok)), None, group),
+                     "interval": _ci(boot), "neither": float(neither)}  # fmt: skip
+    fall = [share(d, float(boot_f[b]), (1, 2)) - share(d, float(boot_f[b]), (3, 4))
+            for b, d in enumerate(draws)]  # fmt: skip
+    out["fall"] = {"predicted": out["early"]["predicted"] - out["late"]["predicted"],
+                   "interval": _ci(fall)}  # fmt: skip
     return out
