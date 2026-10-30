@@ -156,13 +156,17 @@ fitted g, so the engine's Inagaki 0.2 mW preset can run only once a row exists f
 
 ## Input perturbation and the gate (D-217)
 
-Enters through the channel the cue came through, scaled by the gate's gain at that moment.
+Enters through the channel the cue came through, scaled by the gate's gain at that moment. Its form
+has two parameters, a signed push and a pull toward the ridge, both scaled by the gain (D-218).
 
 | part | parameter | value | dataset | record | grade |
 |---|---|---|---|---|---|
 | gate | gain schedule: linear fall through the delay, end-to-start ratio | 1/10 | Finkelstein S5's fall, on Chen's store | `reports/toy/toy_finkelstein_store_sweep.md`, D-185 | D |
 | gate | what that schedule gives at 1 times the cue, early and late flip shares | 66.5% and 43.7%, a fall of 22.8 points | toy | the same | D |
 | gate | gain fitted on Finkelstein's fit half, the gate form, at the delay's start and end, per second on a Full pulse | 0.147 and 0.000 | Finkelstein 2021 | `reports/bio/finkelstein_fit/fit_note.md` at c6c35af | B |
+| input | measured displacement in the bin 100 ms after the pulse ends, against the plain drift trials of the same side, lick-left and lick-right instructed: early Full, early Mini, late Full, late Mini | +0.290 and -0.796, +0.229 and -0.230, +0.130 and -0.755, +0.198 and -0.203, over 4,168 fit-half trials | Finkelstein 2021 | `reports/bio/d215/prediction.md`, the push run at 7095429, D-218 | B |
+| input | form: a signed push and a pull toward the ridge, both scaled by the gain | two parameters, to fit when the fly and monkey slots are built | none | D-218 | none |
+| input | the signed push alone, fitted to those displacements under D-206's rule | -0.681 per second (-0.917 to -0.465), toward the left lick, superseded as a form by D-218 | Finkelstein 2021 | the same, D-215 | B |
 | input | strength per pulse, in the toy's units | 1 times the instruction cue | toy | D-185 | D |
 | input | strength per pulse on Finkelstein, the fit half's gate gain over the toy's at 1 times the cue, by their means | 0.0341 times the cue | Finkelstein 2021 | `reports/toy/toy_finkelstein_path_d190.md`, D-190 | B |
 | input | a Mini pulse against a Full one, by measured power | 0.333 to 0.500 | Finkelstein 2021 | D-189, T-F03 | B |
@@ -170,7 +174,8 @@ Enters through the channel the cue came through, scaled by the gate's gain at th
 | input | right licks on S5's lick-left trials: none, presample, early, late | 37% (19 of 51), 97% (56 of 58), 64% (35 of 55), 40% (25 of 63) | Finkelstein 2021, one session | the same, D-172 | B |
 | input | the published pattern | "strong early-delay distractors often resulted in a right lick" and "late-delay distractors did not affect behavior" | Finkelstein 2021 | the preprint, quoted in the scout | C |
 
-The gate is graded D: on the toy, only a gain falling through the delay reproduces S5's fall on
+The measured displacement moves both sides toward the middle, which no signed push gives, so the
+signed-push assumption of D-189 is retired for Finkelstein (D-218). The gate is graded D: on the toy, only a gain falling through the delay reproduces S5's fall on
 Chen's store, and deepening never does (D-185, D-186). On Finkelstein's own fit half the gate form
 fitted a gain falling from 0.147 to zero, but the coordinate reads the plan weakly there, 57.2% of
 plain errors on the lick's side against 84.5% of correct trials (D-196). At the push that fit gives,
