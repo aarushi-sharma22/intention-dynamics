@@ -126,12 +126,18 @@ that should switch by the go cue is 14.82% (10.95 to 19.41), against the mice's 
 19.73), a hit pooled over sessions and not per session, where the rank correlation with the
 observed share is 0.39 (`reports/bio/chen_fit/exploratory_undisturbed_error.md`).
 
-Carried to a dataset it was not built from, the same lifetime predicts that a static store's
-errors rise 2.38 points per second of delay on Inagaki's 34 random-delay sessions, 1.85 to 3.31
-over the lifetime's interval. The mice's error rate rises 1.83 points per second within session
-(0.88 to 2.75) and 2.72 pooled over sessions (1.69 to 3.61), so the prediction lies inside both
-observed intervals (D-198, `reports/bio/exploratory_delay_errors.md`). The level is offset, 16.8%
-at 0.3 s against 0.7% predicted, because the store predicts switches alone.
+Carried to a dataset it was not built from, the store predicts how fast errors rise with delay on
+Inagaki's 34 random-delay sessions. The mice's error rate rises 1.83 points per second within
+session (0.88 to 2.75) and 2.72 pooled over sessions (1.69 to 3.61)
+(`reports/bio/exploratory_delay_errors.md`). The engine, run at each Chen session's sigma in turn
+and read at the ridge at each delay, predicts 5.46 within session (4.56 to 6.30), a miss with the
+prediction above (D-221, `reports/bio/engine/row1_reconcile.md`). The figure first recorded as a
+hit, 2.38 (1.85 to 3.31), came from the mean lifetime, which is the wrong summary for a pooled
+error rate: averaging the sessions' switched shares weights the fast sessions, whose lifetimes have
+a harmonic mean of 6.5 s against the arithmetic 27.7 s. From each session's lifetime pooled the
+same way the slope is 6.90 (5.39 to 8.61), and the engine sits below it because a ball that crossed
+the ridge can come back before the go cue. The level is offset as well, 16.8% at 0.3 s against 3.8%
+from the engine, since the store predicts switches alone.
 
 ## Production and readout as measured
 
@@ -210,7 +216,7 @@ Every prediction the engine has made on data it was not built from (`docs/bio/en
 
 | predicted | result | read as |
 |---|---|---|
-| the rise of the undisturbed error rate with delay on Inagaki, from Chen's lifetime | 2.38 points per second against 1.83 within session and 2.72 pooled | a hit, exploratory |
+| the rise of the undisturbed error rate with delay on Inagaki, from the engine at Chen's sessions' sigmas | 5.46 points per second (4.56 to 6.30) against 1.83 within session (0.88 to 2.75) | a miss with the prediction above, exploratory (D-221) |
 | the wrong-side share under bilateral silencing at 0.3 mW on Inagaki, from Chen's store and a push fitted on Inagaki's positions | from posterior starts the light-off gate failed, 44.46% against 13.82%. From stable-point starts 34.46% (28.44 to 40.60) against 20.62% | not a prediction, and a miss with the target below, exploratory |
 | S5's early-over-late fall, from Chen's store and a falling gain | 22.8 points against 24 | reproduced on the toy, not a held-out prediction |
 | Chen's undisturbed error rate, from the lifetime | 14.82% against 17.79% | a hit pooled, not per session, exploratory |
