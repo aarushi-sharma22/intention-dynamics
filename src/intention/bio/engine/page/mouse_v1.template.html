@@ -89,6 +89,8 @@ button { cursor: pointer }
 .chip { display: inline-block; min-width: 22px; text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 0 6px; font-size: 11px; color: var(--text-secondary) }
 table { border-collapse: collapse; width: 100%; font-size: 12px }
 th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere }
+#used td:first-child { word-break: break-all; font-size: 11px }
+#used th:last-child, #used td:last-child, #prov th:last-child, #prov td:last-child { width: 44px; white-space: nowrap }
 th { color: var(--text-muted); font-weight: 600 }
 .scroll { max-height: 360px; overflow: auto }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px }
@@ -199,7 +201,7 @@ footer { max-width: 1280px; margin: 16px auto 32px; padding: 0 16px; font-size: 
     </section>
     <section class="card">
       <h2>Gate gain through the delay</h2>
-      <svg id="gateChart" viewBox="0 0 360 170" role="img" aria-label="Gate gain over the delay"></svg>
+      <svg id="gateChart" viewBox="0 0 360 190" role="img" aria-label="Gate gain over the delay"></svg>
       <p class="small">The input channel's gain, linear through the delay to a tenth of its start with
       mean 1, grade D, located on the toy (D-185). Pulses are drawn where the scenario has them.</p>
     </section>
@@ -215,7 +217,7 @@ footer { max-width: 1280px; margin: 16px auto 32px; padding: 0 16px; font-size: 
       <h2>Used by this scenario</h2>
       <div class="scroll"><table id="used"><thead><tr><th>key</th><th>value</th><th>grade</th></tr></thead><tbody></tbody></table></div>
       <h2 style="margin-top:12px">Production, measured</h2>
-      <svg id="prodChart" viewBox="0 0 360 170" role="img" aria-label="Posterior mean path by instructed side, Chen 2021"></svg>
+      <svg id="prodChart" viewBox="0 0 360 190" role="img" aria-label="Posterior mean path by instructed side, Chen 2021"></svg>
       <p class="small">Chen 2021's filter posterior mean of the plan coordinate by instructed side,
       undisturbed trials, from the sample's start, grade B (D-213). Mouse v1 does not simulate
       production and starts each run at its stable point.</p>
@@ -340,18 +342,18 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 host.appendChild(renderer.domElement)
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
-camera.position.set(1.0, 5.5, 10.5)
+camera.position.set(-1.2, 7.2, 9.6)
 const controls = new THREE.OrbitControls(camera, renderer.domElement)
-controls.target.set(0, 0, 0)
+controls.target.set(0.3, 0.4, -0.9)
 scene.add(new THREE.AmbientLight(0xffffff, 0.75))
 const sun = new THREE.DirectionalLight(0xffffff, 0.55)
 sun.position.set(3, 8, 6)
 scene.add(sun)
 
-const Z_LO = -3.2, Z_HI = 3.2  // the plan coordinate drawn, where the runs live
-const T_SCALE = 3.0             // scene units per second of trial time
-const U_SCALE = 3.0
-const U_CAP = 1.6
+const Z_LO = -3.0, Z_HI = 3.0  // the plan coordinate drawn, where the runs live
+const T_SCALE = 2.6             // scene units per second of trial time
+const U_SCALE = 2.0
+const U_CAP = 1.2
 let world = new THREE.Group()
 scene.add(world)
 
@@ -428,7 +430,7 @@ function build(run) {
   rl.position.set(DATA.store.ridge, potentialAt(DATA.store.ridge) + 0.45, tz(0) + 0.3)
   world.add(rl)
   const dl = label("depth static through the delay, grade E", 0.26)
-  dl.position.set(0.2, U_CAP * U_SCALE + 0.4, tz(tEnd * 0.55))
+  dl.position.set(-1.0, U_CAP * U_SCALE + 0.5, tz(tEnd))
   world.add(dl)
   // time axis and the go cue
   world.add(line([new THREE.Vector3(Z_LO, 0, tz(0)), new THREE.Vector3(Z_LO, 0, tz(tEnd))], "--text-muted"))
@@ -451,7 +453,7 @@ function build(run) {
   }
   world.add(line(gate, "--input"))
   const gl = label("gate gain, grade D", 0.26)
-  gl.position.set(wallX + 0.2, gScale * gs + 0.4, tz(0))
+  gl.position.set(wallX - 0.4, gScale * gs + 0.45, tz(0) + 0.2)
   world.add(gl)
   // inputs: a band, an arrow through the gate, and the pull toward the ridge scaled by the gain
   for (const p of run.pulses) {
@@ -469,7 +471,7 @@ function build(run) {
       world.add(arrow(new THREE.Vector3(z, y, tz(tm)), new THREE.Vector3(z + dz, y, tz(tm)), "--input"))
     }
     const il = label(`input through the gate, gain ${(p.a).toFixed(2)}`, 0.26)
-    il.position.set(0.2, 1.9, tz(tm))
+    il.position.set(1.6, U_CAP * U_SCALE + 0.9, tz(tm))
     world.add(il)
   }
   // a direct perturbation: its light, acting on the ball without the gate
@@ -486,7 +488,7 @@ function build(run) {
     }
     const lab = row.form === "pull to zero" ? `direct, pull to zero, g ${row.g}` : `direct, force ${row.f}`
     const s = label(`${lab}, no gate`, 0.26)
-    s.position.set(-0.6, 2.4, tz(tm))
+    s.position.set(-0.6, U_CAP * U_SCALE + 0.9, tz(tm))
     world.add(s)
   }
   // the balls and their trails
@@ -497,7 +499,7 @@ function build(run) {
     for (const path of set.paths) {
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshLambertMaterial({ color: color(cname) }))
       world.add(ball)
-      const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: color(cname), transparent: true, opacity: 0.55 }))
+      const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: color(cname), transparent: true, opacity: 0.4 }))
       world.add(trail)
       balls.push({ ball, path })
       trails.push({ trail, path })
@@ -519,7 +521,7 @@ function setTime(frac) {
   }
   for (const tr of trails) {
     const pts = []
-    for (let i = 0; i <= k; i += 2) {
+    for (let i = 0; i <= k; i += 3) {
       const z = zClamp(tr.path[i])
       pts.push(new THREE.Vector3(z, potentialAt(z) + 0.04, tz(times[i])))
     }
@@ -601,15 +603,16 @@ function showUsed(used) {
 }
 
 function svgLine(svg, series, opts) {
-  const W = 360, H = 170, L = 40, R = 10, T = 12, B = 28
+  const W = 360, H = 190, L = 40, R = 10, T = 24, B = 40
   const xs = series.flatMap(s => s.x), ys = series.flatMap(s => s.y)
   const x0 = opts.x0 ?? Math.min(...xs), x1 = opts.x1 ?? Math.max(...xs)
   const y0 = opts.y0 ?? Math.min(...ys), y1 = opts.y1 ?? Math.max(...ys)
   const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => H - B - (y - y0) / (y1 - y0) * (H - T - B)
   let html = ""
   for (const t of opts.yt) html += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--border)"/><text x="${L - 6}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`
-  for (const t of opts.xt) html += `<text x="${sx(t)}" y="${H - B + 16}" text-anchor="middle">${t}</text>`
-  html += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">${opts.xl}</text>`
+  for (const t of opts.xt) html += `<text x="${sx(t)}" y="${H - B + 15}" text-anchor="middle">${t}</text>`
+  html += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${opts.xl}</text>`
+  if (series.length > 1) series.forEach((s, i) => { html += `<line x1="${L + i * 130}" x2="${L + i * 130 + 16}" y1="10" y2="10" stroke="var(${s.c})" stroke-width="2"/><text x="${L + i * 130 + 22}" y="14">${s.name}</text>` })
   for (const b of opts.bands || []) html += `<rect x="${sx(b[0])}" y="${T}" width="${sx(b[1]) - sx(b[0])}" height="${H - T - B}" fill="var(--input)" opacity="0.18"/><text x="${sx((b[0] + b[1]) / 2)}" y="${T + 10}" text-anchor="middle">${b[2]}</text>`
   for (const s of series) html += `<polyline fill="none" stroke="var(${s.c})" stroke-width="2" points="${s.x.map((x, i) => `${sx(x)},${sy(s.y[i])}`).join(" ")}"/>` + (s.label ? `<text x="${sx(s.x[s.x.length - 1]) - 4}" y="${sy(s.y[s.y.length - 1]) - 6}" text-anchor="end">${s.label}</text>` : "")
   html += `<line id="${svg.id}X" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" visibility="hidden"/>`
@@ -719,10 +722,17 @@ function init() {
   showProduction()
   $("foot").textContent = `Built from reports/engine/mouse_v1_data.json, the engine's run at ${DATA.commit}. Preset trials are the Python engine's sample runs. Hand-set trials run the same equation in the page from the engine's exported drift, at 801 points, its rows and each dataset's session sigmas.`
   const params = new URLSearchParams(location.search)
+  if (params.get("theme")) document.documentElement.setAttribute("data-theme", params.get("theme"))
   const start = DATA.presets.findIndex(p => p.name === (params.get("preset") || "finkelstein_early"))
   sel.value = String(Math.max(0, start))
   resize()
   sel.onchange()
+  if (params.get("hand")) {
+    const [d, side, inp, pulse, direct] = params.get("hand").split(",")
+    $("hDataset").value = d; $("hSide").value = side; $("hInput").value = inp || ""
+    $("hPulse").value = pulse || "Full"; $("hDirect").value = direct || ""
+    $("runHand").onclick()
+  }
   if (params.has("t")) setTime(+params.get("t"))
   requestAnimationFrame(loop)
 }
