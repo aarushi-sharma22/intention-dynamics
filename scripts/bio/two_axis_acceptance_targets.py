@@ -42,7 +42,8 @@ LAG = 2  # 50 ms bins, so the third bin is 100 ms after light off
 
 def _load(path: Any) -> dict[str, Any]:
     with gzip.open(path, "rt", encoding="utf-8") as fh:
-        return json.load(fh)
+        run: dict[str, Any] = json.load(fh)
+    return run
 
 
 def _shift(rows: list[dict[str, Any]], key: str) -> tuple[float, int]:
