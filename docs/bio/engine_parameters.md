@@ -165,7 +165,10 @@ has two parameters, a signed push and a pull toward the ridge, both scaled by th
 | gate | what that schedule gives at 1 times the cue, early and late flip shares | 66.5% and 43.7%, a fall of 22.8 points | toy | the same | D |
 | gate | gain fitted on Finkelstein's fit half, the gate form, at the delay's start and end, per second on a Full pulse | 0.147 and 0.000 | Finkelstein 2021 | `reports/bio/finkelstein_fit/fit_note.md` at c6c35af | B |
 | input | measured displacement in the bin 100 ms after the pulse ends, against the plain drift trials of the same side, lick-left and lick-right instructed: early Full, early Mini, late Full, late Mini | +0.290 and -0.796, +0.229 and -0.230, +0.130 and -0.755, +0.198 and -0.203, over 4,168 fit-half trials | Finkelstein 2021 | `reports/bio/d215/prediction.md`, the push run at 7095429, D-218 | B |
-| input | form: a signed push and a pull toward the ridge, both scaled by the gain | two parameters, to fit when the fly and monkey slots are built | none | D-218 | none |
+| input | form: a signed push and a pull toward the ridge at -0.257, both scaled by the gain and the pulse's share | two parameters, and the thing to fit when the fly and monkey slots are built | none | D-218 | none |
+| input | signed push, per second on a Full pulse at gain 1, fitted jointly with the pull to those displacements from the stable points | -0.441 (-0.717 to -0.184) | Finkelstein 2021 | `reports/bio/engine/input_form_stable.md`, D-219, D-220 | B |
+| input | pull toward the ridge, a rate per second at gain 1, the same fit | 1.357 (1.107 to 1.616) | Finkelstein 2021 | the same | B |
+| input | the same fit from each trial's posterior starts, the first result | push -2.367 and pull 2.892, every lick-left cell's sign wrong, superseded by D-220 | Finkelstein 2021 | `reports/bio/engine/input_form.md`, D-219 | B |
 | input | the signed push alone, fitted to those displacements under D-206's rule | -0.681 per second (-0.917 to -0.465), toward the left lick, superseded as a form by D-218 | Finkelstein 2021 | the same, D-215 | B |
 | input | strength per pulse, in the toy's units | 1 times the instruction cue | toy | D-185 | D |
 | input | strength per pulse on Finkelstein, the fit half's gate gain over the toy's at 1 times the cue, by their means | 0.0341 times the cue | Finkelstein 2021 | `reports/toy/toy_finkelstein_path_d190.md`, D-190 | B |
@@ -175,7 +178,10 @@ has two parameters, a signed push and a pull toward the ridge, both scaled by th
 | input | the published pattern | "strong early-delay distractors often resulted in a right lick" and "late-delay distractors did not affect behavior" | Finkelstein 2021 | the preprint, quoted in the scout | C |
 
 The measured displacement moves both sides toward the middle, which no signed push gives, so the
-signed-push assumption of D-189 is retired for Finkelstein (D-218). The gate is graded D: on the toy, only a gain falling through the delay reproduces S5's fall on
+signed-push assumption of D-189 is retired for Finkelstein (D-218). Fitted from the stable points,
+the push and pull give every cell its measured sign, early Full +0.330 and -0.879 against the
+decoded +0.290 and -0.796, where through the posterior starts both sides sit left of the ridge at
+the onset and the pull moves both right (D-219, D-220). The gate is graded D: on the toy, only a gain falling through the delay reproduces S5's fall on
 Chen's store, and deepening never does (D-185, D-186). On Finkelstein's own fit half the gate form
 fitted a gain falling from 0.147 to zero, but the coordinate reads the plan weakly there, 57.2% of
 plain errors on the lick's side against 84.5% of correct trials (D-196). At the push that fit gives,
