@@ -17,7 +17,9 @@ two-sided and one-sided light and Inagaki's two powers.
 
 An input perturbation is a second instruction entering through the same channel the cue came
 through, so whether it moves the ball depends on the gate's gain at that moment. Finkelstein's
-distractors pin it, with the late-binding production curve (D-213).
+distractors pin it, with the late-binding production curve (D-213). It has two parameters, a signed
+push and a pull toward the ridge, both scaled by the gain, since Finkelstein's distractors move
+both sides toward the middle (D-218).
 
 The claim that follows: inputs act on a held goal only through the gate, direct shoves act
 regardless, and both are resisted by the same margin and lifetime. A competing internal goal is an
