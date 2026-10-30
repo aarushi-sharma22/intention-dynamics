@@ -1,6 +1,7 @@
 # The two-axis instrument: design
 
-A design, written before any code (D-229). Nothing here has been run. It answers the open problem
+A design, written before any code (D-229), with its acceptance tests fixed before any code too
+(D-230, section 7). Nothing here has been run. It answers the open problem
 of D-228: read through the one-line instrument, Chen's store has a lifetime of 5.8 s where the
 mice's errors imply about 36 s, and the proposal that variance in the population's activity
 level, projected onto the choice axis, inflates the read noise and flattens the read landscape.
@@ -24,6 +25,29 @@ unknown hemisphere, Inagaki's, has one plane. Chen has two, one per hemisphere, 
 The read in the plane keeps the rules the reproductions kept: positions in each bin from linear
 projections, the per-trial decode and filter run on c alone once a is known, and no held-out
 outcome until a registered test scores it.
+
+The plane is the decomposition Inagaki 2019 and Finkelstein 2021 used, a choice mode and a
+non-selective second mode, made per trial. Inagaki's methods build the coding direction and then,
+from "the first three eigenvectors" of an SVD of "a n × trial-number matrix" at each time point
+"averaged over the last 600 ms of the delay epoch", a first vector whose projection "resulted in
+non-selective ramping activity", called "a ramping mode (RM)", with all of them "rotated using the
+Gram-Schmidt process to be orthogonal to CD and to each other". Finkelstein's build a Choice mode
+and "a non-selective Ramping mode" from "the difference in trial-averaged spike rate (but pooling
+together both lick-left and lick-right trials)" "during the last 0.5 s of the Delay epoch versus
+the 0.5 s that preceded the sample epoch", and "The modes were orthogonalized to each other using
+a Gram-Schmidt process" "in the following order: Choice, Ramping, Stimulus mode." Both papers read
+the two modes on trial averages, Finkelstein's one use per trial being "the ramping-mode
+projection averaged in a 0.4 s time window ending before the onset of the distractor", and here c
+and a are read on every trial through the filter. Two differences are named, as the reproductions
+name theirs. a weights every unit alike, where Inagaki's second mode weights each neuron by the
+leading direction of trial-to-trial variance and Finkelstein's by its own change from before the
+sample to the delay's end, so a and their modes part where units move in opposite directions. And
+the order is reversed. Both papers keep the choice mode as built and make the second mode
+orthogonal to it, which leaves in the choice projection whatever part of the activity level lies
+along it, and that part is what D-228's proposal is about, so here c is made orthogonal to a. The
+quotes are from the bioRxiv texts as fetched: Inagaki, 10.1101/203448 version 2, Methods "Coding
+direction analysis", and Finkelstein, 10.1101/2019.12.14.876425 version 1, Methods "Population
+dynamics in neural activity space" and "Single-trial analyses of the Ramping mode".
 
 ## 2. What each perturbation looks like in the plane
 
@@ -89,7 +113,8 @@ error and noise, as the v2 and v3 twins are built.
 
 Each line names what the one-line instrument gave and what the data say. The two-axis instrument
 passes a line only when its engine, fitted with the plane's noise and landscape, lands inside the
-observed interval.
+observed interval. Section 7 fixes each line's pass interval, and where a line here is looser,
+section 7 governs.
 
 1. The lifetime's level. The one-line store at the pooled read sigma gives 5.8 s (4.6 to 7.8) and a
    rise of 9.41 points per second in Inagaki's errors against delay, and in the engine 5.46 (4.56
@@ -119,3 +144,41 @@ observed interval.
 8. The gate. At a fixed pre-input c, the input's reach into c must not depend on when the input
    arrives (section 3). If it does, the gate is a schedule in time after all, and the falling gain
    of D-185 stays as it is.
+
+## 7. Acceptance tests
+
+The eight lines of section 6, each with the one-line instrument's result, the measured target and
+its source, and the interval the two-axis instrument must land in, fixed now (D-230).
+
+| line | the one-line instrument's result | measured target, and its source | pass interval, fixed now |
+|---|---|---|---|
+| 1, the lifetime's level | the error rate's rise with delay within session, 5.46 points per second (4.56 to 6.30), from the engine at each Chen session's sigma (D-221, `reports/bio/engine/row1_reconcile.md`), from a lifetime of 5.8 s (4.6 to 7.8) at the pooled read sigma of 1.513 (D-226) | 1.83 points per second (0.88 to 2.75), Inagaki 2019's 34 random-delay sessions, within session (D-198, `reports/bio/exploratory_delay_errors.md`) | the two-axis engine's slope, by D-221's computation, inside 0.88 to 2.75 |
+| 2, the hazard's shape | not computed, D-226 fitted the mice's hazard alone | Weibull k 2.46 (1.25 to 33.9) over 250 session-and-delay cells in Inagaki's 34 random-delay sessions (D-226, `reports/bio/engine/depth_d226.md`) | k fitted as D-226 fits it, to the two-axis engine's error rates in the same 250 cells, inside 1.25 to 33.9 |
+| 3, Chen's undisturbed error rate | 14.82% (10.95 to 19.41) pooled from the lifetime, with a rank correlation of 0.39 with the observed share over sessions (#183) | 17.79% (15.97 to 19.73) over 13,846 undisturbed trials in 58 sessions (`reports/bio/chen_fit/exploratory_undisturbed_error.md`) | the pooled share inside 15.97 to 19.73, and the Spearman correlation over the 58 sessions above 0.39 |
+| 4, Inagaki's bilateral push | 39.1% on the wrong side at 0.3 mW and 24.1% with the light off (`reports/engine/presets.md`) | 20.62% (16.38 to 24.66) at 0.3 mW and 13.82% (10.12 to 17.53) unperturbed, the paper's Supplementary Table 2 over 18 sessions (`reports/bio/crosslab/exploratory_prediction_v2.md`) | the light-off share inside 10.12 to 17.53 first, as a gate, and only then the 0.3 mW share inside 16.38 to 24.66 |
+| 5, 000363's displacements | -0.204, -0.664 and -1.078 on right-instructed trials 100 ms after light off at left, right and both ALM, 1.5 to 2.6 times the observed (`reports/engine/presets.md`) | -0.078 (-0.505 to +0.365), -0.376 (-0.898 to +0.132) and -0.711 (-1.682 to -0.064) over 23 sessions' fit halves, positions only (D-206, intervals in `reports/bio/two_axis_acceptance_targets.md`) | all three inside their intervals |
+| 6, Finkelstein's light-off gate | 33.4% (27.8 to 39.2) and 28.2% (23.2 to 33.5) of plain lick-left runs ending on the right, from starts at the early and late onsets' times (D-215, `reports/bio/d215/prediction.md`) | 15.7% (12.1 to 19.6), 271 of 1,727 plain lick-left trials in 49 sessions (D-215, interval in `reports/bio/two_axis_acceptance_targets.md`) | both shares inside 12.1% to 19.6% |
+| 7, the reset points | Chen's silenced hemisphere at -0.01 and +0.01 of the separation on left ALM and +0.60 and +0.57 on right ALM, right less left +0.58 averaged over the two instructed sides (D-225), and about +0.1 to +0.2 on Inagaki (D-222) | none yet on c. Chen's unilaterally silenced trials in the plane, positions averaged as D-225 averaged them, no outcome | the right less left difference of the silenced hemispheres' c over the light, as a share of the separation, with a 95% interval over resamples of sessions that holds 0 and ends below +0.58 |
+| 8, the gate | a gain falling linearly through the delay to 0.1 of its start (`gate.ratio`, grade D, D-185), so at the late pulse's middle 0.51 of the early one's on Finkelstein's 2.0 s delay | none yet. Finkelstein's early and late Full distractor trials in the fit half, binned by pre-input c, against plain trials from the same bins (section 3) | the late to early ratio of the reach matched on pre-input c, with a 95% interval over resamples of sessions that holds 1 and excludes 0.51 |
+
+The order is fixed. The two-axis toy comes first, on twins carrying both axes (section 5). It must
+reproduce the one-line instrument's misfits on those twins, a read sigma above the true sigma of
+c, a lifetime too short and reset points that differ by hemisphere, and then recover the true
+values within their intervals, with the controls failing where they should. Only then is anything
+fitted on real data, and then against this table. The toy's build waits for Aarushi's word after
+she has read this design.
+
+Every line passes when the two-axis engine's value, or for lines 7 and 8 the plane's measurement,
+lands in the last column's interval. The intervals are fixed at the commit that adds this section
+and move only by a new decision row made before any two-axis result is read. Every line's result
+is reported, passing or not.
+
+The lines do not all count the same way. On lines 1, 3, 4 and 6 the one-line instrument's value
+falls outside the interval, and line 2 was not computed for it. The two-axis instrument is
+accepted when it passes lines 1 to 4 and 6. Line 5 does not tell the two instruments apart: the
+one-line engine's three displacements already sit inside the intervals, which are wide at 23
+sessions, so it stays as a check the two-axis engine must not fail, and the overshoot it was
+written for is read only as a point comparison. Lines 7 and 8 are measurements that set the
+engine's form rather than accept or reject the instrument. If line 7 fails, the reset point is
+real and enters the engine as a measured parameter of the direct channel. If line 8 fails, the
+gate stays a schedule in time and D-185's falling gain stays as it is.
