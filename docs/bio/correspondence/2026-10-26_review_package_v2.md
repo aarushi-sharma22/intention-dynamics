@@ -29,9 +29,9 @@ in the Finkelstein draft's Known limits proposes (D-196).
 
 ## A proposal on depth
 
-A proposal, not a finding (D-198). On the mice there is no measurable deepening of the store across
-a hold of about two seconds. On Inagaki's random delays the error rate rises at the slope a static
-store with Chen's lifetime predicts, above. On Chen the spread across trials of the filtered
+Undecided (D-226), first written as a proposal with D-198. On Inagaki's random delays the error rate
+rises 1.83 points per second within session, about a third of the 5.46 a static store in the engine
+predicts, above (D-221). Two explanations stand. Static: the store does not deepen, and the mice's errors rise more slowly than the engine predicts because the sessions' read sigmas overstate the ball's noise, the fast sessions setting the pooled rate (D-182, D-184, D-221). Deepening: the wells deepen through the hold, so switching slows and errors rise more slowly than any static store predicts.  On Chen the spread across trials of the filtered
 positions grows through the delay, +0.74 per second on trials instructed left and +0.70 on trials
 instructed right. On the left it rises from its low near 0.3 s to the go cue, and on the right to
 1.76 at 1.5 s, then dips to near 1.71 over the last 0.15 s. Apart from that dip it does not narrow
