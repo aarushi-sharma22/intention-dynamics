@@ -108,7 +108,7 @@ def _push_job(sid: str) -> dict[str, Any]:
     return {
         "session": sid, "failure": "", "sigma": b.sigma, "mini": b.mini,
         "codes": b.fit_codes.tolist(), "side": b.fit_side.tolist(),
-        "real": np.round(b.fit_displacement, 6).tolist(), "table": np.round(table, 6).tolist(),
+        "real": np.round(b.fit_displacement, 4).tolist(), "table": np.round(table, 4).tolist(),
     }  # fmt: skip
 
 
