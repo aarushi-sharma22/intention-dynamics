@@ -510,9 +510,9 @@ def _diagnostics_job(truth: str) -> dict[str, Any]:
 def stage_diagnostics(args: argparse.Namespace, commit: str) -> None:
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        rows = list(pool.map(_diagnostics_job, mp.TRUTHS))
+        rows = list(pool.map(_diagnostics_job, args.truths or mp.TRUTHS))
     seconds = time.perf_counter() - started
-    write("diagnostics", {"rows": rows, "seconds": seconds}, commit)
+    write("diagnostics" + args.suffix, {"rows": rows, "seconds": seconds}, commit)
     print(f"diagnostics in {seconds / 60:.1f} min")
     print("| truth | positions | w | sessions | store over single_well | stable | ridges |")
     print("|---|---|---|---|---|---|---|")
@@ -546,9 +546,13 @@ def _a1w0_job(truth: str) -> list[dict[str, Any]]:
 def stage_a1w0(args: argparse.Namespace, commit: str) -> None:
     started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        rows = [r for part in pool.map(_a1w0_job, mp.TRUTHS) for r in part]
+        rows = [r for part in pool.map(_a1w0_job, args.truths or mp.TRUTHS) for r in part]
     seconds = time.perf_counter() - started
-    write("a1w0", {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds}, commit)
+    write(
+        "a1w0" + args.suffix,
+        {"coefficients": COEFFICIENTS, "rows": rows, "seconds": seconds},
+        commit,
+    )
     print(f"A1 on recovery pairs only in {seconds / 60:.1f} min")
     _a1_table(rows)
 
