@@ -1,18 +1,26 @@
 # The two-axis toy, stage 1's first test: does the one-line read inflate through a?
 
-Built by `scripts/bio/run_toy_two_axis.py` at 6151118 under D-235, D-236 and D-239, on 44 of the 58 two-axis twins of Chen's standard-task sessions, their undisturbed trials only. Nothing here is a result about mice. Each twin's true sigma of c is its session's read sigma times 0.451, a is at the shared scale 1.81, and each twin's R knob brings its one-line R to its session's, the reached R over the target 0.996 (0.955 to 1.06) over twins. The reference is each twin with a off and its true sigma its session's read sigma, Chen's read in the toy's own units.
+Built by `scripts/bio/run_toy_two_axis.py` at 0dedf1f under D-235, D-236 and D-239, on 58 two-axis twins of Chen's standard-task sessions, their undisturbed trials only. Nothing here is a result about mice. Each twin's true sigma of c is its session's read sigma times 0.451, pooled 0.699 against the sessions' 1.552 over these twins, a is at the shared scale 1.81, and each twin's R knob brings its one-line R to its session's, the reached R over the target 0.996 (0.955 to 1.06) over twins. Each twin is read three times by the one-line instrument, and the reference, a off at the session's read sigma, is Chen's read in the toy's own units. A read whose multi-lag line has no positive slope counts as zero, as D-238 counted them: 10 twins with a on, 18 with a off and 5 in the reference. The read sigma is pooled as the root of the mean square weighted by drift trials, with its 95% interval over 1,000 resamples of twins.
 
-| read | pooled read sigma | 95% interval over twins | median |
+| read | pooled read sigma | 95% interval | median |
 |---|---|---|---|
-| true sigma of c | 0.771 | | |
-| one-line, a on, true sigma at the factor | 0.770 | 0.594 to 0.929 | 0.501 |
-| reference, a off, true sigma the read sigma | 0.845 | 0.735 to 0.950 | 0.703 |
+| one-line, a on, true sigma at the factor | 0.673 | 0.514 to 0.825 | 0.402 |
+| one-line, a off, true sigma at the factor | 0.558 | 0.388 to 0.708 | 0.253 |
+| reference, a off, true sigma the session's read sigma | 0.771 | 0.653 to 0.870 | 0.588 |
 
 The test passes: the reference's pooled read sigma lies inside the 95% interval of the twins' pooled read with a on.
 
+The same over the 29 twins whose three lines all slope up:
+
+| read | pooled read sigma | 95% interval | median |
+|---|---|---|---|
+| one-line, a on, true sigma at the factor | 0.802 | 0.550 to 1.004 | 0.515 |
+| one-line, a off, true sigma at the factor | 0.763 | 0.546 to 0.983 | 0.517 |
+| reference, a off, true sigma the session's read sigma | 0.904 | 0.754 to 1.031 | 0.767 |
+
 ## a in the twins against a in Chen's sessions
 
-Read from the twins' spikes by step 1's estimator, median over twins and hemispheres with the quartiles, beside the same over Chen's sessions.
+Read from the twins' spikes with a on by step 1's estimator, median over twins and hemispheres with the quartiles, beside the same over Chen's sessions.
 
 | quantity | twins | Chen |
 |---|---|---|
