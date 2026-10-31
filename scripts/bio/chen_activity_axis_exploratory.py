@@ -40,6 +40,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 from scipy.optimize import curve_fit
+from scipy.stats import spearmanr
 
 from intention.bio.data import lock
 from intention.bio.data.format import git_commit, read_session
@@ -213,11 +214,15 @@ def main() -> int:
     with gzip.open(FIT, "rt", encoding="utf-8") as fh:
         record = json.load(fh)
     jobs = [(s["session"], float(s["sigma"])) for s in record["sessions"] if not s["failure"]]
+    weights = {s["session"]: s["drift_trials"] for s in record["sessions"] if not s["failure"]}
     with ProcessPoolExecutor(max_workers=3) as pool:
         got = list(pool.map(one, jobs))
     if any("v2 list" in g["failure"] for g in got):
         print("stopped: an undisturbed trial is on the v2 list")
         return 1
+    for g in got:
+        g["sigma"] = dict(jobs)[g["session"]]
+        g["weight"] = weights[g["session"]]
     run = {"commit": commit, "fit_commit": record["commit"], "lags": LAGS.tolist(),
            "bin_s": SETTINGS.bin_s, "sessions": got}  # fmt: skip
     RUN.parent.mkdir(parents=True, exist_ok=True)
@@ -235,6 +240,30 @@ def _q(x: list[float]) -> str:
         return "none"
     lo, mid, hi = np.percentile(v, [25, 50, 75])
     return f"{mid:.3g} ({lo:.3g} to {hi:.3g}), {v.size} sessions"
+
+
+def _against_sigma(rows: list[dict[str, Any]]) -> list[str]:
+    """How a's share of the steps at lag 8 goes with the session's read sigma, and the read sigma
+    pooled and at the median once each session's variance loses that share."""
+    sig = np.array([g["sigma"] for g in rows])
+    share = np.array([g["loading"]["steps_by_lag"][7] for g in rows])
+    w = np.array([g["weight"] for g in rows], dtype=float)
+    rho, p = spearmanr(sig, share)
+    high = sig > np.median(sig)
+    pooled = np.sqrt(np.sum(w * sig**2) / w.sum())
+    pooled_cut = np.sqrt(np.sum(w * sig**2 * (1 - share)) / w.sum())
+    return [
+        "## Against the read sigma",
+        "",
+        f"a's share of the steps at lag 8 rises with the session's read sigma, a rank "
+        f"correlation of {rho:.2f} (p = {p:.3f}) over {len(rows)} sessions, the median share "
+        f"{np.median(share[high]):.3f} in the sessions above the median sigma and "
+        f"{np.median(share[~high]):.3f} below. Taken off each session's read variance in full, "
+        f"the share moves the read sigma pooled over sessions, weighted by drift trials, from "
+        f"{pooled:.3f} to {pooled_cut:.3f}, and the median from {np.median(sig):.3f} to "
+        f"{np.median(sig * np.sqrt(1 - share)):.3f}.",
+        "",
+    ]
 
 
 def note(run: dict[str, Any]) -> list[str]:
@@ -293,6 +322,7 @@ def note(run: dict[str, Any]) -> list[str]:
         "|---|---|",
         *[f"| {k + 1} | {_q([x['steps_by_lag'][k] for x in load])} |" for k in range(8)],
         "",
+        *_against_sigma([g for g in ok if "loading" in g]),
         "Sessions left out: "
         + (", ".join(f"{g['session']}, {g['failure']}" for g in run["sessions"] if g["failure"])
            or "none") + ".",
