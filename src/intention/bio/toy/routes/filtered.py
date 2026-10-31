@@ -37,6 +37,7 @@ from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+from scipy.integrate import quad
 from scipy.interpolate import splev
 from scipy.optimize import minimize, minimize_scalar
 
@@ -383,3 +384,84 @@ def store_passes(
     sides = True if bins is None else data_both_sides(points, bins)
     return {"clear_of_zero": clear, "two_wells": wells, "data_both_sides": sides,
             "passes": clear and wells and sides}  # fmt: skip
+
+
+def plan_landscape(
+    model: Model, lo: float, hi: float, near: tuple[float, float]
+) -> dict[str, float] | None:
+    """The plan's two wells, the stable points nearest ``near``, the one unstable point between
+    them, and each well's depth, the rise of U = -integral of the drift from the well to that
+    point. None when the fit holds no such pair with a single unstable point between."""
+    points = fixed_points(model, lo, hi)
+    stable, unstable = points["both stable"], points["both unstable"]
+    if len(stable) < 2:
+        return None
+    left = min(stable, key=lambda s: abs(s - near[0]))
+    right = min(stable, key=lambda s: abs(s - near[1]))
+    between = [u for u in unstable if left < u < right]
+    if not left < right or len(between) != 1:
+        return None
+    hill = between[0]
+
+    def rise(start: float) -> float:
+        value, _ = quad(lambda z: -float(model.drift(np.array([z]), 0)[0]), start, hill, limit=200)
+        return float(value)
+
+    return {"left": left, "right": right, "hill": hill,
+            "depth_left": rise(left), "depth_right": rise(right)}  # fmt: skip
+
+
+def session_log_likelihoods(beta: Array, sessions: Sequence[Trials], lo: float, hi: float) -> Array:
+    """Each session's filter log-likelihood under the store with coefficients ``beta``."""
+    model = spline_model(beta, lo, hi)
+    return np.array([log_likelihood(model, t) for t in sessions])
+
+
+def session_gradients(
+    beta: Array, sessions: Sequence[Trials], lo: float, hi: float, step: float = 1e-3
+) -> Array:
+    """Each session's gradient of its log-likelihood in the store's coefficients at ``beta``, by
+    central differences, one row per session."""
+    k = beta.size
+    out = np.empty((len(sessions), k))
+    for j in range(k):
+        e = np.eye(k)[j] * step
+        up = session_log_likelihoods(beta + e, sessions, lo, hi)
+        down = session_log_likelihoods(beta - e, sessions, lo, hi)
+        out[:, j] = (up - down) / (2 * step)
+    return out
+
+
+def pooled_hessian(
+    beta: Array, sessions: Sequence[Trials], lo: float, hi: float, step: float = 1e-3
+) -> Array:
+    """The pooled log-likelihood's second derivatives in the store's coefficients at ``beta``,
+    by central differences of its values."""
+    k = beta.size
+
+    def f(x: Array) -> float:
+        return float(session_log_likelihoods(x, sessions, lo, hi).sum())
+
+    e = np.eye(k) * step
+    centre = f(beta)
+    h = np.empty((k, k))
+    for i in range(k):
+        h[i, i] = (f(beta + 2 * e[i]) - 2 * centre + f(beta - 2 * e[i])) / (4 * step**2)
+        for j in range(i):
+            h[i, j] = h[j, i] = (
+                f(beta + e[i] + e[j]) - f(beta + e[i] - e[j])
+                - f(beta - e[i] + e[j]) + f(beta - e[i] - e[j])
+            ) / (4 * step**2)  # fmt: skip
+    return h
+
+
+def one_step_resamples(
+    beta: Array, gradients: Array, hessian: Array, counts: npt.ArrayLike
+) -> Array:
+    """A session bootstrap with each resample's refit replaced by one Newton step from the fit:
+    for each row of ``counts``, how many times each session is drawn, the coefficients
+    beta - H^-1 sum over sessions of (count - 1) times the session's gradient."""
+    weights = np.asarray(counts, dtype=float) - 1.0
+    steps = np.linalg.solve(hessian, (weights @ gradients).T).T
+    out: Array = beta[None, :] - steps
+    return out
