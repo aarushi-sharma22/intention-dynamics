@@ -138,32 +138,49 @@ def _pooled(sig: np.ndarray, w: np.ndarray) -> float:
     return float(np.sqrt(np.sum(w * sig**2) / np.sum(w)))
 
 
+def _summary(sig: dict[str, np.ndarray], w: np.ndarray, draws: np.ndarray) -> dict[str, Any]:
+    """Each arm's pooled read sigma with its 95% interval over resamples of twins, and its
+    median."""
+    out = {}
+    for arm, x in sig.items():
+        boot = np.array([_pooled(x[d], w[d]) for d in draws])
+        out[arm] = {"pooled": _pooled(x, w), "interval": np.percentile(boot, [2.5, 97.5]).tolist(),
+                    "median": float(np.median(x))}  # fmt: skip
+    return out
+
+
 def inflation(knob: dict[str, Any], scale: float) -> dict[str, Any]:
+    """Three reads of each twin by the one-line instrument: a on at the true sigma of D-239, a off
+    at that sigma, and the reference, a off at the session's read sigma. A read whose multi-lag
+    line has no positive slope counts as zero, as D-238 counted them, and the same reads over the
+    twins whose three lines all slope up are given beside."""
     ts = twins()
     lam = {k["session"]: k["lam"] for k in knob["twins"]}
-    on = [(t, lam[t.session], scale, t.sigma * ta.factor()) for t in ts]
-    ref = [(t, lam[t.session], 0.0, t.sigma) for t in ts]
+    jobs = {
+        "on": [(t, lam[t.session], scale, t.sigma * ta.factor()) for t in ts],
+        "off": [(t, lam[t.session], 0.0, t.sigma * ta.factor()) for t in ts],
+        "reference": [(t, lam[t.session], 0.0, t.sigma) for t in ts],
+    }
     with ProcessPoolExecutor(max_workers=3) as pool:
-        rows_on = list(pool.map(_read, on))
-        rows_ref = list(pool.map(_read, ref))
-    keep = [i for i in range(len(ts)) if not rows_on[i]["failure"] and not rows_ref[i]["failure"]
-            and rows_on[i]["reading"]["sigma"] and rows_ref[i]["reading"]["sigma"]]  # fmt: skip
-    s_on = np.array([rows_on[i]["reading"]["sigma"] for i in keep])
-    s_ref = np.array([rows_ref[i]["reading"]["sigma"] for i in keep])
-    w = np.array([rows_on[i]["drift_trials"] for i in keep], dtype=float)
+        rows = {arm: list(pool.map(_read, j)) for arm, j in jobs.items()}
+    keep = [i for i in range(len(ts)) if not any(rows[a][i]["failure"] for a in rows)]
+    sig = {a: np.array([rows[a][i]["reading"]["sigma"] or 0.0 for i in keep]) for a in rows}
+    w = np.array([rows["on"][i]["drift_trials"] for i in keep], dtype=float)
     draws = np.random.default_rng(SEED).integers(0, len(keep), size=(RESAMPLES, len(keep)))
-    boot_on = np.array([_pooled(s_on[d], w[d]) for d in draws])
-    boot_ref = np.array([_pooled(s_ref[d], w[d]) for d in draws])
-    lo, hi = np.percentile(boot_on, [2.5, 97.5])
-    ref_pooled = _pooled(s_ref, w)
+    every = _summary(sig, w, draws)
+    sloped = np.array([all(sig[a][j] > 0 for a in sig) for j in range(len(keep))])
+    sub_draws = np.random.default_rng(SEED).integers(
+        0, sloped.sum(), size=(RESAMPLES, sloped.sum())
+    )
+    subset = _summary({a: x[sloped] for a, x in sig.items()}, w[sloped], sub_draws)
+    lo, hi = every["on"]["interval"]
     return {
-        "scale": scale, "kept": len(keep), "on": rows_on, "reference": rows_ref,
-        "pooled_on": _pooled(s_on, w), "pooled_on_interval": [float(lo), float(hi)],
-        "pooled_reference": ref_pooled,
-        "pooled_reference_interval": np.percentile(boot_ref, [2.5, 97.5]).tolist(),
-        "median_on": float(np.median(s_on)), "median_reference": float(np.median(s_ref)),
+        "scale": scale, "twins": len(keep),
+        "zero_slopes": {a: int((x == 0).sum()) for a, x in sig.items()},
+        "rows": rows, "all": every, "sloped": subset, "sloped_twins": int(sloped.sum()),
         "pooled_true": _pooled(np.array([ts[i].sigma * ta.factor() for i in keep]), w),
-        "passes": bool(lo <= ref_pooled <= hi),
+        "pooled_session": _pooled(np.array([ts[i].sigma for i in keep]), w),
+        "passes": bool(lo <= every["reference"]["pooled"] <= hi),
     }  # fmt: skip
 
 
@@ -205,7 +222,7 @@ def _q(x: list[float]) -> str:
 
 def note(r: dict[str, Any]) -> list[str]:
     real = ta.activities()
-    on = [x for x in r["on"] if not x["failure"]]
+    on = [x for x in r["rows"]["on"] if not x["failure"]]
     sessions = {x["session"] for x in on}
     with gzip.open(ta.ACTIVITY, "rt", encoding="utf-8") as fh:
         real_rows = [g for g in json.load(fh)["sessions"]
@@ -215,35 +232,53 @@ def note(r: dict[str, Any]) -> list[str]:
     knob = _load("knobs2")
     reached = [k["R"] / k["target"] for k in knob["twins"] if k["R"]]
     verdict = "passes" if r["passes"] else "fails"
+    names = {"on": "one-line, a on, true sigma at the factor",
+             "off": "one-line, a off, true sigma at the factor",
+             "reference": "reference, a off, true sigma the session's read sigma"}  # fmt: skip
+
+    def rows(summary: dict[str, Any]) -> list[str]:
+        return [f"| {names[a]} | {v['pooled']:.3f} | {v['interval'][0]:.3f} to "
+                f"{v['interval'][1]:.3f} | {v['median']:.3f} |"
+                for a, v in summary.items()]  # fmt: skip
+
+    zero = r["zero_slopes"]
     return [
         "# The two-axis toy, stage 1's first test: does the one-line read inflate through a?",
         "",
-        f"Built by `scripts/bio/run_toy_two_axis.py` at {r['commit'][:7]} under D-235, D-236 and "
-        f"D-239, on {r['kept']} of the 58 two-axis twins of Chen's standard-task sessions, their "
-        "undisturbed trials only. Nothing here is a result about mice. Each twin's true sigma of c "
-        f"is its session's read sigma times {ta.factor():.3f}, a is at the shared scale "
-        f"{r['scale']:.3g}, and each twin's R knob brings its one-line R to its session's, the "
-        f"reached R over the target {_q(reached)} over twins. The reference is each twin with a "
-        "off and its true sigma its session's read sigma, Chen's read in the toy's own units.",
+        f"Built by `scripts/bio/run_toy_two_axis.py` at {r['commit'][:7]} under D-235, "
+        f"D-236 and D-239, on {r['twins']} two-axis twins of Chen's standard-task "
+        "sessions, their undisturbed trials only. Nothing here is a result about mice. "
+        "Each twin's true sigma of c is its session's read sigma times "
+        f"{ta.factor():.3f}, pooled {r['pooled_true']:.3f} against the sessions' "
+        f"{r['pooled_session']:.3f} over these twins, a is at the shared scale "
+        f"{r['scale']:.3g}, and each twin's R knob brings its one-line R to its "
+        f"session's, the reached R over the target {_q(reached)} over twins. Each twin is "
+        "read three times by the one-line instrument, and the reference, a off at the "
+        "session's read sigma, is Chen's read in the toy's own units. A read whose "
+        "multi-lag line has no positive slope counts as zero, as D-238 counted them: "
+        f"{zero['on']} twins with a on, {zero['off']} with a off and "
+        f"{zero['reference']} in the reference. The read sigma is pooled as the root of "
+        "the mean square weighted by drift trials, with its 95% interval over 1,000 "
+        "resamples of twins.",
         "",
-        "| read | pooled read sigma | 95% interval over twins | median |",
+        "| read | pooled read sigma | 95% interval | median |",
         "|---|---|---|---|",
-        f"| true sigma of c | {r['pooled_true']:.3f} | | |",
-        f"| one-line, a on, true sigma at the factor | {r['pooled_on']:.3f} | "
-        f"{r['pooled_on_interval'][0]:.3f} to {r['pooled_on_interval'][1]:.3f} | "
-        f"{r['median_on']:.3f} |",
-        f"| reference, a off, true sigma the read sigma | {r['pooled_reference']:.3f} | "
-        f"{r['pooled_reference_interval'][0]:.3f} to {r['pooled_reference_interval'][1]:.3f} | "
-        f"{r['median_reference']:.3f} |",
+        *rows(r["all"]),
         "",
         f"The test {verdict}: the reference's pooled read sigma "
-        f"{'lies inside' if r['passes'] else 'lies outside'} the 95% interval of the twins' pooled "
-        "read with a on.",
+        f"{'lies inside' if r['passes'] else 'lies outside'} the 95% interval of the twins' "
+        "pooled read with a on.",
+        "",
+        f"The same over the {r['sloped_twins']} twins whose three lines all slope up:",
+        "",
+        "| read | pooled read sigma | 95% interval | median |",
+        "|---|---|---|---|",
+        *rows(r["sloped"]),
         "",
         "## a in the twins against a in Chen's sessions",
         "",
-        "Read from the twins' spikes by step 1's estimator, median over twins and hemispheres with "
-        "the quartiles, beside the same over Chen's sessions.",
+        "Read from the twins' spikes with a on by step 1's estimator, median over twins and "
+        "hemispheres with the quartiles, beside the same over Chen's sessions.",
         "",
         "| quantity | twins | Chen |",
         "|---|---|---|",
