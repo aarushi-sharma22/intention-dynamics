@@ -87,3 +87,14 @@ orders, at most about 4 GB under `outputs/toy/`, outside git, removed after the 
    never waits for mains. The Mac is on battery at 57% now. Shall the runs wait for mains, or run
    on battery under `caffeinate` as before? The total is over four hours across stages, so this
    note is also the four-hour notice.
+
+## Aarushi's answers, 31 October (D-236)
+
+1. The true sigma of c is set from behaviour, each twin's undisturbed wrong-side share matching
+   its session's, and the test is whether the one-line read then inflates to Chen's 1.04 on its own.
+2. The division of a distractor's pull is read from Finkelstein's fit half, a on distractor trials
+   as trial averages, positions only, and the sweep at none, one half and all runs beside it as a
+   sensitivity, so that the acceptance result does not hang on one reading.
+3. Both reads before the toy are approved: undisturbed trials are unlocked, and the fit half's
+   positions were never what the lock protects.
+4. The runs go on battery under the standing rule, each stage under its limit.
