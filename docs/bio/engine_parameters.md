@@ -212,6 +212,15 @@ timings in the same animals, read through a coordinate that holds the plan on er
 | part | parameter | value | dataset | record | grade |
 |---|---|---|---|---|---|
 | depth | schedule within the delay | static, the switching hazard rising through the hold, Weibull k 2.46 (1.25 to 33.9) | Inagaki 2019 | `reports/bio/engine/depth_d226.md`, D-226 | B |
+| depth | across trials, the valleys built through training | unmeasured in mice: every dataset is recorded in trained animals, and the engine runs the trained store only. The data it needs are recordings of the same animals through learning | none | D-231 | E |
+
+Two depth inputs, kept apart (D-231). The first is the schedule within the delay, below. The
+second is depth across trials, the building of the valleys through training. It is unmeasured in
+mice, because every dataset the engine reads is recorded in trained animals, and it stays at grade
+E until recordings of the same animals through learning exist. The engine runs the trained store
+only and refuses any other stage of training. Within a session, the store read on the first and
+last thirds of Chen's undisturbed trials is the one check the data allow
+(`reports/bio/chen_fit/exploratory_depth_thirds.md`).
 
 Static by the curve's shape (D-226). A store that deepens through the hold makes switching slow, a
 hazard that falls with delay. On Inagaki's 34 random-delay sessions, each with its own share of
@@ -289,6 +298,7 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `store.right` | `1.491` | B | store, right stable point |
 | `store.range` | `[-5.1816, 4.0408]` | B | store, range, where the ball reflects |
 | `depth.schedule` | `"static"` | B | depth, schedule within the delay, static by the curve's shape (D-226) |
+| `depth.across_trials` | `"trained"` | E | depth, across trials, the valleys built through training, unmeasured in mice (D-231) |
 | `noise.chen2021` | `{"record": "reports/bio/chen_fit/runs/chen_fit.json.gz", "median": 1.04}` | B | noise, Chen 2021 |
 | `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
 | `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |

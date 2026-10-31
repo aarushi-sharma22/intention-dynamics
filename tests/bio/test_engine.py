@@ -51,6 +51,13 @@ def test_a_depth_without_a_row_is_refused() -> None:
         run_trial(TrialSpec("chen2021", "right", depth="deepening"), 5)
 
 
+def test_depth_across_training_is_refused_for_animals_not_yet_trained() -> None:
+    with pytest.raises(Refusal, match="same animals through learning"):
+        run_trial(TrialSpec("chen2021", "right", training="naive"), 5)
+    out = run_trial(TrialSpec("chen2021", "right"), 5)
+    assert out.used["depth.across_trials"] == "E"
+
+
 def test_runs_start_at_the_instructed_stable_point_and_keep_their_paths() -> None:
     p = Parameters.load()
     out = run_trial(TrialSpec("chen2021", "left"), 20, keep_paths=True)

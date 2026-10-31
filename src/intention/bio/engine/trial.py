@@ -3,10 +3,11 @@ or recover and, when asked, spikes out (`docs/bio/engine_parameters.md`, D-212, 
 
 The equation is dz = f(z) dt + direct(t, z) dt + input(t, z) dt + sigma dW, Euler at the load
 list's step, the ball reflecting at the store's range. f is Chen's fitted store, static through
-the delay (the depth row, grade E). Each run starts at its instructed side's stable point at the
-delay's start, held there through the sample, as D-183 set the Finkelstein twins on Chen's store,
-so production is not simulated and its measured curve is a row of its own (D-213). The two
-channels stay apart (D-217):
+the delay (the depth row, grade B, D-226), and the store of trained animals, its valleys' building
+through training unmeasured in mice (the across-trial depth row, grade E, D-231). Each run
+starts at its instructed side's stable point at the delay's start, held there through the sample,
+as D-183 set the Finkelstein twins on Chen's store, so production is not simulated and its
+measured curve is a row of its own (D-213). The two channels stay apart (D-217):
 
 - A direct perturbation acts without the gate, under its site's light profile r(t): a pull
   toward zero, dz = -g r(t) z dt, as the cross-lab spec fitted Inagaki's push, or a constant
@@ -76,6 +77,7 @@ class TrialSpec:
     direct: Direct | None = None
     delay_s: float | None = None
     depth: str = "static"
+    training: str = "trained"
     noise: str | float | None = None
     species: str = "mouse"
 
@@ -152,13 +154,19 @@ class _Setup:
 
 
 def _checked(spec: TrialSpec, p: Parameters, get: Any) -> tuple[dict[str, float], float]:
-    """The species slot, the side, the depth and the delay, each refused without a row."""
+    """The species slot, the side, the depth within the delay and across training, and the delay,
+    each refused without a row."""
     if not SPECIES.get(spec.species, False):
         raise Refusal(f"the {spec.species} slot is empty")
     if spec.side not in ("left", "right"):
         raise Refusal(f"no instructed side {spec.side!r}")
     if spec.depth != get("depth.schedule"):
         raise Refusal(f"no row for a {spec.depth} depth, only {p.get('depth.schedule')}")
+    if spec.training != get("depth.across_trials"):
+        raise Refusal(
+            f"no row for depth across training at {spec.training!r}: every dataset is from trained "
+            "animals, and the row needs recordings of the same animals through learning (D-231)"
+        )
     timing = get(f"timing.{spec.dataset}")
     delay = timing["delay"] if spec.delay_s is None else float(spec.delay_s)
     allowed = {timing["delay"]}
