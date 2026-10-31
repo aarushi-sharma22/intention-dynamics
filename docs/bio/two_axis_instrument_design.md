@@ -183,12 +183,19 @@ is reported, passing or not.
 
 The lines do not all count the same way, as Aarushi ruled (D-232). On lines 1, 3, 4 and 6 the
 one-line instrument's value falls outside the interval, and line 2 was not computed for it. The
-two-axis instrument is accepted when it passes lines 1 to 4 and 6. Both orders of section 1 are
-fitted and scored against the table, and the instrument uses the order that passes lines 1 to 4
-and 6. What happens if both orders pass, or neither does, is not yet ruled. Line 5 does not tell the two instruments apart: the
-one-line engine's three displacements already sit inside the intervals, which are wide at 23
-sessions, so it stays as a check the two-axis engine must not fail, and the overshoot it was
-written for is read only as a point comparison. Lines 7 and 8 are measurements that set the
-engine's form rather than accept or reject the instrument. If line 7 fails, the reset point is
-real and enters the engine as a measured parameter of the direct channel. If line 8 fails, the
-gate stays a schedule in time and D-185's falling gain stays as it is.
+two-axis instrument is accepted when it passes lines 1 to 4 and 6. Line 5 does not tell the two
+instruments apart: the one-line engine's three displacements already sit inside the intervals,
+which are wide at 23 sessions, so it stays as a check the two-axis engine must not fail, and the
+overshoot it was written for is read only as a point comparison. Lines 7 and 8 are measurements
+that set the engine's form rather than accept or reject the instrument. If line 7 fails, the
+reset point is real and enters the engine as a measured parameter of the direct channel. If line
+8 fails, the gate stays a schedule in time and D-185's falling gain stays as it is.
+
+Both orders of section 1 are fitted and scored against the table, and D-234 sets which the
+instrument uses. If neither order passes lines 1 to 4 and 6, the instrument is not accepted, the
+table records which lines failed under each order, and nothing is fitted on real data until a
+dated change to the design has been made and the toy rerun. If only one order passes, the
+instrument uses it. If both pass, it uses the authors' order, since precedent wins a tie, and ours
+is kept beside it as a sensitivity, for the reason D-228 gives, unless ours passes the same lines
+with every interval narrower, the two-axis engine's own 95% interval on each line's value, and
+then it uses ours and the design says why.

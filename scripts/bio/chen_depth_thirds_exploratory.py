@@ -324,8 +324,9 @@ def _note(r: dict[str, Any]) -> list[str]:
         "## The one-step resamples against full refits",
         "",
         f"The first {len(val) // 2} resamples were also refitted in full on both thirds, started "
-        "from the third's fit. The largest gap between the step and the refit is "
-        + ", ".join(f"{gap[k]:.3f} in the {lab[k]}, against an interval {width[k]:.3f} wide"
+        "from the third's fit. The largest gap between the step and the refit, against the "
+        "difference's interval width, is "
+        + ", ".join(f"{gap[k]:.3f} against {width[k]:.3f} in the {lab[k].removeprefix('the ')}"
                     for k in KEYS) + ".",
         "",
         "## Each third's own read sigma",
