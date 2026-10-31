@@ -7,6 +7,12 @@ mice's errors imply about 36 s, and the proposal that variance in the population
 level, projected onto the choice axis, inflates the read noise and flattens the read landscape.
 Every number cited names its record.
 
+Status, 31 October (D-241). The toy stopped at stage 1. Its twins match Chen's a in its own
+statistics but load it onto the one-line read about three times more than Chen's data do, and no
+setting of the cells' gain brings that down (D-240), so stages 2 to 4 did not run. With the reads of
+D-237 and D-238 on Chen's undisturbed trials, D-228's proposal is not supported, and the lifetime
+misfit stays open.
+
 ## 1. The state
 
 Each hemisphere's state is two numbers, built from that hemisphere's own units.

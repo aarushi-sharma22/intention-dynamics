@@ -63,7 +63,9 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
 at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
-follows that and not the arithmetic mean (D-221). The lifetime misfit is the open problem the next instrument must resolve (D-228). Which lifetime behaviour supports, the shared fit's
+follows that and not the arithmetic mean (D-221). The lifetime misfit is the open problem the next instrument must resolve (D-228). D-228's proposal,
+activity-level variance on the choice axis, is not supported (D-237 to D-241), and the misfit stays
+open. Which lifetime behaviour supports, the shared fit's
 or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
 sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
 second against the mice's 1.83, which needs a lifetime near 36 s.
