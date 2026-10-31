@@ -188,8 +188,20 @@ def one(job: tuple[str, float]) -> dict[str, Any]:  # noqa: PLR0915
         beta, share = _share(np.concatenate(ys), np.vstack(xs))
         dbeta, dshare = _share(np.concatenate(dys) - np.concatenate(dys).mean(),
                                np.vstack(dxs) - np.vstack(dxs).mean(axis=0))  # fmt: skip
+        by_lag = []
+        for k in range(1, 9):
+            ky, kx = [], []
+            for sd_ in (1, -1):
+                d = drift[side[drift] == sd_]
+                y = inst.ml[np.ix_(d, win)]
+                x = np.stack([a_window[h][np.ix_(d, win)] for h in HEMISPHERES], axis=-1)
+                ky.append((y[:, k:] - y[:, :-k]).ravel())
+                kx.append((x[:, k:] - x[:, :-k]).reshape(-1, 2))
+            yk, xk = np.concatenate(ky), np.vstack(kx)
+            by_lag.append(_share(yk - yk.mean(), xk - xk.mean(axis=0))[1])
         out["loading"] = {"positions": {"beta": beta, "share": share},
-                          "steps": {"beta": dbeta, "share": dshare}}  # fmt: skip
+                          "steps": {"beta": dbeta, "share": dshare},
+                          "steps_by_lag": by_lag}  # fmt: skip
     return out
 
 
@@ -273,6 +285,13 @@ def note(run: dict[str, Any]) -> list[str]:
         f"| steps of one bin | {_q([x['steps']['beta'][0] for x in load])} | "
         f"{_q([x['steps']['beta'][1] for x in load])} | "
         f"{_q([x['steps']['share'] for x in load])} |",
+        "",
+        "The share of the one-line steps' variance a accounts for at each lag the read sigma's "
+        "multi-lag line uses, median over sessions with the quartiles:",
+        "",
+        "| lag (bins) | share of the steps' variance |",
+        "|---|---|",
+        *[f"| {k + 1} | {_q([x['steps_by_lag'][k] for x in load])} |" for k in range(8)],
         "",
         "Sessions left out: "
         + (", ".join(f"{g['session']}, {g['failure']}" for g in run["sessions"] if g["failure"])
