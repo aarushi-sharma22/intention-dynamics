@@ -62,7 +62,12 @@ made orthogonal to the choice mode (`reports/bio/chen_fit/exploratory_activity_a
 `reports/bio/chen_fit/exploratory_activity_modes.md`). None accounts for more than about 6% of the
 one-line steps' variance at the median, and taken off each session's read variance in full the
 largest moves the pooled read sigma from 1.513 to 1.401, where the mice's lifetime needs about
-0.78. Which a the toy carries, if it is built, waits for Aarushi's ruling.
+0.78. As a bound, the one-line steps were then regressed on every direction off each hemisphere's
+choice mode, the leading components of its trial-to-trial variance, fitted on half the trials and
+applied to the other (D-238, `reports/bio/chen_fit/exploratory_nonchoice_bound.md`). That takes the
+pooled read sigma at most to 1.110 and the median to 0.902, and since those directions can hold plan
+the choice mode misses, no activity-like axis could take it further. Which a the toy carries, if it
+is built, waits for Aarushi's ruling.
 
 ## 2. What each perturbation looks like in the plane
 
