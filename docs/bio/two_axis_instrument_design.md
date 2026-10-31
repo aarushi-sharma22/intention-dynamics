@@ -45,7 +45,13 @@ sample to the delay's end, so a and their modes part where units move in opposit
 the order is reversed. Both papers keep the choice mode as built and make the second mode
 orthogonal to it, which leaves in the choice projection whatever part of the activity level lies
 along it, and that part is what D-228's proposal is about, so here c is made orthogonal to a. The
-quotes are from the bioRxiv texts as fetched: Inagaki, 10.1101/203448 version 2, Methods "Coding
+reversal is deliberate and is D-228's hypothesis put to work: made orthogonal to activity, choice
+no longer carries the population's loudness into the plan's reading. Being a hypothesis, it is
+tested and not assumed (D-232). The toy runs both orders on the same twins, theirs with the
+second mode made orthogonal to the choice mode and ours with c made orthogonal to a, and the
+acceptance table of section 7 decides which order the instrument uses. The reproductions keep
+the authors' order, since they are reproductions. The quotes are from the bioRxiv texts as
+fetched: Inagaki, 10.1101/203448 version 2, Methods "Coding
 direction analysis", and Finkelstein, 10.1101/2019.12.14.876425 version 1, Methods "Population
 dynamics in neural activity space" and "Single-trial analyses of the Ramping mode".
 
@@ -100,6 +106,8 @@ error and noise, as the v2 and v3 twins are built.
   both, a tuning on c and a gain on a.
 - The controls. single_well, cue_driven and line in place of the store, as v3's toy carries them
   (D-199, D-209), each with the same a.
+- Both orders. Every step below runs on the same twins twice, once with the authors' order and
+  once with ours (section 1, D-232).
 - What it must show, in order. First, that the one-line instrument on these twins reproduces the
   misfits seen on the mice: a read sigma above the true sigma of c, a lifetime too short, and
   reset points that differ by hemisphere. Second, that the two-axis instrument recovers the true
@@ -173,9 +181,11 @@ lands in the last column's interval. The intervals are fixed at the commit that 
 and move only by a new decision row made before any two-axis result is read. Every line's result
 is reported, passing or not.
 
-The lines do not all count the same way. On lines 1, 3, 4 and 6 the one-line instrument's value
-falls outside the interval, and line 2 was not computed for it. The two-axis instrument is
-accepted when it passes lines 1 to 4 and 6. Line 5 does not tell the two instruments apart: the
+The lines do not all count the same way, as Aarushi ruled (D-232). On lines 1, 3, 4 and 6 the
+one-line instrument's value falls outside the interval, and line 2 was not computed for it. The
+two-axis instrument is accepted when it passes lines 1 to 4 and 6. Both orders of section 1 are
+fitted and scored against the table, and the instrument uses the order that passes lines 1 to 4
+and 6. What happens if both orders pass, or neither does, is not yet ruled. Line 5 does not tell the two instruments apart: the
 one-line engine's three displacements already sit inside the intervals, which are wide at 23
 sessions, so it stays as a check the two-axis engine must not fail, and the overshoot it was
 written for is read only as a point comparison. Lines 7 and 8 are measurements that set the
