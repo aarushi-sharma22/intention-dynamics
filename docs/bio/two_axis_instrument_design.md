@@ -55,6 +55,15 @@ fetched: Inagaki, 10.1101/203448 version 2, Methods "Coding
 direction analysis", and Finkelstein, 10.1101/2019.12.14.876425 version 1, Methods "Population
 dynamics in neural activity space" and "Single-trial analyses of the Ramping mode".
 
+A dated change, 31 October (D-237). Before the toy runs, the one-line axis's loading on a was read
+on Chen's undisturbed trials with a defined four ways: the equal-weight mean above, Finkelstein's
+Ramping mode, and Inagaki's ramping mode read uncentred and centred within side, the authors' three
+made orthogonal to the choice mode (`reports/bio/chen_fit/exploratory_activity_axis.md`,
+`reports/bio/chen_fit/exploratory_activity_modes.md`). None accounts for more than about 6% of the
+one-line steps' variance at the median, and taken off each session's read variance in full the
+largest moves the pooled read sigma from 1.513 to 1.401, where the mice's lifetime needs about
+0.78. Which a the toy carries, if it is built, waits for Aarushi's ruling.
+
 ## 2. What each perturbation looks like in the plane
 
 From the three reproductions and the earlier records. They read the choice axis alone, so a's
