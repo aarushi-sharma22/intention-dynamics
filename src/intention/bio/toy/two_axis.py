@@ -41,7 +41,8 @@ Array = npt.NDArray[np.float64]
 FACTOR = REPO_ROOT / "reports" / "toy" / "runs" / "two_axis_sigma_factor.json.gz"
 ACTIVITY = REPO_ROOT / "reports" / "bio" / "chen_fit" / "runs" / "exploratory_activity_axis.json.gz"
 HEMISPHERES = ("left", "right")
-#: Each cell's gain on a is 1 + this times a standard normal draw. Toy setting.
+#: Each cell's gain on a is its mean, one unless calibrated, plus this times a standard normal
+#: draw. Toy settings.
 GAIN_SPREAD = 0.5
 LAGS = np.arange(1, 13)
 SALT = "two axis"
@@ -107,8 +108,8 @@ def activity_paths(
     return out
 
 
-def gains(units: int, seed: int) -> Array:
-    out: Array = 1.0 + GAIN_SPREAD * np.random.default_rng(seed).standard_normal(units)
+def gains(units: int, seed: int, mean: float = 1.0) -> Array:
+    out: Array = mean + GAIN_SPREAD * np.random.default_rng(seed).standard_normal(units)
     return out
 
 
@@ -246,7 +247,14 @@ class Session:
 
 
 def undisturbed(
-    twin: Twin, act: Activity, cfg: ToyConfig, *, lam: float, scale: float, true_sigma: float
+    twin: Twin,
+    act: Activity,
+    cfg: ToyConfig,
+    *,
+    lam: float,
+    scale: float,
+    true_sigma: float,
+    gain_mean: float = 1.0,
 ) -> Session | str:
     """The twin's undisturbed trials on Chen's store at true sigma ``true_sigma``, a at ``scale``
     and the R knob at ``lam``, decoded by the one-line instrument."""
@@ -259,7 +267,7 @@ def undisturbed(
     a = activity_paths(act, side.size, steps, scale, seed_of(twin, "activity"))
     cells = ss.knob(ss.draw(cfg, twin.units, seed_of(twin, "cells")), lam)
     left = ss.hemispheres(twin.units, twin.left_share)
-    k = gains(twin.units, seed_of(twin, "gains"))
+    k = gains(twin.units, seed_of(twin, "gains"), gain_mean)
     base = counts(cells, z, left, a=a, k=k, site=site, light=timing.light())
     correct = fk.sides(land, z[:, -1]) == side
     dec = ss.decode(base, side, correct, np.zeros(side.size, dtype=bool), go=timing.go,

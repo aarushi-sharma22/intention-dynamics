@@ -48,8 +48,11 @@ from intention.bio.toy.v2 import twins as v2_twins
 
 RUNS = REPO_ROOT / "reports" / "toy" / "runs"
 OUT = REPO_ROOT / "reports" / "toy" / "toy_two_axis_stage1.md"
+OUT_MATCHED = REPO_ROOT / "reports" / "toy" / "toy_two_axis_stage1_matched.md"
 RESAMPLES, SEED = 1000, 20261031
 SCALE_STEPS = 8
+#: The cells' mean gain on a, the spread held at ``ta.GAIN_SPREAD`` (D-240). Toy settings.
+GAIN_MEANS = (1.0, 0.5, 0.25, 0.125)
 
 
 def _path(stage: str) -> Path:
@@ -73,14 +76,15 @@ def twins() -> list[v2_twins.Twin]:
     return [t for t in v2_twins.load()[0] if t.standard and t.session in acts]
 
 
-def _knob(job: tuple[v2_twins.Twin, float]) -> dict[str, Any]:
-    twin, scale = job
+def _knob(job: tuple[v2_twins.Twin, float, float]) -> dict[str, Any]:
+    twin, scale, mean = job
     act = ta.activities()[twin.session]
     cfg = fk.config()
     true = twin.sigma * ta.factor()
 
     def measure(lam: float) -> float | None:
-        got = ta.undisturbed(twin, act, cfg, lam=lam, scale=scale, true_sigma=true)
+        got = ta.undisturbed(twin, act, cfg, lam=lam, scale=scale, true_sigma=true,
+                             gain_mean=mean)  # fmt: skip
         if isinstance(got, str) or not np.isfinite(got.reading["R"]) or got.reading["R"] <= 0:
             return None
         return float(got.reading["R"])
@@ -89,10 +93,10 @@ def _knob(job: tuple[v2_twins.Twin, float]) -> dict[str, Any]:
     return {"session": twin.session, "lam": lam, "R": reached, "target": twin.R, "tried": tried}
 
 
-def _read(job: tuple[v2_twins.Twin, float, float, float]) -> dict[str, Any]:
-    twin, lam, scale, true = job
+def _read(job: tuple[v2_twins.Twin, float, float, float, float]) -> dict[str, Any]:
+    twin, lam, scale, true, mean = job
     got = ta.undisturbed(twin, ta.activities()[twin.session], fk.config(), lam=lam, scale=scale,
-                         true_sigma=true)  # fmt: skip
+                         true_sigma=true, gain_mean=mean)  # fmt: skip
     if isinstance(got, str):
         return {"session": twin.session, "failure": got}
     return {"session": twin.session, "failure": "", "reading": got.reading,
@@ -105,33 +109,52 @@ def _fluctuations(rows: list[dict[str, Any]]) -> list[float]:
             if v is not None]  # fmt: skip
 
 
-def knobs(scale: float) -> dict[str, Any]:
+def knobs(scale: float, mean: float = 1.0) -> dict[str, Any]:
     ts = twins()
     with ProcessPoolExecutor(max_workers=3) as pool:
-        got = list(pool.map(_knob, [(t, scale) for t in ts]))
-    return {"scale": scale, "twins": got}
+        got = list(pool.map(_knob, [(t, scale, mean) for t in ts]))
+    return {"scale": scale, "gain_mean": mean, "twins": got}
 
 
-def scale_stage(knob: dict[str, Any]) -> dict[str, Any]:
+def scale_stage(
+    knob: dict[str, Any], mean: float = 1.0, steps: int = SCALE_STEPS
+) -> dict[str, Any]:
     ts = twins()
     lam = {k["session"]: k["lam"] for k in knob["twins"]}
     real = ta.activities()
     target = float(np.median([v for a in real.values() for v in a.fluctuation.values()]))
     lo, hi = np.log(0.3), np.log(30.0)
     tried = []
-    for _ in range(SCALE_STEPS):
+    for _ in range(steps):
         s = float(np.exp((lo + hi) / 2))
-        jobs = [(t, lam[t.session], s, t.sigma * ta.factor()) for t in ts]
+        jobs = [(t, lam[t.session], s, t.sigma * ta.factor(), mean) for t in ts]
         with ProcessPoolExecutor(max_workers=3) as pool:
             rows = list(pool.map(_read, jobs))
         got = float(np.median(_fluctuations(rows)))
-        tried.append({"scale": s, "median_fluctuation": got})
+        lag8 = [r["loading"][7] for r in rows if not r["failure"] and r["loading"]]
+        tried.append({"scale": s, "median_fluctuation": got,
+                      "median_loading_lag8": float(np.median(lag8))})  # fmt: skip
         if got > target:
             hi = np.log(s)
         else:
             lo = np.log(s)
     best = min(tried, key=lambda x: abs(np.log(x["median_fluctuation"] / target)))
-    return {"target": target, "tried": tried, "scale": best["scale"]}
+    return {"target": target, "tried": tried, "scale": best["scale"], "gain_mean": mean,
+            "median_loading_lag8": best["median_loading_lag8"]}  # fmt: skip
+
+
+def loading_stage(knob: dict[str, Any]) -> dict[str, Any]:
+    """For each mean gain, the scale that keeps a's median fluctuation at Chen's, and the twins'
+    median share of the one-line steps a accounts for at lag 8 there. The mean gain whose share
+    comes nearest Chen's median, on a log scale, is taken."""
+    with gzip.open(ta.ACTIVITY, "rt", encoding="utf-8") as fh:
+        real = [g["loading"]["steps_by_lag"][7] for g in json.load(fh)["sessions"]
+                if "loading" in g]  # fmt: skip
+    target = float(np.median(real))
+    grid = [scale_stage(knob, m, steps=6) for m in GAIN_MEANS]
+    best = min(grid, key=lambda g: abs(np.log(g["median_loading_lag8"] / target)))
+    return {"target_loading_lag8": target, "grid": grid, "gain_mean": best["gain_mean"],
+            "scale": best["scale"]}  # fmt: skip
 
 
 def _pooled(sig: np.ndarray, w: np.ndarray) -> float:
@@ -149,7 +172,7 @@ def _summary(sig: dict[str, np.ndarray], w: np.ndarray, draws: np.ndarray) -> di
     return out
 
 
-def inflation(knob: dict[str, Any], scale: float) -> dict[str, Any]:
+def inflation(knob: dict[str, Any], scale: float, mean: float = 1.0) -> dict[str, Any]:
     """Three reads of each twin by the one-line instrument: a on at the true sigma of D-239, a off
     at that sigma, and the reference, a off at the session's read sigma. A read whose multi-lag
     line has no positive slope counts as zero, as D-238 counted them, and the same reads over the
@@ -157,9 +180,9 @@ def inflation(knob: dict[str, Any], scale: float) -> dict[str, Any]:
     ts = twins()
     lam = {k["session"]: k["lam"] for k in knob["twins"]}
     jobs = {
-        "on": [(t, lam[t.session], scale, t.sigma * ta.factor()) for t in ts],
-        "off": [(t, lam[t.session], 0.0, t.sigma * ta.factor()) for t in ts],
-        "reference": [(t, lam[t.session], 0.0, t.sigma) for t in ts],
+        "on": [(t, lam[t.session], scale, t.sigma * ta.factor(), mean) for t in ts],
+        "off": [(t, lam[t.session], 0.0, t.sigma * ta.factor(), mean) for t in ts],
+        "reference": [(t, lam[t.session], 0.0, t.sigma, mean) for t in ts],
     }
     with ProcessPoolExecutor(max_workers=3) as pool:
         rows = {arm: list(pool.map(_read, j)) for arm, j in jobs.items()}
@@ -175,7 +198,7 @@ def inflation(knob: dict[str, Any], scale: float) -> dict[str, Any]:
     subset = _summary({a: x[sloped] for a, x in sig.items()}, w[sloped], sub_draws)
     lo, hi = every["on"]["interval"]
     return {
-        "scale": scale, "twins": len(keep),
+        "scale": scale, "gain_mean": mean, "twins": len(keep),
         "zero_slopes": {a: int((x == 0).sum()) for a, x in sig.items()},
         "rows": rows, "all": every, "sloped": subset, "sloped_twins": int(sloped.sum()),
         "pooled_true": _pooled(np.array([ts[i].sigma * ta.factor() for i in keep]), w),
@@ -186,7 +209,8 @@ def inflation(knob: dict[str, Any], scale: float) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("knobs", "scale", "knobs2", "inflation"))
+    parser.add_argument("stage", choices=("knobs", "scale", "knobs2", "inflation", "loading",
+                                          "knobs3", "inflation2"))  # fmt: skip
     args = parser.parse_args()
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -199,13 +223,24 @@ def main() -> int:
         out = scale_stage(_load("knobs"))
     elif args.stage == "knobs2":
         out = knobs(float(_load("scale")["scale"]))
-    else:
+    elif args.stage == "inflation":
         out = inflation(_load("knobs2"), float(_load("scale")["scale"]))
+    elif args.stage == "loading":
+        out = loading_stage(_load("knobs2"))
+    elif args.stage == "knobs3":
+        chosen = _load("loading")
+        out = knobs(float(chosen["scale"]), float(chosen["gain_mean"]))
+    else:
+        chosen = _load("loading")
+        out = inflation(_load("knobs3"), float(chosen["scale"]), float(chosen["gain_mean"]))
     out |= {"commit": commit, "seconds": time.time() - start}
     _save(args.stage, out)
-    if args.stage == "inflation":
-        lines = note(out)
-        OUT.write_text("\n".join(lines), encoding="utf-8")
+    if args.stage in ("inflation", "inflation2"):
+        knob_stage = "knobs2" if args.stage == "inflation" else "knobs3"
+        lines = note(out, knob_stage)
+        (OUT if args.stage == "inflation" else OUT_MATCHED).write_text(
+            "\n".join(lines), encoding="utf-8"
+        )
         print("\n".join(lines))
     else:
         print(json.dumps({k: v for k, v in out.items() if k not in ("twins",)}, default=str)[:2000])
@@ -220,7 +255,7 @@ def _q(x: list[float]) -> str:
     return f"{mid:.3g} ({lo:.3g} to {hi:.3g})"
 
 
-def note(r: dict[str, Any]) -> list[str]:
+def note(r: dict[str, Any], knob_stage: str = "knobs2") -> list[str]:
     real = ta.activities()
     on = [x for x in r["rows"]["on"] if not x["failure"]]
     sessions = {x["session"] for x in on}
@@ -229,7 +264,7 @@ def note(r: dict[str, Any]) -> list[str]:
                      if g["session"] in sessions and "loading" in g]  # fmt: skip
     proc = [v for x in on for v in x["activity"].values() if v is not None]
     rp = [real[s] for s in sessions if s in real]
-    knob = _load("knobs2")
+    knob = _load(knob_stage)
     reached = [k["R"] / k["target"] for k in knob["twins"] if k["R"]]
     verdict = "passes" if r["passes"] else "fails"
     names = {"on": "one-line, a on, true sigma at the factor",
@@ -251,8 +286,9 @@ def note(r: dict[str, Any]) -> list[str]:
         "Each twin's true sigma of c is its session's read sigma times "
         f"{ta.factor():.3f}, pooled {r['pooled_true']:.3f} against the sessions' "
         f"{r['pooled_session']:.3f} over these twins, a is at the shared scale "
-        f"{r['scale']:.3g}, and each twin's R knob brings its one-line R to its "
-        f"session's, the reached R over the target {_q(reached)} over twins. Each twin is "
+        f"{r['scale']:.3g} with each cell's gain on it {r.get('gain_mean', 1.0):.3g} plus "
+        f"{ta.GAIN_SPREAD} times a normal draw, and each twin's R knob brings its one-line R "
+        f"to its session's, the reached R over the target {_q(reached)} over twins. Each twin is "
         "read three times by the one-line instrument, and the reference, a off at the "
         "session's read sigma, is Chen's read in the toy's own units. A read whose "
         "multi-lag line has no positive slope counts as zero, as D-238 counted them: "
