@@ -1,16 +1,16 @@
 # Scouting note: fly datasets for a held internal variable
 
 Written on 2026-10-31 on the pattern of the Finkelstein and Guo notes, for the fly slot. The
-Anderson lab's line-attractor datasets are not fly. All three deposits are mouse hypothalamus,
-DANDI gives the species of every file as Mus musculus, the house mouse, and what they hold is
-recorded in the first section below because they may serve the mouse engine. The fly targets
-are then three central complex datasets in which a persistent variable is held as a bump on a
-ring of neurons: the heading bump of Kim et al. 2017, the stored goal of Mussells Pires et al.
-2024 and the goal and PFL3 cells of Westeinde et al. 2024. Kim 2017 and Mussells Pires 2024 are scouted in full.
-Westeinde 2024 has no public deposit and is scouted from its paper. Metadata were read through
-the DANDI, Figshare, Zenodo, Dryad, GitHub and NCBI E-utilities APIs. Eight small files were
-fetched, listed under the sources. Nothing was registered and nothing was fitted. Each item says
-which source states it, or that it is not stated.
+Anderson lab's line-attractor datasets are not fly. All three deposits are mouse hypothalamus, DANDI
+gives the species of every file as Mus musculus, the house mouse, and what they hold is recorded in
+the first section below because they may serve the mouse engine. The fly targets are then three
+central complex datasets in which a persistent variable is held as a bump on a ring of neurons: the
+heading bump of Kim et al. 2017, the stored goal of Mussells Pires et al. 2024 and the goal and PFL3
+cells of Westeinde et al. 2024. Kim 2017 and Mussells Pires 2024 are scouted in full. Westeinde 2024
+has no public deposit and is scouted from its paper. Metadata were read through the DANDI, Figshare,
+Zenodo, Dryad, GitHub and NCBI E-utilities APIs. Eight small files were fetched, listed under the
+sources. Nothing was registered and nothing was fitted. Each item says which source states it, or
+that it is not stated.
 
 Sources read:
 
