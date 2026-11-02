@@ -233,14 +233,13 @@ site lay 90° or more from the bump before the light, 43 trials in four sessions
 | 2.5 to 3.0 s | 10 | 21 | 12 |
 | 3.5 to 4.0 s | 8 | 24 | 11 |
 
-By session, at 3.5 to 4.0 s: 20160329a 0, 0 and 2, 20160329b 2, 6 and 3, 20160331a 5, 4 and 5,
-and 20160401a 1, 14 and 1. In 20160401a the panel moved a median of 3° to 15° since the light ended,
-so its returns are not turns, and 13 of its 16 trials sat at the lit site 0.5 to 1.0 s after the
-light before 12 of 16 were back by 1.5 to 2.0 s (S4). The position before the light is where the
-bar held the bump, the bar going off 0.13 to 0.14 s after the light came on. Mean fluorescence 0.5
-to 4.0 s after the light, over the 0.45 s before it, has a median of 0.60, 0.82, 0.67 and 0.74 in
-the four CsChrimson sessions and 0.52 in the control, so its fall is not specific to the push
-(S4).
+By session, at 3.5 to 4.0 s: 20160329a 0, 0 and 2, 20160329b 2, 6 and 3, 20160331a 5, 4 and 5, and
+20160401a 1, 14 and 1. In 20160401a the panel moved a median of 3° to 15° since the light ended, so
+its returns are not turns, and 13 of its 16 trials sat at the lit site 0.5 to 1.0 s after the light
+before 12 of 16 were back by 1.5 to 2.0 s (S4). The position before the light is where the bar held
+the bump, the bar going off 0.13 to 0.14 s after the light came on. Mean fluorescence 0.5 to 4.0 s
+after the light, over the 0.45 s before it, has a median of 0.60, 0.82, 0.67 and 0.74 in the four
+CsChrimson sessions and 0.52 in the control, so its fall is not specific to the push (S4).
 
 In the power sessions the bump at the end of the second light sits within 45° of the second site
 on 25 of 26 trials of 20160713_b, at powers 5.0 to 15.0, and on 13 of 15 of 20160815_d, at 4.8 to
