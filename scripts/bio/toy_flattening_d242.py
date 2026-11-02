@@ -184,7 +184,16 @@ def one_truth(cache: Path, truth: str, pool: ProcessPoolExecutor) -> dict[str, A
                                "true at the read sigma": np.percentile(t, [2.5, 97.5]).tolist(),
                                "ratio": np.percentile(d / t, [2.5, 97.5]).tolist(),
                                "resamples": len(pairs)}  # fmt: skip
+    ratio = np.array([d.sigma / t.sigma for d, t in zip(dec, true, strict=True)])
+    tsig = np.array([t.sigma for t in true])
+    low = tsig < np.median(tsig)
+    twin_sigma = {"read_median": float(np.median([d.sigma for d in dec])),
+                  "true_median": float(np.median(tsig)),
+                  "ratio_quartiles": np.percentile(ratio, [25, 50, 75]).tolist(),
+                  "ratio_low_half": float(np.median(ratio[low])),
+                  "ratio_high_half": float(np.median(ratio[~low]))}  # fmt: skip
     return {"truth": truth, "meta": meta, "marks": marks, "sigma": sig, "lifetimes": lives,
+            "twin_sigma": twin_sigma,
             "intervals": summary, "resamples_with_both": len(both),
             "stable": {a: list(f.stable) for a, f in fits.items()},
             "ridges": {a: list(f.ridges) for a, f in fits.items()}}  # fmt: skip
@@ -267,6 +276,22 @@ def note(run: dict[str, Any]) -> list[str]:
         "| truth | resamples | depth, left | depth, right | hill |",
         "|---|---|---|---|---|",
         *diffs,
+        "",
+        "## The read sigma against the ball's, twin by twin",
+        "",
+        "Each twin's read sigma over its ball's sigma in the decode's units, the median with the "
+        "quartiles, and the median over the half of the twins with the lower and with the higher "
+        "ball's sigma.",
+        "",
+        "| truth | median read sigma | median ball's sigma | ratio | lower half | higher half |",
+        "|---|---|---|---|---|---|",
+        *[f"| {r['truth']} | {r['twin_sigma']['read_median']:.3f} | "
+          f"{r['twin_sigma']['true_median']:.3f} | "
+          f"{r['twin_sigma']['ratio_quartiles'][1]:.2f} "
+          f"({r['twin_sigma']['ratio_quartiles'][0]:.2f} to "
+          f"{r['twin_sigma']['ratio_quartiles'][2]:.2f}) | "
+          f"{r['twin_sigma']['ratio_low_half']:.2f} | {r['twin_sigma']['ratio_high_half']:.2f} |"
+          for r in run["results"]],
         "",
         "## The lifetime each implies",
         "",
