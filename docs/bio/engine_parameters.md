@@ -59,6 +59,7 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 | noise | sigma, the same | 0.80 (quartiles 0.61 and 1.28) over 49 | Finkelstein 2021 | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz` | B |
 | noise | sigma, the same | 1.29 (quartiles 1.07 and 1.51) over 23 | 000363, the model-based set | `reports/bio/runs/map2024_nuisance.json.gz`, D-205 | B |
 | lifetime | median escape time between the plan wells, mean over sessions | 27.7 s (19.5 to 36.0), 57 sessions | Chen 2021 | `exploratory_lifetime.md` (#177) | B |
+| lifetime | the law's lifetime: the shared store's median escape time between the plan wells at the pooled read sigma times the factor at which the ball's error curve best fits Inagaki's | 36.1 s (18.9 to 95.5), factor 0.453 (0.341 to 0.614) on every session's read sigma, sigma 0.685, against 5.8 s (4.6 to 7.8) at the read sigma 1.513 | Inagaki 2019 behaviour on Chen 2021's store | `reports/toy/toy_lifetime_curve_d247.md` (D-247) | C |
 
 The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
@@ -68,7 +69,13 @@ activity-level variance on the choice axis, is not supported (D-237 to D-241), a
 open. Which lifetime behaviour supports, the shared fit's
 or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
 sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
-second against the mice's 1.83, which needs a lifetime near 36 s.
+second against the mice's 1.83, which needs a lifetime near 36 s. That figure came through a
+constant hazard. Run as the ball runs, across Inagaki's thirteen delays, the curve asks for the same
+store, a factor of 0.453 on every session's read sigma and a first-passage lifetime of 36.1 s, the
+law's lifetime in the table above, grade C since behaviour sets it (D-247). So the misfit is real in
+level and not a slope read as a lifetime. The ball's k at that factor, 1.37 (1.23 to 1.48), is not
+told apart from the mice's 2.46 (1.25 to 33.9), and its curve fits Inagaki's cells a little worse
+than a constant hazard does.
 
 ## Plan indexing
 
