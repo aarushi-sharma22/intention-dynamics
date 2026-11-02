@@ -13,6 +13,23 @@ setting of the cells' gain brings that down (D-240), so stages 2 to 4 did not ru
 D-237 and D-238 on Chen's undisturbed trials, D-228's proposal is not supported, and the lifetime
 misfit stays open.
 
+Revised, 2 November (D-242). The flattening test asked the proposal's other half, whether the
+one-line instrument reads the landscape flatter than it is. On the existing v2 twins, the same fit
+on the decoded positions and on the ball's own, put in the decode's units, says it does not
+(`reports/toy/toy_flattening_d242.md`). The decoded wells come out deeper, the right well three to
+seven times the ball's on two_wells, slope_barrier and cue_driven, and the decode finds two wells
+where single_well and line hold one or none. The read sigma sits at or a little below the ball's,
+the median ratio 0.86 to 0.94 over the truths, and at the same sigma the lifetime of the decoded
+fit does not differ from the true fit's within the intervals. So neither half of D-228's proposal
+holds on the evidence so far: activity does not inflate the read noise (D-237 to D-241), and the
+decode does not flatten the read landscape (D-242). The two-axis instrument has no misfit left to
+correct on these grounds and stays on hold. Two limits: D-242 used the realistic v2 toy's own
+landscapes and the shared fit on binned pairs, not Chen's store through the grid filter, which
+models the measurement and so should bend it less, and the twins' sigmas are Chen's, not those of
+the lifetime Inagaki's slope implies. What it adds for any instrument read through a decode: wells
+can be made by the decode, so a store's wells are believed only when the controls without them
+fail to show them (section 5).
+
 ## 1. The state
 
 Each hemisphere's state is two numbers, built from that hemisphere's own units.
@@ -109,7 +126,9 @@ regressed on a's change in the same bins. Under D-228's proposal this sigma is s
 read sigma of 1.04 at the median and 1.513 pooled (D-226), and a smaller sigma lengthens the
 lifetime: at the store as fitted, 1.07 gives 11.3 s and 1.513 gives 5.8 s
 (`reports/bio/engine/depth_d226.md`). The landscape is fitted on c through the filter, its emissions
-computed with a held at its observed value in each bin, so that a's swings no longer blur c. Depth
+computed with a held at its observed value in each bin, so that a's swings no longer blur c. On the
+v2 twins the one-line decode does not blur the landscape flat but reads its wells deeper (D-242),
+so this step answers no misfit found so far. Depth
 is then read on c, the rise of the potential from each well to the ridge, against 0.325 and 0.600
 on the one-line fit (`reports/bio/chen_fit/exploratory_lifetime.md`). The rising hazard of D-226 is
 kept as a check: the two-axis store must give it too.
@@ -125,7 +144,9 @@ error and noise, as the v2 and v3 twins are built.
   information over the light, an input moves c through the gate, and each cell's rate depends on
   both, a tuning on c and a gain on a.
 - The controls. single_well, cue_driven and line in place of the store, as v3's toy carries them
-  (D-199, D-209), each with the same a.
+  (D-199, D-209), each with the same a. They carry the most weight here: on the v2 twins the
+  one-line decode finds two wells under single_well and line (D-242), so wells read on the store's
+  twins count only where the controls' twins fail to show them.
 - Both orders. Every step below runs on the same twins twice, once with the authors' order and
   once with ours (section 1, D-232).
 - What it must show, in order. First, that the one-line instrument on these twins reproduces the
