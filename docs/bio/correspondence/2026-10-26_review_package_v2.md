@@ -5,12 +5,32 @@ and sections are added as it is built.
 
 ## Results
 
-The lifetime on Chen's fitted store, exploratory: 27.7 s, 95% interval 19.5 to 36.0 s, median
-12.0 s, over 57 sessions, with the one session the registered ratio flag marks set aside, and no
-session's median at the 600 s cap, so the figures are exact (#177,
-`reports/bio/chen_fit/exploratory_lifetime.md`). Open: which lifetime behaviour supports, the
-lifetime of the shared-landscape fit or the sessions' own lifetimes pooled, to be settled by
-computing the error slope from the shared-landscape fit's lifetime directly (D-223).
+The lifetime, exploratory, as D-243 leaves it. Read through the one-line instrument, Chen's fitted
+store run at each session's read sigma gives lifetimes with a mean of 27.7 s, 95% interval 19.5 to
+36.0 s, and a median of 12.0 s, over 57 sessions with the one session the registered ratio flag
+marks set aside (#177, `reports/bio/chen_fit/exploratory_lifetime.md`), and the shared store at the
+pooled read sigma, 1.513, has a lifetime of 5.8 s, 4.6 to 7.8 (D-226,
+`reports/bio/engine/depth_d226.md`). Behaviour asks for more. The mice's error rate rises 1.83
+points per second within session on Inagaki's delays, 0.88 to 2.75, which the same store gives at a
+lifetime of 36.5 s, reached at a pooled sigma of 0.682 (D-239,
+`reports/toy/two_axis_sigma_factor.md`). The instrument explanations of the gap were checked and are
+ruled out. Activity off the choice axis does not inflate the read noise: four activity axes carry at
+most about 6% of the one-line steps' variance (D-237,
+`reports/bio/chen_fit/exploratory_activity_modes.md`), every direction off the choice mode together
+takes the pooled read sigma at most to 1.110 (D-238,
+`reports/bio/chen_fit/exploratory_nonchoice_bound.md`), and twins built to test it could not be made
+to load activity onto the read as Chen's data do (D-240, D-241,
+`reports/toy/toy_two_axis_stage1.md`). The decode does not read the valleys too shallow or the noise
+too high: on the v2 twins it reads the wells deeper than the ball's, keeps the read sigma at or a
+little below the ball's, and leaves the lifetime at the same sigma unchanged (D-242,
+`reports/toy/toy_flattening_d242.md`). So the misfit is in the model's picture and not in its
+reading (D-243). The proposal, not a finding: the store is distributed across nodes that cover for
+each other, the two hemispheres and the loops through thalamus and cerebellum, so that one
+population's wells are left more often than the animal's goal is, and the lifetime the law is about
+belongs to the loop. On Chen's two hemispheres, each read from its own units, the lick follows both
+together more than either alone, but one store read through two noisy windows would give the same
+pattern, and the control on twins of one store and of two coupled stores is D-245
+(`reports/bio/chen_fit/exploratory_hemispheres_d243.md`).
 
 The lifetime carried across datasets, exploratory (D-197, D-198, D-221). Over Inagaki's 34
 random-delay sessions, whose undisturbed trials run at delays from 0.3 to 5.0 s, the mice's error
@@ -41,7 +61,8 @@ the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts a rise of 9.41 po
 (7.49 to 11.34) against the mice's 1.83, and the slope the mice show needs a lifetime near 36 s by
 the same formula. So the read sigma overstates the noise that moves the plan, or the store's barrier
 is higher than the fit gives, and behaviour supports neither the shared fit's lifetime nor the
-sessions' lifetimes pooled (D-223, D-226). On Chen the spread across trials of the filtered
+sessions' lifetimes pooled (D-223, D-226). The first two were later checked and ruled out, as the
+lifetime paragraph above gives (D-237 to D-243). On Chen the spread across trials of the filtered
 positions grows through the delay, +0.74 per second on trials instructed left and +0.70 on trials
 instructed right. On the left it rises from its low near 0.3 s to the go cue, and on the right to
 1.76 at 1.5 s, then dips to near 1.71 over the last 0.15 s. Apart from that dip it does not narrow
