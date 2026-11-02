@@ -212,3 +212,26 @@ datasets:
       API listing. Each zip is extracted next to itself, leaving out 0 macOS folder-metadata entries,
       so file_count and total_bytes count the zips and their contents. Nothing is fitted on Chen under
       the Phase 1 preregistration (D-131), and the scouting note is docs/bio/scouting_chen2021.md.
+  finkelstein2021:
+    name: Dataset for Finkelstein, Fontolan et al. "Attractor dynamics gate cortical information flow
+      during decision-making"
+    citation: 'Finkelstein A, Fontolan L, Economo MN, Li N, Romani S, Svoboda K (2021). Attractor dynamics
+      gate cortical information flow during decision-making. Nature Neuroscience 24:843. Dataset: Finkelstein,
+      Arseny, Svoboda, Karel, DANDI 000060, draft version.'
+    doi: none for the dandiset, the paper's is 10.1038/s41593-021-00840-6
+    repository_url: https://dandiarchive.org/dandiset/000060/draft
+    licence: none stated, used as deposited under the paper's data availability statement
+    licence_url: https://www.nature.com/articles/s41593-021-00840-6
+    date_downloaded: '2026-10-26'
+    downloaded_by: Aarushi Sharma
+    local_path: data/raw/finkelstein2021
+    file_count: 98
+    total_bytes: 1009087545
+    repository_bytes: 1009087545
+    sessions_fetched: null
+    additional_sources: []
+    notes: DANDI 000060, its draft version, the only one, downloaded in full by scripts/bio/download_finkelstein2021.py
+      on Aarushi's ruling of 26 October 2026 (#192). Each file's size and SHA-256 matched DANDI's digest.
+      DANDI marks the version invalid because it has no licence, and the dataset is used as deposited
+      under the paper's data availability statement, with the licence question stated in any report that
+      uses it (T-F01). The scouting note is docs/bio/scouting_finkelstein2021.md.
