@@ -16,7 +16,9 @@ the two disagree, and on those which hemisphere the lick follows, the left or th
 that crossed or the one that held, beside the share where both cross and how often the lick then
 goes to the crossed side, and the share where neither crossed and the lick still goes wrong. Shares
 are pooled as the sum of counts over the sum of trials, with 95% intervals over 1,000 resamples of
-sessions.
+sessions. Since the instrument trains on half the correct trials, a correct drift trial weighs the
+session's correct trials over its correct drift trials and an incorrect one weighs one, as D-213
+weighted them, so that the shares stand for all the undisturbed trials.
 
 Only undisturbed trials are read, which the v2 list does not hold, and the run stops on a session
 whose undisturbed trial it does. Nothing registered is touched.
@@ -82,11 +84,14 @@ def one(sid: str) -> dict[str, Any]:
     if not np.array_equal(insts["left"].others, insts["right"].others):
         return {"session": sid, "failure": "the two instruments' drift trials differ"}
     drift = insts["left"].others
+    correct_all = s.trials["outcome"][rows] == "correct"
+    correct_weight = correct_all.sum() / max(int(correct_all[drift].sum()), 1)
     lick = s.trials["lick_side_actual"][rows][drift].astype(str)
     side = insts["left"].side[drift]
     licked = np.where(lick == "right", 1, np.where(lick == "left", -1, 0))
     out: dict[str, Any] = {"session": sid, "failure": "", "side": side.tolist(),
-                           "lick": licked.tolist()}  # fmt: skip
+                           "lick": licked.tolist(),
+                           "correct_weight": float(correct_weight)}  # fmt: skip
     for h, inst in insts.items():
         last = np.flatnonzero(inst.window)[-TAIL_BINS:]
         lags = reading.noise(inst)
@@ -133,20 +138,25 @@ def hill(rows: list[dict[str, Any]], h: str) -> dict[str, Any]:
     }
 
 
-def counts(g: dict[str, Any], hills: dict[str, float]) -> dict[str, int]:
+def counts(g: dict[str, Any], hills: dict[str, float]) -> dict[str, float]:
+    """The session's weighted counts. A correct drift trial stands for the correct trials the
+    instrument trained on too, so it weighs the session's correct trials over its correct drift
+    trials, and an incorrect one weighs one, as D-213 weighted them."""
     side, lick = np.asarray(g["side"]), np.asarray(g["lick"])
+    wrong = lick == -side
+    w = np.where(wrong, 1.0, float(g["correct_weight"]))
     crossed = {h: (np.asarray(g[h]["tail"]) - hills[h]) * side < 0 for h in HEMISPHERES}
     lo, ro = crossed["left"], crossed["right"]
-    wrong = lick == -side
     cell = {"neither": ~lo & ~ro, "left only": lo & ~ro, "right only": ~lo & ro, "both": lo & ro}
-    out = {"trials": int(side.size), "errors": int(wrong.sum()),
-           "left crossed": int(lo.sum()), "right crossed": int(ro.sum())}  # fmt: skip
+    out = {"trials": float(w.sum()), "errors": float(w[wrong].sum()),
+           "left crossed": float(w[lo].sum()), "right crossed": float(w[ro].sum()),
+           "drift trials": float(side.size)}  # fmt: skip
     for name, m in cell.items():
-        out[name] = int(m.sum())
-        out[f"{name}, lick wrong"] = int((m & wrong).sum())
+        out[name] = float(w[m].sum())
+        out[f"{name}, lick wrong"] = float(w[m & wrong].sum())
     # on disagreement the lick follows the left hemisphere when it goes where the left one points
-    out["disagree, lick follows left"] = int(((cell["left only"] & wrong)
-                                              | (cell["right only"] & ~wrong)).sum())  # fmt: skip
+    follows_left = (cell["left only"] & wrong) | (cell["right only"] & ~wrong)
+    out["disagree, lick follows left"] = float(w[follows_left].sum())
     out["disagree, lick follows the crossed one"] = (
         out["left only, lick wrong"] + out["right only, lick wrong"]
     )
@@ -169,7 +179,7 @@ def main() -> int:
     ok = [g for g in got if not g["failure"]]
     hills = {h: hill(ok, h) for h in HEMISPHERES}
     per = [counts(g, {h: hills[h]["hill"] for h in HEMISPHERES}) for g in ok]
-    pooled = {k: int(sum(c[k] for c in per)) for k in per[0]}
+    pooled = {k: float(sum(c[k] for c in per)) for k in per[0]}
     draws = np.random.default_rng(SEED).integers(0, len(per), size=(RESAMPLES, len(per)))
 
     def share(num: str, den: str) -> dict[str, Any]:
@@ -178,7 +188,7 @@ def main() -> int:
         boot = [n[k].sum() / d[k].sum() for k in draws if d[k].sum() > 0]
         return {"share": float(n.sum() / d.sum()) if d.sum() else None,
                 "interval": np.percentile(boot, [2.5, 97.5]).tolist() if boot else None,
-                "count": int(n.sum()), "of": int(d.sum())}  # fmt: skip
+                "count": float(n.sum()), "of": float(d.sum())}  # fmt: skip
 
     for c in per:
         c["disagree"] = c["left only"] + c["right only"]
@@ -215,8 +225,8 @@ def _s(x: dict[str, Any]) -> str:
     if x["share"] is None:
         return "none"
     iv = x["interval"]
-    return (f"{100 * x['share']:.1f}% ({100 * iv[0]:.1f} to {100 * iv[1]:.1f}), "
-            f"{x['count']:,} of {x['of']:,}")  # fmt: skip
+    return (f"{100 * x['share']:.1f}% ({100 * iv[0]:.1f} to {100 * iv[1]:.1f}), weight "
+            f"{x['count']:,.0f} of {x['of']:,.0f}")  # fmt: skip
 
 
 def note(r: dict[str, Any]) -> list[str]:
@@ -232,7 +242,8 @@ def note(r: dict[str, Any]) -> list[str]:
         "hemisphere is read by its own one-line instrument from its own units, and a "
         "hemisphere has crossed on a trial when its mean position over the delay's last 100 ms "
         "sits beyond its hill from the instructed side. Shares are pooled over sessions with "
-        "95% intervals over 1,000 resamples of sessions.",
+        "95% intervals over 1,000 resamples of sessions, each correct drift trial weighted to "
+        "stand for the correct trials the instrument trained on too, as D-213 weighted them.",
         "",
         "| hemisphere | sessions in the fit | hill | from |",
         "|---|---|---|---|",
@@ -261,6 +272,12 @@ def note(r: dict[str, Any]) -> list[str]:
         "| both crossed: the lick goes to the side they crossed to | "
         f"{_s(sh['both, lick wrong'])} |",
         f"| neither crossed: the lick goes to the wrong side | {_s(sh['neither, lick wrong'])} |",
+        "",
+        "What the test cannot tell apart: each hemisphere's read has about half the session's "
+        "units, so a crossing seen in one hemisphere alone can be its read's error, and the "
+        "same pattern, the lick following both together more than either alone, is what one "
+        "store read through two noisy windows would give as well as a store spread across "
+        "nodes that cover for each other.",
         "",
         "Sessions left out: "
         + (", ".join(f"{k}, {v}" for k, v in r["failed"].items()) or "none") + ".",
