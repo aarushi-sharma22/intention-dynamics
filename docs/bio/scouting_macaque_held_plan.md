@@ -282,8 +282,8 @@ The feature task's sheets hold the same monkeys at the same stages, 1,291 neuron
 after. "ELV" and "Elv" are written apart in the file, and whether they are one monkey is not
 stated.
 
-So the third question sharpens. Two monkeys, ELV and ADR, are recorded before training and after
-it, and ADR also during spatial training, in the same prefrontal areas, 1,821 spatial-task neurons
-across their stages counting Elv with ELV, each from sessions of one electrode. The stage of every neuron is
-labelled, so a pseudo-population per monkey and stage can be built from the archive, at the price
-of downloading it, 213.5 MB, which waits for Aarushi.
+So the third question sharpens. Two monkeys, ELV and ADR, are recorded before training and after it,
+and ADR also during spatial training, in the same prefrontal areas, 1,821 spatial-task neurons
+across their stages counting Elv with ELV, each from sessions of one electrode. The stage of every
+neuron is labelled, so a pseudo-population per monkey and stage can be built from the archive, at
+the price of downloading it, 213.5 MB, which waits for Aarushi.
