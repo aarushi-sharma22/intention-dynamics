@@ -219,3 +219,35 @@ There is no push, so the depth can be read only from undisturbed spread.
 3. The same animals through learning: yes for CRCNS pfc-3, four monkeys recorded "before and at
    multiple stages of training" (S4, S5), but one electrode at a time, behind an account and with
    no perturbation. No for DANDI 000121 (S1, S3). Not stated for O'Shea (S6).
+
+## Addendum, 2 November: the pfc-3 listing through the project's account
+
+On Aarushi's word, the project's CRCNS account was used for the pfc-3 listing only. The client
+logged in (`intention.bio.data.crcns`) and fetched the dataset's listing file, `filelist.txt`,
+and nothing else. No data file was downloaded, and the credentials were not printed.
+
+| file | bytes |
+|---|---|
+| `data.tar.gz` | 223,928,197 (213.5 MB) |
+| `SummaryDatabase.xlsx` | 142,098 |
+| `FeatureSpatialClass.xlsx` | 7,538 |
+| `docs/crcns_pfc-3_data_description.doc` | 37,376 |
+| `docs/crcns_pfc-3_data_description.pdf` | 54,013 |
+| `checksums.md5` | 351 |
+
+Six files, 224,169,573 B in all. The 8,041 files of one neuron each that the description names
+(S4) sit inside `data.tar.gz`, so their names, and with them the monkeys, tasks and stages of
+training, cannot be listed without downloading the archive. The split by monkey, task and stage is
+in `SummaryDatabase.xlsx` by the description (S4), 142,098 B.
+
+Against the three questions, with the listing beside S4 and S5:
+
+1. Graded perturbation with a recovery window: no. The listing holds no file of a perturbation,
+   and the description names none (S4).
+2. Choice axis and activity axis: not from units recorded together. The archive holds one file a
+   neuron from sessions of one electrode each (S4), so a plane can be built only on a
+   pseudo-population pooled across sessions.
+3. The same animals through learning: yes by the description, four monkeys recorded before and at
+   several stages of training (S4, S5). The listing confirms the data are one archive of 213.5 MB,
+   and the stage of each neuron would be read from `SummaryDatabase.xlsx`, 142,098 B, if a download
+   of it is approved.
