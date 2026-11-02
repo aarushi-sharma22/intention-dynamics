@@ -101,15 +101,26 @@ def pair_lifetime(
 
 
 def build(
-    twin: Twin, cfg: ToyConfig, *, mode: str, lam: float, kappa: float = 0.0
+    twin: Twin,
+    cfg: ToyConfig,
+    *,
+    mode: str,
+    lam: float,
+    kappa: float = 0.0,
+    lapse: float = 0.0,
+    info: dict[str, float] | None = None,
 ) -> dict[str, Any] | str:
     """One twin's undisturbed session in ``mode``, "one" or "two", each hemisphere decoded from
     its own cells, with the drift trials' positions over the delay's last 100 ms per hemisphere,
-    their instructed sides and licks, and the weight of a correct drift trial."""
+    their instructed sides and licks, and the weight of a correct drift trial. ``lapse`` is the
+    share of trials whose lick goes to the wrong side whatever the store holds, an error the store
+    does not cause (D-246), and ``info`` scales each hemisphere's cells' R knob, so that each
+    hemisphere's read carries its own noise (D-246)."""
     timing = ss.chen_timing(twin)
     land = fk.store_at(1.0)
     side, site = ss.layout(twin, seed_of(twin, "layout"), {})
-    cells = ss.knob(ss.draw(cfg, twin.units, seed_of(twin, "cells")), lam)
+    cells = ss.draw(cfg, twin.units, seed_of(twin, "cells"))
+    info = info or {"left": 1.0, "right": 1.0}
     left = ss.hemispheres(twin.units, twin.left_share)
     if mode == "one":
         z = fk.ball(land, timing, side, site, twin.sigma, push=None, seed=seed_of(twin, "ball"),
@@ -121,6 +132,8 @@ def build(
                             seed=seed_of(twin, "ball"))  # fmt: skip
         paths = {"left": za, "right": zb}
         lick = fk.sides(land, (za[:, -1] + zb[:, -1]) / 2)
+    lapsed = np.random.default_rng(seed_of(twin, "lapse")).random(side.size) < lapse
+    lick = np.where(lapsed, -side, lick).astype(np.int8)
     correct = lick == side
     out: dict[str, Any] = {"session": twin.session, "side": None, "lick": None}
     drift = None
@@ -128,7 +141,8 @@ def build(
         keep = np.flatnonzero(mine)
         # each hemisphere's cells draw their spikes from a stream of their own, since the
         # streams follow a cell's index and the two subsets would otherwise share them
-        sub = replace(v3map.subset(cells, keep), seed=seed_of(twin, f"spikes {h}"))
+        sub = replace(ss.knob(v3map.subset(cells, keep), lam * info[h]),
+                      seed=seed_of(twin, f"spikes {h}"))  # fmt: skip
         base = ss.counts(sub, paths[h], np.ones(keep.size, dtype=bool) if h == "left"
                          else np.zeros(keep.size, dtype=bool), site, timing.light())  # fmt: skip
         dec = ss.decode(base, side, correct, np.zeros(side.size, dtype=bool), go=timing.go,
