@@ -57,14 +57,13 @@ trials across the deposit. How many flies the sessions hold is not stated.
 
 A proposal, in the project's terms. After a push the bump mostly returns to where the visual bar
 held it before the light, 24 of 43 trials by 3.5 to 4.0 s with 8 staying at the lit site, and the
-return does not follow the fly's turning. A bump that returns to a place an input set is a valley set
-by an input, a cue-set well in the project's landscapes, the fly's form of cue_driven and not a
+return does not follow the fly's turning. A bump that returns to a place an input set is a valley
+set by an input, a cue-set well in the project's landscapes, the fly's form of cue_driven and not a
 flat ring. The stepped powers of the power protocols are the graded push no mouse dataset held, so
 the push's size against its effect, and a margin, can be read there. Every power tested in the two
-power sessions read moved the bump to the second site, so the threshold, if there is one, lies
-below 4.8 and would need the sessions not yet read. The engine's fly slot would need a ring
-coordinate, a push of set site and power, and a cue-set well whose centre the last visual input
-sets.
+power sessions read moved the bump to the second site, so the threshold, if there is one, lies below
+4.8 and would need the sessions not yet read. The engine's fly slot would need a ring coordinate, a
+push of set site and power, and a cue-set well whose centre the last visual input sets.
 
 ## 6. Traps
 
