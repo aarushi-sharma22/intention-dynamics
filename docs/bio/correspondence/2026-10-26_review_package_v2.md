@@ -5,7 +5,7 @@ and sections are added as it is built.
 
 ## Results
 
-The lifetime, exploratory, as D-243 leaves it. Read through the one-line instrument, Chen's fitted
+The lifetime, exploratory, as D-246 leaves it. Read through the one-line instrument, Chen's fitted
 store run at each session's read sigma gives lifetimes with a mean of 27.7 s, 95% interval 19.5 to
 36.0 s, and a median of 12.0 s, over 57 sessions with the one session the registered ratio flag
 marks set aside (#177, `reports/bio/chen_fit/exploratory_lifetime.md`), and the shared store at the
@@ -29,8 +29,13 @@ each other, the two hemispheres and the loops through thalamus and cerebellum, s
 population's wells are left more often than the animal's goal is, and the lifetime the law is about
 belongs to the loop. On Chen's two hemispheres, each read from its own units, the lick follows both
 together more than either alone, but one store read through two noisy windows would give the same
-pattern, and the control on twins of one store and of two coupled stores is D-245
-(`reports/bio/chen_fit/exploratory_hemispheres_d243.md`).
+pattern (`reports/bio/chen_fit/exploratory_hemispheres_d243.md`). The control on twins settles it
+for this form. Calibrated to each hemisphere's crossing rate and to the mice's wrong licks where
+neither hemisphere crossed, twins of one store match both follow rates, 19.8% and 49.2% against the
+mice's 20.6% and 48.9%, and twins of two coupled stores, pulled so that the pair has the mice's
+lifetime, match neither, 11.9% and 23.8% (D-245, D-246, `reports/toy/toy_hemispheres_d246.md`). The
+hemisphere test favours one store, the two-store form of the proposal is not supported, and the
+misfit is open.
 
 The lifetime carried across datasets, exploratory (D-197, D-198, D-221). Over Inagaki's 34
 random-delay sessions, whose undisturbed trials run at delays from 0.3 to 5.0 s, the mice's error
