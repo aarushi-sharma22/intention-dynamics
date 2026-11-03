@@ -24,6 +24,11 @@ order:
   light, the secondary's reset point and rate as D-260 reads them, and the engine at each twin's
   read sigma. W is twice the gap between the registered engine's share and the reset-point form's,
   W' twice its gap to the no-push engine, per site and instructed side, on the score half's cells.
+  The first run put the ball at the engine's behavioural sigma, and its record is kept. D-262
+  corrects it before the score to the twins' convention since D-205, the ball at the session's read
+  sigma (``--ball read``), with a stated limit: the twins' silenced cells are held at 10% of their
+  rate under the light, so their decode collapses toward the middle where the mice's does not, and
+  W carries the twins' collapse.
 - predict: only when the gate and the control hold and the widths are recorded. Each site and
   instructed side's share on the score half's late-light silenced trials, its 95% interval over
   1,000 resamples of sessions with each site's g read again on each, the site's pool beside, the
@@ -33,7 +38,7 @@ Each stage writes reports/bio/d259/runs/{stage}.json.gz, and every stage rewrite
 reports/bio/d259/prediction.md from the records there.
 
     caffeinate -i uv run python scripts/bio/d259_prediction.py gate
-    caffeinate -i uv run python scripts/bio/d259_prediction.py width
+    caffeinate -i uv run python scripts/bio/d259_prediction.py width [--ball read]
     caffeinate -i uv run python scripts/bio/d259_prediction.py predict
 """
 
@@ -460,7 +465,8 @@ def twin_reset_job(job: dict[str, Any]) -> dict[str, Any]:
     return {"session": job["session"], "secondary": out}
 
 
-def _twin_rows(rec: dict[str, Any], gate: dict[str, Any]) -> list[dict[str, Any]]:
+def _twin_rows(rec: dict[str, Any], gate: dict[str, Any], ball: float) -> list[dict[str, Any]]:
+    """The twins of the model-based sessions, the ball's sigma the read sigma times ``ball``."""
     nuis = {r["session"]: r for r in _gz(ml.NUISANCE)["sessions"]}
     out = []
     for x in gate["sessions"]:
@@ -473,7 +479,7 @@ def _twin_rows(rec: dict[str, Any], gate: dict[str, Any]) -> list[dict[str, Any]
             "session": x["session"], "task": "000363, late light",
             "units": round(float(r["units_recording"])), "left_share": float(r["left_share"]),
             "undisturbed": int(r["trials"]), "silenced": silenced, "R": float(r["R"]),
-            "sigma": float(r["sigma"]) * gate["factor"], "onset_s": rec["light"]["onset"],
+            "sigma": float(r["sigma"]) * ball, "onset_s": rec["light"]["onset"],
             "full_s": rec["light"]["full"], "ramp_s": 0.0, "training": int(r["training"]),
             "k_net": float(r["k_net"]), "sample_s": reading.MAP_SAMPLE_S,
             "delay_s": reading.MAP_DELAY_S,
@@ -492,7 +498,8 @@ def stage_width(args: argparse.Namespace, commit: str) -> dict[str, Any] | str:
         return "the gate comes first"
     rec = late()
     g_true = pooled_g(rec["groups"][MODEL])
-    rows = _twin_rows(rec, gate)
+    ball = 1.0 if args.ball == "read" else float(gate["factor"])
+    rows = _twin_rows(rec, gate, ball)
     jobs = [{"twin": r, "light": rec["light"], "g": g_true, "factor": gate["factor"]}
             for r in rows]  # fmt: skip
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
@@ -551,7 +558,8 @@ def stage_width(args: argparse.Namespace, commit: str) -> dict[str, Any] | str:
                 "no_push": nopush, "W": 2 * abs(reg - reset), "W_prime": 2 * abs(reg - nopush),
                 "true": true_share, "inside": bool(iv[0] <= true_share <= iv[1]),
             }  # fmt: skip
-    return {"g_true": g_true, "g_read": read_g, "secondary": secondary, "twins": len(ok),
+    return {"ball": args.ball, "ball_factor": ball, "g_true": g_true, "g_read": read_g,
+            "secondary": secondary, "twins": len(ok),
             "failed": {t["session"]: t["failure"] for t in first if t["failure"]},
             "per_twin": [{k: t[k] for k in ("session", "lam", "R", "sigma_read")} for t in ok],
             "cells": cells}  # fmt: skip
@@ -561,8 +569,9 @@ def stage_width(args: argparse.Namespace, commit: str) -> dict[str, Any] | str:
 
 
 def stage_predict(args: argparse.Namespace, commit: str) -> dict[str, Any] | str:
-    gate, width = read("gate"), read("width")
-    if gate is None or width is None:
+    gate, first = read("gate"), read("width")
+    width = read("width_read") or first
+    if gate is None or width is None or first is None:
         return "the gate and the width come first"
     if not gate["gate"]["holds"] or not gate["control"].get("holds", False):
         return "the gate or the control failed, so there is no prediction"
@@ -601,6 +610,7 @@ def stage_predict(args: argparse.Namespace, commit: str) -> dict[str, Any] | str
                 sum(m["cells"]["score"][x][s] for m in mine)) for s in sides]  # fmt: skip
             secondary = sum(a for a, _ in sec_parts) / n if n else float("nan")
             w = width["cells"].get(f"{x}|{sd}", {})
+            w1 = first["cells"].get(f"{x}|{sd}", {})
             iv = _iv(boot)
             crosses = None
             if sd != "pool":
@@ -613,9 +623,11 @@ def stage_predict(args: argparse.Namespace, commit: str) -> dict[str, Any] | str
                 "trials": n, "sessions": len(mine), "g": g, "predicted": share(mine, g),
                 "interval": iv, "width": iv[1] - iv[0], "no_push": share(mine, 0.0),
                 "secondary": secondary, "W": w.get("W"), "W_prime": w.get("W_prime"),
+                "W_first": w1.get("W"), "W_prime_first": w1.get("W_prime"),
                 "hill": crosses,
             }  # fmt: skip
     return {"cells": cells, "gate": gate["gate"], "control": gate["control"], "ridge": ridge,
+            "width_record": "width_read" if width is not first else "width",
             "g": {x: groups[c]["g"] for c in groups if not c.startswith("_")
                   for x in [c.split(",")[0].removeprefix("alm_")]}}  # fmt: skip
 
@@ -627,6 +639,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("stage", choices=tuple(STAGES))
     ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument(
+        "--ball",
+        choices=("behavioural", "read"),
+        default="behavioural",
+        help="the twins' ball sigma: the engine's, or the session's read sigma (D-262)",
+    )
     args = ap.parse_args()
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -637,7 +655,8 @@ def main() -> int:
     if isinstance(got, str):
         print(got)
         return 1
-    write(args.stage, got | {"seconds": time.time() - started}, commit)
+    name = "width_read" if args.stage == "width" and args.ball == "read" else args.stage
+    write(name, got | {"seconds": time.time() - started}, commit)
     lines = note()
     (OUT / "prediction.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
@@ -654,6 +673,7 @@ def _pts(x: float | None) -> str:
 
 def note() -> list[str]:
     gate, width, pred = read("gate"), read("width"), read("predict")
+    corrected = read("width_read")
     lines = ["# D-259, the engine's registered prediction on 000363's late-light set", "",
              "Built by `scripts/bio/d259_prediction.py` from its stage records in "
              "`reports/bio/d259/runs/`. No outcome of a silenced trial and no outcome of the "
@@ -675,33 +695,48 @@ def note() -> list[str]:
                       f"{_pc(c['interval'][1])}), against its fit half's undisturbed "
                       f"{_pc(c['observed'])} over {c['trials']} trials. The control "
                       f"{'holds' if c['holds'] else 'fails'}.", ""]  # fmt: skip
-    if width is not None:
-        lines += [f"## Step 7, the widths on the twins, at {width['commit'][:7]}", "",
-                  f"{width['twins']} twins on the registered truth, g "
-                  + ", ".join(f"{x} {width['g_true'][x]:.3f}" for x in SITES)
+    for rec, title in (
+        (width, "as first run, the ball at the engine's behavioural sigma"),
+        (corrected, "corrected by D-262, the ball at the session's read sigma"),
+    ):
+        if rec is None:
+            continue
+        lines += [f"## Step 7, the widths on the twins, {title}, at {rec['commit'][:7]}", "",
+                  f"{rec['twins']} twins on the registered truth, g "
+                  + ", ".join(f"{x} {rec['g_true'][x]:.3f}" for x in SITES)
                   + ", read again on the twins as "
-                  + ", ".join(f"{x} {width['g_read'][x]:.3f}" for x in SITES) + ".", "",
+                  + ", ".join(f"{x} {rec['g_read'][x]:.3f}" for x in SITES) + ".", "",
                   "| site, instructed side | trials | registered | reset-point form | no push | "
                   "W | W' | the twins' true share | inside |",
                   "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
-        for k, x in width["cells"].items():
+        for k, x in rec["cells"].items():
             lines.append(f"| {k.replace('|', ', ')} | {x['trials']} | {_pc(x['registered'])} "
                          f"({_pc(x['interval'][0])} to {_pc(x['interval'][1])}) | "
                          f"{_pc(x['reset'])} | {_pc(x['no_push'])} | {_pts(x['W'])} | "
                          f"{_pts(x['W_prime'])} | {_pc(x['true'])} | "
                          f"{'yes' if x['inside'] else 'no'} |")  # fmt: skip
         lines.append("")
+    if corrected is not None:
+        lines += ["A stated limit (D-262): the twins' recorded cells on the silenced side or sides "
+                  "are held at 10% of their rate under the light, so the twins' decode collapses "
+                  "toward the middle under the light where the mice's does not. The read gives g "
+                  "of " + ", ".join(f"{x} {corrected['g_read'][x]:.3f}" for x in SITES)
+                  + " on the twins, whose truth is near zero, against near zero on the mice. W "
+                  "and W' carry the twins' collapse, not the mice's.", ""]  # fmt: skip
     if pred is not None:
         lines += [f"## The prediction, at {pred['commit'][:7]}", "",
+                  f"W and W' from `{pred.get('width_record', 'width')}`, the first run's beside.",
+                  "",
                   "| site, instructed side | trials | g | predicted wrong-lick share | 95% "
-                  "interval | width | W | W' | no push | the secondary |",
-                  "|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+                  "interval | width | W | W' | W and W', first run | no push | the secondary |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
         for k, x in pred["cells"].items():
             lines.append(
                 f"| {k.replace('|', ', ')} | {x['trials']} | {x['g']:.3f} | "
                 f"{_pc(x['predicted'])} | {_pc(x['interval'][0])} to "
                 f"{_pc(x['interval'][1])} | {_pts(x['width'])} | {_pts(x['W'])} | "
-                f"{_pts(x['W_prime'])} | {_pc(x['no_push'])} | {_pc(x['secondary'])} |"
+                f"{_pts(x['W_prime'])} | {_pts(x.get('W_first'))} and "
+                f"{_pts(x.get('W_prime_first'))} | {_pc(x['no_push'])} | {_pc(x['secondary'])} |"
             )
         lines.append("")
     return lines
