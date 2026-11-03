@@ -104,7 +104,8 @@ def crossing(posterior: np.ndarray, grid: np.ndarray, side: np.ndarray, at: floa
     """Each trial's posterior mass beyond the unstable point, on the side opposite its
     instruction."""
     beyond_right = posterior[:, grid > at].sum(axis=1)
-    out: np.ndarray = np.where(side == 1, 1 - beyond_right, beyond_right)
+    # the clip keeps a mass that rounds a hair past one from leaving every bin
+    out: np.ndarray = np.clip(np.where(side == 1, 1 - beyond_right, beyond_right), 0.0, 1.0)
     return out
 
 
