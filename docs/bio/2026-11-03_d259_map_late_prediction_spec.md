@@ -1,7 +1,9 @@
 # D-259 spec: the engine's registered prediction on 000363's late-light set
 
-For Aarushi's second reading, before the estimate and the spike pass. Nothing here has run. Her
-rulings on the open choices and D-261 are in it, and her approval of Claude's three settings.
+Approved by Aarushi on 3 November after her second reading (D-259). Her rulings on the open
+choices and D-261 are in it, with her approval of Claude's three settings and of the reading of
+the pull's rate and magnitude. Order: the disk and transfer estimate, the spike pass, steps 3 to 7,
+the prediction and its intervals written into the table and committed, then her "score".
 
 ## What is predicted
 
@@ -55,7 +57,11 @@ reported beside the registered prediction as a secondary and is not registered.
    development rows read theirs: g by the grid filter on the fit half's silenced trials' bins under
    the light, from stable-point starts, Chen's drift held, each session's sigma and R. The
    undisturbed sides' means over the light's window are reported beside, to show where the middle
-   sits there. The secondary's reset point and rate are read as D-260 reads them.
+   sits there. The secondary's reset point and rate are read as D-260 reads them. A stated limit:
+   g is read from the fit half's bins under the light, where the decode reads the silenced
+   population, so it is a phenomenological rate of the decoded collapse, chosen because it
+   predicted the development rows better than the alternative, and the twins of step 7 carry the
+   same read so that W reflects it.
 5. SC043's own pull the same way on its light trials.
 6. The light-off gate: the engine's undisturbed wrong-lick share must hold the fit half's observed
    undisturbed wrong-lick share inside its interval, or the row reads not a prediction (D-169).
