@@ -5,7 +5,7 @@ and sections are added as it is built.
 
 ## Results
 
-The lifetime, exploratory, as D-247 leaves it. Read through the one-line instrument, Chen's fitted
+The lifetime, exploratory, as D-253 leaves it. Read through the one-line instrument, Chen's fitted
 store run at each session's read sigma gives lifetimes with a mean of 27.7 s, 95% interval 19.5 to
 36.0 s, and a median of 12.0 s, over 57 sessions with the one session the registered ratio flag
 marks set aside (#177, `reports/bio/chen_fit/exploratory_lifetime.md`), and the shared store at the
@@ -39,7 +39,12 @@ neither hemisphere crossed, twins of one store match both follow rates, 19.8% an
 mice's 20.6% and 48.9%, and twins of two coupled stores, pulled so that the pair has the mice's
 lifetime, match neither, 11.9% and 23.8% (D-245, D-246, `reports/toy/toy_hemispheres_d246.md`). The
 hemisphere test favours one store, the two-store form of the proposal is not supported, and the
-misfit is open.
+misfit is open. The engine now runs at the behavioural sigma, 0.453 of each session's read sigma,
+with the comparator's measured lapses, a change in two parameters so that no hit is credited to
+sigma alone. Run before and after with the same random numbers, the silencing row under stable
+point starts comes nearer the mice without a hit, the undisturbed error rate on Chen loses its hit,
+17.79% observed against 15.20% (14.04 to 16.60) predicted, and the two gates that failed still fail,
+from their starts and not from the sigma (D-253, `reports/bio/engine/behavioural_sigma_d253.md`).
 
 The lifetime carried across datasets, exploratory (D-197, D-198, D-221). Over Inagaki's 34
 random-delay sessions, whose undisturbed trials run at delays from 0.3 to 5.0 s, the mice's error
