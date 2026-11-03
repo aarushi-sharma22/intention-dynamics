@@ -6,9 +6,10 @@ For the sessions of the chosen protocols, the early-light ones by default, the u
 classification, atlas labels and probe targets name the ALM units (``map2024.alm_units``), and the
 spike index gives each unit's spike count, so the bytes a spike pass would transfer and store
 follow without reading a spike. The record goes to reports/bio/map2024/spike_estimate.json.gz and
-the note to reports/bio/map2024/spike_estimate.md.
+the note to reports/bio/map2024/spike_estimate.md, or under another name given by ``--name``, so
+that one protocol's estimate does not overwrite another's.
 
-    uv run python scripts/bio/map2024_spike_estimate.py [--protocols early late]
+    uv run python scripts/bio/map2024_spike_estimate.py [--protocols early late] [--name NAME]
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--protocols", nargs="+", default=["early"], help="protocols to estimate")
     ap.add_argument("--jobs", type=int, default=3, help="files streamed at once")
+    ap.add_argument("--name", default="spike_estimate", help="the record's and note's file name")
     args = ap.parse_args(argv)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -70,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         "probe_store_bytes_at_most": probe_spikes * STORED_PER_SPIKE,
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT / "spike_estimate.json.gz", "wt", encoding="utf-8") as fh:
+    with gzip.open(OUT / f"{args.name}.json.gz", "wt", encoding="utf-8") as fh:
         json.dump({"summary": summary, "files": rows}, fh)
     gb = 1e9
     lines = [
@@ -102,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         f"| the same, disk at most | {probe_spikes * STORED_PER_SPIKE / gb:.3f} GB |",
         "",
     ]
-    (OUT / "spike_estimate.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"{args.name}.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[4:]))
     return 0
 
