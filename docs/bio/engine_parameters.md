@@ -58,6 +58,8 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 | noise | sigma, the same | 1.66 (quartiles 0.82 and 2.37), 0.51 to 4.90 over 18 | Inagaki 2019 | `reports/bio/engine/runs/production_readout.json.gz` | B |
 | noise | sigma, the same | 0.80 (quartiles 0.61 and 1.28) over 49 | Finkelstein 2021 | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz` | B |
 | noise | sigma, the same | 1.29 (quartiles 1.07 and 1.51) over 23 | 000363, the model-based set | `reports/bio/runs/map2024_nuisance.json.gz`, D-205 | B |
+| noise | the departure from a white ball on the fitted store: the long-lag sigma as a share of the short-lag sigma, colour and missed confinement not separated | 0.852 (0.779 to 0.914) on 58 sessions | Chen 2021 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
+| noise | the same | 0.769 (0.647 to 0.909) on 18 sessions | Inagaki 2019 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
 | lifetime | median escape time between the plan wells, mean over sessions | 27.7 s (19.5 to 36.0), 57 sessions | Chen 2021 | `exploratory_lifetime.md` (#177) | B |
 | lifetime | the law's lifetime: the shared store's median escape time between the plan wells at the pooled read sigma times the factor at which the ball's error curve best fits Inagaki's | 36.1 s (18.9 to 95.5), factor 0.453 (0.341 to 0.614) on every session's read sigma, sigma 0.685, against 5.8 s (4.6 to 7.8) at the read sigma 1.513 | Inagaki 2019 behaviour on Chen 2021's store | `reports/toy/toy_lifetime_curve_d247.md` (D-247) | C |
 
@@ -75,7 +77,12 @@ store, a factor of 0.453 on every session's read sigma and a first-passage lifet
 law's lifetime in the table above, grade C since behaviour sets it (D-247). So the misfit is real in
 level and not a slope read as a lifetime. The ball's k at that factor, 1.37 (1.23 to 1.48), is not
 told apart from the mice's 2.46 (1.25 to 33.9), and its curve fits Inagaki's cells a little worse
-than a constant hazard does.
+than a constant hazard does. Over the whole delay the decoded positions wander faster than a white
+ball on the fitted store at short lags and more slowly at long ones, the long-lag sigma 15% below
+the short-lag sigma on Chen and 23% below on Inagaki, a departure from white noise but not the 55%
+behaviour asks for, so it does not explain the misfit (D-249). The test cannot tell coloured noise
+from confinement the short-lag fit missed, and the rows above record the departure as a nuisance
+property of the data, grade C, with how the twins carry it deferred until they need it (D-250).
 
 ## Plan indexing
 
