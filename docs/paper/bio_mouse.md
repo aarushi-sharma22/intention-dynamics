@@ -227,6 +227,14 @@ inflates the read noise and flattens the read landscape, so that the store looks
 noisier than the plan is. A second axis for activity level, per hemisphere, would take that variance
 off the choice axis (`docs/bio/two_axis_instrument_design.md`).
 
+Tested before and in the two-axis toy, the proposal is not supported (D-237 to D-241). On Chen's
+undisturbed trials no activity axis of four carries more than about 6% of the one-line steps'
+variance, and every direction off the choice mode together takes the pooled read sigma at most from
+1.513 to 1.110, where the lifetime the mice imply needs about 0.68. Twins whose a matches Chen's in
+its own statistics load it onto the one-line read about three times harder than Chen's data do,
+and no setting of the cells' gain brings that down, so the toy stopped at its first stage. The
+lifetime's level stays open.
+
 ## The prediction table
 
 Every prediction the engine has made on data it was not built from (`docs/bio/engine_predictions.md`):

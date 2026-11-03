@@ -7,6 +7,12 @@ mice's errors imply about 36 s, and the proposal that variance in the population
 level, projected onto the choice axis, inflates the read noise and flattens the read landscape.
 Every number cited names its record.
 
+Status, 31 October (D-241). The toy stopped at stage 1. Its twins match Chen's a in its own
+statistics but load it onto the one-line read about three times more than Chen's data do, and no
+setting of the cells' gain brings that down (D-240), so stages 2 to 4 did not run. With the reads of
+D-237 and D-238 on Chen's undisturbed trials, D-228's proposal is not supported, and the lifetime
+misfit stays open.
+
 ## 1. The state
 
 Each hemisphere's state is two numbers, built from that hemisphere's own units.
@@ -54,6 +60,20 @@ the authors' order, since they are reproductions. The quotes are from the bioRxi
 fetched: Inagaki, 10.1101/203448 version 2, Methods "Coding
 direction analysis", and Finkelstein, 10.1101/2019.12.14.876425 version 1, Methods "Population
 dynamics in neural activity space" and "Single-trial analyses of the Ramping mode".
+
+A dated change, 31 October (D-237). Before the toy runs, the one-line axis's loading on a was read
+on Chen's undisturbed trials with a defined four ways: the equal-weight mean above, Finkelstein's
+Ramping mode, and Inagaki's ramping mode read uncentred and centred within side, the authors' three
+made orthogonal to the choice mode (`reports/bio/chen_fit/exploratory_activity_axis.md`,
+`reports/bio/chen_fit/exploratory_activity_modes.md`). None accounts for more than about 6% of the
+one-line steps' variance at the median, and taken off each session's read variance in full the
+largest moves the pooled read sigma from 1.513 to 1.401, where the mice's lifetime needs about
+0.78. As a bound, the one-line steps were then regressed on every direction off each hemisphere's
+choice mode, the leading components of its trial-to-trial variance, fitted on half the trials and
+applied to the other (D-238, `reports/bio/chen_fit/exploratory_nonchoice_bound.md`). That takes the
+pooled read sigma at most to 1.110 and the median to 0.902, and since those directions can hold plan
+the choice mode misses, no activity-like axis could take it further. Which a the toy carries, if it
+is built, waits for Aarushi's ruling.
 
 ## 2. What each perturbation looks like in the plane
 
