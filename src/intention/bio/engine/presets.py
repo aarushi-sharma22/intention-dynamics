@@ -188,12 +188,13 @@ PRESETS: tuple[Preset, ...] = (
         (TrialSpec("inagaki2019", "right", delay_s=5.0, noise="chen2021"),),
     ),
     Preset(
-        "map2024_no_opsin", "000363, SC043's light with no opsin", "direct",
-        "not measured: SC043's 634 light trials are late-light, a set not scouted further (D-211). "
-        "Its registered rule is that the fitted push spans zero (D-203)",
-        "reports/data_cards/map2024.md", None,
-        lambda p, s: _both_sides("map2024", Direct("no_opsin", 5.5), p, s),
-        _sides("map2024", Direct("no_opsin", 5.5)),
+        "map2024_no_opsin", "000363, SC043's late light with no opsin", "direct",
+        "its own pull 0.000 (0.000 to 0.361), spanning zero as D-203 registered, and its "
+        "predicted 18.4% (12.8 to 26.4) on its light trials holding its undisturbed 17.7%, the "
+        "control of D-259",
+        "reports/bio/d259/prediction.md, D-203, D-259", None,
+        lambda p, s: _both_sides(LATE, Direct("no_opsin", 5.5), p, s),
+        _sides(LATE, Direct("no_opsin", 5.5)),
     ),
     Preset(
         "map2024_left", "000363, left ALM at 5.5 mW in the early delay", "direct",
