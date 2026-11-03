@@ -15,9 +15,9 @@ DANDI 000363's late-light set: 122 sessions from 19 mice, the light at 5.5 mW co
 before the go cue and running to it, at the end of a 1.2 s delay, so that the plan has settled and
 production does not enter. 12,773 light trials, a median of 107 a session. No test has touched it:
 v3 read the 46 early-light sessions only (D-203 to D-211). The lock of D-204 holds the outcome and
-the lick of every score-half trial and every silenced trial (its SHA-256 recorded in D-204), and the fit
-half's undisturbed outcomes stay readable (D-200). SC043, a mouse with no opsin, has 634 light
-trials in 6 files of this set and is the registered control (D-203).
+the lick of every score-half trial and every silenced trial, its SHA-256 recorded in D-204, and
+the fit half's undisturbed outcomes stay readable (D-200). SC043, a mouse with no opsin, has 634
+light trials in 6 files of this set and is the registered control (D-203).
 
 ## Steps, each on the fit half, positions only, before any score
 
