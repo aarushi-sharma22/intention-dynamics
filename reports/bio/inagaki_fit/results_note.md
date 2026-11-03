@@ -171,3 +171,9 @@ From the end of full power to the centre of the first 50 ms bin whose selectivit
 | 0.2 mW | score half | 19 | 17 | 0.166 | 0.039 |
 | 0.3 mW | fit half, registered | 19 | 19 | 0.265 | 0.054 |
 | 0.3 mW | score half | 19 | 19 | 0.283 | 0.060 |
+
+## Exploratory: a prediction from Chen's lifetime on the random-delay sessions
+
+Exploratory and not registered, added after scoring at Aarushi's request of 29 October (D-197, D-198). A static store with Chen's fitted lifetime, 27.7 s, interval 19.5 to 36.0 s over 57 sessions with the flagged session out (`reports/bio/chen_fit/exploratory_lifetime.md`), predicts that the share of trials switched by the end of a delay d is 1 - 2^(-d / lifetime). Carried across datasets to Inagaki's 34 random-delay sessions, whose undisturbed trials run at delays from 0.3 to 5.0 s, its slope against delay is the prediction. The arithmetic: at 27.7 s the predicted share after 1 s of delay is 1 - 2^(-1 / 27.7), 2.5%, and a least-squares line through the predicted shares at the sessions' delays, weighted by their trials, rises 2.38 points per second, 1.85 to 3.30 over the lifetime's interval. Observed, pooled over sessions, the error rate rises 2.72 points per second, 95% interval 1.69 to 3.61 over 1,000 resamples of sessions. Within session, each session's own slope pooled over sessions rises 1.83 points per second, 0.88 to 2.75, against the prediction's 2.38, 1.85 to 3.31, taken the same way (`reports/bio/exploratory_delay_errors.md`).
+
+The level is not predicted. At 0.3 s the observed error rate is 16.8% against 0.7% predicted, since the store predicts switches only and errors made for other reasons offset the level, as the decomposition in the Finkelstein draft's Known limits proposes (D-196). The slope, not the level, is what is compared.
