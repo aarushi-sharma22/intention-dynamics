@@ -367,14 +367,14 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `light.inagaki2019` | `{"onset": 0.0, "full": 0.6, "ramp": 0.4}` | C | light, Inagaki's early-delay light |
 | `light.map2024` | `{"onset": 0.0, "full": 0.5, "ramp": 0.0}` | B | light, 000363's early light |
 | `light.chen2021` | `{"onset": 0.004, "full": 0.610, "ramp": 0.154}` | B | light, Chen's light from the laser trace, the fit half's medians (rule C6, D-258) |
-| `direct.chen2021.both.13.7` | `{"form": "pull to reset", "g": 200.00, "reset": -0.159}` | B | direct, reset point and rate, D-258 |
-| `direct.chen2021.left.4.4` | `{"form": "pull to reset", "g": 3.62, "reset": -0.375}` | B | direct, reset point and rate, D-258 |
-| `direct.chen2021.right.4.4` | `{"form": "pull to reset", "g": 10.02, "reset": -0.338}` | B | direct, reset point and rate, D-258 |
-| `direct.inagaki2019.both.0.2` | `{"form": "pull to reset", "g": 200.00, "reset": -0.515}` | B | direct, reset point and rate, D-258 |
-| `direct.inagaki2019.both.0.3` | `{"form": "pull to reset", "g": 47.66, "reset": -0.287}` | B | direct, reset point and rate, D-258 |
-| `direct.map2024.left.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.708}` | B | direct, reset point and rate, D-258 |
-| `direct.map2024.right.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.878}` | B | direct, reset point and rate, D-258 |
-| `direct.map2024.both.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.122}` | B | direct, reset point and rate, D-258 |
+| `direct.chen2021.both.13.7` | `{"form": "pull to reset", "g": 200.00, "reset": 0.700}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.chen2021.left.4.4` | `{"form": "pull to reset", "g": 3.62, "reset": -0.019}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.chen2021.right.4.4` | `{"form": "pull to reset", "g": 10.02, "reset": -0.171}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.inagaki2019.both.0.2` | `{"form": "pull to reset", "g": 200.00, "reset": -1.847}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.inagaki2019.both.0.3` | `{"form": "pull to reset", "g": 47.66, "reset": -1.303}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.map2024.left.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": 0.520}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.map2024.right.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": 0.491}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
+| `direct.map2024.both.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": 4.413}` | B | direct, reset point as a share of the undisturbed gap placed between the wells, and rate, D-258 |
 | `direct.map2024.no_opsin.5.5` | `{"form": "pull to reset", "g": 0.0, "reset": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
 | `gate.ratio` | `0.1` | D | gate, gain schedule |
 | `input.finkelstein2021.right` | `{"push": -0.441, "pull": 1.357}` | B | input, signed push and pull from the stable points |
