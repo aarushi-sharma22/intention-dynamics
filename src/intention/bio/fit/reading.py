@@ -128,8 +128,9 @@ def instrument(
     curves = tuning_curves(binned, z, train, cols, present, bin_s=st.bin_s)
     loglik = log_likelihoods(curves, binned, present, st.bin_s)
     ml, scale = _rescale(tuned.ml_decode(curves, loglik), end, side, train)
-    return Instrument(sid, rows, side, train, others, curves, scale, ml, loglik, starts, window,
-                      end, span_s, seed)  # fmt: skip
+    return Instrument(
+        sid, rows, side, train, others, curves, scale, ml, loglik, starts, window, end, span_s, seed
+    )
 
 
 def noise(inst: Instrument) -> dict[str, Any]:
@@ -197,6 +198,33 @@ def chen_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
         "CE5 to CE8": excluded,
         "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
         "delay": ~(np.abs(t["delay_length_s"] - CHEN_DELAY_S) <= DELAY_TOLERANCE_S),
+        "decision 5": t["units_recording"] < MIN_UNITS,
+        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
+    }
+    out = np.zeros(len(t), dtype=bool)
+    removed = {}
+    for name, mask in steps.items():
+        removed[name] = int((mask & ~out).sum())
+        out |= mask
+    return np.flatnonzero(~out).astype(np.int64), removed
+
+
+#: Finkelstein's trial, from the sample's start to the go cue: the 0.85 s from the sample's start
+#: to the delay's start, the 0.700 s sample and the 0.150 s after its chirp, then the 2 s delay
+#: (the data card's section Trial timing, T-F02).
+FINKELSTEIN_SAMPLE_S, FINKELSTEIN_DELAY_S = 0.85, 2.0
+
+
+def finkelstein_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """Finkelstein's undisturbed trials that R reads, and the count each step removes in order:
+    the blinded trials, every type but plain l or r (FK2), outcomes other than correct or
+    incorrect, the delay, decision 5's 40 units recording per trial as the data card applies it,
+    for consistency with v2 (D-176), and an unknown side or go cue."""
+    t = session.trials
+    steps = {
+        "blinded": t["perturbation_label_raw"] != "",
+        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
+        "delay": ~(np.abs(t["delay_length_s"] - FINKELSTEIN_DELAY_S) <= DELAY_TOLERANCE_S),
         "decision 5": t["units_recording"] < MIN_UNITS,
         "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
     }
