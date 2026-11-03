@@ -161,7 +161,10 @@ PRESETS: tuple[Preset, ...] = (
         (TrialSpec("finkelstein2021", "left", inputs=(Input(1.2),)),),
     ),
     Preset(
-        "inagaki_delays", "Inagaki 2019, the thirteen random delays, undisturbed", "none",
+        "inagaki_delays",
+        "Inagaki 2019, the thirteen random delays, undisturbed, a calibration and not a "
+        "prediction, since the behavioural sigma is set from this curve (D-253)",
+        "none",
         "error rate rising 1.83 points per second within session (0.88 to 2.75) and 2.72 pooled "
         "(1.69 to 3.61)",
         "reports/bio/exploratory_delay_errors.md", 1, _delays,

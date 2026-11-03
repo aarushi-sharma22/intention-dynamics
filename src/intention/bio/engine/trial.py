@@ -17,8 +17,11 @@ measured curve is a row of its own (D-213). The two channels stay apart (D-217):
   s 1 on a Full pulse and the Mini share on a Mini one, p the signed push and k the pull toward
   the ridge (D-218).
 
-The side is read at the go cue plus the dataset's read latency, right of the store's ridge being a
-right lick. A run flips when it licks the other side from its instruction and recovers when it
+sigma is each session's read sigma times the behavioural factor, which Inagaki's error curve sets
+(D-247, D-253). The side is read at the go cue plus the dataset's read latency, right of the
+store's ridge being a right lick, and the comparator's measured lapses send a share of licks to the
+other side whatever the plan holds, where the dataset has a lapse row (D-214, D-253). A run flips
+when it licks the other side from its instruction and recovers when it
 was perturbed and licks its own. Every number comes from ``Parameters``, and a specification that
 needs a key without a row is refused.
 """
@@ -210,7 +213,8 @@ def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any) -> _Setup:
     else:
         key = spec.noise or spec.dataset
         pool = np.asarray(sigmas(key, get(f"noise.{key}")["record"]))
-        run_sigma = pool[np.arange(n) % pool.size]
+        # the behavioural sigma, each session's read sigma times one factor (D-253)
+        run_sigma = pool[np.arange(n) % pool.size] * float(get("noise.factor"))
     g_pull, f_force, light = 0.0, 0.0, None
     if spec.direct is not None:
         d = spec.direct
@@ -267,6 +271,26 @@ def _integrate(
     return z, kept, whole
 
 
+def lapsed(
+    lick: npt.NDArray[np.int8], spec: TrialSpec, p: Parameters, get: Any, seed: int
+) -> npt.NDArray[np.int8]:
+    """The licks with the comparator's measured lapses (D-214, D-253): a run whose plan sits left
+    licks right at the rate of right licks far to the left, and one whose plan sits right licks
+    left at the rate of left licks far to the right, drawn from a stream of their own so the
+    paths are unchanged. A dataset without a lapse row keeps every lick on its plan's side."""
+    key = f"lapse.{spec.dataset}"
+    if not p.has(key):
+        return lick
+    rate = get(key)
+    u = np.random.default_rng([seed, 1]).random(lick.size)
+    out = np.where(
+        lick == 1,
+        np.where(u < rate["left_far_right"], -1, 1),
+        np.where(u < rate["right_far_left"], 1, -1),
+    )
+    return out.astype(np.int8)
+
+
 def run_trial(
     spec: TrialSpec,
     n: int = 1000,
@@ -293,7 +317,7 @@ def run_trial(
     z, kept, whole = _integrate(
         st, n, np.random.default_rng(seed), every=every, full=spike_units > 0
     )
-    lick = np.where(z >= st.drift.boundary, 1, -1).astype(np.int8)
+    lick = lapsed(np.where(z >= st.drift.boundary, 1, -1).astype(np.int8), spec, p, get, seed)
     flip = lick != (1 if spec.side == "right" else -1)
     perturbed = spec.direct is not None or bool(spec.inputs)
     out = Outcome(

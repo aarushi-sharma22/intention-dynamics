@@ -219,3 +219,71 @@ There is no push, so the depth can be read only from undisturbed spread.
 3. The same animals through learning: yes for CRCNS pfc-3, four monkeys recorded "before and at
    multiple stages of training" (S4, S5), but one electrode at a time, behind an account and with
    no perturbation. No for DANDI 000121 (S1, S3). Not stated for O'Shea (S6).
+
+## Addendum, 2 November: the pfc-3 listing through the project's account
+
+On Aarushi's word, the project's CRCNS account was used for the pfc-3 listing only. The client
+logged in (`intention.bio.data.crcns`) and fetched the dataset's listing file, `filelist.txt`,
+and nothing else. No data file was downloaded, and the credentials were not printed.
+
+| file | bytes |
+|---|---|
+| `data.tar.gz` | 223,928,197 (213.5 MB) |
+| `SummaryDatabase.xlsx` | 142,098 |
+| `FeatureSpatialClass.xlsx` | 7,538 |
+| `docs/crcns_pfc-3_data_description.doc` | 37,376 |
+| `docs/crcns_pfc-3_data_description.pdf` | 54,013 |
+| `checksums.md5` | 351 |
+
+Six files, 224,169,573 B in all. The 8,041 files of one neuron each that the description names
+(S4) sit inside `data.tar.gz`, so their names, and with them the monkeys, tasks and stages of
+training, cannot be listed without downloading the archive. The split by monkey, task and stage is
+in `SummaryDatabase.xlsx` by the description (S4), 142,098 B.
+
+Against the three questions, with the listing beside S4 and S5:
+
+1. Graded perturbation with a recovery window: no. The listing holds no file of a perturbation,
+   and the description names none (S4).
+2. Choice axis and activity axis: not from units recorded together. The archive holds one file a
+   neuron from sessions of one electrode each (S4), so a plane can be built only on a
+   pseudo-population pooled across sessions.
+3. The same animals through learning: yes by the description, four monkeys recorded before and at
+   several stages of training (S4, S5). The listing confirms the data are one archive of 213.5 MB,
+   and the stage of each neuron would be read from `SummaryDatabase.xlsx`, 142,098 B, if a download
+   of it is approved.
+
+## Addendum, 2 November: pfc-3's summary spreadsheet
+
+On Aarushi's word, `SummaryDatabase.xlsx` alone was downloaded through the project's CRCNS account,
+142,098 B as the listing gives, SHA-256
+f3a8dc9b5d3389d76683681818a12597163d5dc75951baec59fc6d42a21a4da5, into its own new directory,
+`data/raw/crcns_pfc3_scout/`, outside git. CRCNS's checksum file was not fetched, so the file is
+checked by its size alone. It was read read-only under `python -I` with the standard library's
+zip and XML readers. Nothing else of pfc-3 was downloaded.
+
+It holds seven sheets. Five list neurons, one a row, with the electrode session's file name, the
+neuron's number, the task, the stage of training and the area. One lists cue and delay entries,
+and one holds notes dated, as spreadsheet serials, 31 March to 30 April 2011, among them "Pre
+Training ELV ADR BEN SCR", "Post Training (after CONJ training) ELV ADR", "Duplicates Removed" and
+"Added ADR sets from SPATIAL training".
+
+| sheet | monkey | stage | neurons, dorsal and ventral | electrode sessions, dorsal and ventral |
+|---|---|---|---|---|
+| Pre_SpatialSet | ADR | before | 65 and 48 | 9 and 7 |
+| Pre_SpatialSet | BEN | before | 209 and 210 | 25 and 17 |
+| Pre_SpatialSet | ELV | before | 385 and 222 | 42 and 22 |
+| Pre_SpatialSet | SCR | before | 37 and none | 16 and none |
+| Post_SpatialSet | ADR | after | 137 and 77 | 18 and 12 |
+| Post_SpatialSet | ELV | after | 298 and 294 | 56 and 50 |
+| Post_SpatialSet | Elv | after | 187 and 35 | 20 and 7 |
+| SPtrain_SpatialSet | ADR | during spatial training | 48 and 25 | 5 and 6 |
+
+The feature task's sheets hold the same monkeys at the same stages, 1,291 neurons before and 1,020
+after. "ELV" and "Elv" are written apart in the file, and whether they are one monkey is not
+stated.
+
+So the third question sharpens. Two monkeys, ELV and ADR, are recorded before training and after it,
+and ADR also during spatial training, in the same prefrontal areas, 1,821 spatial-task neurons
+across their stages counting Elv with ELV, each from sessions of one electrode. The stage of every
+neuron is labelled, so a pseudo-population per monkey and stage can be built from the archive, at
+the price of downloading it, 213.5 MB, which waits for Aarushi.

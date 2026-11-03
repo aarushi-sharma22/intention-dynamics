@@ -58,9 +58,20 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 | noise | sigma, the same | 1.66 (quartiles 0.82 and 2.37), 0.51 to 4.90 over 18 | Inagaki 2019 | `reports/bio/engine/runs/production_readout.json.gz` | B |
 | noise | sigma, the same | 0.80 (quartiles 0.61 and 1.28) over 49 | Finkelstein 2021 | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz` | B |
 | noise | sigma, the same | 1.29 (quartiles 1.07 and 1.51) over 23 | 000363, the model-based set | `reports/bio/runs/map2024_nuisance.json.gz`, D-205 | B |
+| noise | the behavioural sigma, the sigma the engine runs at: each session's read sigma times the factor at which the ball's error curve fits Inagaki's | factor 0.453 (0.341 to 0.614), 0.685 at Chen's pooled read sigma of 1.513 | Inagaki 2019 behaviour on Chen 2021's store | `reports/toy/toy_lifetime_curve_d247.md` (D-247, D-253) | C |
+| noise | the departure from a white ball on the fitted store: the long-lag sigma as a share of the short-lag sigma, colour and missed confinement not separated | 0.852 (0.779 to 0.914) on 58 sessions | Chen 2021 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
+| noise | the same | 0.769 (0.647 to 0.909) on 18 sessions | Inagaki 2019 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
 | lifetime | median escape time between the plan wells, mean over sessions | 27.7 s (19.5 to 36.0), 57 sessions | Chen 2021 | `exploratory_lifetime.md` (#177) | B |
+| lifetime | the law's lifetime: the shared store's median escape time between the plan wells at the pooled read sigma times the factor at which the ball's error curve best fits Inagaki's | 36.1 s (18.9 to 95.5), factor 0.453 (0.341 to 0.614) on every session's read sigma, sigma 0.685, against 5.8 s (4.6 to 7.8) at the read sigma 1.513 | Inagaki 2019 behaviour on Chen 2021's store | `reports/toy/toy_lifetime_curve_d247.md` (D-247) | C |
 
-The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
+The engine runs at the behavioural sigma, each session's read sigma times 0.453, and its store's
+lifetime there is the law's lifetime, 36.1 s, both grade C since behaviour sets them (D-247, D-253).
+The read sigma rows stay beside it as each dataset's single-population value on the choice axis,
+which is not the noise that moves the plan: most of Chen's confident crossings on that axis are not
+switches (D-251), and the hill each session's own fit carries does not set the lifetime at the
+read sigma (D-252), so the difference lies in variability on the axis that the plan does not
+carry. The read sigma was the model's sigma on every dataset until D-253 (D-184). With the session
+flagged for its
 ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
 at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
 follows that and not the arithmetic mean (D-221). The lifetime misfit is the open problem the next instrument must resolve (D-228). D-228's proposal,
@@ -68,7 +79,18 @@ activity-level variance on the choice axis, is not supported (D-237 to D-241), a
 open. Which lifetime behaviour supports, the shared fit's
 or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
 sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
-second against the mice's 1.83, which needs a lifetime near 36 s.
+second against the mice's 1.83, which needs a lifetime near 36 s. That figure came through a
+constant hazard. Run as the ball runs, across Inagaki's thirteen delays, the curve asks for the same
+store, a factor of 0.453 on every session's read sigma and a first-passage lifetime of 36.1 s, the
+law's lifetime in the table above, grade C since behaviour sets it (D-247). So the misfit is real in
+level and not a slope read as a lifetime. The ball's k at that factor, 1.37 (1.23 to 1.48), is not
+told apart from the mice's 2.46 (1.25 to 33.9), and its curve fits Inagaki's cells a little worse
+than a constant hazard does. Over the whole delay the decoded positions wander faster than a white
+ball on the fitted store at short lags and more slowly at long ones, the long-lag sigma 15% below
+the short-lag sigma on Chen and 23% below on Inagaki, a departure from white noise but not the 55%
+behaviour asks for, so it does not explain the misfit (D-249). The test cannot tell coloured noise
+from confinement the short-lag fit missed, and the rows above record the departure as a nuisance
+property of the data, grade C, with how the twins carry it deferred until they need it (D-250).
 
 ## Plan indexing
 
@@ -129,6 +151,16 @@ The slope folds the posterior's own reading error at the go cue into the compara
 which flattens it, so it understates that precision. With a lapse rate at each end the slope more than
 doubles, and about 12% of licks far from the hill on either side do not follow the position, the
 non-switch errors the decomposition proposes (D-196).
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| comparator | its form: the side the plan sits on at the go cue, read instantly | instant | Chen 2021, D-250's twins | `reports/toy/toy_comparator_control_d250.md` (D-250, D-254) | C |
+
+The comparator stays instant (D-254). On Chen and Inagaki a leaky integral of the decoded plan, tau
+0.35 s and 0.59 s, predicts the lick better than the position at the go cue, but on twins whose
+comparator is instant by construction it wins by more, 0.1955 against Chen's 0.0740 per trial,
+since one 50 ms bin at the go cue carries the decode's whole reading error (D-250). So the decode
+alone produces the win, and nothing measured asks for an integrating comparator.
 
 ## Direct perturbation (D-217)
 
@@ -305,6 +337,10 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
 | `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |
 | `noise.map2024` | `{"record": "reports/bio/runs/map2024_nuisance.json.gz", "median": 1.29}` | B | noise, 000363 |
+| `noise.factor` | `0.453` | C | noise, the behavioural sigma, the factor on each session's read sigma at which the ball's error curve fits Inagaki's (D-247, D-253) |
+| `lapse.chen2021` | `{"right_far_left": 0.122, "left_far_right": 0.127}` | B | readout, a sensitivity, the two lapse rates, Chen 2021 (D-214, D-253) |
+| `lapse.inagaki2019` | `{"right_far_left": 0.124, "left_far_right": 0.109}` | B | readout, a sensitivity, the two lapse rates, Inagaki 2019 (D-214, D-253) |
+| `lapse.finkelstein2021` | `{"right_far_left": 0.122, "left_far_right": 0.127}` | B | the same, Chen 2021, borrowed for Finkelstein 2021, which has none of its own (D-253) |
 | `timing.chen2021` | `{"sample": 1.3, "delay": 1.7}` | B | timing, Chen 2021 |
 | `timing.inagaki2019` | `{"sample": 1.15, "delay": 2.0}` | B | timing, Inagaki 2019 |
 | `timing.finkelstein2021` | `{"sample": 0.85, "delay": 2.0}` | B | timing, Finkelstein 2021 |
