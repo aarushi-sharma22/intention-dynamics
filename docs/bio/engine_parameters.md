@@ -173,7 +173,11 @@ light, from its instructed side's stable point, through the grid filter with Che
 drift and its session's read sigma, summed over trials and sessions, at grade B
 (`reports/bio/engine/pull_g_d261.md`). Inagaki's 0.3 mW row gives back the cross-lab spec's 1.997.
 g is a phenomenological rate of the decoded collapse, read where the decode reads the silenced
-population (D-259). Since D-259 the engine runs this one direct form on every site.
+population (D-259). Since D-259 the engine runs this one direct form on every site. The two rows
+D-259 added are 000363's late light, its profile and each site's pull with SC043's own, read on the
+late set's fit half in its steps 3 to 5 (`reports/bio/engine/map_late_d259.md`), and the late set
+enters the load list as a dataset of its own, map2024_late, the engine of row 6 of the prediction
+table.
 
 The reset-point form, adopted on two datasets (D-224, D-229) and run on every site by D-258, is
 kept in the record as D-259's secondary, reported beside the registered prediction and not
