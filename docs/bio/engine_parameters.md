@@ -1,0 +1,328 @@
+# The mouse engine's parameters
+
+One row per part and parameter of the mouse engine, mouse v1, with its value and interval, the
+dataset it comes from, the record that holds it and a grade. The engine loads its parameters from
+this table and refuses to run with a parameter that has no row (`src/intention/bio/engine`). The
+two perturbation channels have separate sections and separate rows (D-217).
+
+Positions are in the rescaled decode's coordinate, where the training trials' last 100 ms of the
+delay sit at +1 on right trials and -1 on left. Drift and depth are in that coordinate per second
+and squared per second. Intervals are 95% unless a row says otherwise.
+
+| grade | meaning |
+|---|---|
+| A | measured on held-out trials under a registered rule |
+| B | measured, exploratory, on unlocked data |
+| C | set from published behaviour, quoted |
+| D | located on the toy, not measured on real data |
+| E | literature only |
+
+## The claim the two channels carry (D-217)
+
+Inputs act on a held goal only through the gate, direct shoves act regardless, and both are resisted
+by the same margin and lifetime. A competing internal goal is an input toward the other well
+through the same channel, not a second ball. The claim is the engine's. No test has yet set the two
+channels against one margin and lifetime on real data, and the rows below say which parts of it
+rest on what.
+
+## The store
+
+Chen 2021's shared store, the v2 fit on the fit half's positions of the 58 standard-task sessions
+with a sigma, at 650ea8e (`reports/bio/chen_fit/runs/chen_fit.json.gz`). The fit has no interval on
+its fixed points.
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| store | left stable point | -1.509 | Chen 2021 | `chen_fit.json.gz` at 650ea8e | B |
+| store | the hill, the unstable point between the plan wells | -0.257 | Chen 2021 | the same | B |
+| store | right stable point | +1.491 | Chen 2021 | the same | B |
+| store | second hill and third stable point, kept as fitted (D-183) | +2.897 and +3.506 | Chen 2021 | the same | B |
+| store | range, where the ball reflects | -5.18 to +4.04 | Chen 2021 | the same | B |
+| store | depth, left well to the hill | 0.325 | Chen 2021 | `reports/bio/chen_fit/exploratory_lifetime.md` | B |
+| store | depth, right well to the hill | 0.600 | Chen 2021 | the same | B |
+| store | margin, v1's, left and right | 0.417 and 0.583 | Chen 2021 | the same | B |
+| store | held-out margin over single_well | 155.9 (47.2 to 264.3) | Chen 2021 | `reports/bio/chen_fit/results_note.md`, D-165 | A |
+| store | held-out margin over cue_driven | 5.4 (-115.2 to 117.9), not clear of zero | Chen 2021 | the same | A |
+| store | count of stable points against the registered two | three, so the rule failed | Chen 2021 | the same, D-163 | A |
+
+Depth is the rise of U, the negative integral of the drift, from a well to the hill. Margin depends
+on the coordinate it is read in and lifetime does not (D-151, T-T30). The registered rule failed on
+both parts (D-165), and the store's rows are the fitted shape that failed, carried because it is the
+only landscape that has reproduced the mice's undisturbed errors at a read sigma (D-183).
+
+## Noise and lifetime
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| noise | sigma, per session, median over sessions | 1.04 (quartiles 0.66 and 1.68), 0.125 to 3.91 over 58 | Chen 2021 | `chen_fit.json.gz` at 650ea8e | B |
+| noise | sigma, the same | 1.66 (quartiles 0.82 and 2.37), 0.51 to 4.90 over 18 | Inagaki 2019 | `reports/bio/engine/runs/production_readout.json.gz` | B |
+| noise | sigma, the same | 0.80 (quartiles 0.61 and 1.28) over 49 | Finkelstein 2021 | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz` | B |
+| noise | sigma, the same | 1.29 (quartiles 1.07 and 1.51) over 23 | 000363, the model-based set | `reports/bio/runs/map2024_nuisance.json.gz`, D-205 | B |
+| lifetime | median escape time between the plan wells, mean over sessions | 27.7 s (19.5 to 36.0), 57 sessions | Chen 2021 | `exploratory_lifetime.md` (#177) | B |
+
+The read sigma is the model's sigma on every dataset (D-184). With the session flagged for its
+ratio (D-119) the lifetime is 37.5 s (21.3 to 62.1), a lower bound since one session's median sits
+at the 600 s cap. The harmonic mean of the 58 sessions' lifetimes is 6.5 s, and a pooled error rate
+follows that and not the arithmetic mean (D-221). The lifetime misfit is the open problem the next instrument must resolve (D-228). Which lifetime behaviour supports, the shared fit's
+or the sessions' own pooled, was asked by D-223 and answered by D-226: neither. At the pooled read
+sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to 7.8) and predicts 9.41 points per
+second against the mice's 1.83, which needs a lifetime near 36 s.
+
+## Plan indexing
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| plan indexing | the well follows the instructed lick, not the pole: lick-indexed less cue-indexed held-out score, fully reversed and reversed contingency pooled | 957.9 (687.6 to 1,316.7) over 54 sessions | Chen 2021 | `results_note.md`, the reversed-task secondary, D-160, D-162 | A |
+
+Registered before scoring as descriptive, with no pass rule, and scored on the score half (D-165).
+It compares the two versions of the cue_driven rival, so it says the well follows the plan, not that
+the store is the right landscape.
+
+## Production (D-213)
+
+The filter's posterior mean of the plan coordinate per instructed side, from the sample's start to
+the go cue, on undisturbed trials, under Chen's store, each correct drift trial weighted so that
+the trials stand for all undisturbed trials with a response (`reports/bio/engine/production.md`).
+Times are from the delay's start.
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| production | the two sides' gap at the go cue | 1.52 | Chen 2021, 58 sessions | `reports/bio/engine/production.md` | B |
+| production | time to half that gap | +0.56 s (+0.47 to +0.66) | Chen 2021 | the same | B |
+| production | time to 90% of it | +1.30 s (+1.15 to +1.42), of a 1.7 s delay | Chen 2021 | the same | B |
+| production | the two sides' gap at the go cue | 1.36 | Inagaki 2019, 18 sessions | the same | B |
+| production | time to half that gap | +0.22 s (-0.17 to +0.70) | Inagaki 2019 | the same | B |
+| production | time to 90% of it | +1.08 s (+0.38 to +1.69), of a 2.0 s delay | Inagaki 2019 | the same | B |
+| production | posterior mass on the wrong side of the hill at the delay's start, left and right instructed | 41.7% and 41.4% | Chen 2021 | the same | B |
+| production | the same 0.5 s into the delay | 37.1% and 34.4% | Chen 2021 | the same | B |
+| production | the same at the delay's start | 41.4% and 37.1% | Inagaki 2019 | the same | B |
+| production | the same 0.5 s into the delay | 39.2% and 32.1% | Inagaki 2019 | the same | B |
+| production | the same at the light's onset, the delay's start, on the fit half's 0.3 mW trials | 39.54% | Inagaki 2019 | `exploratory_prediction_v2.md` | B |
+
+The coordinate's direction is set at the delay's end, so the curve reads when activity reaches that
+direction, and a plan held in another direction earlier would not show in it. Both sides start
+near -0.39, the flat prior's mean over the grid, and the gap removes that common offset. The
+wrong-side mass mixes the posterior's width with the ball's place, and it equals the share of plans
+on the wrong side only as far as the posterior is calibrated.
+
+## Readout and error composition (D-214)
+
+On the same trials, the share of right licks against the posterior mean at the go cue, with a
+two-parameter logistic, P(right) = 1 / (1 + exp(-k (z - m))), fitted by weighted maximum
+likelihood (`reports/bio/engine/readout.md`). The weighted error share, 17.2% on Chen against the
+mice's 17.8% (#183), checks the weights.
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| readout | slope k, the comparator's precision, per unit of the coordinate | 1.05 (0.81 to 1.33) | Chen 2021 | `reports/bio/engine/readout.md` | B |
+| readout | midpoint m | +0.01 (-0.07 to +0.10) | Chen 2021 | the same | B |
+| readout | slope k | 1.01 (0.71 to 1.38) | Inagaki 2019 | the same | B |
+| readout | midpoint m | -0.05 (-0.21 to +0.09) | Inagaki 2019 | the same | B |
+| readout, a sensitivity | slope with a lapse rate at each end, and the two lapse rates | 2.48 (2.05 to 2.92), with 0.122 (0.077 to 0.161) and 0.127 (0.081 to 0.171) | Chen 2021 | the same | B |
+| readout, a sensitivity | the same | 2.11 (1.43 to 3.09), with 0.124 (0.052 to 0.193) and 0.109 (0.026 to 0.207) | Inagaki 2019 | the same | B |
+| error composition | share of plain errors whose endpoint lies on the lick's side, against the share of correct trials | 57.2% against 84.5% | Finkelstein 2021 | D-194, D-196 | B |
+| error composition | the same, exploratory | 59.1% against 81.0% | Chen 2021 | D-195, D-196 | B |
+
+The slope folds the posterior's own reading error at the go cue into the comparator's precision,
+which flattens it, so it understates that precision. With a lapse rate at each end the slope more than
+doubles, and about 12% of licks far from the hill on either side do not follow the position, the
+non-switch errors the decomposition proposes (D-196).
+
+## Direct perturbation (D-217)
+
+Form, adopted on two datasets (D-224, D-229): a pull toward a reset point, its location, its
+strength and the light's profile the parameters, with flips made by the landscape after the pull.
+Inagaki's silenced trajectories and Chen's silenced hemispheres collapse to one place whatever the
+instruction, and recover by the go cue after unilateral or weak light (D-222, D-225). The rows below
+still give the forms the engine runs, a pull toward zero on Inagaki and a constant force per site on
+000363, until the reset points are fitted as the engine's own rows.
+
+Moves the state without passing through the gate. Each site has one power on Chen and in 000363, so
+strength and site are confounded there. The share of the gap is the silenced trials' mean decoded
+position 100 ms after light off, as a share of the distance from its own side's undisturbed mean
+to the other side's, on the fit half, positions only (`reports/bio/intermediate_conditions.md`,
+D-210). The median shift and flip share are along Route A's coding direction, normalised so that
+the undisturbed medians sit at 0 and 1 (`reports/bio/chen_fit/v3_development.md`).
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| direct, both ALM, 13.7 mW | share of the gap, left and right instructed | +0.30 and +0.55 | Chen 2021 | `intermediate_conditions.md` | B |
+| direct, both ALM, 13.7 mW | median shift, right and left instructed | -0.208 (-0.277 to -0.128) and +0.187 (+0.098 to +0.276) | Chen 2021 | `v3_development.md` | B |
+| direct, both ALM, 13.7 mW | flip share, right and left instructed, undisturbed beside | 37.0% and 37.2%, against 27.3% and 28.3% | Chen 2021 | the same | B |
+| direct, left ALM, 4.4 mW | share of the gap, left and right instructed | +0.22 and +0.35 | Chen 2021 | `intermediate_conditions.md` | B |
+| direct, left ALM, 4.4 mW | median shift, right and left instructed | -0.056 (-0.126 to +0.014) and +0.066 (-0.008 to +0.118) | Chen 2021 | `v3_development.md` | B |
+| direct, right ALM, 4.4 mW | share of the gap, left and right instructed | +0.25 and +0.10 | Chen 2021 | `intermediate_conditions.md` | B |
+| direct, right ALM, 4.4 mW | median shift, right and left instructed | +0.036 (-0.018 to +0.091) and +0.012 (-0.041 to +0.079) | Chen 2021 | `v3_development.md` | B |
+| direct, both ALM, 0.3 mW | push g, a pull toward zero per second at full power, posterior starts | 0.414 (0.172 to 0.678) | Inagaki 2019 | `reports/bio/crosslab/exploratory_prediction_v2.md`, D-169 | B |
+| direct, both ALM, 0.3 mW | push g, stable point starts | 1.997 (1.433 to 2.824) | Inagaki 2019 | the same | B |
+| direct, both ALM, 0.3 mW | share of the gap, left and right instructed | +0.69 and -0.37 | Inagaki 2019 | `intermediate_conditions.md` | B |
+| direct, both ALM, 0.2 mW | share of the gap, left and right instructed | +0.35 and -0.23 | Inagaki 2019 | the same | B |
+| direct, both ALM, 0.2 mW | push g | no row: not fitted | Inagaki 2019 | none | none |
+| direct, 000363, 5.5 mW | displacement 100 ms after light off, right and left instructed: left ALM, right ALM, both | -0.078 and -0.031, -0.376 and -0.257, -0.711 and -0.054 | 000363 early light | `reports/bio/map2024/light_off_displacement.md`, D-206 | B |
+| direct, 000363, 5.5 mW | constant force per site that reproduces that displacement on the toy twins, toward the left lick: left ALM, right ALM, both | -0.52, -1.61, -2.51 | 000363 early light | `reports/toy/runs/toy_v3_map_push.json.gz`, D-206 | D |
+| direct, cells | the light's suppression of the cells it reaches | 90% of firing, following the light's shape | none | D-143 | D |
+| direct, reset point | where the silenced hemisphere's state sits during its own light, along its own choice decoder as a share of the choice separation, right-instructed and left-instructed: left ALM, right ALM | -0.01 and +0.01, +0.60 and +0.57 | Chen 2021 | `reports/bio/chen_reproduction_d225.md`, D-225 | B |
+| direct, reset point | the same under bilateral silencing: left ALM, right ALM | -0.00 and +0.01, +0.57 and +0.57 | Chen 2021 | the same | B |
+| direct, the other hemisphere | the unsilenced hemisphere during the light, right-instructed and left-instructed: left ALM with right ALM silenced, right ALM with left ALM silenced | +0.80 and +0.15, +0.68 and +0.13 | Chen 2021 | the same | B |
+
+A negative share of the gap moves the mean away from the other side. Inagaki's 0.2 mW push has no
+fitted g, so the engine's Inagaki 0.2 mW preset can run only once a row exists for it.
+
+## Input perturbation and the gate (D-217)
+
+Enters through the channel the cue came through, scaled by the gate's gain at that moment. Its form
+has two parameters, a signed push and a pull toward the ridge, both scaled by the gain (D-218).
+Form, adopted provisionally on one dataset (D-224, D-229): the same pull toward a reset point,
+scaled by the gate's gain. On Finkelstein's left ALM a distractor leaves lick-left trials in place
+and pulls lick-right trials to about the middle of the choice separation (D-227), which D-220's push
+and pull, toward the ridge, already fit.
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| gate | gain schedule: linear fall through the delay, end-to-start ratio | 1/10 | Finkelstein S5's fall, on Chen's store | `reports/toy/toy_finkelstein_store_sweep.md`, D-185 | D |
+| gate | what that schedule gives at 1 times the cue, early and late flip shares | 66.5% and 43.7%, a fall of 22.8 points | toy | the same | D |
+| gate | gain fitted on Finkelstein's fit half, the gate form, at the delay's start and end, per second on a Full pulse | 0.147 and 0.000 | Finkelstein 2021 | `reports/bio/finkelstein_fit/fit_note.md` at c6c35af | B |
+| input | measured displacement in the bin 100 ms after the pulse ends, against the plain drift trials of the same side, lick-left and lick-right instructed: early Full, early Mini, late Full, late Mini | +0.290 and -0.796, +0.229 and -0.230, +0.130 and -0.755, +0.198 and -0.203, over 4,168 fit-half trials | Finkelstein 2021 | `reports/bio/d215/prediction.md`, the push run at 7095429, D-218 | B |
+| input | form: a signed push and a pull toward the ridge at -0.257, both scaled by the gain and the pulse's share | two parameters, and the thing to fit when the fly and monkey slots are built | none | D-218 | none |
+| input | signed push, per second on a Full pulse at gain 1, fitted jointly with the pull to those displacements from the stable points | -0.441 (-0.717 to -0.184) | Finkelstein 2021 | `reports/bio/engine/input_form_stable.md`, D-219, D-220 | B |
+| input | pull toward the ridge, a rate per second at gain 1, the same fit | 1.357 (1.107 to 1.616) | Finkelstein 2021 | the same | B |
+| input | the same fit from each trial's posterior starts, the first result | push -2.367 and pull 2.892, every lick-left cell's sign wrong, superseded by D-220 | Finkelstein 2021 | `reports/bio/engine/input_form.md`, D-219 | B |
+| input | the signed push alone, fitted to those displacements under D-206's rule | -0.681 per second (-0.917 to -0.465), toward the left lick, superseded as a form by D-218 | Finkelstein 2021 | the same, D-215 | B |
+| input | strength per pulse, in the toy's units | 1 times the instruction cue | toy | D-185 | D |
+| input | strength per pulse on Finkelstein, the fit half's gate gain over the toy's at 1 times the cue, by their means | 0.0341 times the cue | Finkelstein 2021 | `reports/toy/toy_finkelstein_path_d190.md`, D-190 | B |
+| input | a Mini pulse against a Full one, by measured power | 0.333 to 0.500 | Finkelstein 2021 | D-189, T-F03 | B |
+| input | onsets from the go cue: presample, early delay, late delay | -3.8 s, -1.6 s, -0.8 s, each 0.4 s at 2.25 mW for Full | Finkelstein 2021 | `docs/bio/scouting_finkelstein2021.md`, T-F04 | B |
+| input | right licks on S5's lick-left trials: none, presample, early, late | 37% (19 of 51), 97% (56 of 58), 64% (35 of 55), 40% (25 of 63) | Finkelstein 2021, one session | the same, D-172 | B |
+| input | the published pattern | "strong early-delay distractors often resulted in a right lick" and "late-delay distractors did not affect behavior" | Finkelstein 2021 | the preprint, quoted in the scout | C |
+
+The measured displacement moves both sides toward the middle, which no signed push gives, so the
+signed-push assumption of D-189 is retired for Finkelstein (D-218). Fitted from the stable points,
+the push and pull give every cell its measured sign, early Full +0.330 and -0.879 against the
+decoded +0.290 and -0.796, where through the posterior starts both sides sit left of the ridge at
+the onset and the pull moves both right (D-219, D-220). The gate is graded D: on the toy, only a gain falling through the delay reproduces S5's fall on
+Chen's store, and deepening never does (D-185, D-186). On Finkelstein's own fit half the gate form
+fitted a gain falling from 0.147 to zero, but the coordinate reads the plan weakly there, 57.2% of
+plain errors on the lick's side against 84.5% of correct trials (D-196). At the push that fit gives,
+the toy's gate truth falls 0.6 points, 18.5% to 17.9%, and the gate form's margin is -0.7 (-4.2 to
++1.9), not clear of zero (D-190). What would measure it: graded input perturbations at several
+timings in the same animals, read through a coordinate that holds the plan on error trials.
+
+## The depth schedule
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| depth | schedule within the delay | static, the switching hazard rising through the hold, Weibull k 2.46 (1.25 to 33.9) | Inagaki 2019 | `reports/bio/engine/depth_d226.md`, D-226 | B |
+| depth | across trials, the valleys built through training | unmeasured in mice: every dataset is recorded in trained animals, and the engine runs the trained store only. The data it needs are recordings of the same animals through learning | none | D-231 | E |
+
+Two depth inputs, kept apart (D-231). The first is the schedule within the delay, below. The
+second is depth across trials, the building of the valleys through training. It is unmeasured in
+mice, because every dataset the engine reads is recorded in trained animals, and it stays at grade
+E until recordings of the same animals through learning exist. The engine runs the trained store
+only and refuses any other stage of training. Within a session, the store read on the first and
+last thirds of Chen's undisturbed trials is the one check the data allow
+(`reports/bio/chen_fit/exploratory_depth_thirds.md`).
+
+Static by the curve's shape (D-226). A store that deepens through the hold makes switching slow, a
+hazard that falls with delay. On Inagaki's 34 random-delay sessions, each with its own share of
+errors no switch makes, a Weibull hazard fits k = 2.46 (1.25 to 33.9) and beats a constant hazard by
+a likelihood ratio of 6.92 (p = 0.009), and k falls below 1 in 1.1% of resamples of sessions, so the
+hazard rises through the hold where deepening would make it fall, as a static store's does while a
+ball leaves its well (`reports/bio/engine/depth_d226.md`). A mixture of trials with different
+hazards would pull the pooled hazard down, not up, so it does not explain the rise. On Chen the
+spread of the filtered positions grows through the delay, +0.737 per second on lick-left trials and
++0.700 on lick-right, where a deepening store would pull it in (D-197). What the static store does
+not fit is the level. At the pooled read sigma, 1.513, the shared store's lifetime is 5.8 s (4.6 to
+7.8) and predicts a rise of 9.41 points per second (7.49 to 11.34) against the mice's 1.83, and the
+slope the mice show needs a lifetime near 36 s by the same formula. So the read sigma overstates the
+noise that moves the plan, or the store's barrier is higher than the fit gives, and behaviour
+supports neither the shared fit's lifetime nor the sessions' lifetimes pooled (D-223, D-226). On
+Finkelstein's toy twins no deepening of Chen's store gives the early-over-late fall, and a deepening
+truth is not detectable through the distractor trials, depth over neither +1.1 (-35.4 to +34.6)
+(D-185, D-186). The decisive experiment: graded silencing at several powers with the light off and
+half a second of delay remaining, graded input perturbations at several timings in the same animals,
+delays of several seconds, at Neuropixels resolution.
+
+## Recovery and the two hemispheres
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| recovery | time from the end of full power to 80% of the undisturbed selectivity: left ALM, right ALM, both | 0.407 s, 0.310 s, 0.505 s, with 54 of 57, 57 of 58 and 38 of 58 sessions recovering | Chen 2021 | `results_note.md` | B |
+| recovery | the same at 0.1, 0.2 and 0.3 mW, mean and s.e.m. | 261 ms (49), 453 ms (65), 573 ms (92) | Inagaki 2019 | `reports/bio/stage2_inagaki_reproduction.md` | B |
+| recovery | the paper's figure | 784 ms (s.e.m. 259) | Inagaki 2019 | the paper, quoted in the same | C |
+| hemispheres | compensation: after one-sided silencing the other hemisphere restores the plan, and after two-sided silencing nothing does | as stated | Li 2016 | Li, Daie, Svoboda and Druckmann 2016, Nature 532 | E |
+| hemispheres | one-sided readings beside it: Chen's one-sided median shifts, and 000363's left ALM displacement at light off and 100 ms after | within 0.07 of zero, and -0.52 fading to -0.08 | Chen 2021, 000363 | `v3_development.md`, D-206 | B |
+
+Mouse v1 holds one store variable, so compensation enters only as the one-sided sites' smaller
+displacement. The two-hemisphere store is the candidate second variable (D-75). The 000363
+transient may be the light's unknown ramp (T-M02).
+
+## Trial timing, the light and the read
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| timing | sample and delay | 1.3 s and 1.7 s | Chen 2021 | `reading.CHEN_SAMPLE_S`, `CHEN_DELAY_S` | B |
+| timing | sample and delay, fixed-delay task | 1.15 s and 2.0 s | Inagaki 2019 | `analysis_set.SAMPLE_S`, `DELAY_S` | B |
+| timing | the random-delay task's thirteen delays | 0.3 to 5.0 s | Inagaki 2019 | `reports/bio/exploratory_delay_errors.md`, T-I17 | B |
+| timing | sample's start to the delay, and the delay | 0.85 s and 2.0 s | Finkelstein 2021 | `reading.FINKELSTEIN_SAMPLE_S`, T-F02 | B |
+| timing | sample and delay | 0.65 s and 1.2 s | 000363 | `reading.MAP_SAMPLE_S`, `MAP_DELAY_S` | B |
+| light | Inagaki's early-delay light: from the delay's start, full power then a ramp | 0.6 s and 0.4 s | Inagaki 2019 | the label's tokens, D-38, T-I29 | C |
+| light | Chen's light off, per trial | from the laser trace | Chen 2021 | `chen.light_off` | B |
+| light | 000363's early light, from the delay's start, its ramp unknown | 0.5 s | 000363 | D-203, T-M02 | B |
+| read | the side, at the hill | the unstable point, -0.257 | Chen 2021 | the cross-lab spec's rulings | B |
+| read | the time the side is read, after the go cue, median over sessions of the first lick on plain trials | 0.284 s, ranging 0.116 to 0.537 s over the twins' sessions | Finkelstein 2021 | `reports/toy/toy_finkelstein_sweep.md`, D-174 | B |
+
+## The cell generator
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| cells | baseline rates, log-normal, mu ln(median) and sigma ln(Q3/Q1)/1.349 | from each unit's mean rate, sample start to go cue | Inagaki 2019 | the Inagaki data card, D-85 | B |
+| cells | tuning shapes, sigmoid and bump cells, their mix and ranges | as configured | none | D-84 | D |
+| cells | units and reading error per twin | each session's units, R matched by one knob | per session | D-143 | B |
+
+## Species slots
+
+Fly and monkey have no rows. The engine refuses to run either until rows exist.
+
+## The engine's load list
+
+What `intention.bio.engine` reads from this table, one key per value it runs on, each a JSON value
+taken from a row above. A key absent here is a parameter without a row, and the engine refuses a
+trial that needs it. A grade of rule marks a convention set by a ruling, not a measurement.
+
+| key | value | grade | row above |
+|---|---|---|---|
+| `store.record` | `"reports/bio/chen_fit/runs/chen_fit.json.gz"` | B | the store, its shape at 650ea8e |
+| `store.commit` | `"650ea8e"` | B | the same |
+| `store.left` | `-1.509` | B | store, left stable point |
+| `store.ridge` | `-0.257` | B | store, the hill |
+| `store.right` | `1.491` | B | store, right stable point |
+| `store.range` | `[-5.1816, 4.0408]` | B | store, range, where the ball reflects |
+| `depth.schedule` | `"static"` | B | depth, schedule within the delay, static by the curve's shape (D-226) |
+| `depth.across_trials` | `"trained"` | E | depth, across trials, the valleys built through training, unmeasured in mice (D-231) |
+| `noise.chen2021` | `{"record": "reports/bio/chen_fit/runs/chen_fit.json.gz", "median": 1.04}` | B | noise, Chen 2021 |
+| `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
+| `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |
+| `noise.map2024` | `{"record": "reports/bio/runs/map2024_nuisance.json.gz", "median": 1.29}` | B | noise, 000363 |
+| `timing.chen2021` | `{"sample": 1.3, "delay": 1.7}` | B | timing, Chen 2021 |
+| `timing.inagaki2019` | `{"sample": 1.15, "delay": 2.0}` | B | timing, Inagaki 2019 |
+| `timing.finkelstein2021` | `{"sample": 0.85, "delay": 2.0}` | B | timing, Finkelstein 2021 |
+| `timing.map2024` | `{"sample": 0.65, "delay": 1.2}` | B | timing, 000363 |
+| `timing.inagaki2019.random_delays` | `[0.3, 0.5, 0.6, 0.7, 0.9, 1.2, 1.8, 2.0, 2.4, 3.2, 3.6, 4.0, 5.0]` | B | timing, the random-delay task's thirteen delays |
+| `read.latency.finkelstein2021` | `0.284` | B | read, the time the side is read after the go cue |
+| `read.latency.chen2021` | `0.0` | rule | read at the go cue, as the cross-lab spec reads it |
+| `read.latency.inagaki2019` | `0.0` | rule | the same |
+| `read.latency.map2024` | `0.0` | rule | the same |
+| `light.inagaki2019` | `{"onset": 0.0, "full": 0.6, "ramp": 0.4}` | C | light, Inagaki's early-delay light |
+| `light.map2024` | `{"onset": 0.0, "full": 0.5, "ramp": 0.0}` | B | light, 000363's early light |
+| `direct.inagaki2019.both.0.3` | `{"form": "pull to zero", "g": 1.997}` | B | direct, both ALM, 0.3 mW, push g, stable point starts |
+| `direct.map2024.left.5.5` | `{"form": "force", "f": -0.52}` | D | direct, 000363, the force per site |
+| `direct.map2024.right.5.5` | `{"form": "force", "f": -1.61}` | D | the same |
+| `direct.map2024.both.5.5` | `{"form": "force", "f": -2.51}` | D | the same |
+| `direct.map2024.no_opsin.5.5` | `{"form": "force", "f": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
+| `gate.ratio` | `0.1` | D | gate, gain schedule |
+| `input.finkelstein2021.right` | `{"push": -0.441, "pull": 1.357}` | B | input, signed push and pull from the stable points |
+| `input.pulse` | `0.4` | B | input, onsets and pulse length |
+| `input.mini` | `0.333` | B | input, a Mini pulse against a Full one, the median over sessions |
+| `input.onsets` | `{"presample": -1.8, "early": 0.4, "late": 1.2}` | B | input, onsets, here from the delay's start |
+| `cells.config` | `"configs/bio/toy_mouse.yaml"` | D | cells, tuning shapes, with baselines from the Inagaki card (B) |
+| `engine.dt` | `0.001` | rule | Euler at 1 ms, as every engine run here |

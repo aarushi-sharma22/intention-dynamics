@@ -1,0 +1,89 @@
+"""The engine, mouse v1: its load list, its refusals and its two channels."""
+
+from __future__ import annotations
+
+import re
+
+import numpy as np
+import pytest
+
+from intention.bio.engine import (
+    PRESETS,
+    SPECIES,
+    Direct,
+    Input,
+    Parameters,
+    Refusal,
+    TrialSpec,
+    run_trial,
+)
+from intention.bio.engine.params import GRADES, TABLE
+
+
+def test_every_load_list_row_parses_with_a_grade() -> None:
+    p = Parameters.load()
+    assert p.rows and all(r.grade in GRADES for r in p.rows.values())
+    listed = len(
+        re.findall(r"^\| `", TABLE.read_text(encoding="utf-8").split("load list")[1], re.M)
+    )
+    assert listed == len(p.rows)
+
+
+def test_a_missing_row_is_refused() -> None:
+    with pytest.raises(Refusal, match=r"no row for direct\.chen2021\.both\.13\.7"):
+        run_trial(TrialSpec("chen2021", "right", direct=Direct("both", 13.7)), 5)
+
+
+def test_the_fly_and_monkey_slots_exist_and_are_empty() -> None:
+    assert set(SPECIES) == {"mouse", "fly", "monkey"}
+    for species in ("fly", "monkey"):
+        with pytest.raises(Refusal, match=f"the {species} slot is empty"):
+            run_trial(TrialSpec("chen2021", "right", species=species), 5)
+
+
+def test_an_input_before_the_delay_is_refused() -> None:
+    with pytest.raises(Refusal, match="gate's gain outside the delay"):
+        run_trial(TrialSpec("finkelstein2021", "left", inputs=(Input(-1.8),)), 5)
+
+
+def test_a_depth_without_a_row_is_refused() -> None:
+    with pytest.raises(Refusal, match="deepening"):
+        run_trial(TrialSpec("chen2021", "right", depth="deepening"), 5)
+
+
+def test_depth_across_training_is_refused_for_animals_not_yet_trained() -> None:
+    with pytest.raises(Refusal, match="same animals through learning"):
+        run_trial(TrialSpec("chen2021", "right", training="naive"), 5)
+    out = run_trial(TrialSpec("chen2021", "right"), 5)
+    assert out.used["depth.across_trials"] == "E"
+
+
+def test_runs_start_at_the_instructed_stable_point_and_keep_their_paths() -> None:
+    p = Parameters.load()
+    out = run_trial(TrialSpec("chen2021", "left"), 20, keep_paths=True)
+    assert out.paths is not None
+    assert np.allclose(out.paths[:, 0], p.get("store.left"), atol=1e-6)
+    assert out.used["store.left"] == "B" and out.used["depth.schedule"] == "B"
+
+
+def test_the_same_seed_gives_the_same_runs() -> None:
+    spec = TrialSpec("finkelstein2021", "left", inputs=(Input(0.4),))
+    a, b = run_trial(spec, 50, seed=3), run_trial(spec, 50, seed=3)
+    assert np.array_equal(a.lick, b.lick)
+
+
+def test_a_direct_push_moves_the_ball_and_the_no_opsin_light_does_not() -> None:
+    lit = run_trial(TrialSpec("map2024", "right", direct=Direct("both", 5.5)), 200,
+                    seed=1, keep_paths=True)  # fmt: skip
+    dark = run_trial(TrialSpec("map2024", "right"), 200, seed=1, keep_paths=True)
+    blank = run_trial(TrialSpec("map2024", "right", direct=Direct("no_opsin", 5.5)), 200,
+                      seed=1, keep_paths=True)  # fmt: skip
+    assert lit.paths is not None and dark.paths is not None and blank.paths is not None
+    col = 60  # 0.6 s, 100 ms after the light goes off
+    assert (lit.paths[:, col] - dark.paths[:, col]).mean() < -0.3
+    assert np.allclose(blank.paths, dark.paths)
+
+
+def test_every_preset_names_a_channel_and_a_measured_number() -> None:
+    assert {p.channel for p in PRESETS} <= {"direct", "input", "none"}
+    assert all(p.measured and p.source and p.specs for p in PRESETS)

@@ -73,6 +73,7 @@ import numpy as np
 
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
+from intention.bio.engine import distractor as dx
 from intention.bio.toy.v2 import finkelstein as fk
 from intention.bio.toy.v2 import finkelstein_path as fp
 from intention.bio.toy.v2 import session as ss
@@ -2355,6 +2356,166 @@ def stage_path_report(args: argparse.Namespace, commit: str) -> None:
     print("\n".join(lines))
 
 
+# --- D-215's width (D-201) -----------------------------------------------------------------------
+
+#: The real fit half's push under D-206's rule, which sets the twins' truth (D-215, step 3).
+D215_PUSH = REPO_ROOT / "reports" / "bio" / "d215" / "runs" / "push.json.gz"
+D215_SEED = 20261030
+
+
+def _d215_truth() -> tuple[fp.Truth, float, float]:
+    """The gate truth on Chen's store, its gain falling to 1/10, its push the real F in the toy's
+    units: F over the toy's fitted gate gain at 1 times the cue, by its mean, as D-190 matched
+    the fit half's gate gain. Returns the truth, F and that strength."""
+    with gzip.open(D215_PUSH, "rt", encoding="utf-8") as fh:
+        force = float(json.load(fh)["pooled"]["force"])
+    toy = read("path_pass_deepening")["summaries"]["gate"]["fits"]["gate"]
+    strength = force / float(np.mean(toy["gain"]))
+    land = landscape_of("store", 1.0, fk.FLAT_SHAPE["h"])
+    return fp.Truth("gate", land, strength, dx.GAIN_RATIO), force, strength
+
+
+def _d215_bundle(name: str) -> dx.Bundle | str:
+    truth, _, _ = _d215_truth()
+    all_twins, counts, latency, _ = sweep_twins()
+    twin = next(t for t in all_twins if t.session == name)
+    x = next(
+        r for r in store_records()
+        if r["twin"] == name and r["ratio"] == 1.0 and r.get("h", 1.0) == fk.FLAT_SHAPE["h"]
+    )  # fmt: skip
+    if x["m"] is None:
+        return "sigma calibration"
+    mini = read("d190_setup")["mini"].get(name, fk.MINI)
+    return dx.twin_bundle(
+        replace(twin, sigma=x["sigma_true"]), counts[name], truth, fk.config(), lam=x["lam"],
+        latency=latency[name], mini=mini,
+    )  # fmt: skip
+
+
+@cache
+def _d215_drift() -> dx.Drift:
+    land = fk.store_at(1.0)
+    return dx.Drift.tabulate(land.drift, land.lo, land.hi, land.boundary)
+
+
+def _d215_first(name: str) -> dict[str, Any]:
+    b = _d215_bundle(name)
+    if isinstance(b, str):
+        return {"session": name, "failure": b}
+    rng = np.random.default_rng(ss.seed_of(name, "d215 width", "first"))
+    table = dx.force_table(b, _d215_drift(), rng)
+    gate = dx.gate_table(b, _d215_drift(), rng)
+    return {
+        "session": name, "failure": "", "sigma": b.sigma, "mini": b.mini,
+        "codes": b.fit_codes.tolist(), "side": b.fit_side.tolist(),
+        "real": b.fit_displacement.tolist(), "table": table.tolist(),
+        "weight": b.plain_weight.tolist(), "right": b.plain_right, "total": b.plain_total,
+        **{onset: v.tolist() for onset, v in gate.items()},
+    }  # fmt: skip
+
+
+def _d215_second(job: tuple[str, list[float], float]) -> dict[str, Any]:
+    name, forces, force = job
+    b = _d215_bundle(name)
+    if isinstance(b, str):
+        return {"session": name, "failure": b}
+    rng = np.random.default_rng(ss.seed_of(name, "d215 width", "second"))
+    gate = dx.predict_table(b, _d215_drift(), np.asarray(forces), dx.GAIN_RATIO, rng)
+    neither = dx.predict_table(b, _d215_drift(), np.array([force]), 1.0, rng)[:, 0]
+    assert b.score_right is not None
+    return {
+        "session": name, "failure": "", "codes": b.score_codes.tolist(), "gate": gate.tolist(),
+        "neither": neither.tolist(), "right": b.score_right.tolist(),
+    }  # fmt: skip
+
+
+def stage_d215_width(args: argparse.Namespace, commit: str) -> None:
+    """D-215's step 3: the whole prediction on the toy twins of the gate truth at the real F,
+    each twin's push refitted from its own fit half, and W at each onset, twice the gap between
+    the gate engine's predicted share and the constant-gain engine's, with the light-off gate on
+    the twins and their true shares against the gate engine's intervals."""
+    started = time.time()
+    _, force_real, strength = _d215_truth()
+    names = [t.session for t in sweep_twins()[0]]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        first = list(pool.map(_d215_first, names))
+    push = dx.pool_push(first, D215_SEED)
+    gate = dx.pool_gate(first, D215_SEED)
+    force = float(push["force"])
+    boot_f = np.asarray(push["boot"], dtype=float)
+    spread = np.percentile(boot_f, np.linspace(0, 100, 9))
+    forces = np.unique(np.concatenate([[force], spread]))
+    ok = [g["session"] for g in first if not g["failure"]]
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        second = list(pool.map(_d215_second, [(n, forces.tolist(), force) for n in ok]))
+    pred = dx.pool_predict(second, forces, boot_f, force, D215_SEED)
+    width, observed = {}, {}
+    for onset, group in (("early", (1, 2)), ("late", (3, 4))):
+        right = sum(int(np.sum(np.asarray(g["right"])[np.isin(g["codes"], group)])) for g in second)
+        total = sum(int(np.isin(g["codes"], group).sum()) for g in second)
+        observed[onset] = right / total if total else float("nan")
+        width[onset] = 2 * abs(pred[onset]["predicted"] - pred[onset]["neither"])
+    inside = {o: bool(pred[o]["interval"][0] <= observed[o] <= pred[o]["interval"][1])
+              for o in ("early", "late")}  # fmt: skip
+    out = {
+        "real_force": force_real, "strength": strength, "twin_force": force,
+        "twin_force_interval": push["interval"], "twins": len(ok),
+        "failed": {g["session"]: g["failure"] for g in first if g["failure"]},
+        "cells": push["cells"], "gate": gate, "prediction": pred, "observed": observed,
+        "inside": inside, "W": width, "seconds": round(time.time() - started, 1),
+    }  # fmt: skip
+    write("d215_width", out, commit)
+    d215_report(out, commit)
+    print(json.dumps({k: v for k, v in out.items() if k not in ("cells", "prediction")}, indent=1))
+
+
+def d215_report(out: dict[str, Any], commit: str) -> None:
+    pred, gate = out["prediction"], out["gate"]
+
+    def pc(x: float) -> str:
+        return f"{100 * x:.1f}%"
+
+    lines = [
+        "# The Finkelstein toy twins: D-215's width (D-201)",
+        "",
+        "Nothing here is a result about mice. Built by `scripts/bio/run_toy_finkelstein.py "
+        f"d215-width` at {commit[:7]} in {out['seconds']:.0f} s, under D-215's spec "
+        "(`docs/bio/2026-10-30_d215_finkelstein_prediction_spec.md`, step 3). The truth is "
+        "Chen's store, static, the push's gain falling to 1/10 (D-185), its push the real fit "
+        f"half's F, {out['real_force']:+.3f} per second, at {out['strength']:+.4f} times the "
+        "cue, D-190's conversion, each twin's sigma its session's read sigma and its Mini share "
+        f"its session's. {out['twins']} twins have a bundle, the others dropped under D-123: "
+        f"{out['failed'] or 'none'}. Every step of the real prediction runs on them, each "
+        "twin's own decode and halves, and the twins' true licks are known.",
+        "",
+        f"The twins' F, refitted from their fit halves under D-206's rule, is "
+        f"{out['twin_force']:+.3f} ({out['twin_force_interval'][0]:+.3f} to "
+        f"{out['twin_force_interval'][1]:+.3f}).",
+        "",
+        "| onset | twins' trials | gate engine | 95% interval | constant-gain engine | W | "
+        "twins' true share | inside |",
+        "|---|---|---|---|---|---|---|---|",
+        *[
+            f"| {o} | {pred[o]['trials']} | {pc(pred[o]['predicted'])} | "
+            f"{pc(pred[o]['interval'][0])} to {pc(pred[o]['interval'][1])} | "
+            f"{pc(pred[o]['neither'])} | {100 * out['W'][o]:.1f} points | "
+            f"{pc(out['observed'][o])} | {'yes' if out['inside'][o] else 'no'} |"
+            for o in ("early", "late")
+        ],
+        "",
+        "W is twice the gap between the gate engine and the constant-gain engine, so that an "
+        "interval narrower than W about the prediction excludes the constant-gain engine's. The "
+        "light-off gate on the twins' plain lick-left drift trials: observed "
+        f"{pc(gate['observed'])}, predicted {pc(gate['early']['predicted'])} "
+        f"({pc(gate['early']['interval'][0])} to {pc(gate['early']['interval'][1])}) at the early "
+        f"onset's time and {pc(gate['late']['predicted'])} ({pc(gate['late']['interval'][0])} to "
+        f"{pc(gate['late']['interval'][1])}) at the late, "
+        + ("holding." if gate["holds"] else "failing."),
+        "",
+    ]
+    (OUT / "toy_finkelstein_d215_width.md").write_text("\n".join(lines), encoding="utf-8")
+
+
 STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "calibrate": stage_calibrate,
     "realism": stage_realism,
@@ -2384,6 +2545,7 @@ STAGES: dict[str, Callable[[argparse.Namespace, str], None]] = {
     "path-counts": stage_path_counts,
     "path-classes": stage_path_classes,
     "d190-setup": stage_d190_setup,
+    "d215-width": stage_d215_width,
 }
 
 
