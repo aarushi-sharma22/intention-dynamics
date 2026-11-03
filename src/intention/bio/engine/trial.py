@@ -132,7 +132,7 @@ def sigmas(dataset: str, record: str) -> tuple[float, ...]:
     rows = _gz(record)["sessions"]
     if dataset == "inagaki2019":
         rows = [r for r in rows if r.get("dataset") == dataset]
-    if dataset == "map2024":
+    if dataset in ("map2024", "map2024_late"):
         rows = [r for r in rows if r.get("subject") != "SC013"]  # D-205's model-based set
     out = tuple(float(r["sigma"]) for r in rows if not r.get("failure") and r.get("sigma"))
     if not out:
