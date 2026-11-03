@@ -4,7 +4,9 @@ Written on 2026-10-24 (#149), beside the v2 draft and without touching it. Two s
 were read, a vS1 session for #149 and an ALM session for #151, nothing was registered and
 nothing was fitted. Each item says which source states it, or that it is not stated. The
 disagreements between the files and the paper, and the missing licence, are T-F01 to T-F04 in
-`docs/bio/traps.md`. Nothing further is done on Finkelstein until the authors reply.
+`docs/bio/traps.md`. Nothing further was to be done on Finkelstein until the authors replied. They
+were emailed and have not replied, and on 26 October Aarushi ruled Finkelstein the next
+preregistration after Chen, its data used as deposited (D-171).
 
 Sources read:
 
