@@ -4,10 +4,13 @@ or recover and, when asked, spikes out (`docs/bio/engine_parameters.md`, D-212, 
 The equation is dz = f(z) dt + direct(t, z) dt + input(t, z) dt + sigma dW, Euler at the load
 list's step, the ball reflecting at the store's range. f is Chen's fitted store, static through
 the delay (the depth row, grade B, D-226), and the store of trained animals, its valleys' building
-through training unmeasured in mice (the across-trial depth row, grade E, D-231). Each run
-starts at its instructed side's stable point at the delay's start, held there through the sample,
-as D-183 set the Finkelstein twins on Chen's store, so production is not simulated and its
-measured curve is a row of its own (D-213). The two channels stay apart (D-217):
+through training unmeasured in mice (the across-trial depth row, grade E, D-231). Where the
+dataset has a production row (D-256), each run starts at the sample's onset from the measured
+distribution there, the read error removed, and the cue pulls it toward its instructed side's
+stable point through the sample and the delay, dz = k0 exp(-t / tau) (well - z) dt with t from
+the cue's onset, so the engine supplies its own production. Where it has none, each run starts at
+its instructed side's stable point at the delay's start, held there through the sample, as D-183
+set the Finkelstein twins on Chen's store. The two channels stay apart (D-217):
 
 - A direct perturbation acts without the gate, under its site's light profile r(t): a pull
   toward zero, dz = -g r(t) z dt, as the cross-lab spec fitted Inagaki's push, or a constant
@@ -149,7 +152,9 @@ class _Setup:
     dt: float
     drift: Drift
     sigma: Array
-    start: float
+    start: Array  # each run's position at t0
+    t0: float  # the runs' first time from the delay's start, the sample's onset under production
+    production: tuple[float, float, float] | None  # k0, tau and the instructed well (D-256)
     g_pull: float
     f_force: float
     light: Light | None
@@ -204,7 +209,7 @@ def _pulses(
     return tuple(out)
 
 
-def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any) -> _Setup:
+def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any, seed: int = 0) -> _Setup:
     timing, delay = _checked(spec, p, get)
     lo, hi = get("store.range")
     ridge = float(get("store.ridge"))
@@ -224,6 +229,15 @@ def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any) -> _Setup:
             g_pull = float(row["g"])
         else:
             f_force = float(row["f"])
+    well = float(get("store.right" if spec.side == "right" else "store.left"))
+    start, t0, production = np.full(n, well), 0.0, None
+    if p.has(f"production.{spec.dataset}"):
+        row = get(f"production.{spec.dataset}")
+        mean, sd = row["start"][spec.side]
+        # the starts from a stream of their own, so the noise's stream is unchanged
+        start = mean + sd * np.random.default_rng([seed, 2]).standard_normal(n)
+        t0 = -float(timing["sample"])
+        production = (float(row["k0"]), float(row["tau"]), well)
     return _Setup(
         delay=delay,
         latency=float(get(f"read.latency.{spec.dataset}")),
@@ -231,7 +245,9 @@ def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any) -> _Setup:
         dt=float(get("engine.dt")),
         drift=_store(get("store.record"), get("store.commit"), lo, hi, ridge),
         sigma=run_sigma,
-        start=float(get("store.right" if spec.side == "right" else "store.left")),
+        start=np.clip(start, lo, hi),
+        t0=t0,
+        production=production,
         g_pull=g_pull,
         f_force=f_force,
         light=light,
@@ -245,8 +261,8 @@ def _integrate(
     """Euler from the start to the read, the kept paths every ``every`` steps and, with
     ``full``, the path at every step."""
     d = st.drift
-    steps = round((st.delay + st.latency) / st.dt)
-    z = np.full(n, st.start)
+    steps = round((st.delay + st.latency - st.t0) / st.dt)
+    z = st.start.astype(float)
     kept = [z.astype(np.float32)]
     whole = np.empty((n, steps + 1), dtype=np.float32) if full else None
     if whole is not None:
@@ -254,8 +270,11 @@ def _integrate(
     span = d.hi - d.lo
     scale = st.sigma * np.sqrt(st.dt)
     for j in range(steps):
-        t = j * st.dt
+        t = st.t0 + j * st.dt
         v = d(z)
+        if st.production is not None:
+            k0, tau, well = st.production
+            v = v + k0 * np.exp(-(t - st.t0) / tau) * (well - z)
         r = float(st.light.profile(np.array([t]))[0]) if st.light is not None else 0.0
         if r:
             v = v + st.f_force * r + z * np.expm1(-st.g_pull * r * st.dt) / st.dt
@@ -310,7 +329,7 @@ def run_trial(
         used[key] = row.grade
         return row.value
 
-    st = _setup(spec, n, p, get)
+    st = _setup(spec, n, p, get, seed)
     if isinstance(spec.noise, float):
         used["noise, by hand"] = "none"
     every = round(PATH_STEP_S / st.dt)
@@ -326,14 +345,14 @@ def run_trial(
         flip=flip,
         recover=(~flip) if perturbed else np.zeros(n, dtype=bool),
         sigma=st.sigma,
-        times=np.arange(len(kept), dtype=np.float64) * PATH_STEP_S,
+        times=st.t0 + np.arange(len(kept), dtype=np.float64) * PATH_STEP_S,
         paths=np.stack(kept, axis=1) if keep_paths else None,
         used=used,
     )
     if whole is not None:
         out.spikes = _spikes(
             whole, spec, sample=st.sample, start=st.start, light=st.light, units=spike_units,
-            seed=seed, get=get,
+            seed=seed, get=get, held=st.production is None,
         )  # fmt: skip
     return out
 
@@ -343,18 +362,22 @@ def _spikes(
     spec: TrialSpec,
     *,
     sample: float,
-    start: float,
+    start: Array,
     light: Light | None,
     units: int,
     seed: int,
     get: Any,
+    held: bool = True,
 ) -> npt.NDArray[np.int32]:
-    """The toy's cells on the path, the sample held at the start, in 10 ms bins from the sample's
-    start, the light silencing its site's cells (``session.counts``)."""
+    """The toy's cells on the path, in 10 ms bins from the sample's start, the light silencing its
+    site's cells (``session.counts``). With ``held`` the path starts at the delay and the sample is
+    held at the start, and without it the path already starts at the sample's onset."""
     cfg = load_config(REPO_ROOT / get("cells.config"))
     dt = float(get("engine.dt"))
-    held = np.full((path.shape[0], round(sample / dt)), start, dtype=np.float32)
-    traj = np.concatenate([held, path], axis=1)
+    hold = round(sample / dt) if held else 0
+    traj = np.concatenate(
+        [np.repeat(start[:, None], hold, axis=1).astype(np.float32), path], axis=1
+    )
     per = round(0.01 / dt)
     traj = traj[:, : (traj.shape[1] - 1) // per * per + 1]
     cells = ss.draw(cfg, units, seed)

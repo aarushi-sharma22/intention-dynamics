@@ -17,7 +17,7 @@ from intention.bio.engine import (
     TrialSpec,
     run_trial,
 )
-from intention.bio.engine.params import GRADES, TABLE
+from intention.bio.engine.params import GRADES, TABLE, Param
 
 
 def test_every_load_list_row_parses_with_a_grade() -> None:
@@ -58,12 +58,34 @@ def test_depth_across_training_is_refused_for_animals_not_yet_trained() -> None:
     assert out.used["depth.across_trials"] == "E"
 
 
+def _without_production(p: Parameters) -> Parameters:
+    return Parameters(
+        {k: v for k, v in p.rows.items() if not k.startswith("production.")}, p.source
+    )
+
+
 def test_runs_start_at_the_instructed_stable_point_and_keep_their_paths() -> None:
-    p = Parameters.load()
-    out = run_trial(TrialSpec("chen2021", "left"), 20, keep_paths=True)
+    p = _without_production(Parameters.load())
+    out = run_trial(TrialSpec("chen2021", "left"), 20, keep_paths=True, params=p)
     assert out.paths is not None
+    assert out.times[0] == 0.0
     assert np.allclose(out.paths[:, 0], p.get("store.left"), atol=1e-6)
     assert out.used["store.left"] == "B" and out.used["depth.schedule"] == "B"
+
+
+def test_production_starts_at_the_sample_and_pulls_toward_the_instructed_well() -> None:
+    p = _without_production(Parameters.load())
+    row = Param("production.chen2021", {"k0": 5.0, "tau": 0.5,
+                                        "start": {"left": [0.0, 0.1], "right": [0.0, 0.1]}},
+                "B", "a test row")  # fmt: skip
+    q = Parameters(p.rows | {"production.chen2021": row}, p.source)
+    sample = q.get("timing.chen2021")["sample"]
+    for side, sign in (("left", -1), ("right", 1)):
+        out = run_trial(TrialSpec("chen2021", side), 200, keep_paths=True, params=q)
+        assert out.paths is not None
+        assert np.isclose(out.times[0], -sample)
+        assert abs(float(out.paths[:, 0].mean())) < 0.05
+        assert sign * float(out.paths[:, -1].mean()) > 0.5
 
 
 def test_the_same_seed_gives_the_same_runs() -> None:
