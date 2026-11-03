@@ -32,11 +32,14 @@ trials in 6 files, is inside the set as the registered control (D-203).
    enters with a positive multi-lag slope (D-123) and at least 40 units (decision 5).
 3. The late light's profile, its onset, time at full power and ramp, from the trials' light events,
    the medians, as the engine's light row for the late set.
-4. Each site's reset point and rate, read as D-258 read every other site: the reset point the mean
-   decoded position over the light's last 300 ms at full power, when the state has settled under
-   it, both instructed sides together, and the rate the pull at which each side's mean closes on it
+4. Each site's reset point and rate, read as D-258's repaired read reads every other site (D-260):
+   the reset point the silenced trials' mean over the light's last 300 ms at full power, when the
+   state has settled under it, both instructed sides together, as a share of the gap between the
+   undisturbed sides' means in the same bins, 0 at the left-instructed mean and 1 at the right,
+   placed between the engine's wells, and the rate the pull at which each side's mean closes on it
    over the light's first 200 ms, on a grid to 200 per second, a rate at the grid's top meaning the
-   collapse finishes inside the first 50 ms bin.
+   collapse finishes inside the first 50 ms bin. The late light falls in the delay's last 0.5 s,
+   inside the window the axis is built on, where the gap is widest and the level steadiest.
 5. SC043's own reset point and rate the same way on its light trials.
 6. The light-off gate: the engine's undisturbed wrong-lick share must hold the fit half's observed
    undisturbed wrong-lick share inside its interval, or the row reads not a prediction (D-169).
