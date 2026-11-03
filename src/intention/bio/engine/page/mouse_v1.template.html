@@ -113,12 +113,12 @@ figcaption b { color: var(--text-primary); font-weight: 650 }
 .stage-caption[hidden] { display: none !important }
 .views { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px }
 .views button { font-size: 11px; padding: 2px 7px; background: color-mix(in srgb, var(--surface-1) 90%, transparent) }
-.clock { position: absolute; left: 30px; bottom: 8px; font-size: 11px; color: var(--text-muted); pointer-events: none }
+.clock { position: absolute; right: 10px; bottom: 40px; font-size: 11px; color: var(--text-muted); pointer-events: none; background: color-mix(in srgb, var(--surface-1) 80%, transparent); padding: 0 4px; border-radius: 3px }
 #strip { width: 100%; height: auto; display: block; margin-top: 18px }
 #strip text { fill: var(--text-secondary); font-size: 9.5px }
 .guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border) }
-@media (min-width: 900px) { .guide { grid-template-columns: 300px minmax(0, 1fr) } }
-#circuit { width: 100%; max-width: 300px; height: auto; display: block }
+@media (min-width: 900px) { .guide { grid-template-columns: 330px minmax(0, 1fr) } }
+#circuit { width: 100%; max-width: 330px; height: auto; display: block }
 #circuit text { fill: var(--text-muted); font-size: 10px }
 #circuit .node rect { fill: var(--surface-1); stroke: var(--border) }
 #circuit .node.lit rect { fill: var(--surface-2); stroke: var(--text-primary); stroke-width: 1.5 }
@@ -206,7 +206,7 @@ code { font-size: 12px }
       </figure>
     </div>
     <div class="guide">
-      <svg id="circuit" viewBox="0 0 300 100" role="img" aria-label="The circuit: cue, gate, store, push, comparator and readout"></svg>
+      <svg id="circuit" viewBox="0 0 330 100" role="img" aria-label="The circuit: cue, gate, store, push, comparator and readout"></svg>
       <div class="chapters">
         <div class="chapter-bar" id="chapterBar"></div>
         <div class="scrub">
@@ -491,9 +491,10 @@ function chaptersOf(run) {
     push = { from: S + run.pulses[0].on, kind: "input" }
   }
   const out = [{ key: "set", from: 0, to: S }]
-  if (push && push.from > S + 1e-9) out.push({ key: "hold", from: S, to: push.from })
-  else if (!push) out.push({ key: "hold", from: S, to: go })
-  if (push) out.push({ key: `push_${push.kind}`, from: Math.max(push.from, S), to: go })
+  // a hold shorter than a frame's worth of trial time is folded into the push
+  const pushFrom = push ? (push.from - S < MIN_HOLD ? S : push.from) : go
+  if (pushFrom > S) out.push({ key: "hold", from: S, to: pushFrom })
+  if (push) out.push({ key: `push_${push.kind}`, from: pushFrom, to: go })
   out.push({ key: "read", from: go, to: Math.max(end, go + 1e-3) })
   return out.filter(c => c.to > c.from)
 }
@@ -515,7 +516,7 @@ function pinnedFor(key, run) {
 
 // The guided trial's clock: each chapter pauses at its start, then the trial runs at a fixed
 // share of real time. Pure, so the checks can step it for every scenario.
-const PACE = 0.55, PAUSE = 1.3
+const PACE = 0.55, PAUSE = 1.3, MIN_HOLD = 0.05
 function step(state, dt, chapters, end) {
   const s = { ...state }
   if (!s.playing) return s
@@ -524,7 +525,7 @@ function step(state, dt, chapters, end) {
   s.t = Math.min(end, s.t + dt * PACE)
   const next = chapters.findIndex(c => c.from > before + 1e-9 && c.from <= s.t)
   if (s.guided && next >= 0) { s.t = chapters[next].from; s.chapter = next; s.pause = PAUSE }
-  if (s.t >= end) s.playing = false
+  if (s.t >= end && s.pause === 0) s.playing = false
   return s
 }
 function chapterAt(chapters, t) {
@@ -535,8 +536,8 @@ function chapterAt(chapters, t) {
 
 // --- figure one, panel b: the stage ------------------------------------------------------------
 
-const Z_LO = -3.0, Z_HI = 3.0
-const T_SCALE = 2.4, U_SCALE = 1.8, U_CAP = 1.2, FLOOR = -0.06
+const Z_LO = -2.7, Z_HI = 2.7
+const T_SCALE = 2.2, U_SCALE = 1.05, U_CAP = 1.0, FLOOR = -0.06
 const scene = new THREE.Scene()
 const host = $("sceneHost")
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
@@ -589,14 +590,19 @@ function polyline(points, colorName, opacity = 1) {
 }
 
 let current = null, stage = null
+function reach(run) { return 10.6 + 0.55 * trialEnd(run) * T_SCALE }
+const THREE_Q = new THREE.Vector3(-0.5, 0.56, 0.66).normalize()
 const VIEWS = {
-  three: run => ({ pos: new THREE.Vector3(-5.6, 5.4, tz(0) + 5.2), target: new THREE.Vector3(0.2, 0.5, tz(trialEnd(run) / 2)) }),
-  side: run => ({ pos: new THREE.Vector3(0, 1.9, tz(0) + 9.5), target: new THREE.Vector3(0, 0.7, tz(trialEnd(run) / 2)) }),
-  top: run => ({ pos: new THREE.Vector3(0, 13.5, tz(trialEnd(run) / 2) + 0.01), target: new THREE.Vector3(0, 0, tz(trialEnd(run) / 2)) }),
+  three: run => { const c = new THREE.Vector3(1.0, 0.15, tz(trialEnd(run) * 0.42)); return { pos: c.clone().addScaledVector(THREE_Q, reach(run)), target: c } },
+  side: run => { const c = new THREE.Vector3(0, 0.45, tz(trialEnd(run) / 2)); return { pos: new THREE.Vector3(0, 0.9, tz(0) + reach(run) * 0.55), target: c } },
+  top: run => { const c = new THREE.Vector3(0.3, 0, tz(trialEnd(run) / 2)); return { pos: c.clone().add(new THREE.Vector3(0, reach(run) * 1.05, 0.01)), target: c } },
 }
+// each chapter's view: the three-quarter view, its centre moved a third of the way to the chapter
 function chapterView(run, ch) {
-  const mid = (ch.from + ch.to) / 2
-  return { pos: new THREE.Vector3(-5.2, 5.0, tz(mid) + 5.8), target: new THREE.Vector3(0.2, 0.5, tz(mid) - 0.6) }
+  const whole = VIEWS.three(run)
+  const shift = (tz((ch.from + ch.to) / 2) - whole.target.z) / 3
+  const d = new THREE.Vector3(0, 0, shift)
+  return { pos: whole.pos.clone().add(d), target: whole.target.clone().add(d) }
 }
 let camFrom = null, camTo = null, camT = 1, userCamera = false
 controls.addEventListener("start", () => { userCamera = true })
@@ -614,17 +620,25 @@ function buildStage(run) {
   scene.add(world)
   const end = trialEnd(run)
   T_MID = end / 2
-  // the floor's epoch bands: sample, delay and go
-  const bands = [[0, run.sample, "--band-a", TEXT.scene.sample], [run.sample, run.sample + run.delay, "--band-b", TEXT.scene.delay], [run.sample + run.delay, end + 0.15, "--band-go", TEXT.scene.go]]
+  // the trial's epochs as bands on the floor beside the landscape, sample, delay and go, and as
+  // lines across the surface where the delay starts and at the go cue
+  const go = run.sample + run.delay
+  const bands = [[0, run.sample, "--band-a", TEXT.scene.sample], [run.sample, go, "--band-b", TEXT.scene.delay], [go, Math.max(end, go) + 0.18, "--band-go", TEXT.scene.go]]
+  const stripX = Z_HI + 1.45, stripW = 1.0
   for (const [a, b, c, name] of bands) {
     if (b <= a) continue
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(Z_HI - Z_LO + 0.6, (b - a) * T_SCALE), new THREE.MeshBasicMaterial({ color: col(c), side: THREE.DoubleSide }))
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(stripW, (b - a) * T_SCALE), new THREE.MeshBasicMaterial({ color: col(c), side: THREE.DoubleSide }))
     m.rotation.x = -Math.PI / 2
-    m.position.set(0, FLOOR, tz((a + b) / 2))
+    m.position.set(stripX, FLOOR, tz((a + b) / 2))
     world.add(m)
-    const s = sprite(name, 0.22, "--text-muted")
-    s.position.set(Z_LO - 0.55, FLOOR + 0.12, tz((a + b) / 2))
+    const s = sprite(name, 0.22, "--text-secondary")
+    s.position.set(stripX, FLOOR + 0.12, tz((a + b) / 2))
     world.add(s)
+  }
+  for (const T of [run.sample, go]) {
+    const across = []
+    for (let i = 0; i <= 80; i++) { const z = Z_LO + (Z_HI - Z_LO) * i / 80; across.push(new THREE.Vector3(z, potentialAt(z) + 0.01, tz(T))) }
+    world.add(polyline(across, "--text-muted", 0.7))
   }
   // the surface, matte and lit, static along time
   const nz = 180, nt = 40
@@ -655,18 +669,18 @@ function buildStage(run) {
   for (const [z, name] of [[DATA.store.left, TEXT.scene.left_valley], [DATA.store.ridge, TEXT.scene.ridge], [DATA.store.right, TEXT.scene.right_valley]]) {
     world.add(polyline([new THREE.Vector3(z, potentialAt(z) + 0.012, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.012, tz(end))], "--land-line", 0.9))
     const s = sprite(name, 0.2)
-    s.position.set(z, potentialAt(z) + 0.32, tz(0) + 0.35)
+    s.position.set(z, potentialAt(z) + 0.28, tz(0) + 0.15)
     world.add(s)
   }
   // the plan axis at the front
   world.add(polyline([new THREE.Vector3(Z_LO, FLOOR + 0.01, tz(0) + 0.5), new THREE.Vector3(Z_HI, FLOOR + 0.01, tz(0) + 0.5)], "--text-muted"))
-  for (const [z, name] of [[Z_LO + 0.1, TEXT.scene.left], [Z_HI - 0.1, TEXT.scene.right], [0, TEXT.scene.axis]]) {
+  for (const [z, name] of [[Z_LO + 0.45, TEXT.scene.left], [Z_HI - 0.45, TEXT.scene.right], [0, TEXT.scene.axis]]) {
     const s = sprite(name, 0.22)
     s.position.set(z, FLOOR - 0.2, tz(0) + 0.8)
     world.add(s)
   }
   // the gate at the landscape's edge, with its gain along the delay
-  const wallX = Z_HI + 0.45, gScale = 0.9
+  const wallX = Z_HI + 0.45, gScale = 0.6
   const gate = []
   for (let i = 0; i <= 50; i++) {
     const t = run.delay * i / 50
@@ -738,7 +752,7 @@ function drawStage(T, wall) {
   const FADE = 0.3
   for (const f of stage.followed) {
     const z = zClamp(pathAt(f.path, run, T))
-    f.ball.position.set(z, potentialAt(z) + 0.09, tz(T))
+    f.ball.position.set(z, potentialAt(z) + 0.1, tz(T))
     const pos = f.trail.geometry.attributes.position, colr = f.trail.geometry.attributes.color
     const side = col(f.cname)
     for (let i = 0; i < f.n; i++) {
@@ -819,7 +833,7 @@ function drawAnimal(run) {
   const spouts = { left: 108, right: 116 }
   for (const [side, y] of Object.entries(spouts)) {
     g.appendChild(svgEl("path", { d: `M224 ${y} H286`, "stroke-width": 3, stroke: faint }))
-    svg.appendChild(svgEl("text", { x: 252, y: side === "left" ? y - 5 : y + 12 }, side === "left" ? A.left_spout : A.right_spout))
+    svg.appendChild(svgEl("text", { x: 296, y: side === "left" ? y - 5 : y + 13, "text-anchor": "end" }, side === "left" ? A.left_spout : A.right_spout))
   }
   animal.spouts = {}
   for (const [side, y] of Object.entries(spouts)) {
@@ -846,12 +860,12 @@ function drawAnimal(run) {
   // the brain seen from above, anterior up, ALM marked on both sides
   const bx = 150, by = 248
   const brain = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.1 })
-  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} C${bx - 30} ${by - 60} ${bx - 62} ${by - 36} ${bx - 62} ${by + 2} C${bx - 62} ${by + 40} ${bx - 34} ${by + 62} ${bx} ${by + 62} C${bx + 34} ${by + 62} ${bx + 62} ${by + 40} ${bx + 62} ${by + 2} C${bx + 62} ${by - 36} ${bx + 30} ${by - 60} ${bx} ${by - 58} Z`, fill: "var(--surface-1)" }))
+  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} C${bx - 22} ${by - 60} ${bx - 48} ${by - 38} ${bx - 50} ${by} C${bx - 52} ${by + 38} ${bx - 30} ${by + 60} ${bx} ${by + 60} C${bx + 30} ${by + 60} ${bx + 52} ${by + 38} ${bx + 50} ${by} C${bx + 48} ${by - 38} ${bx + 22} ${by - 60} ${bx} ${by - 58} Z`, fill: "var(--surface-1)" }))
   brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} V${by + 62}`, stroke: faint }))
   svg.appendChild(brain)
   svg.appendChild(svgEl("text", { x: bx, y: by - 64, "text-anchor": "middle" }, `${A.anterior}, ${A.from_above}`))
-  svg.appendChild(svgEl("text", { x: bx - 40, y: by + 54, "text-anchor": "middle" }, A.left))
-  svg.appendChild(svgEl("text", { x: bx + 40, y: by + 54, "text-anchor": "middle" }, A.right))
+  svg.appendChild(svgEl("text", { x: bx - 26, y: by + 74, "text-anchor": "middle" }, A.left))
+  svg.appendChild(svgEl("text", { x: bx + 26, y: by + 74, "text-anchor": "middle" }, A.right))
   const defs = svgEl("defs")
   const grad = svgEl("radialGradient", { id: "spot" })
   grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "var(--light-spot)", "stop-opacity": 0.75 }))
@@ -866,12 +880,14 @@ function drawAnimal(run) {
     svg.appendChild(svgEl("circle", { cx: bx + dx, cy: by - 30, r: 5, fill: "none", stroke: "var(--text-primary)", "stroke-width": 1.2 }))
   }
   svg.appendChild(svgEl("text", { x: bx, y: by - 12, "text-anchor": "middle", class: "t-strong" }, A.alm))
-  animal.power = svgEl("text", { x: bx + 66, y: by - 26 }, "")
+  animal.power = svgEl("text", { x: bx + 58, y: by - 26 }, "")
   svg.appendChild(animal.power)
   if (cue === "vs1") {
-    const v = svgEl("circle", { cx: bx - 38, cy: by + 8, r: 6, fill: "none", stroke: ink, "stroke-dasharray": "2 2" })
+    const v = svgEl("circle", { cx: bx - 32, cy: by + 6, r: 6, fill: "none", stroke: ink, "stroke-dasharray": "2 2" })
     svg.appendChild(v)
-    svg.appendChild(svgEl("text", { x: bx - 96, y: by + 12 }, `${A.vs1}, ${A.vs1_note}`))
+    svg.appendChild(svgEl("path", { d: `M${bx - 38} ${by + 6} H${bx - 58}`, stroke: faint }))
+    svg.appendChild(svgEl("text", { x: bx - 60, y: by + 3, "text-anchor": "end" }, A.vs1))
+    svg.appendChild(svgEl("text", { x: bx - 60, y: by + 15, "text-anchor": "end" }, A.vs1_note))
     animal.cueEl = v
   }
 }
@@ -912,9 +928,9 @@ function drawStrip() {
   // the epoch bands and the marks
   const bands = [[0, run.sample, "--band-a", S.sample], [run.sample, run.sample + run.delay, "--band-b", S.delay], [run.sample + run.delay, end, "--band-go", S.go]]
   for (const [a, b, c, name] of bands) {
-    if (b <= a) continue
-    svg.appendChild(svgEl("rect", { x: sx(a), y: top, width: sx(b) - sx(a), height: gBot - top, fill: `var(${c})`, opacity: 0.7 }))
-    svg.appendChild(svgEl("text", { x: (sx(a) + sx(b)) / 2, y: top - 6, "text-anchor": "middle" }, name))
+    if (b > a) svg.appendChild(svgEl("rect", { x: sx(a), y: top, width: sx(b) - sx(a), height: gBot - top, fill: `var(${c})`, opacity: 0.7 }))
+    const narrow = sx(b) - sx(a) < 14
+    svg.appendChild(svgEl("text", { x: narrow ? sx(a) : (sx(a) + sx(b)) / 2, y: top - 6, "text-anchor": "middle" }, name))
   }
   svg.appendChild(svgEl("text", { x: sx(0) + 2, y: top + 10 }, S.cue))
   if (run.direct) {
@@ -937,7 +953,7 @@ function drawStrip() {
     svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: sy(z), y2: sy(z), stroke: "var(--land-line)", "stroke-width": 0.8, "stroke-dasharray": dash, opacity: 0.8 }))
     svg.appendChild(svgEl("text", { x: L - 4, y: sy(z) + 3, "text-anchor": "end" }, name))
   }
-  svg.appendChild(svgEl("text", { x: L, y: pTop - 4 }, S.position))
+  svg.appendChild(svgEl("text", { x: W - R - 3, y: pTop + 10, "text-anchor": "end" }, S.position))
   const series = []
   for (const set of run.sets) {
     const path = set.paths[0]
@@ -957,7 +973,7 @@ function drawStrip() {
   for (let i = 0; i <= 60; i++) { const T = end * i / 60; gpts.push([T, gainAt(T - run.sample, run.delay)]) }
   svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: gBot, y2: gBot, stroke: "var(--land-line)", "stroke-width": 0.8 }))
   svg.appendChild(svgEl("polyline", { points: gpts.map(([T, v]) => `${sx(T).toFixed(1)},${gy(v).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--input)", "stroke-width": 1.6 }))
-  svg.appendChild(svgEl("text", { x: L, y: gTop - 4 }, S.gain))
+  svg.appendChild(svgEl("text", { x: W - R - 3, y: gTop + 2, "text-anchor": "end" }, S.gain))
   for (const v of [0, 1, 2]) svg.appendChild(svgEl("text", { x: L - 4, y: gy(v) + 3, "text-anchor": "end" }, String(v)))
   // the time axis, its ticks at the epochs' edges
   for (const T of [0, run.sample, run.sample + run.delay]) {
@@ -996,13 +1012,13 @@ function updateStrip(T) {
 // --- the guided trial: the circuit and the chapter bar ----------------------------------------
 
 const CIRCUIT = {
-  cue: [6, 56], gate: [62, 56], store: [118, 56], comparator: [182, 56], readout: [244, 56], push: [118, 8],
+  cue: [2, 56], gate: [68, 56], store: [134, 56], comparator: [200, 56], readout: [266, 56], push: [134, 8],
 }
 const LIGHTS = { set: ["cue", "store"], hold: ["store"], push_direct: ["push", "store"], push_input: ["cue", "gate", "store"], read: ["comparator", "readout"] }
 function drawCircuit() {
   const svg = $("circuit")
   svg.innerHTML = ""
-  const w = 52, h = 24
+  const w = 60, h = 24
   const c = k => [CIRCUIT[k][0] + w / 2, CIRCUIT[k][1] + h / 2]
   const wire = (a, b) => {
     const [x1, y1] = c(a), [x2, y2] = c(b)
