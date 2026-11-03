@@ -13,7 +13,9 @@ The engine names two kinds of shove on the ball and keeps them separate in every
 figure (D-217).
 
 A direct perturbation moves the state without passing through the gate. Silencing pins it: Chen's
-two-sided and one-sided light and Inagaki's two powers.
+two-sided and one-sided light, Inagaki's two powers and 000363's light early and late in the delay,
+each a pull toward the middle of the coordinate at a rate fitted on the fit half's decoded
+positions under the light (D-253, D-261).
 
 An input perturbation is a second instruction entering through the same channel the cue came
 through, so whether it moves the ball depends on the gate's gain at that moment. Finkelstein's
@@ -47,5 +49,21 @@ and not a simulated epoch.
 The presets (`presets.py`, `scripts/bio/engine_presets.py`) are the experiments the engine was
 built from or predicted: Chen's two-sided and one-sided light, Inagaki's early silencing at 0.2 and
 0.3 mW, Finkelstein's presample, early and late distractors, Inagaki's thirteen delays, 000363's
-no-opsin control and its three sites. Each carries its measured number, its source and its
+no-opsin control, its three sites early in the delay and its three sites in the delay's last half
+second, the registered test of row 6. Each carries its measured number, its source and its
 channel. The fly and monkey slots exist and are empty.
+
+## Its closing test
+
+The engine's registered prediction on 000363's late light (D-259), row 6 of
+`docs/bio/engine_predictions.md`, is the closing test of mouse v1. It predicted the wrong-lick
+share on the score half's silenced trials for each site and instructed side, the direct channel a
+pull toward the middle at each site's g read on the late set's fit half. That g came out near
+zero, 0.000 on both sides and on the left and 0.187 on the right, so every predicted share sat at
+the engine's share with no light, 16.5% on right-instructed trials and 19.4% to 20.0% on
+left-instructed ones. The light-off gate and SC043's no-opsin control held. Read once on
+Aarushi's "score", the mice's shares were 21.2% to 29.6%, above every interval, the light raising
+errors by 3 to 13 points where the engine predicted no change. One cell of six is a hit, left ALM
+on left-instructed trials at the upper edge of its interval, and five are misses (D-264). The pull
+read from decoded positions under the light does not carry what the light does to the lick at the
+end of the delay.

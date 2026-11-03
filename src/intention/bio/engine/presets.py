@@ -49,6 +49,16 @@ def _both_sides(dataset: str, direct: Direct | None, p: Parameters, seed: int) -
     return out
 
 
+def _by_side(dataset: str, direct: Direct, p: Parameters, seed: int) -> dict[str, Any]:
+    """The wrong-lick share per instructed side with the light, and pooled without it."""
+    out: dict[str, Any] = {}
+    for side in ("right", "left"):
+        lit = run_trial(TrialSpec(dataset, side, direct=direct), RUNS, seed=seed, params=p)
+        out[f"{side} instructed"] = _share(lit.flip_share, RUNS)
+    out["light off"] = _both_sides(dataset, None, p, seed)["light off"]
+    return out
+
+
 def _distractor(onset: float, p: Parameters, seed: int) -> dict[str, Any]:
     """The right-lick share on lick-left trials with a Full distractor at ``onset``, beside the
     plain lick-left trials'."""
@@ -104,6 +114,7 @@ def _sides(dataset: str, direct: Direct | None = None) -> tuple[TrialSpec, ...]:
     return tuple(TrialSpec(dataset, s, direct=direct) for s in ("left", "right"))
 
 
+LATE = "map2024_late"
 CHEN_BOTH = TrialSpec("chen2021", "right", direct=Direct("both", 13.7))
 CHEN_LEFT = TrialSpec("chen2021", "right", direct=Direct("left", 4.4))
 INAGAKI_02 = TrialSpec("inagaki2019", "right", direct=Direct("both", 0.2))
@@ -201,6 +212,27 @@ PRESETS: tuple[Preset, ...] = (
         "displacement 100 ms after light off, -0.711 right-instructed and -0.054 left-instructed",
         "reports/bio/map2024/light_off_displacement.md, D-206", None,
         lambda p, s: _displacement("both", p, s), _sides("map2024", Direct("both", 5.5)),
+    ),
+    Preset(
+        "map2024_late_left", "000363, left ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 26.5% right-instructed and 22.3% left-instructed, "
+        "against 16.5% and 19.4% registered, a miss and a hit",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("left", 5.5), p, s), _sides(LATE, Direct("left", 5.5)),
+    ),
+    Preset(
+        "map2024_late_right", "000363, right ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 21.2% right-instructed and 23.8% left-instructed, "
+        "against 16.5% and 19.8% registered, two misses",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("right", 5.5), p, s), _sides(LATE, Direct("right", 5.5)),
+    ),
+    Preset(
+        "map2024_late_both", "000363, both ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 29.6% right-instructed and 25.7% left-instructed, "
+        "against 16.5% and 20.0% registered, two misses",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("both", 5.5), p, s), _sides(LATE, Direct("both", 5.5)),
     ),
 )  # fmt: skip
 

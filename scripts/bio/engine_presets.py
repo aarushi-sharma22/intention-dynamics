@@ -79,7 +79,7 @@ def exports(p: Parameters) -> dict[str, Any]:
     noise = {
         k.split(".", 1)[1]: list(sigmas(k.split(".", 1)[1], r.value["record"]))
         for k, r in p.rows.items()
-        if k.startswith("noise.")
+        if k.startswith("noise.") and isinstance(r.value, dict) and "record" in r.value
     }
     return {"store": store, "load_list": load, "parameters": params, "predictions": preds,
             "production": production, "sigmas": noise}  # fmt: skip
