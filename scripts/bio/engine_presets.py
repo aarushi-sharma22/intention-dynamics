@@ -30,6 +30,7 @@ from intention.bio.engine.trial import _store, sigmas
 OUT = REPO_ROOT / "reports" / "engine"
 PRODUCTION = REPO_ROOT / "reports" / "bio" / "engine" / "runs" / "production_readout.json.gz"
 SAMPLE_RUNS = 16
+PAGE_EVERY = 2
 SEED = 20261030
 
 
@@ -93,12 +94,14 @@ def samples(preset: Any, p: Parameters) -> list[dict[str, Any]]:
         except Refusal:
             return []
         assert o.paths is not None
+        # every second kept step, 20 ms apart, and the last, the read, so the page stays small
+        keep = np.unique(np.r_[np.arange(0, o.times.size, PAGE_EVERY), o.times.size - 1])
         out.append({
             "dataset": spec.dataset, "side": spec.side,
             "inputs": [vars(i) for i in spec.inputs],
             "direct": None if spec.direct is None else vars(spec.direct),
-            "delay": spec.delay_s, "times": np.round(o.times, 3).tolist(),
-            "paths": np.round(o.paths, 3).tolist(), "lick": o.lick.tolist(),
+            "delay": spec.delay_s, "times": np.round(o.times[keep], 3).tolist(),
+            "paths": np.round(o.paths[:, keep], 3).tolist(), "lick": o.lick.tolist(),
             "used": o.used,
         })  # fmt: skip
     return out
