@@ -5,7 +5,7 @@ and sections are added as it is built.
 
 ## Results
 
-The lifetime, exploratory, as D-246 leaves it. Read through the one-line instrument, Chen's fitted
+The lifetime, exploratory, as D-247 leaves it. Read through the one-line instrument, Chen's fitted
 store run at each session's read sigma gives lifetimes with a mean of 27.7 s, 95% interval 19.5 to
 36.0 s, and a median of 12.0 s, over 57 sessions with the one session the registered ratio flag
 marks set aside (#177, `reports/bio/chen_fit/exploratory_lifetime.md`), and the shared store at the
@@ -13,7 +13,11 @@ pooled read sigma, 1.513, has a lifetime of 5.8 s, 4.6 to 7.8 (D-226,
 `reports/bio/engine/depth_d226.md`). Behaviour asks for more. The mice's error rate rises 1.83
 points per second within session on Inagaki's delays, 0.88 to 2.75, which the same store gives at a
 lifetime of 36.5 s, reached at a pooled sigma of 0.682 (D-239,
-`reports/toy/two_axis_sigma_factor.md`). The instrument explanations of the gap were checked and are
+`reports/toy/two_axis_sigma_factor.md`). That figure came through a constant hazard, but the ball's
+own error curve across Inagaki's thirteen delays asks for the same store: a factor of 0.453, 0.341
+to 0.614, on every session's read sigma and a first-passage lifetime of 36.1 s, 18.9 to 95.5, so the
+misfit is real in level and not a slope read as a lifetime (D-247,
+`reports/toy/toy_lifetime_curve_d247.md`). The instrument explanations of the gap were checked and are
 ruled out. Activity off the choice axis does not inflate the read noise: four activity axes carry at
 most about 6% of the one-line steps' variance (D-237,
 `reports/bio/chen_fit/exploratory_activity_modes.md`), every direction off the choice mode together
