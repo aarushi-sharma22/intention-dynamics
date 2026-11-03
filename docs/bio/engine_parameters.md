@@ -58,6 +58,7 @@ only landscape that has reproduced the mice's undisturbed errors at a read sigma
 | noise | sigma, the same | 1.66 (quartiles 0.82 and 2.37), 0.51 to 4.90 over 18 | Inagaki 2019 | `reports/bio/engine/runs/production_readout.json.gz` | B |
 | noise | sigma, the same | 0.80 (quartiles 0.61 and 1.28) over 49 | Finkelstein 2021 | `reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz` | B |
 | noise | sigma, the same | 1.29 (quartiles 1.07 and 1.51) over 23 | 000363, the model-based set | `reports/bio/runs/map2024_nuisance.json.gz`, D-205 | B |
+| noise | sigma, the same | 1.65 (quartiles 1.00 and 2.78) over 48 | 000363 late light, the model-based set with SC043 | `reports/bio/runs/map2024_nuisance_late.json.gz`, D-259 | B |
 | noise | the behavioural sigma, the sigma the engine runs at: each session's read sigma times the factor at which the ball's error curve fits Inagaki's | factor 0.453 (0.341 to 0.614), 0.685 at Chen's pooled read sigma of 1.513 | Inagaki 2019 behaviour on Chen 2021's store | `reports/toy/toy_lifetime_curve_d247.md` (D-247, D-253) | C |
 | noise | the departure from a white ball on the fitted store: the long-lag sigma as a share of the short-lag sigma, colour and missed confinement not separated | 0.852 (0.779 to 0.914) on 58 sessions | Chen 2021 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
 | noise | the same | 0.769 (0.647 to 0.909) on 18 sessions | Inagaki 2019 | `reports/bio/exploratory_noise_colour_d249.md` (D-248, D-249) | C |
@@ -213,6 +214,13 @@ the undisturbed medians sit at 0 and 1 (`reports/bio/chen_fit/v3_development.md`
 | direct, both ALM, 5.5 mW | push g, the same | 0.130 (0.000 to 0.576) | 000363 early light | the same | B |
 | direct, left ALM, 5.5 mW | push g, the same | 0.561 (0.154 to 0.923) | 000363 early light | the same | B |
 | direct, right ALM, 5.5 mW | push g, the same | 0.000 (0.000 to 0.124) | 000363 early light | the same | B |
+| direct, both ALM, 5.5 mW | push g, the same, over resamples of sessions | 0.000 (0.000 to 0.366) | 000363 late light | `reports/bio/engine/map_late_d259.md`, D-259 | B |
+| direct, left ALM, 5.5 mW | push g, the same | 0.000 (0.000 to 0.396) | 000363 late light | the same | B |
+| direct, right ALM, 5.5 mW | push g, the same | 0.187 (0.000 to 1.070) | 000363 late light | the same | B |
+| direct, SC043's light with no opsin, 5.5 mW | push g, its own pull over all its light trials | 0.000 | 000363 late light | the same, `reports/bio/d259/prediction.md` | B |
+| direct, both ALM, 5.5 mW | reset point and rate g per second, D-259's secondary | -0.400 (-2.523 to +1.526), g 4.36 (0.05 to 200.00) | 000363 late light | `map_late_d259.md`, D-259 | B |
+| direct, left ALM, 5.5 mW | reset point and rate g per second, D-259's secondary | -0.640 (-2.441 to +0.863), g 9.82 (2.34 to 200.00) | 000363 late light | the same | B |
+| direct, right ALM, 5.5 mW | reset point and rate g per second, D-259's secondary | -0.762 (-2.395 to +0.653), g 25.54 (5.84 to 200.00) | 000363 late light | the same | B |
 | direct, 000363, 5.5 mW | displacement 100 ms after light off, right and left instructed: left ALM, right ALM, both | -0.078 and -0.031, -0.376 and -0.257, -0.711 and -0.054 | 000363 early light | `reports/bio/map2024/light_off_displacement.md`, D-206 | B |
 | direct, 000363, 5.5 mW | constant force per site that reproduces that displacement on the toy twins, toward the left lick: left ALM, right ALM, both, retired by D-258 | -0.52, -1.61, -2.51 | 000363 early light | `reports/toy/runs/toy_v3_map_push.json.gz`, D-206 | D |
 | direct, both ALM, 13.7 mW | reset point and rate g per second, right-instructed and left-instructed beside, D-259's secondary | -0.159 (-0.648 to +0.276), g 200.00 (5.84 to 200.00), sides -0.177 and -0.141 | Chen 2021 | `reset_points_d258.md`, D-258 | B |
@@ -329,9 +337,11 @@ transient may be the light's unknown ramp (T-M02).
 | timing | the random-delay task's thirteen delays | 0.3 to 5.0 s | Inagaki 2019 | `reports/bio/exploratory_delay_errors.md`, T-I17 | B |
 | timing | sample's start to the delay, and the delay | 0.85 s and 2.0 s | Finkelstein 2021 | `reading.FINKELSTEIN_SAMPLE_S`, T-F02 | B |
 | timing | sample and delay | 0.65 s and 1.2 s | 000363 | `reading.MAP_SAMPLE_S`, `MAP_DELAY_S` | B |
+| timing | sample and delay | 0.65 s and 1.2 s | 000363 late light | the same | B |
 | light | Inagaki's early-delay light: from the delay's start, full power then a ramp | 0.6 s and 0.4 s | Inagaki 2019 | the label's tokens, D-38, T-I29 | C |
 | light | Chen's light off, per trial | from the laser trace | Chen 2021 | `chen.light_off` | B |
 | light | 000363's early light, from the delay's start, its ramp unknown | 0.5 s | 000363 | D-203, T-M02 | B |
+| light | 000363's late light, from the delay's start, onset and time on, the medians of the fit half's light events, its ramp unknown and set at 0 | 0.700 s and 0.500 s | 000363 late light | `reports/bio/engine/map_late_d259.md`, D-259 | B |
 | read | the side, at the hill | the unstable point, -0.257 | Chen 2021 | the cross-lab spec's rulings | B |
 | read | the time the side is read, after the go cue, median over sessions of the first lick on plain trials | 0.284 s, ranging 0.116 to 0.537 s over the twins' sessions | Finkelstein 2021 | `reports/toy/toy_finkelstein_sweep.md`, D-174 | B |
 
@@ -367,22 +377,27 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `noise.inagaki2019` | `{"record": "reports/bio/runs/nuisance_table.json.gz", "median": 1.66}` | B | noise, Inagaki 2019 |
 | `noise.finkelstein2021` | `{"record": "reports/bio/finkelstein_fit/runs/finkelstein_fit.json.gz", "median": 0.80}` | B | noise, Finkelstein 2021 |
 | `noise.map2024` | `{"record": "reports/bio/runs/map2024_nuisance.json.gz", "median": 1.29}` | B | noise, 000363 |
+| `noise.map2024_late` | `{"record": "reports/bio/runs/map2024_nuisance_late.json.gz", "median": 1.65}` | B | noise, 000363 late light |
 | `noise.factor` | `0.453` | C | noise, the behavioural sigma, the factor on each session's read sigma at which the ball's error curve fits Inagaki's (D-247, D-253) |
 | `lapse.chen2021` | `{"right_far_left": 0.122, "left_far_right": 0.127}` | B | readout, a sensitivity, the two lapse rates, Chen 2021 (D-214, D-253) |
 | `lapse.inagaki2019` | `{"right_far_left": 0.124, "left_far_right": 0.109}` | B | readout, a sensitivity, the two lapse rates, Inagaki 2019 (D-214, D-253) |
 | `lapse.finkelstein2021` | `{"right_far_left": 0.122, "left_far_right": 0.127}` | B | the same, Chen 2021, borrowed for Finkelstein 2021, which has none of its own (D-253) |
+| `lapse.map2024_late` | `{"right_far_left": 0.122, "left_far_right": 0.127}` | B | the same, Chen 2021, borrowed for 000363's late light, which has none of its own (D-259) |
 | `timing.chen2021` | `{"sample": 1.3, "delay": 1.7}` | B | timing, Chen 2021 |
 | `timing.inagaki2019` | `{"sample": 1.15, "delay": 2.0}` | B | timing, Inagaki 2019 |
 | `timing.finkelstein2021` | `{"sample": 0.85, "delay": 2.0}` | B | timing, Finkelstein 2021 |
 | `timing.map2024` | `{"sample": 0.65, "delay": 1.2}` | B | timing, 000363 |
+| `timing.map2024_late` | `{"sample": 0.65, "delay": 1.2}` | B | timing, 000363 late light |
 | `timing.inagaki2019.random_delays` | `[0.3, 0.5, 0.6, 0.7, 0.9, 1.2, 1.8, 2.0, 2.4, 3.2, 3.6, 4.0, 5.0]` | B | timing, the random-delay task's thirteen delays |
 | `read.latency.finkelstein2021` | `0.284` | B | read, the time the side is read after the go cue |
 | `read.latency.chen2021` | `0.0` | rule | read at the go cue, as the cross-lab spec reads it |
 | `read.latency.inagaki2019` | `0.0` | rule | the same |
 | `read.latency.map2024` | `0.0` | rule | the same |
+| `read.latency.map2024_late` | `0.0` | rule | the same |
 | `light.inagaki2019` | `{"onset": 0.0, "full": 0.6, "ramp": 0.4}` | C | light, Inagaki's early-delay light |
 | `light.map2024` | `{"onset": 0.0, "full": 0.5, "ramp": 0.0}` | B | light, 000363's early light |
 | `light.chen2021` | `{"onset": 0.004, "full": 0.610, "ramp": 0.154}` | B | light, Chen's light from the laser trace, the fit half's medians (rule C6, D-258) |
+| `light.map2024_late` | `{"onset": 0.700, "full": 0.500, "ramp": 0.0}` | B | light, 000363's late light, the fit half's medians (D-259) |
 | `direct.chen2021.both.13.7` | `{"form": "pull to zero", "g": 0.625}` | B | direct, push g, a pull toward the middle, stable point starts, D-259, D-261 |
 | `direct.chen2021.left.4.4` | `{"form": "pull to zero", "g": 1.592}` | B | direct, push g, a pull toward the middle, stable point starts, D-259, D-261 |
 | `direct.chen2021.right.4.4` | `{"form": "pull to zero", "g": 1.176}` | B | direct, push g, a pull toward the middle, stable point starts, D-259, D-261 |
@@ -392,6 +407,10 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `direct.map2024.right.5.5` | `{"form": "pull to zero", "g": 0.000}` | B | direct, push g, a pull toward the middle, stable point starts, D-259, D-261 |
 | `direct.map2024.both.5.5` | `{"form": "pull to zero", "g": 0.130}` | B | direct, push g, a pull toward the middle, stable point starts, D-259, D-261 |
 | `direct.map2024.no_opsin.5.5` | `{"form": "pull to zero", "g": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
+| `direct.map2024_late.left.5.5` | `{"form": "pull to zero", "g": 0.000}` | B | direct, push g, 000363 late light, D-259 |
+| `direct.map2024_late.right.5.5` | `{"form": "pull to zero", "g": 0.187}` | B | the same |
+| `direct.map2024_late.both.5.5` | `{"form": "pull to zero", "g": 0.000}` | B | the same |
+| `direct.map2024_late.no_opsin.5.5` | `{"form": "pull to zero", "g": 0.000}` | B | direct, SC043's own pull, 000363 late light, D-259 |
 | `gate.ratio` | `0.1` | D | gate, gain schedule |
 | `input.finkelstein2021.right` | `{"push": -0.441, "pull": 1.357}` | B | input, signed push and pull from the stable points |
 | `input.pulse` | `0.4` | B | input, onsets and pulse length |
