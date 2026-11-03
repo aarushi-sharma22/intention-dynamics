@@ -295,6 +295,9 @@ class CardInputs:
     manifest_files: int = 0
     #: The condition of each perturbed trial, for datasets that do not use site and power.
     condition_of: Callable[[Session], list[str]] | None = None
+    #: Each session's group, for a dataset streamed and not downloaded, whose source paths are
+    #: the repository's and not under data/raw/ (D-203).
+    groups: Mapping[str, str] | None = None
 
 
 def load_spec(path: Path) -> dict[str, Any]:
@@ -394,7 +397,11 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     spec, sessions = inputs.spec, inputs.sessions
     dataset, source_dir = spec["dataset"], spec["source_dir"]
     check_dictionary(spec, inputs.raw_fields)
-    groups = {s.sidecar.session_id: group_of(s, dataset, source_dir) for s in sessions}
+    groups = (
+        dict(inputs.groups)
+        if inputs.groups is not None
+        else {s.sidecar.session_id: group_of(s, dataset, source_dir) for s in sessions}
+    )
     rows = [summarise(s, groups[s.sidecar.session_id], inputs.condition_of) for s in sessions]
     tn = spec.get("timing_names", TIMING_NAMES)
     unknown_def = spec.get("unknown_definition", "counts trials whose raw labels are empty.")
@@ -420,16 +427,27 @@ def build(inputs: CardInputs, out_md: Path, fig_dir: Path, link: Callable[[Path]
     experiment = " ".join(spec["experiment"].split()).format(**numbers)
 
     entry = inputs.registry_entry
+    if entry.get("date_downloaded") is None:  # streamed and not downloaded (D-203)
+        fetched = (
+            f"- Streamed and not downloaded, so no raw file is listed in `data/manifest.json` "
+            f"under `{dataset}/` (the registry's notes)."
+        )
+        sourced = "names its source file in the repository and the repository's SHA-256."
+    else:
+        fetched = (
+            f"- Downloaded {entry['date_downloaded']} by {entry['downloaded_by']}. "
+            f"{inputs.manifest_files} raw files are listed in `data/manifest.json` under "
+            f"`{dataset}/`."
+        )
+        sourced = f"names its raw source file under `{raw}` and that file's SHA-256."
     md: list[str] = [
         f"# Data card: {spec['title']}",
         "",
         f"- Citation: {entry['citation']}",
         f"- DOI: {entry['doi']}. Licence: {entry['licence']} ({entry['licence_url']}).",
-        f"- Downloaded {entry['date_downloaded']} by {entry['downloaded_by']}. "
-        f"{inputs.manifest_files} raw files are listed in `data/manifest.json` under `{dataset}/`.",
+        fetched,
         f"- Built by `scripts/bio/build_data_cards.py {dataset}` from the {len(sessions)} "
-        f"processed sessions in `{processed}`. Each processed session's sidecar names its raw "
-        f"source file under `{raw}` and that file's SHA-256.",
+        f"processed sessions in `{processed}`. Each processed session's sidecar {sourced}",
         "- Every number below comes from those files unless its sentence names another file. "
         "Derived quantities give their formula.",
         "",

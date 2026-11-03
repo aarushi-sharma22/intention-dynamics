@@ -236,6 +236,35 @@ def finkelstein_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str,
     return np.flatnonzero(~out).astype(np.int64), removed
 
 
+#: The MAP's trial, DANDI 000363 (D-203): the delay is 1.2 s in every source and file read, and the
+#: sample is 0.65 s, from the delay's start less the sample's on every undisturbed correct or
+#: incorrect trial of the scouted session, the first loaded, before R was read. The nuisance table
+#: reports each session's own sample length beside it.
+MAP_DELAY_S = 1.2
+MAP_SAMPLE_S = 0.65
+
+
+def map_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
+    """The MAP's undisturbed trials that R reads, and the count each step removes in order: the
+    silenced trials, outcomes other than correct or incorrect, which leaves out the score half
+    locked at load (D-204), the delay, decision 5's 40 units recording per trial, and an unknown
+    side or go cue."""
+    t = session.trials
+    steps = {
+        "silenced": t["perturbed"].astype(bool),
+        "not behaved": ~np.isin(t["outcome"], ["correct", "incorrect"]),
+        "delay": ~(np.abs(t["delay_length_s"] - MAP_DELAY_S) <= DELAY_TOLERANCE_S),
+        "decision 5": t["units_recording"] < MIN_UNITS,
+        "side or go cue": (t["lick_side_instructed"] == "unknown") | ~np.isfinite(t["t_go"]),
+    }
+    out = np.zeros(len(t), dtype=bool)
+    removed = {}
+    for name, mask in steps.items():
+        removed[name] = int((mask & ~out).sum())
+        out |= mask
+    return np.flatnonzero(~out).astype(np.int64), removed
+
+
 def inagaki_rows(session: Session) -> tuple[npt.NDArray[np.int64], dict[str, int]]:
     """Inagaki's undisturbed trials that R reads: the analysis set's correct and incorrect
     trials (``analysis_set``), with the count each of its steps removes."""

@@ -16,6 +16,12 @@ The Finkelstein lock does the same for Finkelstein 2021 (D-188, `prereg/bio_phas
 section 5). Its list file names every distractor trial of every ALM session, split by instructed
 side and trial type with the same rules, every trial of S5 in the fit half by rule (D-172), and
 its hash is recorded in D-188 of docs/decisions.md.
+
+The v3 lock does the same for the Mesoscale Activity Map, DANDI 000363 (D-203). Its list file names
+every trial of every session, silenced and undisturbed, split by session, instructed side and site
+with the same rules, the undisturbed trials as their own site, every trial of the scouted session
+in the fit half by rule, so that every score-half outcome is locked (D-200). It is built from the
+streamed trials tables, and its hash is recorded in D-204 of docs/decisions.md.
 """
 
 from __future__ import annotations
@@ -58,9 +64,15 @@ FINKELSTEIN_FIT_ONLY = ("sub-353936_ses-20170617",)  # S5, whose outcomes the sc
 FINKELSTEIN_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
 _FINKELSTEIN_RECORDED = re.compile(r"^\| D-188 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
 _AREA = re.compile(r"Recorded area: ([^.]*)\.")
+#: The v3 lock: every trial of every MAP session, split by instructed side and site (D-203).
+MAP_LIST_FILE = REPO_ROOT / "prereg" / "bio_phase1_v3_map_heldout.tsv"
+MAP_DATASETS = ("map2024",)
+MAP_CONDITION = "perturbation_site"
+MAP_RECORD_FILE = REPO_ROOT / "docs" / "decisions.md"
+_MAP_RECORDED = re.compile(r"^\| D-204 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", re.MULTILINE)
 #: Datasets blinded at load, whose processed files hold no listed trial's outcome (CH2, FK2), so
 #: the score half's outcomes are read from the raw files.
-BLINDED_AT_LOAD = ("chen2021", "finkelstein2021")
+BLINDED_AT_LOAD = ("chen2021", "finkelstein2021", "map2024")
 
 
 class LockError(Exception):
@@ -89,10 +101,19 @@ def recorded_finkelstein_sha256() -> str | None:
     return found.group(1) if found else None
 
 
+def recorded_map_sha256() -> str | None:
+    """The v3 MAP list file's hash as D-204 records it, or None."""
+    found = _MAP_RECORDED.search(MAP_RECORD_FILE.read_text(encoding="utf-8"))
+    return found.group(1) if found else None
+
+
 def _checked_rows(dataset: str = "") -> list[tuple[str, str, int, str]]:
     """The rows of the list file that covers ``dataset``, v2's for Chen, Finkelstein's for
-    Finkelstein and v1's otherwise, after checking its hash against the hash recorded for it."""
-    if dataset in V2_DATASETS:
+    Finkelstein, v3's for the MAP and v1's otherwise, after checking its hash against the hash
+    recorded for it."""
+    if dataset in MAP_DATASETS:
+        list_file, record, recorded = MAP_LIST_FILE, MAP_RECORD_FILE, recorded_map_sha256()
+    elif dataset in V2_DATASETS:
         list_file, record, recorded = V2_LIST_FILE, V2_RECORD_FILE, recorded_v2_sha256()
     elif dataset in FINKELSTEIN_DATASETS:
         list_file, record = FINKELSTEIN_LIST_FILE, FINKELSTEIN_RECORD_FILE
@@ -120,12 +141,18 @@ def listed(dataset: str, session_id: str) -> dict[int, str]:
 
 
 def mask(session: Session) -> Session:
-    """The session with every listed trial's outcome fields replaced by ``locked``."""
+    """The session with every listed trial's outcome fields replaced by ``locked``. The v3 MAP
+    list names every trial, so there the score half's trials and every silenced trial are
+    locked, and the fit half's undisturbed trials keep their outcomes (D-200, D-204)."""
     halves = listed(session.sidecar.dataset, session.sidecar.session_id)
     if not halves:
         return session
     trials = session.trials
-    rows = np.isin(trials["trial_id"], np.fromiter(halves, dtype=np.int64))
+    if session.sidecar.dataset in MAP_DATASETS:
+        score = np.fromiter((t for t, h in halves.items() if h == "score"), dtype=np.int64)
+        rows = np.isin(trials["trial_id"], score) | np.asarray(trials["perturbed"], dtype=bool)
+    else:
+        rows = np.isin(trials["trial_id"], np.fromiter(halves, dtype=np.int64))
     dtype = [
         (name, f"<U{max(trials.dtype[name].itemsize // 4, len(LOCKED))}")
         if name in OUTCOME_FIELDS
@@ -148,6 +175,11 @@ def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]
 
     halves = listed(dataset, session_id)
     session = _read_unmasked(PROCESSED_ROOT / dataset / f"{session_id}.npz")
+    if dataset in MAP_DATASETS:
+        from intention.bio.data import map2024  # noqa: PLC0415
+
+        score = [t for t, h in halves.items() if h == "score"]
+        return map2024.unblinded_outcomes(session.sidecar.source_files[0].path, score)
     if dataset in BLINDED_AT_LOAD:
         # both loaders import format, which imports this module
         from intention.bio.data import chen2021, finkelstein2021  # noqa: PLC0415
@@ -252,3 +284,23 @@ def write_finkelstein_list(processed_root: Path = PROCESSED_ROOT, out: Path | No
     (FK2)."""
     sessions = _sessions(FINKELSTEIN_DATASETS, processed_root)
     return _write_rows(finkelstein_rows_of(sessions), out or FINKELSTEIN_LIST_FILE)
+
+
+def map_rows_of(
+    sessions: Iterable[tuple[str, np.ndarray]],
+) -> Iterator[tuple[str, str, int, str]]:
+    """The v3 MAP list file's rows: every trial of every session, split by instructed side and
+    site, the undisturbed trials as the site ``none``, every trial of the scouted session in the
+    fit half (D-203). ``sessions`` gives each session's id and its trials as
+    ``map2024.lock_trials`` reads them, with no outcome field."""
+    from intention.bio.data import map2024  # noqa: PLC0415
+
+    for session_id, trials in sessions:
+        for trial, half in split(map2024.DATASET, session_id, trials, MAP_CONDITION).items():
+            fit_only = session_id in map2024.FIT_ONLY
+            yield map2024.DATASET, session_id, trial, "fit" if fit_only else half
+
+
+def write_map_list(sessions: Iterable[tuple[str, np.ndarray]], out: Path | None = None) -> str:
+    """Write the v3 MAP list file from the streamed trials tables and return its SHA-256."""
+    return _write_rows(map_rows_of(sessions), out or MAP_LIST_FILE)

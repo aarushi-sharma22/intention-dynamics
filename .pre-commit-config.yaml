@@ -16,7 +16,7 @@ repos:
         # 10 MB limit is checked by tests/bio/test_bio_progress_page.py. The held-out lists are
         # text whose format each preregistration's section 5 fixes, and Finkelstein's runs past
         # 1 MB (D-188), so their hash, not this limit, guards them.
-        exclude: ^reports/progress/|^prereg/bio_phase1(_v2|_finkelstein)?_heldout\.tsv$
+        exclude: ^reports/progress/|^prereg/bio_phase1(_v2|_finkelstein|_v3_map)?_heldout\.tsv$
       - id: detect-private-key
       - id: no-commit-to-branch
         args: ["--branch", "main"]

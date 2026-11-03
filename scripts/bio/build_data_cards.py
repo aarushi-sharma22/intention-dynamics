@@ -10,6 +10,7 @@ Every raw file it reads is verified against data/manifest.json first.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import re
@@ -23,7 +24,7 @@ import h5py
 import numpy as np
 import numpy.typing as npt
 
-from intention.bio.data import chen2021, finkelstein2021, inagaki2019, li2016
+from intention.bio.data import chen2021, finkelstein2021, inagaki2019, li2016, lock, map2024
 from intention.bio.data.format import Session, read_session
 from intention.bio.data.registry import (
     MANIFEST_PATH,
@@ -1024,11 +1025,291 @@ def finkelstein_inputs(spec: dict[str, Any], sessions: list[Session], args: Any)
     }
 
 
+# --- the MAP, DANDI 000363, streamed (D-203) -------------------------------------------------
+
+MAP_RECORDS = REPO_ROOT / "reports" / "bio" / "map2024"
+MAP_FIELDS = CARDS / "runs" / "map2024_raw_fields.json.gz"
+MAP_NUISANCE = REPO_ROOT / "reports" / "bio" / "runs" / "map2024_nuisance.json.gz"
+#: Each mouse's line where it is not VGAT-ChR2-EYFP, from the Cell paper's Table 1 as the scouting
+#: note read it (`docs/bio/scouting_chen2024_map.md`, Traps). The files store no genotype.
+MAP_LINES = {
+    "SC043": "C57BL/6, no opsin",
+    "SC045": "Emx1-Cre x GtACR1",
+    "SC013": "Sst-Cre x Ai32",
+}
+MAP_DEFAULT_LINE = "VGAT-ChR2-EYFP"
+MAP_SHAM = "SC043"
+
+
+def _gz(path: Path) -> Any:
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def map_files() -> list[dict[str, Any]]:
+    """Every file of the lock's record with its protocol and ALM units from the estimate."""
+    lock_files = _gz(MAP_RECORDS / "lock_build.json.gz")["files"]
+    estimate = {r["session"]: r for r in _gz(MAP_RECORDS / "spike_estimate.json.gz")["files"]}
+    return [
+        f | {k: v for k, v in estimate[f["session"]].items() if k != "path"} for f in lock_files
+    ]
+
+
+def map_line(subject: str) -> str:
+    return MAP_LINES.get(subject, MAP_DEFAULT_LINE)
+
+
+def map_protocol(session: Session) -> str:
+    found = re.search(r"Light protocol: (\w+)\.", session.sidecar.notes)
+    return found.group(1) if found else "unknown"
+
+
+def map_blinding_section(sessions: list[Session]) -> tuple[str, str]:
+    t = [s.trials for s in sessions]
+    silenced = sum(int(x["perturbed"].sum()) for x in t)
+    locked = sum(int((x["outcome"] == lock.LOCKED).sum()) for x in t)
+    total = sum(len(x) for x in t)
+    body = (
+        "The MAP is v3's main dataset (D-203), so it is blinded at load. The v3 list names every "
+        "trial of all 174 files, split by session, instructed side and site, the undisturbed "
+        "trials as the site none, with the scouted session all in the fit half, and its hash is "
+        "recorded in D-204. The loader reads the outcome and early-lick columns at the fit half's "
+        "undisturbed rows alone and writes every score-half trial and every silenced trial "
+        f"locked (M2). Of the {total:,} trials of these {len(sessions)} sessions, {silenced:,} are "
+        f"silenced and {locked:,} read locked, so the fit half's undisturbed outcomes, which the "
+        "instrument trains on, are the only outcomes the processed files hold. This card reads "
+        "no other outcome."
+    )
+    return "Blinding", body
+
+
+def map_protocols_section(files: list[dict[str, Any]]) -> tuple[str, str]:
+    rows = []
+    for name in ("early", "late", "none"):
+        mine = [f for f in files if f["protocol"] == name]
+        light = [f["light"] for f in mine]
+        share = [100 * f["light"] / f["trials"] for f in mine if f["light"]]
+        rows.append(
+            [
+                name,
+                len(mine),
+                len({f["subject"] for f in mine}),
+                f"{sum(light):,}",
+                f"{np.median(light):g}, {min(light)} to {max(light)}" if any(light) else "none",
+                f"{np.median(share):.1f}%, {min(share):.1f}% to {max(share):.1f}%"
+                if share
+                else "none",
+            ]
+        )
+    body = (
+        "Every file of the dandiset, from the trials tables streamed for the lock and the light "
+        "events and go cues streamed for the estimate (D-204, "
+        "`reports/bio/map2024/spike_estimate.md`). A file's protocol is early when its light "
+        "comes on 1.2 s before the go cue, at the delay's start, and late when it comes on 0.5 s "
+        "before. The two are registered as separate conditions and never pooled (D-203): the "
+        "early sessions are the primary set for Claims A and C, and the late sessions the set "
+        "for the late-push flip share. Only the early sessions are processed here.\n\n"
+        + datacard.markdown_table(
+            ["protocol", "files", "mice", "light trials", "a file, median and range", "share"],
+            rows,
+        )
+    )
+    return "The two light protocols", body
+
+
+def map_lines_section(files: list[dict[str, Any]]) -> tuple[str, str]:
+    by: dict[str, list[dict[str, Any]]] = {}
+    for f in files:
+        by.setdefault(f["subject"], []).append(f)
+    rows = []
+    for subject in sorted(by):
+        mine = by[subject]
+        kinds = Counter(f["protocol"] for f in mine)
+        rows.append(
+            [
+                subject,
+                map_line(subject),
+                len(mine),
+                ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())),
+                f"{sum(f['light'] for f in mine):,}",
+            ]
+        )
+    sham = by.get(MAP_SHAM, [])
+    body = (
+        "The files store no genotype. Each mouse's line comes from the Cell paper's Table 1 as "
+        "the scouting note read it, VGAT-ChR2-EYFP unless named. "
+        f"{MAP_SHAM} carries no opsin, so its {sum(f['light'] for f in sham):,} light trials in "
+        f"{len(sham)} files are light without silencing. It is a registered control: the "
+        "engine's fitted push on its light trials must span zero, or the push model reads light "
+        "and not silencing (D-203). SC013's Sst-Cre x Ai32 and SC045's Emx1-Cre x GtACR1 silence "
+        "ALM through other cells than the VGAT-ChR2-EYFP mice do.\n\n"
+        + datacard.markdown_table(["mouse", "line", "files", "protocol", "light trials"], rows)
+    )
+    return "Mice, lines and the no-opsin control", body
+
+
+def map_alm_section(files: list[dict[str, Any]]) -> tuple[str, str]:
+    early = [f for f in files if f["protocol"] == "early"]
+    alm = np.array([f["alm_units"] for f in early])
+    probe = np.array([f["probe_units"] for f in early])
+    body = (
+        "ALM is motor cortex (D-203): a good unit by the paper's classifier, on a probe whose "
+        "electrode group targets left or right ALM, with an atlas label in the secondary motor "
+        "area (loader decision M6). Both hemispheres' ALM units are used together, as Chen's "
+        f"instrument used them. Over the {len(early)} early-light sessions a session holds "
+        f"{int(np.median(alm))} ALM units at the median, {alm.min()} to {alm.max()}, "
+        f"{int((alm == 0).sum())} with none and {int((alm < reading.MIN_UNITS).sum())} under "
+        f"decision 5's {reading.MIN_UNITS}. Every good unit on the ALM probes, the section 10 "
+        f"sensitivity's set, numbers {int(np.median(probe))} at the median, {probe.min()} to "
+        f"{probe.max()}, most of the rest in orbital cortex below ALM."
+    )
+    return "ALM units", body
+
+
+def map_stated_section(files: list[dict[str, Any]], sessions: list[Session]) -> tuple[str, str]:
+    light = [f for f in files if f["light"]]
+    early = [f for f in files if f["protocol"] == "early"]
+    late = [f for f in files if f["protocol"] == "late"]
+
+    def share(group: list[dict[str, Any]]) -> str:
+        s = [100 * f["light"] / f["trials"] for f in group]
+        return f"{np.median(s):.1f}%"
+
+    powers = sorted(
+        {float(p) for s in sessions for p in s.trials["perturbation_power"] if np.isfinite(p)}
+    )
+    alm = [f["alm_units"] for f in early]
+    rows = [
+        [
+            "sessions",
+            '173, "69,943 good units recorded across 173 behavioral sessions" (S3, S4)',
+            f"{len(files)} files from {len({f['subject'] for f in files})} mice, the extra one "
+            "SC017's of 16 February 2019, which S3's Table 2 does not list",
+        ],
+        [
+            "units a session",
+            "median 393 good units over all areas (S3), 376 (S4)",
+            f"not counted over all areas. ALM units in the {len(early)} early-light sessions: "
+            f"median {int(np.median(alm))}, {min(alm)} to {max(alm)}",
+        ],
+        [
+            "light timing",
+            '"late (final 0.5 s, N = 17) in the delay epoch" (S3)',
+            f"late in {len(late)} files of {len({f['subject'] for f in late})} mice, early, from "
+            f"the delay's start, in {len(early)} files of "
+            f"{len({f['subject'] for f in early})} mice, no light in "
+            f"{len(files) - len(light)} files",
+        ],
+        [
+            "share of trials with light",
+            '"typically 25%" (S3)',
+            f"median file {share(late)} late and {share(early)} early",
+        ],
+        [
+            "power",
+            "5 mW per hemisphere (S3)",
+            f"{', '.join(f'{p:g}' for p in powers)} mW on every light trial of the processed "
+            "sessions, one number stored per trial",
+        ],
+        ["licence", "CC0 (S1)", "CC0 1.0 on version 0.230822.0128 (S1)"],
+    ]
+    body = (
+        "What the Cell paper (S3) and its preprint (S4) state, beside what the files show, as the "
+        "scouting note gave it (`docs/bio/scouting_chen2024_map.md`), the found column computed "
+        "here from the lock's and the estimate's records and the processed sessions.\n\n"
+        + datacard.markdown_table(["item", "stated", "found"], rows)
+    )
+    return "Stated against found", body
+
+
+def map_r_section(nuisance: dict[str, Any]) -> tuple[str, str]:
+    rows, rs = [], []
+    for r in nuisance["sessions"]:
+        if "R" in r:
+            rs.append(r["R"])
+        rows.append(
+            [
+                r["session"],
+                r["subject"],
+                r.get("trials", 0),
+                "none" if r.get("units_recording") is None else f"{r['units_recording']:g}",
+                "none" if "R" not in r else f"{r['R']:.3g}",
+                "none" if r.get("sigma") is None else f"{r['sigma']:.3g}",
+                "none" if r.get("ratio") is None else f"{r['ratio']:.3g}",
+                r.get("failure", ""),
+            ]
+        )
+    body = (
+        "The reading error R and sigma of the tuned decode on each early-light session's fit-half "
+        "undisturbed correct and incorrect trials at the 1.2 s delay with at least 40 units "
+        f"recording, cut {nuisance['span_s']:.2f} s back from the go cue, computed as the v2 "
+        "nuisance table computes Chen's (`reports/bio/map2024_nuisance.md`, "
+        f"`intention.bio.fit.reading`). R runs from {min(rs):.3g} to {max(rs):.3g}, median "
+        f"{np.median(rs):.3g}.\n\n"
+        + datacard.markdown_table(
+            ["session", "mouse", "trials", "units recording", "R", "sigma", "ratio", "failure"],
+            rows,
+        )
+    )
+    return "The reading error R", body
+
+
+def map_inputs(spec: dict[str, Any], sessions: list[Session], args: Any) -> dict[str, Any]:
+    raw = [map2024.RawField(**f) for f in _gz(MAP_FIELDS)["fields"]]
+    files = map_files()
+    nuisance = _gz(MAP_NUISANCE)
+    r_of = {r["session"]: r for r in nuisance["sessions"]}
+    regular: list[float] = []
+    for s in sessions:
+        t = s.trials
+        keep = ~t["perturbed"] & np.isin(t["outcome"], datacard.REGULAR)
+        keep &= np.isfinite(t["delay_length_s"])
+        regular += t["delay_length_s"][keep].tolist()
+    groups = {}
+    for s in sessions:
+        folder = s.sidecar.source_files[0].path.split("/")[0]
+        groups[s.sidecar.session_id] = folder
+    locked = sum(int((s.trials["outcome"] == lock.LOCKED).sum()) for s in sessions)
+    return {
+        "raw_fields": raw,
+        "groups": groups,
+        "extra_columns": {
+            "mouse": {s.sidecar.session_id: s.sidecar.subject_id for s in sessions},
+            "line": {s.sidecar.session_id: map_line(s.sidecar.subject_id) for s in sessions},
+            "protocol": {s.sidecar.session_id: map_protocol(s) for s in sessions},
+            "units left / right": {
+                s.sidecar.session_id: " / ".join(
+                    str(int((s.units["hemisphere"] == h).sum())) for h in ("left", "right")
+                )
+                for s in sessions
+            },
+            "R": {sid: "none" if "R" not in r else f"{r['R']:.3g}" for sid, r in r_of.items()},
+        },
+        "extra_sections": [
+            map_blinding_section(sessions),
+            map_protocols_section(files),
+            map_lines_section(files),
+            map_alm_section(files),
+            map_stated_section(files, sessions),
+            map_r_section(nuisance),
+        ],
+        "prose": {
+            "delays": ", ".join(f"{v:g}" for v in sorted({round(x, 2) for x in regular})) + " s",
+            "n_files": str(len(files)),
+            "n_mice_all": str(len({f["subject"] for f in files})),
+            "n_early": str(sum(f["protocol"] == "early" for f in files)),
+            "n_late": str(sum(f["protocol"] == "late" for f in files)),
+            "locked": f"{locked:,}",
+        },
+    }
+
+
 HOOKS = {
     "chen2021": chen_inputs,
     "finkelstein2021": finkelstein_inputs,
     "inagaki2019": inagaki_inputs,
     "li2016": li_inputs,
+    "map2024": map_inputs,
 }
 
 
