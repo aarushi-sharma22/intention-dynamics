@@ -36,18 +36,18 @@ SC043, 2 sessions: its own pull g 0.000 (0.000 to 0.361), which spans zero (D-20
 
 A stated limit (D-262): the twins' recorded cells on the silenced side or sides are held at 10% of their rate under the light, so the twins' decode collapses toward the middle under the light where the mice's does not. The read gives g of left 2.211, right 1.857, both 1.961 on the twins, whose truth is near zero, against near zero on the mice. W and W' carry the twins' collapse, not the mice's.
 
-## The prediction, at 682f33f
+## The prediction, at 29d73cc
 
-W and W' from `width`, the first run's beside.
+W and W' from `width_read`, the first run's beside.
 
 | site, instructed side | trials | g | predicted wrong-lick share | 95% interval | width | W | W' | W and W', first run | no push | the secondary |
 |---|---|---|---|---|---|---|---|---|---|---|
-| both, right | 458 | 0.000 | 16.5% | 14.9% to 18.4% | 3.5 points | 1.5 points | 1.1 points | none and none | 16.5% | 36.1% |
-| both, left | 436 | 0.000 | 20.0% | 17.3% to 23.2% | 5.8 points | 4.9 points | 144.2 points | none and none | 20.0% | 24.0% |
+| both, right | 458 | 0.000 | 16.5% | 14.9% to 18.4% | 3.5 points | 0.4 points | 0.2 points | 1.5 points and 1.1 points | 16.5% | 36.1% |
+| both, left | 436 | 0.000 | 20.0% | 17.3% to 23.2% | 5.8 points | 139.0 points | 9.8 points | 4.9 points and 144.2 points | 20.0% | 24.0% |
 | both, pool | 894 | 0.000 | 18.2% | 16.1% to 20.8% | 4.7 points | none | none | none and none | 18.2% | 30.2% |
-| left, right | 494 | 0.000 | 16.5% | 14.9% to 18.5% | 3.6 points | 0.6 points | 0.4 points | none and none | 16.5% | 83.7% |
-| left, left | 450 | 0.000 | 19.4% | 17.0% to 22.7% | 5.7 points | 94.7 points | 54.7 points | none and none | 19.4% | 15.9% |
+| left, right | 494 | 0.000 | 16.5% | 14.9% to 18.5% | 3.6 points | 0.4 points | 0.2 points | 0.6 points and 0.4 points | 16.5% | 83.7% |
+| left, left | 450 | 0.000 | 19.4% | 17.0% to 22.7% | 5.7 points | 136.5 points | 12.4 points | 94.7 points and 54.7 points | 19.4% | 15.9% |
 | left, pool | 944 | 0.000 | 17.9% | 16.0% to 20.5% | 4.5 points | none | none | none and none | 17.9% | 51.4% |
-| right, right | 463 | 0.187 | 16.5% | 15.0% to 18.5% | 3.5 points | 0.8 points | 0.2 points | none and none | 16.5% | 87.1% |
-| right, left | 406 | 0.187 | 19.8% | 17.2% to 23.6% | 6.4 points | 6.1 points | 6.6 points | none and none | 19.4% | 13.0% |
+| right, right | 463 | 0.187 | 16.5% | 15.0% to 18.5% | 3.5 points | 4.6 points | 0.2 points | 0.8 points and 0.2 points | 16.5% | 87.1% |
+| right, left | 406 | 0.187 | 19.8% | 17.2% to 23.6% | 6.4 points | 4.4 points | 8.0 points | 6.1 points and 6.6 points | 19.4% | 13.0% |
 | right, pool | 869 | 0.187 | 18.1% | 16.1% to 20.8% | 4.7 points | none | none | none and none | 17.9% | 52.5% |

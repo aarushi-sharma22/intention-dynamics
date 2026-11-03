@@ -96,3 +96,7 @@ refitted after it.
 
 The late light's profile from the medians of the trials' light events, SC043's undisturbed rate from
 its own fit half, and the widths per site and instructed side.
+
+## Corrections before the score
+
+D-262: step 7's twins run with each ball at its session's read sigma, the twins' convention since D-205, the first run at the engine's behavioural sigma kept beside, with a stated limit, that the twins' decode collapses toward the middle under the light where the mice's does not, so W and W' carry the twins' collapse. D-263: the paragraph on why the reset-point form is not registered credits D-253's pull with 000363's early-light displacements, 6 of 6. Under D-253 those rows ran as D-206's constant force. The pull at D-261's g holds all 6 (`reports/bio/engine/rows_pull_d261.md`). The hill reading is confirmed: a cell's interval crosses the hill when the 95% interval of its mean plan position at the read contains the ridge at -0.257.
