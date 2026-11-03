@@ -329,15 +329,18 @@ def flips_at_lick(
     *,
     strength: float,
     gain_ratio: float = 1.0,
+    mini: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """``flips`` with each twin's side read at its session's lick latency (D-174), and with
-    ``gain_ratio`` the gate form's falling push gain (D-177), 1 being a constant gain."""
+    ``gain_ratio`` the gate form's falling push gain (D-177), 1 being a constant gain. ``mini``
+    gives a twin's Mini share by session (D-189, D-190), half a Full pulse when absent."""
     out: dict[str, Any] = {}
     for onset, at in ONSETS.items():
         full = strength * cfg.trial.cue_c0 * gain_at(gain_ratio, onset)
-        push = ss.Push(force={"left": MINI * full, "right": 0.0, "both": full})
         right = total = 0
         for twin in twins:
+            share = (mini or {}).get(twin.session, MINI)
+            push = ss.Push(force={"left": share * full, "right": 0.0, "both": full})
             c = counts[twin.session]
             n_full, n_mini = c[f"l_{onset}_Full"], c[f"l_{onset}_Mini"]
             if n_full + n_mini == 0:

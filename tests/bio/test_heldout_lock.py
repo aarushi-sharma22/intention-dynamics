@@ -1,5 +1,5 @@
-"""The held-out lock of the preregistration, section 5 (D-127), and the v2 lock for Chen
-(D-157), on the same pattern."""
+"""The held-out lock of the preregistration, section 5 (D-127), the v2 lock for Chen (D-157)
+and the Finkelstein lock (D-188), on the same pattern."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ import ast
 import re
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 import pytest
 
-from intention.bio.data import chen2021, lock
+from intention.bio.data import chen2021, finkelstein2021, lock
 from intention.bio.data.format import Session, read_session, write_session
 from intention.bio.score import heldout
 
@@ -183,7 +185,13 @@ def test_only_the_scoring_module_imports_listed_outcomes() -> None:
     allowed = {
         "listed_outcomes": {"bio/data/lock.py", "bio/score/heldout.py"},
         "_read_unmasked": {"bio/data/format.py", "bio/data/lock.py"},
-        "_unblinded_outcomes": {"bio/data/chen2021.py", "bio/data/lock.py"},
+        "_unblinded_outcomes": {
+            "bio/data/chen2021.py",
+            "bio/data/finkelstein2021.py",
+            "bio/data/lock.py",
+        },
+        "_read_outcomes": {"bio/data/finkelstein2021.py"},
+        "scouted_outcomes": {"bio/data/finkelstein2021.py"},
         "_outcomes_of": {"bio/data/chen2021.py"},
         "_trial_rows": {"bio/data/chen2021.py"},
     }
@@ -195,3 +203,155 @@ def test_only_the_scoring_module_imports_listed_outcomes() -> None:
         where = path.relative_to(root).as_posix()
         for name, places in allowed.items():
             assert where in places or not _uses(tree, name), f"{where} uses {name}"
+
+
+FINKELSTEIN_RECORD = (
+    "| D-188 | 2026-10-29 | The fixture's lock. Its SHA-256 is `{}`. | Aarushi | fixture |\n"
+)
+
+
+@pytest.fixture
+def locked_finkelstein(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    columns: dict[str, Any],
+    build: Callable[[dict[str, Any]], Session],
+) -> Path:
+    """The fixture session under the Finkelstein lock: its dataset counted as Finkelstein's and
+    blinded at load, a fixture list and a fixture decision log recording its hash, and v1's list
+    pointed at a missing file, so a read that consulted it would fail."""
+    processed = tmp_path / "processed"
+    (processed / "synthetic").mkdir(parents=True)
+    npz, _ = write_session(build(columns), processed / "synthetic")
+    list_file = tmp_path / "finkelstein_heldout.tsv"
+    _write_list(list_file, HALVES)
+    record = tmp_path / "decisions.md"
+    record.write_text(FINKELSTEIN_RECORD.format(lock.sha256(list_file)), encoding="utf-8")
+    monkeypatch.setattr(lock, "FINKELSTEIN_DATASETS", ("synthetic",))
+    monkeypatch.setattr(lock, "FINKELSTEIN_LIST_FILE", list_file)
+    monkeypatch.setattr(lock, "FINKELSTEIN_RECORD_FILE", record)
+    monkeypatch.setattr(lock, "PROCESSED_ROOT", processed)
+    monkeypatch.setattr(lock, "LIST_FILE", tmp_path / "absent.tsv")
+    return npz
+
+
+def test_finkelstein_listed_outcomes_are_refused(
+    locked_finkelstein: Path, columns: dict[str, Any]
+) -> None:
+    trials = read_session(locked_finkelstein).trials
+    stored = columns["trials"]
+    for i, trial in enumerate(trials["trial_id"].tolist()):
+        for field in lock.OUTCOME_FIELDS:
+            want = lock.LOCKED if trial in HALVES else stored[field][i]
+            assert trials[field][i] == want, (trial, field)
+
+
+def test_finkelstein_a_changed_list_is_refused(locked_finkelstein: Path) -> None:
+    _write_list(lock.FINKELSTEIN_LIST_FILE, {**HALVES, 3: "score"})
+    with pytest.raises(lock.LockError):
+        read_session(locked_finkelstein)
+
+
+def test_finkelstein_reads_the_score_half_from_its_raw_file(
+    locked_finkelstein: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    def raw(relative: str, trial_ids: list[int]) -> dict[int, tuple[str, str]]:
+        calls.append((relative, sorted(trial_ids)))
+        return {t: ("correct", "left") for t in trial_ids}
+
+    def refused(relative: str, trial_ids: list[int]) -> dict[int, tuple[str, str]]:
+        raise AssertionError("Chen's raw reader was called for Finkelstein")
+
+    monkeypatch.setattr(lock, "BLINDED_AT_LOAD", ("synthetic",))
+    monkeypatch.setattr(finkelstein2021, "_unblinded_outcomes", raw)
+    monkeypatch.setattr(chen2021, "_unblinded_outcomes", refused)
+    received = heldout.score_held_out("synthetic", "s1", lambda outcomes: outcomes)
+    score = sorted(t for t, h in HALVES.items() if h == "score")
+    assert calls == [("synthetic/s1.mat", score)]
+    assert sorted(received) == score
+
+
+def _stub(session_id: str, area: str, kinds: list[tuple[int, str, str, bool]]) -> Any:
+    trials = np.array(
+        kinds,
+        dtype=[
+            ("trial_id", "<i8"),
+            ("lick_side_instructed", "<U8"),
+            ("perturbation_label_raw", "<U16"),
+            ("perturbed", "?"),
+        ],
+    )
+    sidecar = SimpleNamespace(
+        dataset="finkelstein2021",
+        session_id=session_id,
+        notes=f"Recorded area: {area}. Other notes.",
+    )
+    return SimpleNamespace(sidecar=sidecar, trials=trials)
+
+
+def test_the_finkelstein_list_keeps_alm_distractor_trials_and_puts_s5_in_the_fit_half() -> None:
+    kinds = [
+        (1, "left", "", False),
+        (2, "left", "l_-0.8Full", True),
+        (3, "left", "l_-0.8Full", True),
+        (4, "right", "r_-1.6Mini", True),
+        (5, "right", "r_-1.6Mini", True),
+        (6, "right", "r_-2.5FullX2", False),
+    ]
+    sessions = [
+        _stub("sub-1_ses-20170101", "ALM left", kinds),
+        _stub("sub-2_ses-20170101", "vS1 left", kinds),
+        _stub(lock.FINKELSTEIN_FIT_ONLY[0], "ALM right", kinds),
+    ]
+    rows = list(lock.finkelstein_rows_of(sessions))
+    assert {s for _, s, _, _ in rows} == {"sub-1_ses-20170101", lock.FINKELSTEIN_FIT_ONLY[0]}
+    alm = {t: h for _, s, t, h in rows if s == "sub-1_ses-20170101"}
+    assert sorted(alm) == [2, 3, 4, 5]
+    assert sorted(alm.values()) == ["fit", "fit", "score", "score"]
+    assert {h for _, s, _, h in rows if s == lock.FINKELSTEIN_FIT_ONLY[0]} == {"fit"}
+
+
+def test_the_finkelstein_raw_reader_returns_only_the_trials_asked_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import h5py  # noqa: PLC0415
+
+    relative = "finkelstein2021/sub-1/sub-1_ses-20170101_behavior+ecephys+ogen.nwb"
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    with h5py.File(path, "w") as f:
+        t = f.create_group("intervals/trials")
+        t["id"] = np.array([10, 11, 12, 13])
+        t["trial_instruction"] = np.array([b"left", b"left", b"right", b"right"])
+        t["outcome"] = np.array([b"hit", b"miss", b"ignore", b"hit"])
+        t["early_lick"] = np.array([b"no early", b"no early", b"no early", b"early"])
+    monkeypatch.setattr(finkelstein2021, "require_verified", lambda *a, **k: None)
+    got = finkelstein2021._unblinded_outcomes(relative, [11, 13], raw_root=tmp_path)
+    assert got == {11: ("incorrect", "right"), 13: ("early_lick", "right")}
+    with pytest.raises(finkelstein2021.FinkelsteinError):
+        finkelstein2021._unblinded_outcomes(relative, [11, 99], raw_root=tmp_path)
+
+
+def test_the_finkelstein_list_file_hash_matches_d188() -> None:
+    text = (REPO / "docs" / "decisions.md").read_text(encoding="utf-8")
+    recorded = re.search(r"^\| D-188 \|[^\n]*?SHA-256 is `([0-9a-f]{64})`", text, re.MULTILINE)
+    assert recorded is not None, "D-188 records no SHA-256"
+    assert lock.sha256(REPO / "prereg" / "bio_phase1_finkelstein_heldout.tsv") == recorded.group(1)
+
+
+@pytest.mark.slow
+@pytest.mark.data("finkelstein2021")
+def test_the_finkelstein_list_is_rebuilt_with_its_recorded_hash(tmp_path: Path) -> None:
+    out = tmp_path / "finkelstein.tsv"
+    assert lock.write_finkelstein_list(out=out) == lock.recorded_finkelstein_sha256()
+
+
+def test_the_scouted_reader_refuses_every_session_but_s2_and_s5(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    relative = "finkelstein2021/sub-1/sub-1_ses-20170101_behavior+ecephys+ogen.nwb"
+    with pytest.raises(finkelstein2021.FinkelsteinError, match="scouted"):
+        finkelstein2021.scouted_outcomes("sub-1_ses-20170101", relative, [1], raw_root=tmp_path)
+    assert set(finkelstein2021.SCOUTED) == {"sub-365942_ses-20170724", "sub-353936_ses-20170617"}
