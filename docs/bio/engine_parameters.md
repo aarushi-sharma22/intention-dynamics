@@ -176,8 +176,8 @@ g is a phenomenological rate of the decoded collapse, read where the decode read
 population (D-259). Since D-259 the engine runs this one direct form on every site. The two rows
 D-259 added are 000363's late light, its profile and each site's pull with SC043's own, read on the
 late set's fit half in its steps 3 to 5 (`reports/bio/engine/map_late_d259.md`), and the late set
-enters the load list as a dataset of its own, map2024_late, the engine of row 6 of the prediction
-table.
+enters the engine's keys as a dataset of its own, map2024_late, the engine of row 6 of the
+prediction table.
 
 The reset-point form, adopted on two datasets (D-224, D-229) and run on every site by D-258, is
 kept in the record as D-259's secondary, reported beside the registered prediction and not
