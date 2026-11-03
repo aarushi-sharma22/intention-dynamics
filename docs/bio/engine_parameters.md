@@ -144,6 +144,16 @@ which flattens it, so it understates that precision. With a lapse rate at each e
 doubles, and about 12% of licks far from the hill on either side do not follow the position, the
 non-switch errors the decomposition proposes (D-196).
 
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| comparator | its form: the side the plan sits on at the go cue, read instantly | instant | Chen 2021, D-250's twins | `reports/toy/toy_comparator_control_d250.md` (D-250, D-254) | C |
+
+The comparator stays instant (D-254). On Chen and Inagaki a leaky integral of the decoded plan, tau
+0.35 s and 0.59 s, predicts the lick better than the position at the go cue, but on twins whose
+comparator is instant by construction it wins by more, 0.1955 against Chen's 0.0740 per trial,
+since one 50 ms bin at the go cue carries the decode's whole reading error (D-250). So the decode
+alone produces the win, and nothing measured asks for an integrating comparator.
+
 ## Direct perturbation (D-217)
 
 Form, adopted on two datasets (D-224, D-229): a pull toward a reset point, its location, its
