@@ -109,8 +109,11 @@ def test_a_direct_push_moves_the_ball_and_the_no_opsin_light_does_not() -> None:
     blank = run_trial(TrialSpec("map2024", "right", direct=Direct("no_opsin", 5.5)), 200,
                       seed=1, keep_paths=True)  # fmt: skip
     assert lit.paths is not None and dark.paths is not None and blank.paths is not None
-    col = 60  # 0.6 s, 100 ms after the light goes off
-    assert (lit.paths[:, col] - dark.paths[:, col]).mean() < -0.3
+    reset = Parameters.load().get("direct.map2024.both.5.5")["reset"]
+    col = 49  # 0.49 s, the light's last kept step at full power
+    lit_gap = abs(float(lit.paths[:, col].mean()) - reset)
+    dark_gap = abs(float(dark.paths[:, col].mean()) - reset)
+    assert lit_gap < dark_gap - 0.3
     assert np.allclose(blank.paths, dark.paths)
 
 
