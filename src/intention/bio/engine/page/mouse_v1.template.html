@@ -2,56 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bio engine, mouse v1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A goal in a mouse brain</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root {
   color-scheme: light;
-  --surface-0: #f4f4f2;
-  --surface-1: #fcfcfb;
-  --border: #dcdbd6;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
+  --surface-0: #f3f3f0;
+  --surface-1: #fbfbf9;
+  --surface-2: #ecebe6;
+  --border: #d9d8d2;
+  --text-primary: #111110;
+  --text-secondary: #4f4e4a;
   --text-muted: #7a7974;
   --right: #2a78d6;
   --left: #eb6834;
   --input: #1baf7a;
-  --direct: #52514e;
-  --land: #c9c8c2;
-  --land-edge: #9a9992;
+  --direct: #7a7974;
+  --land: #c8c7c0;
+  --land-line: #8f8e87;
+  --band-a: #e6e5df;
+  --band-b: #dcdbd4;
+  --band-go: #d2d1ca;
+  --light-spot: #7a7974;
+  --focus: #2a78d6;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-0: #121211;
-    --surface-1: #1a1a19;
+    --surface-0: #131312;
+    --surface-1: #1b1b1a;
+    --surface-2: #232321;
     --border: #3a3a37;
     --text-primary: #f0efec;
-    --text-secondary: #c3c2b7;
+    --text-secondary: #c3c2bb;
     --text-muted: #8f8e86;
     --right: #3987e5;
     --left: #d95926;
     --input: #199e70;
-    --direct: #c3c2b7;
-    --land: #4a4a46;
-    --land-edge: #6a6a64;
+    --direct: #a3a29b;
+    --land: #55554f;
+    --land-line: #8a8983;
+    --band-a: #262624;
+    --band-b: #2e2e2b;
+    --band-go: #383835;
+    --light-spot: #c3c2bb;
+    --focus: #3987e5;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-0: #121211;
-  --surface-1: #1a1a19;
+  --surface-0: #131312;
+  --surface-1: #1b1b1a;
+  --surface-2: #232321;
   --border: #3a3a37;
   --text-primary: #f0efec;
-  --text-secondary: #c3c2b7;
+  --text-secondary: #c3c2bb;
   --text-muted: #8f8e86;
   --right: #3987e5;
   --left: #d95926;
   --input: #199e70;
-  --direct: #c3c2b7;
-  --land: #4a4a46;
-  --land-edge: #6a6a64;
+  --direct: #a3a29b;
+  --land: #55554f;
+  --land-line: #8a8983;
+  --band-a: #262624;
+  --band-b: #2e2e2b;
+  --band-go: #383835;
+  --light-spot: #c3c2bb;
+  --focus: #3987e5;
 }
 * { box-sizing: border-box }
 body {
@@ -60,188 +78,276 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--surface-0);
   color: var(--text-primary);
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-header, main { max-width: 1280px; margin: 0 auto }
-header { padding-block: 20px 0 }
-h1 { font-size: 20px; margin: 0 0 4px }
-h2 { font-size: 15px; margin: 0 0 8px }
-p { margin: 0 0 8px; color: var(--text-secondary) }
-.lede { max-width: 900px }
-.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-top: 12px }
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr) } }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0 }
-#scene { width: 100%; height: 520px; border-radius: 6px; overflow: hidden; position: relative }
-#scene canvas { display: block }
-.overlay { position: absolute; left: 10px; top: 8px; font-size: 12px; color: var(--text-secondary); pointer-events: none }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 8px 0 0 }
-.legend span { display: inline-flex; align-items: center; gap: 6px }
-.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block }
-.sw.dash { background: repeating-linear-gradient(90deg, var(--direct) 0 4px, transparent 4px 7px) }
-.controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 13px }
-.controls label { color: var(--text-secondary) }
-select, button, input[type=range] { font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; min-width: 0 }
+.wrap { max-width: 1480px; margin: 0 auto }
+header.masthead { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding-block: 22px 14px; flex-wrap: wrap }
+h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; font-weight: 650; letter-spacing: -0.005em }
+.dek { margin: 0; color: var(--text-secondary); max-width: 72ch }
+.meta-block { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0 }
+.meta { font-size: 11px; color: var(--text-muted); text-align: right; line-height: 1.6 }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+button, select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; min-width: 0 }
 button { cursor: pointer }
-.row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap }
-.playback { display: flex; gap: 8px; align-items: center; margin-top: 8px }
-.playback input { flex: 1 }
-.refusal { border-left: 3px solid var(--text-muted); padding: 6px 10px; color: var(--text-secondary); background: var(--surface-0); margin-top: 8px; display: none }
-.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 13px }
-.kv dt { color: var(--text-muted) }
-.kv dd { margin: 0; overflow-wrap: anywhere }
-.chip { display: inline-block; min-width: 22px; text-align: center; border: 1px solid var(--border); border-radius: 10px; padding: 0 6px; font-size: 11px; color: var(--text-secondary) }
+button:hover { border-color: var(--text-muted) }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px }
+button[aria-pressed="true"], button[aria-selected="true"] { background: var(--surface-2); border-color: var(--text-secondary) }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+@media (min-width: 1320px) { .layout { grid-template-columns: minmax(0, 1fr) 360px } }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; min-width: 0 }
+.figure { padding: 12px }
+.panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+@media (min-width: 900px) { .panels { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.75fr) minmax(0, 1.05fr) } }
+figure.panel { margin: 0; position: relative; min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.plabel { position: absolute; left: 4px; top: 0; font-weight: 700; font-size: 15px; color: var(--text-primary); z-index: 2 }
+figcaption { font-size: 12px; color: var(--text-secondary); line-height: 1.45 }
+figcaption b { color: var(--text-primary); font-weight: 650 }
+#animal { width: 100%; height: auto; display: block; margin-top: 18px }
+#animal text { fill: var(--text-secondary); font-size: 10px }
+#animal .t-strong { fill: var(--text-primary) }
+#sceneHost { position: relative; width: 100%; height: clamp(300px, 34vw, 500px); border-radius: 6px; overflow: hidden; background: var(--surface-1) }
+#sceneHost canvas { display: block }
+.stage-caption { position: absolute; left: 30px; top: 8px; right: 10px; font-size: 13px; color: var(--text-primary); background: color-mix(in srgb, var(--surface-1) 86%, transparent); border-left: 2px solid var(--text-muted); padding: 4px 8px; pointer-events: none; transition: opacity 0.3s ease; max-width: 62ch }
+.stage-caption small { display: block; color: var(--text-muted); font-size: 11px }
+.stage-caption[hidden] { display: none !important }
+.views { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px }
+.views button { font-size: 11px; padding: 2px 7px; background: color-mix(in srgb, var(--surface-1) 90%, transparent) }
+.clock { position: absolute; left: 30px; bottom: 8px; font-size: 11px; color: var(--text-muted); pointer-events: none }
+#strip { width: 100%; height: auto; display: block; margin-top: 18px }
+#strip text { fill: var(--text-secondary); font-size: 9.5px }
+.guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border) }
+@media (min-width: 900px) { .guide { grid-template-columns: 300px minmax(0, 1fr) } }
+#circuit { width: 100%; max-width: 300px; height: auto; display: block }
+#circuit text { fill: var(--text-muted); font-size: 10px }
+#circuit .node rect { fill: var(--surface-1); stroke: var(--border) }
+#circuit .node.lit rect { fill: var(--surface-2); stroke: var(--text-primary); stroke-width: 1.5 }
+#circuit .node.lit text { fill: var(--text-primary); font-weight: 650 }
+#circuit .wire { stroke: var(--land-line); fill: none }
+.chapters { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.chapter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.chapter-bar .ch { position: relative; padding: 4px 12px }
+.chapter-bar .ch[disabled] { opacity: 0.4; cursor: default }
+.chapter-bar .ch.now { background: var(--surface-2); border-color: var(--text-primary) }
+.follow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-muted) }
+.scrub { display: flex; gap: 8px; align-items: center }
+.scrub input { flex: 1; min-width: 0; accent-color: var(--text-secondary) }
+.scenario { padding: 12px; display: flex; flex-direction: column; gap: 14px }
+.scenario h2, .tables h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 6px; font-weight: 600 }
+.scenario select { width: 100% }
+.preset-note { font-size: 12px; color: var(--text-muted); margin: 6px 0 0 }
 table { border-collapse: collapse; width: 100%; font-size: 12px }
-th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere }
-#used td:first-child { word-break: break-all; font-size: 11px }
-#used th:last-child, #used td:last-child, #prov th:last-child, #prov td:last-child { width: 44px; white-space: nowrap }
-th { color: var(--text-muted); font-weight: 600 }
-.scroll { max-height: 360px; overflow: auto }
+th, td { text-align: left; padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere }
+table.jt { border-top: 1.5px solid var(--text-primary); border-bottom: 1.5px solid var(--text-primary) }
+table.jt caption { text-align: left; font-size: 12px; color: var(--text-secondary); padding-bottom: 4px; caption-side: top }
+table.jt thead th { border-bottom: 1px solid var(--text-secondary); color: var(--text-muted); font-weight: 600 }
+table.jt tbody th { color: var(--text-muted); font-weight: 600; width: 34% }
+table.jt td { color: var(--text-primary) }
+.chip { display: inline-block; border: 1px solid var(--border); border-radius: 10px; padding: 0 7px; font-size: 11px; color: var(--text-secondary); margin: 0 4px 2px 0; white-space: nowrap }
+.reg { font-size: 11px; color: var(--text-primary); border: 1px solid var(--text-primary); border-radius: 3px; padding: 0 4px; margin-left: 4px }
+.refusal { border-left: 3px solid var(--text-muted); padding: 6px 10px; color: var(--text-secondary); background: var(--surface-0); font-size: 12px }
+.hemis p { margin: 0 0 6px; font-size: 12px; color: var(--text-secondary) }
+details.hand summary { cursor: pointer; font-size: 13px; color: var(--text-secondary) }
+.hand-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: center; font-size: 12px; margin-top: 8px }
+.hand-grid label { color: var(--text-muted) }
+.tables { padding: 12px; margin-top: 18px }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px }
+.tabpanel[hidden] { display: none !important }
+.scroll { max-height: 460px; overflow: auto }
+.tabpanel table th { color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--text-secondary); position: sticky; top: 0; background: var(--surface-1) }
+.tabpanel table td { border-bottom: 1px solid var(--border) }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px }
-.filters button[aria-pressed=true] { border-color: var(--text-secondary); background: var(--surface-1) }
-.hemis { display: none; margin-top: 8px }
-.hemis svg { width: 100%; height: 120px }
-svg text { fill: var(--text-secondary); font-size: 11px }
-.small { font-size: 12px; color: var(--text-muted) }
-.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; z-index: 5 }
-.theme { float: right }
-footer { max-width: 1280px; margin: 16px auto 32px; font-size: 12px; color: var(--text-muted) }
+.method p { max-width: 75ch; color: var(--text-secondary); margin: 0 0 10px }
+.method p b { color: var(--text-primary) }
+footer { padding-block: 18px 32px; font-size: 12px; color: var(--text-muted) }
+footer p { margin: 0 0 6px; max-width: 110ch }
+code { font-size: 12px }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; z-index: 5; color: var(--text-primary) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 </style>
 </head>
 <body>
-<header>
-  <button class="theme" id="theme" type="button">Theme</button>
-  <h1>The bio engine, mouse v1</h1>
-  <p class="lede">The engine as it stands after the brief of 30 October (D-212 to D-220). The surface is
-  the potential of Chen's fitted store along the plan coordinate, carried along the trial's time,
-  static through the delay. Each ball is one run of the engine. Inputs reach the ball through the
-  gate, whose gain falls through the delay, as a signed push and a pull toward the ridge. Direct
-  perturbations act on the ball without the gate. Every number on this page comes from
-  <code>docs/bio/engine_parameters.md</code> with its grade.</p>
+<div class="wrap">
+<header class="masthead">
+  <div>
+    <h1 id="title"></h1>
+    <p class="dek" id="dek"></p>
+  </div>
+  <div class="meta-block">
+    <div class="meta" id="meta"></div>
+    <div class="tools">
+      <button type="button" id="export">Export figure panels</button>
+      <button type="button" id="theme">Theme</button>
+    </div>
+  </div>
 </header>
-<main>
-  <div class="grid">
-    <section class="card">
-      <div id="scene"><div class="overlay" id="clock">t = 0.00 s from the delay's start</div></div>
-      <div class="legend" aria-label="Legend">
-        <span><i class="sw" style="background:var(--right)"></i>right-instructed run</span>
-        <span><i class="sw" style="background:var(--left)"></i>left-instructed run</span>
-        <span><i class="sw" style="background:var(--input)"></i>input channel and gate gain</span>
-        <span><i class="sw dash"></i>direct perturbation</span>
-        <span><i class="sw" style="background:var(--land-edge)"></i>ridge and wells</span>
-      </div>
-      <div class="playback">
-        <button id="play" type="button">Play</button>
-        <input id="time" type="range" min="0" max="1000" value="0" aria-label="Time through the trial">
-      </div>
-      <p class="small" id="sceneNote"></p>
-    </section>
-    <aside class="card">
-      <h2>Scenario</h2>
-      <div class="controls">
-        <label for="preset">Preset</label>
-        <select id="preset"></select>
-      </div>
-      <p class="small" id="presetNote"></p>
-      <h2 style="margin-top:12px">Set by hand</h2>
-      <div class="controls">
-        <label for="hDataset">Dataset</label>
-        <select id="hDataset">
-          <option value="chen2021">Chen 2021</option>
-          <option value="inagaki2019">Inagaki 2019</option>
-          <option value="finkelstein2021">Finkelstein 2021</option>
-          <option value="map2024">000363, early light</option>
-          <option value="map2024_late">000363, late light</option>
-          <option value="fly">fly slot</option>
-          <option value="monkey">monkey slot</option>
-        </select>
-        <label for="hSide">Instructed</label>
-        <select id="hSide"><option value="left">left</option><option value="right">right</option></select>
-        <label for="hInput">Input</label>
-        <select id="hInput">
-          <option value="">none</option>
-          <option value="early">early delay</option>
-          <option value="late">late delay</option>
-          <option value="presample">presample</option>
-        </select>
-        <label for="hPulse">Pulse</label>
-        <select id="hPulse"><option>Full</option><option>Mini</option></select>
-        <label for="hDirect">Direct</label>
-        <select id="hDirect">
-          <option value="">none</option>
-          <option value="both|13.7">both ALM, 13.7 mW</option>
-          <option value="left|4.4">left ALM, 4.4 mW</option>
-          <option value="both|0.3">both ALM, 0.3 mW</option>
-          <option value="both|0.2">both ALM, 0.2 mW</option>
-          <option value="left|5.5">left ALM, 5.5 mW</option>
-          <option value="right|5.5">right ALM, 5.5 mW</option>
-          <option value="both|5.5">both ALM, 5.5 mW</option>
-          <option value="no_opsin|5.5">no opsin, 5.5 mW</option>
-        </select>
-      </div>
-      <div class="row"><button id="runHand" type="button">Run 16 trials</button></div>
-      <div class="refusal" id="refusal" role="status"></div>
-      <div class="hemis" id="hemis">
-        <h2 style="margin-top:12px">The two hemispheres</h2>
-        <svg viewBox="0 0 320 120" role="img" aria-label="Left and right ALM under one-sided light">
-          <rect id="hL" x="20" y="20" width="120" height="60" rx="8" fill="none" stroke="var(--land-edge)"></rect>
-          <rect id="hR" x="180" y="20" width="120" height="60" rx="8" fill="none" stroke="var(--land-edge)"></rect>
-          <text x="80" y="54" text-anchor="middle">left ALM</text>
-          <text x="240" y="54" text-anchor="middle">right ALM</text>
-          <path d="M140 42 L180 42 M140 58 L180 58" stroke="var(--land-edge)"></path>
-          <text x="160" y="104" text-anchor="middle" id="hText"></text>
-        </svg>
-        <p class="small">Mouse v1 holds one store variable. Compensation between the hemispheres
-        enters only as the one-sided sites' smaller displacement, grade E (Li, Daie, Svoboda and
-        Druckmann 2016). Measured on 000363, left ALM moved right-instructed trials by -0.52 at
-        light off and by -0.08 100 ms later (D-206), a transient the light's ramp may leave (T-M02).</p>
-      </div>
-    </aside>
-  </div>
 
-  <div class="grid">
-    <section class="card">
-      <h2>Prediction and measurement</h2>
-      <dl class="kv" id="pred"></dl>
-    </section>
-    <section class="card">
-      <h2>Gate gain through the delay</h2>
-      <svg id="gateChart" viewBox="0 0 360 190" role="img" aria-label="Gate gain over the delay"></svg>
-      <p class="small">The input channel's gain, linear through the delay to a tenth of its start with
-      mean 1, grade D, located on the toy (D-185). Pulses are drawn where the scenario has them.</p>
-    </section>
-  </div>
+<main class="layout">
+  <section class="card figure" aria-label="Figure one">
+    <div class="panels">
+      <figure class="panel">
+        <span class="plabel">a</span>
+        <svg id="animal" viewBox="0 0 300 330" role="img" aria-labelledby="capA"></svg>
+        <figcaption id="capA"></figcaption>
+      </figure>
+      <figure class="panel">
+        <span class="plabel">b</span>
+        <div id="sceneHost" role="img" aria-labelledby="capB">
+          <div class="stage-caption" id="stageCaption" hidden></div>
+          <div class="clock" id="clock"></div>
+          <div class="views" id="views"></div>
+        </div>
+        <figcaption id="capB"></figcaption>
+      </figure>
+      <figure class="panel">
+        <span class="plabel">c</span>
+        <svg id="strip" viewBox="0 0 360 300" role="img" aria-labelledby="capC"></svg>
+        <figcaption id="capC"></figcaption>
+      </figure>
+    </div>
+    <div class="guide">
+      <svg id="circuit" viewBox="0 0 300 100" role="img" aria-label="The circuit: cue, gate, store, push, comparator and readout"></svg>
+      <div class="chapters">
+        <div class="chapter-bar" id="chapterBar"></div>
+        <div class="scrub">
+          <label class="sr" for="scrub">Trial time</label>
+          <input id="scrub" type="range" min="0" max="1000" value="0">
+        </div>
+        <div class="follow" id="follow"></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="grid">
-    <section class="card">
-      <h2>Provenance</h2>
-      <div class="filters" id="gradeFilters"></div>
-      <div class="scroll"><table id="prov"><thead><tr><th>part</th><th>parameter</th><th>value</th><th>dataset</th><th>record</th><th>grade</th></tr></thead><tbody></tbody></table></div>
-    </section>
-    <section class="card">
-      <h2>Used by this scenario</h2>
-      <div class="scroll"><table id="used"><thead><tr><th>key</th><th>value</th><th>grade</th></tr></thead><tbody></tbody></table></div>
-      <h2 style="margin-top:12px">Production, measured</h2>
-      <svg id="prodChart" viewBox="0 0 360 190" role="img" aria-label="Posterior mean path by instructed side, Chen 2021"></svg>
-      <p class="small">Chen 2021's filter posterior mean of the plan coordinate by instructed side,
-      undisturbed trials, from the sample's start, grade B (D-213). Mouse v1 does not simulate
-      production and starts each run at its stable point.</p>
-    </section>
-  </div>
+  <aside class="card scenario" aria-label="The scenario and its numbers">
+    <div>
+      <h2><label for="preset" id="presetLabel"></label></h2>
+      <select id="preset"></select>
+      <p class="preset-note" id="presetNote"></p>
+    </div>
+    <div class="refusal" id="refusal" hidden></div>
+    <div id="predPanel"></div>
+    <div class="hemis" id="hemis" hidden></div>
+    <details class="hand" id="hand">
+      <summary id="handSummary"></summary>
+      <div class="hand-grid" id="handGrid"></div>
+      <div style="margin-top:8px"><button type="button" id="runHand"></button></div>
+    </details>
+  </aside>
 </main>
+
+<section class="card tables" aria-label="Tables">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="tabpanel" role="tabpanel" id="tab-provenance"></div>
+  <div class="tabpanel" role="tabpanel" id="tab-predictions" hidden></div>
+  <div class="tabpanel" role="tabpanel" id="tab-presets" hidden></div>
+  <div class="tabpanel method" role="tabpanel" id="tab-method" hidden></div>
+</section>
+
 <footer id="foot"></footer>
+</div>
 <div class="tip" id="tip"></div>
 
+<script type="application/json" id="text">
+{
+  "title": "A goal in a mouse brain: the engine, mouse v1",
+  "dek": "The plan is a state resting in one of two valleys, measured from recordings in {labs}, and this page runs the model that holds it.",
+  "version": "mouse v1",
+  "chapters": {
+    "set": {"name": "Set", "caption": "The cue sets the plan in the instructed valley."},
+    "hold": {"name": "Hold", "caption": "The store holds the plan in its valley against noise until the go cue."},
+    "push_direct": {"name": "Push", "caption": "The light pulls the plan toward the middle of the axis, without passing through the gate."},
+    "push_input": {"name": "Push", "caption": "A second instruction enters through the gate, its effect scaled by the gate's gain at that moment."},
+    "read": {"name": "Read", "caption": "At the go cue the comparator reads the side of the ridge the plan is on, and a share of licks lapse to the other side."}
+  },
+  "pinned": {
+    "set": "production measured on {dataset}, grade {grade}, and not simulated in mouse v1",
+    "hold": "the store fitted on {dataset}, grade {grade}",
+    "push_direct": "the pull's rate read on {dataset}, grade {grade}",
+    "push_input": "the push and pull fitted on {dataset}, grade {grade}, the gate's schedule located on the toy, grade {gate}",
+    "read": "the readout measured on {dataset}, grade {grade}, the lapses grade {lapse}"
+  },
+  "capA": "<b>a, the animal.</b> A head-fixed mouse with two lick spouts. The cue is {cue}. ALM is marked in both hemispheres on the outline seen from above.",
+  "capA_light": " The light, {power} mW, falls on {where}.",
+  "capA_lick": " At the go cue the chosen spout is filled and the instructed spout outlined.",
+  "capB": "<b>b, the landscape.</b> The potential of the fitted store along the plan axis, carried along the trial's time, with the trial's epochs on the floor. The depth is held static through the delay, grade {depth}. Each faint trail is one run of the engine for this scenario, and the sphere is the run followed, its trail fading over a short stretch of trial time.",
+  "capC": "<b>c, the trial strip.</b> The followed runs' positions on the plan axis, the gate's gain through the delay, and the lick at the go cue, with the playhead of panel b.",
+  "views": {"three": "three-quarter", "side": "side", "top": "top"},
+  "play": "Play the trial", "pause": "Pause", "replay": "Play again",
+  "follow": "Followed run",
+  "follow_side": "{side}-instructed",
+  "preset_label": "Scenario",
+  "preset_note_direct": "Direct channel, no gate. The runs are the Python engine's.",
+  "preset_note_input": "Input channel, through the gate. The runs are the Python engine's.",
+  "preset_note_none": "No perturbation. The runs are the Python engine's.",
+  "preset_note_hand": "Set by hand and run in the page from the engine's exported store and rows.",
+  "refused": "The engine refuses this scenario: {why}. The measured number stands without an engine number.",
+  "refused_hand": "The engine refuses this trial: {why}.",
+  "pred_caption_row": "Prediction table, row {row}",
+  "pred_caption_none": "Not in the prediction table",
+  "registered": "registered",
+  "pred_engine": "engine, mouse v1",
+  "pred_measured": "measured",
+  "pred_read": "read",
+  "pred_runs": "{runs} runs a trial",
+  "pred_none": "No prediction row: the engine was built from this experiment or has not predicted it.",
+  "pred_after": "After D-253: {after}",
+  "pred_hand": "A trial set by hand has no measured number.",
+  "hemis_title": "The two hemispheres",
+  "hand": "Set a trial by hand",
+  "hand_run": "Run {n} trials",
+  "hand_labels": {"dataset": "Dataset", "side": "Instructed side", "input": "Input", "pulse": "Pulse", "direct": "Direct"},
+  "none": "none",
+  "tabs": {"provenance": "Provenance", "predictions": "Predictions", "presets": "Presets", "method": "Method"},
+  "every_grade": "every grade",
+  "grade": "grade",
+  "used_only": "rows this scenario used",
+  "method": [
+    "<b>The equation.</b> The engine carries a planned lick through the delay as one position z on a plan axis, dz = f(z) dt + d(t, z) dt + G(t) s (p - k (z - r)) dt + sigma dW. The store f is the landscape fitted to Chen's recordings, static through the delay. sigma is each session's read sigma times the behavioural factor. The side is read at the ridge r at the go cue, and the comparator's measured lapses send a share of licks to the other side whatever the plan holds.",
+    "<b>The two channels.</b> A direct perturbation, the light that silences ALM, moves the state without passing through the gate, as a pull toward the middle of the axis at a rate read from the decoded positions under the light. An input perturbation enters through the channel the cue came through and is scaled by the gate's gain G(t), as a signed push p and a pull k toward the ridge, with s the share of a weaker pulse. Inputs act on a held plan only through the gate, and direct shoves act regardless.",
+    "<b>The instrument and its limit.</b> Positions are never observed. They are decoded from each session's undisturbed trials on one axis, built from the delay's last stretch with its end set to plus and minus one. That axis fails where the plan is read away from where and when it was built: a confident crossing of the hill is often not a switch, the plan's arrival mixes its forming with the axis turning, the axis's level drifts below zero early in the trial, and the starts a perturbation meets are read weakly. The closing test on the late light missed where the light raised errors that the decoded positions under it did not show.",
+    "<b>The grades.</b> Every part carries a grade. A is a measurement on held-out trials under a registered rule, B an exploratory measurement on unlocked data, C published behaviour quoted, D a value located on the toy and E the literature alone. The Provenance tab lists every parameter with its grade and record, and filters to the rows the active scenario used.",
+    "<b>How to cite this page.</b> The page is cited as the repository at the commit in the header, with the paper's mouse section and the papers and DOIs of the datasets listed in the footer. Its figure panels come from the page itself: the export button in the header saves the stage as a PNG at twice the screen's pixel density and the trial strip as an SVG."
+  ],
+  "footer_numbers": "Every number on this page is read from <code>docs/bio/engine_parameters.md</code> and <code>docs/bio/engine_predictions.md</code> at the commit shown.",
+  "footer_repo": "Repository {repo}. Commit {commit}. Engine tag {tag}. Built {built}.",
+  "footer_datasets": "Datasets drawn on:",
+  "strip": {"position": "plan position", "gain": "gate gain", "seconds": "seconds from the sample's start", "sample": "sample", "delay": "delay", "go": "go", "cue": "cue", "light": "light", "input": "input", "left": "left", "right": "right", "ridge": "ridge", "lick": "lick {side}"},
+  "scene": {"left_valley": "left valley", "right_valley": "right valley", "ridge": "ridge", "axis": "plan axis", "left": "left", "right": "right", "gate": "gate", "input": "input, through the gate", "direct": "direct, no gate", "sample": "sample", "delay": "delay", "go": "go"},
+  "clock": "{t} s from the sample's start",
+  "animal": {"head_bar": "head bar", "left_spout": "left spout", "right_spout": "right spout", "pole": "pole", "sound": "sound", "tone": "tone", "vs1": "vS1", "vs1_note": "instruction", "alm": "ALM", "left": "left", "right": "right", "anterior": "anterior", "from_above": "seen from above", "lick": "lick"},
+  "circuit": {"cue": "cue", "gate": "gate", "store": "store", "push": "push", "comparator": "comparator", "readout": "readout"}
+}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const DATA = /*DATA*/null
+const TEXT = JSON.parse(document.getElementById("text").textContent)
 const $ = id => document.getElementById(id)
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : `{${k}}`))
 const LOAD = Object.fromEntries(DATA.load_list.map(r => [r.key, r]))
-
-// --- the engine's equation, run in the page for hand-set trials -------------------------------
-
+const ROWS = Object.fromEntries(DATA.predictions.map(r => [r.row, r]))
+const NS = "http://www.w3.org/2000/svg"
+const HAND_RUNS = 16
 class Refusal extends Error {}
+
+// --- the datasets' short names, from their data cards ----------------------------------------
+
+function shortName(key) {
+  const d = DATA.datasets[key]
+  if (!d) return key
+  const first = d.title.split(/[ ,]/)[0]
+  const year = (d.title.match(/(\d{4})/) || [])[1] || ""
+  return `${first} et al. ${year}`
+}
+function datasetOfPreset(p) {
+  if (p.samples.length) return p.samples[0].dataset
+  const head = p.name.split("_")[0]
+  return Object.keys(DATA.datasets).find(k => k.startsWith(head)) || head
+}
+
+// --- the engine for trials set by hand, the package's equation in the page --------------------
 
 function uniform(seed) {
   let a = seed >>> 0
@@ -253,12 +359,10 @@ function uniform(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-
 function rng(seed) {
   const uni = uniform(seed)
   return () => Math.sqrt(-2 * Math.log(uni() + 1e-12)) * Math.cos(2 * Math.PI * uni())
 }
-
 function driftAt(z) {
   const zs = DATA.store.z, fs = DATA.store.drift
   if (z <= zs[0]) return fs[0]
@@ -268,19 +372,23 @@ function driftAt(z) {
   const w = (z - zs[i]) / step
   return fs[i] * (1 - w) + fs[i + 1] * w
 }
-
 function lightAt(row, t) {
   const on = row.onset, full = on + row.full, off = full + row.ramp
   if (t >= on && t < full) return 1
   if (t >= full && t < off && off > full) return (off - t) / (off - full)
   return 0
 }
+function gainAt(t, delay) {
+  const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio)
+  if (t < 0 || t > delay) return 0
+  return gs + (ratio - 1) * gs * t / delay
+}
 
 function runHand(spec, n, seed) {
   const used = {}
   const get = key => {
     if (!(key in LOAD)) throw new Refusal(`no row for ${key} in docs/bio/engine_parameters.md`)
-    used[key] = LOAD[key]
+    used[key] = LOAD[key].grade
     return LOAD[key].value
   }
   if (spec.dataset === "fly" || spec.dataset === "monkey") throw new Refusal(`the ${spec.dataset} slot is empty`)
@@ -302,18 +410,17 @@ function runHand(spec, n, seed) {
   if (spec.direct) {
     const row = get(`direct.${ds}.${spec.direct.site}.${spec.direct.power}`)
     if (row.form !== "pull to zero") throw new Refusal(`${ds} ${spec.direct.site}: the form ${row.form} is not the engine's (D-258, D-259)`)
-    direct = { row, light: get(`light.${ds}`) }
+    direct = { row, light: get(`light.${ds}`), site: spec.direct.site, power: spec.direct.power }
   }
   const pulses = []
   if (spec.input) {
-    const ratio = get("gate.ratio"), width = get("input.pulse")
+    const width = get("input.pulse")
+    get("gate.ratio")
     const onset = get("input.onsets")[spec.input.at]
     if (onset < 0 || onset + width > delay) throw new Refusal("no row for the gate's gain outside the delay: mouse v1 holds the ball at its stable point through the sample (D-183), and the gain schedule runs over the delay alone")
     const form = get(`input.${ds}.right`)
     const share = spec.input.pulse === "Full" ? 1 : get("input.mini")
-    const gs = 2 / (1 + ratio)
-    const gain = gs + (ratio - 1) * gs * (onset + width / 2) / delay
-    pulses.push({ on: onset, off: onset + width, a: gain * share, push: form.push, pull: form.pull })
+    pulses.push({ on: onset, off: onset + width, a: gainAt(onset + width / 2, delay) * share, push: form.push, pull: form.pull })
   }
   const start = get(spec.side === "right" ? "store.right" : "store.left")
   const steps = Math.round((delay + latency) / dt)
@@ -344,415 +451,945 @@ function runHand(spec, n, seed) {
     licks.push(lapse === null ? plan : plan === 1 ? (u < lapse.left_far_right ? -1 : 1) : (u < lapse.right_far_left ? 1 : -1))
   }
   const times = paths[0].map((_, i) => i * 0.01)
-  return { times, sets: [{ side: spec.side, paths, lick: licks }], used, delay, latency, pulses, direct, hand: true }
+  return { dataset: ds, sample: timing.sample, times, sets: [{ side: spec.side, paths, lick: licks }], used, delay, latency, pulses, direct, hand: true }
 }
 
-// --- the scene --------------------------------------------------------------------------------
+// --- a scenario as the stage plays it ---------------------------------------------------------
 
+function presetRun(preset) {
+  const s = preset.samples
+  const ds = datasetOfPreset(preset)
+  const timing = LOAD[`timing.${ds}`]?.value || { sample: 0, delay: 1 }
+  if (!s.length) {
+    return { dataset: ds, sample: timing.sample, times: [0], sets: [], used: {}, delay: timing.delay, latency: LOAD[`read.latency.${ds}`]?.value || 0, pulses: [], direct: null, refused: preset.refused }
+  }
+  const first = s[0]
+  const delay = first.delay ?? timing.delay
+  const latency = LOAD[`read.latency.${ds}`].value
+  const pulses = []
+  for (const inp of first.inputs) {
+    const width = LOAD["input.pulse"].value
+    const form = LOAD[`input.${ds}.right`].value
+    const share = inp.pulse === "Full" ? 1 : LOAD["input.mini"].value
+    pulses.push({ on: inp.onset_s, off: inp.onset_s + width, a: gainAt(inp.onset_s + width / 2, delay) * share, push: form.push, pull: form.pull })
+  }
+  let direct = null
+  if (first.direct) direct = { row: LOAD[`direct.${ds}.${first.direct.site}.${first.direct.power_mw}`].value, light: LOAD[`light.${ds}`].value, site: first.direct.site, power: first.direct.power_mw }
+  return { dataset: ds, sample: timing.sample, times: first.times, sets: s.map(x => ({ side: x.side, paths: x.paths, lick: x.lick })), used: first.used, delay, latency, pulses, direct }
+}
+
+// The trial's clock runs from the sample's start, the engine's paths from the delay's start.
+function trialEnd(run) { return run.sample + run.delay + run.latency }
+
+function chaptersOf(run) {
+  const S = run.sample, go = S + run.delay, end = trialEnd(run)
+  let push = null
+  if (run.direct) {
+    const L = run.direct.light
+    push = { from: S + L.onset, kind: "direct" }
+  } else if (run.pulses.length) {
+    push = { from: S + run.pulses[0].on, kind: "input" }
+  }
+  const out = [{ key: "set", from: 0, to: S }]
+  if (push && push.from > S + 1e-9) out.push({ key: "hold", from: S, to: push.from })
+  else if (!push) out.push({ key: "hold", from: S, to: go })
+  if (push) out.push({ key: `push_${push.kind}`, from: Math.max(push.from, S), to: go })
+  out.push({ key: "read", from: go, to: Math.max(end, go + 1e-3) })
+  return out.filter(c => c.to > c.from)
+}
+
+function pinnedFor(key, run) {
+  const rowOf = part => DATA.parameters.find(r => r.part === part)
+  const t = TEXT.pinned[key]
+  if (key === "set") { const r = rowOf("production"); return fill(t, { dataset: r?.dataset || "", grade: r?.grade || "" }) }
+  if (key === "hold") { const r = rowOf("store"); return fill(t, { dataset: r?.dataset || "", grade: LOAD["store.record"].grade }) }
+  if (key === "push_direct") {
+    const k = `direct.${run.dataset}.${run.direct.site}.${run.direct.power}`
+    return fill(t, { dataset: shortName(run.dataset), grade: LOAD[k]?.grade || "" })
+  }
+  if (key === "push_input") return fill(t, { dataset: shortName(run.dataset), grade: LOAD[`input.${run.dataset}.right`]?.grade || "", gate: LOAD["gate.ratio"].grade })
+  const r = rowOf("readout")
+  const lapse = LOAD[`lapse.${run.dataset}`]
+  return fill(t, { dataset: r?.dataset || "", grade: r?.grade || "", lapse: lapse ? lapse.grade : TEXT.none })
+}
+
+// The guided trial's clock: each chapter pauses at its start, then the trial runs at a fixed
+// share of real time. Pure, so the checks can step it for every scenario.
+const PACE = 0.55, PAUSE = 1.3
+function step(state, dt, chapters, end) {
+  const s = { ...state }
+  if (!s.playing) return s
+  if (s.pause > 0) { s.pause = Math.max(0, s.pause - dt); return s }
+  const before = s.t
+  s.t = Math.min(end, s.t + dt * PACE)
+  const next = chapters.findIndex(c => c.from > before + 1e-9 && c.from <= s.t)
+  if (s.guided && next >= 0) { s.t = chapters[next].from; s.chapter = next; s.pause = PAUSE }
+  if (s.t >= end) s.playing = false
+  return s
+}
+function chapterAt(chapters, t) {
+  let k = 0
+  for (let i = 0; i < chapters.length; i++) if (t >= chapters[i].from - 1e-9) k = i
+  return k
+}
+
+// --- figure one, panel b: the stage ------------------------------------------------------------
+
+const Z_LO = -3.0, Z_HI = 3.0
+const T_SCALE = 2.4, U_SCALE = 1.8, U_CAP = 1.2, FLOOR = -0.06
 const scene = new THREE.Scene()
-const host = $("scene")
+const host = $("sceneHost")
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
 host.appendChild(renderer.domElement)
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200)
-camera.position.set(-1.2, 7.2, 9.6)
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200)
 const controls = new THREE.OrbitControls(camera, renderer.domElement)
-controls.target.set(0.3, 0.4, -0.9)
-scene.add(new THREE.AmbientLight(0xffffff, 0.75))
+controls.enableDamping = true
+controls.dampingFactor = 0.08
+scene.add(new THREE.HemisphereLight(0xffffff, 0x808080, 0.75))
 const sun = new THREE.DirectionalLight(0xffffff, 0.55)
-sun.position.set(3, 8, 6)
+sun.position.set(-4, 9, 6)
 scene.add(sun)
-
-const Z_LO = -3.0, Z_HI = 3.0  // the plan coordinate drawn, where the runs live
-const T_SCALE = 2.6             // scene units per second of trial time
-const U_SCALE = 2.0
-const U_CAP = 1.2
 let world = new THREE.Group()
 scene.add(world)
 
 function potentialAt(z) {
   const zs = DATA.store.z, us = DATA.store.potential
-  const step = zs[1] - zs[0]
-  const i = Math.max(0, Math.min(Math.floor((z - zs[0]) / step), zs.length - 2))
-  const w = Math.max(0, Math.min(1, (z - zs[i]) / step))
-  const u = us[i] * (1 - w) + us[i + 1] * w
-  return Math.min(u, U_CAP) * U_SCALE
+  const stp = zs[1] - zs[0]
+  const i = Math.max(0, Math.min(Math.floor((z - zs[0]) / stp), zs.length - 2))
+  const w = Math.max(0, Math.min(1, (z - zs[i]) / stp))
+  return Math.min(us[i] * (1 - w) + us[i + 1] * w, U_CAP) * U_SCALE
 }
-const tz = t => -t * T_SCALE + 3
+let T_MID = 0
+const tz = T => (T_MID - T) * T_SCALE
+const col = name => new THREE.Color(css(name))
+const zClamp = z => Math.max(Z_LO, Math.min(Z_HI, z))
 
-function color(name) { return new THREE.Color(css(name)) }
-
-function label(text, size = 0.32) {
+function sprite(text, size = 0.24, colorName = "--text-secondary") {
   const c = document.createElement("canvas")
   const ctx = c.getContext("2d")
-  ctx.font = "28px -apple-system, Helvetica, Arial, sans-serif"
-  const w = Math.ceil(ctx.measureText(text).width) + 16
-  c.width = w
-  c.height = 40
-  ctx.font = "28px -apple-system, Helvetica, Arial, sans-serif"
-  ctx.fillStyle = css("--text-secondary")
-  ctx.fillText(text, 8, 29)
+  const font = "500 30px -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"
+  ctx.font = font
+  const w = Math.ceil(ctx.measureText(text).width) + 12
+  c.width = w * 2; c.height = 88
+  ctx.scale(2, 2)
+  ctx.font = font
+  ctx.fillStyle = css(colorName)
+  ctx.fillText(text, 6, 32)
   const tex = new THREE.CanvasTexture(c)
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }))
-  s.scale.set(size * w / 40, size, 1)
+  tex.anisotropy = 4
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }))
+  s.scale.set(size * w / 44, size, 1)
+  s.renderOrder = 10
   return s
 }
-
-function line(points, colorName, dashed = false, width = 1) {
+function polyline(points, colorName, opacity = 1) {
   const g = new THREE.BufferGeometry().setFromPoints(points)
-  const m = dashed
-    ? new THREE.LineDashedMaterial({ color: color(colorName), dashSize: 0.12, gapSize: 0.08, linewidth: width })
-    : new THREE.LineBasicMaterial({ color: color(colorName), linewidth: width })
-  const l = new THREE.Line(g, m)
-  if (dashed) l.computeLineDistances()
-  return l
+  return new THREE.Line(g, new THREE.LineBasicMaterial({ color: col(colorName), transparent: opacity < 1, opacity }))
 }
 
-function arrow(from, to, colorName) {
-  const dir = new THREE.Vector3().subVectors(to, from)
-  const len = dir.length()
-  if (len < 1e-3) return new THREE.Group()
-  return new THREE.ArrowHelper(dir.normalize(), from, len, color(colorName), Math.min(0.18, len * 0.4), 0.1)
+let current = null, stage = null
+const VIEWS = {
+  three: run => ({ pos: new THREE.Vector3(-5.6, 5.4, tz(0) + 5.2), target: new THREE.Vector3(0.2, 0.5, tz(trialEnd(run) / 2)) }),
+  side: run => ({ pos: new THREE.Vector3(0, 1.9, tz(0) + 9.5), target: new THREE.Vector3(0, 0.7, tz(trialEnd(run) / 2)) }),
+  top: run => ({ pos: new THREE.Vector3(0, 13.5, tz(trialEnd(run) / 2) + 0.01), target: new THREE.Vector3(0, 0, tz(trialEnd(run) / 2)) }),
+}
+function chapterView(run, ch) {
+  const mid = (ch.from + ch.to) / 2
+  return { pos: new THREE.Vector3(-5.2, 5.0, tz(mid) + 5.8), target: new THREE.Vector3(0.2, 0.5, tz(mid) - 0.6) }
+}
+let camFrom = null, camTo = null, camT = 1, userCamera = false
+controls.addEventListener("start", () => { userCamera = true })
+function moveCamera(view, instant = false) {
+  camFrom = { pos: camera.position.clone(), target: controls.target.clone() }
+  camTo = view
+  camT = instant ? 1 : 0
+  userCamera = false
+  if (instant) { camera.position.copy(view.pos); controls.target.copy(view.target) }
 }
 
-let current = null, balls = [], trails = []
-
-function build(run) {
+function buildStage(run) {
   scene.remove(world)
   world = new THREE.Group()
   scene.add(world)
-  const tEnd = run.delay + run.latency
-  // the surface, static along time
-  const nz = 160, nt = 24
+  const end = trialEnd(run)
+  T_MID = end / 2
+  // the floor's epoch bands: sample, delay and go
+  const bands = [[0, run.sample, "--band-a", TEXT.scene.sample], [run.sample, run.sample + run.delay, "--band-b", TEXT.scene.delay], [run.sample + run.delay, end + 0.15, "--band-go", TEXT.scene.go]]
+  for (const [a, b, c, name] of bands) {
+    if (b <= a) continue
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(Z_HI - Z_LO + 0.6, (b - a) * T_SCALE), new THREE.MeshBasicMaterial({ color: col(c), side: THREE.DoubleSide }))
+    m.rotation.x = -Math.PI / 2
+    m.position.set(0, FLOOR, tz((a + b) / 2))
+    world.add(m)
+    const s = sprite(name, 0.22, "--text-muted")
+    s.position.set(Z_LO - 0.55, FLOOR + 0.12, tz((a + b) / 2))
+    world.add(s)
+  }
+  // the surface, matte and lit, static along time
+  const nz = 180, nt = 40
   const geo = new THREE.PlaneGeometry(1, 1, nz, nt)
   const pos = geo.attributes.position
   for (let i = 0; i < pos.count; i++) {
     const ix = i % (nz + 1), it = Math.floor(i / (nz + 1))
     const z = Z_LO + (Z_HI - Z_LO) * ix / nz
-    const t = tEnd * it / nt
-    pos.setXYZ(i, z, potentialAt(z), tz(t))
+    pos.setXYZ(i, z, potentialAt(z), tz(end * it / nt))
   }
   geo.computeVertexNormals()
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: color("--land"), side: THREE.DoubleSide, transparent: true, opacity: 0.92 }))
-  world.add(mesh)
-  // ridge and wells along time
-  for (const [z, dashed] of [[DATA.store.ridge, true], [DATA.store.left, false], [DATA.store.right, false]]) {
-    world.add(line([new THREE.Vector3(z, potentialAt(z) + 0.02, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.02, tz(tEnd))], "--land-edge", dashed))
+  world.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col("--land"), roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.94 })))
+  // a subtle grid on the surface
+  const grid = []
+  for (let k = 0; k <= 12; k++) {
+    const z = Z_LO + (Z_HI - Z_LO) * k / 12
+    grid.push(new THREE.Vector3(z, potentialAt(z) + 0.006, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.006, tz(end)))
   }
-  const rl = label("ridge -0.257")
-  rl.position.set(DATA.store.ridge, potentialAt(DATA.store.ridge) + 0.45, tz(0) + 0.3)
-  world.add(rl)
-  const dl = label("depth static through the delay, grade E", 0.26)
-  dl.position.set(-1.0, U_CAP * U_SCALE + 0.5, tz(tEnd))
-  world.add(dl)
-  // time axis and the go cue
-  world.add(line([new THREE.Vector3(Z_LO, 0, tz(0)), new THREE.Vector3(Z_LO, 0, tz(tEnd))], "--text-muted"))
-  for (const [t, txt] of [[0, "delay starts"], [run.delay, "go cue"]]) {
-    const s = label(txt, 0.26)
-    s.position.set(Z_LO - 0.2, 0.25, tz(t))
+  for (let k = 0; k <= Math.ceil(end / 0.25); k++) {
+    const T = Math.min(end, k * 0.25)
+    for (let i = 0; i < 60; i++) {
+      const z0 = Z_LO + (Z_HI - Z_LO) * i / 60, z1 = Z_LO + (Z_HI - Z_LO) * (i + 1) / 60
+      grid.push(new THREE.Vector3(z0, potentialAt(z0) + 0.006, tz(T)), new THREE.Vector3(z1, potentialAt(z1) + 0.006, tz(T)))
+    }
+  }
+  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: col("--land-line"), transparent: true, opacity: 0.22 })))
+  // the valleys and the ridge
+  for (const [z, name] of [[DATA.store.left, TEXT.scene.left_valley], [DATA.store.ridge, TEXT.scene.ridge], [DATA.store.right, TEXT.scene.right_valley]]) {
+    world.add(polyline([new THREE.Vector3(z, potentialAt(z) + 0.012, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.012, tz(end))], "--land-line", 0.9))
+    const s = sprite(name, 0.2)
+    s.position.set(z, potentialAt(z) + 0.32, tz(0) + 0.35)
     world.add(s)
-    world.add(line([new THREE.Vector3(Z_LO, 0, tz(t)), new THREE.Vector3(Z_HI, 0, tz(t))], "--text-muted", true))
   }
-  const ax = label("plan coordinate", 0.26)
-  ax.position.set(Z_HI - 0.6, -0.35, tz(0) + 0.4)
-  world.add(ax)
-  // the gate, on its own wall, its gain over the delay
-  const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio)
-  const wallX = Z_HI + 0.6, gScale = 1.2
+  // the plan axis at the front
+  world.add(polyline([new THREE.Vector3(Z_LO, FLOOR + 0.01, tz(0) + 0.5), new THREE.Vector3(Z_HI, FLOOR + 0.01, tz(0) + 0.5)], "--text-muted"))
+  for (const [z, name] of [[Z_LO + 0.1, TEXT.scene.left], [Z_HI - 0.1, TEXT.scene.right], [0, TEXT.scene.axis]]) {
+    const s = sprite(name, 0.22)
+    s.position.set(z, FLOOR - 0.2, tz(0) + 0.8)
+    world.add(s)
+  }
+  // the gate at the landscape's edge, with its gain along the delay
+  const wallX = Z_HI + 0.45, gScale = 0.9
   const gate = []
-  for (let i = 0; i <= 40; i++) {
-    const t = run.delay * i / 40
-    gate.push(new THREE.Vector3(wallX, gScale * (gs + (ratio - 1) * gs * t / run.delay), tz(t)))
+  for (let i = 0; i <= 50; i++) {
+    const t = run.delay * i / 50
+    gate.push(new THREE.Vector3(wallX, 0.25 + gScale * gainAt(t, run.delay), tz(run.sample + t)))
   }
-  world.add(line(gate, "--input"))
-  const gl = label("gate gain, grade D", 0.26)
-  gl.position.set(wallX - 0.4, gScale * gs + 0.45, tz(0) + 0.2)
+  world.add(polyline(gate, "--input", 0.85))
+  for (const T of [run.sample, run.sample + run.delay]) world.add(polyline([new THREE.Vector3(wallX, 0, tz(T)), new THREE.Vector3(wallX, 0.25 + gScale * 2.05, tz(T))], "--land-line", 0.7))
+  const gl = sprite(TEXT.scene.gate, 0.2, "--text-muted")
+  gl.position.set(wallX + 0.25, 0.25 + gScale * 2.2, tz(run.sample))
   world.add(gl)
-  // inputs: a band, an arrow through the gate, and the pull toward the ridge scaled by the gain
-  for (const p of run.pulses) {
-    const band = new THREE.Mesh(new THREE.PlaneGeometry(Z_HI - Z_LO, (p.off - p.on) * T_SCALE),
-      new THREE.MeshBasicMaterial({ color: color("--input"), transparent: true, opacity: 0.18, side: THREE.DoubleSide }))
-    band.rotation.x = -Math.PI / 2
-    band.position.set((Z_HI + Z_LO) / 2, 0.03, tz((p.on + p.off) / 2))
-    world.add(band)
-    const tm = (p.on + p.off) / 2
-    const gainY = gScale * (gs + (ratio - 1) * gs * tm / run.delay)
-    world.add(arrow(new THREE.Vector3(wallX, gainY, tz(tm)), new THREE.Vector3(Z_HI - 0.1, potentialAt(Z_HI) * 0 + 0.6, tz(tm)), "--input"))
-    for (const z of [DATA.store.left, DATA.store.right]) {
-      const dz = p.a * (p.push - p.pull * (z - DATA.store.ridge)) * 0.4
-      const y = potentialAt(z) + 0.5
-      world.add(arrow(new THREE.Vector3(z, y, tz(tm)), new THREE.Vector3(z + dz, y, tz(tm)), "--input"))
-    }
-    const il = label(`input through the gate, gain ${(p.a).toFixed(2)}`, 0.26)
-    il.position.set(1.6, U_CAP * U_SCALE + 0.9, tz(tm))
-    world.add(il)
+  // the input beam and the direct pulse, set each frame
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: col("--input"), transparent: true, opacity: 0.45, side: THREE.DoubleSide }))
+  beam.visible = false
+  world.add(beam)
+  let beamLabel = null
+  if (run.pulses.length) {
+    beamLabel = sprite(TEXT.scene.input, 0.2, "--text-secondary")
+    beamLabel.visible = false
+    world.add(beamLabel)
   }
-  // a direct perturbation: its light, acting on the ball without the gate
+  let directLabel = null
   if (run.direct) {
-    const L = run.direct.light, on = L.onset, off = L.onset + L.full + L.ramp
-    const edges = [on, off].map(t => line([new THREE.Vector3(Z_LO, 0.05, tz(t)), new THREE.Vector3(Z_HI, 0.05, tz(t))], "--direct", true))
-    edges.forEach(e => world.add(e))
-    const tm = (on + Math.min(off, on + L.full)) / 2
-    const row = run.direct.row
-    for (const z of [DATA.store.left, DATA.store.right]) {
-      const dz = row.form === "pull to zero" ? -row.g * z * 0.3 : row.f * 0.3
-      const y = potentialAt(z) + 0.9
-      world.add(arrow(new THREE.Vector3(z, y, tz(tm)), new THREE.Vector3(z + dz, y, tz(tm)), "--direct"))
-    }
-    const lab = row.form === "pull to zero" ? `direct, a pull toward the middle, g ${row.g}` : `direct, force ${row.f}`
-    const s = label(`${lab}, no gate`, 0.26)
-    s.position.set(-0.6, U_CAP * U_SCALE + 0.9, tz(tm))
-    world.add(s)
+    directLabel = sprite(TEXT.scene.direct, 0.2, "--text-secondary")
+    directLabel.visible = false
+    world.add(directLabel)
   }
-  // the balls and their trails
-  balls = []
-  trails = []
+  // the runs: faint trails for every run, a sphere and a fading trail for each followed run
+  const faint = []
+  const followed = []
   for (const set of run.sets) {
     const cname = set.side === "right" ? "--right" : "--left"
-    for (const path of set.paths) {
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshLambertMaterial({ color: color(cname) }))
-      world.add(ball)
-      const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: color(cname), transparent: true, opacity: 0.4 }))
-      world.add(trail)
-      balls.push({ ball, path })
-      trails.push({ trail, path })
-    }
+    set.paths.forEach((path, i) => {
+      const pts = path.map((z, k) => new THREE.Vector3(zClamp(z), potentialAt(zClamp(z)) + 0.03, tz(run.sample + run.times[k])))
+      const held = [new THREE.Vector3(zClamp(path[0]), potentialAt(zClamp(path[0])) + 0.03, tz(0))]
+      const line = polyline([...held, ...pts], cname, i === 0 ? 0 : 0.2)
+      line.geometry.setDrawRange(0, 1)
+      if (i !== 0) { world.add(line); faint.push({ line, n: pts.length + 1 }) }
+    })
+    const path = set.paths[0]
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 16), new THREE.MeshStandardMaterial({ color: col(cname), roughness: 0.55 }))
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshBasicMaterial({ color: col("--direct"), transparent: true, opacity: 0, depthWrite: false }))
+    const n = 24
+    const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }))
+    trail.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    trail.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+    world.add(ball, halo, trail)
+    followed.push({ side: set.side, path, ball, halo, trail, n, cname })
   }
-  current = run
-  setTime(0)
+  stage = { run, beam, beamLabel, directLabel, faint, followed, wallX, gScale }
 }
 
-function zClamp(z) { return Math.max(Z_LO, Math.min(Z_HI, z)) }
+function pathAt(path, run, T) {
+  if (T <= run.sample) return path[0]
+  const t = T - run.sample
+  const times = run.times
+  let k = Math.min(times.length - 1, Math.max(0, Math.round(t / (times[1] - times[0] || 1))))
+  while (k > 0 && times[k] > t) k--
+  const w = k < times.length - 1 ? Math.min(1, Math.max(0, (t - times[k]) / (times[k + 1] - times[k]))) : 0
+  return k < times.length - 1 ? path[k] * (1 - w) + path[k + 1] * w : path[k]
+}
 
-function setTime(frac) {
-  if (!current) return
-  const times = current.times
-  const k = Math.min(times.length - 1, Math.round(frac * (times.length - 1)))
-  for (const b of balls) {
-    const z = zClamp(b.path[k])
-    b.ball.position.set(z, potentialAt(z) + 0.08, tz(times[k]))
-  }
-  for (const tr of trails) {
-    const pts = []
-    for (let i = 0; i <= k; i += 3) {
-      const z = zClamp(tr.path[i])
-      pts.push(new THREE.Vector3(z, potentialAt(z) + 0.04, tz(times[i])))
+function drawStage(T, wall) {
+  if (!stage) return
+  const run = stage.run
+  const steps = run.times.length
+  const kNow = T <= run.sample ? 0 : Math.min(steps, Math.floor((T - run.sample) / (run.times[1] - run.times[0] || 1)) + 1)
+  for (const f of stage.faint) f.line.geometry.setDrawRange(0, Math.min(f.n, kNow + 1))
+  const surf = col("--surface-1")
+  const FADE = 0.3
+  for (const f of stage.followed) {
+    const z = zClamp(pathAt(f.path, run, T))
+    f.ball.position.set(z, potentialAt(z) + 0.09, tz(T))
+    const pos = f.trail.geometry.attributes.position, colr = f.trail.geometry.attributes.color
+    const side = col(f.cname)
+    for (let i = 0; i < f.n; i++) {
+      const Ti = Math.max(0, T - FADE * (1 - i / (f.n - 1)))
+      const zi = zClamp(pathAt(f.path, run, Ti))
+      pos.setXYZ(i, zi, potentialAt(zi) + 0.05, tz(Ti))
+      const w = i / (f.n - 1)
+      colr.setXYZ(i, surf.r + (side.r - surf.r) * w, surf.g + (side.g - surf.g) * w, surf.b + (side.b - surf.b) * w)
     }
-    tr.trail.geometry.dispose()
-    tr.trail.geometry = new THREE.BufferGeometry().setFromPoints(pts)
+    pos.needsUpdate = true; colr.needsUpdate = true
+    f.trail.geometry.computeBoundingSphere()
+    // a direct perturbation: a pulse on the state itself, as strong as the light
+    let r = 0
+    if (run.direct) r = lightAt(run.direct.light, T - run.sample)
+    f.halo.position.copy(f.ball.position)
+    const beat = 1 + 0.22 * Math.sin(wall * 7)
+    f.halo.scale.setScalar(r ? beat : 0.001)
+    f.halo.material.opacity = 0.28 * r
   }
-  $("clock").textContent = `t = ${times[k].toFixed(2)} s from the delay's start`
-  $("time").value = Math.round(frac * 1000)
+  if (stage.directLabel) {
+    const r = lightAt(run.direct.light, T - run.sample)
+    stage.directLabel.visible = r > 0
+    if (stage.followed[0]) stage.directLabel.position.copy(stage.followed[0].ball.position).add(new THREE.Vector3(0.3, 0.55, 0))
+  }
+  // an input perturbation: a beam through the gate, its width the gain at that moment
+  const p = run.pulses.find(q => T - run.sample >= q.on && T - run.sample < q.off)
+  stage.beam.visible = !!p && stage.followed.length > 0
+  if (stage.beamLabel) stage.beamLabel.visible = stage.beam.visible
+  if (p && stage.followed.length) {
+    const target = stage.followed[0].ball.position
+    const from = new THREE.Vector3(stage.wallX + 1.6, target.y + 0.35, tz(T))
+    const mid = from.clone().add(target).multiplyScalar(0.5)
+    const len = from.distanceTo(target)
+    const width = 0.03 + 0.06 * gainAt(T - run.sample, run.delay)
+    stage.beam.position.copy(mid)
+    stage.beam.scale.set(width, len, width)
+    stage.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), target.clone().sub(from).normalize())
+    stage.beamLabel.position.copy(from).add(new THREE.Vector3(-0.3, 0.35, 0))
+  }
 }
 
 function resize() {
   const w = host.clientWidth, h = host.clientHeight
   renderer.setSize(w, h)
-  camera.aspect = w / h
+  camera.aspect = w / Math.max(h, 1)
   camera.updateProjectionMatrix()
 }
-window.addEventListener("resize", resize)
-let playing = false, last = 0
-function loop(ts) {
-  if (playing && current) {
-    const f = Math.min(1, $("time").value / 1000 + (ts - last) / 1000 / (current.delay + current.latency) / 1.5)
-    setTime(f)
-    if (f >= 1) { playing = false; $("play").textContent = "Play" }
+window.addEventListener("resize", () => { resize(); drawStrip() })
+
+// --- figure one, panel a: the animal ----------------------------------------------------------
+
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag)
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v)
+  if (text !== undefined) e.textContent = text
+  return e
+}
+const animal = { lit: null, lick: null, cueOn: false }
+function drawAnimal(run) {
+  const svg = $("animal")
+  svg.innerHTML = ""
+  const A = TEXT.animal
+  const ink = "var(--text-secondary)", faint = "var(--land-line)"
+  const g = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.2, "stroke-linejoin": "round", "stroke-linecap": "round" })
+  svg.appendChild(g)
+  // head bar and its post
+  g.appendChild(svgEl("rect", { x: 132, y: 50, width: 46, height: 6, rx: 1.5, fill: "var(--surface-2)" }))
+  g.appendChild(svgEl("path", { d: "M155 50 V26 M146 26 H164" }))
+  svg.appendChild(svgEl("text", { x: 168, y: 30 }, A.head_bar))
+  // the body, the head facing right, the ear, the eye, the whiskers, the paws and the tail
+  g.appendChild(svgEl("path", { d: "M40 118 C40 88 76 74 112 76 C132 77 146 80 152 84 C166 74 196 82 214 100 C219 104 220 109 214 112 C200 117 180 122 160 132 C150 138 132 146 104 146 C70 146 40 140 40 118 Z", fill: "var(--surface-1)" }))
+  g.appendChild(svgEl("ellipse", { cx: 164, cy: 79, rx: 10, ry: 13, transform: "rotate(-24 164 79)", fill: "var(--surface-1)" }))
+  svg.appendChild(svgEl("circle", { cx: 192, cy: 97, r: 2.4, fill: ink }))
+  g.appendChild(svgEl("path", { d: "M212 106 L238 98 M213 108 L240 108 M212 110 L236 118", stroke: faint, "stroke-width": 0.8 }))
+  g.appendChild(svgEl("path", { d: "M150 140 C152 150 158 154 164 152 M96 146 C96 156 102 158 108 156" }))
+  g.appendChild(svgEl("path", { d: "M42 124 C24 132 14 146 8 166", "stroke-width": 1 }))
+  // the two spouts in front of the mouth, the left one nearer the viewer
+  const spouts = { left: 108, right: 116 }
+  for (const [side, y] of Object.entries(spouts)) {
+    g.appendChild(svgEl("path", { d: `M224 ${y} H286`, "stroke-width": 3, stroke: faint }))
+    svg.appendChild(svgEl("text", { x: 252, y: side === "left" ? y - 5 : y + 12 }, side === "left" ? A.left_spout : A.right_spout))
   }
-  last = ts
-  controls.update()
-  renderer.setClearColor(color("--surface-1"))
-  renderer.render(scene, camera)
-  requestAnimationFrame(loop)
+  animal.spouts = {}
+  for (const [side, y] of Object.entries(spouts)) {
+    const tip = svgEl("circle", { cx: 222, cy: y, r: 3.6, fill: "var(--surface-1)", stroke: faint, "stroke-width": 1 })
+    svg.appendChild(tip)
+    animal.spouts[side] = tip
+  }
+  // the cue, as its data card describes it
+  const cue = DATA.datasets[run.dataset]?.cue
+  animal.cueEl = null
+  if (cue === "pole") {
+    const pole = svgEl("path", { d: "M246 8 V86", stroke: ink, "stroke-width": 2.4, "stroke-linecap": "round" })
+    svg.appendChild(pole)
+    svg.appendChild(svgEl("text", { x: 252, y: 18 }, A.pole))
+    animal.cueEl = pole
+  } else if (cue === "sound" || cue === "tone") {
+    const sp = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.1 })
+    sp.appendChild(svgEl("path", { d: "M244 30 h6 l8 -7 v22 l-8 -7 h-6 z", fill: "var(--surface-2)" }))
+    sp.appendChild(svgEl("path", { d: "M262 27 q4 7 0 14 M266 23 q7 11 0 22" }))
+    svg.appendChild(sp)
+    svg.appendChild(svgEl("text", { x: 242, y: 60 }, cue === "tone" ? A.tone : A.sound))
+    animal.cueEl = sp
+  }
+  // the brain seen from above, anterior up, ALM marked on both sides
+  const bx = 150, by = 248
+  const brain = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.1 })
+  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} C${bx - 30} ${by - 60} ${bx - 62} ${by - 36} ${bx - 62} ${by + 2} C${bx - 62} ${by + 40} ${bx - 34} ${by + 62} ${bx} ${by + 62} C${bx + 34} ${by + 62} ${bx + 62} ${by + 40} ${bx + 62} ${by + 2} C${bx + 62} ${by - 36} ${bx + 30} ${by - 60} ${bx} ${by - 58} Z`, fill: "var(--surface-1)" }))
+  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} V${by + 62}`, stroke: faint }))
+  svg.appendChild(brain)
+  svg.appendChild(svgEl("text", { x: bx, y: by - 64, "text-anchor": "middle" }, `${A.anterior}, ${A.from_above}`))
+  svg.appendChild(svgEl("text", { x: bx - 40, y: by + 54, "text-anchor": "middle" }, A.left))
+  svg.appendChild(svgEl("text", { x: bx + 40, y: by + 54, "text-anchor": "middle" }, A.right))
+  const defs = svgEl("defs")
+  const grad = svgEl("radialGradient", { id: "spot" })
+  grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "var(--light-spot)", "stop-opacity": 0.75 }))
+  grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "var(--light-spot)", "stop-opacity": 0 }))
+  defs.appendChild(grad)
+  svg.appendChild(defs)
+  animal.spots = {}
+  for (const [side, dx] of [["left", -16], ["right", 16]]) {
+    const spot = svgEl("circle", { cx: bx + dx, cy: by - 30, r: 17, fill: "url(#spot)", opacity: 0 })
+    svg.appendChild(spot)
+    animal.spots[side] = spot
+    svg.appendChild(svgEl("circle", { cx: bx + dx, cy: by - 30, r: 5, fill: "none", stroke: "var(--text-primary)", "stroke-width": 1.2 }))
+  }
+  svg.appendChild(svgEl("text", { x: bx, y: by - 12, "text-anchor": "middle", class: "t-strong" }, A.alm))
+  animal.power = svgEl("text", { x: bx + 66, y: by - 26 }, "")
+  svg.appendChild(animal.power)
+  if (cue === "vs1") {
+    const v = svgEl("circle", { cx: bx - 38, cy: by + 8, r: 6, fill: "none", stroke: ink, "stroke-dasharray": "2 2" })
+    svg.appendChild(v)
+    svg.appendChild(svgEl("text", { x: bx - 96, y: by + 12 }, `${A.vs1}, ${A.vs1_note}`))
+    animal.cueEl = v
+  }
+}
+function updateAnimal(run, T) {
+  if (!animal.spots) return
+  const t = T - run.sample
+  const r = run.direct ? lightAt(run.direct.light, t) : 0
+  const site = run.direct?.site
+  for (const side of ["left", "right"]) animal.spots[side].setAttribute("opacity", r && (site === side || site === "both") ? r : 0)
+  animal.power.textContent = r && site !== "no_opsin" ? `${run.direct.power} mW` : ""
+  if (animal.cueEl) animal.cueEl.setAttribute("stroke", T < run.sample ? "var(--text-primary)" : "var(--land-line)")
+  const f = followedRun(run)
+  for (const side of ["left", "right"]) { animal.spouts[side].setAttribute("fill", "var(--surface-1)"); animal.spouts[side].setAttribute("stroke", "var(--land-line)"); animal.spouts[side].setAttribute("stroke-width", 1) }
+  if (f && T >= trialEnd(run) - 1e-6) {
+    const lick = f.lick[0] === 1 ? "right" : "left"
+    animal.spouts[f.side].setAttribute("stroke", `var(--${f.side})`)
+    animal.spouts[f.side].setAttribute("stroke-width", 2)
+    animal.spouts[lick].setAttribute("fill", `var(--${lick})`)
+  }
 }
 
-// --- the panels -------------------------------------------------------------------------------
+// --- figure one, panel c: the trial strip ------------------------------------------------------
+
+let stripState = null
+function followedRun(run) {
+  if (!run.sets.length) return null
+  return run.sets.find(s => s.side === follow) || run.sets[0]
+}
+function drawStrip() {
+  const svg = $("strip")
+  if (!current) return
+  const run = current.run
+  const W = 360, L = 40, R = 46, end = trialEnd(run)
+  const sx = T => L + T / end * (W - L - R)
+  const S = TEXT.strip
+  svg.innerHTML = ""
+  const top = 22, pTop = 44, pBot = 186, gTop = 206, gBot = 256
+  // the epoch bands and the marks
+  const bands = [[0, run.sample, "--band-a", S.sample], [run.sample, run.sample + run.delay, "--band-b", S.delay], [run.sample + run.delay, end, "--band-go", S.go]]
+  for (const [a, b, c, name] of bands) {
+    if (b <= a) continue
+    svg.appendChild(svgEl("rect", { x: sx(a), y: top, width: sx(b) - sx(a), height: gBot - top, fill: `var(${c})`, opacity: 0.7 }))
+    svg.appendChild(svgEl("text", { x: (sx(a) + sx(b)) / 2, y: top - 6, "text-anchor": "middle" }, name))
+  }
+  svg.appendChild(svgEl("text", { x: sx(0) + 2, y: top + 10 }, S.cue))
+  if (run.direct) {
+    const L0 = run.direct.light
+    const a = run.sample + L0.onset, b = a + L0.full + L0.ramp
+    svg.appendChild(svgEl("rect", { x: sx(a), y: top + 2, width: sx(b) - sx(a), height: 6, fill: "var(--direct)", opacity: 0.7 }))
+    svg.appendChild(svgEl("text", { x: sx(b) + 3, y: top + 9 }, S.light))
+  }
+  for (const p of run.pulses) {
+    const a = run.sample + p.on, b = run.sample + p.off
+    svg.appendChild(svgEl("rect", { x: sx(a), y: top + 2, width: sx(b) - sx(a), height: 6, fill: "var(--input)" }))
+    svg.appendChild(svgEl("text", { x: sx(b) + 3, y: top + 9 }, S.input))
+  }
+  const goX = sx(run.sample + run.delay)
+  svg.appendChild(svgEl("line", { x1: goX, x2: goX, y1: top, y2: gBot, stroke: "var(--text-muted)", "stroke-width": 1 }))
+  // the plan position, its own axis
+  const zlo = Z_LO, zhi = Z_HI
+  const sy = z => pBot - (Math.max(zlo, Math.min(zhi, z)) - zlo) / (zhi - zlo) * (pBot - pTop)
+  for (const [z, name, dash] of [[DATA.store.right, S.right, ""], [DATA.store.ridge, S.ridge, "3 3"], [DATA.store.left, S.left, ""]]) {
+    svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: sy(z), y2: sy(z), stroke: "var(--land-line)", "stroke-width": 0.8, "stroke-dasharray": dash, opacity: 0.8 }))
+    svg.appendChild(svgEl("text", { x: L - 4, y: sy(z) + 3, "text-anchor": "end" }, name))
+  }
+  svg.appendChild(svgEl("text", { x: L, y: pTop - 4 }, S.position))
+  const series = []
+  for (const set of run.sets) {
+    const path = set.paths[0]
+    const pts = [[0, path[0]], [run.sample, path[0]], ...run.times.map((t, k) => [run.sample + t, path[k]])]
+    const isF = set === followedRun(run)
+    svg.appendChild(svgEl("polyline", { points: pts.map(([T, z]) => `${sx(T).toFixed(1)},${sy(z).toFixed(1)}`).join(" "), fill: "none", stroke: `var(--${set.side})`, "stroke-width": isF ? 2 : 1.2, opacity: isF ? 1 : 0.55, "stroke-linejoin": "round" }))
+    const lick = set.lick[0] === 1 ? S.right : S.left
+    const yEnd = sy(path[path.length - 1])
+    svg.appendChild(svgEl("circle", { cx: sx(end), cy: yEnd, r: 3, fill: `var(--${set.side})` }))
+    svg.appendChild(svgEl("text", { x: sx(end) + 5, y: yEnd + 3 }, fill(S.lick, { side: lick })))
+    series.push({ set, pts })
+  }
+  // the gate's gain through the delay, its own axis
+  const gmax = 2.05
+  const gy = v => gBot - v / gmax * (gBot - gTop)
+  const gpts = []
+  for (let i = 0; i <= 60; i++) { const T = end * i / 60; gpts.push([T, gainAt(T - run.sample, run.delay)]) }
+  svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: gBot, y2: gBot, stroke: "var(--land-line)", "stroke-width": 0.8 }))
+  svg.appendChild(svgEl("polyline", { points: gpts.map(([T, v]) => `${sx(T).toFixed(1)},${gy(v).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--input)", "stroke-width": 1.6 }))
+  svg.appendChild(svgEl("text", { x: L, y: gTop - 4 }, S.gain))
+  for (const v of [0, 1, 2]) svg.appendChild(svgEl("text", { x: L - 4, y: gy(v) + 3, "text-anchor": "end" }, String(v)))
+  // the time axis, its ticks at the epochs' edges
+  for (const T of [0, run.sample, run.sample + run.delay]) {
+    svg.appendChild(svgEl("line", { x1: sx(T), x2: sx(T), y1: gBot, y2: gBot + 4, stroke: "var(--text-muted)" }))
+    svg.appendChild(svgEl("text", { x: sx(T), y: gBot + 14, "text-anchor": "middle" }, T.toFixed(2)))
+  }
+  svg.appendChild(svgEl("text", { x: (L + W - R) / 2, y: gBot + 30, "text-anchor": "middle" }, S.seconds))
+  // the playhead
+  const head = svgEl("line", { x1: sx(0), x2: sx(0), y1: top, y2: gBot, stroke: "var(--text-primary)", "stroke-width": 1.2 })
+  svg.appendChild(head)
+  const hit = svgEl("rect", { x: L, y: top, width: W - L - R, height: gBot - top, fill: "transparent" })
+  svg.appendChild(hit)
+  stripState = { head, sx, end, series, sy, gy, L, R, W }
+  hit.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
+    const T = Math.max(0, Math.min(end, (px - L) / (W - L - R) * end))
+    const parts = [`${T.toFixed(2)} s`]
+    for (const s of series) parts.push(`${s.set.side}-instructed ${pathAt(s.set.paths[0], run, T).toFixed(2)}`)
+    parts.push(`${S.gain} ${gainAt(T - run.sample, run.delay).toFixed(2)}`)
+    const tip = $("tip")
+    tip.style.display = "block"; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"
+    tip.textContent = parts.join(", ")
+  }
+  hit.onmouseleave = () => { $("tip").style.display = "none" }
+  hit.onclick = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
+    scrubTo(Math.max(0, Math.min(end, (px - L) / (W - L - R) * end)))
+  }
+}
+function updateStrip(T) {
+  if (!stripState) return
+  const x = stripState.sx(T)
+  stripState.head.setAttribute("x1", x); stripState.head.setAttribute("x2", x)
+}
+
+// --- the guided trial: the circuit and the chapter bar ----------------------------------------
+
+const CIRCUIT = {
+  cue: [6, 56], gate: [62, 56], store: [118, 56], comparator: [182, 56], readout: [244, 56], push: [118, 8],
+}
+const LIGHTS = { set: ["cue", "store"], hold: ["store"], push_direct: ["push", "store"], push_input: ["cue", "gate", "store"], read: ["comparator", "readout"] }
+function drawCircuit() {
+  const svg = $("circuit")
+  svg.innerHTML = ""
+  const w = 52, h = 24
+  const c = k => [CIRCUIT[k][0] + w / 2, CIRCUIT[k][1] + h / 2]
+  const wire = (a, b) => {
+    const [x1, y1] = c(a), [x2, y2] = c(b)
+    const d = y1 === y2 ? `M${x1 + w / 2} ${y1} H${x2 - w / 2}` : `M${x1} ${y1 + h / 2} V${y2 - h / 2}`
+    svg.appendChild(svgEl("path", { d, class: "wire", "marker-end": "url(#arr)" }))
+  }
+  const defs = svgEl("defs")
+  const m = svgEl("marker", { id: "arr", viewBox: "0 0 6 6", refX: 6, refY: 3, markerWidth: 6, markerHeight: 6, orient: "auto" })
+  m.appendChild(svgEl("path", { d: "M0 0 L6 3 L0 6 z", fill: "var(--land-line)" }))
+  defs.appendChild(m)
+  svg.appendChild(defs)
+  wire("cue", "gate"); wire("gate", "store"); wire("store", "comparator"); wire("comparator", "readout"); wire("push", "store")
+  for (const [k, [x, y]] of Object.entries(CIRCUIT)) {
+    const g = svgEl("g", { class: "node", id: `node-${k}` })
+    g.appendChild(svgEl("rect", { x, y, width: w, height: h, rx: 4 }))
+    g.appendChild(svgEl("text", { x: x + w / 2, y: y + h / 2 + 3.5, "text-anchor": "middle" }, TEXT.circuit[k]))
+    svg.appendChild(g)
+  }
+}
+function lightCircuit(key) {
+  for (const k of Object.keys(CIRCUIT)) $(`node-${k}`).classList.toggle("lit", (LIGHTS[key] || []).includes(k))
+}
+
+let follow = "left"
+let state = { t: 0, playing: false, pause: 0, guided: true, chapter: 0 }
+function drawChapters() {
+  const bar = $("chapterBar")
+  bar.innerHTML = ""
+  const play = svgButton(TEXT.play)
+  play.id = "play"
+  play.onclick = () => {
+    if (state.playing) { state.playing = false; play.textContent = TEXT.play; return }
+    if (state.t >= trialEnd(current.run) - 1e-6) state.t = 0
+    state.playing = true; state.guided = true
+    state.chapter = chapterAt(current.chapters, state.t)
+    state.pause = PAUSE
+    if (!userCamera) moveCamera(chapterView(current.run, current.chapters[state.chapter]))
+    play.textContent = TEXT.pause
+  }
+  bar.appendChild(play)
+  const has = new Set(current.chapters.map(c => c.key.split("_")[0]))
+  for (const name of ["set", "hold", "push", "read"]) {
+    const b = svgButton(TEXT.chapters[name === "push" ? "push_direct" : name].name)
+    b.className = "ch"
+    b.dataset.ch = name
+    if (!has.has(name)) b.disabled = true
+    b.onclick = () => {
+      const i = current.chapters.findIndex(c => c.key.startsWith(name))
+      if (i < 0) return
+      state = { ...state, t: current.chapters[i].from, chapter: i, guided: true, pause: state.playing ? PAUSE : 0 }
+    }
+    bar.appendChild(b)
+  }
+  const fl = $("follow")
+  fl.innerHTML = ""
+  if (current.run.sets.length > 1) {
+    fl.appendChild(document.createTextNode(TEXT.follow))
+    for (const side of current.run.sets.map(s => s.side)) {
+      const b = svgButton(fill(TEXT.follow_side, { side }))
+      b.setAttribute("aria-pressed", String(side === follow))
+      b.onclick = () => { follow = side; drawChapters(); drawStrip() }
+      fl.appendChild(b)
+    }
+  }
+}
+function svgButton(text) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; return b }
+
+function scrubTo(T) {
+  state = { ...state, t: T, guided: false, playing: false, pause: 0 }
+  $("play").textContent = TEXT.play
+}
+
+function render(T, wall) {
+  const run = current.run
+  drawStage(T, wall)
+  updateStrip(T)
+  updateAnimal(run, T)
+  const k = chapterAt(current.chapters, T)
+  const ch = current.chapters[k]
+  lightCircuit(ch.key)
+  document.querySelectorAll("#chapterBar .ch").forEach(b => b.classList.toggle("now", ch.key.startsWith(b.dataset.ch)))
+  const cap = $("stageCaption")
+  if (state.guided && (state.playing || state.pause > 0 || T > 0)) {
+    cap.hidden = false
+    const words = TEXT.chapters[ch.key]
+    cap.innerHTML = `<b>${words.name}.</b> ${words.caption}<small>${pinnedFor(ch.key, run)}</small>`
+  } else cap.hidden = true
+  $("clock").textContent = fill(TEXT.clock, { t: T.toFixed(2) })
+  $("scrub").value = Math.round(T / trialEnd(run) * 1000)
+}
+
+// --- the scenario and its numbers -------------------------------------------------------------
 
 function pct(x) { return `${(100 * x).toFixed(1)}%` }
-
 function engineText(r) {
-  if (r.refused) return `refused: ${r.refused}`
-  const e = r.engine, out = []
-  for (const [k, v] of Object.entries(e)) {
+  if (r.refused) return ""
+  const out = []
+  for (const [k, v] of Object.entries(r.engine)) {
     if (v && typeof v === "object" && "value" in v) out.push(`${k} ${pct(v.value)} (${pct(v.interval[0])} to ${pct(v.interval[1])})`)
     else if (typeof v === "number") out.push(`${k} ${v >= 0 ? "+" : ""}${v.toFixed(3)}`)
   }
-  if (e["slope points per second"] !== undefined) out.push(`slope over the thirteen delays ${e["slope points per second"].toFixed(2)} points per second`)
-  return out.join(", ")
+  if (r.engine["slope points per second"] !== undefined) out.push(`slope ${r.engine["slope points per second"].toFixed(2)} points per second`)
+  return out.join("<br>")
 }
-
+function runsOf(r) {
+  for (const v of Object.values(r.engine || {})) if (v && typeof v === "object" && "runs" in v) return v.runs
+  return null
+}
+function classes(text) {
+  const out = []
+  if (/calibration/.test(text)) out.push("calibration")
+  if (/not a prediction|gate failed/.test(text)) out.push("not a prediction")
+  if (/reproduced on the toy/.test(text)) out.push("reproduced on the toy")
+  if (/\bhits?\b/.test(text)) out.push("hit")
+  if (/\bmiss(es)?\b/.test(text)) out.push("miss")
+  return [...new Set(out)]
+}
+function readOf(preset) {
+  const n = preset.prediction_row
+  if (!n) return { chips: [], text: TEXT.pred_none, registered: false }
+  const row = ROWS[String(n)]
+  const after = DATA.predictions_d253.filter(r => r.row === String(n) || r.row.startsWith(`${n},`))
+  const late = after.map(r => r.after_read || (r.after ? "" : r.before)).filter(Boolean)
+  let text = row.verdict
+  if (late.length) text += `. ${fill(TEXT.pred_after, { after: late.join(". ") })}`
+  const own = /, (a miss and a hit|a hit and a miss|two misses|two hits)$/.exec(preset.measured)
+  const chips = own ? classes(own[1]) : classes(late.length ? late.join(" ") : row.verdict)
+  return { chips, text, registered: /^Registered/.test(row.note), row: n }
+}
 function showPrediction(preset, run) {
-  const rows = []
-  if (preset) {
-    rows.push(["scenario", preset.title], ["channel", preset.channel], ["engine, mouse v1", engineText(preset)], ["measured", preset.measured], ["source", preset.source])
-    const pr = preset.prediction_row ? DATA.predictions.find(r => r.row === String(preset.prediction_row)) : null
-    if (pr) rows.push(["prediction table, row " + pr.row, `${pr.predicted}. ${pr.result}`], ["hit or miss", pr.verdict])
-    else rows.push(["prediction table", "no row: the engine was built from this experiment or has not predicted it"])
-  } else if (run) {
-    const right = run.sets[0].lick.filter(x => x === 1).length / run.sets[0].lick.length
-    rows.push(["scenario", "set by hand, run in the page"], ["engine, 16 runs", `right licks ${pct(right)}`], ["measured", "none for a hand-set trial"])
+  const panel = $("predPanel")
+  if (!preset) {
+    panel.innerHTML = `<table class="jt"><caption>${TEXT.pred_caption_none}</caption><tbody><tr><th>${TEXT.pred_engine}</th><td>${run.sets[0].lick.filter(x => x === 1).length} of ${run.sets[0].lick.length} right licks</td></tr><tr><th>${TEXT.pred_measured}</th><td>${TEXT.pred_hand}</td></tr></tbody></table>`
+    return
   }
-  $("pred").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")
+  const rd = readOf(preset)
+  const cap = rd.row ? `${fill(TEXT.pred_caption_row, { row: rd.row })}${rd.registered ? `<span class="reg">${TEXT.registered}</span>` : ""}` : TEXT.pred_caption_none
+  const runs = runsOf(preset)
+  panel.innerHTML = `<table class="jt"><caption>${cap}</caption><tbody>
+    <tr><th>${TEXT.pred_engine}</th><td>${preset.refused ? "" : engineText(preset)}${runs ? `<div class="preset-note">${fill(TEXT.pred_runs, { runs: runs.toLocaleString("en-GB") })}</div>` : ""}</td></tr>
+    <tr><th>${TEXT.pred_measured}</th><td>${preset.measured}<div class="preset-note">${preset.source}</div></td></tr>
+    <tr><th>${TEXT.pred_read}</th><td>${rd.chips.map(c => `<span class="chip">${c}</span>`).join("")}<div>${rd.text}</div></td></tr>
+  </tbody></table>`
 }
-
-let gradeFilter = null
-function showProvenance() {
-  const grades = ["A", "B", "C", "D", "E", "none"]
-  $("gradeFilters").innerHTML = ["all", ...grades].map(g => `<button type="button" data-g="${g}" aria-pressed="${(gradeFilter ?? "all") === g}">${g === "all" ? "every grade" : "grade " + g}</button>`).join("")
-  $("gradeFilters").querySelectorAll("button").forEach(b => b.onclick = () => { gradeFilter = b.dataset.g === "all" ? null : b.dataset.g; showProvenance() })
-  const body = $("prov").querySelector("tbody")
-  body.innerHTML = DATA.parameters.filter(r => !gradeFilter || r.grade === gradeFilter)
-    .map(r => `<tr><td>${r.part}</td><td>${r.parameter}</td><td>${r.value}</td><td>${r.dataset}</td><td>${r.record.replace(/`/g, "")}</td><td><span class="chip">${r.grade}</span></td></tr>`).join("")
-}
-
-function showUsed(used) {
-  const body = $("used").querySelector("tbody")
-  body.innerHTML = Object.entries(used || {}).map(([k, g]) => {
-    const r = LOAD[k]
-    const v = r ? JSON.stringify(r.value) : ""
-    const grade = typeof g === "string" ? g : (r ? r.grade : "")
-    return `<tr><td>${k}</td><td>${v.length > 60 ? v.slice(0, 57) + "..." : v}</td><td><span class="chip">${grade}</span></td></tr>`
-  }).join("") || `<tr><td colspan="3">nothing ran</td></tr>`
-}
-
-function svgLine(svg, series, opts) {
-  const W = 360, H = 190, L = 40, R = 10, T = 24, B = 40
-  const xs = series.flatMap(s => s.x), ys = series.flatMap(s => s.y)
-  const x0 = opts.x0 ?? Math.min(...xs), x1 = opts.x1 ?? Math.max(...xs)
-  const y0 = opts.y0 ?? Math.min(...ys), y1 = opts.y1 ?? Math.max(...ys)
-  const sx = x => L + (x - x0) / (x1 - x0) * (W - L - R), sy = y => H - B - (y - y0) / (y1 - y0) * (H - T - B)
-  let html = ""
-  for (const t of opts.yt) html += `<line x1="${L}" x2="${W - R}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--border)"/><text x="${L - 6}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`
-  for (const t of opts.xt) html += `<text x="${sx(t)}" y="${H - B + 15}" text-anchor="middle">${t}</text>`
-  html += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${opts.xl}</text>`
-  if (series.length > 1) series.forEach((s, i) => { html += `<line x1="${L + i * 130}" x2="${L + i * 130 + 16}" y1="10" y2="10" stroke="var(${s.c})" stroke-width="2"/><text x="${L + i * 130 + 22}" y="14">${s.name}</text>` })
-  for (const b of opts.bands || []) html += `<rect x="${sx(b[0])}" y="${T}" width="${sx(b[1]) - sx(b[0])}" height="${H - T - B}" fill="var(--input)" opacity="0.18"/><text x="${sx((b[0] + b[1]) / 2)}" y="${T + 10}" text-anchor="middle">${b[2]}</text>`
-  for (const s of series) html += `<polyline fill="none" stroke="var(${s.c})" stroke-width="2" points="${s.x.map((x, i) => `${sx(x)},${sy(s.y[i])}`).join(" ")}"/>` + (s.label ? `<text x="${sx(s.x[s.x.length - 1]) - 4}" y="${sy(s.y[s.y.length - 1]) - 6}" text-anchor="end">${s.label}</text>` : "")
-  html += `<line id="${svg.id}X" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-muted)" visibility="hidden"/>`
-  svg.innerHTML = html
-  svg.onmousemove = e => {
-    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
-    const x = x0 + (px - L) / (W - L - R) * (x1 - x0)
-    if (x < x0 || x > x1) { svg.onmouseleave(); return }
-    const cross = $(svg.id + "X")
-    cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.setAttribute("visibility", "visible")
-    const vals = series.map(s => {
-      let i = 0
-      while (i < s.x.length - 1 && s.x[i + 1] <= x) i++
-      return `${s.name} ${s.y[i].toFixed(2)}`
-    })
-    const tip = $("tip")
-    tip.style.display = "block"; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"
-    tip.textContent = `${opts.xn} ${x.toFixed(2)}: ${vals.join(", ")}`
-  }
-  svg.onmouseleave = () => { $("tip").style.display = "none"; const c = $(svg.id + "X"); if (c) c.setAttribute("visibility", "hidden") }
-}
-
-function showGate(run) {
-  const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio), d = run ? run.delay : 2.0
-  const x = Array.from({ length: 41 }, (_, i) => d * i / 40)
-  const y = x.map(t => gs + (ratio - 1) * gs * t / d)
-  const bands = (run ? run.pulses : []).map(p => [p.on, p.off, `gain ${p.a.toFixed(2)}`])
-  svgLine($("gateChart"), [{ x, y, c: "--input", name: "gain" }], { x0: 0, x1: d, y0: 0, y1: 2, yt: [0, 1, 2], xt: [0, d / 2, d].map(v => +v.toFixed(2)), xl: "seconds from the delay's start", xn: "t", bands })
-}
-
-function showProduction() {
-  const p = DATA.production.chen2021
-  const x = p.times_s.map(t => t - p.sample_s)
-  svgLine($("prodChart"), [
-    { x, y: p.right, c: "--right", name: "right-instructed", label: "right" },
-    { x, y: p.left, c: "--left", name: "left-instructed", label: "left" },
-  ], { y0: -1, y1: 1, yt: [-1, 0, 1], xt: [-1, 0, 1], xl: "seconds from the delay's start", xn: "t" })
-}
-
-// --- wiring -----------------------------------------------------------------------------------
-
-const DATASET_OF = { chen: "chen2021", inagaki: "inagaki2019", finkelstein: "finkelstein2021", map2024: "map2024" }
-
-function presetRun(preset) {
-  const s = preset.samples
-  if (!s.length) {
-    // a refused preset: the store alone, no runs
-    const ds = DATASET_OF[preset.name.split("_")[0]]
-    return { times: [0], sets: [], used: {}, delay: LOAD[`timing.${ds}`].value.delay, latency: LOAD[`read.latency.${ds}`].value, pulses: [], direct: null }
-  }
-  const first = s[0]
-  const ds = first.dataset
-  const delay = first.delay ?? LOAD[`timing.${ds}`].value.delay
-  const latency = LOAD[`read.latency.${ds}`].value
-  const pulses = []
-  for (const inp of first.inputs) {
-    const ratio = LOAD["gate.ratio"].value, gs = 2 / (1 + ratio), width = LOAD["input.pulse"].value
-    const form = LOAD[`input.${ds}.right`].value
-    const share = inp.pulse === "Full" ? 1 : LOAD["input.mini"].value
-    pulses.push({ on: inp.onset_s, off: inp.onset_s + width, a: (gs + (ratio - 1) * gs * (inp.onset_s + width / 2) / delay) * share, push: form.push, pull: form.pull })
-  }
-  let direct = null
-  if (first.direct) direct = { row: LOAD[`direct.${ds}.${first.direct.site}.${first.direct.power_mw}`].value, light: LOAD[`light.${ds}`].value }
-  return { times: first.times, sets: s.map(x => ({ side: x.side, paths: x.paths, lick: x.lick })), used: first.used, delay, latency, pulses, direct }
+function showHemis(run) {
+  const box = $("hemis")
+  const site = run.direct?.site
+  box.hidden = !(site === "left" || site === "right")
+  if (box.hidden) return
+  const rows = DATA.parameters.filter(r => r.part === "hemispheres")
+  box.innerHTML = `<h2>${TEXT.hemis_title}</h2>` + rows.map(r => `<p>${r.parameter}: ${r.value}. ${r.dataset}, grade ${r.grade}.</p>`).join("")
 }
 
 function select(preset, run) {
-  $("refusal").style.display = "none"
-  if (preset && preset.refused) {
-    $("refusal").style.display = "block"
-    $("refusal").textContent = `This preset is refused: ${preset.refused}. The measured number stands below without an engine number.`
-  }
-  const site = preset ? (preset.samples[0]?.direct?.site ?? (preset.name.includes("one_sided") ? "left" : null)) : run?.direct ? $("hDirect").value.split("|")[0] : null
-  $("hemis").style.display = site === "left" || site === "right" ? "block" : "none"
-  if (site === "left" || site === "right") {
-    $("hL").setAttribute("stroke-dasharray", site === "left" ? "4 3" : "")
-    $("hR").setAttribute("stroke-dasharray", site === "right" ? "4 3" : "")
-    $("hText").textContent = `${site} ALM under the light, dashed`
-  }
-  if (run) build(run)
+  const ref = $("refusal")
+  ref.hidden = true
+  if (preset && preset.refused) { ref.hidden = false; ref.textContent = fill(TEXT.refused, { why: preset.refused }) }
+  current = { preset, run, chapters: chaptersOf(run) }
+  if (!run.sets.some(s => s.side === follow) && run.sets.length) follow = run.sets[0].side
+  state = { t: 0, playing: false, pause: 0, guided: true, chapter: 0 }
+  buildStage(run)
+  drawAnimal(run)
+  drawChapters()
+  drawStrip()
   showPrediction(preset, run)
-  showUsed(run ? run.used : (preset?.samples[0]?.used || {}))
-  showGate(run)
-  $("presetNote").textContent = preset ? `${preset.channel === "none" ? "No perturbation" : preset.channel === "input" ? "Input channel, through the gate" : "Direct channel, no gate"}. Sample runs are the Python engine's.` : ""
+  showHemis(run)
+  captions(run)
+  $("presetNote").textContent = preset ? TEXT[`preset_note_${preset.channel}`] : TEXT.preset_note_hand
+  moveCamera(VIEWS.three(run), true)
+  usedKeys = new Set(Object.keys(run.used || {}))
+  showProvenance()
+  render(0, 0)
+}
+function captions(run) {
+  const A = DATA.datasets[run.dataset]
+  let a = fill(TEXT.capA, { cue: A ? A.cue_text : TEXT.none })
+  if (run.direct && run.direct.site !== "no_opsin") {
+    const where = run.direct.site === "both" ? `ALM in both hemispheres` : `${run.direct.site} ALM`
+    a += fill(TEXT.capA_light, { power: run.direct.power, where })
+  }
+  a += TEXT.capA_lick
+  $("capA").innerHTML = a
+  $("capB").innerHTML = fill(TEXT.capB, { depth: LOAD["depth.schedule"].grade })
+  $("capC").innerHTML = TEXT.capC
 }
 
-function init() {
-  const sel = $("preset")
-  sel.innerHTML = DATA.presets.map((p, i) => `<option value="${i}">${p.title}${p.refused ? " (refused)" : ""}</option>`).join("")
-  sel.onchange = () => { const p = DATA.presets[+sel.value]; select(p, presetRun(p)) }
+// --- the tables -------------------------------------------------------------------------------
+
+let gradeFilter = null, usedKeys = new Set(), usedOnly = false
+function showProvenance() {
+  const box = $("tab-provenance")
+  const grades = ["A", "B", "C", "D", "E", "none"]
+  const btn = (key, label, on) => `<button type="button" data-f="${key}" aria-pressed="${on}">${label}</button>`
+  const usedParts = new Set([...usedKeys].map(k => k.split(".")[0]))
+  let rows = DATA.parameters.filter(r => !gradeFilter || r.grade === gradeFilter)
+  if (usedOnly) rows = rows.filter(r => [...usedParts].some(p => r.part.startsWith(p === "lapse" ? "readout" : p)))
+  box.innerHTML = `<div class="filters">${btn("all", TEXT.every_grade, !gradeFilter)}${grades.map(g => btn(g, `${TEXT.grade} ${g}`, gradeFilter === g)).join("")}${btn("used", TEXT.used_only, usedOnly)}</div>
+    <div class="scroll"><table><thead><tr><th>part</th><th>parameter</th><th>value</th><th>dataset</th><th>record</th><th>grade</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.part}</td><td>${r.parameter}</td><td>${r.value}</td><td>${r.dataset}</td><td>${r.record.replace(/`/g, "")}</td><td><span class="chip">${r.grade}</span></td></tr>`).join("")}
+    </tbody></table></div>`
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.dataset.f === "used") usedOnly = !usedOnly
+    else gradeFilter = b.dataset.f === "all" ? null : b.dataset.f
+    showProvenance()
+  })
+}
+function showPredictionsTab() {
+  $("tab-predictions").innerHTML = `<div class="scroll"><table><thead><tr><th>row</th><th>predicted</th><th>from</th><th>target and source</th><th>result</th><th>read</th><th>after D-253</th></tr></thead><tbody>
+  ${DATA.predictions.map(r => {
+    const after = DATA.predictions_d253.filter(x => x.row === r.row || x.row.startsWith(`${r.row},`)).map(x => `${x.row}: ${x.after_read || x.before}`).join("<br>")
+    const reg = /^Registered/.test(r.note) ? `<span class="reg">${TEXT.registered}</span>` : ""
+    return `<tr><td>${r.row}${reg}</td><td>${r.predicted}</td><td>${r.from}</td><td>${r.target.replace(/`/g, "")}</td><td>${r.result}</td><td>${r.verdict}</td><td>${after}</td></tr>`
+  }).join("")}</tbody></table></div>`
+}
+function showPresetsTab() {
+  $("tab-presets").innerHTML = `<div class="scroll"><table><thead><tr><th>scenario</th><th>channel</th><th>engine, mouse v1</th><th>measured</th><th>source</th><th>row</th></tr></thead><tbody>
+  ${DATA.presets.map(p => `<tr><td>${p.title}</td><td>${p.channel}</td><td>${p.refused ? fill(TEXT.refused, { why: p.refused }) : engineText(p)}</td><td>${p.measured}</td><td>${p.source}</td><td>${p.prediction_row ?? ""}</td></tr>`).join("")}</tbody></table></div>`
+}
+function showMethod() {
+  $("tab-method").innerHTML = TEXT.method.map(p => `<p>${p}</p>`).join("")
+}
+function tabs() {
+  const bar = $("tabs")
+  bar.innerHTML = ""
+  for (const [key, name] of Object.entries(TEXT.tabs)) {
+    const b = svgButton(name)
+    b.setAttribute("role", "tab")
+    b.setAttribute("aria-selected", String(key === "provenance"))
+    b.onclick = () => {
+      bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x === b)))
+      for (const k of Object.keys(TEXT.tabs)) $(`tab-${k}`).hidden = k !== key
+    }
+    bar.appendChild(b)
+  }
+}
+
+// --- the header, the footer and the hand-set trial ---------------------------------------------
+
+function header() {
+  $("title").textContent = TEXT.title
+  const labs = [...new Set(Object.values(DATA.datasets).map(d => d.lab))]
+  const words = ["no", "one", "two", "three", "four", "five", "six"]
+  $("dek").textContent = fill(TEXT.dek, { labs: `${words[labs.length] || labs.length} lab${labs.length === 1 ? "" : "s"}` })
+  $("meta").innerHTML = `${TEXT.version}<br>${DATA.meta.tag}<br>${DATA.commit}<br>${DATA.meta.built}`
+  const seen = new Set()
+  const ds = Object.values(DATA.datasets).filter(d => !seen.has(d.title) && seen.add(d.title))
+  $("foot").innerHTML = `<p>${TEXT.footer_numbers}</p><p>${fill(TEXT.footer_repo, { repo: DATA.meta.repository, commit: DATA.commit, tag: DATA.meta.tag, built: DATA.meta.built })}</p><p>${TEXT.footer_datasets}</p>${ds.map(d => `<p>${d.title}. ${d.doi}. ${d.licence}.</p>`).join("")}`
+}
+function handControls() {
+  const H = TEXT.hand_labels
+  $("handSummary").textContent = TEXT.hand
+  $("runHand").textContent = fill(TEXT.hand_run, { n: HAND_RUNS })
+  const datasets = Object.keys(LOAD).filter(k => /^timing\.[a-z0-9_]+$/.test(k)).map(k => k.split(".")[1])
+  const onsets = Object.keys(LOAD["input.onsets"].value)
+  $("handGrid").innerHTML = `
+    <label for="hDataset">${H.dataset}</label><select id="hDataset">${datasets.map(d => `<option value="${d}">${shortName(d)}${d.endsWith("_late") ? ", late light" : ""}</option>`).join("")}</select>
+    <label for="hSide">${H.side}</label><select id="hSide"><option value="left">left</option><option value="right">right</option></select>
+    <label for="hInput">${H.input}</label><select id="hInput"><option value="">${TEXT.none}</option>${onsets.map(o => `<option value="${o}">${o}</option>`).join("")}</select>
+    <label for="hPulse">${H.pulse}</label><select id="hPulse"><option>Full</option><option>Mini</option></select>
+    <label for="hDirect">${H.direct}</label><select id="hDirect"></select>`
+  const directs = () => {
+    const ds = $("hDataset").value
+    const keys = Object.keys(LOAD).filter(k => k.startsWith(`direct.${ds}.`))
+    $("hDirect").innerHTML = `<option value="">${TEXT.none}</option>` + keys.map(k => {
+      const rest = k.slice(`direct.${ds}.`.length), i = rest.indexOf(".")
+      const site = rest.slice(0, i), power = rest.slice(i + 1)
+      return `<option value="${site}|${power}">${site.replace("_", " ")} ALM, ${power} mW</option>`
+    }).join("")
+  }
+  $("hDataset").onchange = directs
+  directs()
   $("runHand").onclick = () => {
     const spec = { dataset: $("hDataset").value, side: $("hSide").value }
     if ($("hInput").value) spec.input = { at: $("hInput").value, pulse: $("hPulse").value }
     if ($("hDirect").value) { const [site, power] = $("hDirect").value.split("|"); spec.direct = { site, power } }
     try {
-      const run = runHand(spec, 16, 20261030)
-      select(null, run)
+      select(null, runHand(spec, HAND_RUNS, 20261030))
+      $("preset").selectedIndex = -1
     } catch (e) {
       if (!(e instanceof Refusal)) throw e
-      $("refusal").style.display = "block"
-      $("refusal").textContent = `The engine refuses this trial: ${e.message}.`
+      $("refusal").hidden = false
+      $("refusal").textContent = fill(TEXT.refused_hand, { why: e.message })
     }
   }
-  $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; if (playing && $("time").value >= 1000) setTime(0) }
-  $("time").oninput = () => setTime($("time").value / 1000)
-  $("theme").onclick = () => {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark" || (!document.documentElement.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches)
-    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark")
-    sel.onchange()
-    showProduction()
+}
+
+// --- export: the stage as a PNG at twice the pixel density, the strip as an SVG ----------------
+
+function save(name, href) {
+  const a = document.createElement("a")
+  a.href = href; a.download = name
+  document.body.appendChild(a); a.click(); a.remove()
+}
+function exportPanels() {
+  const old = renderer.getPixelRatio()
+  renderer.setPixelRatio(2 * (window.devicePixelRatio || 1))
+  resize()
+  renderer.setClearColor(col("--surface-1"))
+  renderer.render(scene, camera)
+  save("mouse_v1_stage.png", renderer.domElement.toDataURL("image/png"))
+  renderer.setPixelRatio(old)
+  resize()
+  const svg = $("strip").cloneNode(true)
+  svg.setAttribute("xmlns", NS)
+  svg.querySelectorAll("*").forEach(e => {
+    for (const a of ["fill", "stroke"]) {
+      const v = e.getAttribute(a)
+      if (v && v.startsWith("var(")) e.setAttribute(a, css(v.slice(4, -1)))
+    }
+    if (e.tagName === "text") { e.setAttribute("font-family", "Helvetica, Arial, sans-serif"); e.setAttribute("font-size", "9.5"); if (!e.getAttribute("fill")) e.setAttribute("fill", css("--text-secondary")) }
+  })
+  const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" })
+  save("mouse_v1_trial_strip.svg", URL.createObjectURL(blob))
+}
+
+// --- the loop and the wiring -----------------------------------------------------------------
+
+let lastTs = 0
+function loop(ts) {
+  const dt = Math.min(0.1, (ts - lastTs) / 1000 || 0)
+  lastTs = ts
+  if (current) {
+    const before = state.chapter
+    state = step(state, dt, current.chapters, trialEnd(current.run))
+    if (state.guided && state.chapter !== before && !userCamera) moveCamera(chapterView(current.run, current.chapters[state.chapter]))
+    if (!state.playing && $("play")) $("play").textContent = state.t >= trialEnd(current.run) - 1e-6 ? TEXT.replay : TEXT.play
+    render(state.t, ts / 1000)
   }
-  showProvenance()
-  showProduction()
-  $("foot").textContent = `Built from reports/engine/mouse_v1_data.json, the engine's run at ${DATA.commit}. Preset trials are the Python engine's sample runs. Hand-set trials run the same equation in the page from the engine's exported drift, at 801 points, its rows and each dataset's session sigmas.`
+  if (camTo && camT < 1) {
+    camT = Math.min(1, camT + dt / 1.2)
+    const e = camT * camT * (3 - 2 * camT)
+    camera.position.lerpVectors(camFrom.pos, camTo.pos, e)
+    controls.target.lerpVectors(camFrom.target, camTo.target, e)
+  }
+  controls.update()
+  renderer.setClearColor(col("--surface-1"))
+  renderer.render(scene, camera)
+  requestAnimationFrame(loop)
+}
+
+function init() {
+  header()
+  drawCircuit()
+  tabs()
+  showPredictionsTab()
+  showPresetsTab()
+  showMethod()
+  handControls()
+  $("presetLabel").textContent = TEXT.preset_label
+  const sel = $("preset")
+  const groups = {}
+  DATA.presets.forEach((p, i) => {
+    const ds = datasetOfPreset(p)
+    const card = DATA.datasets[ds]
+    const label = card ? `${shortName(ds)}, ${card.lab}` : ds
+    ;(groups[label] = groups[label] || []).push([p, i])
+  })
+  sel.innerHTML = Object.entries(groups).map(([label, items]) => `<optgroup label="${label}">${items.map(([p, i]) => `<option value="${i}">${p.title.replace(/^[^,]+, /, "")}${p.refused ? " (refused)" : ""}</option>`).join("")}</optgroup>`).join("")
+  sel.onchange = () => { const p = DATA.presets[+sel.value]; select(p, presetRun(p)) }
+  $("views").innerHTML = ""
+  for (const [k, name] of Object.entries(TEXT.views)) {
+    const b = svgButton(name)
+    b.onclick = () => moveCamera(VIEWS[k](current.run))
+    $("views").appendChild(b)
+  }
+  $("scrub").oninput = () => scrubTo($("scrub").value / 1000 * trialEnd(current.run))
+  $("export").onclick = exportPanels
+  $("theme").onclick = () => {
+    const root = document.documentElement
+    const dark = root.getAttribute("data-theme") === "dark" || (!root.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches)
+    root.setAttribute("data-theme", dark ? "light" : "dark")
+    const keep = { ...state }
+    if (current.preset) select(current.preset, current.run); else select(null, current.run)
+    state = keep
+  }
   const params = new URLSearchParams(location.search)
   if (params.get("theme")) document.documentElement.setAttribute("data-theme", params.get("theme"))
-  const start = DATA.presets.findIndex(p => p.name === (params.get("preset") || "finkelstein_early"))
+  const start = DATA.presets.findIndex(p => p.name === (params.get("preset") || "map2024_late_both"))
   sel.value = String(Math.max(0, start))
   resize()
   sel.onchange()
-  if (params.get("hand")) {
-    const [d, side, inp, pulse, direct] = params.get("hand").split(",")
-    $("hDataset").value = d; $("hSide").value = side; $("hInput").value = inp || ""
-    $("hPulse").value = pulse || "Full"; $("hDirect").value = direct || ""
-    $("runHand").onclick()
+  if (params.get("follow")) { follow = params.get("follow"); drawChapters(); drawStrip() }
+  if (params.has("t")) {
+    const T = +params.get("t") * trialEnd(current.run)
+    state = { ...state, t: T, guided: !params.has("free"), chapter: chapterAt(current.chapters, T) }
+    moveCamera(params.get("view") ? VIEWS[params.get("view")](current.run) : chapterView(current.run, current.chapters[state.chapter]), true)
   }
-  if (params.has("t")) setTime(+params.get("t"))
   requestAnimationFrame(loop)
 }
 init()
