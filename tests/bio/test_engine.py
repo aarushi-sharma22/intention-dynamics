@@ -30,8 +30,16 @@ def test_every_load_list_row_parses_with_a_grade() -> None:
 
 
 def test_a_missing_row_is_refused() -> None:
-    with pytest.raises(Refusal, match=r"no row for direct\.chen2021\.both\.13\.7"):
-        run_trial(TrialSpec("chen2021", "right", direct=Direct("both", 13.7)), 5)
+    with pytest.raises(Refusal, match=r"no row for direct\.inagaki2019\.both\.0\.1"):
+        run_trial(TrialSpec("inagaki2019", "right", direct=Direct("both", 0.1)), 5)
+
+
+def test_a_retired_form_is_refused() -> None:
+    p = Parameters.load()
+    key = "direct.map2024.left.5.5"
+    q = Parameters(p.rows | {key: Param(key, {"form": "force", "f": -0.52}, "D", "old")}, p.source)
+    with pytest.raises(Refusal, match="retired"):
+        run_trial(TrialSpec("map2024", "right", direct=Direct("left", 5.5)), 5, params=q)
 
 
 def test_the_fly_and_monkey_slots_exist_and_are_empty() -> None:

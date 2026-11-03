@@ -114,14 +114,18 @@ PRESETS: tuple[Preset, ...] = (
         "chen_two_sided", "Chen 2021, both ALM at 13.7 mW from the delay's start", "direct",
         "flip share 37.0% right-instructed and 37.2% left-instructed against 27.3% and 28.3% "
         "undisturbed, endpoints along the coding direction on the fit half",
-        "reports/bio/chen_fit/v3_development.md", None, _refused(CHEN_BOTH),
+        "reports/bio/chen_fit/v3_development.md",
+        None,
+        lambda p, s: _both_sides("chen2021", Direct("both", 13.7), p, s),
         _sides("chen2021", Direct("both", 13.7)),
     ),
     Preset(
         "chen_one_sided", "Chen 2021, left ALM at 4.4 mW from the delay's start", "direct",
         "flip share 31.4% right-instructed and 31.0% left-instructed against 27.3% and 28.3% "
         "undisturbed, on the fit half",
-        "reports/bio/chen_fit/v3_development.md", None, _refused(CHEN_LEFT),
+        "reports/bio/chen_fit/v3_development.md",
+        None,
+        lambda p, s: _both_sides("chen2021", Direct("left", 4.4), p, s),
         _sides("chen2021", Direct("left", 4.4)),
     ),
     Preset(
@@ -135,7 +139,9 @@ PRESETS: tuple[Preset, ...] = (
         "inagaki_0.2", "Inagaki 2019, both ALM at 0.2 mW in the early delay", "direct",
         "share of the gap 100 ms after light off, +0.35 left-instructed and -0.23 "
         "right-instructed, on the fit half",
-        "reports/bio/intermediate_conditions.md", None, _refused(INAGAKI_02),
+        "reports/bio/intermediate_conditions.md",
+        None,
+        lambda p, s: _both_sides("inagaki2019", Direct("both", 0.2), p, s),
         _sides("inagaki2019", Direct("both", 0.2)),
     ),
     Preset(

@@ -13,12 +13,13 @@ its instructed side's stable point at the delay's start, held there through the 
 set the Finkelstein twins on Chen's store. The two channels stay apart (D-217):
 
 - A direct perturbation acts without the gate, under its site's light profile r(t): a pull
-  toward zero, dz = -g r(t) z dt, as the cross-lab spec fitted Inagaki's push, or a constant
-  force, dz = f r(t) dt, as D-206 fitted 000363's.
+  toward the site's measured reset point, dz = -g r(t) (z - reset) dt, its reset point and rate
+  read from the fit half's positions during the light (D-224, D-258). The pull toward zero and the
+  constant force of the earlier rows are retired to the record and refused.
 - An input perturbation passes the gate: over its pulse, dz = G(t) s (p - k (z - ridge)) dt, with
   G the gate's gain falling linearly through the delay with mean 1, read at the pulse's middle,
   s 1 on a Full pulse and the Mini share on a Mini one, p the signed push and k the pull toward
-  the ridge (D-218).
+  the ridge (D-218), which is a pull at rate k toward the reset point ridge + p / k (D-258).
 
 sigma is each session's read sigma times the behavioural factor, which Inagaki's error curve sets
 (D-247, D-253). The side is read at the go cue plus the dataset's read latency, right of the
@@ -225,10 +226,12 @@ def _setup(spec: TrialSpec, n: int, p: Parameters, get: Any, seed: int = 0) -> _
         d = spec.direct
         row = get(f"direct.{spec.dataset}.{d.site}.{d.power_mw:g}")
         light = _light(get(f"light.{spec.dataset}"))
-        if row["form"] == "pull to zero":
-            g_pull = float(row["g"])
-        else:
-            f_force = float(row["f"])
+        if row["form"] != "pull to reset":
+            raise Refusal(f"{spec.dataset} {d.site}: the form {row['form']!r} is retired (D-258)")
+        # a pull toward the reset point, dz = -g r(t) (z - reset) dt, run as a pull toward zero
+        # and the constant force g reset under the same profile
+        g_pull = float(row["g"])
+        f_force = g_pull * float(row["reset"])
     well = float(get("store.right" if spec.side == "right" else "store.left"))
     start, t0, production = np.full(n, well), 0.0, None
     if p.has(f"production.{spec.dataset}"):

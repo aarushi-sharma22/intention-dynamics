@@ -167,9 +167,15 @@ alone produces the win, and nothing measured asks for an integrating comparator.
 Form, adopted on two datasets (D-224, D-229): a pull toward a reset point, its location, its
 strength and the light's profile the parameters, with flips made by the landscape after the pull.
 Inagaki's silenced trajectories and Chen's silenced hemispheres collapse to one place whatever the
-instruction, and recover by the go cue after unilateral or weak light (D-222, D-225). The rows below
-still give the forms the engine runs, a pull toward zero on Inagaki and a constant force per site on
-000363, until the reset points are fitted as the engine's own rows.
+instruction, and recover by the go cue after unilateral or weak light (D-222, D-225). Since D-258
+the engine runs this form on every site: the reset point is the mean decoded position over the
+light's last 300 ms at full power, both instructed sides together, and the rate the pull at which
+each side's mean closes on it over the light's first 200 ms, both read from the fit half's positions
+only on the engine's own coordinate, at grade B (`reports/bio/engine/reset_points_d258.md`). Both
+sides collapse to nearly one place on every condition. Where the collapse finishes inside the first
+50 ms bin the rate sits at the grid's top, 200 per second, a bound and not a value. The pull toward
+zero on Inagaki and the constant force per site on 000363 are retired to the record, their rows
+marked so below.
 
 Moves the state without passing through the gate. Each site has one power on Chen and in 000363, so
 strength and site are confounded there. The share of the gap is the silenced trials' mean decoded
@@ -187,20 +193,28 @@ the undisturbed medians sit at 0 and 1 (`reports/bio/chen_fit/v3_development.md`
 | direct, left ALM, 4.4 mW | median shift, right and left instructed | -0.056 (-0.126 to +0.014) and +0.066 (-0.008 to +0.118) | Chen 2021 | `v3_development.md` | B |
 | direct, right ALM, 4.4 mW | share of the gap, left and right instructed | +0.25 and +0.10 | Chen 2021 | `intermediate_conditions.md` | B |
 | direct, right ALM, 4.4 mW | median shift, right and left instructed | +0.036 (-0.018 to +0.091) and +0.012 (-0.041 to +0.079) | Chen 2021 | `v3_development.md` | B |
-| direct, both ALM, 0.3 mW | push g, a pull toward zero per second at full power, posterior starts | 0.414 (0.172 to 0.678) | Inagaki 2019 | `reports/bio/crosslab/exploratory_prediction_v2.md`, D-169 | B |
-| direct, both ALM, 0.3 mW | push g, stable point starts | 1.997 (1.433 to 2.824) | Inagaki 2019 | the same | B |
+| direct, both ALM, 0.3 mW | push g, a pull toward zero per second at full power, posterior starts, retired by D-258 | 0.414 (0.172 to 0.678) | Inagaki 2019 | `reports/bio/crosslab/exploratory_prediction_v2.md`, D-169 | B |
+| direct, both ALM, 0.3 mW | push g, stable point starts, retired by D-258 | 1.997 (1.433 to 2.824) | Inagaki 2019 | the same | B |
 | direct, both ALM, 0.3 mW | share of the gap, left and right instructed | +0.69 and -0.37 | Inagaki 2019 | `intermediate_conditions.md` | B |
 | direct, both ALM, 0.2 mW | share of the gap, left and right instructed | +0.35 and -0.23 | Inagaki 2019 | the same | B |
 | direct, both ALM, 0.2 mW | push g | no row: not fitted | Inagaki 2019 | none | none |
 | direct, 000363, 5.5 mW | displacement 100 ms after light off, right and left instructed: left ALM, right ALM, both | -0.078 and -0.031, -0.376 and -0.257, -0.711 and -0.054 | 000363 early light | `reports/bio/map2024/light_off_displacement.md`, D-206 | B |
-| direct, 000363, 5.5 mW | constant force per site that reproduces that displacement on the toy twins, toward the left lick: left ALM, right ALM, both | -0.52, -1.61, -2.51 | 000363 early light | `reports/toy/runs/toy_v3_map_push.json.gz`, D-206 | D |
+| direct, 000363, 5.5 mW | constant force per site that reproduces that displacement on the toy twins, toward the left lick: left ALM, right ALM, both, retired by D-258 | -0.52, -1.61, -2.51 | 000363 early light | `reports/toy/runs/toy_v3_map_push.json.gz`, D-206 | D |
+| direct, both ALM, 13.7 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.159 (-0.648 to +0.276), g 200.00 (5.84 to 200.00), sides -0.177 and -0.141 | Chen 2021 | `reset_points_d258.md`, D-258 | B |
+| direct, left ALM, 4.4 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.375 (-0.717 to -0.030), g 3.62 (0.05 to 37.14), sides -0.355 and -0.396 | Chen 2021 | `reset_points_d258.md`, D-258 | B |
+| direct, right ALM, 4.4 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.338 (-0.692 to -0.011), g 10.02 (1.75 to 200.00), sides -0.277 and -0.399 | Chen 2021 | `reset_points_d258.md`, D-258 | B |
+| direct, both ALM, 0.2 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.515 (-1.221 to +0.129), g 200.00 (0.05 to 200.00), sides -0.529 and -0.501 | Inagaki 2019 | `reset_points_d258.md`, D-258 | B |
+| direct, both ALM, 0.3 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.287 (-1.011 to +0.360), g 47.66 (15.19 to 200.00), sides -0.265 and -0.306 | Inagaki 2019 | `reset_points_d258.md`, D-258 | B |
+| direct, both ALM, 5.5 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.122 (-0.766 to +0.541), g 200.00 (81.58 to 200.00), sides -0.071 and -0.165 | 000363 early light | `reset_points_d258.md`, D-258 | B |
+| direct, left ALM, 5.5 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.708 (-1.516 to +0.066), g 200.00 (0.34 to 200.00), sides -0.685 and -0.727 | 000363 early light | `reset_points_d258.md`, D-258 | B |
+| direct, right ALM, 5.5 mW | reset point and rate g per second, right-instructed and left-instructed beside | -0.878 (-1.341 to -0.534), g 200.00 (0.05 to 200.00), sides -0.695 and -1.054 | 000363 early light | `reset_points_d258.md`, D-258 | B |
 | direct, cells | the light's suppression of the cells it reaches | 90% of firing, following the light's shape | none | D-143 | D |
 | direct, reset point | where the silenced hemisphere's state sits during its own light, along its own choice decoder as a share of the choice separation, right-instructed and left-instructed: left ALM, right ALM | -0.01 and +0.01, +0.60 and +0.57 | Chen 2021 | `reports/bio/chen_reproduction_d225.md`, D-225 | B |
 | direct, reset point | the same under bilateral silencing: left ALM, right ALM | -0.00 and +0.01, +0.57 and +0.57 | Chen 2021 | the same | B |
 | direct, the other hemisphere | the unsilenced hemisphere during the light, right-instructed and left-instructed: left ALM with right ALM silenced, right ALM with left ALM silenced | +0.80 and +0.15, +0.68 and +0.13 | Chen 2021 | the same | B |
 
-A negative share of the gap moves the mean away from the other side. Inagaki's 0.2 mW push has no
-fitted g, so the engine's Inagaki 0.2 mW preset can run only once a row exists for it.
+A negative share of the gap moves the mean away from the other side. Inagaki's 0.2 mW light has its
+reset point and rate from D-258's read, so the engine's Inagaki 0.2 mW preset runs.
 
 ## Input perturbation and the gate (D-217)
 
@@ -217,7 +231,7 @@ and pull, toward the ridge, already fit.
 | gate | what that schedule gives at 1 times the cue, early and late flip shares | 66.5% and 43.7%, a fall of 22.8 points | toy | the same | D |
 | gate | gain fitted on Finkelstein's fit half, the gate form, at the delay's start and end, per second on a Full pulse | 0.147 and 0.000 | Finkelstein 2021 | `reports/bio/finkelstein_fit/fit_note.md` at c6c35af | B |
 | input | measured displacement in the bin 100 ms after the pulse ends, against the plain drift trials of the same side, lick-left and lick-right instructed: early Full, early Mini, late Full, late Mini | +0.290 and -0.796, +0.229 and -0.230, +0.130 and -0.755, +0.198 and -0.203, over 4,168 fit-half trials | Finkelstein 2021 | `reports/bio/d215/prediction.md`, the push run at 7095429, D-218 | B |
-| input | form: a signed push and a pull toward the ridge at -0.257, both scaled by the gain and the pulse's share | two parameters, and the thing to fit when the fly and monkey slots are built | none | D-218 | none |
+| input | form: a signed push and a pull toward the ridge at -0.257, both scaled by the gain and the pulse's share, which is a pull at the same rate toward the reset point ridge plus push over pull, -0.582 from the fit below (D-258) | two parameters, and the thing to fit when the fly and monkey slots are built | none | D-218 | none |
 | input | signed push, per second on a Full pulse at gain 1, fitted jointly with the pull to those displacements from the stable points | -0.441 (-0.717 to -0.184) | Finkelstein 2021 | `reports/bio/engine/input_form_stable.md`, D-219, D-220 | B |
 | input | pull toward the ridge, a rate per second at gain 1, the same fit | 1.357 (1.107 to 1.616) | Finkelstein 2021 | the same | B |
 | input | the same fit from each trial's posterior starts, the first result | push -2.367 and pull 2.892, every lick-left cell's sign wrong, superseded by D-220 | Finkelstein 2021 | `reports/bio/engine/input_form.md`, D-219 | B |
@@ -352,11 +366,16 @@ trial that needs it. A grade of rule marks a convention set by a ruling, not a m
 | `read.latency.map2024` | `0.0` | rule | the same |
 | `light.inagaki2019` | `{"onset": 0.0, "full": 0.6, "ramp": 0.4}` | C | light, Inagaki's early-delay light |
 | `light.map2024` | `{"onset": 0.0, "full": 0.5, "ramp": 0.0}` | B | light, 000363's early light |
-| `direct.inagaki2019.both.0.3` | `{"form": "pull to zero", "g": 1.997}` | B | direct, both ALM, 0.3 mW, push g, stable point starts |
-| `direct.map2024.left.5.5` | `{"form": "force", "f": -0.52}` | D | direct, 000363, the force per site |
-| `direct.map2024.right.5.5` | `{"form": "force", "f": -1.61}` | D | the same |
-| `direct.map2024.both.5.5` | `{"form": "force", "f": -2.51}` | D | the same |
-| `direct.map2024.no_opsin.5.5` | `{"form": "force", "f": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
+| `light.chen2021` | `{"onset": 0.004, "full": 0.610, "ramp": 0.154}` | B | light, Chen's light from the laser trace, the fit half's medians (rule C6, D-258) |
+| `direct.chen2021.both.13.7` | `{"form": "pull to reset", "g": 200.00, "reset": -0.159}` | B | direct, reset point and rate, D-258 |
+| `direct.chen2021.left.4.4` | `{"form": "pull to reset", "g": 3.62, "reset": -0.375}` | B | direct, reset point and rate, D-258 |
+| `direct.chen2021.right.4.4` | `{"form": "pull to reset", "g": 10.02, "reset": -0.338}` | B | direct, reset point and rate, D-258 |
+| `direct.inagaki2019.both.0.2` | `{"form": "pull to reset", "g": 200.00, "reset": -0.515}` | B | direct, reset point and rate, D-258 |
+| `direct.inagaki2019.both.0.3` | `{"form": "pull to reset", "g": 47.66, "reset": -0.287}` | B | direct, reset point and rate, D-258 |
+| `direct.map2024.left.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.708}` | B | direct, reset point and rate, D-258 |
+| `direct.map2024.right.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.878}` | B | direct, reset point and rate, D-258 |
+| `direct.map2024.both.5.5` | `{"form": "pull to reset", "g": 200.00, "reset": -0.122}` | B | direct, reset point and rate, D-258 |
+| `direct.map2024.no_opsin.5.5` | `{"form": "pull to reset", "g": 0.0, "reset": 0.0}` | rule | light without opsin silences nothing, SC043 (D-203) |
 | `gate.ratio` | `0.1` | D | gate, gain schedule |
 | `input.finkelstein2021.right` | `{"push": -0.441, "pull": 1.357}` | B | input, signed push and pull from the stable points |
 | `input.pulse` | `0.4` | B | input, onsets and pulse length |
