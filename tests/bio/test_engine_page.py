@@ -92,3 +92,35 @@ def test_no_number_is_typed_into_the_page(where: str) -> None:
         # decision ids name the ledger's rows, and are not numbers the page reports
         tokens = {w for w in tokens if not re.fullmatch(r"D-\d+", w)}
         assert not tokens, f"typed into the page's {where}: {sorted(tokens)}"
+
+
+#: The words the page must carry for the plan axis and its valleys, as Aarushi set them.
+LABELS = (
+    "plan: lick left",
+    "plan: lick right",
+    "undecided",
+    "position along the plan axis, from the recordings' lick-left end to their lick-right end",
+    "What the valleys mean",
+    "state resting in the left valley at the go cue: the mouse licks left",
+    "state resting in the right valley at the go cue: the mouse licks right",
+    "state on the wrong side of the ridge for the instruction: the mouse licks the wrong way, "
+    "which the data call an error",
+    "instructed: lick left",
+    "instructed: lick right",
+    "next run",
+)
+
+
+def test_the_axis_and_the_valleys_carry_their_words() -> None:
+    _, words = _words()
+    texts = _strings(words)
+    for label in LABELS:
+        assert any(label in t for t in texts), f"the page does not say {label!r}"
+
+
+def test_the_runs_the_stage_draws_are_the_engines() -> None:
+    presets = _module("engine_presets")
+    p = Parameters.load()
+    page = {r["name"]: r for r in _data()["presets"]}
+    for preset in PRESETS:
+        assert page[preset.name]["samples"] == presets.samples(preset, p), preset.name

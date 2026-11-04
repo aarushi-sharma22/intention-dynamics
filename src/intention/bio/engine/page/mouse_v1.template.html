@@ -164,6 +164,18 @@ footer p { margin: 0 0 6px; max-width: 110ch }
 code { font-size: 12px }
 .tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; z-index: 5; color: var(--text-primary) }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+.stage-tools { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 18px }
+.toggle { display: flex; gap: 4px; flex-wrap: wrap }
+.toggle button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--text-primary); font-weight: 600 }
+.counter { font-size: 12px; color: var(--text-muted); min-height: 18px }
+.counter b { color: var(--text-primary); font-weight: 600 }
+table.meaning { font-size: 12px; border-top: 1px solid var(--text-secondary); border-bottom: 1px solid var(--text-secondary) }
+table.meaning caption { caption-side: top; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding-bottom: 4px }
+table.meaning td { padding: 3px 6px; color: var(--text-secondary); border-bottom: 1px solid var(--border) }
+table.meaning tr:last-child td { border-bottom: 0 }
+table.meaning tr.now td { color: var(--text-primary); background: var(--surface-2) }
+table.meaning .lapse { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px }
+.speed { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-muted) }
 </style>
 </head>
 <body>
@@ -192,11 +204,17 @@ code { font-size: 12px }
       </figure>
       <figure class="panel">
         <span class="plabel">b</span>
+        <div class="stage-tools">
+          <div class="toggle" id="toggle" role="group" aria-label="Instructed lick"></div>
+          <button type="button" id="nextRun"></button>
+        </div>
+        <div class="counter" id="counter" aria-live="polite"></div>
         <div id="sceneHost" role="img" aria-labelledby="capB">
           <div class="stage-caption" id="stageCaption" hidden></div>
           <div class="clock" id="clock"></div>
           <div class="views" id="views"></div>
         </div>
+        <table class="meaning" id="meaning"></table>
         <figcaption id="capB"></figcaption>
       </figure>
       <figure class="panel">
@@ -213,7 +231,7 @@ code { font-size: 12px }
           <label class="sr" for="scrub">Trial time</label>
           <input id="scrub" type="range" min="0" max="1000" value="0">
         </div>
-        <div class="follow" id="follow"></div>
+        <div class="speed" id="speed" role="group" aria-label="Speed"></div>
       </div>
     </div>
   </section>
@@ -252,13 +270,33 @@ code { font-size: 12px }
   "title": "A goal in a mouse brain: the engine, mouse v1",
   "dek": "The plan is a state resting in one of two valleys, measured from recordings in {labs}, and this page runs the model that holds it.",
   "version": "mouse v1",
+  "axis_sentence": "The axis across the landscape is the plan axis: the direction in ALM's population activity along which the two planned licks differ, read from the recordings, and its two ends are the two plans.",
+  "axis_line": "position along the plan axis, from the recordings' lick-left end to their lick-right end",
+  "labels": {"left": "plan: lick left", "right": "plan: lick right", "ridge": "undecided"},
+  "meaning": {
+    "title": "What the valleys mean",
+    "left": "state resting in the left valley at the go cue: the mouse licks left",
+    "right": "state resting in the right valley at the go cue: the mouse licks right",
+    "wrong": "state on the wrong side of the ridge for the instruction: the mouse licks the wrong way, which the data call an error",
+    "lapse": "measured lapse rate, the share of wrong licks the state does not explain: {plan_left} of runs whose plan sits left lick right and {plan_right} of those whose plan sits right lick left, grade {grade}, {record}",
+    "no_lapse": "measured lapse rate, the share of wrong licks the state does not explain: this dataset has no lapse row, so the engine adds none here"
+  },
+  "toggle": {"left": "instructed: lick left", "right": "instructed: lick right"},
+  "next_run": "next run",
+  "run_of": "run {k} of {n}",
+  "counter_side": "Of the engine's {runs} runs for this instruction, <b>{left}</b> lick left and <b>{right}</b> lick right.",
+  "counter_pooled": "This scenario's engine share pools both instructions: <b>{wrong}</b> of {runs} runs lick the wrong way.",
+  "counter_none": "This scenario's engine number is a displacement, not a share of licks.",
+  "counter_hand": "Of the page's {runs} runs for this instruction, <b>{left}</b> lick left and <b>{right}</b> lick right.",
   "chapters": {
-    "set": {"name": "Set", "caption": "The cue sets the plan in the instructed valley."},
+    "set": {"name": "Set", "caption": "The cue has set the plan in the instructed valley."},
     "hold": {"name": "Hold", "caption": "The store holds the plan in its valley against noise until the go cue."},
     "push_direct": {"name": "Push", "caption": "The light pulls the plan toward the middle of the axis, without passing through the gate."},
     "push_input": {"name": "Push", "caption": "A second instruction enters through the gate, its effect scaled by the gate's gain at that moment."},
-    "read": {"name": "Read", "caption": "At the go cue the comparator reads the side of the ridge the plan is on, and a share of licks lapse to the other side."}
+    "read": {"name": "Read", "caption": "At the go cue the ball stops, and the comparator reads the side of the ridge it rests on."}
   },
+  "crossed": "The plan has crossed to lick {to}.",
+  "outcome_lapsed": " This run's lick lapsed to the {lick}, one of the wrong licks the state does not explain.",
   "pinned": {
     "set": "production measured on {dataset}, grade {grade}, and not simulated in mouse v1",
     "hold": "the store fitted on {dataset}, grade {grade}",
@@ -268,18 +306,18 @@ code { font-size: 12px }
   },
   "capA": "<b>a, the animal.</b> A head-fixed mouse with two lick spouts. The cue is {cue}. ALM is marked in both hemispheres on the outline seen from above.",
   "capA_light": " The light, {power} mW, falls on {where}.",
-  "capA_lick": " At the go cue the chosen spout is filled and the instructed spout outlined.",
-  "capB": "<b>b, the landscape.</b> The potential of the fitted store along the plan axis, carried along the trial's time, with the trial's epochs on the floor. The depth is held static through the delay, grade {depth}. Each faint trail is one run of the engine for this scenario, and the sphere is the run followed, its trail fading over a short stretch of trial time.",
-  "capC": "<b>c, the trial strip.</b> The followed runs' positions on the plan axis, the gate's gain through the delay, and the lick at the go cue, with the playhead of panel b.",
+  "capA_lick": " When the drawn run ends, the spout the mouse licks is filled and the instructed spout outlined.",
+  "capB": "<b>b, the landscape.</b> {axis} The surface is the fitted store's potential along it, carried through the trial's epochs, its depth held static through the delay, grade {depth}. One run of the engine is drawn at a time, the ball with a trail fading over a short stretch of trial time, and the valley the instruction does not name is drawn lighter.",
+  "capC": "<b>c, the trial strip.</b> {axis} Here it runs up the page against the trial's time: the drawn run's position, the ridge dotted, the valleys as bands, any crossing of the ridge marked, the gate's gain below on its own axis, and the lick at the go cue.",
   "views": {"three": "three-quarter", "side": "side", "top": "top"},
   "play": "Play the trial", "pause": "Pause", "replay": "Play again",
-  "follow": "Followed run",
-  "follow_side": "{side}-instructed",
+  "speed_label": "Speed",
+  "speeds": {"real": "real time", "half": "half speed", "quarter": "quarter speed"},
   "preset_label": "Scenario",
   "preset_note_direct": "Direct channel, no gate. The runs are the Python engine's.",
   "preset_note_input": "Input channel, through the gate. The runs are the Python engine's.",
   "preset_note_none": "No perturbation. The runs are the Python engine's.",
-  "preset_note_hand": "Set by hand and run in the page from the engine's exported store and rows.",
+  "preset_note_hand": "Set by hand and run in the page from the engine's exported store and rows, both instructions with one seed.",
   "refused": "The engine refuses this scenario: {why}. The measured number stands without an engine number.",
   "refused_hand": "The engine refuses this trial: {why}.",
   "pred_caption_row": "Prediction table, row {row}",
@@ -295,26 +333,27 @@ code { font-size: 12px }
   "hemis_title": "The two hemispheres",
   "hand": "Set a trial by hand",
   "hand_run": "Run {n} trials",
-  "hand_labels": {"dataset": "Dataset", "side": "Instructed side", "input": "Input", "pulse": "Pulse", "direct": "Direct"},
+  "hand_labels": {"dataset": "Dataset", "input": "Input", "pulse": "Pulse", "direct": "Direct"},
+  "late_light": "late light",
   "none": "none",
   "tabs": {"provenance": "Provenance", "predictions": "Predictions", "presets": "Presets", "method": "Method"},
   "every_grade": "every grade",
   "grade": "grade",
   "used_only": "rows this scenario used",
   "method": [
-    "<b>The equation.</b> The engine carries a planned lick through the delay as one position z on a plan axis, dz = f(z) dt + d(t, z) dt + G(t) s (p - k (z - r)) dt + sigma dW. The store f is the landscape fitted to Chen's recordings, static through the delay. sigma is each session's read sigma times the behavioural factor. The side is read at the ridge r at the go cue, and the comparator's measured lapses send a share of licks to the other side whatever the plan holds.",
+    "<b>The equation.</b> The engine carries a planned lick through the delay as one position z on the plan axis, dz = f(z) dt + d(t, z) dt + G(t) s (p - k (z - r)) dt + sigma dW. The store f is the landscape fitted to Chen's recordings, static through the delay. sigma is each session's read sigma times the behavioural factor. The side is read at the ridge r at the go cue, and the comparator's measured lapses send a share of licks to the other side whatever the plan holds.",
     "<b>The two channels.</b> A direct perturbation, the light that silences ALM, moves the state without passing through the gate, as a pull toward the middle of the axis at a rate read from the decoded positions under the light. An input perturbation enters through the channel the cue came through and is scaled by the gate's gain G(t), as a signed push p and a pull k toward the ridge, with s the share of a weaker pulse. Inputs act on a held plan only through the gate, and direct shoves act regardless.",
-    "<b>The instrument and its limit.</b> Positions are never observed. They are decoded from each session's undisturbed trials on one axis, built from the delay's last stretch with its end set to plus and minus one. That axis fails where the plan is read away from where and when it was built: a confident crossing of the hill is often not a switch, the plan's arrival mixes its forming with the axis turning, the axis's level drifts below zero early in the trial, and the starts a perturbation meets are read weakly. The closing test on the late light missed where the light raised errors that the decoded positions under it did not show.",
+    "<b>The plan axis and its limit.</b> {axis} It is built from the training trials' population activity in the last part of the delay, scaled so that the trained ends sit at minus one and plus one, and the valleys, at {left} and {right}, are where the fitted landscape puts its resting places on that axis. Positions on it are never observed but decoded, and the axis fails where the plan is read away from where and when it was built: a confident crossing of the hill is often not a switch, the plan's arrival mixes its forming with the axis turning, the axis's level drifts below zero early in the trial, and the starts a perturbation meets are read weakly. The closing test on the late light missed where the light raised errors that the decoded positions under it did not show.",
     "<b>The grades.</b> Every part carries a grade. A is a measurement on held-out trials under a registered rule, B an exploratory measurement on unlocked data, C published behaviour quoted, D a value located on the toy and E the literature alone. The Provenance tab lists every parameter with its grade and record, and filters to the rows the active scenario used.",
     "<b>How to cite this page.</b> The page is cited as the repository at the commit in the header, with the paper's mouse section and the papers and DOIs of the datasets listed in the footer. Its figure panels come from the page itself: the export button in the header saves the stage as a PNG at twice the screen's pixel density and the trial strip as an SVG."
   ],
   "footer_numbers": "Every number on this page is read from <code>docs/bio/engine_parameters.md</code> and <code>docs/bio/engine_predictions.md</code> at the commit shown.",
   "footer_repo": "Repository {repo}. Commit {commit}. Engine tag {tag}. Built {built}.",
   "footer_datasets": "Datasets drawn on:",
-  "strip": {"position": "plan position", "gain": "gate gain", "seconds": "seconds from the sample's start", "sample": "sample", "delay": "delay", "go": "go", "cue": "cue", "light": "light", "input": "input", "left": "left", "right": "right", "ridge": "ridge", "lick": "lick {side}"},
-  "scene": {"left_valley": "left valley", "right_valley": "right valley", "ridge": "ridge", "axis": "plan axis", "left": "left", "right": "right", "gate": "gate", "input": "input, through the gate", "direct": "direct, no gate", "sample": "sample", "delay": "delay", "go": "go"},
+  "strip": {"axis": "plan axis", "gain": "gate gain", "seconds": "seconds from the sample's start", "sample": "sample", "delay": "delay", "go": "go", "cue": "cue", "light": "light", "input": "input", "lick_left": "lick left", "lick_right": "lick right", "ridge": "undecided", "crossed": "crossed", "lick": "lick {side}"},
+  "scene": {"gate": "gate", "input": "input, through the gate", "direct": "direct, no gate", "sample": "sample", "delay": "delay", "go": "go"},
   "clock": "{t} s from the sample's start",
-  "animal": {"head_bar": "head bar", "left_spout": "left spout", "right_spout": "right spout", "pole": "pole", "sound": "sound", "tone": "tone", "vs1": "vS1", "vs1_note": "instruction", "alm": "ALM", "left": "left", "right": "right", "anterior": "anterior", "from_above": "seen from above", "lick": "lick"},
+  "animal": {"head_bar": "head bar", "left_spout": "left spout", "right_spout": "right spout", "pole": "pole", "sound": "sound", "tone": "tone", "vs1": "vS1", "vs1_note": "instruction", "alm": "ALM", "left": "left", "right": "right", "anterior": "anterior", "from_above": "seen from above"},
   "circuit": {"cue": "cue", "gate": "gate", "store": "store", "push": "push", "comparator": "comparator", "readout": "readout"}
 }
 </script>
@@ -453,6 +492,11 @@ function runHand(spec, n, seed) {
   const times = paths[0].map((_, i) => i * 0.01)
   return { dataset: ds, sample: timing.sample, times, sets: [{ side: spec.side, paths, lick: licks }], used, delay, latency, pulses, direct, hand: true }
 }
+// Both instructions of a hand-set trial, from one seed.
+function handBoth(spec, n, seed) {
+  const runs = ["left", "right"].map(sd => runHand({ ...spec, side: sd }, n, seed))
+  return { ...runs[0], sets: runs.flatMap(r => r.sets), used: { ...runs[0].used, ...runs[1].used } }
+}
 
 // --- a scenario as the stage plays it ---------------------------------------------------------
 
@@ -481,15 +525,12 @@ function presetRun(preset) {
 // The trial's clock runs from the sample's start, the engine's paths from the delay's start.
 function trialEnd(run) { return run.sample + run.delay + run.latency }
 
+const PAUSE = 1.3, MIN_HOLD = 0.05
 function chaptersOf(run) {
   const S = run.sample, go = S + run.delay, end = trialEnd(run)
   let push = null
-  if (run.direct) {
-    const L = run.direct.light
-    push = { from: S + L.onset, kind: "direct" }
-  } else if (run.pulses.length) {
-    push = { from: S + run.pulses[0].on, kind: "input" }
-  }
+  if (run.direct) push = { from: S + run.direct.light.onset, kind: "direct" }
+  else if (run.pulses.length) push = { from: S + run.pulses[0].on, kind: "input" }
   const out = [{ key: "set", from: 0, to: S }]
   // a hold shorter than a frame's worth of trial time is folded into the push
   const pushFrom = push ? (push.from - S < MIN_HOLD ? S : push.from) : go
@@ -514,16 +555,16 @@ function pinnedFor(key, run) {
   return fill(t, { dataset: r?.dataset || "", grade: r?.grade || "", lapse: lapse ? lapse.grade : TEXT.none })
 }
 
-// The guided trial's clock: each chapter pauses at its start, then the trial runs at a fixed
-// share of real time. Pure, so the checks can step it for every scenario.
-const PACE = 0.55, PAUSE = 1.3, MIN_HOLD = 0.05
-function step(state, dt, chapters, end) {
+// The guided trial's clock: each chapter pauses at its start, which does not count as trial time,
+// then the trial runs at the chosen share of real time. Pure, so the checks can step it.
+function step(state, dt, chapters, end, pace) {
   const s = { ...state }
   if (!s.playing) return s
   if (s.pause > 0) { s.pause = Math.max(0, s.pause - dt); return s }
   const before = s.t
-  s.t = Math.min(end, s.t + dt * PACE)
-  const next = chapters.findIndex(c => c.from > before + 1e-9 && c.from <= s.t)
+  s.t = Math.min(end, s.t + dt * pace)
+  // a chapter starts once the clock reaches it, to within rounding, and is passed only once
+  const next = chapters.findIndex(c => c.from > before && c.from <= s.t + 1e-9)
   if (s.guided && next >= 0) { s.t = chapters[next].from; s.chapter = next; s.pause = PAUSE }
   if (s.t >= end && s.pause === 0) s.playing = false
   return s
@@ -532,6 +573,63 @@ function chapterAt(chapters, t) {
   let k = 0
   for (let i = 0; i < chapters.length; i++) if (t >= chapters[i].from - 1e-9) k = i
   return k
+}
+
+// --- the one run drawn: its instruction, its index among the engine's runs -------------------
+
+let side = "left", runK = 0, speed = 1
+function activeSet(run) { return run.sets.find(s => s.side === side) || null }
+function activeIndex(run) { const s = activeSet(run); return s ? runK % s.paths.length : 0 }
+function activePath(run) { const s = activeSet(run); return s ? s.paths[activeIndex(run)] : null }
+function activeLick(run) { const s = activeSet(run); return s ? s.lick[activeIndex(run)] : null }
+function pathAt(path, run, T) {
+  if (T <= run.sample) return path[0]
+  const t = T - run.sample, times = run.times
+  const dtp = times.length > 1 ? times[1] - times[0] : 1
+  let k = Math.min(times.length - 1, Math.max(0, Math.floor(t / dtp)))
+  while (k > 0 && times[k] > t) k--
+  if (k >= times.length - 1) return path[times.length - 1]
+  const w = Math.min(1, Math.max(0, (t - times[k]) / (times[k + 1] - times[k])))
+  return path[k] * (1 - w) + path[k + 1] * w
+}
+// Each time the drawn run crosses the ridge, and the side it crosses to.
+function crossings(run) {
+  const path = activePath(run)
+  if (!path) return []
+  const r = DATA.store.ridge, out = []
+  for (let k = 1; k < path.length; k++) {
+    const a = path[k - 1] - r, b = path[k] - r
+    if ((a < 0) !== (b < 0)) {
+      const w = a / (a - b)
+      out.push({ T: run.sample + run.times[k - 1] + w * (run.times[k] - run.times[k - 1]), to: b >= 0 ? "right" : "left" })
+    }
+  }
+  return out
+}
+// The engine's counts for the drawn instruction, read from the preset's engine shares.
+function counterOf(preset, run, sd) {
+  if (!preset) {
+    const set = run.sets.find(s => s.side === sd)
+    if (!set) return { kind: "none" }
+    const right = set.lick.filter(l => l === 1).length
+    return { kind: "hand", runs: set.lick.length, left: set.lick.length - right, right }
+  }
+  if (preset.refused) return { kind: "none" }
+  const e = preset.engine
+  const per = e[`${sd} instructed`]
+  if (per && typeof per === "object" && "value" in per) {
+    const wrong = Math.round(per.value * per.runs)
+    const right = sd === "right" ? per.runs - wrong : wrong
+    return { kind: "side", runs: per.runs, left: per.runs - right, right }
+  }
+  // Finkelstein's scenarios carry the right-lick share on lick-left trials
+  if (e.distractor && sd === "left") {
+    const right = Math.round(e.distractor.value * e.distractor.runs)
+    return { kind: "side", runs: e.distractor.runs, left: e.distractor.runs - right, right }
+  }
+  const on = e["light on"]
+  if (on && typeof on === "object" && "value" in on) return { kind: "pooled", runs: on.runs, wrong: Math.round(on.value * on.runs) }
+  return { kind: "none" }
 }
 
 // --- figure one, panel b: the stage ------------------------------------------------------------
@@ -565,8 +663,10 @@ let T_MID = 0
 const tz = T => (T_MID - T) * T_SCALE
 const col = name => new THREE.Color(css(name))
 const zClamp = z => Math.max(Z_LO, Math.min(Z_HI, z))
+// the side of the landscape away from the camera, which keeps the active valley near
+const far = () => (side === "right" ? -1 : 1)
 
-function sprite(text, size = 0.24, colorName = "--text-secondary") {
+function sprite(text, size = 0.24, colorName = "--text-secondary", opacity = 1) {
   const c = document.createElement("canvas")
   const ctx = c.getContext("2d")
   const font = "500 30px -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"
@@ -579,7 +679,7 @@ function sprite(text, size = 0.24, colorName = "--text-secondary") {
   ctx.fillText(text, 6, 32)
   const tex = new THREE.CanvasTexture(c)
   tex.anisotropy = 4
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }))
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, opacity }))
   s.scale.set(size * w / 44, size, 1)
   s.renderOrder = 10
   return s
@@ -590,18 +690,17 @@ function polyline(points, colorName, opacity = 1) {
 }
 
 let current = null, stage = null
-function reach(run) { return 10.6 + 0.55 * trialEnd(run) * T_SCALE }
-const THREE_Q = new THREE.Vector3(-0.5, 0.56, 0.66).normalize()
+function reach(run) { return 11.4 + 0.6 * trialEnd(run) * T_SCALE }
+function threeQ() { return new THREE.Vector3(-0.5 * far(), 0.56, 0.66).normalize() }
 const VIEWS = {
-  three: run => { const c = new THREE.Vector3(1.0, 0.15, tz(trialEnd(run) * 0.42)); return { pos: c.clone().addScaledVector(THREE_Q, reach(run)), target: c } },
-  side: run => { const c = new THREE.Vector3(0, 0.45, tz(trialEnd(run) / 2)); return { pos: new THREE.Vector3(0, 0.9, tz(0) + reach(run) * 0.55), target: c } },
-  top: run => { const c = new THREE.Vector3(0.3, 0, tz(trialEnd(run) / 2)); return { pos: c.clone().add(new THREE.Vector3(0, reach(run) * 1.05, 0.01)), target: c } },
+  three: run => { const c = new THREE.Vector3(far() * 1.0, 0.15, tz(trialEnd(run) * 0.42)); return { pos: c.clone().addScaledVector(threeQ(), reach(run)), target: c } },
+  side: run => { const c = new THREE.Vector3(far() * 0.4, 0.45, tz(trialEnd(run) / 2)); return { pos: new THREE.Vector3(far() * 0.4, 0.9, tz(0) + reach(run) * 0.55), target: c } },
+  top: run => { const c = new THREE.Vector3(far() * 0.4, 0, tz(trialEnd(run) / 2)); return { pos: c.clone().add(new THREE.Vector3(0, reach(run) * 1.05, 0.01)), target: c } },
 }
 // each chapter's view: the three-quarter view, its centre moved a third of the way to the chapter
 function chapterView(run, ch) {
   const whole = VIEWS.three(run)
-  const shift = (tz((ch.from + ch.to) / 2) - whole.target.z) / 3
-  const d = new THREE.Vector3(0, 0, shift)
+  const d = new THREE.Vector3(0, 0, (tz((ch.from + ch.to) / 2) - whole.target.z) / 3)
   return { pos: whole.pos.clone().add(d), target: whole.target.clone().add(d) }
 }
 let camFrom = null, camTo = null, camT = 1, userCamera = false
@@ -618,16 +717,16 @@ function buildStage(run) {
   scene.remove(world)
   world = new THREE.Group()
   scene.add(world)
-  const end = trialEnd(run)
+  const end = trialEnd(run), go = run.sample + run.delay, ridge = DATA.store.ridge
   T_MID = end / 2
-  // the trial's epochs as bands on the floor beside the landscape, sample, delay and go, and as
-  // lines across the surface where the delay starts and at the go cue
-  const go = run.sample + run.delay
+  const edge = far() > 0 ? Z_HI : Z_LO
+  // the trial's epochs as bands on the floor beside the landscape, on its far side, and as lines
+  // across the surface where the delay starts and at the go cue
   const bands = [[0, run.sample, "--band-a", TEXT.scene.sample], [run.sample, go, "--band-b", TEXT.scene.delay], [go, Math.max(end, go) + 0.18, "--band-go", TEXT.scene.go]]
-  const stripX = Z_HI + 1.45, stripW = 1.0
+  const stripX = edge + far() * 1.45
   for (const [a, b, c, name] of bands) {
     if (b <= a) continue
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(stripW, (b - a) * T_SCALE), new THREE.MeshBasicMaterial({ color: col(c), side: THREE.DoubleSide }))
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, (b - a) * T_SCALE), new THREE.MeshBasicMaterial({ color: col(c), side: THREE.DoubleSide }))
     m.rotation.x = -Math.PI / 2
     m.position.set(stripX, FLOOR, tz((a + b) / 2))
     world.add(m)
@@ -640,17 +739,23 @@ function buildStage(run) {
     for (let i = 0; i <= 80; i++) { const z = Z_LO + (Z_HI - Z_LO) * i / 80; across.push(new THREE.Vector3(z, potentialAt(z) + 0.01, tz(T))) }
     world.add(polyline(across, "--text-muted", 0.7))
   }
-  // the surface, matte and lit, static along time
+  // the surface, matte and lit, the valley the instruction does not name drawn lighter
   const nz = 180, nt = 40
   const geo = new THREE.PlaneGeometry(1, 1, nz, nt)
   const pos = geo.attributes.position
+  const colors = new Float32Array(pos.count * 3)
+  const land = col("--land"), pale = land.clone().lerp(col("--surface-1"), 0.55)
   for (let i = 0; i < pos.count; i++) {
     const ix = i % (nz + 1), it = Math.floor(i / (nz + 1))
     const z = Z_LO + (Z_HI - Z_LO) * ix / nz
     pos.setXYZ(i, z, potentialAt(z), tz(end * it / nt))
+    const inactive = side === "left" ? z > ridge : z < ridge
+    const c = inactive ? pale : land
+    colors.set([c.r, c.g, c.b], i * 3)
   }
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3))
   geo.computeVertexNormals()
-  world.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col("--land"), roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.94 })))
+  world.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })))
   // a subtle grid on the surface
   const grid = []
   for (let k = 0; k <= 12; k++) {
@@ -664,134 +769,109 @@ function buildStage(run) {
       grid.push(new THREE.Vector3(z0, potentialAt(z0) + 0.006, tz(T)), new THREE.Vector3(z1, potentialAt(z1) + 0.006, tz(T)))
     }
   }
-  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: col("--land-line"), transparent: true, opacity: 0.22 })))
-  // the valleys and the ridge
-  for (const [z, name] of [[DATA.store.left, TEXT.scene.left_valley], [DATA.store.ridge, TEXT.scene.ridge], [DATA.store.right, TEXT.scene.right_valley]]) {
-    world.add(polyline([new THREE.Vector3(z, potentialAt(z) + 0.012, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.012, tz(end))], "--land-line", 0.9))
-    const s = sprite(name, 0.2)
-    s.position.set(z, potentialAt(z) + 0.28, tz(0) + 0.15)
+  world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: col("--land-line"), transparent: true, opacity: 0.2 })))
+  // the valleys and the ridge, named by the behaviour, the instructed valley's label full
+  const glows = {}
+  for (const [z, key] of [[DATA.store.left, "left"], [ridge, "ridge"], [DATA.store.right, "right"]]) {
+    const active = key === side
+    world.add(polyline([new THREE.Vector3(z, potentialAt(z) + 0.012, tz(0)), new THREE.Vector3(z, potentialAt(z) + 0.012, tz(end))], "--land-line", key === "ridge" ? 0.7 : active ? 0.95 : 0.35))
+    const s = sprite(TEXT.labels[key], 0.21, active ? "--text-primary" : key === "ridge" ? "--text-secondary" : "--text-muted", active || key === "ridge" ? 1 : 0.55)
+    s.position.set(z, potentialAt(z) + 0.3, tz(0) + 0.15)
     world.add(s)
+    if (key === "ridge") continue
+    // the valley lit when the run comes to rest in it at the go cue
+    const g = new THREE.PlaneGeometry(1, 1, 12, 20)
+    const gp = g.attributes.position
+    for (let i = 0; i < gp.count; i++) {
+      const ix = i % 13, it = Math.floor(i / 13)
+      const zz = z - 0.32 + 0.64 * ix / 12
+      gp.setXYZ(i, zz, potentialAt(zz) + 0.02, tz(end * it / 20))
+    }
+    const glow = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col(`--${key}`), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }))
+    world.add(glow)
+    glows[key] = glow
   }
-  // the plan axis at the front
+  // the plan axis at the front, its line saying what it is
   world.add(polyline([new THREE.Vector3(Z_LO, FLOOR + 0.01, tz(0) + 0.5), new THREE.Vector3(Z_HI, FLOOR + 0.01, tz(0) + 0.5)], "--text-muted"))
-  for (const [z, name] of [[Z_LO + 0.45, TEXT.scene.left], [Z_HI - 0.45, TEXT.scene.right], [0, TEXT.scene.axis]]) {
-    const s = sprite(name, 0.22)
-    s.position.set(z, FLOOR - 0.2, tz(0) + 0.8)
-    world.add(s)
-  }
-  // the gate at the landscape's edge, with its gain along the delay
-  const wallX = Z_HI + 0.45, gScale = 0.6
+  const ax = sprite(TEXT.axis_line, 0.13)
+  ax.position.set(-far() * 0.35, FLOOR - 0.2, tz(0) + 0.95)
+  world.add(ax)
+  // the gate on the far edge, with its gain along the delay
+  const wallX = edge + far() * 0.45, gScale = 0.6
   const gate = []
   for (let i = 0; i <= 50; i++) {
     const t = run.delay * i / 50
     gate.push(new THREE.Vector3(wallX, 0.25 + gScale * gainAt(t, run.delay), tz(run.sample + t)))
   }
   world.add(polyline(gate, "--input", 0.85))
-  for (const T of [run.sample, run.sample + run.delay]) world.add(polyline([new THREE.Vector3(wallX, 0, tz(T)), new THREE.Vector3(wallX, 0.25 + gScale * 2.05, tz(T))], "--land-line", 0.7))
+  for (const T of [run.sample, go]) world.add(polyline([new THREE.Vector3(wallX, 0, tz(T)), new THREE.Vector3(wallX, 0.25 + gScale * 2.05, tz(T))], "--land-line", 0.7))
   const gl = sprite(TEXT.scene.gate, 0.2, "--text-muted")
-  gl.position.set(wallX + 0.25, 0.25 + gScale * 2.2, tz(run.sample))
+  gl.position.set(wallX + far() * 0.25, 0.25 + gScale * 2.2, tz(run.sample))
   world.add(gl)
-  // the input beam and the direct pulse, set each frame
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: col("--input"), transparent: true, opacity: 0.45, side: THREE.DoubleSide }))
   beam.visible = false
   world.add(beam)
-  let beamLabel = null
-  if (run.pulses.length) {
-    beamLabel = sprite(TEXT.scene.input, 0.2, "--text-secondary")
-    beamLabel.visible = false
-    world.add(beamLabel)
-  }
-  let directLabel = null
-  if (run.direct) {
-    directLabel = sprite(TEXT.scene.direct, 0.2, "--text-secondary")
-    directLabel.visible = false
-    world.add(directLabel)
-  }
-  // the runs: faint trails for every run, a sphere and a fading trail for each followed run
-  const faint = []
-  const followed = []
-  for (const set of run.sets) {
-    const cname = set.side === "right" ? "--right" : "--left"
-    set.paths.forEach((path, i) => {
-      const pts = path.map((z, k) => new THREE.Vector3(zClamp(z), potentialAt(zClamp(z)) + 0.03, tz(run.sample + run.times[k])))
-      const held = [new THREE.Vector3(zClamp(path[0]), potentialAt(zClamp(path[0])) + 0.03, tz(0))]
-      const line = polyline([...held, ...pts], cname, i === 0 ? 0 : 0.2)
-      line.geometry.setDrawRange(0, 1)
-      if (i !== 0) { world.add(line); faint.push({ line, n: pts.length + 1 }) }
-    })
-    const path = set.paths[0]
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 16), new THREE.MeshStandardMaterial({ color: col(cname), roughness: 0.55 }))
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshBasicMaterial({ color: col("--direct"), transparent: true, opacity: 0, depthWrite: false }))
-    const n = 24
-    const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }))
+  const beamLabel = run.pulses.length ? sprite(TEXT.scene.input, 0.2) : null
+  if (beamLabel) { beamLabel.visible = false; world.add(beamLabel) }
+  const directLabel = run.direct ? sprite(TEXT.scene.direct, 0.2) : null
+  if (directLabel) { directLabel.visible = false; world.add(directLabel) }
+  // the one run: a ball, a pulse for a direct perturbation, and a trail fading behind it
+  let ball = null, halo = null, trail = null
+  const n = 24
+  if (activePath(run)) {
+    ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 16), new THREE.MeshStandardMaterial({ color: col(`--${side}`), roughness: 0.55 }))
+    halo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 24, 16), new THREE.MeshBasicMaterial({ color: col("--direct"), transparent: true, opacity: 0, depthWrite: false }))
+    trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }))
     trail.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     trail.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     world.add(ball, halo, trail)
-    followed.push({ side: set.side, path, ball, halo, trail, n, cname })
   }
-  stage = { run, beam, beamLabel, directLabel, faint, followed, wallX, gScale }
-}
-
-function pathAt(path, run, T) {
-  if (T <= run.sample) return path[0]
-  const t = T - run.sample
-  const times = run.times
-  let k = Math.min(times.length - 1, Math.max(0, Math.round(t / (times[1] - times[0] || 1))))
-  while (k > 0 && times[k] > t) k--
-  const w = k < times.length - 1 ? Math.min(1, Math.max(0, (t - times[k]) / (times[k + 1] - times[k]))) : 0
-  return k < times.length - 1 ? path[k] * (1 - w) + path[k + 1] * w : path[k]
+  stage = { run, beam, beamLabel, directLabel, ball, halo, trail, n, glows, wallX }
 }
 
 function drawStage(T, wall) {
-  if (!stage) return
-  const run = stage.run
-  const steps = run.times.length
-  const kNow = T <= run.sample ? 0 : Math.min(steps, Math.floor((T - run.sample) / (run.times[1] - run.times[0] || 1)) + 1)
-  for (const f of stage.faint) f.line.geometry.setDrawRange(0, Math.min(f.n, kNow + 1))
-  const surf = col("--surface-1")
+  if (!stage || !stage.ball) return
+  const run = stage.run, path = activePath(run)
+  const z = zClamp(pathAt(path, run, T))
+  stage.ball.position.set(z, potentialAt(z) + 0.1, tz(T))
+  const pos = stage.trail.geometry.attributes.position, colr = stage.trail.geometry.attributes.color
+  const surf = col("--surface-1"), tone = col(`--${side}`)
   const FADE = 0.3
-  for (const f of stage.followed) {
-    const z = zClamp(pathAt(f.path, run, T))
-    f.ball.position.set(z, potentialAt(z) + 0.1, tz(T))
-    const pos = f.trail.geometry.attributes.position, colr = f.trail.geometry.attributes.color
-    const side = col(f.cname)
-    for (let i = 0; i < f.n; i++) {
-      const Ti = Math.max(0, T - FADE * (1 - i / (f.n - 1)))
-      const zi = zClamp(pathAt(f.path, run, Ti))
-      pos.setXYZ(i, zi, potentialAt(zi) + 0.05, tz(Ti))
-      const w = i / (f.n - 1)
-      colr.setXYZ(i, surf.r + (side.r - surf.r) * w, surf.g + (side.g - surf.g) * w, surf.b + (side.b - surf.b) * w)
-    }
-    pos.needsUpdate = true; colr.needsUpdate = true
-    f.trail.geometry.computeBoundingSphere()
-    // a direct perturbation: a pulse on the state itself, as strong as the light
-    let r = 0
-    if (run.direct) r = lightAt(run.direct.light, T - run.sample)
-    f.halo.position.copy(f.ball.position)
-    const beat = 1 + 0.22 * Math.sin(wall * 7)
-    f.halo.scale.setScalar(r ? beat : 0.001)
-    f.halo.material.opacity = 0.28 * r
+  for (let i = 0; i < stage.n; i++) {
+    const Ti = Math.max(0, T - FADE * (1 - i / (stage.n - 1)))
+    const zi = zClamp(pathAt(path, run, Ti))
+    pos.setXYZ(i, zi, potentialAt(zi) + 0.05, tz(Ti))
+    const w = i / (stage.n - 1)
+    colr.setXYZ(i, surf.r + (tone.r - surf.r) * w, surf.g + (tone.g - surf.g) * w, surf.b + (tone.b - surf.b) * w)
   }
+  pos.needsUpdate = true; colr.needsUpdate = true
+  stage.trail.geometry.computeBoundingSphere()
+  // a direct perturbation: a pulse on the state itself, as strong as the light, with no gate
+  const r = run.direct ? lightAt(run.direct.light, T - run.sample) : 0
+  stage.halo.position.copy(stage.ball.position)
+  stage.halo.scale.setScalar(r ? 1 + 0.22 * Math.sin(wall * 7) : 0.001)
+  stage.halo.material.opacity = 0.28 * r
   if (stage.directLabel) {
-    const r = lightAt(run.direct.light, T - run.sample)
     stage.directLabel.visible = r > 0
-    if (stage.followed[0]) stage.directLabel.position.copy(stage.followed[0].ball.position).add(new THREE.Vector3(0.3, 0.55, 0))
+    stage.directLabel.position.copy(stage.ball.position).add(new THREE.Vector3(0.35 * -far(), 0.55, 0))
   }
   // an input perturbation: a beam through the gate, its width the gain at that moment
   const p = run.pulses.find(q => T - run.sample >= q.on && T - run.sample < q.off)
-  stage.beam.visible = !!p && stage.followed.length > 0
-  if (stage.beamLabel) stage.beamLabel.visible = stage.beam.visible
-  if (p && stage.followed.length) {
-    const target = stage.followed[0].ball.position
-    const from = new THREE.Vector3(stage.wallX + 1.6, target.y + 0.35, tz(T))
-    const mid = from.clone().add(target).multiplyScalar(0.5)
-    const len = from.distanceTo(target)
+  stage.beam.visible = !!p
+  if (stage.beamLabel) stage.beamLabel.visible = !!p
+  if (p) {
+    const target = stage.ball.position
+    const from = new THREE.Vector3(stage.wallX + far() * 1.6, target.y + 0.35, tz(T))
     const width = 0.03 + 0.06 * gainAt(T - run.sample, run.delay)
-    stage.beam.position.copy(mid)
-    stage.beam.scale.set(width, len, width)
+    stage.beam.position.copy(from.clone().add(target).multiplyScalar(0.5))
+    stage.beam.scale.set(width, from.distanceTo(target), width)
     stage.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), target.clone().sub(from).normalize())
-    stage.beamLabel.position.copy(from).add(new THREE.Vector3(-0.3, 0.35, 0))
+    stage.beamLabel.position.copy(from).add(new THREE.Vector3(0, 0.35, 0))
   }
+  // at the go cue the valley the ball rests in is lit
+  const done = T >= trialEnd(run) - 1e-6
+  const rest = path[path.length - 1] >= DATA.store.ridge ? "right" : "left"
+  for (const k of ["left", "right"]) stage.glows[k].material.opacity = done && k === rest ? 0.32 : 0
 }
 
 function resize() {
@@ -810,7 +890,7 @@ function svgEl(tag, attrs, text) {
   if (text !== undefined) e.textContent = text
   return e
 }
-const animal = { lit: null, lick: null, cueOn: false }
+const animal = {}
 function drawAnimal(run) {
   const svg = $("animal")
   svg.innerHTML = ""
@@ -818,11 +898,9 @@ function drawAnimal(run) {
   const ink = "var(--text-secondary)", faint = "var(--land-line)"
   const g = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.2, "stroke-linejoin": "round", "stroke-linecap": "round" })
   svg.appendChild(g)
-  // head bar and its post
   g.appendChild(svgEl("rect", { x: 132, y: 50, width: 46, height: 6, rx: 1.5, fill: "var(--surface-2)" }))
   g.appendChild(svgEl("path", { d: "M155 50 V26 M146 26 H164" }))
   svg.appendChild(svgEl("text", { x: 168, y: 30 }, A.head_bar))
-  // the body, the head facing right, the ear, the eye, the whiskers, the paws and the tail
   g.appendChild(svgEl("path", { d: "M40 118 C40 88 76 74 112 76 C132 77 146 80 152 84 C166 74 196 82 214 100 C219 104 220 109 214 112 C200 117 180 122 160 132 C150 138 132 146 104 146 C70 146 40 140 40 118 Z", fill: "var(--surface-1)" }))
   g.appendChild(svgEl("ellipse", { cx: 164, cy: 79, rx: 10, ry: 13, transform: "rotate(-24 164 79)", fill: "var(--surface-1)" }))
   svg.appendChild(svgEl("circle", { cx: 192, cy: 97, r: 2.4, fill: ink }))
@@ -831,15 +909,15 @@ function drawAnimal(run) {
   g.appendChild(svgEl("path", { d: "M42 124 C24 132 14 146 8 166", "stroke-width": 1 }))
   // the two spouts in front of the mouth, the left one nearer the viewer
   const spouts = { left: 108, right: 116 }
-  for (const [side, y] of Object.entries(spouts)) {
+  for (const [sd, y] of Object.entries(spouts)) {
     g.appendChild(svgEl("path", { d: `M224 ${y} H286`, "stroke-width": 3, stroke: faint }))
-    svg.appendChild(svgEl("text", { x: 296, y: side === "left" ? y - 5 : y + 13, "text-anchor": "end" }, side === "left" ? A.left_spout : A.right_spout))
+    svg.appendChild(svgEl("text", { x: 296, y: sd === "left" ? y - 5 : y + 13, "text-anchor": "end" }, sd === "left" ? A.left_spout : A.right_spout))
   }
   animal.spouts = {}
-  for (const [side, y] of Object.entries(spouts)) {
+  for (const [sd, y] of Object.entries(spouts)) {
     const tip = svgEl("circle", { cx: 222, cy: y, r: 3.6, fill: "var(--surface-1)", stroke: faint, "stroke-width": 1 })
     svg.appendChild(tip)
-    animal.spouts[side] = tip
+    animal.spouts[sd] = tip
   }
   // the cue, as its data card describes it
   const cue = DATA.datasets[run.dataset]?.cue
@@ -861,7 +939,7 @@ function drawAnimal(run) {
   const bx = 150, by = 248
   const brain = svgEl("g", { fill: "none", stroke: ink, "stroke-width": 1.1 })
   brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} C${bx - 22} ${by - 60} ${bx - 48} ${by - 38} ${bx - 50} ${by} C${bx - 52} ${by + 38} ${bx - 30} ${by + 60} ${bx} ${by + 60} C${bx + 30} ${by + 60} ${bx + 52} ${by + 38} ${bx + 50} ${by} C${bx + 48} ${by - 38} ${bx + 22} ${by - 60} ${bx} ${by - 58} Z`, fill: "var(--surface-1)" }))
-  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} V${by + 62}`, stroke: faint }))
+  brain.appendChild(svgEl("path", { d: `M${bx} ${by - 58} V${by + 60}`, stroke: faint }))
   svg.appendChild(brain)
   svg.appendChild(svgEl("text", { x: bx, y: by - 64, "text-anchor": "middle" }, `${A.anterior}, ${A.from_above}`))
   svg.appendChild(svgEl("text", { x: bx - 26, y: by + 74, "text-anchor": "middle" }, A.left))
@@ -873,10 +951,10 @@ function drawAnimal(run) {
   defs.appendChild(grad)
   svg.appendChild(defs)
   animal.spots = {}
-  for (const [side, dx] of [["left", -16], ["right", 16]]) {
+  for (const [sd, dx] of [["left", -16], ["right", 16]]) {
     const spot = svgEl("circle", { cx: bx + dx, cy: by - 30, r: 17, fill: "url(#spot)", opacity: 0 })
     svg.appendChild(spot)
-    animal.spots[side] = spot
+    animal.spots[sd] = spot
     svg.appendChild(svgEl("circle", { cx: bx + dx, cy: by - 30, r: 5, fill: "none", stroke: "var(--text-primary)", "stroke-width": 1.2 }))
   }
   svg.appendChild(svgEl("text", { x: bx, y: by - 12, "text-anchor": "middle", class: "t-strong" }, A.alm))
@@ -893,39 +971,33 @@ function drawAnimal(run) {
 }
 function updateAnimal(run, T) {
   if (!animal.spots) return
-  const t = T - run.sample
-  const r = run.direct ? lightAt(run.direct.light, t) : 0
+  const r = run.direct ? lightAt(run.direct.light, T - run.sample) : 0
   const site = run.direct?.site
-  for (const side of ["left", "right"]) animal.spots[side].setAttribute("opacity", r && (site === side || site === "both") ? r : 0)
+  for (const sd of ["left", "right"]) animal.spots[sd].setAttribute("opacity", r && (site === sd || site === "both") ? r : 0)
   animal.power.textContent = r && site !== "no_opsin" ? `${run.direct.power} mW` : ""
   if (animal.cueEl) animal.cueEl.setAttribute("stroke", T < run.sample ? "var(--text-primary)" : "var(--land-line)")
-  const f = followedRun(run)
-  for (const side of ["left", "right"]) { animal.spouts[side].setAttribute("fill", "var(--surface-1)"); animal.spouts[side].setAttribute("stroke", "var(--land-line)"); animal.spouts[side].setAttribute("stroke-width", 1) }
-  if (f && T >= trialEnd(run) - 1e-6) {
-    const lick = f.lick[0] === 1 ? "right" : "left"
-    animal.spouts[f.side].setAttribute("stroke", `var(--${f.side})`)
-    animal.spouts[f.side].setAttribute("stroke-width", 2)
-    animal.spouts[lick].setAttribute("fill", `var(--${lick})`)
+  for (const sd of ["left", "right"]) { animal.spouts[sd].setAttribute("fill", "var(--surface-1)"); animal.spouts[sd].setAttribute("stroke", "var(--land-line)"); animal.spouts[sd].setAttribute("stroke-width", 1) }
+  const lick = activeLick(run)
+  if (lick !== null && T >= trialEnd(run) - 1e-6) {
+    const ls = lick === 1 ? "right" : "left"
+    animal.spouts[side].setAttribute("stroke", `var(--${side})`)
+    animal.spouts[side].setAttribute("stroke-width", 2)
+    animal.spouts[ls].setAttribute("fill", `var(--${ls})`)
   }
 }
 
-// --- figure one, panel c: the trial strip ------------------------------------------------------
+// --- figure one, panel c: the trial strip, the drawn run alone --------------------------------
 
 let stripState = null
-function followedRun(run) {
-  if (!run.sets.length) return null
-  return run.sets.find(s => s.side === follow) || run.sets[0]
-}
 function drawStrip() {
   const svg = $("strip")
   if (!current) return
   const run = current.run
-  const W = 360, L = 40, R = 46, end = trialEnd(run)
+  const W = 360, L = 52, R = 46, end = trialEnd(run)
   const sx = T => L + T / end * (W - L - R)
   const S = TEXT.strip
   svg.innerHTML = ""
-  const top = 22, pTop = 44, pBot = 186, gTop = 206, gBot = 256
-  // the epoch bands and the marks
+  const top = 22, pTop = 40, pBot = 186, gTop = 206, gBot = 256
   const bands = [[0, run.sample, "--band-a", S.sample], [run.sample, run.sample + run.delay, "--band-b", S.delay], [run.sample + run.delay, end, "--band-go", S.go]]
   for (const [a, b, c, name] of bands) {
     if (b > a) svg.appendChild(svgEl("rect", { x: sx(a), y: top, width: sx(b) - sx(a), height: gBot - top, fill: `var(${c})`, opacity: 0.7 }))
@@ -946,62 +1018,58 @@ function drawStrip() {
   }
   const goX = sx(run.sample + run.delay)
   svg.appendChild(svgEl("line", { x1: goX, x2: goX, y1: top, y2: gBot, stroke: "var(--text-muted)", "stroke-width": 1 }))
-  // the plan position, its own axis
-  const zlo = Z_LO, zhi = Z_HI
-  const sy = z => pBot - (Math.max(zlo, Math.min(zhi, z)) - zlo) / (zhi - zlo) * (pBot - pTop)
-  for (const [z, name, dash] of [[DATA.store.right, S.right, ""], [DATA.store.ridge, S.ridge, "3 3"], [DATA.store.left, S.left, ""]]) {
-    svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: sy(z), y2: sy(z), stroke: "var(--land-line)", "stroke-width": 0.8, "stroke-dasharray": dash, opacity: 0.8 }))
+  // the plan axis: the valleys as faint bands, the ridge dotted
+  const sy = z => pBot - (Math.max(Z_LO, Math.min(Z_HI, z)) - Z_LO) / (Z_HI - Z_LO) * (pBot - pTop)
+  for (const [z, key, name] of [[DATA.store.right, "right", S.lick_right], [DATA.store.left, "left", S.lick_left]]) {
+    svg.appendChild(svgEl("rect", { x: L, y: sy(z + 0.3), width: W - L - R, height: sy(z - 0.3) - sy(z + 0.3), fill: `var(--${key})`, opacity: 0.1 }))
     svg.appendChild(svgEl("text", { x: L - 4, y: sy(z) + 3, "text-anchor": "end" }, name))
   }
-  svg.appendChild(svgEl("text", { x: W - R - 3, y: pTop + 10, "text-anchor": "end" }, S.position))
-  const series = []
-  for (const set of run.sets) {
-    const path = set.paths[0]
+  svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: sy(DATA.store.ridge), y2: sy(DATA.store.ridge), stroke: "var(--text-muted)", "stroke-width": 1, "stroke-dasharray": "1.5 2.5" }))
+  svg.appendChild(svgEl("text", { x: L - 4, y: sy(DATA.store.ridge) + 3, "text-anchor": "end" }, S.ridge))
+  svg.appendChild(svgEl("text", { x: W - R - 3, y: pTop + 10, "text-anchor": "end" }, S.axis))
+  const path = activePath(run)
+  if (path) {
     const pts = [[0, path[0]], [run.sample, path[0]], ...run.times.map((t, k) => [run.sample + t, path[k]])]
-    const isF = set === followedRun(run)
-    svg.appendChild(svgEl("polyline", { points: pts.map(([T, z]) => `${sx(T).toFixed(1)},${sy(z).toFixed(1)}`).join(" "), fill: "none", stroke: `var(--${set.side})`, "stroke-width": isF ? 2 : 1.2, opacity: isF ? 1 : 0.55, "stroke-linejoin": "round" }))
-    const lick = set.lick[0] === 1 ? S.right : S.left
+    svg.appendChild(svgEl("polyline", { points: pts.map(([T, z]) => `${sx(T).toFixed(1)},${sy(z).toFixed(1)}`).join(" "), fill: "none", stroke: `var(--${side})`, "stroke-width": 2, "stroke-linejoin": "round" }))
+    crossings(run).forEach((c, i) => {
+      svg.appendChild(svgEl("line", { x1: sx(c.T), x2: sx(c.T), y1: pTop + 14, y2: pBot, stroke: "var(--text-primary)", "stroke-width": 0.8, "stroke-dasharray": "3 2" }))
+      if (i === 0) svg.appendChild(svgEl("text", { x: sx(c.T) + 2, y: pTop + 22 }, S.crossed))
+    })
+    const lick = activeLick(run) === 1 ? "right" : "left"
     const yEnd = sy(path[path.length - 1])
-    svg.appendChild(svgEl("circle", { cx: sx(end), cy: yEnd, r: 3, fill: `var(--${set.side})` }))
+    svg.appendChild(svgEl("circle", { cx: sx(end), cy: yEnd, r: 3.2, fill: `var(--${lick})` }))
     svg.appendChild(svgEl("text", { x: sx(end) + 5, y: yEnd + 3 }, fill(S.lick, { side: lick })))
-    series.push({ set, pts })
   }
   // the gate's gain through the delay, its own axis
-  const gmax = 2.05
-  const gy = v => gBot - v / gmax * (gBot - gTop)
+  const gy = v => gBot - v / 2.05 * (gBot - gTop)
   const gpts = []
   for (let i = 0; i <= 60; i++) { const T = end * i / 60; gpts.push([T, gainAt(T - run.sample, run.delay)]) }
   svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: gBot, y2: gBot, stroke: "var(--land-line)", "stroke-width": 0.8 }))
   svg.appendChild(svgEl("polyline", { points: gpts.map(([T, v]) => `${sx(T).toFixed(1)},${gy(v).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--input)", "stroke-width": 1.6 }))
   svg.appendChild(svgEl("text", { x: W - R - 3, y: gTop + 2, "text-anchor": "end" }, S.gain))
   for (const v of [0, 1, 2]) svg.appendChild(svgEl("text", { x: L - 4, y: gy(v) + 3, "text-anchor": "end" }, String(v)))
-  // the time axis, its ticks at the epochs' edges
   for (const T of [0, run.sample, run.sample + run.delay]) {
     svg.appendChild(svgEl("line", { x1: sx(T), x2: sx(T), y1: gBot, y2: gBot + 4, stroke: "var(--text-muted)" }))
     svg.appendChild(svgEl("text", { x: sx(T), y: gBot + 14, "text-anchor": "middle" }, T.toFixed(2)))
   }
   svg.appendChild(svgEl("text", { x: (L + W - R) / 2, y: gBot + 30, "text-anchor": "middle" }, S.seconds))
-  // the playhead
   const head = svgEl("line", { x1: sx(0), x2: sx(0), y1: top, y2: gBot, stroke: "var(--text-primary)", "stroke-width": 1.2 })
   svg.appendChild(head)
   const hit = svgEl("rect", { x: L, y: top, width: W - L - R, height: gBot - top, fill: "transparent" })
   svg.appendChild(hit)
-  stripState = { head, sx, end, series, sy, gy, L, R, W }
+  stripState = { head, sx }
+  const timeAt = e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; return Math.max(0, Math.min(end, (px - L) / (W - L - R) * end)) }
   hit.onmousemove = e => {
-    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
-    const T = Math.max(0, Math.min(end, (px - L) / (W - L - R) * end))
+    const T = timeAt(e)
     const parts = [`${T.toFixed(2)} s`]
-    for (const s of series) parts.push(`${s.set.side}-instructed ${pathAt(s.set.paths[0], run, T).toFixed(2)}`)
+    if (path) parts.push(`${S.axis} ${pathAt(path, run, T).toFixed(2)}`)
     parts.push(`${S.gain} ${gainAt(T - run.sample, run.delay).toFixed(2)}`)
     const tip = $("tip")
     tip.style.display = "block"; tip.style.left = e.clientX + 12 + "px"; tip.style.top = e.clientY + 12 + "px"
     tip.textContent = parts.join(", ")
   }
   hit.onmouseleave = () => { $("tip").style.display = "none" }
-  hit.onclick = e => {
-    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W
-    scrubTo(Math.max(0, Math.min(end, (px - L) / (W - L - R) * end)))
-  }
+  hit.onclick = e => scrubTo(timeAt(e))
 }
 function updateStrip(T) {
   if (!stripState) return
@@ -1009,7 +1077,55 @@ function updateStrip(T) {
   stripState.head.setAttribute("x1", x); stripState.head.setAttribute("x2", x)
 }
 
-// --- the guided trial: the circuit and the chapter bar ----------------------------------------
+// --- the valleys' meaning, the toggle and the counter -----------------------------------------
+
+function pct(x) { return `${(100 * x).toFixed(1)}%` }
+function drawMeaning(run) {
+  const M = TEXT.meaning
+  const lapse = LOAD[`lapse.${run.dataset}`]
+  const note = lapse
+    ? fill(M.lapse, { plan_left: pct(lapse.value.right_far_left), plan_right: pct(lapse.value.left_far_right), grade: lapse.grade, record: lapse.row.replace(/^the same, /, "") })
+    : M.no_lapse
+  $("meaning").innerHTML = `<caption>${M.title}</caption><tbody>
+    <tr data-k="left"><td>${M.left}</td></tr>
+    <tr data-k="right"><td>${M.right}</td></tr>
+    <tr data-k="wrong"><td>${M.wrong}<span class="lapse">${note}</span></td></tr></tbody>`
+}
+function outcomeOf(run) {
+  const path = activePath(run)
+  if (!path) return null
+  const rest = path[path.length - 1] >= DATA.store.ridge ? "right" : "left"
+  const lick = activeLick(run) === 1 ? "right" : "left"
+  return { rest, lick, row: rest === side ? rest : "wrong" }
+}
+function drawToggle() {
+  const run = current.run
+  const box = $("toggle")
+  box.innerHTML = ""
+  for (const sd of ["left", "right"]) {
+    const b = button(TEXT.toggle[sd])
+    b.setAttribute("aria-pressed", String(sd === side))
+    b.disabled = !run.sets.some(s => s.side === sd)
+    b.onclick = () => { if (sd !== side) { side = sd; swap() } }
+    box.appendChild(b)
+  }
+  const set = activeSet(run)
+  const nb = $("nextRun")
+  nb.textContent = set ? `${TEXT.next_run}, ${fill(TEXT.run_of, { k: activeIndex(run) + 1, n: set.paths.length })}` : TEXT.next_run
+  nb.disabled = !set || set.paths.length < 2
+  const c = counterOf(current.preset, run, side)
+  const words = { side: TEXT.counter_side, pooled: TEXT.counter_pooled, hand: TEXT.counter_hand, none: TEXT.counter_none }[c.kind]
+  $("counter").innerHTML = run.refused ? "" : fill(words, { runs: (c.runs ?? 0).toLocaleString("en-GB"), left: (c.left ?? 0).toLocaleString("en-GB"), right: (c.right ?? 0).toLocaleString("en-GB"), wrong: (c.wrong ?? 0).toLocaleString("en-GB") })
+}
+// the other instruction's run at the same playhead, without restarting
+function swap() {
+  buildStage(current.run)
+  drawStrip()
+  drawToggle()
+  if (!userCamera) moveCamera(chapterView(current.run, current.chapters[chapterAt(current.chapters, state.t)]))
+}
+
+// --- the guided trial: the circuit, the chapter bar and the speed ------------------------------
 
 const CIRCUIT = {
   cue: [2, 56], gate: [68, 56], store: [134, 56], comparator: [200, 56], readout: [266, 56], push: [134, 8],
@@ -1041,13 +1157,13 @@ function drawCircuit() {
 function lightCircuit(key) {
   for (const k of Object.keys(CIRCUIT)) $(`node-${k}`).classList.toggle("lit", (LIGHTS[key] || []).includes(k))
 }
+function button(text) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; return b }
 
-let follow = "left"
 let state = { t: 0, playing: false, pause: 0, guided: true, chapter: 0 }
 function drawChapters() {
   const bar = $("chapterBar")
   bar.innerHTML = ""
-  const play = svgButton(TEXT.play)
+  const play = button(TEXT.play)
   play.id = "play"
   play.onclick = () => {
     if (state.playing) { state.playing = false; play.textContent = TEXT.play; return }
@@ -1061,7 +1177,7 @@ function drawChapters() {
   bar.appendChild(play)
   const has = new Set(current.chapters.map(c => c.key.split("_")[0]))
   for (const name of ["set", "hold", "push", "read"]) {
-    const b = svgButton(TEXT.chapters[name === "push" ? "push_direct" : name].name)
+    const b = button(TEXT.chapters[name === "push" ? "push_direct" : name].name)
     b.className = "ch"
     b.dataset.ch = name
     if (!has.has(name)) b.disabled = true
@@ -1069,23 +1185,22 @@ function drawChapters() {
       const i = current.chapters.findIndex(c => c.key.startsWith(name))
       if (i < 0) return
       state = { ...state, t: current.chapters[i].from, chapter: i, guided: true, pause: state.playing ? PAUSE : 0 }
+      if (!userCamera) moveCamera(chapterView(current.run, current.chapters[i]))
     }
     bar.appendChild(b)
   }
-  const fl = $("follow")
-  fl.innerHTML = ""
-  if (current.run.sets.length > 1) {
-    fl.appendChild(document.createTextNode(TEXT.follow))
-    for (const side of current.run.sets.map(s => s.side)) {
-      const b = svgButton(fill(TEXT.follow_side, { side }))
-      b.setAttribute("aria-pressed", String(side === follow))
-      b.onclick = () => { follow = side; drawChapters(); drawStrip() }
-      fl.appendChild(b)
-    }
+}
+function drawSpeed() {
+  const box = $("speed")
+  box.innerHTML = ""
+  box.appendChild(document.createTextNode(TEXT.speed_label))
+  for (const [key, pace] of [["real", 1], ["half", 0.5], ["quarter", 0.25]]) {
+    const b = button(TEXT.speeds[key])
+    b.setAttribute("aria-pressed", String(pace === speed))
+    b.onclick = () => { speed = pace; drawSpeed() }
+    box.appendChild(b)
   }
 }
-function svgButton(text) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; return b }
-
 function scrubTo(T) {
   state = { ...state, t: T, guided: false, playing: false, pause: 0 }
   $("play").textContent = TEXT.play
@@ -1096,15 +1211,25 @@ function render(T, wall) {
   drawStage(T, wall)
   updateStrip(T)
   updateAnimal(run, T)
-  const k = chapterAt(current.chapters, T)
-  const ch = current.chapters[k]
+  const ch = current.chapters[chapterAt(current.chapters, T)]
   lightCircuit(ch.key)
   document.querySelectorAll("#chapterBar .ch").forEach(b => b.classList.toggle("now", ch.key.startsWith(b.dataset.ch)))
+  const done = T >= trialEnd(run) - 1e-6
+  const out = outcomeOf(run)
+  document.querySelectorAll("#meaning tr").forEach(tr => tr.classList.toggle("now", !!(done && out && tr.dataset.k === out.row)))
   const cap = $("stageCaption")
   if (state.guided && (state.playing || state.pause > 0 || T > 0)) {
-    cap.hidden = false
     const words = TEXT.chapters[ch.key]
-    cap.innerHTML = `<b>${words.name}.</b> ${words.caption}<small>${pinnedFor(ch.key, run)}</small>`
+    let text = `<b>${words.name}.</b> ${words.caption}`
+    const cross = crossings(run).filter(c => c.T <= T)
+    if (cross.length && !done) text += ` ${fill(TEXT.crossed, { to: cross[cross.length - 1].to })}`
+    if (done && out) {
+      const row = TEXT.meaning[out.row]
+      text += ` ${row.charAt(0).toUpperCase()}${row.slice(1)}.`
+      if (out.lick !== out.rest) text += fill(TEXT.outcome_lapsed, { lick: out.lick })
+    }
+    cap.innerHTML = `${text}<small>${pinnedFor(ch.key, run)}</small>`
+    cap.hidden = false
   } else cap.hidden = true
   $("clock").textContent = fill(TEXT.clock, { t: T.toFixed(2) })
   $("scrub").value = Math.round(T / trialEnd(run) * 1000)
@@ -1112,7 +1237,6 @@ function render(T, wall) {
 
 // --- the scenario and its numbers -------------------------------------------------------------
 
-function pct(x) { return `${(100 * x).toFixed(1)}%` }
 function engineText(r) {
   if (r.refused) return ""
   const out = []
@@ -1143,7 +1267,8 @@ function readOf(preset) {
   const after = DATA.predictions_d253.filter(r => r.row === String(n) || r.row.startsWith(`${n},`))
   const late = after.map(r => r.after_read || (r.after ? "" : r.before)).filter(Boolean)
   let text = row.verdict
-  if (late.length) text += `. ${fill(TEXT.pred_after, { after: late.join(". ") })}`
+  const cap = x => x.charAt(0).toUpperCase() + x.slice(1)
+  if (late.length) text += `. ${fill(TEXT.pred_after, { after: late.map(cap).join(". ") })}`
   const own = /, (a miss and a hit|a hit and a miss|two misses|two hits)$/.exec(preset.measured)
   const chips = own ? classes(own[1]) : classes(late.length ? late.join(" ") : row.verdict)
   return { chips, text, registered: /^Registered/.test(row.note), row: n }
@@ -1151,7 +1276,7 @@ function readOf(preset) {
 function showPrediction(preset, run) {
   const panel = $("predPanel")
   if (!preset) {
-    panel.innerHTML = `<table class="jt"><caption>${TEXT.pred_caption_none}</caption><tbody><tr><th>${TEXT.pred_engine}</th><td>${run.sets[0].lick.filter(x => x === 1).length} of ${run.sets[0].lick.length} right licks</td></tr><tr><th>${TEXT.pred_measured}</th><td>${TEXT.pred_hand}</td></tr></tbody></table>`
+    panel.innerHTML = `<table class="jt"><caption>${TEXT.pred_caption_none}</caption><tbody><tr><th>${TEXT.pred_measured}</th><td>${TEXT.pred_hand}</td></tr></tbody></table>`
     return
   }
   const rd = readOf(preset)
@@ -1172,16 +1297,19 @@ function showHemis(run) {
   box.innerHTML = `<h2>${TEXT.hemis_title}</h2>` + rows.map(r => `<p>${r.parameter}: ${r.value}. ${r.dataset}, grade ${r.grade}.</p>`).join("")
 }
 
-function select(preset, run) {
+function select(preset, run, keep = false) {
   const ref = $("refusal")
   ref.hidden = true
   if (preset && preset.refused) { ref.hidden = false; ref.textContent = fill(TEXT.refused, { why: preset.refused }) }
   current = { preset, run, chapters: chaptersOf(run) }
-  if (!run.sets.some(s => s.side === follow) && run.sets.length) follow = run.sets[0].side
-  state = { t: 0, playing: false, pause: 0, guided: true, chapter: 0 }
+  if (!keep) runK = 0
+  if (run.sets.length && !run.sets.some(s => s.side === side)) side = run.sets[0].side
+  if (!keep) state = { t: 0, playing: false, pause: 0, guided: true, chapter: 0 }
   buildStage(run)
   drawAnimal(run)
   drawChapters()
+  drawToggle()
+  drawMeaning(run)
   drawStrip()
   showPrediction(preset, run)
   showHemis(run)
@@ -1190,19 +1318,19 @@ function select(preset, run) {
   moveCamera(VIEWS.three(run), true)
   usedKeys = new Set(Object.keys(run.used || {}))
   showProvenance()
-  render(0, 0)
+  render(state.t, 0)
 }
 function captions(run) {
   const A = DATA.datasets[run.dataset]
   let a = fill(TEXT.capA, { cue: A ? A.cue_text : TEXT.none })
   if (run.direct && run.direct.site !== "no_opsin") {
-    const where = run.direct.site === "both" ? `ALM in both hemispheres` : `${run.direct.site} ALM`
+    const where = run.direct.site === "both" ? "ALM in both hemispheres" : `${run.direct.site} ALM`
     a += fill(TEXT.capA_light, { power: run.direct.power, where })
   }
   a += TEXT.capA_lick
   $("capA").innerHTML = a
-  $("capB").innerHTML = fill(TEXT.capB, { depth: LOAD["depth.schedule"].grade })
-  $("capC").innerHTML = TEXT.capC
+  $("capB").innerHTML = fill(TEXT.capB, { axis: TEXT.axis_sentence, depth: LOAD["depth.schedule"].grade })
+  $("capC").innerHTML = fill(TEXT.capC, { axis: TEXT.axis_sentence })
 }
 
 // --- the tables -------------------------------------------------------------------------------
@@ -1238,13 +1366,14 @@ function showPresetsTab() {
   ${DATA.presets.map(p => `<tr><td>${p.title}</td><td>${p.channel}</td><td>${p.refused ? fill(TEXT.refused, { why: p.refused }) : engineText(p)}</td><td>${p.measured}</td><td>${p.source}</td><td>${p.prediction_row ?? ""}</td></tr>`).join("")}</tbody></table></div>`
 }
 function showMethod() {
-  $("tab-method").innerHTML = TEXT.method.map(p => `<p>${p}</p>`).join("")
+  const v = x => `${x >= 0 ? "+" : ""}${x.toFixed(3)}`
+  $("tab-method").innerHTML = TEXT.method.map(p => `<p>${fill(p, { axis: TEXT.axis_sentence, left: v(DATA.store.left), right: v(DATA.store.right) })}</p>`).join("")
 }
 function tabs() {
   const bar = $("tabs")
   bar.innerHTML = ""
   for (const [key, name] of Object.entries(TEXT.tabs)) {
-    const b = svgButton(name)
+    const b = button(name)
     b.setAttribute("role", "tab")
     b.setAttribute("aria-selected", String(key === "provenance"))
     b.onclick = () => {
@@ -1274,8 +1403,7 @@ function handControls() {
   const datasets = Object.keys(LOAD).filter(k => /^timing\.[a-z0-9_]+$/.test(k)).map(k => k.split(".")[1])
   const onsets = Object.keys(LOAD["input.onsets"].value)
   $("handGrid").innerHTML = `
-    <label for="hDataset">${H.dataset}</label><select id="hDataset">${datasets.map(d => `<option value="${d}">${shortName(d)}${d.endsWith("_late") ? ", late light" : ""}</option>`).join("")}</select>
-    <label for="hSide">${H.side}</label><select id="hSide"><option value="left">left</option><option value="right">right</option></select>
+    <label for="hDataset">${H.dataset}</label><select id="hDataset">${datasets.map(d => `<option value="${d}">${shortName(d)}${d.endsWith("_late") ? `, ${TEXT.late_light}` : ""}</option>`).join("")}</select>
     <label for="hInput">${H.input}</label><select id="hInput"><option value="">${TEXT.none}</option>${onsets.map(o => `<option value="${o}">${o}</option>`).join("")}</select>
     <label for="hPulse">${H.pulse}</label><select id="hPulse"><option>Full</option><option>Mini</option></select>
     <label for="hDirect">${H.direct}</label><select id="hDirect"></select>`
@@ -1291,11 +1419,11 @@ function handControls() {
   $("hDataset").onchange = directs
   directs()
   $("runHand").onclick = () => {
-    const spec = { dataset: $("hDataset").value, side: $("hSide").value }
+    const spec = { dataset: $("hDataset").value }
     if ($("hInput").value) spec.input = { at: $("hInput").value, pulse: $("hPulse").value }
     if ($("hDirect").value) { const [site, power] = $("hDirect").value.split("|"); spec.direct = { site, power } }
     try {
-      select(null, runHand(spec, HAND_RUNS, 20261030))
+      select(null, handBoth(spec, HAND_RUNS, 20261030))
       $("preset").selectedIndex = -1
     } catch (e) {
       if (!(e instanceof Refusal)) throw e
@@ -1342,7 +1470,8 @@ function loop(ts) {
   lastTs = ts
   if (current) {
     const before = state.chapter
-    state = step(state, dt, current.chapters, trialEnd(current.run))
+    state = step(state, dt, current.chapters, trialEnd(current.run), speed)
+    // the camera moves only when a chapter changes, and never through the hold
     if (state.guided && state.chapter !== before && !userCamera) moveCamera(chapterView(current.run, current.chapters[state.chapter]))
     if (!state.playing && $("play")) $("play").textContent = state.t >= trialEnd(current.run) - 1e-6 ? TEXT.replay : TEXT.play
     render(state.t, ts / 1000)
@@ -1362,6 +1491,7 @@ function loop(ts) {
 function init() {
   header()
   drawCircuit()
+  drawSpeed()
   tabs()
   showPredictionsTab()
   showPresetsTab()
@@ -1378,9 +1508,16 @@ function init() {
   })
   sel.innerHTML = Object.entries(groups).map(([label, items]) => `<optgroup label="${label}">${items.map(([p, i]) => `<option value="${i}">${p.title.replace(/^[^,]+, /, "")}${p.refused ? " (refused)" : ""}</option>`).join("")}</optgroup>`).join("")
   sel.onchange = () => { const p = DATA.presets[+sel.value]; select(p, presetRun(p)) }
+  $("nextRun").onclick = () => {
+    const set = activeSet(current.run)
+    if (!set) return
+    runK = (activeIndex(current.run) + 1) % set.paths.length
+    state = { ...state, t: 0, chapter: 0, guided: true, pause: state.playing ? PAUSE : 0 }
+    swap()
+  }
   $("views").innerHTML = ""
   for (const [k, name] of Object.entries(TEXT.views)) {
-    const b = svgButton(name)
+    const b = button(name)
     b.onclick = () => moveCamera(VIEWS[k](current.run))
     $("views").appendChild(b)
   }
@@ -1390,17 +1527,18 @@ function init() {
     const root = document.documentElement
     const dark = root.getAttribute("data-theme") === "dark" || (!root.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches)
     root.setAttribute("data-theme", dark ? "light" : "dark")
-    const keep = { ...state }
-    if (current.preset) select(current.preset, current.run); else select(null, current.run)
-    state = keep
+    select(current.preset, current.run, true)
   }
   const params = new URLSearchParams(location.search)
   if (params.get("theme")) document.documentElement.setAttribute("data-theme", params.get("theme"))
+  if (params.get("side")) side = params.get("side")
+  if (params.get("speed")) speed = { real: 1, half: 0.5, quarter: 0.25 }[params.get("speed")] || 1
+  drawSpeed()
   const start = DATA.presets.findIndex(p => p.name === (params.get("preset") || "map2024_late_both"))
   sel.value = String(Math.max(0, start))
   resize()
   sel.onchange()
-  if (params.get("follow")) { follow = params.get("follow"); drawChapters(); drawStrip() }
+  if (params.has("k")) { runK = +params.get("k"); swap() }
   if (params.has("t")) {
     const T = +params.get("t") * trialEnd(current.run)
     state = { ...state, t: T, guided: !params.has("free"), chapter: chapterAt(current.chapters, T) }
