@@ -251,7 +251,8 @@ own offset between the column frame and the world, drawn uniformly.
   0.5, 0.8 and 1.0. After the light the valley returns the phase to the pre-light goal at τ of 2, 4
   and 8 s, the heading following the phase, and the reset pulls the phase toward the heading at the
   rate that gives the same return time when the heading has not moved. The control is a flat ring,
-  which holds the site. 13 cells: the valley and the reset at each τ and f, and the flat ring.
+  which holds the site. 13 cells: the valley at each τ and f, the reset at τ of 4 s and each f, and
+  the flat ring.
 - Claim 2, on the unlit FC2 twins, 15 flies and 270 jumps, with a valley at τ of 4 s as the
   background. During each jump's 2 s the heading input moves the phase by g times the jump, g of 0,
   0.05, 0.1, 0.2 and 0.3, the gate being g of 0. 5 cells.
