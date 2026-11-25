@@ -1,0 +1,104 @@
+{
+ "return_check_Chr": {
+  "comes_within_the_bound_of_the_pre_light_phase": {
+   "n": 245,
+   "count": 231,
+   "share": 0.9428571428571428,
+   "interval": [
+    0.9214853477209571,
+    0.9686103051085906
+   ]
+  },
+  "comes_within_the_bound_of_its_antipode": {
+   "n": 245,
+   "count": 81,
+   "share": 0.3306122448979592,
+   "interval": [
+    0.2127154035519606,
+    0.4507886363636363
+   ]
+  },
+  "comes_within_the_bound_of_the_site": {
+   "n": 245,
+   "count": 130,
+   "share": 0.5306122448979592,
+   "interval": [
+    0.4310915300546448,
+    0.6352554423574699
+   ]
+  },
+  "readable_share_of_gap_median": 0.13
+ },
+ "return_check_control": {
+  "comes_within_the_bound_of_the_pre_light_phase": {
+   "n": 122,
+   "count": 108,
+   "share": 0.8852459016393442,
+   "interval": [
+    0.7964560799737791,
+    0.9587734062697244
+   ]
+  },
+  "comes_within_the_bound_of_its_antipode": {
+   "n": 122,
+   "count": 62,
+   "share": 0.5081967213114754,
+   "interval": [
+    0.42999766355140184,
+    0.5571598639455783
+   ]
+  },
+  "comes_within_the_bound_of_the_site": {
+   "n": 122,
+   "count": 80,
+   "share": 0.6557377049180327,
+   "interval": [
+    0.5839833333333333,
+    0.7313523844193666
+   ]
+  },
+  "readable_share_of_gap_median": 0.43467336683417085
+ },
+ "sham_onsets_FC2": {
+  "moves": {
+   "n": 216,
+   "count": 120,
+   "share": 0.5555555555555556,
+   "interval": [
+    0.48355616792542694,
+    0.6318898465419381
+   ]
+  },
+  "moves_literal": {
+   "n": 216,
+   "count": 145,
+   "share": 0.6712962962962963,
+   "interval": [
+    0.6057412790697674,
+    0.7349207188160677
+   ]
+  },
+  "abs_movement_median": 12.365717683256662
+ },
+ "sham_onsets_EPG": {
+  "moves": {
+   "n": 160,
+   "count": 93,
+   "share": 0.58125,
+   "interval": [
+    0.5124816176470588,
+    0.6470588235294118
+   ]
+  },
+  "moves_literal": {
+   "n": 160,
+   "count": 104,
+   "share": 0.65,
+   "interval": [
+    0.5705882352941176,
+    0.7385
+   ]
+  },
+  "abs_movement_median": 19.303736788759636
+ }
+}

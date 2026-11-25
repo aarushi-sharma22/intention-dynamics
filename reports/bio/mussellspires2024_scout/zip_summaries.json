@@ -1,0 +1,972 @@
+{
+ "shared_data/EPG_FC2_imaging/summary.csv": [
+  {
+   "": "0",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_10_0006",
+   "fly_id": "1"
+  },
+  {
+   "": "1",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_10_0009",
+   "fly_id": "1"
+  },
+  {
+   "": "2",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_12_0002",
+   "fly_id": "2"
+  },
+  {
+   "": "3",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_12_0001",
+   "fly_id": "2"
+  },
+  {
+   "": "4",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_12_0003",
+   "fly_id": "3"
+  },
+  {
+   "": "5",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_12_0005",
+   "fly_id": "4"
+  },
+  {
+   "": "6",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_12_0004",
+   "fly_id": "4"
+  },
+  {
+   "": "7",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_13_0002",
+   "fly_id": "5"
+  },
+  {
+   "": "8",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_13_0001",
+   "fly_id": "5"
+  },
+  {
+   "": "9",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_13_0008",
+   "fly_id": "6"
+  },
+  {
+   "": "10",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_13_0007",
+   "fly_id": "6"
+  },
+  {
+   "": "11",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_14_0003",
+   "fly_id": "7"
+  },
+  {
+   "": "12",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_06_14_0002",
+   "fly_id": "7"
+  },
+  {
+   "": "13",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2023_04_26_0003",
+   "fly_id": "8"
+  },
+  {
+   "": "14",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2023_04_26_0006",
+   "fly_id": "9"
+  },
+  {
+   "": "15",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2023_04_26_0005",
+   "fly_id": "9"
+  },
+  {
+   "": "16",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_29_0006",
+   "fly_id": "10"
+  },
+  {
+   "": "17",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_29_0005",
+   "fly_id": "10"
+  },
+  {
+   "": "18",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0004",
+   "fly_id": "11"
+  },
+  {
+   "": "19",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0003",
+   "fly_id": "11"
+  },
+  {
+   "": "20",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0006",
+   "fly_id": "12"
+  },
+  {
+   "": "21",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0005",
+   "fly_id": "12"
+  },
+  {
+   "": "22",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0008",
+   "fly_id": "13"
+  },
+  {
+   "": "23",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_08_30_0007",
+   "fly_id": "13"
+  },
+  {
+   "": "24",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_09_01_0004",
+   "fly_id": "14"
+  },
+  {
+   "": "25",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_09_01_0003",
+   "fly_id": "14"
+  },
+  {
+   "": "26",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "rec_name": "2022_09_04_0007",
+   "fly_id": "15"
+  },
+  {
+   "": "27",
+   "genotype": "60D05",
+   "rec_name": "2019_07_22_0002",
+   "fly_id": "1"
+  },
+  {
+   "": "28",
+   "genotype": "60D05",
+   "rec_name": "2019_07_22_0003",
+   "fly_id": "2"
+  },
+  {
+   "": "29",
+   "genotype": "60D05",
+   "rec_name": "2019_07_22_0004",
+   "fly_id": "2"
+  },
+  {
+   "": "30",
+   "genotype": "60D05",
+   "rec_name": "2019_07_22_0005",
+   "fly_id": "3"
+  },
+  {
+   "": "31",
+   "genotype": "60D05",
+   "rec_name": "2019_07_22_0006",
+   "fly_id": "3"
+  },
+  {
+   "": "32",
+   "genotype": "60D05",
+   "rec_name": "2022_08_29_0001",
+   "fly_id": "4"
+  },
+  {
+   "": "33",
+   "genotype": "60D05",
+   "rec_name": "2022_08_29_0002",
+   "fly_id": "4"
+  },
+  {
+   "": "34",
+   "genotype": "60D05",
+   "rec_name": "2022_08_29_0003",
+   "fly_id": "5"
+  },
+  {
+   "": "35",
+   "genotype": "60D05",
+   "rec_name": "2022_08_29_0004",
+   "fly_id": "5"
+  },
+  {
+   "": "36",
+   "genotype": "60D05",
+   "rec_name": "2022_08_30_0009",
+   "fly_id": "6"
+  },
+  {
+   "": "37",
+   "genotype": "60D05",
+   "rec_name": "2022_08_30_0010",
+   "fly_id": "6"
+  },
+  {
+   "": "38",
+   "genotype": "60D05",
+   "rec_name": "2022_09_01_0001",
+   "fly_id": "7"
+  },
+  {
+   "": "39",
+   "genotype": "60D05",
+   "rec_name": "2022_09_01_0002",
+   "fly_id": "7"
+  },
+  {
+   "": "40",
+   "genotype": "60D05",
+   "rec_name": "2022_09_01_0007",
+   "fly_id": "8"
+  },
+  {
+   "": "41",
+   "genotype": "60D05",
+   "rec_name": "2022_09_01_0008",
+   "fly_id": "8"
+  },
+  {
+   "": "42",
+   "genotype": "60D05",
+   "rec_name": "2022_09_02_0003",
+   "fly_id": "9"
+  }
+ ],
+ "shared_data/FC2_stimulation/summary.csv": [
+  {
+   "": "0",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_06_0002",
+   "fly_id": "1"
+  },
+  {
+   "": "1",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_06_0003",
+   "fly_id": "1"
+  },
+  {
+   "": "2",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0002",
+   "fly_id": "2"
+  },
+  {
+   "": "3",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0001",
+   "fly_id": "2"
+  },
+  {
+   "": "4",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0004",
+   "fly_id": "3"
+  },
+  {
+   "": "5",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0003",
+   "fly_id": "3"
+  },
+  {
+   "": "6",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0005",
+   "fly_id": "4"
+  },
+  {
+   "": "7",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0009",
+   "fly_id": "5"
+  },
+  {
+   "": "8",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0008",
+   "fly_id": "5"
+  },
+  {
+   "": "9",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0011",
+   "fly_id": "6"
+  },
+  {
+   "": "10",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_07_0010",
+   "fly_id": "6"
+  },
+  {
+   "": "11",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0002",
+   "fly_id": "7"
+  },
+  {
+   "": "12",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0001",
+   "fly_id": "7"
+  },
+  {
+   "": "13",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0005",
+   "fly_id": "8"
+  },
+  {
+   "": "14",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0003",
+   "fly_id": "8"
+  },
+  {
+   "": "15",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0008",
+   "fly_id": "9"
+  },
+  {
+   "": "16",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0006",
+   "fly_id": "9"
+  },
+  {
+   "": "17",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0011",
+   "fly_id": "10"
+  },
+  {
+   "": "18",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0010",
+   "fly_id": "10"
+  },
+  {
+   "": "19",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0013",
+   "fly_id": "11"
+  },
+  {
+   "": "20",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_08_0012",
+   "fly_id": "11"
+  },
+  {
+   "": "21",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0007",
+   "fly_id": "12"
+  },
+  {
+   "": "22",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0006",
+   "fly_id": "12"
+  },
+  {
+   "": "23",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0009",
+   "fly_id": "13"
+  },
+  {
+   "": "24",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0008",
+   "fly_id": "13"
+  },
+  {
+   "": "25",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0011",
+   "fly_id": "14"
+  },
+  {
+   "": "26",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_14_0010",
+   "fly_id": "14"
+  },
+  {
+   "": "27",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_15_0008",
+   "fly_id": "15"
+  },
+  {
+   "": "28",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_15_0010",
+   "fly_id": "16"
+  },
+  {
+   "": "29",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "rec_name": "2022_02_15_0011",
+   "fly_id": "16"
+  },
+  {
+   "": "30",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_06_0004",
+   "fly_id": "1"
+  },
+  {
+   "": "31",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_06_0005",
+   "fly_id": "1"
+  },
+  {
+   "": "32",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_06_0006",
+   "fly_id": "2"
+  },
+  {
+   "": "33",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_06_0007",
+   "fly_id": "2"
+  },
+  {
+   "": "34",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_06_0009",
+   "fly_id": "3"
+  },
+  {
+   "": "35",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_07_0012",
+   "fly_id": "4"
+  },
+  {
+   "": "36",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_07_0013",
+   "fly_id": "4"
+  },
+  {
+   "": "37",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_08_0014",
+   "fly_id": "5"
+  },
+  {
+   "": "38",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_08_0015",
+   "fly_id": "5"
+  },
+  {
+   "": "39",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_14_0002",
+   "fly_id": "6"
+  },
+  {
+   "": "40",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_14_0003",
+   "fly_id": "6"
+  },
+  {
+   "": "41",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_14_0004",
+   "fly_id": "7"
+  },
+  {
+   "": "42",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_14_0005",
+   "fly_id": "7"
+  },
+  {
+   "": "43",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_15_0002",
+   "fly_id": "8"
+  },
+  {
+   "": "44",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_15_0004",
+   "fly_id": "9"
+  },
+  {
+   "": "45",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_15_0005",
+   "fly_id": "10"
+  },
+  {
+   "": "46",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "rec_name": "2022_02_15_0006",
+   "fly_id": "10"
+  }
+ ],
+ "shared_data/PFL3_ephys/summary.csv": [
+  {
+   "": "0",
+   "rec_name": "2021_07_05_0001",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "1",
+   "rec_name": "2021_07_22_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "2",
+   "rec_name": "2021_07_25_0001",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "3",
+   "rec_name": "2021_07_25_0003",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "4",
+   "rec_name": "2021_07_25_0004",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "5",
+   "rec_name": "2021_09_06_0001",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "6",
+   "rec_name": "2021_09_10_0001",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "7",
+   "rec_name": "2021_09_11_0004",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "8",
+   "rec_name": "2021_09_17_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "9",
+   "rec_name": "2021_09_18_0003",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "10",
+   "rec_name": "2021_09_20_0001",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "11",
+   "rec_name": "2021_07_05_0002",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "12",
+   "rec_name": "2021_09_24_0002",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "13",
+   "rec_name": "2021_09_27_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "14",
+   "rec_name": "2021_10_01_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "15",
+   "rec_name": "2021_10_05_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "16",
+   "rec_name": "2021_10_05_0004",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "17",
+   "rec_name": "2021_10_06_0004",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "18",
+   "rec_name": "2021_10_07_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "19",
+   "rec_name": "2021_10_14_0006",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "20",
+   "rec_name": "2021_10_18_0002",
+   "celltype": "PEG",
+   "side": "Right"
+  },
+  {
+   "": "21",
+   "rec_name": "2021_10_29_0001",
+   "celltype": "PEG",
+   "side": "Right"
+  },
+  {
+   "": "22",
+   "rec_name": "2021_07_08_0003",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "23",
+   "rec_name": "2021_11_01_0002",
+   "celltype": "PEG",
+   "side": "Right"
+  },
+  {
+   "": "24",
+   "rec_name": "2021_11_01_0006",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "25",
+   "rec_name": "2021_07_09_0003",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "26",
+   "rec_name": "2021_07_12_0002",
+   "celltype": "PEG",
+   "side": "Left"
+  },
+  {
+   "": "27",
+   "rec_name": "2021_07_12_0008",
+   "celltype": "PFL3",
+   "side": "Right"
+  },
+  {
+   "": "28",
+   "rec_name": "2021_07_13_0001",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "29",
+   "rec_name": "2021_07_13_0005",
+   "celltype": "PFL3",
+   "side": "Left"
+  },
+  {
+   "": "30",
+   "rec_name": "2021_07_15_0002",
+   "celltype": "PFL3",
+   "side": "Left"
+  }
+ ],
+ "shared_data/PFL3_LAL_imaging/summary.csv": [
+  {
+   "": "0",
+   "rec_name": "2022_07_01_0002",
+   "fly_id": "1"
+  },
+  {
+   "": "1",
+   "rec_name": "2022_07_01_0003",
+   "fly_id": "1"
+  },
+  {
+   "": "2",
+   "rec_name": "2022_07_01_0004",
+   "fly_id": "2"
+  },
+  {
+   "": "3",
+   "rec_name": "2022_07_01_0005",
+   "fly_id": "2"
+  },
+  {
+   "": "4",
+   "rec_name": "2022_07_01_0006",
+   "fly_id": "3"
+  },
+  {
+   "": "5",
+   "rec_name": "2022_07_01_0007",
+   "fly_id": "3"
+  },
+  {
+   "": "6",
+   "rec_name": "2022_07_01_0009",
+   "fly_id": "4"
+  },
+  {
+   "": "7",
+   "rec_name": "2022_07_01_0010",
+   "fly_id": "4"
+  },
+  {
+   "": "8",
+   "rec_name": "2022_07_01_0011",
+   "fly_id": "5"
+  },
+  {
+   "": "9",
+   "rec_name": "2022_07_03_0001",
+   "fly_id": "6"
+  },
+  {
+   "": "10",
+   "rec_name": "2022_07_03_0002",
+   "fly_id": "6"
+  },
+  {
+   "": "11",
+   "rec_name": "2022_07_03_0003",
+   "fly_id": "7"
+  },
+  {
+   "": "12",
+   "rec_name": "2022_07_03_0004",
+   "fly_id": "7"
+  },
+  {
+   "": "13",
+   "rec_name": "2022_07_03_0005",
+   "fly_id": "8"
+  },
+  {
+   "": "14",
+   "rec_name": "2022_07_03_0006",
+   "fly_id": "8"
+  },
+  {
+   "": "15",
+   "rec_name": "2022_07_03_0007",
+   "fly_id": "9"
+  },
+  {
+   "": "16",
+   "rec_name": "2022_07_03_0008",
+   "fly_id": "9"
+  },
+  {
+   "": "17",
+   "rec_name": "2022_07_03_0009",
+   "fly_id": "10"
+  }
+ ],
+ "shared_data/PFL3_LAL_stimulation/summary.csv": [
+  {
+   "": "0",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0001",
+   "fly_id": "1"
+  },
+  {
+   "": "1",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0003",
+   "fly_id": "2"
+  },
+  {
+   "": "2",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0004",
+   "fly_id": "3"
+  },
+  {
+   "": "3",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0005",
+   "fly_id": "4"
+  },
+  {
+   "": "4",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0006",
+   "fly_id": "5"
+  },
+  {
+   "": "5",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0009",
+   "fly_id": "6"
+  },
+  {
+   "": "6",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_18_0010",
+   "fly_id": "7"
+  },
+  {
+   "": "7",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_19_0002",
+   "fly_id": "8"
+  },
+  {
+   "": "8",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_26_0004",
+   "fly_id": "9"
+  },
+  {
+   "": "9",
+   "genotype": "VT000355-AD-VT037220-DBD-Chr-GC7f",
+   "rec_name": "2021_04_27_0003",
+   "fly_id": "10"
+  },
+  {
+   "": "10",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_26_0001",
+   "fly_id": "1"
+  },
+  {
+   "": "11",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_26_0003",
+   "fly_id": "2"
+  },
+  {
+   "": "12",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_26_0006",
+   "fly_id": "3"
+  },
+  {
+   "": "13",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_26_0009",
+   "fly_id": "4"
+  },
+  {
+   "": "14",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_27_0001",
+   "fly_id": "5"
+  },
+  {
+   "": "15",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_27_0002",
+   "fly_id": "6"
+  },
+  {
+   "": "16",
+   "genotype": "SS02239-Chr-GC7f",
+   "rec_name": "2021_04_27_0004",
+   "fly_id": "7"
+  },
+  {
+   "": "17",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_19_0001",
+   "fly_id": "1"
+  },
+  {
+   "": "18",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_19_0003",
+   "fly_id": "2"
+  },
+  {
+   "": "19",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_19_0004",
+   "fly_id": "3"
+  },
+  {
+   "": "20",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_19_0005",
+   "fly_id": "4"
+  },
+  {
+   "": "21",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_26_0007",
+   "fly_id": "5"
+  },
+  {
+   "": "22",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_26_0008",
+   "fly_id": "6"
+  },
+  {
+   "": "23",
+   "genotype": "VT000355-AD-VT037220-DBD-GC7f",
+   "rec_name": "2021_04_27_0005",
+   "fly_id": "7"
+  }
+ ]
+}

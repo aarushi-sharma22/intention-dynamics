@@ -1,0 +1,2828 @@
+{
+ "recordings": [
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_10_0006",
+   "fly": "1",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_10_0009",
+   "fly": "1",
+   "bouts": [
+    {
+     "start_s": 987.9813842773438,
+     "end_s": 1040.63720703125,
+     "length_mm": 240.39136755900012,
+     "goal_bar_deg": -109.08542330364304,
+     "walking_share": 0.8784905660377359,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_12_0002",
+   "fly": "2",
+   "bouts": [
+    {
+     "start_s": 716.8995971679688,
+     "end_s": 878.0601196289062,
+     "length_mm": 239.2669029548786,
+     "goal_bar_deg": 128.26640145576096,
+     "walking_share": 0.4237831176833025,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 878.0601196289062,
+     "end_s": 1033.0673828125,
+     "length_mm": 617.0814863300506,
+     "goal_bar_deg": 87.46544938402502,
+     "walking_share": 0.7771941063420884,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1055.3865966796875,
+     "end_s": 1191.635986328125,
+     "length_mm": 236.8460453811506,
+     "goal_bar_deg": 147.41439547119458,
+     "walking_share": 0.5144314868804665,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1191.635986328125,
+     "end_s": 1307.171630859375,
+     "length_mm": 354.93629992114984,
+     "goal_bar_deg": 123.27669315134364,
+     "walking_share": 0.6190476190476191,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_12_0001",
+   "fly": "2",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_12_0003",
+   "fly": "3",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_12_0005",
+   "fly": "4",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_12_0004",
+   "fly": "4",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_13_0002",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": -3.422600030899048,
+     "end_s": 47.20830154418945,
+     "length_mm": 200.3876769162754,
+     "goal_bar_deg": 33.56444332458003,
+     "walking_share": 0.878954027836356,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 802.3787841796875,
+     "end_s": 1012.3796997070312,
+     "length_mm": 219.7554114268026,
+     "goal_bar_deg": 1.6358571047328887,
+     "walking_share": 0.4844385583199319,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_13_0001",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": 235.79299926757812,
+     "end_s": 301.20098876953125,
+     "length_mm": 213.0435110387687,
+     "goal_bar_deg": 117.65822923035036,
+     "walking_share": 0.8280680437424058,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 408.855712890625,
+     "end_s": 515.0203857421875,
+     "length_mm": 326.946309207128,
+     "goal_bar_deg": -98.54696828147277,
+     "walking_share": 0.8160553892215568,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 909.6420288085938,
+     "end_s": 1009.12890625,
+     "length_mm": 274.8898564574381,
+     "goal_bar_deg": -144.4734794270993,
+     "walking_share": 0.7278354632587859,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_13_0008",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": 241.235595703125,
+     "end_s": 324.0987854003906,
+     "length_mm": 362.54256122841963,
+     "goal_bar_deg": -127.59934745709175,
+     "walking_share": 0.9508511148405658,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 324.0987854003906,
+     "end_s": 410.33819580078125,
+     "length_mm": 227.79597960827428,
+     "goal_bar_deg": -80.65051658929531,
+     "walking_share": 0.7682561621746141,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 466.1888732910156,
+     "end_s": 503.58709716796875,
+     "length_mm": 206.21327428710316,
+     "goal_bar_deg": -130.45269690355005,
+     "walking_share": 0.9856535600425079,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 503.58709716796875,
+     "end_s": 545.8329467773438,
+     "length_mm": 213.13136949733445,
+     "goal_bar_deg": -104.0515413205906,
+     "walking_share": 0.912041392285983,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 557.968994140625,
+     "end_s": 635.4678955078125,
+     "length_mm": 231.0924095526388,
+     "goal_bar_deg": -54.70055243794081,
+     "walking_share": 0.7223788772109715,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 849.0906982421875,
+     "end_s": 930.0436401367188,
+     "length_mm": 315.4954647855024,
+     "goal_bar_deg": -107.72211338069413,
+     "walking_share": 0.8488343558282209,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 930.0436401367188,
+     "end_s": 971.8497924804688,
+     "length_mm": 248.95519227700603,
+     "goal_bar_deg": 137.3518369316075,
+     "walking_share": 0.9819391634980988,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1062.0574951171875,
+     "end_s": 1103.328857421875,
+     "length_mm": 253.1523910166086,
+     "goal_bar_deg": -163.99986380038177,
+     "walking_share": 0.9638902262879152,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1345.4132080078125,
+     "end_s": 1449.246826171875,
+     "length_mm": 291.18316916572206,
+     "goal_bar_deg": 94.12493383651433,
+     "walking_share": 0.8211211019705376,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1449.246826171875,
+     "end_s": 1536.117431640625,
+     "length_mm": 267.44326273983603,
+     "goal_bar_deg": 110.50386498234217,
+     "walking_share": 0.80897583429229,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_13_0007",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": 699.0092163085938,
+     "end_s": 1036.4849853515625,
+     "length_mm": 244.5921249571094,
+     "goal_bar_deg": 21.71666534334916,
+     "walking_share": 0.4057092407298411,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_14_0003",
+   "fly": "7",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_06_14_0002",
+   "fly": "7",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2023_04_26_0003",
+   "fly": "8",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2023_04_26_0006",
+   "fly": "9",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2023_04_26_0005",
+   "fly": "9",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_29_0006",
+   "fly": "10",
+   "bouts": [
+    {
+     "start_s": 184.84579467773438,
+     "end_s": 301.74072265625,
+     "length_mm": 236.23727296867338,
+     "goal_bar_deg": -2.9539297178876005,
+     "walking_share": 0.7883732789393166,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 577.3447875976562,
+     "end_s": 665.9054565429688,
+     "length_mm": 332.52522380585606,
+     "goal_bar_deg": 118.26948770553072,
+     "walking_share": 0.8350908682970608,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 665.9054565429688,
+     "end_s": 787.7389526367188,
+     "length_mm": 328.1282864581824,
+     "goal_bar_deg": 141.6802609529832,
+     "walking_share": 0.7545662100456622,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 953.1046752929688,
+     "end_s": 1033.81884765625,
+     "length_mm": 207.96179159135298,
+     "goal_bar_deg": 126.35875424287389,
+     "walking_share": 0.7506154603643526,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1033.81884765625,
+     "end_s": 1144.650390625,
+     "length_mm": 271.7361369208118,
+     "goal_bar_deg": 142.44938132232588,
+     "walking_share": 0.727680172104697,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1144.650390625,
+     "end_s": 1315.599609375,
+     "length_mm": 390.45151685510587,
+     "goal_bar_deg": 95.18052159381294,
+     "walking_share": 0.6837517433751743,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1315.599609375,
+     "end_s": 1541.0325927734375,
+     "length_mm": 208.42912334323304,
+     "goal_bar_deg": 22.90920893487885,
+     "walking_share": 0.36274952578809505,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_29_0005",
+   "fly": "10",
+   "bouts": [
+    {
+     "start_s": -5.674799919128418,
+     "end_s": 111.0781021118164,
+     "length_mm": 251.03057178252377,
+     "goal_bar_deg": -170.52698480359004,
+     "walking_share": 0.6772287862513426,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 166.7440948486328,
+     "end_s": 255.50680541992188,
+     "length_mm": 251.43689547856886,
+     "goal_bar_deg": -156.50785765164218,
+     "walking_share": 0.7591224535482427,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 530.4732055664062,
+     "end_s": 662.7095947265625,
+     "length_mm": 216.9885996909439,
+     "goal_bar_deg": -172.1204817403667,
+     "walking_share": 0.5255408653846154,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 662.7095947265625,
+     "end_s": 801.542724609375,
+     "length_mm": 213.4879807706314,
+     "goal_bar_deg": -13.99145229530291,
+     "walking_share": 0.5573840870062965,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 801.542724609375,
+     "end_s": 928.855224609375,
+     "length_mm": 234.38167210783536,
+     "goal_bar_deg": -35.568094316743625,
+     "walking_share": 0.715980024968789,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 928.855224609375,
+     "end_s": 1050.1488037109375,
+     "length_mm": 216.95122448442774,
+     "goal_bar_deg": -10.853081292804251,
+     "walking_share": 0.6966420966420966,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1085.4873046875,
+     "end_s": 1325.7503662109375,
+     "length_mm": 354.86119273593226,
+     "goal_bar_deg": -6.561125941992535,
+     "walking_share": 0.6446998511658674,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0004",
+   "fly": "11",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0003",
+   "fly": "11",
+   "bouts": [
+    {
+     "start_s": 1041.9403076171875,
+     "end_s": 1099.01220703125,
+     "length_mm": 284.34014615125636,
+     "goal_bar_deg": -125.2837071451913,
+     "walking_share": 0.7778551532033426,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0006",
+   "fly": "12",
+   "bouts": [
+    {
+     "start_s": 85.91749572753906,
+     "end_s": 193.5970001220703,
+     "length_mm": 288.4552922520488,
+     "goal_bar_deg": -129.29813078442393,
+     "walking_share": 0.5097785977859779,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 293.1144104003906,
+     "end_s": 352.2297058105469,
+     "length_mm": 245.17878327158388,
+     "goal_bar_deg": -105.83617712415061,
+     "walking_share": 0.772436974789916,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 382.20660400390625,
+     "end_s": 464.72210693359375,
+     "length_mm": 200.1065131279229,
+     "goal_bar_deg": -104.32486780217215,
+     "walking_share": 0.6219600288947749,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 464.72210693359375,
+     "end_s": 545.6856689453125,
+     "length_mm": 346.7736470590581,
+     "goal_bar_deg": -80.21864072827343,
+     "walking_share": 0.8039263803680982,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 586.921875,
+     "end_s": 664.9232788085938,
+     "length_mm": 225.31898220762346,
+     "goal_bar_deg": -88.52468711009413,
+     "walking_share": 0.6367804381049414,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 664.9232788085938,
+     "end_s": 857.0582885742188,
+     "length_mm": 250.36886166062416,
+     "goal_bar_deg": -142.2275904506257,
+     "walking_share": 0.4303588046737669,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 990.635986328125,
+     "end_s": 1251.76611328125,
+     "length_mm": 323.3648413262738,
+     "goal_bar_deg": -10.817356212801645,
+     "walking_share": 0.5599513085818625,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0005",
+   "fly": "12",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0008",
+   "fly": "13",
+   "bouts": [
+    {
+     "start_s": -3.9293999671936035,
+     "end_s": 808.7303466796875,
+     "length_mm": 588.2464657624997,
+     "goal_bar_deg": -7.6577589431320945,
+     "walking_share": 0.44761085861687755,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 964.3170776367188,
+     "end_s": 1393.9898681640625,
+     "length_mm": 308.86841125419164,
+     "goal_bar_deg": 8.222989271868592,
+     "walking_share": 0.4803033105233956,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_08_30_0007",
+   "fly": "13",
+   "bouts": [
+    {
+     "start_s": 690.1078491210938,
+     "end_s": 881.1460571289062,
+     "length_mm": 253.67286161129374,
+     "goal_bar_deg": 109.79535708581543,
+     "walking_share": 0.6505460218408736,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_09_01_0004",
+   "fly": "14",
+   "bouts": [
+    {
+     "start_s": 599.6241455078125,
+     "end_s": 842.6441040039062,
+     "length_mm": 221.92152542827924,
+     "goal_bar_deg": -44.161966122149025,
+     "walking_share": 0.4221840771620075,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_09_01_0003",
+   "fly": "14",
+   "bouts": [
+    {
+     "start_s": 495.6076965332031,
+     "end_s": 798.39111328125,
+     "length_mm": 216.52894058743797,
+     "goal_bar_deg": -10.60374180193736,
+     "walking_share": 0.2844114945545204,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 919.32080078125,
+     "end_s": 1030.472412109375,
+     "length_mm": 243.42227181978308,
+     "goal_bar_deg": -5.388428284586148,
+     "walking_share": 0.6731009830205541,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "VT065306-AD-VT029306-DBD",
+   "recording": "2022_09_04_0007",
+   "fly": "15",
+   "bouts": [
+    {
+     "start_s": 109.98210144042969,
+     "end_s": 202.91439819335938,
+     "length_mm": 267.7162770208478,
+     "goal_bar_deg": 20.302369731915096,
+     "walking_share": 0.6414368184733804,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 347.279296875,
+     "end_s": 460.6579895019531,
+     "length_mm": 445.7422459753728,
+     "goal_bar_deg": -1.6782527513674848,
+     "walking_share": 0.9211356466876972,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 810.8331909179688,
+     "end_s": 954.9284057617188,
+     "length_mm": 237.66030261380777,
+     "goal_bar_deg": 12.656273444034317,
+     "walking_share": 0.6398234969663541,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1231.7716064453125,
+     "end_s": 1473.8115234375,
+     "length_mm": 337.5854978183961,
+     "goal_bar_deg": 19.236014529734152,
+     "walking_share": 0.5916926613035627,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1473.8115234375,
+     "end_s": 1583.0401611328125,
+     "length_mm": 349.9735605049921,
+     "goal_bar_deg": 4.892422774835271,
+     "walking_share": 0.8062439652397811,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2019_07_22_0002",
+   "fly": "1",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2019_07_22_0003",
+   "fly": "2",
+   "bouts": [
+    {
+     "start_s": 1302.8115234375,
+     "end_s": 1369.1112060546875,
+     "length_mm": 201.2661523789643,
+     "goal_bar_deg": 109.28965294154813,
+     "walking_share": 0.7563756375637564,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1491.8067626953125,
+     "end_s": 1622.657470703125,
+     "length_mm": 252.92557856108377,
+     "goal_bar_deg": 42.488391019488056,
+     "walking_share": 0.30559345156889495,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2019_07_22_0004",
+   "fly": "2",
+   "bouts": [
+    {
+     "start_s": 29.41950035095215,
+     "end_s": 76.41010284423828,
+     "length_mm": 298.43673120887087,
+     "goal_bar_deg": -57.18251582935248,
+     "walking_share": 0.8966977138018628,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 134.39768981933594,
+     "end_s": 159.9912872314453,
+     "length_mm": 269.26406951114035,
+     "goal_bar_deg": -10.035253666226197,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 159.9912872314453,
+     "end_s": 190.79579162597656,
+     "length_mm": 202.13351855192442,
+     "goal_bar_deg": -55.733820065964295,
+     "walking_share": 0.8055555555555556,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 390.9717102050781,
+     "end_s": 440.209716796875,
+     "length_mm": 259.59842363891374,
+     "goal_bar_deg": 82.94279472117476,
+     "walking_share": 0.8795959595959596,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 519.6361083984375,
+     "end_s": 544.8521118164062,
+     "length_mm": 214.83521469285634,
+     "goal_bar_deg": 56.37591760326965,
+     "walking_share": 0.9881610102604578,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 544.8521118164062,
+     "end_s": 637.4227905273438,
+     "length_mm": 248.6576845847394,
+     "goal_bar_deg": 114.06468044980295,
+     "walking_share": 0.6463257412978083,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 732.6787109375,
+     "end_s": 884.7927856445312,
+     "length_mm": 393.3028716895781,
+     "goal_bar_deg": 114.06897133577924,
+     "walking_share": 0.6665794979079498,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1013.4031982421875,
+     "end_s": 1108.185791015625,
+     "length_mm": 379.72730660873907,
+     "goal_bar_deg": 124.34052849550335,
+     "walking_share": 0.7563483735571879,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1155.1585693359375,
+     "end_s": 1204.8963623046875,
+     "length_mm": 269.1739774225514,
+     "goal_bar_deg": 116.00162902720892,
+     "walking_share": 0.946,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2019_07_22_0005",
+   "fly": "3",
+   "bouts": [
+    {
+     "start_s": 129.54730224609375,
+     "end_s": 333.8260192871094,
+     "length_mm": 218.1688012114422,
+     "goal_bar_deg": -69.27838585537525,
+     "walking_share": 0.44017135624574044,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2019_07_22_0006",
+   "fly": "3",
+   "bouts": [
+    {
+     "start_s": -3.787799835205078,
+     "end_s": 131.24339294433594,
+     "length_mm": 266.75062975635916,
+     "goal_bar_deg": -65.30206898461067,
+     "walking_share": 0.6445253260539885,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 524.0037841796875,
+     "end_s": 731.8590087890625,
+     "length_mm": 250.16595088729994,
+     "goal_bar_deg": 96.57854243441498,
+     "walking_share": 0.5318151373074347,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_29_0001",
+   "fly": "4",
+   "bouts": []
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_29_0002",
+   "fly": "4",
+   "bouts": [
+    {
+     "start_s": 65.21159362792969,
+     "end_s": 157.298095703125,
+     "length_mm": 269.853162639742,
+     "goal_bar_deg": -120.4256589470796,
+     "walking_share": 0.5553398058252427,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 190.2305908203125,
+     "end_s": 331.7936096191406,
+     "length_mm": 331.84060598367347,
+     "goal_bar_deg": -89.2394634652749,
+     "walking_share": 0.5676396295256806,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 387.01220703125,
+     "end_s": 410.84759521484375,
+     "length_mm": 206.73347975391366,
+     "goal_bar_deg": -47.57604033008701,
+     "walking_share": 0.9666388657214345,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 426.7571105957031,
+     "end_s": 471.4486999511719,
+     "length_mm": 257.45112796312253,
+     "goal_bar_deg": 7.29645867095484,
+     "walking_share": 0.7963539350822588,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_29_0003",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": 433.97607421875,
+     "end_s": 600.103271484375,
+     "length_mm": 202.14818753762736,
+     "goal_bar_deg": -28.281897747011,
+     "walking_share": 0.5934473275140499,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_29_0004",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": -8.924699783325195,
+     "end_s": 328.7410888671875,
+     "length_mm": 228.8249557166271,
+     "goal_bar_deg": 2.0227818009041543,
+     "walking_share": 0.31489876095497127,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 1035.387451171875,
+     "end_s": 1287.738037109375,
+     "length_mm": 214.88594747925993,
+     "goal_bar_deg": 66.10260176081275,
+     "walking_share": 0.4045501062741085,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1287.738037109375,
+     "end_s": 1478.521240234375,
+     "length_mm": 221.04067385397605,
+     "goal_bar_deg": 76.67473205442244,
+     "walking_share": 0.47079037800687284,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1478.521240234375,
+     "end_s": 1689.513916015625,
+     "length_mm": 201.58643427304955,
+     "goal_bar_deg": 60.368496322057695,
+     "walking_share": 0.371906587661206,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_30_0009",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": 208.58290100097656,
+     "end_s": 246.7064971923828,
+     "length_mm": 233.96460115815663,
+     "goal_bar_deg": 174.34815306764548,
+     "walking_share": 0.8910323253388946,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 302.0939025878906,
+     "end_s": 324.6819152832031,
+     "length_mm": 200.09169418671942,
+     "goal_bar_deg": -17.2289293109365,
+     "walking_share": 0.954225352112676,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 324.6819152832031,
+     "end_s": 358.25732421875,
+     "length_mm": 207.06059011958956,
+     "goal_bar_deg": -58.55180064205738,
+     "walking_share": 0.857312018946122,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 358.25732421875,
+     "end_s": 381.5411071777344,
+     "length_mm": 215.85697399990207,
+     "goal_bar_deg": -12.31386185636795,
+     "walking_share": 0.9052092228864219,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 381.5411071777344,
+     "end_s": 419.16949462890625,
+     "length_mm": 225.091219192784,
+     "goal_bar_deg": 39.88533220159481,
+     "walking_share": 0.8547279450607501,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 431.2090148925781,
+     "end_s": 472.73150634765625,
+     "length_mm": 233.64479310142397,
+     "goal_bar_deg": 74.70768746461628,
+     "walking_share": 0.855433221637147,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 511.98870849609375,
+     "end_s": 543.655029296875,
+     "length_mm": 223.05319724048567,
+     "goal_bar_deg": 131.51392077344082,
+     "walking_share": 0.8713119899560577,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 543.655029296875,
+     "end_s": 600.3740234375,
+     "length_mm": 348.48417499099395,
+     "goal_bar_deg": -152.42863656609995,
+     "walking_share": 0.8629992992291521,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 600.3740234375,
+     "end_s": 638.7579956054688,
+     "length_mm": 244.83776525784648,
+     "goal_bar_deg": -129.27920927344712,
+     "walking_share": 0.877783531848783,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 655.7243041992188,
+     "end_s": 701.14013671875,
+     "length_mm": 350.3128377465869,
+     "goal_bar_deg": -52.67090369071565,
+     "walking_share": 0.8634573304157549,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 701.14013671875,
+     "end_s": 735.4304809570312,
+     "length_mm": 261.3833972723135,
+     "goal_bar_deg": -30.377562823381215,
+     "walking_share": 0.8585507246376811,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 735.4304809570312,
+     "end_s": 811.6983032226562,
+     "length_mm": 576.8507247796781,
+     "goal_bar_deg": -13.948065829140903,
+     "walking_share": 0.9150599270453361,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 811.6983032226562,
+     "end_s": 846.0881958007812,
+     "length_mm": 222.5189343999938,
+     "goal_bar_deg": 5.324173203457382,
+     "walking_share": 0.8658959537572254,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 917.8486328125,
+     "end_s": 962.3497314453125,
+     "length_mm": 347.8838215982089,
+     "goal_bar_deg": 69.65106937821443,
+     "walking_share": 0.8928092898615453,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 990.6185913085938,
+     "end_s": 1057.6475830078125,
+     "length_mm": 414.7782782091572,
+     "goal_bar_deg": 152.13905499907315,
+     "walking_share": 0.8235991698784465,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1081.7862548828125,
+     "end_s": 1109.91845703125,
+     "length_mm": 200.4880159228153,
+     "goal_bar_deg": -130.63460120653838,
+     "walking_share": 0.9229681978798586,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1109.91845703125,
+     "end_s": 1185.650390625,
+     "length_mm": 306.92094543497143,
+     "goal_bar_deg": 170.11522516147267,
+     "walking_share": 0.8386250327997901,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1204.1263427734375,
+     "end_s": 1246.143798828125,
+     "length_mm": 343.27255313987484,
+     "goal_bar_deg": -149.33785881658255,
+     "walking_share": 0.9077578051087984,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1246.143798828125,
+     "end_s": 1278.44775390625,
+     "length_mm": 311.3177367321275,
+     "goal_bar_deg": -120.69844929625722,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1346.036865234375,
+     "end_s": 1400.174072265625,
+     "length_mm": 386.15346098823045,
+     "goal_bar_deg": -36.509738170882464,
+     "walking_share": 0.8080029368575624,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1405.915283203125,
+     "end_s": 1444.0594482421875,
+     "length_mm": 311.3368612484108,
+     "goal_bar_deg": 11.315872765036287,
+     "walking_share": 0.8697238144867119,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1508.3092041015625,
+     "end_s": 1542.579833984375,
+     "length_mm": 231.4138549689651,
+     "goal_bar_deg": 172.79085901322188,
+     "walking_share": 0.8876732312180889,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_08_30_0010",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": -4.576699733734131,
+     "end_s": 57.75040054321289,
+     "length_mm": 474.4459233804983,
+     "goal_bar_deg": -129.78432684490286,
+     "walking_share": 0.9758787043418332,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 70.76409912109375,
+     "end_s": 136.46910095214844,
+     "length_mm": 424.08930460145,
+     "goal_bar_deg": -142.4679222197309,
+     "walking_share": 0.8052026618269812,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 154.37020874023438,
+     "end_s": 198.99520874023438,
+     "length_mm": 212.92953720627472,
+     "goal_bar_deg": -135.03359072630815,
+     "walking_share": 0.910022271714922,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 198.99520874023438,
+     "end_s": 234.65921020507812,
+     "length_mm": 215.81744518267342,
+     "goal_bar_deg": -88.84513097533546,
+     "walking_share": 0.907469342251951,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 234.65921020507812,
+     "end_s": 257.0513916015625,
+     "length_mm": 207.41919330007488,
+     "goal_bar_deg": -69.1076885270202,
+     "walking_share": 0.9920071047957372,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 257.0513916015625,
+     "end_s": 290.7491149902344,
+     "length_mm": 310.12231719642494,
+     "goal_bar_deg": -13.913710044315758,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 290.7491149902344,
+     "end_s": 327.88330078125,
+     "length_mm": 230.7178999786159,
+     "goal_bar_deg": 11.189103278058194,
+     "walking_share": 0.8501070663811563,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 358.360595703125,
+     "end_s": 423.37030029296875,
+     "length_mm": 259.5128927669106,
+     "goal_bar_deg": 115.05318288087689,
+     "walking_share": 0.6481198410272088,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 450.3909912109375,
+     "end_s": 509.4941101074219,
+     "length_mm": 429.7260083314164,
+     "goal_bar_deg": 145.27956448937528,
+     "walking_share": 0.8967720242098184,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 532.3598022460938,
+     "end_s": 563.448974609375,
+     "length_mm": 217.29767309233387,
+     "goal_bar_deg": -150.1682244248929,
+     "walking_share": 0.8465473145780051,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 600.7371826171875,
+     "end_s": 688.3849487304688,
+     "length_mm": 494.71370551128985,
+     "goal_bar_deg": -57.99159554177533,
+     "walking_share": 0.8301972341872591,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 688.3849487304688,
+     "end_s": 743.5899658203125,
+     "length_mm": 365.3305351794476,
+     "goal_bar_deg": -27.779154975667975,
+     "walking_share": 0.8754499640028798,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 790.43505859375,
+     "end_s": 841.094970703125,
+     "length_mm": 340.1838071095844,
+     "goal_bar_deg": 62.459259449382586,
+     "walking_share": 0.8983915260886622,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 841.094970703125,
+     "end_s": 873.995361328125,
+     "length_mm": 206.6404200583792,
+     "goal_bar_deg": 41.155656992992405,
+     "walking_share": 0.9268882175226586,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 873.995361328125,
+     "end_s": 904.9278564453125,
+     "length_mm": 219.62485205980946,
+     "goal_bar_deg": 87.22355366665742,
+     "walking_share": 0.87146529562982,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 904.9278564453125,
+     "end_s": 1040.0411376953125,
+     "length_mm": 689.0044074650955,
+     "goal_bar_deg": 132.80598256106927,
+     "walking_share": 0.8497058823529412,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1040.0411376953125,
+     "end_s": 1089.546630859375,
+     "length_mm": 235.0641142680796,
+     "goal_bar_deg": 147.8957938822736,
+     "walking_share": 0.7567242071457246,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1089.546630859375,
+     "end_s": 1122.48583984375,
+     "length_mm": 299.22520051826166,
+     "goal_bar_deg": 142.26349003131637,
+     "walking_share": 0.9951719975859988,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1171.160888671875,
+     "end_s": 1236.922119140625,
+     "length_mm": 295.72526312125166,
+     "goal_bar_deg": 132.92107519707884,
+     "walking_share": 0.7700211544273194,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1279.81591796875,
+     "end_s": 1336.5018310546875,
+     "length_mm": 388.0246597464575,
+     "goal_bar_deg": 158.49912890031987,
+     "walking_share": 0.9256661991584852,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1349.77392578125,
+     "end_s": 1401.8897705078125,
+     "length_mm": 233.31252620762874,
+     "goal_bar_deg": -37.94757961608931,
+     "walking_share": 0.7902364607170099,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1457.7369384765625,
+     "end_s": 1539.078369140625,
+     "length_mm": 413.830271607621,
+     "goal_bar_deg": -53.94946103589336,
+     "walking_share": 0.8347803881511746,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_09_01_0001",
+   "fly": "7",
+   "bouts": [
+    {
+     "start_s": 76.41419982910156,
+     "end_s": 97.68329620361328,
+     "length_mm": 206.74673072789273,
+     "goal_bar_deg": 91.77881613077288,
+     "walking_share": 0.985981308411215,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 138.57440185546875,
+     "end_s": 177.5192108154297,
+     "length_mm": 201.06008090152147,
+     "goal_bar_deg": 126.07292982395758,
+     "walking_share": 0.8285714285714286,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 201.76760864257812,
+     "end_s": 235.34950256347656,
+     "length_mm": 326.64333126286624,
+     "goal_bar_deg": -155.27561906486696,
+     "walking_share": 0.9946745562130177,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 311.7124938964844,
+     "end_s": 416.5556945800781,
+     "length_mm": 611.8102816292461,
+     "goal_bar_deg": -144.60926194065127,
+     "walking_share": 0.8270178097764305,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 448.2322082519531,
+     "end_s": 498.460205078125,
+     "length_mm": 266.69219314408724,
+     "goal_bar_deg": -140.96194654912676,
+     "walking_share": 0.8757911392405063,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 517.0892333984375,
+     "end_s": 545.6497802734375,
+     "length_mm": 244.8720898556902,
+     "goal_bar_deg": -147.3180951679489,
+     "walking_share": 0.9860821155184412,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 545.6497802734375,
+     "end_s": 616.9500122070312,
+     "length_mm": 375.5484259661958,
+     "goal_bar_deg": -110.37919567738058,
+     "walking_share": 0.8219559765951518,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 616.9500122070312,
+     "end_s": 663.9595947265625,
+     "length_mm": 201.23043272531592,
+     "goal_bar_deg": -145.2084153798904,
+     "walking_share": 0.7197802197802198,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 697.9404296875,
+     "end_s": 754.305419921875,
+     "length_mm": 473.8658835600849,
+     "goal_bar_deg": -77.26360870095971,
+     "walking_share": 0.9954176947479733,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 754.305419921875,
+     "end_s": 790.2147216796875,
+     "length_mm": 266.22186183252904,
+     "goal_bar_deg": -46.83260998713268,
+     "walking_share": 0.961261759822911,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 813.5706787109375,
+     "end_s": 856.8480834960938,
+     "length_mm": 417.1505560999952,
+     "goal_bar_deg": 0.9946627963996811,
+     "walking_share": 0.992653810835629,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 856.8480834960938,
+     "end_s": 905.7265014648438,
+     "length_mm": 342.0067407078923,
+     "goal_bar_deg": 19.54271062000994,
+     "walking_share": 0.8609756097560975,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 905.7265014648438,
+     "end_s": 991.7265014648438,
+     "length_mm": 426.70408720191716,
+     "goal_bar_deg": -26.042382575680598,
+     "walking_share": 0.7650727650727651,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1081.439208984375,
+     "end_s": 1141.23828125,
+     "length_mm": 371.85465111438083,
+     "goal_bar_deg": -151.2495938144347,
+     "walking_share": 0.8232558139534883,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1187.3736572265625,
+     "end_s": 1255.5777587890625,
+     "length_mm": 358.2612779074425,
+     "goal_bar_deg": -162.7289831598286,
+     "walking_share": 0.7815321875910283,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1324.1971435546875,
+     "end_s": 1356.312255859375,
+     "length_mm": 241.23220972059264,
+     "goal_bar_deg": 74.86446114750227,
+     "walking_share": 0.8892326732673267,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1356.312255859375,
+     "end_s": 1406.4796142578125,
+     "length_mm": 236.9428767322557,
+     "goal_bar_deg": 23.119466893223382,
+     "walking_share": 0.7794059405940594,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_09_01_0002",
+   "fly": "7",
+   "bouts": [
+    {
+     "start_s": 27.578399658203125,
+     "end_s": 88.7894058227539,
+     "length_mm": 279.8537259177198,
+     "goal_bar_deg": -103.17553703015567,
+     "walking_share": 0.8721194417396949,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 88.7894058227539,
+     "end_s": 164.8778076171875,
+     "length_mm": 442.2541210332828,
+     "goal_bar_deg": -133.30717841413107,
+     "walking_share": 0.8608355091383812,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 259.39630126953125,
+     "end_s": 310.25921630859375,
+     "length_mm": 408.59031746305754,
+     "goal_bar_deg": -136.80386808786727,
+     "walking_share": 0.9546875,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 342.05609130859375,
+     "end_s": 423.5036926269531,
+     "length_mm": 484.17342064026644,
+     "goal_bar_deg": 86.75607367983282,
+     "walking_share": 0.9348780487804879,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 458.4765930175781,
+     "end_s": 497.74041748046875,
+     "length_mm": 217.48190885925007,
+     "goal_bar_deg": 54.00336670549097,
+     "walking_share": 0.8233805668016194,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 541.11328125,
+     "end_s": 590.9842529296875,
+     "length_mm": 310.3740636849546,
+     "goal_bar_deg": -8.105523218179066,
+     "walking_share": 0.8474103585657371,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 735.07666015625,
+     "end_s": 819.0918579101562,
+     "length_mm": 359.6437906407502,
+     "goal_bar_deg": -146.01615695558655,
+     "walking_share": 0.7207377630645543,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 819.0918579101562,
+     "end_s": 871.3463745117188,
+     "length_mm": 331.3714801091098,
+     "goal_bar_deg": -132.61504491598672,
+     "walking_share": 0.9357414448669201,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 954.7646484375,
+     "end_s": 1041.7557373046875,
+     "length_mm": 338.65494036996097,
+     "goal_bar_deg": 102.59993764430891,
+     "walking_share": 0.7243662936743549,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1041.7557373046875,
+     "end_s": 1077.6839599609375,
+     "length_mm": 209.43488365273248,
+     "goal_bar_deg": 62.68677655416922,
+     "walking_share": 0.870575221238938,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1162.68896484375,
+     "end_s": 1222.01513671875,
+     "length_mm": 209.93802184190906,
+     "goal_bar_deg": -0.5781144175008278,
+     "walking_share": 0.9172806430006698,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1416.172607421875,
+     "end_s": 1539.569091796875,
+     "length_mm": 315.2983311532618,
+     "goal_bar_deg": -167.26449433020264,
+     "walking_share": 0.5181364392678869,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_09_01_0007",
+   "fly": "8",
+   "bouts": [
+    {
+     "start_s": 202.726806640625,
+     "end_s": 291.5058898925781,
+     "length_mm": 357.85001824831375,
+     "goal_bar_deg": 144.74167590825786,
+     "walking_share": 0.8529543419874664,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 647.463134765625,
+     "end_s": 716.6777954101562,
+     "length_mm": 276.69030118450286,
+     "goal_bar_deg": 127.39571483621705,
+     "walking_share": 0.8317542348550101,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 749.6946411132812,
+     "end_s": 840.2230224609375,
+     "length_mm": 394.0202846807797,
+     "goal_bar_deg": 66.73257598822809,
+     "walking_share": 0.8553555750658473,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 840.2230224609375,
+     "end_s": 885.017822265625,
+     "length_mm": 250.84010776010288,
+     "goal_bar_deg": 46.2643488428148,
+     "walking_share": 0.9436557231588287,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1061.20947265625,
+     "end_s": 1092.4791259765625,
+     "length_mm": 213.61726883836218,
+     "goal_bar_deg": 22.338933367105103,
+     "walking_share": 0.9656706929434202,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1198.306640625,
+     "end_s": 1233.450439453125,
+     "length_mm": 289.1615992594234,
+     "goal_bar_deg": 59.68464877476401,
+     "walking_share": 0.9790723981900452,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1233.450439453125,
+     "end_s": 1347.3671875,
+     "length_mm": 584.8773945407016,
+     "goal_bar_deg": 81.23408893886771,
+     "walking_share": 0.8909820338391767,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1347.3671875,
+     "end_s": 1465.238525390625,
+     "length_mm": 332.24554364643296,
+     "goal_bar_deg": 111.37158456603663,
+     "walking_share": 0.6940323668240054,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1465.238525390625,
+     "end_s": 1540.533203125,
+     "length_mm": 243.6885956737003,
+     "goal_bar_deg": 123.51848025063157,
+     "walking_share": 0.7829895450692286,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_09_01_0008",
+   "fly": "8",
+   "bouts": [
+    {
+     "start_s": -4.027400016784668,
+     "end_s": 56.24530029296875,
+     "length_mm": 439.5360811865804,
+     "goal_bar_deg": 114.11773949838404,
+     "walking_share": 0.9317055909412597,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 56.24530029296875,
+     "end_s": 133.843994140625,
+     "length_mm": 393.46173493756277,
+     "goal_bar_deg": 131.79490365952526,
+     "walking_share": 0.8734955185659411,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 320.36761474609375,
+     "end_s": 381.6571960449219,
+     "length_mm": 209.19332816703792,
+     "goal_bar_deg": -158.5231584453175,
+     "walking_share": 0.7234111543450065,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 381.6571960449219,
+     "end_s": 418.4696044921875,
+     "length_mm": 209.86348496653986,
+     "goal_bar_deg": 108.74732355619899,
+     "walking_share": 0.8790496760259179,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 524.1175537109375,
+     "end_s": 611.307373046875,
+     "length_mm": 339.6391203923459,
+     "goal_bar_deg": -157.1085915290883,
+     "walking_share": 0.7342752962625342,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 611.307373046875,
+     "end_s": 654.9735717773438,
+     "length_mm": 323.28710327557116,
+     "goal_bar_deg": -168.3554021599414,
+     "walking_share": 0.9663177059626764,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 861.587158203125,
+     "end_s": 911.09375,
+     "length_mm": 414.3344517506643,
+     "goal_bar_deg": -150.70533190345805,
+     "walking_share": 0.9899638699317543,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 968.4874877929688,
+     "end_s": 1028.7427978515625,
+     "length_mm": 309.32090563558717,
+     "goal_bar_deg": -5.612860922426155,
+     "walking_share": 0.8308047493403694,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1028.7427978515625,
+     "end_s": 1228.91796875,
+     "length_mm": 498.9229859532087,
+     "goal_bar_deg": -68.4574424152468,
+     "walking_share": 0.5487841191066998,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 1335.9383544921875,
+     "end_s": 1386.4588623046875,
+     "length_mm": 312.24900985014517,
+     "goal_bar_deg": -145.70016668622526,
+     "walking_share": 0.9547600314712824,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "EPG_FC2_imaging",
+   "genotype": "60D05",
+   "recording": "2022_09_02_0003",
+   "fly": "9",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_06_0002",
+   "fly": "1",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_06_0003",
+   "fly": "1",
+   "bouts": [
+    {
+     "start_s": 554.9628295898438,
+     "end_s": 830.8563232421875,
+     "length_mm": 307.30258038128505,
+     "goal_bar_deg": -60.9431338935399,
+     "walking_share": 0.27260972631276487,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0002",
+   "fly": "2",
+   "bouts": [
+    {
+     "start_s": -3.9411001205444336,
+     "end_s": 64.08650207519531,
+     "length_mm": 248.13420092797622,
+     "goal_bar_deg": 106.45202784797156,
+     "walking_share": 0.8044017358958463,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0001",
+   "fly": "2",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0004",
+   "fly": "3",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0003",
+   "fly": "3",
+   "bouts": [
+    {
+     "start_s": 124.39500427246094,
+     "end_s": 253.59719848632812,
+     "length_mm": 203.00368068971443,
+     "goal_bar_deg": -54.74225573981276,
+     "walking_share": 0.44137507673419274,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0005",
+   "fly": "4",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0009",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": -4.013299942016602,
+     "end_s": 40.19029998779297,
+     "length_mm": 256.37193539228997,
+     "goal_bar_deg": 157.4088483238226,
+     "walking_share": 0.9841584158415841,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0008",
+   "fly": "5",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0011",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": 264.0099182128906,
+     "end_s": 312.5176086425781,
+     "length_mm": 262.7347802328704,
+     "goal_bar_deg": 169.8876338903461,
+     "walking_share": 0.982011447260834,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 492.8511047363281,
+     "end_s": 586.473876953125,
+     "length_mm": 310.09508294776225,
+     "goal_bar_deg": -108.86267650818571,
+     "walking_share": 0.8504870817450233,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 789.1660766601562,
+     "end_s": 877.4951171875,
+     "length_mm": 213.45701450257727,
+     "goal_bar_deg": -148.7779482910749,
+     "walking_share": 0.6653198653198653,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_07_0010",
+   "fly": "6",
+   "bouts": [
+    {
+     "start_s": 210.86810302734375,
+     "end_s": 328.6316833496094,
+     "length_mm": 381.103312429272,
+     "goal_bar_deg": -157.24725750411756,
+     "walking_share": 0.7253746421956558,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0002",
+   "fly": "7",
+   "bouts": [
+    {
+     "start_s": 120.32250213623047,
+     "end_s": 158.16050720214844,
+     "length_mm": 262.48340859908245,
+     "goal_bar_deg": -120.89905752406425,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 158.16050720214844,
+     "end_s": 218.67160034179688,
+     "length_mm": 336.4042651100067,
+     "goal_bar_deg": -74.38168941769044,
+     "walking_share": 0.9236566186107471,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 292.58099365234375,
+     "end_s": 331.52978515625,
+     "length_mm": 241.63941613412294,
+     "goal_bar_deg": 143.5407247135113,
+     "walking_share": 0.9974541751527495,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 350.9743957519531,
+     "end_s": 390.1598815917969,
+     "length_mm": 203.73720153962327,
+     "goal_bar_deg": -95.54246296924276,
+     "walking_share": 0.8977732793522267,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 722.2278442382812,
+     "end_s": 787.4760131835938,
+     "length_mm": 316.84406158547444,
+     "goal_bar_deg": -87.13562864374445,
+     "walking_share": 0.8930416286842905,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 787.4760131835938,
+     "end_s": 828.1481323242188,
+     "length_mm": 202.23907504947474,
+     "goal_bar_deg": 129.48873663724382,
+     "walking_share": 0.9219892735251097,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 896.8470458984375,
+     "end_s": 967.0932006835938,
+     "length_mm": 268.74702741914655,
+     "goal_bar_deg": -61.724672619976204,
+     "walking_share": 0.8951637128266747,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0001",
+   "fly": "7",
+   "bouts": [
+    {
+     "start_s": 35.5635986328125,
+     "end_s": 59.48219680786133,
+     "length_mm": 205.72662625094773,
+     "goal_bar_deg": 139.5890740080433,
+     "walking_share": 0.9991708126036484,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 59.48219680786133,
+     "end_s": 124.32859802246094,
+     "length_mm": 283.91538598480133,
+     "goal_bar_deg": 108.60559602742117,
+     "walking_share": 0.7343320085600734,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 160.5959014892578,
+     "end_s": 204.4925994873047,
+     "length_mm": 249.61434506835946,
+     "goal_bar_deg": -81.1892562116414,
+     "walking_share": 0.8297199638663053,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 235.30960083007812,
+     "end_s": 320.2489013671875,
+     "length_mm": 239.96591204490065,
+     "goal_bar_deg": 127.65016231879832,
+     "walking_share": 0.7031505250875146,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 420.3428955078125,
+     "end_s": 462.0971984863281,
+     "length_mm": 224.6431919386527,
+     "goal_bar_deg": 123.00307407447305,
+     "walking_share": 0.9653371320037987,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 582.1889038085938,
+     "end_s": 606.3836059570312,
+     "length_mm": 208.75687305193617,
+     "goal_bar_deg": -164.49143698474379,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 717.63623046875,
+     "end_s": 753.8250122070312,
+     "length_mm": 267.8326345530372,
+     "goal_bar_deg": -148.18879409159788,
+     "walking_share": 0.9463013698630137,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 883.9321899414062,
+     "end_s": 907.6746215820312,
+     "length_mm": 202.21771609464588,
+     "goal_bar_deg": -80.86126352343311,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0005",
+   "fly": "8",
+   "bouts": [
+    {
+     "start_s": 66.62389373779297,
+     "end_s": 96.7178955078125,
+     "length_mm": 273.7137283999212,
+     "goal_bar_deg": 104.8229352287681,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0003",
+   "fly": "8",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0008",
+   "fly": "9",
+   "bouts": [
+    {
+     "start_s": 51.440799713134766,
+     "end_s": 101.02420043945312,
+     "length_mm": 269.2404488640337,
+     "goal_bar_deg": 2.182240789479947,
+     "walking_share": 0.9584,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 151.95619201660156,
+     "end_s": 207.28729248046875,
+     "length_mm": 241.23183875168553,
+     "goal_bar_deg": 133.4783572199806,
+     "walking_share": 0.9455197132616487,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 482.6152038574219,
+     "end_s": 598.6096801757812,
+     "length_mm": 364.79510644748433,
+     "goal_bar_deg": 119.46825250834013,
+     "walking_share": 0.7977777777777778,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 681.5408935546875,
+     "end_s": 742.5256958007812,
+     "length_mm": 206.0458994277774,
+     "goal_bar_deg": 121.82508709225974,
+     "walking_share": 0.8611382113821138,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0006",
+   "fly": "9",
+   "bouts": [
+    {
+     "start_s": 121.02099609375,
+     "end_s": 190.82308959960938,
+     "length_mm": 322.9206049287745,
+     "goal_bar_deg": 142.81941126186658,
+     "walking_share": 0.8863636363636364,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 190.82308959960938,
+     "end_s": 241.03790283203125,
+     "length_mm": 220.6196694027155,
+     "goal_bar_deg": 113.38449608064747,
+     "walking_share": 0.7606635071090048,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 336.6509094238281,
+     "end_s": 389.24560546875,
+     "length_mm": 280.754867276705,
+     "goal_bar_deg": 126.3675852055581,
+     "walking_share": 0.9536199095022625,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 644.3513793945312,
+     "end_s": 706.6430053710938,
+     "length_mm": 209.12565350819924,
+     "goal_bar_deg": -161.3774482900875,
+     "walking_share": 0.85132123527539,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 855.9038696289062,
+     "end_s": 914.0711669921875,
+     "length_mm": 240.68314133279577,
+     "goal_bar_deg": 140.47082947755746,
+     "walking_share": 0.8915785884759632,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0011",
+   "fly": "10",
+   "bouts": [
+    {
+     "start_s": 143.1680908203125,
+     "end_s": 255.9355926513672,
+     "length_mm": 240.3929511166551,
+     "goal_bar_deg": 26.048954383686983,
+     "walking_share": 0.5953218431234611,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0010",
+   "fly": "10",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0013",
+   "fly": "11",
+   "bouts": [
+    {
+     "start_s": 156.46060180664062,
+     "end_s": 189.8271026611328,
+     "length_mm": 217.04389115004173,
+     "goal_bar_deg": -100.00894135905183,
+     "walking_share": 0.812128418549346,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 208.305908203125,
+     "end_s": 239.25550842285156,
+     "length_mm": 331.76464860651987,
+     "goal_bar_deg": 171.55722241555523,
+     "walking_share": 1.0,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 297.247802734375,
+     "end_s": 337.6528015136719,
+     "length_mm": 377.24531781194054,
+     "goal_bar_deg": 161.2292149866696,
+     "walking_share": 0.9744722631320569,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 453.8164978027344,
+     "end_s": 518.2321166992188,
+     "length_mm": 412.21424007347684,
+     "goal_bar_deg": 113.18389291100725,
+     "walking_share": 0.7934113300492611,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 657.8350219726562,
+     "end_s": 709.1890258789062,
+     "length_mm": 302.4254527775278,
+     "goal_bar_deg": -110.9403131733148,
+     "walking_share": 0.7655465430668211,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 783.9384155273438,
+     "end_s": 850.300537109375,
+     "length_mm": 548.418454055208,
+     "goal_bar_deg": 104.38886126423199,
+     "walking_share": 0.9154213986849971,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_08_0012",
+   "fly": "11",
+   "bouts": [
+    {
+     "start_s": 154.060302734375,
+     "end_s": 246.22689819335938,
+     "length_mm": 318.91925064083625,
+     "goal_bar_deg": -4.213256047938931,
+     "walking_share": 0.7527969018932874,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 246.22689819335938,
+     "end_s": 337.33392333984375,
+     "length_mm": 325.9020112191449,
+     "goal_bar_deg": 32.13394604234859,
+     "walking_share": 0.778116162714814,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 337.33392333984375,
+     "end_s": 524.0416870117188,
+     "length_mm": 208.9832323492356,
+     "goal_bar_deg": -5.22600700244823,
+     "walking_share": 0.45827139520067955,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 524.0416870117188,
+     "end_s": 873.858642578125,
+     "length_mm": 443.6428761625183,
+     "goal_bar_deg": -22.94767874010498,
+     "walking_share": 0.5133480700561129,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0007",
+   "fly": "12",
+   "bouts": [
+    {
+     "start_s": 74.42320251464844,
+     "end_s": 149.42889404296875,
+     "length_mm": 250.13602866998477,
+     "goal_bar_deg": 150.7823849216853,
+     "walking_share": 0.5976738038593709,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 149.42889404296875,
+     "end_s": 197.45388793945312,
+     "length_mm": 202.9448718232324,
+     "goal_bar_deg": -92.04503592228039,
+     "walking_share": 0.8443435177539224,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 850.9962768554688,
+     "end_s": 935.0657958984375,
+     "length_mm": 205.72854669447233,
+     "goal_bar_deg": -71.0110357873801,
+     "walking_share": 0.7009433962264151,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0006",
+   "fly": "12",
+   "bouts": [
+    {
+     "start_s": 607.7056274414062,
+     "end_s": 660.9713134765625,
+     "length_mm": 205.59456835850457,
+     "goal_bar_deg": 163.20122119491327,
+     "walking_share": 0.7922561429635145,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0009",
+   "fly": "13",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0008",
+   "fly": "13",
+   "bouts": [
+    {
+     "start_s": 137.06919860839844,
+     "end_s": 197.9635009765625,
+     "length_mm": 329.51402777215776,
+     "goal_bar_deg": -155.04023717437641,
+     "walking_share": 0.9540866167372192,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 442.9169006347656,
+     "end_s": 474.94940185546875,
+     "length_mm": 216.01374197571704,
+     "goal_bar_deg": -50.49493751109414,
+     "walking_share": 0.9108359133126935,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0011",
+   "fly": "14",
+   "bouts": [
+    {
+     "start_s": -3.228300094604492,
+     "end_s": 41.272098541259766,
+     "length_mm": 229.67573164743203,
+     "goal_bar_deg": -50.81122313131771,
+     "walking_share": 0.9359036144578313,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 126.08319854736328,
+     "end_s": 185.2919921875,
+     "length_mm": 374.95894696590483,
+     "goal_bar_deg": -60.00626953300488,
+     "walking_share": 0.992967180174146,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 185.2919921875,
+     "end_s": 223.7502899169922,
+     "length_mm": 221.14999899542593,
+     "goal_bar_deg": -83.64040569960393,
+     "walking_share": 0.9664775657555441,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 247.4012908935547,
+     "end_s": 300.3689880371094,
+     "length_mm": 231.60387430991307,
+     "goal_bar_deg": -153.43504138806284,
+     "walking_share": 0.9558217895919131,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 300.3689880371094,
+     "end_s": 371.1582946777344,
+     "length_mm": 322.71673388484635,
+     "goal_bar_deg": -74.76039024812671,
+     "walking_share": 0.8789915966386554,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 371.1582946777344,
+     "end_s": 417.9356994628906,
+     "length_mm": 209.15162669071688,
+     "goal_bar_deg": -124.54355111232104,
+     "walking_share": 0.9783806697753286,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 671.6634521484375,
+     "end_s": 731.9754028320312,
+     "length_mm": 316.48254667884163,
+     "goal_bar_deg": -77.70903173869394,
+     "walking_share": 0.9697567389875082,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 832.262939453125,
+     "end_s": 903.42919921875,
+     "length_mm": 338.9372991478225,
+     "goal_bar_deg": -81.63804074615054,
+     "walking_share": 0.9579269991641126,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_14_0010",
+   "fly": "14",
+   "bouts": [
+    {
+     "start_s": 81.10710144042969,
+     "end_s": 113.67740631103516,
+     "length_mm": 287.81737166429906,
+     "goal_bar_deg": 171.37568449676291,
+     "walking_share": 0.9713763702801461,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 154.03878784179688,
+     "end_s": 194.577392578125,
+     "length_mm": 277.973485643742,
+     "goal_bar_deg": -62.990712200131036,
+     "walking_share": 0.9319960861056752,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 504.0279846191406,
+     "end_s": 556.8768310546875,
+     "length_mm": 280.8341279438744,
+     "goal_bar_deg": -61.951652399465665,
+     "walking_share": 0.9707317073170731,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 643.6171264648438,
+     "end_s": 686.1005249023438,
+     "length_mm": 203.18024245328255,
+     "goal_bar_deg": -81.55570541379171,
+     "walking_share": 0.9239028944911298,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 724.3572998046875,
+     "end_s": 779.0485229492188,
+     "length_mm": 349.00118598333995,
+     "goal_bar_deg": -68.87976066949321,
+     "walking_share": 0.9612037708484409,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 795.1441040039062,
+     "end_s": 859.9843139648438,
+     "length_mm": 211.81048076519033,
+     "goal_bar_deg": -91.27820094430315,
+     "walking_share": 0.8171253822629969,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 901.0776977539062,
+     "end_s": 963.5814208984375,
+     "length_mm": 320.8745469118645,
+     "goal_bar_deg": -77.73077597643278,
+     "walking_share": 0.931621187800963,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_15_0008",
+   "fly": "15",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_15_0010",
+   "fly": "16",
+   "bouts": [
+    {
+     "start_s": 16.503299713134766,
+     "end_s": 65.8563003540039,
+     "length_mm": 255.4108885886083,
+     "goal_bar_deg": -77.2700611826245,
+     "walking_share": 0.9159967845659164,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 233.41549682617188,
+     "end_s": 300.0158996582031,
+     "length_mm": 472.01014158985055,
+     "goal_bar_deg": 179.81880007581708,
+     "walking_share": 0.9487790351399643,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 459.7142028808594,
+     "end_s": 619.9442138671875,
+     "length_mm": 332.48893961922187,
+     "goal_bar_deg": -178.67599818157817,
+     "walking_share": 0.35297029702970295,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 619.9442138671875,
+     "end_s": 800.4790649414062,
+     "length_mm": 321.32448408112083,
+     "goal_bar_deg": 138.3420300221433,
+     "walking_share": 0.3020650263620387,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f-Chr",
+   "recording": "2022_02_15_0011",
+   "fly": "16",
+   "bouts": [
+    {
+     "start_s": -7.154399871826172,
+     "end_s": 158.8950958251953,
+     "length_mm": 424.3337660739206,
+     "goal_bar_deg": 162.32553469997816,
+     "walking_share": 0.4733949537846615,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 220.76309204101562,
+     "end_s": 278.4705810546875,
+     "length_mm": 366.19539248724107,
+     "goal_bar_deg": 115.89973714013065,
+     "walking_share": 0.8528704022000687,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 278.4705810546875,
+     "end_s": 358.3460998535156,
+     "length_mm": 337.0930870859489,
+     "goal_bar_deg": 145.89648965072374,
+     "walking_share": 0.6210578594487212,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_06_0004",
+   "fly": "1",
+   "bouts": [
+    {
+     "start_s": 167.1667938232422,
+     "end_s": 262.431396484375,
+     "length_mm": 264.9892943990514,
+     "goal_bar_deg": -22.39208411327036,
+     "walking_share": 0.7251924277095901,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 311.3746032714844,
+     "end_s": 415.39617919921875,
+     "length_mm": 242.8162017815427,
+     "goal_bar_deg": -0.4218642037692085,
+     "walking_share": 0.6496475519146504,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_06_0005",
+   "fly": "1",
+   "bouts": [
+    {
+     "start_s": 415.03228759765625,
+     "end_s": 499.3504943847656,
+     "length_mm": 201.94432571665322,
+     "goal_bar_deg": 134.00441270859247,
+     "walking_share": 0.7209685002350729,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 699.8629150390625,
+     "end_s": 784.1300659179688,
+     "length_mm": 208.4336449457473,
+     "goal_bar_deg": 40.27976559350083,
+     "walking_share": 0.8210253998118533,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_06_0006",
+   "fly": "2",
+   "bouts": [
+    {
+     "start_s": -5.088099956512451,
+     "end_s": 215.0386962890625,
+     "length_mm": 207.85696951452832,
+     "goal_bar_deg": -118.81874692566112,
+     "walking_share": 0.6562471184877824,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_06_0007",
+   "fly": "2",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_06_0009",
+   "fly": "3",
+   "bouts": [
+    {
+     "start_s": 517.1348876953125,
+     "end_s": 613.6708984375,
+     "length_mm": 235.04849018818302,
+     "goal_bar_deg": -134.9453387969236,
+     "walking_share": 0.6887702730445494,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_07_0012",
+   "fly": "4",
+   "bouts": [
+    {
+     "start_s": -3.854099988937378,
+     "end_s": 53.64630126953125,
+     "length_mm": 201.95877263493855,
+     "goal_bar_deg": 55.70538306496446,
+     "walking_share": 0.9062615783623564,
+     "crosses_imaging_edge": true
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_07_0013",
+   "fly": "4",
+   "bouts": [
+    {
+     "start_s": 332.6531982421875,
+     "end_s": 476.8529968261719,
+     "length_mm": 308.5577264631352,
+     "goal_bar_deg": -20.84749919002789,
+     "walking_share": 0.7832004399230135,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_08_0014",
+   "fly": "5",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_08_0015",
+   "fly": "5",
+   "bouts": [
+    {
+     "start_s": 537.9219970703125,
+     "end_s": 629.5352172851562,
+     "length_mm": 237.61960746952903,
+     "goal_bar_deg": -7.11923326763383,
+     "walking_share": 0.8698852565490366,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 629.5352172851562,
+     "end_s": 787.0651245117188,
+     "length_mm": 281.02199248836905,
+     "goal_bar_deg": -34.598950670093984,
+     "walking_share": 0.7232783583029082,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_14_0002",
+   "fly": "6",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_14_0003",
+   "fly": "6",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_14_0004",
+   "fly": "7",
+   "bouts": [
+    {
+     "start_s": 312.7458190917969,
+     "end_s": 426.3744201660156,
+     "length_mm": 294.7548558163214,
+     "goal_bar_deg": 45.02318726199295,
+     "walking_share": 0.820973652067702,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_14_0005",
+   "fly": "7",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_15_0002",
+   "fly": "8",
+   "bouts": [
+    {
+     "start_s": -4.81089973449707,
+     "end_s": 128.31539916992188,
+     "length_mm": 222.5969617901871,
+     "goal_bar_deg": 136.60955286537202,
+     "walking_share": 0.46395420792079206,
+     "crosses_imaging_edge": true
+    },
+    {
+     "start_s": 276.77740478515625,
+     "end_s": 378.39910888671875,
+     "length_mm": 322.9873376871587,
+     "goal_bar_deg": 20.478630396161662,
+     "walking_share": 0.7228727556596409,
+     "crosses_imaging_edge": false
+    },
+    {
+     "start_s": 478.3185119628906,
+     "end_s": 524.8966064453125,
+     "length_mm": 208.48333137508365,
+     "goal_bar_deg": -2.8810376419161483,
+     "walking_share": 0.7874787052810903,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_15_0004",
+   "fly": "9",
+   "bouts": []
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_15_0005",
+   "fly": "10",
+   "bouts": [
+    {
+     "start_s": 318.9523010253906,
+     "end_s": 472.7168273925781,
+     "length_mm": 299.4438412352334,
+     "goal_bar_deg": 166.77936519215038,
+     "walking_share": 0.73442538372243,
+     "crosses_imaging_edge": false
+    }
+   ]
+  },
+  {
+   "folder": "FC2_stimulation",
+   "genotype": "VT065306-AD-VT029306-DBD-sytGC7f",
+   "recording": "2022_02_15_0006",
+   "fly": "10",
+   "bouts": []
+  }
+ ],
+ "check_ED_Fig_2f": {
+  "60D05|2": {
+   "deposited": 11,
+   "rebuilt": 11,
+   "max_goal_difference_deg": 1.0018743305948874
+  },
+  "60D05|3": {
+   "deposited": 3,
+   "rebuilt": 3,
+   "max_goal_difference_deg": 0.3281024072761056
+  },
+  "60D05|4": {
+   "deposited": 4,
+   "rebuilt": 4,
+   "max_goal_difference_deg": 0.45978958828459326
+  },
+  "60D05|5": {
+   "deposited": 5,
+   "rebuilt": 5,
+   "max_goal_difference_deg": 0.23307555658715273
+  },
+  "60D05|6": {
+   "deposited": 44,
+   "rebuilt": 44,
+   "max_goal_difference_deg": 0.9100573936285912
+  },
+  "60D05|7": {
+   "deposited": 29,
+   "rebuilt": 29,
+   "max_goal_difference_deg": 0.36488142976327254
+  },
+  "60D05|8": {
+   "deposited": 19,
+   "rebuilt": 19,
+   "max_goal_difference_deg": 0.4664578739364629
+  },
+  "VT065306-AD-VT029306-DBD|1": {
+   "deposited": 1,
+   "rebuilt": 1,
+   "max_goal_difference_deg": 0.03581548226924269
+  },
+  "VT065306-AD-VT029306-DBD|10": {
+   "deposited": 14,
+   "rebuilt": 14,
+   "max_goal_difference_deg": 0.4233621329413211
+  },
+  "VT065306-AD-VT029306-DBD|11": {
+   "deposited": 1,
+   "rebuilt": 1,
+   "max_goal_difference_deg": 0.10067964181479283
+  },
+  "VT065306-AD-VT029306-DBD|12": {
+   "deposited": 7,
+   "rebuilt": 7,
+   "max_goal_difference_deg": 0.18527164289469056
+  },
+  "VT065306-AD-VT029306-DBD|13": {
+   "deposited": 3,
+   "rebuilt": 3,
+   "max_goal_difference_deg": 0.24763667060994976
+  },
+  "VT065306-AD-VT029306-DBD|14": {
+   "deposited": 3,
+   "rebuilt": 3,
+   "max_goal_difference_deg": 0.45110211264869804
+  },
+  "VT065306-AD-VT029306-DBD|15": {
+   "deposited": 5,
+   "rebuilt": 5,
+   "max_goal_difference_deg": 0.20643945439385902
+  },
+  "VT065306-AD-VT029306-DBD|2": {
+   "deposited": 4,
+   "rebuilt": 4,
+   "max_goal_difference_deg": 0.9210276931657404
+  },
+  "VT065306-AD-VT029306-DBD|5": {
+   "deposited": 5,
+   "rebuilt": 5,
+   "max_goal_difference_deg": 0.5775580870458725
+  },
+  "VT065306-AD-VT029306-DBD|6": {
+   "deposited": 11,
+   "rebuilt": 11,
+   "max_goal_difference_deg": 0.5422029159088311
+  }
+ }
+}
