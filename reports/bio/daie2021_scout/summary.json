@@ -1,0 +1,169 @@
+{
+ "sessions": 84,
+ "mice": {
+  "st13": 14,
+  "st24": 15,
+  "st25": 4,
+  "st29": 14,
+  "st42": 11,
+  "st51": 6,
+  "st53": 8,
+  "st58": 12
+ },
+ "neurons": {
+  "n": 84,
+  "median": 179.5,
+  "min": 74.0,
+  "max": 373.0
+ },
+ "dt_s": {
+  "0.0452": 32,
+  "0.0333": 30,
+  "0.0414": 22
+ },
+ "frames": {
+  "144": 31,
+  "195": 7,
+  "133": 1,
+  "180": 14,
+  "210": 9,
+  "157": 18,
+  "169": 2,
+  "145": 2
+ },
+ "sample_s": {
+  "n": 84,
+  "median": 1.1934,
+  "min": 1.1801000000000001,
+  "max": 4.2941
+ },
+ "delay_s": {
+  "n": 84,
+  "median": 3.101025,
+  "min": 4.999999999988347e-05,
+  "max": 3.1013
+ },
+ "groups_per_session": {
+  "3": 9,
+  "4": 60,
+  "5": 2,
+  "2": 12,
+  "1": 1
+ },
+ "groups": 302,
+ "groups_with_trials": 215,
+ "targets_per_group": {
+  "7": 3,
+  "8": 282,
+  "6": 15,
+  "16": 2
+ },
+ "cells_within_10um": {
+  "n": 302,
+  "median": 8.0,
+  "min": 4.0,
+  "max": 28.0
+ },
+ "share_within_30um": {
+  "n": 302,
+  "median": 0.09723863758461374,
+  "min": 0.03773584905660377,
+  "max": 0.2608695652173913
+ },
+ "stim_onset_after_delay_start_s": {
+  "n": 215,
+  "median": 1.10025,
+  "min": -2.9984500000000005,
+  "max": 2.6002999999999994
+ },
+ "stim_duration_s": {
+  "n": 215,
+  "median": 0.31925000000000026,
+  "min": 0.23909999999999987,
+  "max": 0.33150000000000013
+ },
+ "control_trials": {
+  "n": 84,
+  "median": 190.0,
+  "min": 62.0,
+  "max": 420.0
+ },
+ "trials_per_group": {
+  "n": 215,
+  "median": 43.0,
+  "min": 16.0,
+  "max": 140.0
+ },
+ "outcomes_pooled_correct_incorrect": {
+  "control right": [
+   5423,
+   2842
+  ],
+  "control left": [
+   5428,
+   2957
+  ],
+  "stim right": [
+   3507,
+   1748
+  ],
+  "stim left": [
+   3368,
+   1857
+  ]
+ },
+ "signal_min": {
+  "n": 84,
+  "median": -1.0,
+  "min": -6.937066245644485,
+  "max": -0.9422184083301386
+ },
+ "signal_median": {
+  "n": 84,
+  "median": -0.0625082526331559,
+  "min": -0.13694298136206903,
+  "max": 0.002473960486647914
+ },
+ "signal_p99": {
+  "n": 84,
+  "median": 1.6137111208449564,
+  "min": 1.0695086193244083,
+  "max": 2.8557120234527984
+ },
+ "signal_zero_share": {
+  "n": 84,
+  "median": 0.0,
+  "min": 0.0,
+  "max": 4.274984075684318e-07
+ },
+ "nan_share_control": {
+  "n": 84,
+  "median": 0.0,
+  "min": 0.0,
+  "max": 0.0
+ },
+ "nan_share_stim": {
+  "n": 215,
+  "median": 0.0,
+  "min": 0.0,
+  "max": 0.0
+ },
+ "targeted_group_mean_selectivity": {
+  "n": 215,
+  "median": NaN,
+  "min": NaN,
+  "max": NaN
+ },
+ "groups_right_preferring": 111,
+ "groups_left_preferring": 102,
+ "targets_agreeing_in_sign": {
+  "n": 215,
+  "median": 0.6666666666666666,
+  "min": 0.0,
+  "max": 1.0
+ },
+ "target_sets_repeated_within_a_mouse": 114,
+ "sessions_without_stim_times": [
+  57
+ ]
+}
