@@ -320,7 +320,13 @@ that crosses, and behaviour asks for 0.453 of it (D-247, D-251 to D-253). Chen's
 decoders correlate at 0.84 (D-225), so the code turns through the trial, and one axis built late
 serves the late delay and little else. The next instrument's first requirement is a plan axis
 resolved in time, accepted only if these four move toward their twins' yardsticks when run again
-through it.
+through it. A fifth dataset, in calcium, gave the same result as the four in spikes. On Daie,
+Svoboda and Druckmann 2021, small groups of ALM neurons photostimulated during the delay while
+the population was imaged with GCaMP6s, an axis built from the delay's end put 0.574 of held-out
+trials on their instructed side at the go cue, against the 0.651 the mice's behaviour allows, and
+where the pushes landed the two sides' gap was a median 23% of the trained gap, so no push could
+be placed relative to the ridge (D-265). An axis built from the delay's end does not separate the
+plans early in the delay, and the time-resolved axis of D-257 is what a push test needs.
 
 ## The closing test: 000363's late light
 
