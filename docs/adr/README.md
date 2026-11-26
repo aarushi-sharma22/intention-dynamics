@@ -14,5 +14,5 @@ old one; do not rewrite accepted ADRs.
 | [0006](0006-storage-and-tracking.md) | Storage and experiment tracking | Proposed |
 | [0007](0007-intervention-backend.md) | Intervention backend | Accepted: raw HF hooks (2026-10-09) |
 | [0008](0008-judge-client.md) | Judge client and label cache | Proposed |
-| [0009](0009-branch-protection.md) | Branch protection on a private, solo repo | Accepted (process rules: Free plan); amended by L-04 (merge rule) |
+| [0009](0009-branch-protection.md) | Branch protection on a private, solo repo | Accepted (process rules: Free plan); amended by L-04 (merge rule) and L-05 (approval through a rebase) |
 | [0010](0010-bio-package.md) | The bio package, its common trial format and its data rules | Proposed |
