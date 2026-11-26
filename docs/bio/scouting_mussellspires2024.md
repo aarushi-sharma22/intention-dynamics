@@ -61,6 +61,11 @@ inventoried from the zip's central directory and from each folder's `summary.csv
 read inside the zip. The electrophysiology stays unextracted, its presence and size recorded
 below, since the PFL3 comparator is a later question.
 
+On 26 November 2026 at 14:21 UTC, by Aarushi's ruling, `processed_data.zip` was deleted from the
+data root to make room for the Kim 2017 and Kim 2019 scouts. The two folders step 4 used stay
+extracted, 180 files, the zip's MD5 and SHA-256 stand in the table above, and Zenodo holds it for
+any download again.
+
 ### The README
 
 The data README in full says that `processed_data.zip` holds "minimally processed data for
