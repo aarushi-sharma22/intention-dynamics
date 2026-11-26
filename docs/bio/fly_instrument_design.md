@@ -1,9 +1,14 @@
 # The ring instrument for the fly: design
 
 A design, written on 25 November 2026 after the Mussells Pires scout (D-266) on Aarushi's brief
-of the same day, read by her the same day with her rulings written in (D-268, section 5). No store
-is fitted and nothing is registered. The toy's pooled grid runs once this design is committed, and
-the model-based grid waits for its result. The fly slot stays empty until a lock. Every measured number cited
+of the same day, read by her the same day with her rulings written in (D-268, section 5).
+
+Status, 26 November 2026 (D-269, D-270). The toy did not pass its calibration. The CsChrimson twins
+could not be tuned, and the unlit FC2 twins missed one of their checks, so no grid has run and no
+claim is powered. Claim 1 is closed as not registrable on this dataset at this quality, and claim 3
+is split under D-199, its plateau time constant on unlit stretches its own claim and the settling
+time after the light an exploratory reading (section 2). The outcome is in section 3. No store is
+fitted and nothing is registered. The fly slot stays empty until a lock. Every measured number cited
 comes from the scout's record, `reports/bio/mussellspires2024_scout/step4.json` and
 `checks_outside_spec.json`, through `docs/bio/scouting_mussellspires2024.md`. The one timing in
 section 4 was measured on synthetic arrays, not on the data.
@@ -129,6 +134,12 @@ recorded.
 
 ### Claim 1. A valley at the chosen goal, against a heading reset
 
+Closed by Aarushi's ruling (D-270): not registrable on this dataset at this quality. Between the
+lights 87% of the CsChrimson flies' frames fall under the amplitude floor (D-266, 4a), and the
+CsChrimson twins cannot read below about 18° at any noise scale, against the 15.5° they were to be
+tuned to, because a bump that weak is often fitted upside down (D-269). The claim and its test stay
+below as written, for a dataset whose bump between the lights can be read.
+
 The claim: the goal store holds the chosen goal in a valley. After a light writes a new place, the
 phase falls back to the old goal because the store pulls it there.
 
@@ -188,33 +199,38 @@ the 2 s between the windows.
   known without the EPG, so the two populations' being different flies does not block the test.
 - The control: a toy with g of zero must pass, and one with the leak at the scout's size must fail.
 
-### Claim 3. The lifetime: the plateau variance and the settling time
+### Claim 3. The lifetime on unlit stretches: the plateau time constant
 
-The claim: the goal sits in a valley whose depth sets one time constant, read two ways that must
-agree. Undisturbed, a phase held in a valley of relaxation time τ and noise σ wanders to a bounded
-spread, and the variance of its change flattens at about σ²τ, with the lag at which it flattens set
-by τ. Pushed, it settles back over the same τ. The scout's numbers fit a single τ in order of
-magnitude, a plateau near 550 deg² at a sigma of 11.5° per square root of a second giving τ near
-4 s, against a settling time of 2 to 3 s after the light, and the design asks whether they agree
-within their intervals. The lifetime is then the valley's first-passage time over its rim, as the
-mouse's lifetime is over the hill (`predict.lifetime`), with the rim read from the fitted spline.
+Split under D-199 by Aarushi's ruling (D-270). The claim as first written read one time constant two
+ways, the plateau of the unlit drift and the settling after the light, and required them to agree.
+That joined two tests in one rule, and the settling half rests on the CsChrimson flies, whose bump
+between lights cannot be read (claim 1). The plateau becomes its own claim.
 
-The rivals: a flat ring, on which the variance grows with the lag without bound and a pushed phase
-never settles, and the stretches' own selection, since the stretches are where the fly walked
-straight, so a flat ring sampled only there may flatten too.
+The claim: on the unlit stable stretches the goal is held in a valley. A phase held in a valley of
+relaxation time τ and noise σ wanders to a bounded spread, and the variance of its change flattens
+at about σ²τ, with the lag at which it flattens set by τ. The scout's plateau near 550 deg² at a
+sigma of 11.5° per square root of a second gives τ near 4 s. The lifetime is then the valley's
+first-passage time over its rim, as the mouse's lifetime is over the hill (`predict.lifetime`),
+with the rim read from the fitted spline.
+
+The rivals: a flat ring, on which the variance grows with the lag without bound, and the stretches'
+own selection, since the stretches are where the fly walked straight, so a flat ring sampled only
+there may flatten too.
 
 - Model-based: the goal-frame periodic spline fitted on the unlit FC2 flies' stable stretches
   against the flat ring, the path log-likelihood less the spline's degrees of freedom, and τ read
-  from the fitted valley's curvature at its bottom. Then τ from the CsChrimson flies' gaps after
-  the lights, fitted the same way, and the claim passes if the two τ intervals overlap and the
-  first exceeds the flat ring.
-- Pooled: two time constants, one fitted to the 4b curve of the unlit flies over the lags read,
-  the longest with at least 5 flies being 39 s since only 2 reach 60 s, and one fitted to the
-  phase's decay toward its pre-light goal after the lights, each with its interval, as section 3
-  sets them.
+  from the fitted valley's curvature at its bottom.
+- Pooled: τ fitted to the 4b curve of the unlit flies over the lags read, those that at least 5
+  flies reach, up to 39 s since only 2 reach 60 s. The claim passes when τ is fitted and its 95%
+  interval over resampled flies lies wholly below 39 s.
 - The control for selection: a flat ring in the toy, sampled through stretches chosen by the
-  authors' rule on a simulated heading, must not show the plateau. If it does, the plateau is the
-  selection's and the claim is not testable on these stretches.
+  authors' rule on a simulated heading, must fail. If it passes, the plateau is the selection's and
+  the claim is not testable on these stretches.
+
+The settling time after the light, 2.1 to 3.0 s in the CsChrimson flies (D-266, 4c), stays an
+exploratory reading of D-266 and is not a claim. Its rival is named and unseparated: a return toward
+the old goal after the light reads as the store's pull, a wall at the old goal, or as the ongoing
+heading writing the goal back, a reset, and claim 1, which was to tell them apart, is closed.
 
 ## 3. The toy that powers each test
 
@@ -271,6 +287,32 @@ a valley at τ of 4 s:
 The CsChrimson flies' spread of R is not checked, one fly having its own. The toy is accepted only
 when every check passes.
 
+### The outcome
+
+The second calibration ran on 26 November 2026 as D-269 set it. The noise scale tuned for the unlit
+FC2 twins, 0.72, reading 7.03°, and for the control twins, 1.76, reading 15.76°. For the CsChrimson
+twins no scale from 0.05 to 2.0 reaches 15.48°: they read 19.6° at the smallest and 18.0° at the
+largest. Fitted at the time-smoothed phase, a CsChrimson frame's bump height comes out negative on a
+median 10% of the frames the read error is measured on, against 0.4% unlit and 1.8% in the controls,
+and a negative height draws the bump upside down, its phase 180° away, which sets a floor of about
+18° under the read error whatever the noise. Under D-269 that stopped the CsChrimson twins for good.
+
+By Aarushi's ruling (D-270) the unlit FC2 twins' checks were finished at their tuned scale, against
+the tolerances written before the run, each the median over 5 runs of the twins:
+
+| check | twins | data | tolerance | result |
+|---|---|---|---|---|
+| floor share, unlit FC2 | 27.3% | 34.1% | within 5 points | missed, by 1.8 points beyond the tolerance |
+| spread of the square root of R across flies | 1.26° | 1.14° | 0.57° to 2.28° | passed |
+| amplitude per fly on stable frames | 10 of 10 flies within 0.05 | figure 1b | at least 80% | passed |
+
+The lower noise scale lets the twins' bump clear its own permutation floor more often than the
+data's does. One check missing, the toy stops, and neither claim 2's nor claim 3's grid ran. The
+records are in `reports/bio/fly_ring_toy/`: `calibration_first.json`, regenerated by its own seeded
+code, which the second record had overwritten, and matching the numbers reported on 25 November to
+every digit, `calibration_second.json` and `fc2_checks.json`. Each of the three was run again from
+the committed code and came out identical.
+
 ### The truths
 
 The background in every truth: between stretches and away from any valley the goal drifts as a
@@ -289,8 +331,8 @@ own offset between the column frame and the world, drawn uniformly.
 - Claim 2, on the unlit FC2 twins, 15 flies and 270 jumps, with a valley at τ of 4 s as the
   background. During each jump's 2 s the heading input moves the phase by g times the jump, g of 0,
   0.05, 0.1, 0.2 and 0.3, the gate being g of 0. 5 cells.
-- Claim 3, on both: the valley at τ of 2, 4 and 8 s, the same τ unlit and after the lights. Its
-  rivals are the flat ring and the selection control, a flat ring whose heading steers on it as
+- Claim 3, on the unlit twins alone since D-270: the valley at τ of 2, 4 and 8 s. Its rivals are
+  the flat ring and the selection control, a flat ring whose heading steers on it as
   above, its path built from the recording's own forward and side velocity with that heading, and
   its stretches chosen by the authors' rule on that path. 5 cells.
 
@@ -310,11 +352,11 @@ own offset between the column frame and the world, drawn uniformly.
   the windows' centres at its sigma (Aarushi's ruling after D-266). The gate passes when the
   interval lies inside plus and minus b, b set on the toy as the narrowest band in which the gate
   passes on 80% of datasets at the score half's size, and reported with the result.
-- Claim 3. Two time constants. From the unlit curve of 4b, τ fitted to the median variance of the
-  change over the lags read, V(L) = 2R + c (1 - exp(-L / τ)), and from the CsChrimson gaps, τ
-  fitted to the mean distance of the phase from its pre-light goal over the 60 s after the light,
-  D(t) = D∞ + (D0 - D∞) exp(-t / τ), each with its interval over resampled flies. The claim passes
-  when both fits give a τ shorter than the longest lag read, 39 s, and the two intervals overlap.
+- Claim 3, as D-270 split it. From the unlit curve of 4b, τ fitted to the median variance of the
+  change over the lags read, V(L) = 2R + c (1 - exp(-L / τ)), with its interval over resampled
+  flies. The claim passes when τ is fitted and its interval lies wholly below the longest lag read,
+  39 s. The decay after the light, D(t) = D∞ + (D0 - D∞) exp(-t / τ), which the first version of
+  this rule set beside it, is no longer part of the claim.
 
 ### The power rule
 
@@ -371,9 +413,15 @@ Aarushi's rulings on this design, 25 November 2026 (D-268):
   size. A claim the toy cannot power is reported as not registrable at this size, with the size
   that would power it, and is not loosened.
 
-Set by Claude in this design for the toy to run, and open to Aarushi's change: the toy as twins of
-the real recordings' skeletons, the truths and their settings, and the pooled rules of section 3,
-claim 3's two fitted time constants among them. Open until after the pooled grid: the band b of
-claim 2, which the toy sets, and which claims go on to the model-based grid.
+Aarushi's rulings of 26 November 2026 (D-269, D-270): the calibration's two fixes and its checks
+with their tolerances written before the run, the CsChrimson twins stopped for good with no third
+calibration, the unlit FC2 twins' checks finished and claim 2's grid to run on that set alone on a
+pass, claim 3 split with its plateau time constant on unlit stretches its own claim and the settling
+time after the light an exploratory reading of D-266, and claim 1 closed as not registrable on this
+dataset at this quality.
+
+Set by Claude for the toy and open to Aarushi's change: the toy as twins of the real recordings'
+skeletons, the truths and their settings, and the pooled rules of section 3. Open now: what follows
+for claims 2 and 3, whose twins did not pass their calibration.
 
 Nothing here commits a rule to data. No lock is drawn until the toy has run.
