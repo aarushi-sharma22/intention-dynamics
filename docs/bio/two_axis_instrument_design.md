@@ -30,6 +30,45 @@ the lifetime Inagaki's slope implies. What it adds for any instrument read throu
 can be made by the decode, so a store's wells are believed only when the controls without them
 fail to show them (section 5).
 
+Revised, 3 November (D-257). Three failures of the one-line instrument, set side by side in
+section 0, make the instrument's case, and its first requirement becomes a time-resolved plan
+axis, with the second axis, activity, after it. No code until Aarushi has read this. A fourth
+failure joined them the same day, the coordinate's level, when D-258's reset points read as raw
+positions landed on the wrong side of the engine's hill (D-258, D-260).
+
+## 0. The instrument's case: four failures side by side
+
+Each of the four reads the plan on one axis, the choice direction built from the training trials
+over the delay's last 600 ms with its last 100 ms set to plus and minus one, and each fails where
+the plan is read away from where and when that axis was built.
+
+| | what was asked | what the one-line axis gave | what it shows about the axis | record |
+|---|---|---|---|---|
+| crossings | is a confident crossing of the hill a switch | Chen's trials whose filtered posterior at the go cue puts 0.8 or more beyond the hill lick wrong on 63.9% (60.2 to 67.4) of them, against 95.9% (94.7 to 97.0) on twins through the same decode and filter, and 24% of Chen's trials fall there against 17% of the twins' | the basin boundary is not a point on this axis: it carries variability the plan does not, or reads its confidence too high, and the test does not separate the two | D-251 |
+| production | when does the cue place the plan | the gap between the sides rises late, on Chen 0.11 of its go-cue value halfway through the sample and 0.37 at the delay's start, and a pull from the cue's onset cannot be fitted to it, both sides sitting at a common offset near -0.4 before the cue | the plan's arrival on a late-delay axis mixes the plan forming with the plan turning onto the axis, and the axis read before the plan exists gives an offset and not a plan | D-213, D-256 |
+| level | what a position means early in the trial | before the cue both sides sit at a common offset, -0.44 and -0.40 on Chen, -0.40 and -0.31 on Inagaki and -0.85 and -0.98 on Finkelstein, and at the end of 000363's early light its undisturbed sides sit at -0.435 and -1.168, so the per-side production fit and the reset points read as raw positions both landed on the wrong side of the engine's hill, and read again as shares of the undisturbed gap the reset points come out wide, the gap being small there | the axis's level drifts through the trial, sitting below zero early in it on every dataset, so a raw position read early is not a place between the engine's wells, and the gap that would scale it has not opened | D-256, D-258, D-260 |
+| starts | where is the plan when a perturbation meets it | read at the light's or the pulse's onset, the posterior puts the plan beyond the hill on about 40% of trials, 39.5% at Inagaki's light onset, and Finkelstein's plain errors end on the lick's side 57.2% of the time against 84.5% for correct trials, so the gates that started from the posterior failed at the read sigma and at the behavioural sigma alike | early in the delay the axis reads the plan weakly, so starts taken from it put the plan near the middle | D-169, D-196, D-215, D-253 |
+
+The thread through them is the one the lifetime's tests left: what the one-line axis reads as noise
+is partly variability on the axis that the plan does not carry, so the read sigma is not the sigma
+that crosses, and behaviour asks for 0.453 of it (D-247, D-251 to D-253). Chen's early and late
+decoders correlate at 0.84 (D-225), so the code turns through the trial, and one axis built late
+serves the late delay and little else.
+
+So the requirements, in order:
+
+1. A time-resolved plan axis. The choice direction read at each time from the trials around that
+   time, so that the plan is read on the axis of its own moment through the sample and the delay,
+   and its position at the cue's onset, at a perturbation's onset and at the go cue are each read
+   on an axis built for that time. It is accepted only if the three failures above are run again
+   through it and each moves toward its twins' yardstick: the crossing test's top bin toward the
+   twins' share, the gap's rise toward a form the cue's pull can be fitted to, the posterior at a
+   perturbation's onset toward the instructed side on trials the mouse got right, and the
+   undisturbed sides' level held steady through the trial, so that a position read at any time is
+   a place between the wells. The twins for
+   that test need a code that turns through the trial, which v2's twins do not have.
+2. The second axis, activity, as sections 1 to 7 set it out, on top of the time-resolved plan axis.
+
 ## 1. The state
 
 Each hemisphere's state is two numbers, built from that hemisphere's own units.

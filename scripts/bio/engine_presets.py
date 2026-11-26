@@ -16,8 +16,11 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
+import subprocess
 import sys
 import time
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -29,7 +32,23 @@ from intention.bio.engine.trial import _store, sigmas
 
 OUT = REPO_ROOT / "reports" / "engine"
 PRODUCTION = REPO_ROOT / "reports" / "bio" / "engine" / "runs" / "production_readout.json.gz"
+CARDS = REPO_ROOT / "reports" / "data_cards"
+#: Each dataset's data card, its lab, and its cue as the card describes it, for the page's
+#: animal panel. The late set is 000363's.
+DATASETS = {
+    "chen2021": ("chen2021", "Li lab", "pole",
+                 "a pole in the sample epoch, its location instructing the lick"),
+    "inagaki2019": ("inagaki2019", "Svoboda lab", "sound",
+                    "a sound in the sample epoch, inferred from the file names, which the files "
+                    "do not state"),
+    "finkelstein2021": ("finkelstein2021", "Svoboda lab", "vs1",
+                        "light on left vS1 in the sample epoch instructing a right lick, and no "
+                        "light a left lick"),
+    "map2024": ("map2024", "Svoboda lab", "tone", "a tone, high or low, in the sample epoch"),
+    "map2024_late": ("map2024", "Svoboda lab", "tone", "a tone, high or low, in the sample epoch"),
+}  # fmt: skip
 SAMPLE_RUNS = 16
+PAGE_EVERY = 2
 SEED = 20261030
 
 
@@ -79,10 +98,57 @@ def exports(p: Parameters) -> dict[str, Any]:
     noise = {
         k.split(".", 1)[1]: list(sigmas(k.split(".", 1)[1], r.value["record"]))
         for k, r in p.rows.items()
-        if k.startswith("noise.")
+        if k.startswith("noise.") and isinstance(r.value, dict) and "record" in r.value
     }
+    d253 = [
+        dict(zip(("row", "before", "after", "before_read", "after_read"), c, strict=True))
+        for c in d253_rows()
+    ]
     return {"store": store, "load_list": load, "parameters": params, "predictions": preds,
-            "production": production, "sigmas": noise}  # fmt: skip
+            "predictions_d253": d253, "production": production, "sigmas": noise,
+            "datasets": datasets(), "meta": meta()}  # fmt: skip
+
+
+def d253_rows() -> list[list[str]]:
+    """The rows of the prediction table's D-253 section, before and after with each read, empty
+    cells kept."""
+    text = (REPO_ROOT / "docs/bio/engine_predictions.md").read_text(encoding="utf-8")
+    section = text.split("## The engine at the behavioural sigma")[1].split("\n## ")[0]
+    out = []
+    for line in section.splitlines():
+        cells = [c.strip() for c in line.split("|")[1:-1]]
+        if len(cells) == 5 and cells[0] != "#" and set("".join(cells)) - {"-"}:
+            out.append(cells)
+    return out
+
+
+def datasets() -> dict[str, dict[str, str]]:
+    """Each dataset's citation, DOI and licence as its data card states them, its lab and cue."""
+    out = {}
+    for key, (card, lab, cue, cue_text) in DATASETS.items():
+        text = (CARDS / f"{card}.md").read_text(encoding="utf-8")
+        title = text.splitlines()[0].removeprefix("# Data card: ")
+        citation = re.search(r"^- Citation: (.*)$", text, re.M)
+        doi = re.search(r"^- DOI: (.*?)\. Licence: (.*?)\.?$", text, re.M)
+        out[key] = {"title": title, "citation": citation.group(1) if citation else "",
+                    "doi": doi.group(1) if doi else "", "licence": doi.group(2) if doi else "",
+                    "lab": lab, "cue": cue, "cue_text": cue_text}  # fmt: skip
+    return out
+
+
+def meta() -> dict[str, str]:
+    """The engine's tag, the repository and the build's date, for the page's header and foot."""
+
+    def git(*args: str) -> str:
+        got = subprocess.run(
+            ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+        )
+        return got.stdout.strip()
+
+    remote = git("remote", "get-url", "origin")
+    remote = re.sub(r"^git@github\.com:", "https://github.com/", remote).removesuffix(".git")
+    return {"tag": git("describe", "--tags", "--abbrev=0", "--match", "engine-mouse-v1*"),
+            "repository": remote, "built": datetime.now(tz=UTC).date().isoformat()}  # fmt: skip
 
 
 def samples(preset: Any, p: Parameters) -> list[dict[str, Any]]:
@@ -93,12 +159,14 @@ def samples(preset: Any, p: Parameters) -> list[dict[str, Any]]:
         except Refusal:
             return []
         assert o.paths is not None
+        # every second kept step, 20 ms apart, and the last, the read, so the page stays small
+        keep = np.unique(np.r_[np.arange(0, o.times.size, PAGE_EVERY), o.times.size - 1])
         out.append({
             "dataset": spec.dataset, "side": spec.side,
             "inputs": [vars(i) for i in spec.inputs],
             "direct": None if spec.direct is None else vars(spec.direct),
-            "delay": spec.delay_s, "times": np.round(o.times, 3).tolist(),
-            "paths": np.round(o.paths, 3).tolist(), "lick": o.lick.tolist(),
+            "delay": spec.delay_s, "times": np.round(o.times[keep], 3).tolist(),
+            "paths": np.round(o.paths[:, keep], 3).tolist(), "lick": o.lick.tolist(),
             "used": o.used,
         })  # fmt: skip
     return out

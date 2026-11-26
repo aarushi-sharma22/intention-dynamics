@@ -1,14 +1,16 @@
 """Stream the MAP's sessions and write them in the common format, blinded at load (D-203, D-204).
 
-The sessions are those of the spike estimate (`reports/bio/map2024/spike_estimate.json.gz`), the
-early-light sessions by default, each through ``map2024.load_session``: its trials table, epochs,
-light and ALM units' spikes, an outcome read at the fit half's undisturbed rows alone. The pass's
-limit is set by the estimate (D-203): the estimate's ALM read and metadata for the chosen sessions,
-times 1.25, and the pass stops before a session that would start past it. Each session's transfer
-goes to reports/bio/map2024/process.json.gz. The processed files go to data/processed/map2024/,
-outside git.
+The sessions are those of a spike estimate, `reports/bio/map2024/spike_estimate.json.gz` and so
+the early-light sessions by default, or the estimate named by ``--estimate``, each through
+``map2024.load_session``: its trials table, epochs, light and ALM units' spikes, an outcome read at
+the fit half's undisturbed rows alone. The pass's limit is set by the estimate (D-203): the
+estimate's ALM read and metadata for the chosen sessions, times 1.25, and the pass stops before a
+session that would start past it. Each session's transfer goes to
+reports/bio/map2024/process.json.gz, or under the name given by ``--record``. The processed files
+go to data/processed/map2024/, outside git.
 
     caffeinate -i uv run python scripts/bio/process_map2024.py [--sessions ID ...]
+        [--estimate NAME] [--record NAME]
 """
 
 from __future__ import annotations
@@ -25,7 +27,6 @@ from intention.bio.data.format import git_commit, write_session
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
 
 OUT = REPO_ROOT / "reports" / "bio" / "map2024"
-ESTIMATE = OUT / "spike_estimate.json.gz"
 MARGIN = 1.25
 
 
@@ -46,12 +47,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sessions", nargs="*", default=None, help="session ids, else the estimate's")
     ap.add_argument("--jobs", type=int, default=3, help="sessions streamed at once")
+    ap.add_argument("--estimate", default="spike_estimate", help="the estimate's file name")
+    ap.add_argument("--record", default="process", help="the transfer record's file name")
     args = ap.parse_args(argv)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
         return 1
-    with gzip.open(ESTIMATE, "rt", encoding="utf-8") as fh:
+    with gzip.open(OUT / f"{args.estimate}.json.gz", "rt", encoding="utf-8") as fh:
         rows = [r for r in json.load(fh)["files"] if "alm_units" in r]
     chosen = {r["session"]: r for r in rows}
     if args.sessions:
@@ -74,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{got['session']}: {got['units']} units, {got['bytes']:,} B", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     record = {"commit": commit, "limit_bytes": limit, "bytes": total, "sessions": done}
-    with gzip.open(OUT / "process.json.gz", "wt", encoding="utf-8") as fh:
+    with gzip.open(OUT / f"{args.record}.json.gz", "wt", encoding="utf-8") as fh:
         json.dump(record, fh)
     print(f"{len(done)} sessions written, {total:,} B against a limit of {limit:,.0f} B")
     return 0

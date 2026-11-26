@@ -8,13 +8,17 @@ subtracting blur, k - k_blur. The trials read are those ``reading.map_rows`` kee
 its sample's start, ``reading.MAP_SAMPLE_S`` back from the delay, to its go cue. The score half's
 outcomes are locked at load and every silenced trial is left out, so no locked outcome is read.
 
-Writes reports/bio/map2024_nuisance.md and reports/bio/runs/map2024_nuisance.json.gz.
+The sessions are those of a spike estimate with ALM units, the early-light estimate by default, or
+the estimate named by ``--estimate``. Writes reports/bio/map2024_nuisance.md and
+reports/bio/runs/map2024_nuisance.json.gz, or under the name given by ``--name``.
 
-    caffeinate -i uv run python scripts/bio/build_map2024_nuisance.py
+    caffeinate -i uv run python scripts/bio/build_map2024_nuisance.py [--estimate NAME]
+        [--name NAME]
 """
 
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 import re
@@ -65,7 +69,11 @@ def _fmt(v: Any) -> str:
     return f"{v:.3g}" if isinstance(v, float) else str(v)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--estimate", default="spike_estimate", help="the estimate's file name")
+    ap.add_argument("--name", default="map2024_nuisance", help="the record's and note's file name")
+    args = ap.parse_args(argv)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -73,13 +81,17 @@ def main() -> int:
     if not np.isfinite(SPAN_S):
         print("reading.MAP_SAMPLE_S is not set, so the span is not defined")
         return 1
-    paths = [str(p) for p in sorted((PROCESSED_ROOT / map2024.DATASET).glob("*.npz"))]
+    with gzip.open(OUT / "map2024" / f"{args.estimate}.json.gz", "rt", encoding="utf-8") as fh:
+        chosen = {r["session"] for r in json.load(fh)["files"] if "alm_units" in r}
+    paths = [
+        str(p) for p in sorted((PROCESSED_ROOT / map2024.DATASET).glob("*.npz")) if p.stem in chosen
+    ]
     with ProcessPoolExecutor(max_workers=3) as pool:
         rows = list(pool.map(one, paths))
     usable = [r for r in rows if not r.get("failure")]
     record = {"commit": commit, "span_s": SPAN_S, "sessions": rows}
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT / "runs" / "map2024_nuisance.json.gz", "wt", encoding="utf-8") as fh:
+    with gzip.open(OUT / "runs" / f"{args.name}.json.gz", "wt", encoding="utf-8") as fh:
         fh.write(json.dumps(record, indent=1, default=float) + "\n")
 
     def median(key: str) -> str:
@@ -112,7 +124,7 @@ def main() -> int:
         ],
         "",
     ]
-    (OUT / "map2024_nuisance.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / f"{args.name}.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[2:3]))
     return 0
 

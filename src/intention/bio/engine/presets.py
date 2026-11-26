@@ -49,6 +49,16 @@ def _both_sides(dataset: str, direct: Direct | None, p: Parameters, seed: int) -
     return out
 
 
+def _by_side(dataset: str, direct: Direct, p: Parameters, seed: int) -> dict[str, Any]:
+    """The wrong-lick share per instructed side with the light, and pooled without it."""
+    out: dict[str, Any] = {}
+    for side in ("right", "left"):
+        lit = run_trial(TrialSpec(dataset, side, direct=direct), RUNS, seed=seed, params=p)
+        out[f"{side} instructed"] = _share(lit.flip_share, RUNS)
+    out["light off"] = _both_sides(dataset, None, p, seed)["light off"]
+    return out
+
+
 def _distractor(onset: float, p: Parameters, seed: int) -> dict[str, Any]:
     """The right-lick share on lick-left trials with a Full distractor at ``onset``, beside the
     plain lick-left trials'."""
@@ -104,6 +114,7 @@ def _sides(dataset: str, direct: Direct | None = None) -> tuple[TrialSpec, ...]:
     return tuple(TrialSpec(dataset, s, direct=direct) for s in ("left", "right"))
 
 
+LATE = "map2024_late"
 CHEN_BOTH = TrialSpec("chen2021", "right", direct=Direct("both", 13.7))
 CHEN_LEFT = TrialSpec("chen2021", "right", direct=Direct("left", 4.4))
 INAGAKI_02 = TrialSpec("inagaki2019", "right", direct=Direct("both", 0.2))
@@ -114,14 +125,18 @@ PRESETS: tuple[Preset, ...] = (
         "chen_two_sided", "Chen 2021, both ALM at 13.7 mW from the delay's start", "direct",
         "flip share 37.0% right-instructed and 37.2% left-instructed against 27.3% and 28.3% "
         "undisturbed, endpoints along the coding direction on the fit half",
-        "reports/bio/chen_fit/v3_development.md", None, _refused(CHEN_BOTH),
+        "reports/bio/chen_fit/v3_development.md",
+        None,
+        lambda p, s: _both_sides("chen2021", Direct("both", 13.7), p, s),
         _sides("chen2021", Direct("both", 13.7)),
     ),
     Preset(
         "chen_one_sided", "Chen 2021, left ALM at 4.4 mW from the delay's start", "direct",
         "flip share 31.4% right-instructed and 31.0% left-instructed against 27.3% and 28.3% "
         "undisturbed, on the fit half",
-        "reports/bio/chen_fit/v3_development.md", None, _refused(CHEN_LEFT),
+        "reports/bio/chen_fit/v3_development.md",
+        None,
+        lambda p, s: _both_sides("chen2021", Direct("left", 4.4), p, s),
         _sides("chen2021", Direct("left", 4.4)),
     ),
     Preset(
@@ -135,7 +150,9 @@ PRESETS: tuple[Preset, ...] = (
         "inagaki_0.2", "Inagaki 2019, both ALM at 0.2 mW in the early delay", "direct",
         "share of the gap 100 ms after light off, +0.35 left-instructed and -0.23 "
         "right-instructed, on the fit half",
-        "reports/bio/intermediate_conditions.md", None, _refused(INAGAKI_02),
+        "reports/bio/intermediate_conditions.md",
+        None,
+        lambda p, s: _both_sides("inagaki2019", Direct("both", 0.2), p, s),
         _sides("inagaki2019", Direct("both", 0.2)),
     ),
     Preset(
@@ -171,12 +188,13 @@ PRESETS: tuple[Preset, ...] = (
         (TrialSpec("inagaki2019", "right", delay_s=5.0, noise="chen2021"),),
     ),
     Preset(
-        "map2024_no_opsin", "000363, SC043's light with no opsin", "direct",
-        "not measured: SC043's 634 light trials are late-light, a set not scouted further (D-211). "
-        "Its registered rule is that the fitted push spans zero (D-203)",
-        "reports/data_cards/map2024.md", None,
-        lambda p, s: _both_sides("map2024", Direct("no_opsin", 5.5), p, s),
-        _sides("map2024", Direct("no_opsin", 5.5)),
+        "map2024_no_opsin", "000363, SC043's late light with no opsin", "direct",
+        "its own pull 0.000 (0.000 to 0.361), spanning zero as D-203 registered, and its "
+        "predicted 18.4% (12.8 to 26.4) on its light trials holding its undisturbed 17.7%, the "
+        "control of D-259",
+        "reports/bio/d259/prediction.md, D-203, D-259", None,
+        lambda p, s: _both_sides(LATE, Direct("no_opsin", 5.5), p, s),
+        _sides(LATE, Direct("no_opsin", 5.5)),
     ),
     Preset(
         "map2024_left", "000363, left ALM at 5.5 mW in the early delay", "direct",
@@ -195,6 +213,27 @@ PRESETS: tuple[Preset, ...] = (
         "displacement 100 ms after light off, -0.711 right-instructed and -0.054 left-instructed",
         "reports/bio/map2024/light_off_displacement.md, D-206", None,
         lambda p, s: _displacement("both", p, s), _sides("map2024", Direct("both", 5.5)),
+    ),
+    Preset(
+        "map2024_late_left", "000363, left ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 26.5% right-instructed and 22.3% left-instructed, "
+        "against 16.5% and 19.4% registered, a miss and a hit",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("left", 5.5), p, s), _sides(LATE, Direct("left", 5.5)),
+    ),
+    Preset(
+        "map2024_late_right", "000363, right ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 21.2% right-instructed and 23.8% left-instructed, "
+        "against 16.5% and 19.8% registered, two misses",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("right", 5.5), p, s), _sides(LATE, Direct("right", 5.5)),
+    ),
+    Preset(
+        "map2024_late_both", "000363, both ALM at 5.5 mW in the delay's last 0.5 s", "direct",
+        "wrong-lick share on the score half, 29.6% right-instructed and 25.7% left-instructed, "
+        "against 16.5% and 20.0% registered, two misses",
+        "reports/bio/d259/score.md, D-259, D-264", 6,
+        lambda p, s: _by_side(LATE, Direct("both", 5.5), p, s), _sides(LATE, Direct("both", 5.5)),
     ),
 )  # fmt: skip
 
