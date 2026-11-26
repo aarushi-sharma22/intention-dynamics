@@ -14,6 +14,10 @@
 
    Before merging, Claude posts a review comment covering what changed, which tests cover
    it, any open risks, and Aarushi's chat approval.
+   An approval holds through a rebase only when every file at the new head is identical to
+   the approved head or differs only by an already approved PR beneath it, checked file by
+   file and reported in that comment before the merge. Any other difference brings the PR
+   back for approval (L-05).
 4. **Conventional commit messages:** `feat:`, `fix:`, `docs:`, `test:`, `refactor:`,
    `chore:`, `perf:`, `ci:`.
 5. **Semantic-version tags** for releases (`v0.1.0`). Preregistration tags follow

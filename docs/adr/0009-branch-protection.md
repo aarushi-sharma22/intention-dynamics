@@ -82,3 +82,13 @@ accepted; where they conflict with this amendment, the amendment wins.
 
 Everything else above still applies. `main` changes only through PRs with green CI. On the
 Free plan, these rules are enforced by process.
+
+## Amendment (2026-11-26, decision L-05)
+
+L-05 amends L-04 for a pull request whose head changes by a rebase after Aarushi approved it,
+as a stacked pull request's head does when the one beneath it merges.
+
+An approval holds through a rebase when every file at the new head is identical to the approved
+head, or differs only by the content of an already approved pull request beneath it. The check is
+made file by file, and its result is reported before the merge, in the review comment L-04
+requires. Any other difference brings the pull request back for approval at its new head.
