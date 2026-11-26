@@ -1,0 +1,68 @@
+{
+ "source": "pooled_sizes_claim3_datasets.json",
+ "claim2": {},
+ "claim3": {
+  "2.0": {
+   "cells": {
+    "{\"tau\": 4.0, \"truth\": \"valley\"}": {
+     "datasets": 100,
+     "pass_rate": 0.98,
+     "tau_median": 2.4894231296915876,
+     "tau_fitted": 100,
+     "flies_median": 10.0
+    },
+    "{\"truth\": \"flat\"}": {
+     "datasets": 100,
+     "pass_rate": 0.17,
+     "tau_median": 7.913492136254808,
+     "tau_fitted": 100,
+     "flies_median": 10.0
+    },
+    "{\"truth\": \"selection\"}": {
+     "datasets": 100,
+     "pass_rate": 0.64,
+     "tau_median": 3.1606563948938087,
+     "tau_fitted": 100,
+     "flies_median": 13.0
+    }
+   },
+   "powered": false,
+   "pass_under_claim": 0.98,
+   "pass_under_rivals": {
+    "flat": 0.17,
+    "selection": 0.64
+   }
+  },
+  "4.0": {
+   "cells": {
+    "{\"tau\": 4.0, \"truth\": \"valley\"}": {
+     "datasets": 100,
+     "pass_rate": 1.0,
+     "tau_median": 2.5763357353040264,
+     "tau_fitted": 100,
+     "flies_median": 20.0
+    },
+    "{\"truth\": \"flat\"}": {
+     "datasets": 100,
+     "pass_rate": 0.25,
+     "tau_median": 8.732792766983708,
+     "tau_fitted": 100,
+     "flies_median": 21.0
+    },
+    "{\"truth\": \"selection\"}": {
+     "datasets": 100,
+     "pass_rate": 0.84,
+     "tau_median": 3.006401667925801,
+     "tau_fitted": 100,
+     "flies_median": 24.0
+    }
+   },
+   "powered": false,
+   "pass_under_claim": 1.0,
+   "pass_under_rivals": {
+    "flat": 0.25,
+    "selection": 0.84
+   }
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "source": "pooled_datasets.json",
+ "claim2": {
+  "1.0": {
+   "band_b_deg": 6.680549439662618,
+   "cells": {
+    "{\"g\": 0.0}": {
+     "datasets": 100,
+     "pass_rate": 0.8,
+     "statistic_median": -0.12503388496073242,
+     "readable_intervals": 100
+    },
+    "{\"g\": 0.05}": {
+     "datasets": 100,
+     "pass_rate": 0.25,
+     "statistic_median": 4.013708116364263,
+     "readable_intervals": 100
+    },
+    "{\"g\": 0.1}": {
+     "datasets": 100,
+     "pass_rate": 0.01,
+     "statistic_median": 9.3408003109463,
+     "readable_intervals": 100
+    },
+    "{\"g\": 0.2}": {
+     "datasets": 100,
+     "pass_rate": 0.0,
+     "statistic_median": 17.95524942709328,
+     "readable_intervals": 100
+    },
+    "{\"g\": 0.3}": {
+     "datasets": 100,
+     "pass_rate": 0.0,
+     "statistic_median": 26.6850761230012,
+     "readable_intervals": 100
+    }
+   },
+   "powered": true,
+   "pass_under_claim": 0.8,
+   "pass_under_rival_nearest": 0.01
+  }
+ },
+ "claim3": {
+  "1.0": {
+   "cells": {
+    "{\"tau\": 2.0, \"truth\": \"valley\"}": {
+     "datasets": 100,
+     "pass_rate": 0.66,
+     "tau_median": 1.6210252141023846,
+     "tau_fitted": 82,
+     "flies_median": 5.0
+    },
+    "{\"tau\": 4.0, \"truth\": \"valley\"}": {
+     "datasets": 100,
+     "pass_rate": 0.67,
+     "tau_median": 2.7583417729752364,
+     "tau_fitted": 70,
+     "flies_median": 5.0
+    },
+    "{\"tau\": 8.0, \"truth\": \"valley\"}": {
+     "datasets": 100,
+     "pass_rate": 0.6,
+     "tau_median": 4.5465115354787695,
+     "tau_fitted": 76,
+     "flies_median": 5.0
+    },
+    "{\"truth\": \"flat\"}": {
+     "datasets": 100,
+     "pass_rate": 0.12,
+     "tau_median": 10.20738951276201,
+     "tau_fitted": 86,
+     "flies_median": 5.0
+    },
+    "{\"truth\": \"selection\"}": {
+     "datasets": 100,
+     "pass_rate": 0.45,
+     "tau_median": 3.8657735558552284,
+     "tau_fitted": 98,
+     "flies_median": 7.0
+    }
+   },
+   "powered": false,
+   "pass_under_claim": 0.67,
+   "pass_under_rivals": {
+    "flat": 0.12,
+    "selection": 0.45
+   }
+  }
+ }
+}
