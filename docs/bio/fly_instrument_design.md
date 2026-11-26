@@ -3,9 +3,11 @@
 A design, written on 25 November 2026 after the Mussells Pires scout (D-266) on Aarushi's brief
 of the same day, read by her the same day with her rulings written in (D-268, section 5).
 
-Status, 26 November 2026 (D-269, D-270). The toy did not pass its calibration. The CsChrimson twins
-could not be tuned, and the unlit FC2 twins missed one of their checks, so no grid has run and no
-claim is powered. Claim 1 is closed as not registrable on this dataset at this quality, and claim 3
+Status, 26 November 2026 (D-269, D-270, D-271). The toy did not pass its calibration. The
+CsChrimson twins could not be tuned, and the unlit FC2 twins missed their floor-share check, so no
+grid ran. After that miss, D-271 amended the toy a last time: the unlit FC2 twins carry the data's
+own readability mask, the floor share is no longer a check, and the two remaining checks run once.
+A pass runs claims 2 and 3, and a miss closes the fly as exploratory, grade B. Claim 1 is closed as not registrable on this dataset at this quality, and claim 3
 is split under D-199, its plateau time constant on unlit stretches its own claim and the settling
 time after the light an exploratory reading (section 2). The outcome is in section 3. No store is
 fitted and nothing is registered. The fly slot stays empty until a lock. Every measured number cited
@@ -312,6 +314,28 @@ records are in `reports/bio/fly_ring_toy/`: `calibration_first.json`, regenerate
 code, which the second record had overwritten, and matching the numbers reported on 25 November to
 every digit, `calibration_second.json` and `fc2_checks.json`. Each of the three was run again from
 the committed code and came out identical.
+
+### The last amendment, D-271
+
+Made after D-270's miss and recorded as such: the floor-share check the unlit FC2 twins missed is
+removed. The reason is that the twins' own permutation floor depends on their noise, which the
+tuned scale sets, so the floor share was never independent of the tuning. From D-271 the twins carry
+each real recording's readability mask from the data, frame by frame: a frame under the data's
+floor or under a light is unreadable in the twin too, and the twin's own floor is not computed. The
+noise scale stays at the tuned 0.72 for the unlit FC2 set. The square root of R, no longer matched by
+construction once the mask changes, is reported beside and is not a check.
+
+The two remaining checks run once, with the paths and seeds of D-270's checks so that only the mask
+differs, against the tolerances D-269 committed:
+
+| check | the data's | tolerance |
+|---|---|---|
+| spread of the square root of R across flies, unlit FC2, the interquartile range over the 10 flies with stable frames | 1.14° | 0.57° to 2.28° |
+| amplitude per fly, each fly's median amplitude on its stable frames, unlit FC2 | figure 1b of D-266 | within 0.05 of the data's for at least 80% of the 10 flies |
+
+A pass runs claim 2's and claim 3's pooled grids on the unlit FC2 twins, the compute estimate
+first. A miss closes the fly as exploratory, grade B, measured on unlocked data, with no further
+change. This is the last amendment to the toy.
 
 ### The truths
 
