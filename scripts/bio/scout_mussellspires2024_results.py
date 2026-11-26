@@ -37,16 +37,43 @@ def style(ax: Any) -> None:
     ax.xaxis.label.set_color(INK)
 
 
+def primary(d: dict[str, Any], part: str, name: str) -> Any:
+    """EPG on the authors' Fourier phase when the amendment's record is present (D-267), the
+    population vector's run otherwise, and every other set as the spec ran it."""
+    if name == "EPG" and "epg_fourier" in d:
+        return d["epg_fourier"][part]
+    return d[part][name]
+
+
 def fig_read(d: dict[str, Any], where: Path) -> None:
     a4 = d["4a"]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), dpi=200)
     ax = axes[0]
     rng = np.random.default_rng(1)
     for i, name in enumerate(("FC2", "EPG", "control", "Chr")):
-        v = [np.sqrt(f["R"]) / 180 for f in a4[name]["flies"].values() if "R" in f and f["R"] > 0]
+        flies = primary(d, "4a", name)["flies"].values()
+        v = [np.sqrt(f["R"]) / 180 for f in flies if "R" in f and f["R"] > 0]
         ax.scatter(i + rng.uniform(-0.12, 0.12, len(v)), v, s=12, color=HUE[name], lw=0, alpha=0.85)
         if v:
             ax.hlines(np.median(v), i - 0.25, i + 0.25, color=INK, lw=1.2)
+        if name == "EPG" and "epg_fourier" in d:
+            w = [np.sqrt(f["R"]) / 180 for f in a4["EPG"]["flies"].values() if "R" in f]
+            ax.scatter(
+                i + 0.32 + rng.uniform(-0.05, 0.05, len(w)),
+                w,
+                s=10,
+                facecolor="none",
+                edgecolor=HUE[name],
+                lw=0.7,
+            )
+            ax.text(
+                i,
+                0.13,
+                "filled: Fourier phase\nhollow: population vector",
+                fontsize=5.5,
+                color=MUTED,
+                ha="center",
+            )
     for j, (_m, r) in enumerate((("Chen 2021", 0.542), ("Inagaki 2019", 1.83))):
         x = 4.3 + j * 0.9
         ax.scatter([x], [np.sqrt(r) / 2], marker="D", s=22, color=INK)
@@ -105,8 +132,19 @@ def fig_drift(d: dict[str, Any], where: Path) -> None:
     b4 = d["4b"]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), dpi=200, sharey=True)
     for ax, name in zip(axes, ("FC2", "EPG"), strict=True):
-        b = b4[name]
+        b = primary(d, "4b", name)
         x = np.array(b["lags_s"])
+        if name == "EPG" and "epg_fourier" in d:
+            v = b4["EPG"]["phase"]
+            ok = np.array(v["flies"]) >= 5
+            ax.plot(
+                x[ok],
+                np.array(v["median"])[ok],
+                ":",
+                color=HUE[name],
+                lw=1.1,
+                label="bump phase, population vector",
+            )
         for kind, ls in (("phase", "-"), ("heading", "--")):
             c = b[kind]
             med, lo, hi = (
@@ -123,7 +161,15 @@ def fig_drift(d: dict[str, Any], where: Path) -> None:
                 ls,
                 color=hue,
                 lw=1.5,
-                label=f"{'bump phase' if kind == 'phase' else 'heading from the bar'}",
+                label=(
+                    (
+                        "bump phase, Fourier"
+                        if name == "EPG" and "epg_fourier" in d
+                        else "bump phase"
+                    )
+                    if kind == "phase"
+                    else "heading from the bar"
+                ),
             )
             ax.plot(x[~read], med[~read], ls, color=hue, lw=0.8, alpha=0.35)
         ax.set_xscale("log")
@@ -217,8 +263,17 @@ def fig_jumps(d: dict[str, Any], where: Path) -> None:
     ax = axes[0]
     for i, size in enumerate(("+90", "-90")):
         for j, name in enumerate(("FC2", "EPG")):
-            s = d4[name]["summary"][size]
+            s = primary(d, "4d", name)["summary"][size]
             x = i * 2.6 + j
+            if name == "EPG" and "epg_fourier" in d:
+                ax.scatter(
+                    [x - 0.28],
+                    [d4["EPG"]["summary"][size]["moved_share"]],
+                    s=14,
+                    facecolor="none",
+                    edgecolor=INK,
+                    lw=0.7,
+                )
             lo, hi = s["moved_interval"]
             ax.bar(x, s["moved_share"], width=0.7, color=HUE[name], alpha=0.85)
             ax.vlines(x, lo, hi, color=INK, lw=1.0)
@@ -230,21 +285,36 @@ def fig_jumps(d: dict[str, Any], where: Path) -> None:
     ax.set_ylim(0, 1)
     ax.set_ylabel("share of readable jumps on which the phase moves", fontsize=7.5)
     ax.set_title(
-        "a  moves beyond the read bound, literal bound as a tick", fontsize=8, loc="left", color=INK
+        "a  moves beyond the read bound, literal bound as a tick,\n"
+        "    EPG on the Fourier phase, the vector's share as a ring",
+        fontsize=8,
+        loc="left",
+        color=INK,
     )
     style(ax)
     ax = axes[1]
     rng = np.random.default_rng(3)
     for j, name in enumerate(("FC2", "EPG")):
-        mine = d4[name]["summary"]["both"]["flipped_median_per_fly"]
+        mine = primary(d, "4d", name)["summary"]["both"]["flipped_median_per_fly"]
         v = list(mine.values())
+        if name == "EPG" and "epg_fourier" in d:
+            w = list(d4["EPG"]["summary"]["both"]["flipped_median_per_fly"].values())
+            ax.scatter(
+                j - 0.25 + rng.uniform(-0.05, 0.05, len(w)),
+                w,
+                s=12,
+                facecolor="none",
+                edgecolor=HUE[name],
+                lw=0.7,
+                label="EPG median per fly, population vector",
+            )
         ax.scatter(
             j + rng.uniform(-0.1, 0.1, len(v)),
             v,
             s=14,
             color=HUE[name],
             lw=0,
-            label="median per fly, population vector" if j == 0 else None,
+            label="median per fly, FC2 vector, EPG Fourier" if j == 0 else None,
         )
         g = "60D05" if name == "EPG" else "VT065306-AD-VT029306-DBD"
         dep = [val for k, val in d["deposited"]["ED_Fig_3e"].items() if k.startswith(g + "|")]
@@ -274,6 +344,8 @@ def fig_jumps(d: dict[str, Any], where: Path) -> None:
 
 def main(argv: list[str]) -> int:
     d = json.loads((OUT / "step4.json").read_text())
+    if (OUT / "step4_epg_fourier.json").exists():
+        d["epg_fourier"] = json.loads((OUT / "step4_epg_fourier.json").read_text())
     where = Path(argv[1])
     where.mkdir(parents=True, exist_ok=True)
     fig_read(d, where)

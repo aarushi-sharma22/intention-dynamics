@@ -299,17 +299,21 @@ tests. Every interval is over 1,000 resamples of flies.
 After the run, on seeing the figures, Aarushi ruled that for EPG the authors' Fourier phase is the
 primary read and the population vector sits beside it, since the vector understates the jump
 movement in some flies. The approved spec read EPG by the population vector first, as the brief
-asked, and the numbers below are as it ran, so the EPG rows of 4a, 4b and 4d are the vector's. The
-Fourier phase stands in them where the record holds it, in the 4a replication and the 4d
-replication of the authors' Fig. 3e, and the ruling applies from here on, to the instrument and to
-any lock.
+asked. By her further ruling the EPG rows of 4a, 4b and 4d and the sham-onset check were recomputed
+on the Fourier phase before #221's merge, the amendment D-267
+(`scripts/bio/scout_mussellspires2024_epg_fourier.py`, `step4_epg_fourier.json`). Step 4 ran again
+unchanged with only EPG's phase swapped, the amplitude, its floor and the readability mask staying
+the vector's, and every number outside EPG came out identical to the spec's run. The EPG rows below
+give the Fourier phase first and the population vector beside it, as the spec ran it, and the
+ruling applies from here on, to the instrument and to any lock.
 
 ### 4a. Reading the goal
 
 | set | frame | ROIs or units | flies read | R (deg² or units²) | square root of R | as a share of the largest separation | sigma (per √s) | one-frame jitter | floor | lightless frames under the floor |
 |---|---|---|---|---|---|---|---|---|---|---|
 | FC2, no light | 0.199 s | 16 columns | 10 of 15 | 49.4 (41.0 to 67.1) | 7.0° (6.4 to 7.9) | 0.039 of 180° | 11.5° (9.4 to 15.1) | 11.0° | 0.34 (0.32 to 0.38) | 34% (17 to 64%) |
-| EPG, no light | 0.199 s | 16 wedges | 7 of 9 | 126 (84 to 180) | 11.2° (9.1 to 13.4) | 0.062 | 25.9° (22.3 to 27.6) | 14.6° | 0.47 (0.40 to 0.51) | 6% (1 to 15%) |
+| EPG, no light, Fourier phase | 0.199 s | 16 glomeruli | 7 of 9 | 145 (98 to 262) | 12.1° (9.9 to 16.2) | 0.067 | 26.9° (24.9 to 30.3) | 15.5° | 0.47 (0.40 to 0.51) | 6% (1 to 15%) |
+| EPG, no light, population vector as the spec ran | 0.199 s | 16 wedges | 7 of 9 | 126 (84 to 180) | 11.2° (9.1 to 13.4) | 0.062 | 25.9° (22.3 to 27.6) | 14.6° | the same | the same |
 | FC2, control | 0.297 s | 16 columns | 7 of 10 | 240 (167 to 384) | 15.5° (12.9 to 19.6) | 0.086 | 5.2°, no sigma in 3 flies | 22.7° | 0.32 (0.28 to 0.34) | 55% (29 to 88%) |
 | FC2, CsChrimson | 0.297 s | 16 columns | 1 of 16 | 111 | 10.5° | 0.058 | no sigma | 14.7° | 0.30 (0.28 to 0.51) | 87% (21 to 93%) |
 | Chen 2021 | 0.05 s | 127 units | 135 sessions | 0.542 | 0.74 | 0.37 of 2 | 0.893 | | | |
@@ -320,7 +324,8 @@ range. Without light the FC2 phase is read to a reading error of 7.0°, 0.039 of
 against the mouse's 0.37 and 0.68 of the gap between its trained ends, so the ring's goal is read
 about ten times more finely for its range than the plan, and its multi-lag line is positive in
 every fly. Its lags of 1 to 8 frames span 1.6 s against the mouse's 0.4 s. The EPG phase reads to
-11.2° and its floor removes 6% of frames. The FC2 phase without light loses 34% of each recording's
+12.1° on the authors' Fourier phase, 11.2° on the population vector, and its floor removes 6% of
+frames. The FC2 phase without light loses 34% of each recording's
 frames under the floor, 25% of its stable frames, and the authors' 0.3 would remove 26%.
 
 Under the stimulation protocol the bump cannot be read between the lights. The lights mark 31% of
@@ -347,15 +352,15 @@ than the authors' Fourier phase in some flies, which matters for 4d below.
 
 ### 4b. Drift
 
-| lag | FC2 phase | heading, FC2 flies | EPG phase | heading, EPG flies |
-|---|---|---|---|---|
-| 0.2 s | 123 (84 to 156) | 296 (192 to 365) | 214 (170 to 271) | 272 (184 to 326) |
-| 1.0 s | 222 (172 to 380) | 1,009 (737 to 1,235) | 924 (762 to 968) | 890 (550 to 1,070) |
-| 3.2 s | 437 (313 to 990) | 1,728 (1,089 to 2,122) | 1,871 (1,497 to 2,325) | 1,713 (987 to 2,319) |
-| 8.9 s | 564 (425 to 727) | 1,825 (1,081 to 3,605) | 4,224 (2,131 to 4,891) | 3,800 (1,754 to 4,774) |
-| 20.9 s | 431 (284 to 859), 8 flies | 1,686 (1,162 to 2,195) | 7,792 (2,243 to 13,270) | 8,188 (2,173 to 12,380) |
-| 39.3 s | 612 (359 to 1,084), 5 flies | 1,501 (1,233 to 3,543) | 2,901 (1,561 to 15,338), 6 flies | 2,728 (2,197 to 14,375) |
-| 60 s | 899, 2 flies, not read | 3,493, 2 flies, not read | 319 (97 to 3,236), 5 flies | 1,015 (24 to 3,195) |
+| lag | FC2 phase | heading, FC2 flies | EPG phase, Fourier | EPG phase, vector | heading, EPG flies |
+|---|---|---|---|---|---|
+| 0.2 s | 123 (84 to 156) | 296 (192 to 365) | 243 (224 to 375) | 214 (170 to 271) | 272 (184 to 326) |
+| 1.0 s | 222 (172 to 380) | 1,009 (737 to 1,235) | 1,132 (881 to 1,307) | 924 (762 to 968) | 890 (550 to 1,070) |
+| 3.2 s | 437 (313 to 990) | 1,728 (1,089 to 2,122) | 2,268 (1,891 to 2,762) | 1,871 (1,497 to 2,325) | 1,713 (987 to 2,319) |
+| 8.9 s | 564 (425 to 727) | 1,825 (1,081 to 3,605) | 4,667 (2,442 to 6,012) | 4,224 (2,131 to 4,891) | 3,800 (1,754 to 4,774) |
+| 20.9 s | 431 (284 to 859), 8 flies | 1,686 (1,162 to 2,195) | 8,024 (2,487 to 14,334) | 7,792 (2,243 to 13,270) | 8,188 (2,173 to 12,380) |
+| 39.3 s | 612 (359 to 1,084), 5 flies | 1,501 (1,233 to 3,543) | 4,139 (1,587 to 15,504), 6 flies | 2,901 (1,561 to 15,338), 6 flies | 2,728 (2,197 to 14,375) |
+| 60 s | 899, 2 flies, not read | 3,493, 2 flies, not read | 385 (214 to 3,294), 5 flies | 319 (97 to 3,236), 5 flies | 1,015 (24 to 3,195) |
 
 The variance of the change in square degrees, the median over flies. The FC2 phase's variance grows
 from 123 deg² at one frame to about 550 by 7 to 9 s and stays between about 400 and 600 to 39 s,
@@ -447,19 +452,26 @@ EPG flies, two populations, never two phases on one jump.
 | beyond one square root of R, the brief's words | 96, 83% (76 to 89) | 93, 87% (81 to 93) | 65, 90% (79 to 96) | 68, 92% (84 to 99) |
 
 Over both sizes the FC2 phase moves on 75% (70 to 80%) of readable jumps in the FC2 flies and the
-EPG phase on 91% (84 to 96%) in the EPG flies, with median movements of 20° and 72°. Flipped to the
-jump's sign, the median per fly is 11° in the FC2 flies, from -10° to 29°, and 65° in the EPG flies,
-from 1° to 84°. By the authors' selection on the bar and the amplitude, with their phase, these
+EPG phase on 91% (84 to 96%) in the EPG flies, with median movements of 20° and 76°, the EPG
+counts the same on the Fourier phase as on the vector. Flipped to the jump's sign, the median per
+fly is 11° in the FC2 flies, from -10° to 29°, and 62° in the EPG flies on the Fourier phase, from
+-1° to 107°, 65° on the vector, from 1° to 84°. By the authors' selection on the bar and the amplitude, with their phase, these
 reproduce their `ED_Fig_3e` per fly within 5° in 13 of 15 FC2 flies, fly 1 by 7° and fly 3 by 5.2°,
 and within 3° in all 9 EPG flies.
-The population vector reads the EPG movement smaller than their Fourier phase, 0.8° against 28° in
-fly 9 and 84° against 140° in fly 5, the worse EPG read that 4a showed. The R of FC2 flies 3, 4, 7,
+On the same readable jumps and the same rule, the Fourier phase moves on exactly the jumps the
+vector does, 65 and 68, and its per-fly movement lies within 5° of the vector's in 7 of 9 flies, fly
+5 reading 107° against 84° and fly 7 75° against 65°. The version of this note in #221's first
+commit set the vector's 0.8° and 84° in flies 9 and 5 against the authors' 28° and 140°, which
+compared the reads on different jumps, the authors' selected ones against every readable one, and
+so overstated the difference. The Fourier phase is still the better heading read by the phase-to-bar
+correlation of 4a, fly 8 reading 0.86 on it against 0.39 on the vector. The R of FC2 flies 3, 4, 7,
 8 and 9 and EPG flies 1 and 9 is their population's median, as the spec sets.
 
 Outside the spec, kept by Aarushi as the chance rate of the jump rule, beside the shares it tests:
 the bound's rate with no jump. At sham onsets 30 s before
 each jump, with the same windows, R and bound, the FC2 phase moves on 56% (48 to 63%) of 216 and the
-EPG phase on 58% (51 to 65%) of 160, by a median 12° and 19°. The read bound leaves out the drift
+EPG phase on 54% (45 to 63%) of 160 on the Fourier phase and 58% (51 to 65%) on the vector, by a
+median 12° and 19°. The read bound leaves out the drift
 over the 2 s between the windows' centres, about 16° at the FC2 sigma. Against that rate the jump
 moves the EPG phase far more often and far further, and the FC2 phase somewhat more often and a
 little further. By Aarushi's ruling after the run, any registered rule on the jumps carries the
@@ -477,7 +489,9 @@ The authors' classes, counted beside and never joined per jump:
 | uncorrected | 91 | 91 | 35 | 54 |
 | all four | 10 | 8 | 6 | 8 |
 
-Aarushi saw the four figures on 25 November 2026 (D-37), and they are in
+Aarushi saw the four figures on 25 November 2026 (D-37). Under D-267 the read error, the drift and
+the bar-jump figures were redrawn with EPG on the Fourier phase and the vector beside it, the
+landings figure unchanged, and Aarushi saw the redrawn three on 26 November 2026. They are in
 `reports/bio/mussellspires2024_scout/figures/`: the read error beside the mouse's with the
 amplitudes and floors (`d266_fig1_read.png`), the drift curves with the heading's
 (`d266_fig2_drift.png`), the landings against the site and the pre-light goal with the return count
@@ -488,8 +502,8 @@ amplitudes and floors (`d266_fig1_read.png`), the drift curves with the heading'
 
 - The goal can be read per frame: yes without light, and no between the lights. Without light the
   FC2 phase reads to 7.0°, 0.039 of the half ring against the mouse's 0.37, above a floor of 0.34
-  that leaves 34% of each recording unreadable (17 to 64%), and the EPG phase to 11.2° with 6%
-  unreadable. Under the stimulation protocol the lights take 31% of each recording and the floor
+  that leaves 34% of each recording unreadable (17 to 64%), and the EPG phase to 12.1° on the
+  authors' Fourier phase with 6% unreadable. Under the stimulation protocol the lights take 31% of each recording and the floor
   87% of the rest in the CsChrimson flies, so 91% of a CsChrimson recording cannot be read.
 - The landscape's shape is testable on these data: yes for whether the ring holds a written place,
   and not yet for whether its floor has preferred places. The direct push moves the bump a share of
@@ -505,7 +519,7 @@ amplitudes and floors (`d266_fig1_read.png`), the drift curves with the heading'
 - Both push channels are present and readable: yes, in different flies. 300 lights in 16 CsChrimson
   flies, 104 landings readable, beside 170 control lights, and 270 bar jumps in 15 FC2 flies and 160
   in 9 EPG flies, 223 and 146 readable. The jumps move the EPG phase on 91% and the FC2 phase on 75%
-  of readable jumps, against 58% and 56% at sham onsets.
+  of readable jumps, against 54% and 56% at sham onsets.
 - What a lock would look like: the fly held out, since a fly's recordings share its ROIs, its offset
   and its goals. Within each line a seed splits the flies into a fit and a score half, 8 and 8 of
   the CsChrimson flies, 5 and 5 controls, and the unlit FC2 and EPG flies the same way, the score
