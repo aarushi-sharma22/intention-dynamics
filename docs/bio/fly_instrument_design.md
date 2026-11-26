@@ -231,12 +231,45 @@ the data's own pattern in time and are not a share drawn at random.
 
 From each unlit FC2 recording and each stimulation recording, on its readable frames: the bump's
 shape, the phase-aligned mean dF/F0 across the 16 columns fitted by a von Mises profile, one width a
-fly, each frame's amplitude, the profile's height fitted to that frame at its read phase, each
-column's baseline, and the residual noise of each column. The toy on a known path is accepted when
-its multi-lag reading error lies within 10% of the measured one, 7.0° unlit, and its floor removes
-the measured share within 5 points, 34% of unlit frames and 87% of the CsChrimson frames between
-lights. Otherwise the toy stops and is reported, as the two-axis toy stopped (D-240, D-241). The
-calibration reads the deposit's columns for their noise and shape only and tests nothing.
+fly, each frame's amplitude, the profile's height fitted to that frame, each column's baseline, and
+the residual noise of each column. The calibration reads the deposit's columns for their noise and
+shape only and tests nothing.
+
+The first calibration, on 25 November 2026, missed: the twins read to a square root of R of 8.5°
+against 7.0° and their floor removed 71% of the CsChrimson frames between lights against 87%,
+while the unlit floor matched at 34%. The toy stopped, as this section then required. Aarushi
+accepted two fixes on 26 November 2026 (D-269), and the calibration now runs as follows, its
+tolerances written here before the run. If it misses again the toy stops for good and is reported,
+with no third round.
+
+The fixes:
+
+- One noise scale per set, multiplying every column's residual noise in that set, tuned by
+  bisection so that the twins' median square root of R over the set's flies equals the measured
+  median, as the mouse twins' R knob did: 7.03° for the unlit FC2 flies, 15.48° for the control
+  flies, and for the CsChrimson flies the control flies' 15.48°, since only one CsChrimson fly has
+  its own R and the scout gave the other 15 the controls' median (D-266, 4a). The twins' R is read
+  as the scout's was, the multi-lag line over lags of 1 to 8 frames on the stable readable frames,
+  in the stimulation set outside the lights and the 30 s after them, the median over 3 runs of the
+  twins at each step. Once tuned, the square root of R is matched by construction and is no longer
+  a check.
+- Each frame's height fitted at a time-smoothed phase, the five-frame centred circular mean of the
+  read phase with each frame weighted by its amplitude, so that a frame with no bump does not
+  borrow a height from the maximum of its own noise.
+
+The checks, on the tuned twins, each the median over 5 runs of the twins on the calibration's path,
+a valley at τ of 4 s:
+
+| check | the data's | tolerance |
+|---|---|---|
+| floor share, unlit FC2, the median over recordings of the frames under the floor | 34.1% | within 5 points |
+| floor share, CsChrimson frames between lights, the median over recordings | 86.6% | within 5 points |
+| spread of the square root of R across flies, unlit FC2, the interquartile range over the 10 flies with stable frames | 1.14° | from half to twice the data's, 0.57° to 2.28° |
+| spread of the square root of R across flies, control, the interquartile range over its 7 flies | 5.21° | from half to twice the data's, 2.61° to 10.42° |
+| amplitude per fly, each fly's median amplitude on its stable frames, as figure 1b of D-266 plots it, in the unlit FC2, control and CsChrimson flies with stable frames, 10, 8 and 14 flies | per fly, from 0.15 to 0.50 | within 0.05 of the data's for at least 80% of the flies in each of the three sets |
+
+The CsChrimson flies' spread of R is not checked, one fly having its own. The toy is accepted only
+when every check passes.
 
 ### The truths
 
