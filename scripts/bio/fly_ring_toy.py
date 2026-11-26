@@ -187,6 +187,8 @@ def build(root: Path, smoothed: bool = True) -> dict[str, Any]:
         r["kappa"] = shapes[(r["set"], r["fly"])]
         r.update(fit_course(r, r["kappa"], smoothed))
         r["floor_data"] = floors[r["recording"]]
+        # the data's own readability mask, frame by frame, which the twins carry from D-271
+        r["readable_data"] = (~r["light"]) & (r["amp"] >= r["floor_data"])
         del r["x"]
     return {"recordings": recs, "kappa": {f"{k[0]}|{k[1]}": v for k, v in shapes.items()}}
 
@@ -311,6 +313,9 @@ def read(
     noise = r["noise"] * r.get("noise_scale", 1.0)
     x = r["base"][:, None] + r["height"][:, None] * v + rng.standard_normal(v.shape) * noise
     phase, amp = s4.pva(x)
+    if r.get("mask_from_data"):
+        # D-271: the data's readability mask, frame by frame, in place of the twin's own floor
+        return {"phase": phase, "amp": amp, "readable": r["readable_data"], "floor": float("nan")}
     fl, _ = floor_of(x, r["light"], seed)
     readable = (~r["light"]) & (amp >= fl)
     return {"phase": phase, "amp": amp, "readable": readable, "floor": fl}
@@ -904,6 +909,69 @@ def fc2_checks(root: Path) -> dict[str, Any]:
     return out
 
 
+def fc2_mask_checks(root: Path) -> dict[str, Any]:
+    """D-271's two checks, run once on the unlit FC2 twins carrying the data's readability mask, at
+    the tuned noise scale, with the paths and seeds of D-270's checks so that only the mask
+    differs, against the tolerances D-269 committed. The square root of R is reported beside."""
+    second = json.loads((OUT / "calibration_second.json").read_text())
+    scale = second["tuned"]["FC2"]["scale"]
+    built = build(root)
+    group = [r for r in built["recordings"] if r["set"] == "FC2"]
+    for r in group:
+        r["noise_scale"] = scale
+        r["mask_from_data"] = True
+    data = json.loads((SCOUT / "step4.json").read_text())["4a"]["FC2"]["flies"]
+    paths = paths_for(group, "check FC2", CHECK_REPS)
+    iqrs, medians = [], []
+    amp: dict[str, list[float]] = defaultdict(list)
+    for rep in range(CHECK_REPS):
+        made = twins(group, paths[rep], "check FC2", rep, scale)
+        v = list(per_fly_sqrt_r(made, "all").values())
+        iqrs.append(float(np.subtract(*np.percentile(v, [75, 25]))))
+        medians.append(float(np.median(v)))
+        for fly, rr in s4.by_fly(made).items():
+            a = np.concatenate([m["amp"][m["stable"] & ~m["light"]] for m in rr])
+            if a.size:
+                amp[fly].append(float(np.median(a)))
+    target, (lo, hi) = CHECKS["iqr_sqrtR_FC2"]
+    checks: dict[str, Any] = {
+        "iqr_sqrtR_FC2": {
+            "toy": float(np.median(iqrs)),
+            "data": target,
+            "runs": iqrs,
+            "passes": bool(lo * target <= np.median(iqrs) <= hi * target),
+        }
+    }
+    within, share = CHECKS["amplitude_within"]
+    rows = {}
+    for fly, d in data.items():
+        if d.get("amp_quartiles_stable") and fly in amp:
+            toy = float(np.median(amp[fly]))
+            dv = d["amp_quartiles_stable"][1]
+            rows[fly] = {"toy": toy, "data": dv, "within": bool(abs(toy - dv) <= within)}
+    frac = sum(v["within"] for v in rows.values()) / len(rows)
+    checks["amplitude_FC2"] = {"flies": rows, "share_within": frac, "passes": bool(frac >= share)}
+    out = {
+        "amendment": "D-271, the data's readability mask",
+        "noise_scale": scale,
+        "beside_sqrtR_median_per_fly": {
+            "toy": float(np.median(medians)),
+            "runs": medians,
+            "data": 7.03,
+        },
+        "checks": checks,
+        "accepted": all(c["passes"] for c in checks.values()),
+    }
+    (OUT / "fc2_mask_checks.json").write_text(
+        json.dumps(out, indent=1, default=float) + "\n", encoding="utf-8"
+    )
+    if out["accepted"]:
+        SKELETONS.parent.mkdir(parents=True, exist_ok=True)
+        with SKELETONS.open("wb") as fh:
+            pickle.dump(group, fh)
+    return out
+
+
 CELLS: dict[str, list[dict[str, Any]]] = {
     # claim 1 is closed as not registrable on this dataset (D-270), so the grid holds claims 2 and 3
     "claim2": [{"g": g} for g in (0.0, 0.05, 0.1, 0.2, 0.3)],
@@ -933,9 +1001,9 @@ def pooled(
     only: dict[str, list[dict[str, Any]]] | None = None,
     name: str = "pooled_datasets.json",
 ) -> dict[str, Any]:
-    checks = json.loads((OUT / "fc2_checks.json").read_text())
+    checks = json.loads((OUT / "fc2_mask_checks.json").read_text())
     if not checks["accepted"]:
-        raise SystemExit("the unlit FC2 twins' checks did not pass, so the grid does not run")
+        raise SystemExit("the unlit FC2 twins' D-271 checks did not pass, so the grid does not run")
     cells = only or CELLS
     jobs = [
         (c, cell, rep, sc)
@@ -958,10 +1026,19 @@ def main(argv: list[str]) -> int:
         print(json.dumps(calibrate(Path(argv[2])), indent=1))
     elif stage == "fc2":
         print(json.dumps(fc2_checks(Path(argv[2])), indent=1))
+    elif stage == "fc2_mask":
+        print(json.dumps(fc2_mask_checks(Path(argv[2])), indent=1))
     elif stage == "time":
         print(json.dumps(timing(), indent=1))
     elif stage == "pooled":
         print(json.dumps(pooled(), indent=1))
+    elif stage == "sizes3":
+        # the power rule's sizes for claim 3, unpowered at the score half: its claim at the setting
+        # nearest the scout's and both rivals, at twice and four times the score half's flies
+        only = {
+            "claim3": [{"truth": "valley", "tau": 4.0}, {"truth": "flat"}, {"truth": "selection"}]
+        }
+        print(json.dumps(pooled((2.0, 4.0), only, "pooled_sizes_claim3_datasets.json"), indent=1))
     return 0
 
 

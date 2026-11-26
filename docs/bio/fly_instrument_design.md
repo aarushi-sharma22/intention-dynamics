@@ -7,7 +7,10 @@ Status, 26 November 2026 (D-269, D-270, D-271). The toy did not pass its calibra
 CsChrimson twins could not be tuned, and the unlit FC2 twins missed their floor-share check, so no
 grid ran. After that miss, D-271 amended the toy a last time: the unlit FC2 twins carry the data's
 own readability mask, the floor share is no longer a check, and the two remaining checks run once.
-A pass runs claims 2 and 3, and a miss closes the fly as exploratory, grade B. Claim 1 is closed as not registrable on this dataset at this quality, and claim 3
+A pass runs claims 2 and 3, and a miss closes the fly as exploratory, grade B. The checks passed and
+the grids ran on 26 November 2026: claim 2 is powered at the score half's size, and claim 3 is not
+powered at any size tested, its selection control passing more often as the flies grow, so it is
+not testable on these stretches (section 3, the outcome of D-271). Claim 1 is closed as not registrable on this dataset at this quality, and claim 3
 is split under D-199, its plateau time constant on unlit stretches its own claim and the settling
 time after the light an exploratory reading (section 2). The outcome is in section 3. No store is
 fitted and nothing is registered. The fly slot stays empty until a lock. Every measured number cited
@@ -336,6 +339,49 @@ differs, against the tolerances D-269 committed:
 A pass runs claim 2's and claim 3's pooled grids on the unlit FC2 twins, the compute estimate
 first. A miss closes the fly as exploratory, grade B, measured on unlocked data, with no further
 change. This is the last amendment to the toy.
+
+### The outcome of D-271
+
+The checks ran once on 26 November 2026, at the noise scale of 0.72 with the data's readability
+mask, against D-269's tolerances: the spread of the square root of R across flies 1.08° against the
+data's 1.14°, inside 0.57° to 2.28°, and each fly's amplitude within 0.05 of the data's in 10 of 10
+flies. Both passed. The square root of R, reported beside and not a check, came to a median of 6.57°
+per fly against the data's 7.03°. The record is `reports/bio/fly_ring_toy/fc2_mask_checks.json`.
+
+The compute estimate, from one timed dataset of each kind, was 0.4 s a dataset for claim 2, 2.2 s
+for claim 3's valley and flat ring and 3.9 s for its selection control, about 25 minutes as one
+process and 10 at 3 at once. The grid ran 1,000 datasets in 8 minutes 45 seconds at the score
+half's size, 8 of the 15 unlit FC2 flies (`pooled_datasets.json`, `pooled_summary.json`).
+
+Claim 2, the gate. The band b, the narrowest in which the gate passes on 80% of its datasets, came
+to 6.7°. With it the pass rates were:
+
+| truth | g of 0, the gate | 0.05 | 0.1, nearest the scout | 0.2 | 0.3 |
+|---|---|---|---|---|---|
+| pass rate | 80% | 25% | 1% | 0% | 0% |
+| median excess movement at the jumps over the sham onsets | -0.1° | 4.0° | 9.3° | 18.0° | 26.7° |
+
+The gate passes on 80% and the leak nearest the scout's on 1%, under the 5% allowed, so claim 2 is
+powered at the score half's size, with its band at 6.7°.
+
+Claim 3, the plateau time constant on unlit stretches. At the score half's size it passed on 67% of
+datasets under the valley at τ of 4 s, short of 80%, and on 12% under the flat ring and 45% under the
+selection control, against 5% allowed. By the power rule its sizes were read at twice and four times
+the flies, the claim and both rivals, an estimated 28 minutes at 3 at once, which ran in 14
+(`pooled_sizes_claim3_datasets.json`, `pooled_sizes_claim3_summary.json`):
+
+| truth | 8 flies | 15 flies | 30 flies | allowed |
+|---|---|---|---|---|
+| valley, τ of 4 s | 67% | 98% | 100% | at least 80% |
+| flat ring | 12% | 17% | 25% | at most 5% |
+| selection control | 45% | 64% | 84% | at most 5% |
+
+More flies power the valley and make both rivals pass more often, the selection control most of
+all. A flat ring sampled through the stretches the authors' rule picks shows the plateau the claim
+reads in 84% of datasets at four times the flies. No size powers the claim. By the selection control's
+clause the plateau is the stretches' selection, and claim 3 is not testable on these stretches. The
+fitted τ also came out near 2.5 s for a true 4 s at every size. Each grid's datasets were spot-checked
+after formatting the code, three of them recomputed identically, and both summaries reproduced.
 
 ### The truths
 
