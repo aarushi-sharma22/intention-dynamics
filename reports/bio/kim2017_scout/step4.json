@@ -1,0 +1,7308 @@
+{
+ "protocols": {
+  "bump shifting": {
+   "lights": 480,
+   "flies": 13,
+   "landing_readable": 402,
+   "landing_unreadable": 78,
+   "landing_not_first_clean": 90,
+   "confirmed": 341,
+   "amp_ratio_quartiles": [
+    0.9303357347042016,
+    1.0505295878980583,
+    1.195856965931201
+   ],
+   "classed": 304,
+   "nearer_than_45": 69,
+   "site_within_half_wedge_of_code": 449,
+   "nonflight_any": 145,
+   "settle_s_quartiles": [
+    0.47249999999957026,
+    1.4849999999986494,
+    2.6999999999975444
+   ],
+   "settle_later_than_2s": 138,
+   "settle_none": 106,
+   "landing_classes": {
+    "at the site": 174,
+    "at the start": 10,
+    "between": 54,
+    "elsewhere": 9,
+    "unreadable": 57
+   },
+   "antipodal_pairs": {
+    "at the site / at the site": 23,
+    "between / elsewhere": 1
+   },
+   "cells": {
+    "135 to 180": {
+     "lights": 90,
+     "flies": 13,
+     "push_form": {
+      "at the site": {
+       "count": 55,
+       "n": 90,
+       "flies": 13,
+       "share": 0.6111111111111112,
+       "interval": [
+        0.43747159090909093,
+        0.7613771645021645
+       ]
+      },
+      "at the start": {
+       "count": 1,
+       "n": 90,
+       "flies": 13,
+       "share": 0.011111111111111112,
+       "interval": [
+        0.0,
+        0.036585365853658534
+       ]
+      },
+      "at the site within the bound": {
+       "count": 28,
+       "n": 90,
+       "flies": 13,
+       "share": 0.3111111111111111,
+       "interval": [
+        0.154739010989011,
+        0.44118872549019605
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 20,
+       "n": 67,
+       "flies": 13,
+       "share": 0.29850746268656714,
+       "interval": [
+        0.15089321557607385,
+        0.4091046002190581
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 67,
+       "flies": 13,
+       "share": 0.04477611940298507,
+       "interval": [
+        0.0,
+        0.10909090909090909
+       ]
+      },
+      "neither": {
+       "count": 44,
+       "n": 67,
+       "flies": 13,
+       "share": 0.6567164179104478,
+       "interval": [
+        0.5646727423363712,
+        0.7884868421052631
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 23,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 43,
+       "flies": 12,
+       "share": 0.06976744186046512,
+       "interval": [
+        0.0,
+        0.14285714285714285
+       ]
+      },
+      "band by point, not antipodal": 3,
+      "band by interval, not antipodal": 2,
+      "antipodal lights reported apart": 47
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 17,
+       "returns": 14,
+       "holds": 1
+      },
+      "elsewhere": {
+       "neither": 1,
+       "returns": 1
+      },
+      "between": {
+       "neither": 2,
+       "returns": 1
+      },
+      "at the site": {
+       "neither": 23,
+       "returns": 2,
+       "holds": 2
+      },
+      "unreadable": {
+       "neither": 1,
+       "returns": 1
+      },
+      "at the start": {
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 55,
+       "n": 62,
+       "flies": 13,
+       "share": 0.8870967741935484,
+       "interval": [
+        0.7291193181818182,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 1,
+       "n": 62,
+       "flies": 13,
+       "share": 0.016129032258064516,
+       "interval": [
+        0.0,
+        0.06666666666666667
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 55,
+       "n": 90,
+       "flies": 13,
+       "share": 0.6111111111111112,
+       "interval": [
+        0.43747159090909093,
+        0.7613771645021645
+       ]
+      },
+      "unreadable landings": {
+       "count": 28,
+       "n": 90,
+       "share": 0.3111111111111111
+      }
+     },
+     "landscape": {
+      "moved lights": 61,
+      "returns": {
+       "count": 27,
+       "n": 49,
+       "flies": 13,
+       "share": 0.5510204081632653,
+       "interval": [
+        0.3468859957776214,
+        0.7461309523809523
+       ]
+      },
+      "holds": {
+       "count": 13,
+       "n": 49,
+       "flies": 13,
+       "share": 0.2653061224489796,
+       "interval": [
+        0.09227272727272728,
+        0.4807692307692308
+       ]
+      },
+      "neither": {
+       "count": 9,
+       "n": 49,
+       "flies": 13,
+       "share": 0.1836734693877551,
+       "interval": [
+        0.0666304347826087,
+        0.3195228494623655
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 12,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 43,
+       "flies": 12,
+       "share": 0.06976744186046512,
+       "interval": [
+        0.0,
+        0.14285714285714285
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 1,
+       "returns": 1,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "elsewhere": {
+       "neither": 1,
+       "returns": 1
+      },
+      "between": {
+       "returns": 3
+      },
+      "at the site": {
+       "returns": 15,
+       "holds": 7,
+       "neither": 5
+      },
+      "antipodal": {
+       "returns": 8,
+       "neither": 3,
+       "holds": 6
+      }
+     }
+    },
+    "45 to 90": {
+     "lights": 105,
+     "flies": 13,
+     "push_form": {
+      "at the site": {
+       "count": 59,
+       "n": 105,
+       "flies": 13,
+       "share": 0.5619047619047619,
+       "interval": [
+        0.4684503051438535,
+        0.6800103092783506
+       ]
+      },
+      "at the start": {
+       "count": 7,
+       "n": 105,
+       "flies": 13,
+       "share": 0.06666666666666667,
+       "interval": [
+        0.011363636363636364,
+        0.1206896551724138
+       ]
+      },
+      "at the site within the bound": {
+       "count": 49,
+       "n": 105,
+       "flies": 13,
+       "share": 0.4666666666666667,
+       "interval": [
+        0.3305418976880427,
+        0.6
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 35,
+       "n": 91,
+       "flies": 13,
+       "share": 0.38461538461538464,
+       "interval": [
+        0.24993279569892474,
+        0.5
+       ]
+      },
+      "holds": {
+       "count": 14,
+       "n": 91,
+       "flies": 13,
+       "share": 0.15384615384615385,
+       "interval": [
+        0.09162219101123595,
+        0.22078299607369373
+       ]
+      },
+      "neither": {
+       "count": 42,
+       "n": 91,
+       "flies": 13,
+       "share": 0.46153846153846156,
+       "interval": [
+        0.3397889404812157,
+        0.5867260273972602
+       ]
+      },
+      "held where it landed, inside neither": 8,
+      "return unreadable": 14,
+      "between, not antipodal": {
+       "count": 32,
+       "n": 105,
+       "flies": 13,
+       "share": 0.3047619047619048,
+       "interval": [
+        0.20201355661881978,
+        0.38526387690537817
+       ]
+      },
+      "band by point, not antipodal": 32,
+      "band by interval, not antipodal": 3,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "holds": 5,
+       "returns": 15,
+       "neither": 10
+      },
+      "at the site": {
+       "neither": 26,
+       "holds": 9,
+       "returns": 13
+      },
+      "elsewhere": {
+       "neither": 3
+      },
+      "unreadable": {
+       "neither": 3
+      },
+      "at the start": {
+       "returns": 7
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 59,
+       "n": 101,
+       "flies": 13,
+       "share": 0.5841584158415841,
+       "interval": [
+        0.48073979591836735,
+        0.6951352067868504
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 7,
+       "n": 101,
+       "flies": 13,
+       "share": 0.06930693069306931,
+       "interval": [
+        0.015362318840579712,
+        0.12176582761250951
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 59,
+       "n": 105,
+       "flies": 13,
+       "share": 0.5619047619047619,
+       "interval": [
+        0.4684503051438535,
+        0.6800103092783506
+       ]
+      },
+      "unreadable landings": {
+       "count": 4,
+       "n": 105,
+       "share": 0.0380952380952381
+      }
+     },
+     "landscape": {
+      "moved lights": 94,
+      "returns": {
+       "count": 61,
+       "n": 81,
+       "flies": 13,
+       "share": 0.7530864197530864,
+       "interval": [
+        0.6110930735930736,
+        0.8795301204819277
+       ]
+      },
+      "holds": {
+       "count": 13,
+       "n": 81,
+       "flies": 13,
+       "share": 0.16049382716049382,
+       "interval": [
+        0.07056771545827634,
+        0.24699074074074065
+       ]
+      },
+      "neither": {
+       "count": 7,
+       "n": 81,
+       "flies": 13,
+       "share": 0.08641975308641975,
+       "interval": [
+        0.012650414127207377,
+        0.1831263899184581
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 13,
+      "between, not antipodal": {
+       "count": 32,
+       "n": 105,
+       "flies": 13,
+       "share": 0.3047619047619048,
+       "interval": [
+        0.20201355661881978,
+        0.38526387690537817
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 7,
+       "returns": 7,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 27,
+       "holds": 3
+      },
+      "at the site": {
+       "returns": 34,
+       "holds": 9,
+       "neither": 5
+      },
+      "elsewhere": {
+       "neither": 2,
+       "holds": 1
+      }
+     }
+    },
+    "90 to 135": {
+     "lights": 109,
+     "flies": 13,
+     "push_form": {
+      "at the site": {
+       "count": 64,
+       "n": 109,
+       "flies": 13,
+       "share": 0.5871559633027523,
+       "interval": [
+        0.3677383367139959,
+        0.7655325361512791
+       ]
+      },
+      "at the start": {
+       "count": 2,
+       "n": 109,
+       "flies": 13,
+       "share": 0.01834862385321101,
+       "interval": [
+        0.0,
+        0.059420792079207904
+       ]
+      },
+      "at the site within the bound": {
+       "count": 36,
+       "n": 109,
+       "flies": 13,
+       "share": 0.3302752293577982,
+       "interval": [
+        0.1794736842105263,
+        0.46847550675675675
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 29,
+       "n": 85,
+       "flies": 13,
+       "share": 0.3411764705882353,
+       "interval": [
+        0.226625,
+        0.4616438356164383
+       ]
+      },
+      "holds": {
+       "count": 4,
+       "n": 85,
+       "flies": 13,
+       "share": 0.047058823529411764,
+       "interval": [
+        0.011761285909712722,
+        0.09859154929577464
+       ]
+      },
+      "neither": {
+       "count": 52,
+       "n": 85,
+       "flies": 13,
+       "share": 0.611764705882353,
+       "interval": [
+        0.46907407407407403,
+        0.7260346070656092
+       ]
+      },
+      "held where it landed, inside neither": 9,
+      "return unreadable": 24,
+      "between, not antipodal": {
+       "count": 18,
+       "n": 109,
+       "flies": 13,
+       "share": 0.1651376146788991,
+       "interval": [
+        0.09856578495362418,
+        0.24138878363016295
+       ]
+      },
+      "band by point, not antipodal": 18,
+      "band by interval, not antipodal": 5,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "unreadable": {
+       "neither": 8,
+       "returns": 12
+      },
+      "at the site": {
+       "neither": 38,
+       "returns": 9,
+       "holds": 3
+      },
+      "between": {
+       "neither": 5,
+       "returns": 7,
+       "holds": 1
+      },
+      "at the start": {
+       "returns": 1,
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 64,
+       "n": 84,
+       "flies": 12,
+       "share": 0.7619047619047619,
+       "interval": [
+        0.6060499359795135,
+        0.8763202188091731
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 2,
+       "n": 84,
+       "flies": 12,
+       "share": 0.023809523809523808,
+       "interval": [
+        0.0,
+        0.08574534161490681
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 64,
+       "n": 109,
+       "flies": 13,
+       "share": 0.5871559633027523,
+       "interval": [
+        0.3677383367139959,
+        0.7655325361512791
+       ]
+      },
+      "unreadable landings": {
+       "count": 25,
+       "n": 109,
+       "share": 0.22935779816513763
+      }
+     },
+     "landscape": {
+      "moved lights": 82,
+      "returns": {
+       "count": 42,
+       "n": 63,
+       "flies": 12,
+       "share": 0.6666666666666666,
+       "interval": [
+        0.5416495901639344,
+        0.788508064516129
+       ]
+      },
+      "holds": {
+       "count": 18,
+       "n": 63,
+       "flies": 12,
+       "share": 0.2857142857142857,
+       "interval": [
+        0.1875,
+        0.4
+       ]
+      },
+      "neither": {
+       "count": 3,
+       "n": 63,
+       "flies": 12,
+       "share": 0.047619047619047616,
+       "interval": [
+        0.0,
+        0.0869755911517925
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 19,
+      "between, not antipodal": {
+       "count": 18,
+       "n": 109,
+       "flies": 13,
+       "share": 0.1651376146788991,
+       "interval": [
+        0.09856578495362418,
+        0.24138878363016295
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 2,
+       "returns": 2,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "holds": 18,
+       "returns": 29,
+       "neither": 3
+      },
+      "between": {
+       "returns": 13
+      }
+     }
+    }
+   }
+  },
+  "control, no CsChrimson": {
+   "lights": 400,
+   "flies": 10,
+   "landing_readable": 333,
+   "landing_unreadable": 67,
+   "landing_not_first_clean": 138,
+   "confirmed": 318,
+   "amp_ratio_quartiles": [
+    0.9182682450580132,
+    1.0139578210105544,
+    1.1277576625785064
+   ],
+   "classed": 235,
+   "nearer_than_45": 100,
+   "site_within_half_wedge_of_code": 374,
+   "nonflight_any": 7,
+   "settle_s_quartiles": [
+    0.0,
+    0.48999999999955435,
+    2.09999999999809
+   ],
+   "settle_later_than_2s": 96,
+   "settle_none": 57,
+   "landing_classes": {
+    "at the site": 4,
+    "at the start": 105,
+    "between": 45,
+    "elsewhere": 47,
+    "unreadable": 34
+   },
+   "antipodal_pairs": {
+    "elsewhere / at the start": 14,
+    "at the start / elsewhere": 9,
+    "between / elsewhere": 3,
+    "elsewhere / between": 2,
+    "at the site / at the site": 1
+   },
+   "cells": {
+    "135 to 180": {
+     "lights": 81,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 2,
+       "n": 81,
+       "flies": 10,
+       "share": 0.024691358024691357,
+       "interval": [
+        0.0,
+        0.06578947368421052
+       ]
+      },
+      "at the start": {
+       "count": 23,
+       "n": 81,
+       "flies": 10,
+       "share": 0.2839506172839506,
+       "interval": [
+        0.17907892046616233,
+        0.38461538461538464
+       ]
+      },
+      "at the site within the bound": {
+       "count": 0,
+       "n": 81,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 50,
+       "n": 69,
+       "flies": 10,
+       "share": 0.7246376811594203,
+       "interval": [
+        0.6197144825474586,
+        0.8500462962962962
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 69,
+       "flies": 10,
+       "share": 0.043478260869565216,
+       "interval": [
+        0.0,
+        0.0781455592105263
+       ]
+      },
+      "neither": {
+       "count": 16,
+       "n": 69,
+       "flies": 10,
+       "share": 0.2318840579710145,
+       "interval": [
+        0.11475409836065574,
+        0.35941840277777776
+       ]
+      },
+      "held where it landed, inside neither": 6,
+      "return unreadable": 12,
+      "between, not antipodal": {
+       "count": 7,
+       "n": 43,
+       "flies": 10,
+       "share": 0.16279069767441862,
+       "interval": [
+        0.10526315789473684,
+        0.20833333333333334
+       ]
+      },
+      "band by point, not antipodal": 7,
+      "band by interval, not antipodal": 1,
+      "antipodal lights reported apart": 38
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the start": {
+       "returns": 18,
+       "neither": 3
+      },
+      "elsewhere": {
+       "returns": 4
+      },
+      "antipodal": {
+       "returns": 21,
+       "holds": 2,
+       "neither": 7
+      },
+      "between": {
+       "neither": 4,
+       "returns": 3
+      },
+      "unreadable": {
+       "returns": 4,
+       "holds": 1,
+       "neither": 1
+      },
+      "at the site": {
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 2,
+       "n": 64,
+       "flies": 10,
+       "share": 0.03125,
+       "interval": [
+        0.0,
+        0.08333333333333333
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 23,
+       "n": 64,
+       "flies": 10,
+       "share": 0.359375,
+       "interval": [
+        0.24436781609195402,
+        0.44740215924426446
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 2,
+       "n": 81,
+       "flies": 10,
+       "share": 0.024691358024691357,
+       "interval": [
+        0.0,
+        0.06578947368421052
+       ]
+      },
+      "unreadable landings": {
+       "count": 17,
+       "n": 81,
+       "share": 0.20987654320987653
+      }
+     },
+     "landscape": {
+      "moved lights": 41,
+      "returns": {
+       "count": 29,
+       "n": 35,
+       "flies": 10,
+       "share": 0.8285714285714286,
+       "interval": [
+        0.6855714285714286,
+        0.9393939393939394
+       ]
+      },
+      "holds": {
+       "count": 2,
+       "n": 35,
+       "flies": 10,
+       "share": 0.05714285714285714,
+       "interval": [
+        0.0,
+        0.11904761904761904
+       ]
+      },
+      "neither": {
+       "count": 4,
+       "n": 35,
+       "flies": 10,
+       "share": 0.11428571428571428,
+       "interval": [
+        0.0,
+        0.2777777777777778
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 6,
+      "between, not antipodal": {
+       "count": 7,
+       "n": 43,
+       "flies": 10,
+       "share": 0.16279069767441862,
+       "interval": [
+        0.10526315789473684,
+        0.20833333333333334
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 23,
+       "returns": 20,
+       "holds": 0,
+       "neither": 1,
+       "return unreadable": 2
+      }
+     },
+     "return_by_landing_class": {
+      "elsewhere": {
+       "returns": 4
+      },
+      "antipodal": {
+       "returns": 18,
+       "holds": 2,
+       "neither": 3
+      },
+      "between": {
+       "returns": 7
+      },
+      "at the site": {
+       "neither": 1
+      }
+     }
+    },
+    "45 to 90": {
+     "lights": 71,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 2,
+       "n": 71,
+       "flies": 10,
+       "share": 0.028169014084507043,
+       "interval": [
+        0.0,
+        0.08955223880597014
+       ]
+      },
+      "at the start": {
+       "count": 19,
+       "n": 71,
+       "flies": 10,
+       "share": 0.2676056338028169,
+       "interval": [
+        0.1966813274690124,
+        0.35001623376623375
+       ]
+      },
+      "at the site within the bound": {
+       "count": 9,
+       "n": 71,
+       "flies": 10,
+       "share": 0.1267605633802817,
+       "interval": [
+        0.04543758480325645,
+        0.2055011959121548
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 46,
+       "n": 62,
+       "flies": 10,
+       "share": 0.7419354838709677,
+       "interval": [
+        0.6181439393939394,
+        0.8461538461538461
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 62,
+       "flies": 10,
+       "share": 0.04838709677419355,
+       "interval": [
+        0.0,
+        0.1038961038961039
+       ]
+      },
+      "neither": {
+       "count": 13,
+       "n": 62,
+       "flies": 10,
+       "share": 0.20967741935483872,
+       "interval": [
+        0.11107723577235772,
+        0.36
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 9,
+      "between, not antipodal": {
+       "count": 20,
+       "n": 71,
+       "flies": 10,
+       "share": 0.28169014084507044,
+       "interval": [
+        0.2,
+        0.3857488479262673
+       ]
+      },
+      "band by point, not antipodal": 20,
+      "band by interval, not antipodal": 2,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "elsewhere": {
+       "neither": 10,
+       "holds": 2,
+       "returns": 11
+      },
+      "between": {
+       "returns": 17,
+       "neither": 2,
+       "holds": 1
+      },
+      "at the start": {
+       "returns": 15
+      },
+      "unreadable": {
+       "returns": 3,
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 2,
+       "n": 66,
+       "flies": 10,
+       "share": 0.030303030303030304,
+       "interval": [
+        0.0,
+        0.09685483870967734
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 19,
+       "n": 66,
+       "flies": 10,
+       "share": 0.2878787878787879,
+       "interval": [
+        0.21516726943942135,
+        0.3676664086687307
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 2,
+       "n": 71,
+       "flies": 10,
+       "share": 0.028169014084507043,
+       "interval": [
+        0.0,
+        0.08955223880597014
+       ]
+      },
+      "unreadable landings": {
+       "count": 5,
+       "n": 71,
+       "share": 0.07042253521126761
+      }
+     },
+     "landscape": {
+      "moved lights": 47,
+      "returns": {
+       "count": 34,
+       "n": 43,
+       "flies": 10,
+       "share": 0.7906976744186046,
+       "interval": [
+        0.6111111111111112,
+        0.930272198731501
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 43,
+       "flies": 10,
+       "share": 0.06976744186046512,
+       "interval": [
+        0.0,
+        0.15911363636363635
+       ]
+      },
+      "neither": {
+       "count": 6,
+       "n": 43,
+       "flies": 10,
+       "share": 0.13953488372093023,
+       "interval": [
+        0.06246811224489796,
+        0.23687343358395985
+       ]
+      },
+      "held where it landed, inside neither": 5,
+      "return unreadable": 4,
+      "between, not antipodal": {
+       "count": 20,
+       "n": 71,
+       "flies": 10,
+       "share": 0.28169014084507044,
+       "interval": [
+        0.2,
+        0.3857488479262673
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 19,
+       "returns": 15,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 4
+      }
+     },
+     "return_by_landing_class": {
+      "elsewhere": {
+       "returns": 16,
+       "neither": 6,
+       "holds": 1
+      },
+      "between": {
+       "returns": 18,
+       "holds": 2
+      }
+     }
+    },
+    "90 to 135": {
+     "lights": 83,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 1,
+       "n": 83,
+       "flies": 10,
+       "share": 0.012048192771084338,
+       "interval": [
+        0.0,
+        0.038474025974025966
+       ]
+      },
+      "at the start": {
+       "count": 40,
+       "n": 83,
+       "flies": 10,
+       "share": 0.4819277108433735,
+       "interval": [
+        0.3804066716641679,
+        0.6098246951219511
+       ]
+      },
+      "at the site within the bound": {
+       "count": 1,
+       "n": 83,
+       "flies": 10,
+       "share": 0.012048192771084338,
+       "interval": [
+        0.0,
+        0.038461538461538464
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 55,
+       "n": 74,
+       "flies": 10,
+       "share": 0.7432432432432432,
+       "interval": [
+        0.6190476190476191,
+        0.8636363636363636
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 74,
+       "flies": 10,
+       "share": 0.013513513513513514,
+       "interval": [
+        0.0,
+        0.043478260869565216
+       ]
+      },
+      "neither": {
+       "count": 18,
+       "n": 74,
+       "flies": 10,
+       "share": 0.24324324324324326,
+       "interval": [
+        0.1111111111111111,
+        0.37504058441558435
+       ]
+      },
+      "held where it landed, inside neither": 6,
+      "return unreadable": 9,
+      "between, not antipodal": {
+       "count": 15,
+       "n": 83,
+       "flies": 10,
+       "share": 0.18072289156626506,
+       "interval": [
+        0.10805692055692057,
+        0.24390243902439024
+       ]
+      },
+      "band by point, not antipodal": 15,
+      "band by interval, not antipodal": 7,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the start": {
+       "returns": 33,
+       "neither": 3
+      },
+      "unreadable": {
+       "returns": 7,
+       "neither": 4
+      },
+      "elsewhere": {
+       "neither": 6,
+       "returns": 9
+      },
+      "between": {
+       "neither": 5,
+       "returns": 6
+      },
+      "at the site": {
+       "holds": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 1,
+       "n": 71,
+       "flies": 10,
+       "share": 0.014084507042253521,
+       "interval": [
+        0.0,
+        0.045472027972027956
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 40,
+       "n": 71,
+       "flies": 10,
+       "share": 0.5633802816901409,
+       "interval": [
+        0.465729307350955,
+        0.6923387096774193
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 1,
+       "n": 83,
+       "flies": 10,
+       "share": 0.012048192771084338,
+       "interval": [
+        0.0,
+        0.038474025974025966
+       ]
+      },
+      "unreadable landings": {
+       "count": 12,
+       "n": 83,
+       "share": 0.14457831325301204
+      }
+     },
+     "landscape": {
+      "moved lights": 31,
+      "returns": {
+       "count": 23,
+       "n": 27,
+       "flies": 8,
+       "share": 0.8518518518518519,
+       "interval": [
+        0.7186383928571428,
+        0.9655172413793104
+       ]
+      },
+      "holds": {
+       "count": 0,
+       "n": 27,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "neither": {
+       "count": 4,
+       "n": 27,
+       "flies": 8,
+       "share": 0.14814814814814814,
+       "interval": [
+        0.03571428571428571,
+        0.2903225806451613
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 4,
+      "between, not antipodal": {
+       "count": 15,
+       "n": 83,
+       "flies": 10,
+       "share": 0.18072289156626506,
+       "interval": [
+        0.10805692055692057,
+        0.24390243902439024
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 40,
+       "returns": 35,
+       "holds": 0,
+       "neither": 1,
+       "return unreadable": 4
+      }
+     },
+     "return_by_landing_class": {
+      "elsewhere": {
+       "returns": 12,
+       "neither": 3
+      },
+      "between": {
+       "returns": 10,
+       "neither": 1
+      },
+      "at the site": {
+       "returns": 1
+      }
+     }
+    }
+   }
+  },
+  "two-site power": {
+   "lights": 734,
+   "flies": 11,
+   "landing_readable": 350,
+   "landing_unreadable": 384,
+   "landing_not_first_clean": 171,
+   "confirmed": 338,
+   "amp_ratio_quartiles": [
+    0.792365767002635,
+    0.8842429554919168,
+    1.0048344807343814
+   ],
+   "classed": 633,
+   "nearer_than_45": 0,
+   "site_within_half_wedge_of_code": 616,
+   "nonflight_any": 285,
+   "settle_s_quartiles": [
+    0.7788597094488452,
+    3.1154399834132795,
+    5.516888921389942
+   ],
+   "settle_later_than_2s": 281,
+   "settle_none": 263,
+   "landing_classes": {
+    "at the site": 113,
+    "at the start": 51,
+    "between": 64,
+    "elsewhere": 74,
+    "unreadable": 331
+   },
+   "antipodal_pairs": {
+    "at the site / at the site": 42,
+    "at the start / elsewhere": 15,
+    "elsewhere / at the start": 12,
+    "elsewhere / between": 18,
+    "at the site / between": 1,
+    "between / elsewhere": 10,
+    "at the site / elsewhere": 1,
+    "between / at the site": 1,
+    "elsewhere / at the site": 2
+   },
+   "cells": {
+    "135 to 180": {
+     "lights": 296,
+     "flies": 11,
+     "push_form": {
+      "at the site": {
+       "count": 54,
+       "n": 296,
+       "flies": 11,
+       "share": 0.18243243243243243,
+       "interval": [
+        0.12852102679363578,
+        0.23646640826873383
+       ]
+      },
+      "at the start": {
+       "count": 3,
+       "n": 296,
+       "flies": 11,
+       "share": 0.010135135135135136,
+       "interval": [
+        0.0,
+        0.025094134544466438
+       ]
+      },
+      "at the site within the bound": {
+       "count": 30,
+       "n": 296,
+       "flies": 11,
+       "share": 0.10135135135135136,
+       "interval": [
+        0.06172240201366415,
+        0.13922761653155757
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 81,
+       "n": 187,
+       "flies": 11,
+       "share": 0.43315508021390375,
+       "interval": [
+        0.27949604743083,
+        0.561238821371245
+       ]
+      },
+      "holds": {
+       "count": 11,
+       "n": 187,
+       "flies": 11,
+       "share": 0.058823529411764705,
+       "interval": [
+        0.022098431914202143,
+        0.08808671136848521
+       ]
+      },
+      "neither": {
+       "count": 95,
+       "n": 187,
+       "flies": 11,
+       "share": 0.5080213903743316,
+       "interval": [
+        0.3824240838749925,
+        0.6667630057803468
+       ]
+      },
+      "held where it landed, inside neither": 12,
+      "return unreadable": 109,
+      "between, not antipodal": {
+       "count": 5,
+       "n": 49,
+       "flies": 9,
+       "share": 0.10204081632653061,
+       "interval": [
+        0.0,
+        0.18181818181818182
+       ]
+      },
+      "band by point, not antipodal": 5,
+      "band by interval, not antipodal": 1,
+      "antipodal lights reported apart": 247
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 79,
+       "holds": 9,
+       "returns": 67
+      },
+      "at the site": {
+       "neither": 7,
+       "returns": 2,
+       "holds": 1
+      },
+      "at the start": {
+       "returns": 3
+      },
+      "unreadable": {
+       "returns": 7,
+       "neither": 5,
+       "holds": 1
+      },
+      "elsewhere": {
+       "returns": 1,
+       "neither": 1
+      },
+      "between": {
+       "neither": 3,
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 54,
+       "n": 125,
+       "flies": 11,
+       "share": 0.432,
+       "interval": [
+        0.3445378151260504,
+        0.510031954887218
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 3,
+       "n": 125,
+       "flies": 11,
+       "share": 0.024,
+       "interval": [
+        0.0,
+        0.060981831757093076
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 54,
+       "n": 296,
+       "flies": 11,
+       "share": 0.18243243243243243,
+       "interval": [
+        0.12852102679363578,
+        0.23646640826873383
+       ]
+      },
+      "unreadable landings": {
+       "count": 171,
+       "n": 296,
+       "share": 0.5777027027027027
+      }
+     },
+     "landscape": {
+      "moved lights": 122,
+      "returns": {
+       "count": 56,
+       "n": 85,
+       "flies": 11,
+       "share": 0.6588235294117647,
+       "interval": [
+        0.477183014354067,
+        0.8193214965123652
+       ]
+      },
+      "holds": {
+       "count": 21,
+       "n": 85,
+       "flies": 11,
+       "share": 0.24705882352941178,
+       "interval": [
+        0.10906633906633906,
+        0.40541878512175544
+       ]
+      },
+      "neither": {
+       "count": 8,
+       "n": 85,
+       "flies": 11,
+       "share": 0.09411764705882353,
+       "interval": [
+        0.022204301075268818,
+        0.22810612597066432
+       ]
+      },
+      "held where it landed, inside neither": 6,
+      "return unreadable": 37,
+      "between, not antipodal": {
+       "count": 5,
+       "n": 49,
+       "flies": 9,
+       "share": 0.10204081632653061,
+       "interval": [
+        0.0,
+        0.18181818181818182
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 3,
+       "returns": 3,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 8,
+       "holds": 2
+      },
+      "antipodal": {
+       "returns": 43,
+       "holds": 18,
+       "neither": 8
+      },
+      "elsewhere": {
+       "returns": 1,
+       "holds": 1
+      },
+      "between": {
+       "returns": 4
+      }
+     }
+    },
+    "135 to 180 | 6 to below 8": {
+     "lights": 90,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 15,
+       "n": 90,
+       "flies": 10,
+       "share": 0.16666666666666666,
+       "interval": [
+        0.07775641025641025,
+        0.3043662490788504
+       ]
+      },
+      "at the start": {
+       "count": 1,
+       "n": 90,
+       "flies": 10,
+       "share": 0.011111111111111112,
+       "interval": [
+        0.0,
+        0.03731343283582089
+       ]
+      },
+      "at the site within the bound": {
+       "count": 8,
+       "n": 90,
+       "flies": 10,
+       "share": 0.08888888888888889,
+       "interval": [
+        0.030303030303030304,
+        0.18058712121212117
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 12,
+       "n": 48,
+       "flies": 7,
+       "share": 0.25,
+       "interval": [
+        0.16666666666666666,
+        0.35718864468864464
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 48,
+       "flies": 7,
+       "share": 0.0625,
+       "interval": [
+        0.0,
+        0.13463983050847456
+       ]
+      },
+      "neither": {
+       "count": 33,
+       "n": 48,
+       "flies": 7,
+       "share": 0.6875,
+       "interval": [
+        0.6045348837209302,
+        0.7560975609756098
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 42,
+      "between, not antipodal": {
+       "count": 2,
+       "n": 14,
+       "flies": 5,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.36363636363636365
+       ]
+      },
+      "band by point, not antipodal": 2,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 76
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 30,
+       "holds": 3,
+       "returns": 11
+      },
+      "at the site": {
+       "neither": 1
+      },
+      "at the start": {
+       "returns": 1
+      },
+      "between": {
+       "neither": 1
+      },
+      "unreadable": {
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 15,
+       "n": 30,
+       "flies": 7,
+       "share": 0.5,
+       "interval": [
+        0.30434782608695654,
+        0.6666666666666666
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 1,
+       "n": 30,
+       "flies": 7,
+       "share": 0.03333333333333333,
+       "interval": [
+        0.0,
+        0.1
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 15,
+       "n": 90,
+       "flies": 10,
+       "share": 0.16666666666666666,
+       "interval": [
+        0.07775641025641025,
+        0.3043662490788504
+       ]
+      },
+      "unreadable landings": {
+       "count": 60,
+       "n": 90,
+       "share": 0.6666666666666666
+      }
+     },
+     "landscape": {
+      "moved lights": 29,
+      "returns": {
+       "count": 9,
+       "n": 15,
+       "flies": 6,
+       "share": 0.6,
+       "interval": [
+        0.3076923076923077,
+        0.9166666666666666
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 15,
+       "flies": 6,
+       "share": 0.2,
+       "interval": [
+        0.0,
+        0.3888888888888889
+       ]
+      },
+      "neither": {
+       "count": 3,
+       "n": 15,
+       "flies": 6,
+       "share": 0.2,
+       "interval": [
+        0.0,
+        0.6
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 14,
+      "between, not antipodal": {
+       "count": 2,
+       "n": 14,
+       "flies": 5,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.36363636363636365
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 1,
+       "returns": 1,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 1
+      },
+      "antipodal": {
+       "returns": 7,
+       "holds": 3,
+       "neither": 3
+      },
+      "between": {
+       "returns": 1
+      }
+     }
+    },
+    "135 to 180 | 8 and above": {
+     "lights": 122,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 19,
+       "n": 122,
+       "flies": 10,
+       "share": 0.1557377049180328,
+       "interval": [
+        0.041956995100707675,
+        0.2964409722222221
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 122,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 12,
+       "n": 122,
+       "flies": 10,
+       "share": 0.09836065573770492,
+       "interval": [
+        0.018622247317899493,
+        0.20184751261715925
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 52,
+       "n": 87,
+       "flies": 10,
+       "share": 0.5977011494252874,
+       "interval": [
+        0.3332417582417582,
+        0.802861421401975
+       ]
+      },
+      "holds": {
+       "count": 5,
+       "n": 87,
+       "flies": 10,
+       "share": 0.05747126436781609,
+       "interval": [
+        0.0,
+        0.13047579983593105
+       ]
+      },
+      "neither": {
+       "count": 30,
+       "n": 87,
+       "flies": 10,
+       "share": 0.3448275862068966,
+       "interval": [
+        0.18181818181818182,
+        0.5532505910165484
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 35,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 14,
+       "flies": 6,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 108
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "returns": 46,
+       "neither": 26,
+       "holds": 5
+      },
+      "unreadable": {
+       "returns": 3,
+       "neither": 2
+      },
+      "at the site": {
+       "returns": 2,
+       "neither": 1
+      },
+      "elsewhere": {
+       "returns": 1,
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 19,
+       "n": 56,
+       "flies": 10,
+       "share": 0.3392857142857143,
+       "interval": [
+        0.11994117647058823,
+        0.5429220779220778
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 56,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 19,
+       "n": 122,
+       "flies": 10,
+       "share": 0.1557377049180328,
+       "interval": [
+        0.041956995100707675,
+        0.2964409722222221
+       ]
+      },
+      "unreadable landings": {
+       "count": 66,
+       "n": 122,
+       "share": 0.5409836065573771
+      }
+     },
+     "landscape": {
+      "moved lights": 56,
+      "returns": {
+       "count": 32,
+       "n": 43,
+       "flies": 9,
+       "share": 0.7441860465116279,
+       "interval": [
+        0.491156670746634,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 10,
+       "n": 43,
+       "flies": 9,
+       "share": 0.23255813953488372,
+       "interval": [
+        0.0,
+        0.4864864864864865
+       ]
+      },
+      "neither": {
+       "count": 1,
+       "n": 43,
+       "flies": 9,
+       "share": 0.023255813953488372,
+       "interval": [
+        0.0,
+        0.09096194503171243
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 13,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 14,
+       "flies": 6,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "antipodal": {
+       "returns": 28,
+       "neither": 1,
+       "holds": 9
+      },
+      "at the site": {
+       "returns": 3
+      },
+      "elsewhere": {
+       "returns": 1,
+       "holds": 1
+      }
+     }
+    },
+    "135 to 180 | below 6": {
+     "lights": 84,
+     "flies": 7,
+     "push_form": {
+      "at the site": {
+       "count": 20,
+       "n": 84,
+       "flies": 7,
+       "share": 0.23809523809523808,
+       "interval": [
+        0.11955227743271223,
+        0.5003205128205125
+       ]
+      },
+      "at the start": {
+       "count": 2,
+       "n": 84,
+       "flies": 7,
+       "share": 0.023809523809523808,
+       "interval": [
+        0.0,
+        0.057699275362318836
+       ]
+      },
+      "at the site within the bound": {
+       "count": 10,
+       "n": 84,
+       "flies": 7,
+       "share": 0.11904761904761904,
+       "interval": [
+        0.04476782752902156,
+        0.2957604895104892
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 17,
+       "n": 52,
+       "flies": 7,
+       "share": 0.3269230769230769,
+       "interval": [
+        0.0,
+        0.5063291139240507
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 52,
+       "flies": 7,
+       "share": 0.057692307692307696,
+       "interval": [
+        0.0,
+        0.13795498084291186
+       ]
+      },
+      "neither": {
+       "count": 32,
+       "n": 52,
+       "flies": 7,
+       "share": 0.6153846153846154,
+       "interval": [
+        0.45614035087719296,
+        0.9697192513368984
+       ]
+      },
+      "held where it landed, inside neither": 8,
+      "return unreadable": 32,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 21,
+       "flies": 4,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.16363636363636364
+       ]
+      },
+      "band by point, not antipodal": 3,
+      "band by interval, not antipodal": 1,
+      "antipodal lights reported apart": 63
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 5,
+       "holds": 1
+      },
+      "antipodal": {
+       "neither": 23,
+       "holds": 1,
+       "returns": 10
+      },
+      "unreadable": {
+       "neither": 2,
+       "returns": 4,
+       "holds": 1
+      },
+      "at the start": {
+       "returns": 2
+      },
+      "between": {
+       "neither": 2,
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 20,
+       "n": 39,
+       "flies": 7,
+       "share": 0.5128205128205128,
+       "interval": [
+        0.29411764705882354,
+        0.8
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 2,
+       "n": 39,
+       "flies": 7,
+       "share": 0.05128205128205128,
+       "interval": [
+        0.0,
+        0.11538461538461539
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 20,
+       "n": 84,
+       "flies": 7,
+       "share": 0.23809523809523808,
+       "interval": [
+        0.11955227743271223,
+        0.5003205128205125
+       ]
+      },
+      "unreadable landings": {
+       "count": 45,
+       "n": 84,
+       "share": 0.5357142857142857
+      }
+     },
+     "landscape": {
+      "moved lights": 37,
+      "returns": {
+       "count": 15,
+       "n": 27,
+       "flies": 6,
+       "share": 0.5555555555555556,
+       "interval": [
+        0.11764705882352941,
+        0.7777777777777778
+       ]
+      },
+      "holds": {
+       "count": 8,
+       "n": 27,
+       "flies": 6,
+       "share": 0.2962962962962963,
+       "interval": [
+        0.11904761904761904,
+        0.5882352941176471
+       ]
+      },
+      "neither": {
+       "count": 4,
+       "n": 27,
+       "flies": 6,
+       "share": 0.14814814814814814,
+       "interval": [
+        0.032165898617511526,
+        0.35
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 10,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 21,
+       "flies": 4,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.16363636363636364
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 2,
+       "returns": 2,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "holds": 2,
+       "returns": 4
+      },
+      "antipodal": {
+       "returns": 8,
+       "holds": 6,
+       "neither": 4
+      },
+      "between": {
+       "returns": 3
+      }
+     }
+    },
+    "45 to 90": {
+     "lights": 94,
+     "flies": 9,
+     "push_form": {
+      "at the site": {
+       "count": 32,
+       "n": 94,
+       "flies": 9,
+       "share": 0.3404255319148936,
+       "interval": [
+        0.24429997086247088,
+        0.48725490196078425
+       ]
+      },
+      "at the start": {
+       "count": 7,
+       "n": 94,
+       "flies": 9,
+       "share": 0.07446808510638298,
+       "interval": [
+        0.0,
+        0.1250395569620253
+       ]
+      },
+      "at the site within the bound": {
+       "count": 33,
+       "n": 94,
+       "flies": 9,
+       "share": 0.35106382978723405,
+       "interval": [
+        0.22220464135021095,
+        0.5423728813559322
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 32,
+       "n": 57,
+       "flies": 7,
+       "share": 0.5614035087719298,
+       "interval": [
+        0.3233359133126935,
+        0.72731124807396
+       ]
+      },
+      "holds": {
+       "count": 8,
+       "n": 57,
+       "flies": 7,
+       "share": 0.14035087719298245,
+       "interval": [
+        0.07864617757215245,
+        0.25806451612903225
+       ]
+      },
+      "neither": {
+       "count": 17,
+       "n": 57,
+       "flies": 7,
+       "share": 0.2982456140350877,
+       "interval": [
+        0.17391304347826086,
+        0.4559259720837487
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 37,
+      "between, not antipodal": {
+       "count": 18,
+       "n": 94,
+       "flies": 9,
+       "share": 0.19148936170212766,
+       "interval": [
+        0.05660377358490566,
+        0.2824427480916031
+       ]
+      },
+      "band by point, not antipodal": 18,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "unreadable": {
+       "returns": 8,
+       "neither": 9,
+       "holds": 1
+      },
+      "at the site": {
+       "returns": 6,
+       "holds": 7,
+       "neither": 6
+      },
+      "between": {
+       "returns": 11
+      },
+      "elsewhere": {
+       "neither": 2,
+       "returns": 2
+      },
+      "at the start": {
+       "returns": 5
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 32,
+       "n": 66,
+       "flies": 7,
+       "share": 0.48484848484848486,
+       "interval": [
+        0.33695652173913043,
+        0.6956521739130435
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 7,
+       "n": 66,
+       "flies": 7,
+       "share": 0.10606060606060606,
+       "interval": [
+        0.0,
+        0.16666666666666666
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 32,
+       "n": 94,
+       "flies": 9,
+       "share": 0.3404255319148936,
+       "interval": [
+        0.24429997086247088,
+        0.48725490196078425
+       ]
+      },
+      "unreadable landings": {
+       "count": 28,
+       "n": 94,
+       "share": 0.2978723404255319
+      }
+     },
+     "landscape": {
+      "moved lights": 59,
+      "returns": {
+       "count": 25,
+       "n": 34,
+       "flies": 6,
+       "share": 0.7352941176470589,
+       "interval": [
+        0.5714285714285714,
+        0.8205128205128205
+       ]
+      },
+      "holds": {
+       "count": 6,
+       "n": 34,
+       "flies": 6,
+       "share": 0.17647058823529413,
+       "interval": [
+        0.11538461538461539,
+        0.2631578947368421
+       ]
+      },
+      "neither": {
+       "count": 3,
+       "n": 34,
+       "flies": 6,
+       "share": 0.08823529411764706,
+       "interval": [
+        0.02564102564102564,
+        0.19047619047619047
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 25,
+      "between, not antipodal": {
+       "count": 18,
+       "n": 94,
+       "flies": 9,
+       "share": 0.19148936170212766,
+       "interval": [
+        0.05660377358490566,
+        0.2824427480916031
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 7,
+       "returns": 5,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 2
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 12,
+       "holds": 6,
+       "neither": 1
+      },
+      "between": {
+       "returns": 11
+      },
+      "elsewhere": {
+       "neither": 2,
+       "returns": 2
+      }
+     }
+    },
+    "45 to 90 | 6 to below 8": {
+     "lights": 17,
+     "flies": 5,
+     "push_form": {
+      "at the site": {
+       "count": 6,
+       "n": 17,
+       "flies": 5,
+       "share": 0.35294117647058826,
+       "interval": [
+        0.1111111111111111,
+        0.47619047619047616
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 17,
+       "flies": 5,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 6,
+       "n": 17,
+       "flies": 5,
+       "share": 0.35294117647058826,
+       "interval": [
+        0.1111111111111111,
+        0.4782608695652174
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 6,
+       "n": 10,
+       "flies": 4,
+       "share": 0.6,
+       "interval": [
+        0.2,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 10,
+       "flies": 4,
+       "share": 0.1,
+       "interval": [
+        0.0,
+        0.21428571428571427
+       ]
+      },
+      "neither": {
+       "count": 3,
+       "n": 10,
+       "flies": 4,
+       "share": 0.3,
+       "interval": [
+        0.0,
+        0.7
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 7,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 17,
+       "flies": 5,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "unreadable": {
+       "returns": 3,
+       "neither": 1
+      },
+      "at the site": {
+       "returns": 2,
+       "neither": 1,
+       "holds": 1
+      },
+      "elsewhere": {
+       "returns": 1,
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 6,
+       "n": 9,
+       "flies": 3,
+       "share": 0.6666666666666666,
+       "interval": [
+        0.5,
+        0.75
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 9,
+       "flies": 3,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 6,
+       "n": 17,
+       "flies": 5,
+       "share": 0.35294117647058826,
+       "interval": [
+        0.1111111111111111,
+        0.47619047619047616
+       ]
+      },
+      "unreadable landings": {
+       "count": 8,
+       "n": 17,
+       "share": 0.47058823529411764
+      }
+     },
+     "landscape": {
+      "moved lights": 9,
+      "returns": {
+       "count": 3,
+       "n": 6,
+       "flies": 3,
+       "share": 0.5,
+       "interval": [
+        0.0,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 6,
+       "flies": 3,
+       "share": 0.16666666666666666,
+       "interval": [
+        0.0,
+        0.3333333333333333
+       ]
+      },
+      "neither": {
+       "count": 2,
+       "n": 6,
+       "flies": 3,
+       "share": 0.3333333333333333,
+       "interval": [
+        0.0,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 3,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 17,
+       "flies": 5,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 2,
+       "neither": 1,
+       "holds": 1
+      },
+      "elsewhere": {
+       "returns": 1,
+       "neither": 1
+      }
+     }
+    },
+    "45 to 90 | 8 and above": {
+     "lights": 26,
+     "flies": 6,
+     "push_form": {
+      "at the site": {
+       "count": 11,
+       "n": 26,
+       "flies": 6,
+       "share": 0.4230769230769231,
+       "interval": [
+        0.1111111111111111,
+        0.5002906976744184
+       ]
+      },
+      "at the start": {
+       "count": 2,
+       "n": 26,
+       "flies": 6,
+       "share": 0.07692307692307693,
+       "interval": [
+        0.0,
+        0.09836065573770492
+       ]
+      },
+      "at the site within the bound": {
+       "count": 13,
+       "n": 26,
+       "flies": 6,
+       "share": 0.5,
+       "interval": [
+        0.125,
+        0.75
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 12,
+       "n": 18,
+       "flies": 3,
+       "share": 0.6666666666666666,
+       "interval": [
+        0.0,
+        0.7333333333333333
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 18,
+       "flies": 3,
+       "share": 0.05555555555555555,
+       "interval": [
+        0.0,
+        0.06666666666666667
+       ]
+      },
+      "neither": {
+       "count": 5,
+       "n": 18,
+       "flies": 3,
+       "share": 0.2777777777777778,
+       "interval": [
+        0.2,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 8,
+      "between, not antipodal": {
+       "count": 5,
+       "n": 26,
+       "flies": 6,
+       "share": 0.19230769230769232,
+       "interval": [
+        0.0,
+        0.3
+       ]
+      },
+      "band by point, not antipodal": 5,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "returns": 4
+      },
+      "elsewhere": {
+       "neither": 1
+      },
+      "unreadable": {
+       "neither": 2,
+       "returns": 2
+      },
+      "at the site": {
+       "neither": 2,
+       "returns": 4,
+       "holds": 1
+      },
+      "at the start": {
+       "returns": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 11,
+       "n": 21,
+       "flies": 4,
+       "share": 0.5238095238095238,
+       "interval": [
+        0.125,
+        0.6666666666666666
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 2,
+       "n": 21,
+       "flies": 4,
+       "share": 0.09523809523809523,
+       "interval": [
+        0.0,
+        0.12244897959183673
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 11,
+       "n": 26,
+       "flies": 6,
+       "share": 0.4230769230769231,
+       "interval": [
+        0.1111111111111111,
+        0.5002906976744184
+       ]
+      },
+      "unreadable landings": {
+       "count": 5,
+       "n": 26,
+       "share": 0.19230769230769232
+      }
+     },
+     "landscape": {
+      "moved lights": 19,
+      "returns": {
+       "count": 10,
+       "n": 12,
+       "flies": 2,
+       "share": 0.8333333333333334,
+       "interval": [
+        0.5,
+        0.9
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 12,
+       "flies": 2,
+       "share": 0.08333333333333333,
+       "interval": [
+        0.0,
+        0.1
+       ]
+      },
+      "neither": {
+       "count": 1,
+       "n": 12,
+       "flies": 2,
+       "share": 0.08333333333333333,
+       "interval": [
+        0.0,
+        0.5
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 7,
+      "between, not antipodal": {
+       "count": 5,
+       "n": 26,
+       "flies": 6,
+       "share": 0.19230769230769232,
+       "interval": [
+        0.0,
+        0.3
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 2,
+       "returns": 2,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 4
+      },
+      "elsewhere": {
+       "neither": 1
+      },
+      "at the site": {
+       "holds": 1,
+       "returns": 6
+      }
+     }
+    },
+    "45 to 90 | below 6": {
+     "lights": 51,
+     "flies": 4,
+     "push_form": {
+      "at the site": {
+       "count": 15,
+       "n": 51,
+       "flies": 4,
+       "share": 0.29411764705882354,
+       "interval": [
+        0.21212121212121213,
+        0.6666666666666666
+       ]
+      },
+      "at the start": {
+       "count": 5,
+       "n": 51,
+       "flies": 4,
+       "share": 0.09803921568627451,
+       "interval": [
+        0.0,
+        0.15151515151515152
+       ]
+      },
+      "at the site within the bound": {
+       "count": 14,
+       "n": 51,
+       "flies": 4,
+       "share": 0.27450980392156865,
+       "interval": [
+        0.18181818181818182,
+        0.6666666666666666
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 14,
+       "n": 29,
+       "flies": 3,
+       "share": 0.4827586206896552,
+       "interval": [
+        0.0,
+        0.75
+       ]
+      },
+      "holds": {
+       "count": 6,
+       "n": 29,
+       "flies": 3,
+       "share": 0.20689655172413793,
+       "interval": [
+        0.125,
+        0.5
+       ]
+      },
+      "neither": {
+       "count": 9,
+       "n": 29,
+       "flies": 3,
+       "share": 0.3103448275862069,
+       "interval": [
+        0.125,
+        0.5555555555555556
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 22,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 51,
+       "flies": 4,
+       "share": 0.2549019607843137,
+       "interval": [
+        0.0,
+        0.3402061855670103
+       ]
+      },
+      "band by point, not antipodal": 13,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "holds": 5,
+       "neither": 3
+      },
+      "unreadable": {
+       "neither": 6,
+       "returns": 3,
+       "holds": 1
+      },
+      "elsewhere": {
+       "returns": 1
+      },
+      "between": {
+       "returns": 7
+      },
+      "at the start": {
+       "returns": 3
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 15,
+       "n": 36,
+       "flies": 4,
+       "share": 0.4166666666666667,
+       "interval": [
+        0.2692307692307692,
+        0.875
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 5,
+       "n": 36,
+       "flies": 4,
+       "share": 0.1388888888888889,
+       "interval": [
+        0.0,
+        0.2
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 15,
+       "n": 51,
+       "flies": 4,
+       "share": 0.29411764705882354,
+       "interval": [
+        0.21212121212121213,
+        0.6666666666666666
+       ]
+      },
+      "unreadable landings": {
+       "count": 15,
+       "n": 51,
+       "share": 0.29411764705882354
+      }
+     },
+     "landscape": {
+      "moved lights": 31,
+      "returns": {
+       "count": 12,
+       "n": 16,
+       "flies": 3,
+       "share": 0.75,
+       "interval": [
+        0.6666666666666666,
+        0.8
+       ]
+      },
+      "holds": {
+       "count": 4,
+       "n": 16,
+       "flies": 3,
+       "share": 0.25,
+       "interval": [
+        0.2,
+        0.3333333333333333
+       ]
+      },
+      "neither": {
+       "count": 0,
+       "n": 16,
+       "flies": 3,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 15,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 51,
+       "flies": 4,
+       "share": 0.2549019607843137,
+       "interval": [
+        0.0,
+        0.3402061855670103
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 5,
+       "returns": 3,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 2
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 4,
+       "holds": 4
+      },
+      "elsewhere": {
+       "returns": 1
+      },
+      "between": {
+       "returns": 7
+      }
+     }
+    },
+    "90 to 135": {
+     "lights": 243,
+     "flies": 11,
+     "push_form": {
+      "at the site": {
+       "count": 44,
+       "n": 243,
+       "flies": 11,
+       "share": 0.18106995884773663,
+       "interval": [
+        0.09469441031941032,
+        0.28179446397678437
+       ]
+      },
+      "at the start": {
+       "count": 14,
+       "n": 243,
+       "flies": 11,
+       "share": 0.05761316872427984,
+       "interval": [
+        0.028300554311907047,
+        0.08612646427982182
+       ]
+      },
+      "at the site within the bound": {
+       "count": 46,
+       "n": 243,
+       "flies": 11,
+       "share": 0.18930041152263374,
+       "interval": [
+        0.0891186046511628,
+        0.31550867037017805
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 74,
+       "n": 157,
+       "flies": 11,
+       "share": 0.4713375796178344,
+       "interval": [
+        0.2916477272727273,
+        0.6439756608639587
+       ]
+      },
+      "holds": {
+       "count": 6,
+       "n": 157,
+       "flies": 11,
+       "share": 0.03821656050955414,
+       "interval": [
+        0.006576811346548189,
+        0.07752583979328165
+       ]
+      },
+      "neither": {
+       "count": 77,
+       "n": 157,
+       "flies": 11,
+       "share": 0.49044585987261147,
+       "interval": [
+        0.3384319526627219,
+        0.6600217391304348
+       ]
+      },
+      "held where it landed, inside neither": 4,
+      "return unreadable": 86,
+      "between, not antipodal": {
+       "count": 30,
+       "n": 243,
+       "flies": 11,
+       "share": 0.12345679012345678,
+       "interval": [
+        0.060963958365698304,
+        0.19262555886736213
+       ]
+      },
+      "band by point, not antipodal": 30,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "returns": 14,
+       "holds": 2,
+       "neither": 2
+      },
+      "at the site": {
+       "returns": 14,
+       "holds": 4,
+       "neither": 13
+      },
+      "unreadable": {
+       "returns": 35,
+       "neither": 46
+      },
+      "at the start": {
+       "returns": 10
+      },
+      "elsewhere": {
+       "neither": 16,
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 44,
+       "n": 111,
+       "flies": 11,
+       "share": 0.3963963963963964,
+       "interval": [
+        0.2675610625779996,
+        0.5113771645021645
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 14,
+       "n": 111,
+       "flies": 11,
+       "share": 0.12612612612612611,
+       "interval": [
+        0.06014661654135338,
+        0.2268405423576871
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 44,
+       "n": 243,
+       "flies": 11,
+       "share": 0.18106995884773663,
+       "interval": [
+        0.09469441031941032,
+        0.28179446397678437
+       ]
+      },
+      "unreadable landings": {
+       "count": 132,
+       "n": 243,
+       "share": 0.5432098765432098
+      }
+     },
+     "landscape": {
+      "moved lights": 97,
+      "returns": {
+       "count": 41,
+       "n": 66,
+       "flies": 10,
+       "share": 0.6212121212121212,
+       "interval": [
+        0.3275862068965517,
+        0.8353419972640219
+       ]
+      },
+      "holds": {
+       "count": 10,
+       "n": 66,
+       "flies": 10,
+       "share": 0.15151515151515152,
+       "interval": [
+        0.05744957709824333,
+        0.29411764705882354
+       ]
+      },
+      "neither": {
+       "count": 15,
+       "n": 66,
+       "flies": 10,
+       "share": 0.22727272727272727,
+       "interval": [
+        0.08771929824561403,
+        0.4110297590930561
+       ]
+      },
+      "held where it landed, inside neither": 6,
+      "return unreadable": 31,
+      "between, not antipodal": {
+       "count": 30,
+       "n": 243,
+       "flies": 11,
+       "share": 0.12345679012345678,
+       "interval": [
+        0.060963958365698304,
+        0.19262555886736213
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 14,
+       "returns": 10,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 4
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 16,
+       "holds": 2
+      },
+      "at the site": {
+       "returns": 21,
+       "neither": 4,
+       "holds": 6
+      },
+      "elsewhere": {
+       "neither": 11,
+       "returns": 4,
+       "holds": 2
+      }
+     }
+    },
+    "90 to 135 | 6 to below 8": {
+     "lights": 88,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 16,
+       "n": 88,
+       "flies": 10,
+       "share": 0.18181818181818182,
+       "interval": [
+        0.03999009900990099,
+        0.38638196480938414
+       ]
+      },
+      "at the start": {
+       "count": 7,
+       "n": 88,
+       "flies": 10,
+       "share": 0.07954545454545454,
+       "interval": [
+        0.034482758620689655,
+        0.1111111111111111
+       ]
+      },
+      "at the site within the bound": {
+       "count": 19,
+       "n": 88,
+       "flies": 10,
+       "share": 0.2159090909090909,
+       "interval": [
+        0.045454545454545456,
+        0.4592209355652373
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 45,
+       "n": 61,
+       "flies": 8,
+       "share": 0.7377049180327869,
+       "interval": [
+        0.37032163742690055,
+        0.8823685857321651
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 61,
+       "flies": 8,
+       "share": 0.01639344262295082,
+       "interval": [
+        0.0,
+        0.03896103896103896
+       ]
+      },
+      "neither": {
+       "count": 15,
+       "n": 61,
+       "flies": 8,
+       "share": 0.2459016393442623,
+       "interval": [
+        0.07865168539325842,
+        0.5947297297297296
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 27,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 88,
+       "flies": 10,
+       "share": 0.14772727272727273,
+       "interval": [
+        0.0,
+        0.2857522796352583
+       ]
+      },
+      "band by point, not antipodal": 13,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "returns": 9
+      },
+      "at the site": {
+       "returns": 10,
+       "holds": 1
+      },
+      "unreadable": {
+       "returns": 20,
+       "neither": 10
+      },
+      "at the start": {
+       "returns": 6
+      },
+      "elsewhere": {
+       "neither": 5
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 16,
+       "n": 42,
+       "flies": 8,
+       "share": 0.38095238095238093,
+       "interval": [
+        0.14285714285714285,
+        0.5510380014074595
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 7,
+       "n": 42,
+       "flies": 8,
+       "share": 0.16666666666666666,
+       "interval": [
+        0.044436274509803926,
+        0.37039682539682534
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 16,
+       "n": 88,
+       "flies": 10,
+       "share": 0.18181818181818182,
+       "interval": [
+        0.03999009900990099,
+        0.38638196480938414
+       ]
+      },
+      "unreadable landings": {
+       "count": 46,
+       "n": 88,
+       "share": 0.5227272727272727
+      }
+     },
+     "landscape": {
+      "moved lights": 35,
+      "returns": {
+       "count": 20,
+       "n": 25,
+       "flies": 6,
+       "share": 0.8,
+       "interval": [
+        0.2777777777777778,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 25,
+       "flies": 6,
+       "share": 0.04,
+       "interval": [
+        0.0,
+        0.25
+       ]
+      },
+      "neither": {
+       "count": 4,
+       "n": 25,
+       "flies": 6,
+       "share": 0.16,
+       "interval": [
+        0.0,
+        0.6666666666666666
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 10,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 88,
+       "flies": 10,
+       "share": 0.14772727272727273,
+       "interval": [
+        0.0,
+        0.2857522796352583
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 7,
+       "returns": 6,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 1
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 9
+      },
+      "at the site": {
+       "returns": 11
+      },
+      "elsewhere": {
+       "holds": 1,
+       "neither": 4
+      }
+     }
+    },
+    "90 to 135 | 8 and above": {
+     "lights": 73,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 9,
+       "n": 73,
+       "flies": 10,
+       "share": 0.1232876712328767,
+       "interval": [
+        0.0,
+        0.23076923076923078
+       ]
+      },
+      "at the start": {
+       "count": 1,
+       "n": 73,
+       "flies": 10,
+       "share": 0.0136986301369863,
+       "interval": [
+        0.0,
+        0.034785136501516684
+       ]
+      },
+      "at the site within the bound": {
+       "count": 8,
+       "n": 73,
+       "flies": 10,
+       "share": 0.1095890410958904,
+       "interval": [
+        0.0,
+        0.2
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 13,
+       "n": 55,
+       "flies": 8,
+       "share": 0.23636363636363636,
+       "interval": [
+        0.1551392572944297,
+        0.375
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 55,
+       "flies": 8,
+       "share": 0.05454545454545454,
+       "interval": [
+        0.0,
+        0.13333333333333333
+       ]
+      },
+      "neither": {
+       "count": 39,
+       "n": 55,
+       "flies": 8,
+       "share": 0.7090909090909091,
+       "interval": [
+        0.5665625,
+        0.8292812662169174
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 18,
+      "between, not antipodal": {
+       "count": 4,
+       "n": 73,
+       "flies": 10,
+       "share": 0.0547945205479452,
+       "interval": [
+        0.013157894736842105,
+        0.13954651162790696
+       ]
+      },
+      "band by point, not antipodal": 4,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "returns": 1,
+       "neither": 1
+      },
+      "unreadable": {
+       "neither": 25,
+       "returns": 9
+      },
+      "at the site": {
+       "neither": 4,
+       "returns": 2,
+       "holds": 3
+      },
+      "elsewhere": {
+       "neither": 9
+      },
+      "at the start": {
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 9,
+       "n": 26,
+       "flies": 6,
+       "share": 0.34615384615384615,
+       "interval": [
+        0.0,
+        0.5333928571428571
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 1,
+       "n": 26,
+       "flies": 6,
+       "share": 0.038461538461538464,
+       "interval": [
+        0.0,
+        0.07142857142857142
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 9,
+       "n": 73,
+       "flies": 10,
+       "share": 0.1232876712328767,
+       "interval": [
+        0.0,
+        0.23076923076923078
+       ]
+      },
+      "unreadable landings": {
+       "count": 47,
+       "n": 73,
+       "share": 0.6438356164383562
+      }
+     },
+     "landscape": {
+      "moved lights": 25,
+      "returns": {
+       "count": 10,
+       "n": 20,
+       "flies": 4,
+       "share": 0.5,
+       "interval": [
+        0.3333333333333333,
+        0.75
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 20,
+       "flies": 4,
+       "share": 0.15,
+       "interval": [
+        0.0,
+        0.2647058823529412
+       ]
+      },
+      "neither": {
+       "count": 7,
+       "n": 20,
+       "flies": 4,
+       "share": 0.35,
+       "interval": [
+        0.25,
+        0.4166666666666667
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 5,
+      "between, not antipodal": {
+       "count": 4,
+       "n": 73,
+       "flies": 10,
+       "share": 0.0547945205479452,
+       "interval": [
+        0.013157894736842105,
+        0.13954651162790696
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 1,
+       "returns": 1,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 2
+      },
+      "at the site": {
+       "returns": 5,
+       "neither": 2,
+       "holds": 2
+      },
+      "elsewhere": {
+       "neither": 5,
+       "returns": 3,
+       "holds": 1
+      }
+     }
+    },
+    "90 to 135 | below 6": {
+     "lights": 82,
+     "flies": 7,
+     "push_form": {
+      "at the site": {
+       "count": 19,
+       "n": 82,
+       "flies": 7,
+       "share": 0.23170731707317074,
+       "interval": [
+        0.07954545454545454,
+        0.4182111436950146
+       ]
+      },
+      "at the start": {
+       "count": 6,
+       "n": 82,
+       "flies": 7,
+       "share": 0.07317073170731707,
+       "interval": [
+        0.0,
+        0.12
+       ]
+      },
+      "at the site within the bound": {
+       "count": 19,
+       "n": 82,
+       "flies": 7,
+       "share": 0.23170731707317074,
+       "interval": [
+        0.08823529411764706,
+        0.42862637362637357
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 16,
+       "n": 41,
+       "flies": 7,
+       "share": 0.3902439024390244,
+       "interval": [
+        0.1998913043478261,
+        0.6001785714285712
+       ]
+      },
+      "holds": {
+       "count": 2,
+       "n": 41,
+       "flies": 7,
+       "share": 0.04878048780487805,
+       "interval": [
+        0.0,
+        0.13793103448275862
+       ]
+      },
+      "neither": {
+       "count": 23,
+       "n": 41,
+       "flies": 7,
+       "share": 0.5609756097560976,
+       "interval": [
+        0.34285714285714286,
+        0.75
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 41,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 82,
+       "flies": 7,
+       "share": 0.15853658536585366,
+       "interval": [
+        0.05316604995374653,
+        0.28169014084507044
+       ]
+      },
+      "band by point, not antipodal": 13,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "between": {
+       "returns": 4,
+       "holds": 2,
+       "neither": 1
+      },
+      "at the site": {
+       "returns": 2,
+       "neither": 9
+      },
+      "unreadable": {
+       "returns": 6,
+       "neither": 11
+      },
+      "elsewhere": {
+       "neither": 2,
+       "returns": 1
+      },
+      "at the start": {
+       "returns": 3
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 19,
+       "n": 43,
+       "flies": 7,
+       "share": 0.4418604651162791,
+       "interval": [
+        0.2,
+        0.6785714285714286
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 6,
+       "n": 43,
+       "flies": 7,
+       "share": 0.13953488372093023,
+       "interval": [
+        0.0,
+        0.25
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 19,
+       "n": 82,
+       "flies": 7,
+       "share": 0.23170731707317074,
+       "interval": [
+        0.07954545454545454,
+        0.4182111436950146
+       ]
+      },
+      "unreadable landings": {
+       "count": 39,
+       "n": 82,
+       "share": 0.47560975609756095
+      }
+     },
+     "landscape": {
+      "moved lights": 37,
+      "returns": {
+       "count": 11,
+       "n": 21,
+       "flies": 7,
+       "share": 0.5238095238095238,
+       "interval": [
+        0.2222222222222222,
+        0.7647058823529411
+       ]
+      },
+      "holds": {
+       "count": 6,
+       "n": 21,
+       "flies": 7,
+       "share": 0.2857142857142857,
+       "interval": [
+        0.1,
+        0.5
+       ]
+      },
+      "neither": {
+       "count": 4,
+       "n": 21,
+       "flies": 7,
+       "share": 0.19047619047619047,
+       "interval": [
+        0.058823529411764705,
+        0.35294117647058826
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 16,
+      "between, not antipodal": {
+       "count": 13,
+       "n": 82,
+       "flies": 7,
+       "share": 0.15853658536585366,
+       "interval": [
+        0.05316604995374653,
+        0.28169014084507044
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 6,
+       "returns": 3,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 3
+      }
+     },
+     "return_by_landing_class": {
+      "between": {
+       "returns": 5,
+       "holds": 2
+      },
+      "at the site": {
+       "returns": 5,
+       "holds": 4,
+       "neither": 2
+      },
+      "elsewhere": {
+       "neither": 2,
+       "returns": 1
+      }
+     }
+    }
+   },
+   "start_vs_ref_site_abs_quartiles": [
+    4.4659762943141175,
+    11.110680814104853,
+    24.250256450872797
+   ],
+   "start_more_than_33_75_from_ref_site": 66,
+   "start_unreadable": 101,
+   "kendall_tau_setting_vs_at_site": {
+    "135 to 180": {
+     "median": 0.01685499656158105,
+     "interval": [
+      -0.35859510708801945,
+      0.19057799331770153
+     ],
+     "flies": 11
+    },
+    "45 to 90": {
+     "median": 0.10684346079267207,
+     "interval": [
+      -0.07865665062071157,
+      0.25819888974716115
+     ],
+     "flies": 7
+    },
+    "90 to 135": {
+     "median": -0.12712834523274566,
+     "interval": [
+      -0.25482359571881275,
+      0.40574111245982464
+     ],
+     "flies": 9
+    }
+   }
+  },
+  "three-site power": {
+   "lights": 781,
+   "flies": 10,
+   "landing_readable": 738,
+   "landing_unreadable": 43,
+   "landing_not_first_clean": 114,
+   "confirmed": 666,
+   "amp_ratio_quartiles": [
+    0.9080362546630325,
+    1.0451704045986001,
+    1.175686632422654
+   ],
+   "classed": 531,
+   "nearer_than_45": 4,
+   "site_within_half_wedge_of_code": 753,
+   "nonflight_any": 201,
+   "settle_s_quartiles": [
+    0.8899246661484757,
+    4.195569785258681,
+    6.356517976688476
+   ],
+   "settle_later_than_2s": 380,
+   "settle_none": 184,
+   "landing_classes": {
+    "at the site": 426,
+    "at the start": 0,
+    "between": 14,
+    "elsewhere": 60,
+    "unreadable": 31
+   },
+   "antipodal_pairs": {
+    "between / elsewhere": 7,
+    "at the site / at the site": 169,
+    "elsewhere / between": 1
+   },
+   "cells": {
+    "135 to 180": {
+     "lights": 247,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 215,
+       "n": 247,
+       "flies": 10,
+       "share": 0.8704453441295547,
+       "interval": [
+        0.8047751600468094,
+        0.9431898433487417
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 247,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 151,
+       "n": 247,
+       "flies": 10,
+       "share": 0.611336032388664,
+       "interval": [
+        0.48203703703703704,
+        0.7193014009844756
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 17,
+       "n": 185,
+       "flies": 10,
+       "share": 0.0918918918918919,
+       "interval": [
+        0.03569862155388471,
+        0.16522602936942124
+       ]
+      },
+      "holds": {
+       "count": 10,
+       "n": 185,
+       "flies": 10,
+       "share": 0.05405405405405406,
+       "interval": [
+        0.023111534419337887,
+        0.09184344790547798
+       ]
+      },
+      "neither": {
+       "count": 158,
+       "n": 185,
+       "flies": 10,
+       "share": 0.8540540540540541,
+       "interval": [
+        0.7910195463961331,
+        0.9005284272280217
+       ]
+      },
+      "held where it landed, inside neither": 4,
+      "return unreadable": 62,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 49,
+       "flies": 9,
+       "share": 0.02040816326530612,
+       "interval": [
+        0.0,
+        0.07847058823529408
+       ]
+      },
+      "band by point, not antipodal": 1,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 198
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 126,
+       "holds": 9,
+       "returns": 12
+      },
+      "at the site": {
+       "neither": 30,
+       "returns": 5,
+       "holds": 1
+      },
+      "unreadable": {
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 215,
+       "n": 224,
+       "flies": 10,
+       "share": 0.9598214285714286,
+       "interval": [
+        0.9353442914736662,
+        0.9860188087774295
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 224,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 215,
+       "n": 247,
+       "flies": 10,
+       "share": 0.8704453441295547,
+       "interval": [
+        0.8047751600468094,
+        0.9431898433487417
+       ]
+      },
+      "unreadable landings": {
+       "count": 23,
+       "n": 247,
+       "share": 0.0931174089068826
+      }
+     },
+     "landscape": {
+      "moved lights": 224,
+      "returns": {
+       "count": 91,
+       "n": 168,
+       "flies": 10,
+       "share": 0.5416666666666666,
+       "interval": [
+        0.40156944667630834,
+        0.6899342745861733
+       ]
+      },
+      "holds": {
+       "count": 40,
+       "n": 168,
+       "flies": 10,
+       "share": 0.23809523809523808,
+       "interval": [
+        0.15499404761904761,
+        0.35185657596371883
+       ]
+      },
+      "neither": {
+       "count": 37,
+       "n": 168,
+       "flies": 10,
+       "share": 0.22023809523809523,
+       "interval": [
+        0.05583051325437113,
+        0.3842206477732793
+       ]
+      },
+      "held where it landed, inside neither": 4,
+      "return unreadable": 56,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 49,
+       "flies": 9,
+       "share": 0.02040816326530612,
+       "interval": [
+        0.0,
+        0.07847058823529408
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "antipodal": {
+       "holds": 36,
+       "returns": 71,
+       "neither": 25
+      },
+      "at the site": {
+       "returns": 20,
+       "neither": 12,
+       "holds": 4
+      }
+     }
+    },
+    "135 to 180 | 10 and above": {
+     "lights": 134,
+     "flies": 8,
+     "push_form": {
+      "at the site": {
+       "count": 114,
+       "n": 134,
+       "flies": 8,
+       "share": 0.8507462686567164,
+       "interval": [
+        0.7228915662650602,
+        0.9622901159771508
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 134,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 86,
+       "n": 134,
+       "flies": 8,
+       "share": 0.6417910447761194,
+       "interval": [
+        0.4047174840085288,
+        0.7925013225180744
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 15,
+       "n": 102,
+       "flies": 8,
+       "share": 0.14705882352941177,
+       "interval": [
+        0.057692307692307696,
+        0.30312121212121207
+       ]
+      },
+      "holds": {
+       "count": 2,
+       "n": 102,
+       "flies": 8,
+       "share": 0.0196078431372549,
+       "interval": [
+        0.0,
+        0.029852980605952272
+       ]
+      },
+      "neither": {
+       "count": 85,
+       "n": 102,
+       "flies": 8,
+       "share": 0.8333333333333334,
+       "interval": [
+        0.676875,
+        0.9231060606060606
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 32,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 39,
+       "flies": 7,
+       "share": 0.02564102564102564,
+       "interval": [
+        0.0,
+        0.15
+       ]
+      },
+      "band by point, not antipodal": 1,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 95
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 60,
+       "holds": 1,
+       "returns": 10
+      },
+      "at the site": {
+       "neither": 23,
+       "returns": 5,
+       "holds": 1
+      },
+      "unreadable": {
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 114,
+       "n": 116,
+       "flies": 8,
+       "share": 0.9827586206896551,
+       "interval": [
+        0.9459459459459459,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 116,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 114,
+       "n": 134,
+       "flies": 8,
+       "share": 0.8507462686567164,
+       "interval": [
+        0.7228915662650602,
+        0.9622901159771508
+       ]
+      },
+      "unreadable landings": {
+       "count": 18,
+       "n": 134,
+       "share": 0.13432835820895522
+      }
+     },
+     "landscape": {
+      "moved lights": 116,
+      "returns": {
+       "count": 48,
+       "n": 87,
+       "flies": 8,
+       "share": 0.5517241379310345,
+       "interval": [
+        0.3936056555737407,
+        0.7878933566433566
+       ]
+      },
+      "holds": {
+       "count": 14,
+       "n": 87,
+       "flies": 8,
+       "share": 0.16091954022988506,
+       "interval": [
+        0.1,
+        0.26229508196721313
+       ]
+      },
+      "neither": {
+       "count": 25,
+       "n": 87,
+       "flies": 8,
+       "share": 0.28735632183908044,
+       "interval": [
+        0.04476782752902156,
+        0.4880952380952381
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 29,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 39,
+       "flies": 7,
+       "share": 0.02564102564102564,
+       "interval": [
+        0.0,
+        0.15
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "antipodal": {
+       "holds": 10,
+       "returns": 32,
+       "neither": 16
+      },
+      "at the site": {
+       "returns": 16,
+       "holds": 4,
+       "neither": 9
+      }
+     }
+    },
+    "135 to 180 | 7.8 to below 10": {
+     "lights": 70,
+     "flies": 9,
+     "push_form": {
+      "at the site": {
+       "count": 66,
+       "n": 70,
+       "flies": 9,
+       "share": 0.9428571428571428,
+       "interval": [
+        0.891294466403162,
+        0.9807783018867924
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 70,
+       "flies": 9,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 48,
+       "n": 70,
+       "flies": 9,
+       "share": 0.6857142857142857,
+       "interval": [
+        0.5245188880969351,
+        0.8085359675785206
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 2,
+       "n": 56,
+       "flies": 9,
+       "share": 0.03571428571428571,
+       "interval": [
+        0.0,
+        0.09230769230769231
+       ]
+      },
+      "holds": {
+       "count": 4,
+       "n": 56,
+       "flies": 9,
+       "share": 0.07142857142857142,
+       "interval": [
+        0.021727567067530065,
+        0.15384615384615385
+       ]
+      },
+      "neither": {
+       "count": 50,
+       "n": 56,
+       "flies": 9,
+       "share": 0.8928571428571429,
+       "interval": [
+        0.8371974371143807,
+        0.94
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 14,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 4,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 66
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "holds": 4,
+       "neither": 48,
+       "returns": 2
+      },
+      "at the site": {
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 66,
+       "n": 67,
+       "flies": 9,
+       "share": 0.9850746268656716,
+       "interval": [
+        0.9459386016451233,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 67,
+       "flies": 9,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 66,
+       "n": 70,
+       "flies": 9,
+       "share": 0.9428571428571428,
+       "interval": [
+        0.891294466403162,
+        0.9807783018867924
+       ]
+      },
+      "unreadable landings": {
+       "count": 3,
+       "n": 70,
+       "share": 0.04285714285714286
+      }
+     },
+     "landscape": {
+      "moved lights": 67,
+      "returns": {
+       "count": 28,
+       "n": 54,
+       "flies": 9,
+       "share": 0.5185185185185185,
+       "interval": [
+        0.23675438596491227,
+        0.6250376506024096
+       ]
+      },
+      "holds": {
+       "count": 16,
+       "n": 54,
+       "flies": 9,
+       "share": 0.2962962962962963,
+       "interval": [
+        0.1774193548387097,
+        0.42857142857142855
+       ]
+      },
+      "neither": {
+       "count": 10,
+       "n": 54,
+       "flies": 9,
+       "share": 0.18518518518518517,
+       "interval": [
+        0.05550595238095238,
+        0.45005952380952374
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 13,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 4,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "antipodal": {
+       "holds": 16,
+       "returns": 28,
+       "neither": 8
+      },
+      "at the site": {
+       "neither": 2
+      }
+     }
+    },
+    "135 to 180 | below 7.8": {
+     "lights": 43,
+     "flies": 7,
+     "push_form": {
+      "at the site": {
+       "count": 35,
+       "n": 43,
+       "flies": 7,
+       "share": 0.813953488372093,
+       "interval": [
+        0.4166666666666667,
+        0.96875
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 43,
+       "flies": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 17,
+       "n": 43,
+       "flies": 7,
+       "share": 0.3953488372093023,
+       "interval": [
+        0.15384615384615385,
+        0.6104524507750313
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 0,
+       "n": 27,
+       "flies": 6,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "holds": {
+       "count": 4,
+       "n": 27,
+       "flies": 6,
+       "share": 0.14814814814814814,
+       "interval": [
+        0.0,
+        0.25016025641025624
+       ]
+      },
+      "neither": {
+       "count": 23,
+       "n": 27,
+       "flies": 6,
+       "share": 0.8518518518518519,
+       "interval": [
+        0.7435897435897436,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 16,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 6,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 37
+     },
+     "return_by_landing_class_fixed_bound": {
+      "antipodal": {
+       "neither": 18,
+       "holds": 4
+      },
+      "at the site": {
+       "neither": 5
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 35,
+       "n": 41,
+       "flies": 7,
+       "share": 0.8536585365853658,
+       "interval": [
+        0.47350877192982455,
+        0.9722222222222222
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 41,
+       "flies": 7,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 35,
+       "n": 43,
+       "flies": 7,
+       "share": 0.813953488372093,
+       "interval": [
+        0.4166666666666667,
+        0.96875
+       ]
+      },
+      "unreadable landings": {
+       "count": 2,
+       "n": 43,
+       "share": 0.046511627906976744
+      }
+     },
+     "landscape": {
+      "moved lights": 41,
+      "returns": {
+       "count": 15,
+       "n": 27,
+       "flies": 6,
+       "share": 0.5555555555555556,
+       "interval": [
+        0.29411764705882354,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 10,
+       "n": 27,
+       "flies": 6,
+       "share": 0.37037037037037035,
+       "interval": [
+        0.0,
+        0.6453366058906029
+       ]
+      },
+      "neither": {
+       "count": 2,
+       "n": 27,
+       "flies": 6,
+       "share": 0.07407407407407407,
+       "interval": [
+        0.0,
+        0.16
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 14,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 6,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "antipodal": {
+       "holds": 10,
+       "returns": 11,
+       "neither": 1
+      },
+      "at the site": {
+       "returns": 4,
+       "neither": 1
+      }
+     }
+    },
+    "45 to 90": {
+     "lights": 120,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 102,
+       "n": 120,
+       "flies": 10,
+       "share": 0.85,
+       "interval": [
+        0.7716393131581444,
+        0.9166881443298969
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 120,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 92,
+       "n": 120,
+       "flies": 10,
+       "share": 0.7666666666666667,
+       "interval": [
+        0.6527427370030581,
+        0.8469609582963621
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 21,
+       "n": 98,
+       "flies": 9,
+       "share": 0.21428571428571427,
+       "interval": [
+        0.10184792843691148,
+        0.3166826923076923
+       ]
+      },
+      "holds": {
+       "count": 10,
+       "n": 98,
+       "flies": 9,
+       "share": 0.10204081632653061,
+       "interval": [
+        0.06120902906617192,
+        0.16002298850574712
+       ]
+      },
+      "neither": {
+       "count": 67,
+       "n": 98,
+       "flies": 9,
+       "share": 0.6836734693877551,
+       "interval": [
+        0.5877138157894737,
+        0.7971318962367555
+       ]
+      },
+      "held where it landed, inside neither": 5,
+      "return unreadable": 22,
+      "between, not antipodal": {
+       "count": 2,
+       "n": 120,
+       "flies": 10,
+       "share": 0.016666666666666666,
+       "interval": [
+        0.0,
+        0.037037037037037035
+       ]
+      },
+      "band by point, not antipodal": 2,
+      "band by interval, not antipodal": 1,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 56,
+       "returns": 17,
+       "holds": 10
+      },
+      "unreadable": {
+       "neither": 3
+      },
+      "between": {
+       "neither": 1,
+       "returns": 1
+      },
+      "elsewhere": {
+       "neither": 7,
+       "returns": 3
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 102,
+       "n": 116,
+       "flies": 10,
+       "share": 0.8793103448275862,
+       "interval": [
+        0.7899615384615385,
+        0.9416666666666667
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 116,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 102,
+       "n": 120,
+       "flies": 10,
+       "share": 0.85,
+       "interval": [
+        0.7716393131581444,
+        0.9166881443298969
+       ]
+      },
+      "unreadable landings": {
+       "count": 4,
+       "n": 120,
+       "share": 0.03333333333333333
+      }
+     },
+     "landscape": {
+      "moved lights": 116,
+      "returns": {
+       "count": 66,
+       "n": 95,
+       "flies": 9,
+       "share": 0.6947368421052632,
+       "interval": [
+        0.5555220883534137,
+        0.8333762886597939
+       ]
+      },
+      "holds": {
+       "count": 12,
+       "n": 95,
+       "flies": 9,
+       "share": 0.12631578947368421,
+       "interval": [
+        0.02631578947368421,
+        0.21154411764705883
+       ]
+      },
+      "neither": {
+       "count": 17,
+       "n": 95,
+       "flies": 9,
+       "share": 0.17894736842105263,
+       "interval": [
+        0.08433171940096836,
+        0.3
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 21,
+      "between, not antipodal": {
+       "count": 2,
+       "n": 120,
+       "flies": 10,
+       "share": 0.016666666666666666,
+       "interval": [
+        0.0,
+        0.037037037037037035
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 58,
+       "holds": 11,
+       "neither": 14
+      },
+      "between": {
+       "returns": 2
+      },
+      "elsewhere": {
+       "neither": 3,
+       "returns": 6,
+       "holds": 1
+      }
+     }
+    },
+    "45 to 90 | 10 and above": {
+     "lights": 7,
+     "flies": 4,
+     "push_form": {
+      "at the site": {
+       "count": 6,
+       "n": 7,
+       "flies": 4,
+       "share": 0.8571428571428571,
+       "interval": [
+        0.7692307692307693,
+        1.0
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 7,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 5,
+       "n": 7,
+       "flies": 4,
+       "share": 0.7142857142857143,
+       "interval": [
+        0.25,
+        1.0
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 2,
+       "n": 5,
+       "flies": 3,
+       "share": 0.4,
+       "interval": [
+        0.0,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 5,
+       "flies": 3,
+       "share": 0.2,
+       "interval": [
+        0.0,
+        0.3333333333333333
+       ]
+      },
+      "neither": {
+       "count": 2,
+       "n": 5,
+       "flies": 3,
+       "share": 0.4,
+       "interval": [
+        0.0,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 2,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 7,
+       "flies": 4,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.23076923076923078
+       ]
+      },
+      "band by point, not antipodal": 1,
+      "band by interval, not antipodal": 1,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "returns": 1,
+       "neither": 2,
+       "holds": 1
+      },
+      "between": {
+       "returns": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 6,
+       "n": 7,
+       "flies": 4,
+       "share": 0.8571428571428571,
+       "interval": [
+        0.7692307692307693,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 7,
+       "flies": 4,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 6,
+       "n": 7,
+       "flies": 4,
+       "share": 0.8571428571428571,
+       "interval": [
+        0.7692307692307693,
+        1.0
+       ]
+      },
+      "unreadable landings": {
+       "count": 0,
+       "n": 7,
+       "share": 0.0
+      }
+     },
+     "landscape": {
+      "moved lights": 7,
+      "returns": {
+       "count": 4,
+       "n": 5,
+       "flies": 3,
+       "share": 0.8,
+       "interval": [
+        0.6666666666666666,
+        1.0
+       ]
+      },
+      "holds": {
+       "count": 1,
+       "n": 5,
+       "flies": 3,
+       "share": 0.2,
+       "interval": [
+        0.0,
+        0.3333333333333333
+       ]
+      },
+      "neither": {
+       "count": 0,
+       "n": 5,
+       "flies": 3,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 2,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 7,
+       "flies": 4,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.23076923076923078
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 3,
+       "holds": 1
+      },
+      "between": {
+       "returns": 1
+      }
+     }
+    },
+    "45 to 90 | 7.8 to below 10": {
+     "lights": 34,
+     "flies": 8,
+     "push_form": {
+      "at the site": {
+       "count": 27,
+       "n": 34,
+       "flies": 8,
+       "share": 0.7941176470588235,
+       "interval": [
+        0.6295865633074935,
+        0.9394385026737968
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 34,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 26,
+       "n": 34,
+       "flies": 8,
+       "share": 0.7647058823529411,
+       "interval": [
+        0.59375,
+        0.9111111111111111
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 4,
+       "n": 31,
+       "flies": 8,
+       "share": 0.12903225806451613,
+       "interval": [
+        0.03330645161290323,
+        0.2222222222222222
+       ]
+      },
+      "holds": {
+       "count": 5,
+       "n": 31,
+       "flies": 8,
+       "share": 0.16129032258064516,
+       "interval": [
+        0.0,
+        0.23076923076923078
+       ]
+      },
+      "neither": {
+       "count": 22,
+       "n": 31,
+       "flies": 8,
+       "share": 0.7096774193548387,
+       "interval": [
+        0.6458165322580646,
+        0.895095693779904
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 3,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 34,
+       "flies": 8,
+       "share": 0.029411764705882353,
+       "interval": [
+        0.0,
+        0.1111111111111111
+       ]
+      },
+      "band by point, not antipodal": 1,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 15,
+       "holds": 5,
+       "returns": 4
+      },
+      "between": {
+       "neither": 1
+      },
+      "elsewhere": {
+       "neither": 4
+      },
+      "unreadable": {
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 27,
+       "n": 32,
+       "flies": 8,
+       "share": 0.84375,
+       "interval": [
+        0.7307432432432432,
+        0.9286904761904761
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 32,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 27,
+       "n": 34,
+       "flies": 8,
+       "share": 0.7941176470588235,
+       "interval": [
+        0.6295865633074935,
+        0.9394385026737968
+       ]
+      },
+      "unreadable landings": {
+       "count": 2,
+       "n": 34,
+       "share": 0.058823529411764705
+      }
+     },
+     "landscape": {
+      "moved lights": 32,
+      "returns": {
+       "count": 19,
+       "n": 29,
+       "flies": 8,
+       "share": 0.6551724137931034,
+       "interval": [
+        0.375,
+        0.8140591966173361
+       ]
+      },
+      "holds": {
+       "count": 3,
+       "n": 29,
+       "flies": 8,
+       "share": 0.10344827586206896,
+       "interval": [
+        0.015000000000000022,
+        0.26673076923076916
+       ]
+      },
+      "neither": {
+       "count": 7,
+       "n": 29,
+       "flies": 8,
+       "share": 0.2413793103448276,
+       "interval": [
+        0.11535714285714287,
+        0.47619047619047616
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 3,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 34,
+       "flies": 8,
+       "share": 0.029411764705882353,
+       "interval": [
+        0.0,
+        0.1111111111111111
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "neither": 5,
+       "returns": 17,
+       "holds": 2
+      },
+      "between": {
+       "returns": 1
+      },
+      "elsewhere": {
+       "returns": 1,
+       "neither": 2,
+       "holds": 1
+      }
+     }
+    },
+    "45 to 90 | below 7.8": {
+     "lights": 79,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 69,
+       "n": 79,
+       "flies": 10,
+       "share": 0.8734177215189873,
+       "interval": [
+        0.7611456605859591,
+        0.9387909709338281
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 79,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 61,
+       "n": 79,
+       "flies": 10,
+       "share": 0.7721518987341772,
+       "interval": [
+        0.5862068965517241,
+        0.8690605590062112
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 15,
+       "n": 62,
+       "flies": 8,
+       "share": 0.24193548387096775,
+       "interval": [
+        0.09207535885167464,
+        0.39436619718309857
+       ]
+      },
+      "holds": {
+       "count": 4,
+       "n": 62,
+       "flies": 8,
+       "share": 0.06451612903225806,
+       "interval": [
+        0.02039795918367347,
+        0.125
+       ]
+      },
+      "neither": {
+       "count": 43,
+       "n": 62,
+       "flies": 8,
+       "share": 0.6935483870967742,
+       "interval": [
+        0.5262260765550238,
+        0.8461538461538461
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 17,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 79,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 39,
+       "returns": 12,
+       "holds": 4
+      },
+      "unreadable": {
+       "neither": 1
+      },
+      "elsewhere": {
+       "neither": 3,
+       "returns": 3
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 69,
+       "n": 77,
+       "flies": 10,
+       "share": 0.8961038961038961,
+       "interval": [
+        0.7776729559748428,
+        0.9620312873178887
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 77,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 69,
+       "n": 79,
+       "flies": 10,
+       "share": 0.8734177215189873,
+       "interval": [
+        0.7611456605859591,
+        0.9387909709338281
+       ]
+      },
+      "unreadable landings": {
+       "count": 2,
+       "n": 79,
+       "share": 0.02531645569620253
+      }
+     },
+     "landscape": {
+      "moved lights": 77,
+      "returns": {
+       "count": 43,
+       "n": 61,
+       "flies": 8,
+       "share": 0.7049180327868853,
+       "interval": [
+        0.5084745762711864,
+        0.8851532567049808
+       ]
+      },
+      "holds": {
+       "count": 8,
+       "n": 61,
+       "flies": 8,
+       "share": 0.13114754098360656,
+       "interval": [
+        0.015124839948783613,
+        0.2542837949565936
+       ]
+      },
+      "neither": {
+       "count": 10,
+       "n": 61,
+       "flies": 8,
+       "share": 0.16393442622950818,
+       "interval": [
+        0.08329918032786884,
+        0.28
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 16,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 79,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 38,
+       "holds": 8,
+       "neither": 9
+      },
+      "elsewhere": {
+       "neither": 1,
+       "returns": 5
+      }
+     }
+    },
+    "90 to 135": {
+     "lights": 164,
+     "flies": 10,
+     "push_form": {
+      "at the site": {
+       "count": 152,
+       "n": 164,
+       "flies": 10,
+       "share": 0.926829268292683,
+       "interval": [
+        0.8683902138157895,
+        0.9691405362417632
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 164,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 109,
+       "n": 164,
+       "flies": 10,
+       "share": 0.6646341463414634,
+       "interval": [
+        0.5772998632442667,
+        0.7607291666666666
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 24,
+       "n": 127,
+       "flies": 10,
+       "share": 0.1889763779527559,
+       "interval": [
+        0.07998019801980198,
+        0.2991507430997877
+       ]
+      },
+      "holds": {
+       "count": 9,
+       "n": 127,
+       "flies": 10,
+       "share": 0.07086614173228346,
+       "interval": [
+        0.01934715821812596,
+        0.14532908704883227
+       ]
+      },
+      "neither": {
+       "count": 94,
+       "n": 127,
+       "flies": 10,
+       "share": 0.7401574803149606,
+       "interval": [
+        0.599968152866242,
+        0.885974880382775
+       ]
+      },
+      "held where it landed, inside neither": 4,
+      "return unreadable": 37,
+      "between, not antipodal": {
+       "count": 4,
+       "n": 164,
+       "flies": 10,
+       "share": 0.024390243902439025,
+       "interval": [
+        0.0,
+        0.05
+       ]
+      },
+      "band by point, not antipodal": 4,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 85,
+       "holds": 9,
+       "returns": 23
+      },
+      "elsewhere": {
+       "neither": 4
+      },
+      "between": {
+       "neither": 3
+      },
+      "unreadable": {
+       "returns": 1,
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 152,
+       "n": 160,
+       "flies": 10,
+       "share": 0.95,
+       "interval": [
+        0.888871635610766,
+        0.9894777747477501
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 160,
+       "flies": 10,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 152,
+       "n": 164,
+       "flies": 10,
+       "share": 0.926829268292683,
+       "interval": [
+        0.8683902138157895,
+        0.9691405362417632
+       ]
+      },
+      "unreadable landings": {
+       "count": 4,
+       "n": 164,
+       "share": 0.024390243902439025
+      }
+     },
+     "landscape": {
+      "moved lights": 160,
+      "returns": {
+       "count": 78,
+       "n": 124,
+       "flies": 10,
+       "share": 0.6290322580645161,
+       "interval": [
+        0.507135518590998,
+        0.7401390532544377
+       ]
+      },
+      "holds": {
+       "count": 24,
+       "n": 124,
+       "flies": 10,
+       "share": 0.1935483870967742,
+       "interval": [
+        0.12095280764635603,
+        0.3077380952380952
+       ]
+      },
+      "neither": {
+       "count": 22,
+       "n": 124,
+       "flies": 10,
+       "share": 0.1774193548387097,
+       "interval": [
+        0.0617003367003367,
+        0.2994210043567988
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 36,
+      "between, not antipodal": {
+       "count": 4,
+       "n": 164,
+       "flies": 10,
+       "share": 0.024390243902439025,
+       "interval": [
+        0.0,
+        0.05
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "neither": 19,
+       "holds": 22,
+       "returns": 76
+      },
+      "elsewhere": {
+       "neither": 2,
+       "holds": 2
+      },
+      "between": {
+       "neither": 1,
+       "returns": 2
+      }
+     }
+    },
+    "90 to 135 | 10 and above": {
+     "lights": 83,
+     "flies": 8,
+     "push_form": {
+      "at the site": {
+       "count": 80,
+       "n": 83,
+       "flies": 8,
+       "share": 0.963855421686747,
+       "interval": [
+        0.9274156891495601,
+        1.0
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 83,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 65,
+       "n": 83,
+       "flies": 8,
+       "share": 0.7831325301204819,
+       "interval": [
+        0.7058668730650155,
+        0.8611586757990868
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 17,
+       "n": 71,
+       "flies": 8,
+       "share": 0.23943661971830985,
+       "interval": [
+        0.09523809523809523,
+        0.35526315789473684
+       ]
+      },
+      "holds": {
+       "count": 2,
+       "n": 71,
+       "flies": 8,
+       "share": 0.028169014084507043,
+       "interval": [
+        0.0,
+        0.05406139835487661
+       ]
+      },
+      "neither": {
+       "count": 52,
+       "n": 71,
+       "flies": 8,
+       "share": 0.7323943661971831,
+       "interval": [
+        0.626625,
+        0.8868000608642727
+       ]
+      },
+      "held where it landed, inside neither": 2,
+      "return unreadable": 12,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 83,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "band by point, not antipodal": 0,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 50,
+       "holds": 2,
+       "returns": 16
+      },
+      "elsewhere": {
+       "neither": 1
+      },
+      "unreadable": {
+       "returns": 1,
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 80,
+       "n": 81,
+       "flies": 8,
+       "share": 0.9876543209876543,
+       "interval": [
+        0.967741935483871,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 81,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 80,
+       "n": 83,
+       "flies": 8,
+       "share": 0.963855421686747,
+       "interval": [
+        0.9274156891495601,
+        1.0
+       ]
+      },
+      "unreadable landings": {
+       "count": 2,
+       "n": 83,
+       "share": 0.024096385542168676
+      }
+     },
+     "landscape": {
+      "moved lights": 81,
+      "returns": {
+       "count": 47,
+       "n": 69,
+       "flies": 8,
+       "share": 0.6811594202898551,
+       "interval": [
+        0.5321869070208728,
+        0.7889341085271317
+       ]
+      },
+      "holds": {
+       "count": 11,
+       "n": 69,
+       "flies": 8,
+       "share": 0.15942028985507245,
+       "interval": [
+        0.06023493975903615,
+        0.3167210144927536
+       ]
+      },
+      "neither": {
+       "count": 11,
+       "n": 69,
+       "flies": 8,
+       "share": 0.15942028985507245,
+       "interval": [
+        0.06172839506172839,
+        0.3076923076923077
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 12,
+      "between, not antipodal": {
+       "count": 0,
+       "n": 83,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 47,
+       "neither": 11,
+       "holds": 10
+      },
+      "elsewhere": {
+       "holds": 1
+      }
+     }
+    },
+    "90 to 135 | 7.8 to below 10": {
+     "lights": 38,
+     "flies": 9,
+     "push_form": {
+      "at the site": {
+       "count": 35,
+       "n": 38,
+       "flies": 9,
+       "share": 0.9210526315789473,
+       "interval": [
+        0.8181818181818182,
+        0.9749999999999994
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 38,
+       "flies": 9,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 23,
+       "n": 38,
+       "flies": 9,
+       "share": 0.6052631578947368,
+       "interval": [
+        0.5,
+        0.6774481566820276
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 4,
+       "n": 28,
+       "flies": 8,
+       "share": 0.14285714285714285,
+       "interval": [
+        0.0,
+        0.2222222222222222
+       ]
+      },
+      "holds": {
+       "count": 5,
+       "n": 28,
+       "flies": 8,
+       "share": 0.17857142857142858,
+       "interval": [
+        0.0,
+        0.2777777777777778
+       ]
+      },
+      "neither": {
+       "count": 19,
+       "n": 28,
+       "flies": 8,
+       "share": 0.6785714285714286,
+       "interval": [
+        0.5,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 10,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 38,
+       "flies": 9,
+       "share": 0.07894736842105263,
+       "interval": [
+        0.0,
+        0.17647058823529413
+       ]
+      },
+      "band by point, not antipodal": 3,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 17,
+       "holds": 5,
+       "returns": 4
+      },
+      "between": {
+       "neither": 2
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 35,
+       "n": 38,
+       "flies": 9,
+       "share": 0.9210526315789473,
+       "interval": [
+        0.8181818181818182,
+        0.9714285714285714
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 38,
+       "flies": 9,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 35,
+       "n": 38,
+       "flies": 9,
+       "share": 0.9210526315789473,
+       "interval": [
+        0.8181818181818182,
+        0.9749999999999994
+       ]
+      },
+      "unreadable landings": {
+       "count": 0,
+       "n": 38,
+       "share": 0.0
+      }
+     },
+     "landscape": {
+      "moved lights": 38,
+      "returns": {
+       "count": 21,
+       "n": 28,
+       "flies": 8,
+       "share": 0.75,
+       "interval": [
+        0.4444444444444444,
+        0.9375
+       ]
+      },
+      "holds": {
+       "count": 6,
+       "n": 28,
+       "flies": 8,
+       "share": 0.21428571428571427,
+       "interval": [
+        0.04,
+        0.4
+       ]
+      },
+      "neither": {
+       "count": 1,
+       "n": 28,
+       "flies": 8,
+       "share": 0.03571428571428571,
+       "interval": [
+        0.0,
+        0.25
+       ]
+      },
+      "held where it landed, inside neither": 0,
+      "return unreadable": 10,
+      "between, not antipodal": {
+       "count": 3,
+       "n": 38,
+       "flies": 9,
+       "share": 0.07894736842105263,
+       "interval": [
+        0.0,
+        0.17647058823529413
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "returns": 19,
+       "holds": 6,
+       "neither": 1
+      },
+      "between": {
+       "returns": 2
+      }
+     }
+    },
+    "90 to 135 | below 7.8": {
+     "lights": 43,
+     "flies": 8,
+     "push_form": {
+      "at the site": {
+       "count": 37,
+       "n": 43,
+       "flies": 8,
+       "share": 0.8604651162790697,
+       "interval": [
+        0.75,
+        0.980102040816326
+       ]
+      },
+      "at the start": {
+       "count": 0,
+       "n": 43,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site within the bound": {
+       "count": 21,
+       "n": 43,
+       "flies": 8,
+       "share": 0.4883720930232558,
+       "interval": [
+        0.375,
+        0.6666666666666666
+       ]
+      }
+     },
+     "landscape_fixed_bound_as_seen": {
+      "returns": {
+       "count": 3,
+       "n": 28,
+       "flies": 6,
+       "share": 0.10714285714285714,
+       "interval": [
+        0.0,
+        0.3
+       ]
+      },
+      "holds": {
+       "count": 2,
+       "n": 28,
+       "flies": 6,
+       "share": 0.07142857142857142,
+       "interval": [
+        0.0,
+        0.2
+       ]
+      },
+      "neither": {
+       "count": 23,
+       "n": 28,
+       "flies": 6,
+       "share": 0.8214285714285714,
+       "interval": [
+        0.5330434782608696,
+        1.0
+       ]
+      },
+      "held where it landed, inside neither": 1,
+      "return unreadable": 15,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 43,
+       "flies": 8,
+       "share": 0.023255813953488372,
+       "interval": [
+        0.0,
+        0.06
+       ]
+      },
+      "band by point, not antipodal": 1,
+      "band by interval, not antipodal": 0,
+      "antipodal lights reported apart": 0
+     },
+     "return_by_landing_class_fixed_bound": {
+      "at the site": {
+       "neither": 18,
+       "holds": 2,
+       "returns": 3
+      },
+      "elsewhere": {
+       "neither": 3
+      },
+      "between": {
+       "neither": 1
+      },
+      "unreadable": {
+       "neither": 1
+      }
+     },
+     "push_form_main": {
+      "at the site, over readable landings": {
+       "count": 37,
+       "n": 41,
+       "flies": 8,
+       "share": 0.9024390243902439,
+       "interval": [
+        0.76,
+        1.0
+       ]
+      },
+      "at the start, over readable landings": {
+       "count": 0,
+       "n": 41,
+       "flies": 8,
+       "share": 0.0,
+       "interval": [
+        0.0,
+        0.0
+       ]
+      },
+      "at the site, over all classed": {
+       "count": 37,
+       "n": 43,
+       "flies": 8,
+       "share": 0.8604651162790697,
+       "interval": [
+        0.75,
+        0.980102040816326
+       ]
+      },
+      "unreadable landings": {
+       "count": 2,
+       "n": 43,
+       "share": 0.046511627906976744
+      }
+     },
+     "landscape": {
+      "moved lights": 41,
+      "returns": {
+       "count": 10,
+       "n": 27,
+       "flies": 6,
+       "share": 0.37037037037037035,
+       "interval": [
+        0.25,
+        0.6666666666666666
+       ]
+      },
+      "holds": {
+       "count": 7,
+       "n": 27,
+       "flies": 6,
+       "share": 0.25925925925925924,
+       "interval": [
+        0.16666666666666666,
+        0.30303030303030304
+       ]
+      },
+      "neither": {
+       "count": 10,
+       "n": 27,
+       "flies": 6,
+       "share": 0.37037037037037035,
+       "interval": [
+        0.11764705882352941,
+        0.4878048780487805
+       ]
+      },
+      "held where it landed, inside neither": 3,
+      "return unreadable": 14,
+      "between, not antipodal": {
+       "count": 1,
+       "n": 43,
+       "flies": 8,
+       "share": 0.023255813953488372,
+       "interval": [
+        0.0,
+        0.06
+       ]
+      },
+      "unmoved lights, the control's case": {
+       "lights": 0,
+       "returns": 0,
+       "holds": 0,
+       "neither": 0,
+       "return unreadable": 0
+      }
+     },
+     "return_by_landing_class": {
+      "at the site": {
+       "neither": 7,
+       "holds": 6,
+       "returns": 10
+      },
+      "elsewhere": {
+       "neither": 2,
+       "holds": 1
+      },
+      "between": {
+       "neither": 1
+      }
+     }
+    }
+   },
+   "start_vs_ref_site_abs_quartiles": [
+    9.760061997986696,
+    16.530470974911537,
+    24.76641076271156
+   ],
+   "start_more_than_33_75_from_ref_site": 57,
+   "start_unreadable": 246,
+   "kendall_tau_setting_vs_at_site": {
+    "135 to 180": {
+     "median": -0.017547372610165493,
+     "interval": [
+      -0.29768875661102473,
+      0.33263109861375234
+     ],
+     "flies": 6
+    },
+    "45 to 90": {
+     "median": 0.030196922083938704,
+     "interval": [
+      -0.3377557510515862,
+      0.29649972666444047
+     ],
+     "flies": 7
+    },
+    "90 to 135": {
+     "median": 0.20526904815252014,
+     "interval": [
+      0.08205300445709338,
+      0.25503796596994893
+     ],
+     "flies": 6
+    }
+   }
+  }
+ },
+ "read_noise": {
+  "bump shifting": {
+   "R": {
+    "median": 56.107215977935965,
+    "interval": [
+     39.768384214906405,
+     73.81670646641584
+    ],
+    "flies": 12
+   },
+   "sqrt_R": {
+    "median": 7.482282454515529,
+    "interval": [
+     6.305274901753607,
+     8.739340631162078
+    ],
+    "flies": 12
+   },
+   "sigma": {
+    "median": 16.965115361363154,
+    "interval": [
+     14.350974524674982,
+     21.797382344009563
+    ],
+    "flies": 10
+   },
+   "jitter_deg": {
+    "median": 12.07340336188669,
+    "interval": [
+     10.65682748089668,
+     12.584085950094988
+    ],
+    "flies": 12
+   },
+   "flies": 13,
+   "no_sigma": 3,
+   "volume_s": 0.08999999999991815,
+   "floor_shares_median": {
+    "unstimulated": 0.51,
+    "under a light": 0.375,
+    "after a light": 0.539
+   },
+   "code_phase_median_abs_diff_median": 4.180501612699459,
+   "code_phase_median_abs_diff_per_fly": {
+    "20160329a": 4.5,
+    "20160329b": 4.21,
+    "20160330a": 3.82,
+    "20160330b": 3.42,
+    "20160330c": 3.81,
+    "20160331a": 5.2,
+    "20160331b": 3.84,
+    "20160401a": 5.04,
+    "20160401b": 3.16,
+    "20160401c": 4.31,
+    "20160401d": 4.18,
+    "20160401e": 4.19,
+    "20160401f": 3.8
+   },
+   "code_phase_flies_over_half_wedge": [],
+   "code_phase_expected_residual": "the code's 21-frame moving average, the only step between its phase and this one on raw F",
+   "zeros_in_lowest_5pct_per_session": {
+    "20160329a": {
+     "any_zero": 15,
+     "all_zero": 6
+    },
+    "20160329b": {
+     "any_zero": 16,
+     "all_zero": 2
+    },
+    "20160330a": {
+     "any_zero": 15,
+     "all_zero": 0
+    },
+    "20160330b": {
+     "any_zero": 11,
+     "all_zero": 0
+    },
+    "20160330c": {
+     "any_zero": 15,
+     "all_zero": 0
+    },
+    "20160331a": {
+     "any_zero": 16,
+     "all_zero": 7
+    },
+    "20160331b": {
+     "any_zero": 13,
+     "all_zero": 1
+    },
+    "20160401a": {
+     "any_zero": 16,
+     "all_zero": 8
+    },
+    "20160401b": {
+     "any_zero": 12,
+     "all_zero": 5
+    },
+    "20160401c": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160401d": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160401e": {
+     "any_zero": 15,
+     "all_zero": 1
+    },
+    "20160401f": {
+     "any_zero": 15,
+     "all_zero": 1
+    }
+   },
+   "R_from_protocol_median": 3,
+   "sqrt_R_share_of_180": 0.04156823585841961
+  },
+  "control, no CsChrimson": {
+   "R": {
+    "median": 130.74516012528713,
+    "interval": [
+     41.05935704255467,
+     230.21034372735764
+    ],
+    "flies": 9
+   },
+   "sqrt_R": {
+    "median": 11.434384991125983,
+    "interval": [
+     8.824350652099561,
+     15.172684130613069
+    ],
+    "flies": 9
+   },
+   "sigma": {
+    "median": 8.997506517413152,
+    "interval": [
+     7.116124560191124,
+     15.412914546184401
+    ],
+    "flies": 7
+   },
+   "jitter_deg": {
+    "median": 17.48108491621505,
+    "interval": [
+     12.826776458193144,
+     21.836236711872566
+    ],
+    "flies": 9
+   },
+   "flies": 10,
+   "no_sigma": 3,
+   "volume_s": 0.06999999999993634,
+   "floor_shares_median": {
+    "unstimulated": 0.6466216216216216,
+    "under a light": 0.48125,
+    "after a light": 0.5929166666666668
+   },
+   "code_phase_median_abs_diff_median": 6.571240492608304,
+   "code_phase_median_abs_diff_per_fly": {
+    "20160715d": 6.73,
+    "20160716f": 7.26,
+    "20160716g": 7.05,
+    "20160716h": 7.7,
+    "20160716i": 6.98,
+    "20160720d": 5.96,
+    "20160720e": 6.41,
+    "20160720f": 3.33,
+    "20160720g": 4.89,
+    "20160720h": 3.76
+   },
+   "code_phase_flies_over_half_wedge": [],
+   "code_phase_expected_residual": "the code's 21-frame moving average, the only step between its phase and this one on raw F",
+   "zeros_in_lowest_5pct_per_session": {
+    "20160715d": {
+     "any_zero": 16,
+     "all_zero": 6
+    },
+    "20160716f": {
+     "any_zero": 16,
+     "all_zero": 14
+    },
+    "20160716g": {
+     "any_zero": 16,
+     "all_zero": 9
+    },
+    "20160716h": {
+     "any_zero": 16,
+     "all_zero": 9
+    },
+    "20160716i": {
+     "any_zero": 16,
+     "all_zero": 10
+    },
+    "20160720d": {
+     "any_zero": 16,
+     "all_zero": 12
+    },
+    "20160720e": {
+     "any_zero": 16,
+     "all_zero": 3
+    },
+    "20160720f": {
+     "any_zero": 15,
+     "all_zero": 2
+    },
+    "20160720g": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160720h": {
+     "any_zero": 14,
+     "all_zero": 0
+    }
+   },
+   "R_from_protocol_median": 1,
+   "sqrt_R_3s_left_out": {
+    "median": 11.235287356933743,
+    "interval": [
+     6.01739862449077,
+     13.899652290142518
+    ],
+    "flies": 9
+   },
+   "sqrt_R_share_of_180": 0.06352436106181102
+  },
+  "two-site power": {
+   "R": {
+    "median": 167.5246762152289,
+    "interval": [
+     68.90953330429717,
+     203.3836743643747
+    ],
+    "flies": 9
+   },
+   "sqrt_R": {
+    "median": 12.943132395800829,
+    "interval": [
+     8.301176621678229,
+     14.302636232644291
+    ],
+    "flies": 9
+   },
+   "sigma": {
+    "median": 12.152070827177573,
+    "interval": [
+     8.7406230684901,
+     13.405185446755217
+    ],
+    "flies": 4
+   },
+   "jitter_deg": {
+    "median": 19.73867017091509,
+    "interval": [
+     12.925153665394516,
+     20.84769254036623
+    ],
+    "flies": 9
+   },
+   "flies": 11,
+   "no_sigma": 7,
+   "volume_s": 0.12980951902944945,
+   "floor_shares_median": {
+    "unstimulated": 0.780125786163522,
+    "under a light": 0.5137002620919705,
+    "after a light": 0.7905840984567298
+   },
+   "code_phase_median_abs_diff_median": 5.950141253589436,
+   "code_phase_median_abs_diff_per_fly": {
+    "20160815a": 6.16,
+    "20160815b": 7.54,
+    "20160815c": 5.95,
+    "20160815d": 7.32,
+    "20160816a": 8.23,
+    "20160816b": 5.23,
+    "20160816c": 5.46,
+    "20160822a": 5.08,
+    "20160822c": 3.86,
+    "20160822d": 7.27,
+    "20160822e": 4.09
+   },
+   "code_phase_flies_over_half_wedge": [],
+   "code_phase_expected_residual": "the code's 21-frame moving average, the only step between its phase and this one on raw F",
+   "zeros_in_lowest_5pct_per_session": {
+    "20160815a": {
+     "any_zero": 16,
+     "all_zero": 12
+    },
+    "20160815b": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160815c": {
+     "any_zero": 16,
+     "all_zero": 6
+    },
+    "20160815d": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160816a": {
+     "any_zero": 16,
+     "all_zero": 11
+    },
+    "20160816b": {
+     "any_zero": 16,
+     "all_zero": 0
+    },
+    "20160816c": {
+     "any_zero": 16,
+     "all_zero": 8
+    },
+    "20160822a": {
+     "any_zero": 16,
+     "all_zero": 5
+    },
+    "20160822c2": {
+     "any_zero": 15,
+     "all_zero": 2
+    },
+    "20160822d": {
+     "any_zero": 16,
+     "all_zero": 10
+    },
+    "20160822e": {
+     "any_zero": 16,
+     "all_zero": 0
+    }
+   },
+   "R_from_protocol_median": 2,
+   "sqrt_R_3s_left_out": {
+    "median": 12.963678924187448,
+    "interval": [
+     8.003111586650736,
+     14.673769405492889
+    ],
+    "flies": 9
+   },
+   "sqrt_R_share_of_180": 0.07190629108778238
+  },
+  "three-site power": {
+   "R": {
+    "median": 53.05403828439725,
+    "interval": [
+     35.64322026465061,
+     102.14315444721686
+    ],
+    "flies": 10
+   },
+   "sqrt_R": {
+    "median": 7.28372730634989,
+    "interval": [
+     6.129036405626133,
+     10.10658965463706
+    ],
+    "flies": 10
+   },
+   "sigma": {
+    "median": 13.378846524067717,
+    "interval": [
+     7.758711282794272,
+     15.767110467142489
+    ],
+    "flies": 9
+   },
+   "jitter_deg": {
+    "median": 11.66528143123718,
+    "interval": [
+     11.242192407751833,
+     14.133500496444597
+    ],
+    "flies": 10
+   },
+   "flies": 10,
+   "no_sigma": 1,
+   "volume_s": 0.1271377502583878,
+   "floor_shares_median": {
+    "unstimulated": 0.5366581183578554,
+    "under a light": 0.5213907769954007,
+    "after a light": 0.5040000661503432
+   },
+   "code_phase_median_abs_diff_median": 4.258196793455241,
+   "code_phase_median_abs_diff_per_fly": {
+    "20160712b": 3.94,
+    "20160712c": 4.24,
+    "20160713a": 4.27,
+    "20160713b": 4.74,
+    "20160713c": 5.75,
+    "20160713d": 4.65,
+    "20160713e": 3.51,
+    "20160715a": 4.11,
+    "20160715b": 4.6,
+    "20160715c": 4.07
+   },
+   "code_phase_flies_over_half_wedge": [],
+   "code_phase_expected_residual": "the code's 21-frame moving average, the only step between its phase and this one on raw F",
+   "zeros_in_lowest_5pct_per_session": {
+    "20160712b": {
+     "any_zero": 16,
+     "all_zero": 0
+    },
+    "20160712c": {
+     "any_zero": 13,
+     "all_zero": 0
+    },
+    "20160713a": {
+     "any_zero": 16,
+     "all_zero": 0
+    },
+    "20160713b": {
+     "any_zero": 16,
+     "all_zero": 6
+    },
+    "20160713c": {
+     "any_zero": 16,
+     "all_zero": 4
+    },
+    "20160713d": {
+     "any_zero": 16,
+     "all_zero": 0
+    },
+    "20160713e": {
+     "any_zero": 11,
+     "all_zero": 0
+    },
+    "20160715a": {
+     "any_zero": 15,
+     "all_zero": 0
+    },
+    "20160715b": {
+     "any_zero": 16,
+     "all_zero": 1
+    },
+    "20160715c": {
+     "any_zero": 13,
+     "all_zero": 1
+    }
+   },
+   "R_from_protocol_median": 0,
+   "sqrt_R_3s_left_out": {
+    "median": 7.078456657150033,
+    "interval": [
+     5.732313959246405,
+     9.486973459650645
+    ],
+    "flies": 10
+   },
+   "sqrt_R_share_of_180": 0.040465151701943834
+  },
+  "visual environments": {
+   "R": {
+    "median": 2.924942863292826,
+    "interval": [
+     1.197311429934588,
+     5.578585736114896
+    ],
+    "flies": 10
+   },
+   "sqrt_R": {
+    "median": 1.846421052946596,
+    "interval": [
+     1.2129421150545803,
+     2.3958123739677744
+    ],
+    "flies": 9
+   },
+   "sigma": {
+    "median": 11.969815019769516,
+    "interval": [
+     8.556140619290064,
+     13.09160302736944
+    ],
+    "flies": 10
+   },
+   "jitter_deg": {
+    "median": 4.454365720600213,
+    "interval": [
+     4.037394626270474,
+     4.698271315881042
+    ],
+    "flies": 10
+   },
+   "flies": 10,
+   "no_sigma": 0,
+   "volume_s": 0.12600000000020373
+  }
+ },
+ "authors": {
+  "bump shifting": {
+   "classes_mio05": {
+    "noisy": 58,
+    "one bump": 259,
+    "jump": 109,
+    "weak signal": 54
+   },
+   "per_fly": {
+    "bump shifting|20160329a": {
+     "noisy": 8,
+     "one bump": 4,
+     "jump": 7,
+     "weak signal": 1
+    },
+    "bump shifting|20160329b": {
+     "weak signal": 6,
+     "one bump": 11,
+     "jump": 3
+    },
+    "bump shifting|20160330a": {
+     "one bump": 20,
+     "jump": 15,
+     "weak signal": 2,
+     "noisy": 3
+    },
+    "bump shifting|20160330b": {
+     "jump": 11,
+     "one bump": 27,
+     "weak signal": 1,
+     "noisy": 1
+    },
+    "bump shifting|20160330c": {
+     "jump": 7,
+     "one bump": 27,
+     "weak signal": 6
+    },
+    "bump shifting|20160331a": {
+     "weak signal": 11,
+     "one bump": 15,
+     "jump": 5,
+     "noisy": 9
+    },
+    "bump shifting|20160331b": {
+     "weak signal": 3,
+     "one bump": 24,
+     "jump": 11,
+     "noisy": 2
+    },
+    "bump shifting|20160401a": {
+     "jump": 13,
+     "one bump": 13,
+     "weak signal": 5,
+     "noisy": 9
+    },
+    "bump shifting|20160401b": {
+     "jump": 9,
+     "noisy": 17,
+     "weak signal": 3,
+     "one bump": 11
+    },
+    "bump shifting|20160401c": {
+     "jump": 9,
+     "noisy": 5,
+     "one bump": 22,
+     "weak signal": 4
+    },
+    "bump shifting|20160401d": {
+     "weak signal": 4,
+     "one bump": 25,
+     "jump": 9,
+     "noisy": 2
+    },
+    "bump shifting|20160401e": {
+     "jump": 6,
+     "one bump": 30,
+     "noisy": 2,
+     "weak signal": 2
+    },
+    "bump shifting|20160401f": {
+     "one bump": 30,
+     "weak signal": 6,
+     "jump": 4
+    }
+   }
+  },
+  "control, no CsChrimson": {
+   "classes_mio05": {
+    "weak signal": 240,
+    "one bump": 146,
+    "noisy": 2,
+    "jump": 12
+   },
+   "per_fly": {
+    "control, no CsChrimson|20160715d": {
+     "weak signal": 30,
+     "one bump": 7,
+     "noisy": 1,
+     "jump": 2
+    },
+    "control, no CsChrimson|20160716f": {
+     "one bump": 13,
+     "weak signal": 27
+    },
+    "control, no CsChrimson|20160716g": {
+     "weak signal": 23,
+     "one bump": 17
+    },
+    "control, no CsChrimson|20160716h": {
+     "weak signal": 38,
+     "one bump": 2
+    },
+    "control, no CsChrimson|20160716i": {
+     "weak signal": 26,
+     "one bump": 12,
+     "jump": 2
+    },
+    "control, no CsChrimson|20160720d": {
+     "weak signal": 25,
+     "one bump": 15
+    },
+    "control, no CsChrimson|20160720e": {
+     "weak signal": 29,
+     "one bump": 11
+    },
+    "control, no CsChrimson|20160720f": {
+     "one bump": 22,
+     "weak signal": 17,
+     "jump": 1
+    },
+    "control, no CsChrimson|20160720g": {
+     "weak signal": 8,
+     "one bump": 29,
+     "jump": 3
+    },
+    "control, no CsChrimson|20160720h": {
+     "weak signal": 17,
+     "one bump": 18,
+     "jump": 4,
+     "noisy": 1
+    }
+   }
+  },
+  "two-site power": {
+   "records": 734,
+   "annotation_success_1_to_2": 729,
+   "jump_1_to_2": 455,
+   "flow_1_to_2": 274,
+   "screen_mio10_3_of_successes": {
+    "passes": 335,
+    "noisy": 291,
+    "far from the site": 102,
+    "unmatched": 1
+   },
+   "passing_jump": 291,
+   "passing_flow": 44,
+   "threshold_per_fly": {
+    "20160815a": {
+     "1": {
+      "close": 14.03,
+      "far": 14.489999999999998,
+      "close_over_far": 0.9682539682539684
+     },
+     "2": {
+      "close": 19.894999999999996,
+      "far": 21.85,
+      "close_over_far": 0.9105263157894734
+     }
+    },
+    "20160815b": {
+     "1": {
+      "close": 12.305,
+      "far": 13.224999999999998,
+      "close_over_far": 0.9304347826086958
+     },
+     "2": {
+      "close": 16.099999999999998,
+      "far": null,
+      "close_over_far": null
+     }
+    },
+    "20160815c": {
+     "1": {
+      "close": 10.924999999999999,
+      "far": 11.04,
+      "close_over_far": 0.9895833333333333
+     },
+     "2": {
+      "close": 17.595,
+      "far": 20.7,
+      "close_over_far": 0.85
+     }
+    },
+    "20160815d": {
+     "1": {
+      "close": 11.73,
+      "far": null,
+      "close_over_far": null
+     },
+     "2": {
+      "close": null,
+      "far": null,
+      "close_over_far": null
+     }
+    },
+    "20160816a": {
+     "1": {
+      "close": 14.145,
+      "far": 13.915,
+      "close_over_far": 1.0165289256198347
+     },
+     "2": {
+      "close": 26.564999999999998,
+      "far": null,
+      "close_over_far": null
+     }
+    },
+    "20160816b": {
+     "1": {
+      "close": 12.075,
+      "far": 12.535,
+      "close_over_far": 0.9633027522935779
+     },
+     "2": {
+      "close": null,
+      "far": null,
+      "close_over_far": null
+     }
+    },
+    "20160816c": {
+     "1": {
+      "close": 13.569999999999999,
+      "far": 14.259999999999998,
+      "close_over_far": 0.9516129032258065
+     },
+     "2": {
+      "close": 14.604999999999999,
+      "far": 14.604999999999999,
+      "close_over_far": 1.0
+     }
+    },
+    "20160822a": {
+     "1": {
+      "close": 9.084999999999999,
+      "far": 8.739999999999998,
+      "close_over_far": 1.0394736842105263
+     },
+     "2": {
+      "close": null,
+      "far": null,
+      "close_over_far": null
+     }
+    },
+    "20160822c": {
+     "1": {
+      "close": null,
+      "far": null,
+      "close_over_far": null
+     },
+     "2": {
+      "close": 16.445,
+      "far": 16.445,
+      "close_over_far": 1.0
+     }
+    },
+    "20160822d": {
+     "1": {
+      "close": 28.174999999999997,
+      "far": 26.449999999999996,
+      "close_over_far": 1.065217391304348
+     },
+     "2": {
+      "close": 14.719999999999999,
+      "far": 16.099999999999998,
+      "close_over_far": 0.9142857142857144
+     }
+    },
+    "20160822e": {
+     "1": {
+      "close": null,
+      "far": null,
+      "close_over_far": null
+     },
+     "2": {
+      "close": 9.774999999999999,
+      "far": 10.465,
+      "close_over_far": 0.934065934065934
+     }
+    }
+   }
+  },
+  "three-site power": {
+   "records": 781,
+   "annotation_success_1_to_2": 771,
+   "jump_1_to_2": 554,
+   "flow_1_to_2": 217
+  }
+ },
+ "control_vs_bump_shifting": {
+  "45 to 90": {
+   "abs landing vs start, median of flies": {
+    "bump shifting": 59.19746598965522,
+    "control": 25.662230212636565,
+    "difference": 33.535235777018656,
+    "interval": [
+     21.22004861559371,
+     41.52061236078815
+    ],
+    "flies": [
+     13,
+     10
+    ]
+   },
+   "at-site share": {
+    "bump shifting": 0.5555555555555556,
+    "control": 0.0,
+    "difference": 0.5555555555555556,
+    "interval": [
+     0.5,
+     0.6666666666666666
+    ],
+    "flies": [
+     13,
+     10
+    ]
+   }
+  },
+  "90 to 135": {
+   "abs landing vs start, median of flies": {
+    "bump shifting": 92.20960647880136,
+    "control": 24.427590020697565,
+    "difference": 67.7820164581038,
+    "interval": [
+     54.61725554676961,
+     80.76302079827482
+    ],
+    "flies": [
+     12,
+     10
+    ]
+   },
+   "at-site share": {
+    "bump shifting": 0.6666666666666666,
+    "control": 0.0,
+    "difference": 0.6666666666666666,
+    "interval": [
+     0.375,
+     0.8
+    ],
+    "flies": [
+     13,
+     10
+    ]
+   }
+  },
+  "135 to 180": {
+   "abs landing vs start, median of flies": {
+    "bump shifting": 140.0847221690579,
+    "control": 26.925756567617718,
+    "difference": 113.15896560144017,
+    "interval": [
+     93.16794870752884,
+     129.64564136346164
+    ],
+    "flies": [
+     13,
+     10
+    ]
+   },
+   "at-site share": {
+    "bump shifting": 0.6666666666666666,
+    "control": 0.0,
+    "difference": 0.6666666666666666,
+    "interval": [
+     0.3333333333333333,
+     0.8374999999999962
+    ],
+    "flies": [
+     13,
+     10
+    ]
+   }
+  }
+ },
+ "own_threshold_rule_per_fly": {
+  "three-site power|20160712b": {
+   "1-2": 5.0,
+   "1-1": 3.75,
+   "1-3": 7.0
+  },
+  "three-site power|20160712c": {
+   "1-1": 5.5,
+   "1-2": 5.5,
+   "1-3": 6.0
+  },
+  "three-site power|20160713a": {
+   "1-3": 5.5,
+   "1-2": 6.4,
+   "1-1": 6.0
+  },
+  "three-site power|20160713b": {
+   "1-1": null,
+   "1-2": null,
+   "1-3": 8.25
+  },
+  "three-site power|20160713c": {
+   "1-1": 6.5,
+   "1-2": 9.5,
+   "1-3": 8.25
+  },
+  "three-site power|20160713d": {
+   "1-1": 4.0,
+   "1-3": 8.5,
+   "1-2": 9.5
+  },
+  "three-site power|20160713e": {
+   "1-3": 8.0,
+   "1-2": 7.5,
+   "1-1": 4.5
+  },
+  "three-site power|20160715a": {
+   "1-1": 3.15,
+   "1-3": 7.25,
+   "1-2": 7.75
+  },
+  "three-site power|20160715b": {
+   "1-3": 7.65,
+   "1-1": null,
+   "1-2": 10.0
+  },
+  "three-site power|20160715c": {
+   "1-1": 4.0,
+   "1-2": 9.5,
+   "1-3": 10.5
+  },
+  "two-site power|20160815a": {
+   "1-1": 6.0,
+   "2-1": 6.4,
+   "2-2": 8.6
+  },
+  "two-site power|20160815b": {
+   "1-1": 5.300000000000001,
+   "2-1": 5.85,
+   "1-2": null
+  },
+  "two-site power|20160815c": {
+   "1-1": 5.0,
+   "2-1": 4.85,
+   "1-2": null,
+   "2-2": null
+  },
+  "two-site power|20160815d": {
+   "1-1": 4.9,
+   "2-1": 5.300000000000001
+  },
+  "two-site power|20160816a": {
+   "2-1": 7.15,
+   "1-1": 7.0
+  },
+  "two-site power|20160816b": {
+   "1-1": 5.35,
+   "2-1": null,
+   "1-2": null,
+   "2-2": null
+  },
+  "two-site power|20160816c": {
+   "2-1": null,
+   "1-1": null,
+   "1-2": 6.35,
+   "2-2": null
+  },
+  "two-site power|20160822a": {
+   "2-1": 3.8499999999999996,
+   "1-1": 3.8
+  },
+  "two-site power|20160822c": {
+   "1-2": null
+  },
+  "two-site power|20160822d": {
+   "1-2": 7.5,
+   "2-2": 7.5,
+   "2-1": 12.25,
+   "1-1": 11.5
+  },
+  "two-site power|20160822e": {
+   "1-2": null
+  }
+ },
+ "seconds": 25.5
+}

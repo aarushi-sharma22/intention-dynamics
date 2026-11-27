@@ -1,0 +1,2596 @@
+{
+ "check": {
+  "passes": true,
+  "compared": 2551,
+  "over_1_deg": 0,
+  "max_diff_deg": 5.794873914055643e-09
+ },
+ "groups": {
+  "CsChrimson | Control 1-bar: with CsChrimson, without visual stim": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.971575563696549,
+    "interval": [
+     0.9712328767123287,
+     0.972621492128679
+    ],
+    "flies": 10
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.046249999999986,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10599999999994,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16725000000002,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.047750000000065,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.10950000000003,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.046249999999986,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10599999999994,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16725000000002,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.047750000000065,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.10950000000003,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "CsChrimson | Experimental group 1-bar: SS96 x 3": {
+   "flies": 8,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.9712722298221614,
+    "interval": [
+     0.971252566735113,
+     0.971937029431896
+    ],
+    "flies": 8
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": 10.323231569504287,
+      "interval": null,
+      "flies": 1
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 8,
+     "width_before": {
+      "median": 0.0,
+      "interval": null,
+      "flies": 1
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.048,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10875000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.1735,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 8,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.0474999999999,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11000000000013,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": 10.323231569504287,
+      "interval": null,
+      "flies": 1
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 8,
+     "width_before": {
+      "median": 0.0,
+      "interval": null,
+      "flies": 1
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.048,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10875000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.1735,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 8,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.0474999999999,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11000000000013,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "CsChrimson | OFFSET04: Optogenetic bump shift with a natural scene": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.9958918173891029,
+    "interval": [
+     0.994861370614138,
+     0.9965753424657534
+    ],
+    "flies": 10
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": 23.81409829096502,
+      "interval": [
+       -15.389698092888864,
+       63.017894674818905
+      ],
+      "flies": 2
+     },
+     "actual": {
+      "median": 25.761961371650585,
+      "interval": null,
+      "flies": 1
+     },
+     "abs_actual": {
+      "median": 25.761961371650585,
+      "interval": null,
+      "flies": 1
+     },
+     "share_of_attempted": {
+      "median": 0.40880390410669676,
+      "interval": null,
+      "flies": 1
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.04018513161724013,
+      "interval": [
+       0.012993225420315557,
+       0.06737703781416471
+      ],
+      "flies": 2
+     },
+     "width_after": {
+      "median": 0.010261152932181994,
+      "interval": null,
+      "flies": 1
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.04725000000002,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 25.761961371650585,
+        "interval": null,
+        "flies": 1
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.11150000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 105.42125830884365,
+        "interval": [
+         51.958252415601976,
+         158.88426420208532
+        ],
+        "flies": 2
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.173,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 91.87386956300095,
+        "interval": [
+         24.54332743785764,
+         159.20441168814426
+        ],
+        "flies": 2
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -68.346356087543,
+      "interval": [
+       -142.06584148702336,
+       5.373129311937362
+      ],
+      "flies": 2
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": 6.173757007399416e-05,
+      "interval": [
+       0.0,
+       0.00012347514014798833
+      ],
+      "flies": 2
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04824999999994,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11300000000006,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": -78.53116458660175,
+        "interval": [
+         -167.81922943106144,
+         10.75690025785795
+        ],
+        "flies": 2
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": 22.552415416657837,
+      "interval": [
+       -15.37637706001388,
+       60.481207893329554
+      ],
+      "flies": 2
+     },
+     "actual": {
+      "median": 23.228262016936924,
+      "interval": null,
+      "flies": 1
+     },
+     "abs_actual": {
+      "median": 23.228262016936924,
+      "interval": null,
+      "flies": 1
+     },
+     "share_of_attempted": {
+      "median": 0.3840575085389252,
+      "interval": null,
+      "flies": 1
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.02206484685512977,
+      "interval": [
+       0.012993225420315557,
+       0.031136468289943986
+      ],
+      "flies": 2
+     },
+     "width_after": {
+      "median": 0.010261152932181994,
+      "interval": null,
+      "flies": 1
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.04725000000002,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 23.228262016936924,
+        "interval": null,
+        "flies": 1
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.11150000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 104.15440863148682,
+        "interval": [
+         49.424553060888314,
+         158.88426420208532
+        ],
+        "flies": 2
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.173,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": 90.60701988564412,
+        "interval": [
+         22.00962808314398,
+         159.20441168814426
+        ],
+        "flies": 2
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -68.39076693880838,
+      "interval": [
+       -142.06584148702336,
+       5.284307609406596
+      ],
+      "flies": 2
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 10,
+     "width_before": {
+      "median": 6.173757007399416e-05,
+      "interval": [
+       0.0,
+       0.00012347514014798833
+      ],
+      "flies": 2
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04824999999994,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11300000000006,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": -78.53116458660175,
+        "interval": [
+         -167.81922943106144,
+         10.75690025785795
+        ],
+        "flies": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "CsChrimson | Two-bar Without CsChrimson": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": 1.8534394451903005,
+     "interval": [
+      -1.1812028453445493,
+      14.955040549418344
+     ],
+     "flies": 10
+    },
+    "sqrt_R": {
+     "median": 1.8818523613354028,
+     "interval": [
+      1.2127737758202304,
+      4.042532518428695
+     ],
+     "flies": 7
+    },
+    "sigma": {
+     "median": 7.16234766404758,
+     "interval": [
+      6.464511965577776,
+      11.162528404869997
+     ],
+     "flies": 10
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": 52.0202844373037,
+     "interval": [
+      7.498536790084507,
+      66.03917145876748
+     ],
+     "flies": 10
+    },
+    "sqrt_R": {
+     "median": 7.67819876468521,
+     "interval": [
+      4.91046273998791,
+      8.926811193539159
+     ],
+     "flies": 8
+    },
+    "sigma": {
+     "median": 19.30475491892278,
+     "interval": [
+      15.15480896671341,
+      25.623859445063427
+     ],
+     "flies": 10
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.23274839203430575,
+    "interval": [
+     0.11121575342465756,
+     0.36027397260273974
+    ],
+    "flies": 10
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": 93.22852743023117,
+      "interval": [
+       -29.87518976674224,
+       146.22351573882258
+      ],
+      "flies": 10
+     },
+     "actual": {
+      "median": -4.938573351114513,
+      "interval": [
+       -86.07986211406947,
+       7.584763762474836
+      ],
+      "flies": 10
+     },
+     "abs_actual": {
+      "median": 15.908804499774178,
+      "interval": [
+       7.584763762474836,
+       89.51231109177729
+      ],
+      "flies": 10
+     },
+     "share_of_attempted": {
+      "median": 0.013007591286395661,
+      "interval": [
+       -0.14887812477583048,
+       0.5456269644125679
+      ],
+      "flies": 10
+     },
+     "outside_baselines": 4,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.03754692374988494,
+      "interval": [
+       0.03085002429248165,
+       0.05871352194867202
+      ],
+      "flies": 10
+     },
+     "width_after": {
+      "median": 0.04742360321897765,
+      "interval": [
+       0.03669004535360776,
+       0.07558941470413294
+      ],
+      "flies": 10
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.04625000000004,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -4.938573351114513,
+        "interval": [
+         -79.03644192597802,
+         9.825584904155022
+        ],
+        "flies": 10
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10900000000004,
+       "share": {
+        "median": 1.021748764441449,
+        "interval": [
+         0.6432962628826625,
+         1.0919606695532298
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -5.608843331438891,
+        "interval": [
+         -89.86816354740992,
+         10.281276279585313
+        ],
+        "flies": 10
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16725000000002,
+       "share": {
+        "median": 0.8769706063406306,
+        "interval": [
+         -1.1049123102122058,
+         1.0922889111677407
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": 2.060527059167768,
+        "interval": [
+         -14.204357561847303,
+         27.615291864272603
+        ],
+        "flies": 10
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -18.149765870773194,
+      "interval": [
+       -156.22123390710766,
+       109.45222557030132
+      ],
+      "flies": 9
+     },
+     "actual": {
+      "median": -12.184263729273056,
+      "interval": [
+       -39.08878142443044,
+       2.285543383257692
+      ],
+      "flies": 9
+     },
+     "abs_actual": {
+      "median": 18.098328652941404,
+      "interval": [
+       3.180079075655442,
+       39.08878142443044
+      ],
+      "flies": 9
+     },
+     "share_of_attempted": {
+      "median": 0.23574834269894002,
+      "interval": [
+       -0.11585063182706033,
+       2.1435696810417766
+      ],
+      "flies": 9
+     },
+     "outside_baselines": 4,
+     "of_flies": 9,
+     "width_before": {
+      "median": 0.03528239622897178,
+      "interval": [
+       0.022664860418660338,
+       0.05467528714844261
+      ],
+      "flies": 9
+     },
+     "width_after": {
+      "median": 0.030890404313650643,
+      "interval": [
+       0.029461300442479965,
+       0.06533671178560552
+      ],
+      "flies": 9
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04500000000007,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -12.184263729273056,
+        "interval": [
+         -39.08878142443044,
+         3.180079075655442
+        ],
+        "flies": 9
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.10950000000003,
+       "share": {
+        "median": 0.7649046222253975,
+        "interval": [
+         -1.0649474486304409,
+         1.417745124224344
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": 4.878175870280103,
+        "interval": [
+         -7.3574825356979545,
+         25.658817204317415
+        ],
+        "flies": 9
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": 44.10111461578863,
+      "interval": [
+       -85.61361686252947,
+       115.68938680240598
+      ],
+      "flies": 10
+     },
+     "actual": {
+      "median": -4.938573351114513,
+      "interval": [
+       -24.496790191136597,
+       9.825584904155022
+      ],
+      "flies": 10
+     },
+     "abs_actual": {
+      "median": 15.908804499774178,
+      "interval": [
+       5.970476696839967,
+       89.53356826063708
+      ],
+      "flies": 10
+     },
+     "share_of_attempted": {
+      "median": 0.07134544102854688,
+      "interval": [
+       -0.06747968588142703,
+       0.9033471430506471
+      ],
+      "flies": 10
+     },
+     "outside_baselines": 4,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.03754692374988494,
+      "interval": [
+       0.028862131746383524,
+       0.05843039403017436
+      ],
+      "flies": 10
+     },
+     "width_after": {
+      "median": 0.04742360321897765,
+      "interval": [
+       0.035771839031526975,
+       0.08088847767485757
+      ],
+      "flies": 10
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.04625000000004,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -4.938573351114513,
+        "interval": [
+         -90.17790265779928,
+         7.584763762474836
+        ],
+        "flies": 10
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10900000000004,
+       "share": {
+        "median": 1.021748764441449,
+        "interval": [
+         0.6432962628826625,
+         1.0919606695532298
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -5.587586162579086,
+        "interval": [
+         -90.0368929077502,
+         10.281276279585313
+        ],
+        "flies": 10
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16725000000002,
+       "share": {
+        "median": 0.8769706063406306,
+        "interval": [
+         -1.1225983172413496,
+         1.0922889111677407
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": 2.060527059167768,
+        "interval": [
+         -16.004720679982356,
+         32.765379968986416
+        ],
+        "flies": 10
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -2.118697963216704,
+      "interval": [
+       -156.22123390710766,
+       109.431994118273
+      ],
+      "flies": 9
+     },
+     "actual": {
+      "median": -12.188629677377094,
+      "interval": [
+       -39.08878142443044,
+       3.180079075655442
+      ],
+      "flies": 9
+     },
+     "abs_actual": {
+      "median": 18.098328652941404,
+      "interval": [
+       4.5278190499791435,
+       30.779280323610294
+      ],
+      "flies": 9
+     },
+     "share_of_attempted": {
+      "median": 0.17142709371242087,
+      "interval": [
+       -0.12035549603122862,
+       2.137076227281024
+      ],
+      "flies": 9
+     },
+     "outside_baselines": 4,
+     "of_flies": 9,
+     "width_before": {
+      "median": 0.03528239622897178,
+      "interval": [
+       0.022664860418660338,
+       0.05467528714844261
+      ],
+      "flies": 9
+     },
+     "width_after": {
+      "median": 0.030890404313650643,
+      "interval": [
+       0.028160310933822985,
+       0.06537416338257296
+      ],
+      "flies": 9
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04500000000007,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": -12.188629677377094,
+        "interval": [
+         -39.08878142443044,
+         2.26260657063213
+        ],
+        "flies": 9
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.10950000000003,
+       "share": {
+        "median": 0.7649046222253975,
+        "interval": [
+         -1.0649474486304409,
+         1.417745124224344
+        ],
+        "flies": 4
+       },
+       "shift_deg": {
+        "median": 4.878175870280103,
+        "interval": [
+         -11.392190727148176,
+         25.658817204317415
+        ],
+        "flies": 9
+       }
+      }
+     }
+    }
+   }
+  },
+  "CsChrimson | control: 1-bar Without CsChrimson": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": 7.818576163922886,
+     "interval": [
+      5.450627334530481,
+      11.468755818035145
+     ],
+     "flies": 5
+    },
+    "sqrt_R": {
+     "median": 2.796171697861719,
+     "interval": [
+      2.3346578624137804,
+      3.386555155026291
+     ],
+     "flies": 5
+    },
+    "sigma": {
+     "median": 6.721865145598719,
+     "interval": [
+      1.8578563936208556,
+      11.857476668938823
+     ],
+     "flies": 5
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": 22.620578393805552,
+     "interval": [
+      15.598864875385331,
+      37.30729258835252
+     ],
+     "flies": 8
+    },
+    "sqrt_R": {
+     "median": 4.753937125856025,
+     "interval": [
+      3.9495398308391994,
+      6.107969596220377
+     ],
+     "flies": 8
+    },
+    "sigma": {
+     "median": 23.63834975808596,
+     "interval": [
+      16.435606668065148,
+      27.144038082884
+     ],
+     "flies": 8
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.8753712975725014,
+    "interval": [
+     0.5920602327173169,
+     0.9636986301369863
+    ],
+    "flies": 10
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": 20.50428149507627,
+      "interval": [
+       -8.375023677671805,
+       52.78860854667022
+      ],
+      "flies": 7
+     },
+     "actual": {
+      "median": 2.7223783803434003,
+      "interval": [
+       -9.970626380587419,
+       24.45099746904006
+      ],
+      "flies": 7
+     },
+     "abs_actual": {
+      "median": 20.865637715653577,
+      "interval": [
+       7.8309630442794,
+       24.45099746904006
+      ],
+      "flies": 7
+     },
+     "share_of_attempted": {
+      "median": 0.3356239902706374,
+      "interval": [
+       -0.3395030865461166,
+       1.9158054564152325
+      ],
+      "flies": 6
+     },
+     "outside_baselines": 5,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.053523015604487356,
+      "interval": [
+       0.019034232820099084,
+       0.07241143793182692
+      ],
+      "flies": 9
+     },
+     "width_after": {
+      "median": 0.05823659984565677,
+      "interval": [
+       0.04051655248785835,
+       0.07848262402069939
+      ],
+      "flies": 7
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.045000000000016,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 5
+       },
+       "shift_deg": {
+        "median": 2.7223783803434003,
+        "interval": [
+         -9.970626380587419,
+         24.45099746904006
+        ],
+        "flies": 7
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10450000000003,
+       "share": {
+        "median": 0.7124773411570302,
+        "interval": [
+         0.44515997699928794,
+         1.1601630016388638
+        ],
+        "flies": 5
+       },
+       "shift_deg": {
+        "median": -3.027765290686318,
+        "interval": [
+         -10.491179379663322,
+         14.854675496236268
+        ],
+        "flies": 7
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16775,
+       "share": {
+        "median": 0.5126354322850679,
+        "interval": [
+         0.44969523342529644,
+         1.7529815631682264
+        ],
+        "flies": 5
+       },
+       "shift_deg": {
+        "median": 2.4922107724201368,
+        "interval": [
+         -10.598062727575126,
+         15.661500731402327
+        ],
+        "flies": 8
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -65.1429406649987,
+      "interval": [
+       -133.778267343538,
+       16.916395669480565
+      ],
+      "flies": 6
+     },
+     "actual": {
+      "median": -0.8300858217806137,
+      "interval": [
+       -6.114597241890124,
+       0.3336121857834371
+      ],
+      "flies": 7
+     },
+     "abs_actual": {
+      "median": 1.35382399470339,
+      "interval": [
+       0.3336121857834371,
+       12.430786695507948
+      ],
+      "flies": 7
+     },
+     "share_of_attempted": {
+      "median": 0.013482000097721995,
+      "interval": [
+       -0.24473530797565998,
+       0.41839949599704046
+      ],
+      "flies": 6
+     },
+     "outside_baselines": 3,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.044552733140551914,
+      "interval": [
+       0.029141284857869043,
+       0.0636801535731063
+      ],
+      "flies": 8
+     },
+     "width_after": {
+      "median": 0.057136953437863625,
+      "interval": [
+       0.04346219154512321,
+       0.06277325098027142
+      ],
+      "flies": 7
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.048500000000104,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 3
+       },
+       "shift_deg": {
+        "median": -0.8300858217806137,
+        "interval": [
+         -6.114597241890124,
+         0.3336121857834371
+        ],
+        "flies": 7
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.1110000000001,
+       "share": {
+        "median": 0.16205803085952591,
+        "interval": [
+         0.16070553885556185,
+         0.46213303700683633
+        ],
+        "flies": 3
+       },
+       "shift_deg": {
+        "median": 1.9976962743001536,
+        "interval": [
+         -3.0811251519807854,
+         14.109854936307244
+        ],
+        "flies": 7
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": 25.543552531104396,
+      "interval": [
+       -8.375023677671805,
+       55.0938288272996
+      ],
+      "flies": 8
+     },
+     "actual": {
+      "median": 1.926306453310744,
+      "interval": [
+       -10.57460240251811,
+       24.050429096766933
+      ],
+      "flies": 8
+     },
+     "abs_actual": {
+      "median": 17.070907007852156,
+      "interval": [
+       2.7223783803434003,
+       24.45099746904006
+      ],
+      "flies": 8
+     },
+     "share_of_attempted": {
+      "median": 0.1910646697077848,
+      "interval": [
+       0.06696381617814763,
+       0.5585709559063187
+      ],
+      "flies": 7
+     },
+     "outside_baselines": 6,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.0591583025515976,
+      "interval": [
+       0.019034232820099084,
+       0.09331827608093335
+      ],
+      "flies": 9
+     },
+     "width_after": {
+      "median": 0.05213221929360745,
+      "interval": [
+       0.037675855988412055,
+       0.0761903471298943
+      ],
+      "flies": 8
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.045000000000016,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 6
+       },
+       "shift_deg": {
+        "median": 1.926306453310744,
+        "interval": [
+         -10.57460240251811,
+         24.45099746904006
+        ],
+        "flies": 8
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10450000000003,
+       "share": {
+        "median": 0.6591513671164037,
+        "interval": [
+         0.44515997699928794,
+         1.0856729601838566
+        ],
+        "flies": 5
+       },
+       "shift_deg": {
+        "median": -6.0953560654168655,
+        "interval": [
+         -11.48055989310916,
+         14.854675496236268
+        ],
+        "flies": 7
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16775,
+       "share": {
+        "median": 0.5953036743537122,
+        "interval": [
+         0.4499647080807563,
+         1.7715733256693484
+        ],
+        "flies": 6
+       },
+       "shift_deg": {
+        "median": -4.014429125412562,
+        "interval": [
+         -10.598062727575126,
+         16.57708961252328
+        ],
+        "flies": 9
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": -66.0434663090131,
+      "interval": [
+       -162.300024119846,
+       -51.569650719743294
+      ],
+      "flies": 9
+     },
+     "actual": {
+      "median": -0.45312007563219936,
+      "interval": [
+       -4.627093486700289,
+       6.78824306300217
+      ],
+      "flies": 7
+     },
+     "abs_actual": {
+      "median": 4.627093486700289,
+      "interval": [
+       0.45312007563219936,
+       7.285016568167123
+      ],
+      "flies": 7
+     },
+     "share_of_attempted": {
+      "median": 0.0035108104727874143,
+      "interval": [
+       -0.04092711558699124,
+       0.33215892745467385
+      ],
+      "flies": 7
+     },
+     "outside_baselines": 2,
+     "of_flies": 10,
+     "width_before": {
+      "median": 0.04148179746539504,
+      "interval": [
+       0.020767361578719945,
+       0.06353396663200817
+      ],
+      "flies": 9
+     },
+     "width_after": {
+      "median": 0.05706913398331259,
+      "interval": [
+       0.02205799505054129,
+       0.06277325098027142
+      ],
+      "flies": 7
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.048500000000104,
+       "share": {
+        "median": 1.0,
+        "interval": [
+         1.0,
+         1.0
+        ],
+        "flies": 2
+       },
+       "shift_deg": {
+        "median": -0.45312007563219936,
+        "interval": [
+         -4.627093486700289,
+         6.78824306300217
+        ],
+        "flies": 7
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.1110000000001,
+       "share": {
+        "median": 0.7721547479408303,
+        "interval": [
+         0.46213303700683633,
+         1.0821764588748242
+        ],
+        "flies": 2
+       },
+       "shift_deg": {
+        "median": 1.382387508722175,
+        "interval": [
+         -8.086324010699313,
+         9.649599504985673
+        ],
+        "flies": 8
+       }
+      }
+     }
+    }
+   }
+  },
+  "CsChrimson | opposite stim rotation direction": {
+   "flies": 6,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": 0.9712623982786373,
+    "interval": [
+     0.9698639378232022,
+     0.9716046296270286
+    ],
+    "flies": 6
+   },
+   "authors": {
+    "first": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 6,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.045500000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10724999999991,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16875,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 6,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04750000000013,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11175000000003,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   },
+   "all": {
+    "first": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 6,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "12": {
+       "from_training_end_s": 45.045500000000004,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "14": {
+       "from_training_end_s": 120.10724999999991,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "16": {
+       "from_training_end_s": 195.16875,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    },
+    "second": {
+     "attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "abs_actual": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "share_of_attempted": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "outside_baselines": 0,
+     "of_flies": 6,
+     "width_before": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "width_after": {
+      "median": null,
+      "interval": null,
+      "flies": 0
+     },
+     "retained": {
+      "20": {
+       "from_training_end_s": 45.04750000000013,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      },
+      "22": {
+       "from_training_end_s": 120.11175000000003,
+       "share": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       },
+       "shift_deg": {
+        "median": null,
+        "interval": null,
+        "flies": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "partial mapping | OFFSET07: half ring remapping": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": null,
+    "interval": null,
+    "flies": 0
+   },
+   "inside": {
+    "changes": 47,
+    "abs_change_per_fly_mean": {
+     "median": 42.92672614406213,
+     "interval": [
+      17.389812347456054,
+      60.04327120339836
+     ],
+     "flies": 10
+    },
+    "abs_first_to_second_after": {
+     "median": 40.74595335366964,
+     "interval": [
+      22.405247113288894,
+      75.37028817607454
+     ],
+     "flies": 10
+    }
+   },
+   "outside": {
+    "changes": 37,
+    "abs_change_per_fly_mean": {
+     "median": 53.12358868971646,
+     "interval": [
+      33.04045136267644,
+      91.00544784295624
+     ],
+     "flies": 9
+    },
+    "abs_first_to_second_after": {
+     "median": 15.30640991004232,
+     "interval": [
+      13.824371488333853,
+      18.645747420188187
+     ],
+     "flies": 9
+    }
+   }
+  },
+  "partial mapping | OFFSET07v2: 60d span only": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": null,
+    "interval": null,
+    "flies": 0
+   },
+   "inside": {
+    "changes": 20,
+    "abs_change_per_fly_mean": {
+     "median": 82.32898665983436,
+     "interval": [
+      16.686710799361407,
+      88.80066676172567
+     ],
+     "flies": 10
+    },
+    "abs_first_to_second_after": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "outside": {
+    "changes": 20,
+    "abs_change_per_fly_mean": {
+     "median": 29.612868016619302,
+     "interval": [
+      16.720828590939306,
+      77.26241708691094
+     ],
+     "flies": 10
+    },
+    "abs_first_to_second_after": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   }
+  },
+  "partial mapping | OFFSET07v4 60d with some testing begin in the stim domain": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": null,
+    "interval": null,
+    "flies": 0
+   },
+   "inside": {
+    "changes": 60,
+    "abs_change_per_fly_mean": {
+     "median": 84.98560955359895,
+     "interval": [
+      58.187750651527836,
+      88.02141521195463
+     ],
+     "flies": 10
+    },
+    "abs_first_to_second_after": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "outside": {
+    "changes": 0,
+    "abs_change_per_fly_mean": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "abs_first_to_second_after": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   }
+  },
+  "partial mapping | OFFSET07v5, 180d with natural scene": {
+   "flies": 10,
+   "read_noise_dark": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "read_noise_offset_scene": {
+    "R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sqrt_R": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    },
+    "sigma": {
+     "median": null,
+     "interval": null,
+     "flies": 0
+    }
+   },
+   "floor_share_dark": {
+    "median": null,
+    "interval": null,
+    "flies": 0
+   },
+   "inside": {
+    "changes": 81,
+    "abs_change_per_fly_mean": {
+     "median": 60.008845730794675,
+     "interval": [
+      47.43836370189161,
+      111.84153624458393
+     ],
+     "flies": 10
+    },
+    "abs_first_to_second_after": {
+     "median": 43.0032087919532,
+     "interval": [
+      27.07158954859101,
+      88.73031583067109
+     ],
+     "flies": 10
+    }
+   },
+   "outside": {
+    "changes": 15,
+    "abs_change_per_fly_mean": {
+     "median": 45.5645221018669,
+     "interval": [
+      35.77643356356644,
+      65.382443357616
+     ],
+     "flies": 3
+    },
+    "abs_first_to_second_after": {
+     "median": 86.0433084476483,
+     "interval": [
+      20.59867146007764,
+      88.97783217099473
+     ],
+     "flies": 3
+    }
+   }
+  }
+ },
+ "seconds": 44.6
+}

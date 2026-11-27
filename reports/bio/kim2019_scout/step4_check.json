@@ -1,0 +1,168 @@
+{
+ "passes": true,
+ "compared": 2551,
+ "over_1_deg": 0,
+ "max_diff_deg": 5.794873914055643e-09,
+ "per_fly": {
+  "plasticity_ss96xop-3-C_20181211b_123511_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 8.375025117857149e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181211c_133541_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 2.0941115508321673e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181211d_142927_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 21,
+   "trial_offsets_max_diff_deg": 3.3242031349800527e-09,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181211e_155426_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 6.239133654162288e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181211f_164438_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 3.163336259603966e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181212a_092152_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 3.093418854405172e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181212b_101625_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 20,
+   "trial_offsets_max_diff_deg": 6.377831596182659e-11,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181212c_114308_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 4.1166003938997164e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181212d_135821_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 6.89283297106158e-10,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20181212e_144629_for_R.mat": {
+   "deposit": "OFFSET04_data.mat",
+   "trial_offsets_compared": 22,
+   "trial_offsets_max_diff_deg": 5.794873914055643e-09,
+   "probe_offsets_compared": 0,
+   "probe_offsets_max_diff_deg": null,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180912a_142114_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 1.368505309073953e-10,
+   "probe_offsets_compared": 234,
+   "probe_offsets_max_diff_deg": 6.683080755465198e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180913a_091449_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 2.795559339574538e-10,
+   "probe_offsets_compared": 233,
+   "probe_offsets_max_diff_deg": 2.793285602820106e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180914a_092659_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 1.2230430002091452e-09,
+   "probe_offsets_compared": 259,
+   "probe_offsets_max_diff_deg": 3.860634478769498e-09,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180914b_155522_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 2.6687985155149363e-10,
+   "probe_offsets_compared": 204,
+   "probe_offsets_max_diff_deg": 6.165805643831845e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180914c_164349_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 16,
+   "trial_offsets_max_diff_deg": 4.0176928450819105e-10,
+   "probe_offsets_compared": 139,
+   "probe_offsets_max_diff_deg": 6.00152816332411e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180915a_102556_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 1.1545466804818716e-09,
+   "probe_offsets_compared": 261,
+   "probe_offsets_max_diff_deg": 3.966817985201487e-09,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180915b_133413_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 6.116351869422942e-11,
+   "probe_offsets_compared": 257,
+   "probe_offsets_max_diff_deg": 2.6901147975877393e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180915c_150449_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 1.8815171642927453e-10,
+   "probe_offsets_compared": 247,
+   "probe_offsets_max_diff_deg": 6.60719479128602e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180917a_083452_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 13,
+   "trial_offsets_max_diff_deg": 9.984546522900928e-11,
+   "probe_offsets_compared": 85,
+   "probe_offsets_max_diff_deg": 3.7130121199879795e-10,
+   "inexact_time_matches": 0
+  },
+  "plasticity_ss96xop-3-C_20180917b_092408_for_R.mat": {
+   "deposit": "OFFSET07_data.mat",
+   "trial_offsets_compared": 18,
+   "trial_offsets_max_diff_deg": 3.517754976201104e-10,
+   "probe_offsets_compared": 242,
+   "probe_offsets_max_diff_deg": 1.5544117104582256e-09,
+   "inexact_time_matches": 0
+  }
+ }
+}
