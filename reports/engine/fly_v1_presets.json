@@ -1,5 +1,5 @@
 {
- "commit": "759acd0",
+ "commit": "c551b46",
  "runs": 1000,
  "seed": 20261202,
  "results": {
@@ -838,5 +838,5 @@
    }
   }
  },
- "seconds": 103.8
+ "seconds": 101.8
 }
