@@ -10,6 +10,7 @@ from functools import cache
 from types import ModuleType
 from typing import Any
 
+import numpy as np
 import pytest
 
 from intention.bio.data.registry import REPO_ROOT
@@ -65,11 +66,28 @@ def test_every_fly_preset_on_the_page_is_the_packages() -> None:
         assert (r["title"], r["channel"], r["source"]) == (p.title, p.channel, p.source)
 
 
+#: The paths the page draws, in degrees on the ring or degrees per second, compared on the circle
+#: within twice their rounding, since another platform's arithmetic can carry a value across the
+#: wrap at 180° or across a rounding's edge. Everything else is compared exactly.
+PATHS = ("goal", "valley", "compass", "anchor", "heading", "scene_angle", "turning")
+
+
 def test_the_runs_the_fly_page_draws_are_the_engines() -> None:
     script = _module("engine_fly_presets")
     p = Parameters.load()
     for k, (preset, r) in enumerate(zip(FLY_PRESETS, _data()["presets"], strict=False)):
-        assert r["sample"] == sample(preset.name, p, script.SEED + 500 + k), preset.name
+        got, want = r["sample"], sample(preset.name, p, script.SEED + 500 + k)
+        assert {k2: v for k2, v in got.items() if k2 not in PATHS} == {
+            k2: v for k2, v in want.items() if k2 not in PATHS
+        }, preset.name
+        for key in PATHS:
+            if want[key] is None:
+                assert got[key] is None, (preset.name, key)
+                continue
+            a, b = np.asarray(got[key], dtype=float), np.asarray(want[key], dtype=float)
+            assert a.shape == b.shape, (preset.name, key)
+            gap = np.abs((a - b + 180.0) % 360.0 - 180.0)
+            assert float(gap.max()) <= 0.2, (preset.name, key, float(gap.max()))
 
 
 def _words() -> tuple[str, dict[str, Any]]:
