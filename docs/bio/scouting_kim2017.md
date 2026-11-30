@@ -183,7 +183,9 @@ that one. The third amendment, made after Aarushi saw the figures, gave the retu
 a bound that carries the drift and made the share over readable landings the push's main reading.
 After seeing its figures she ruled that the return, hold and neither classes stay in the record
 under their names and do not enter the verdict, since the control check below shows the rule reads
-drift as a return, and that the landscape is read by the settled share against the control's.
+drift as a return, and that the landscape is read by the settled share against the control's. The
+fourth amendment, made after she saw that figure, added the share against time since the light, and
+the verdict's third line is written from it.
 
 ### 4a. Reading the bump
 
@@ -252,6 +254,23 @@ of 180° the shorter arc's side is unstable, and there the share is unsigned. Th
 Every distribution is broad: over the 4 to 7 s to the settled phase the bump drifts at about 9° to
 17° per square root of a second, so neither 1 nor 0 holds a clear peak.
 
+By the fourth amendment the share is also read against time, at each volume from the first clean
+volume to the next light, averaged over the moved lights with its 2.5th and 97.5th percentiles over
+resampled flies, with no bound and no class (figure 5, the record's `timecourse_fourth_amendment`),
+drawn where at least 5 flies have a value. The mean at the first clean volume, 1 s, 3 s and 4 s:
+
+| | 90° to 135° | 135° to 180° |
+|---|---|---|
+| bump shifting | 0.90, 0.66, 0.34, 0.48 | 0.96, 0.54, -0.13, 0.28 |
+| three-site power | 0.95, 0.76, 0.64, 0.40 | 0.97, 0.77, 0.64, 0.49 |
+| control flies | 0.06, 0.08, 0.06, -0.27 | 0.15, 0.14, 0.27, 0.32 |
+
+In three-site power the mean then holds near 0.3 to 0.5 out to 15 s and more on the few long gaps
+between records, and bump shifting's trials end at 4.4 s. At 45° to 90° the fall is slower, 0.84 to
+0.57 in bump shifting and 1.03 to 0.80 in three-site power by 3 s. Two-site power's intervals are
+0.8 to 1.5 wide from the first second at 45° to 135°. The control's mean stays between -0.41 and
+0.22 at 45° to 135°, and between 0.14 and 0.32 at 135° to 180°, where the unsigned share lifts it.
+
 The classes stay in the record under their names. With the fixed bound of 1.96 √R most lights fell
 in neither. With the drift-aware bound of the third amendment, 1.96 √(R + σ²t), the moved lights of
 the three pushed protocols return 54% to 75% and hold 13% to 29%. That bound reaches a median 67° to
@@ -282,9 +301,9 @@ fixed and the run repeated, with every main reading identical.
 
 ### The figures
 
-Figures 1 to 3, seen by Aarushi (D-37): the read noise with the floor and the check, the landings
-against start and site, and the push's form with the readable share filled. Figure 4, the settled
-share against the control's, is drawn after her ruling and waits on her look before it is committed.
+Five figures, seen by Aarushi (D-37): the read noise with the floor and the check, the landings
+against start and site, the push's form with the readable share filled, the settled share against
+the control's, and the share against time since the light.
 
 ## 5. The verdict
 
@@ -295,10 +314,16 @@ share against the control's, is drawn after her ruling and waits on her look bef
    of readable landings by distance, against 1% to 3% in the control flies, and three-site power's
    second light in 88% to 96%. Two-site power's 40% to 48% stand on half its landings, the rest
    unreadable.
-3. The lock: flies held out, one claim and one test. The claim is that a moved bump's settled share
-   sits at 1, against the rival that it sits at 0, read by the moved lights' settled-share
-   distribution against the control flies'. Two-site power's unreadable share, 331 of 633 classed
-   lights, limits the test to bump shifting and three-site power.
+3. The lock: flies held out, one claim and one test. The claim is a decay of the moved lights' mean
+   share, with its decay time measured, against a mean that holds. Figure 5 shows the test carried
+   by bump shifting and three-site power at 90° to 180°, where the mean share falls from 0.90 to
+   0.97 at the first clean volume to about 0.3 to 0.5 by 4 s and, in three-site power, holds there
+   to 15 s and more, bump shifting's trials ending at 4.4 s, while the control flies' moved lights
+   stay between -0.41 and 0.22, and 0.14 to 0.32 where the share is unsigned. The rival to be separated in the
+   registered test, and not in the scout, is a return produced by the fly's own rotation integrated
+   by the compass, read from its turning in the same interval, which in this tethered flight is the
+   difference of its left and right wing beats, against a return with no net rotation. That read
+   of behaviour is allowed in the registered test only.
 
 ## The draft of 2 November 2026, kept as written
 

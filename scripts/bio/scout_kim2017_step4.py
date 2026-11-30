@@ -721,6 +721,16 @@ def lights_of(  # noqa: PLR0912, PLR0915, PLR0917  # one light's readings in the
                 )
                 row["settled_s_after_first_clean"] = t_set
                 row["settled_share"] = float(wrap(settled - start) / apart)
+                # D-273's fourth amendment, after figure 4 was seen: the share at each volume from
+                # the first clean volume to the next light, unsigned within 22.5° of 180° as in
+                # figure 4. Kept apart from the light's row and aggregated in `timecourse`.
+                ks, shares = [], []
+                for v in post:
+                    if ok[v] and np.isfinite(ph[v]):
+                        s_v = float(wrap(ph[v] - start) / apart)
+                        ks.append(int(v - post[0]))
+                        shares.append(abs(s_v) if row["antipodal"] else s_v)
+                row["_tc"] = (ks, shares)
             rows.append(row)
     return rows
 
@@ -914,6 +924,57 @@ def cells(
     return out
 
 
+def timecourse(
+    tcs: list[tuple[dict[str, Any], list[int], list[float]]],
+    read_noise: dict[str, Any],
+    rng: np.random.Generator,
+) -> dict[str, Any]:
+    """D-273's fourth amendment: the mean share of the moved lights at each volume since the first
+    clean volume, per protocol and distance bin, with the 2.5th and 97.5th percentiles over
+    resampled flies, the lights and flies behind each volume beside. No bound and no class."""
+    out: dict[str, Any] = {}
+    for prot in (*TRIAL_PROTOCOLS, *POWER_PROTOCOLS):
+        out[prot] = {"volume_s": read_noise[prot]["volume_s"]}
+        for lo, hi in DIST_BINS:
+            db = f"{lo:g} to {min(hi, 180):g}"
+            sel = [
+                (r, ks, sh)
+                for r, ks, sh in tcs
+                if r["protocol"] == prot
+                and r["distance_bin"] == db
+                and np.isfinite(r["landing_deg"])
+                and not is_at(r, "at the start")
+            ]
+            if not sel:
+                continue
+            kmax = max((max(ks) for _r, ks, _s in sel if ks), default=-1) + 1
+            m = np.full((len(sel), kmax), np.nan)
+            for i, (_r, ks, sh) in enumerate(sel):
+                m[i, ks] = sh
+            flies = sorted({r["fly"] for r, _k, _s in sel})
+            fly_of = np.array([flies.index(r["fly"]) for r, _k, _s in sel])
+            by_fly = [np.flatnonzero(fly_of == j) for j in range(len(flies))]
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", category=RuntimeWarning)
+                mean = np.nanmean(m, axis=0)
+                boots = np.empty((RESAMPLES, kmax))
+                for b in range(RESAMPLES):
+                    pick = rng.integers(0, len(flies), len(flies))
+                    boots[b] = np.nanmean(m[np.concatenate([by_fly[j] for j in pick])], axis=0)
+                lo_hi = np.nanpercentile(boots, [2.5, 97.5], axis=0)
+            have = ~np.isnan(m)
+            out[prot][db] = {
+                "moved_lights": len(sel),
+                "flies": len(flies),
+                "mean": [float(x) for x in mean],
+                "p2_5": [float(x) for x in lo_hi[0]],
+                "p97_5": [float(x) for x in lo_hi[1]],
+                "lights_at_volume": [int(x) for x in have.sum(axis=0)],
+                "flies_at_volume": [len(set(fly_of[have[:, k]].tolist())) for k in range(kmax)],
+            }
+    return out
+
+
 def antipodal_pairs(rows: list[dict[str, Any]]) -> dict[str, int]:
     out: dict[str, int] = defaultdict(int)
     for r in rows:
@@ -1044,6 +1105,8 @@ def main(argv: list[str]) -> int:  # noqa: PLR0912, PLR0915  # the run in the sp
     inv = json.loads(INVENTORY.read_text())
     rng = np.random.default_rng(seed("resample"))
     rng2 = np.random.default_rng(seed("resample", "third amendment"))
+    rng3 = np.random.default_rng(seed("resample", "fourth amendment"))
+    tcs: list[tuple[dict[str, Any], list[int], list[float]]] = []
     zips: dict[str, zipfile.ZipFile] = {}
     per_fly: dict[str, Any] = {}
     lights: list[dict[str, Any]] = []
@@ -1150,6 +1213,9 @@ def main(argv: list[str]) -> int:  # noqa: PLR0912, PLR0915  # the run in the sp
         sg, sg_how = (rn["sigma"], "own") if own_s else (med_s[v["protocol"]], "protocol median")
         sess = v.pop("_sess")
         rows = lights_of(sess, v["fly"], rr, how, rn.get("unstim_amp_2_5_97_5"), sg, sg_how)
+        for row in rows:
+            if "_tc" in row:
+                tcs.append((row, *row.pop("_tc")))
         lights.extend(rows)
         v["R_used"], v["R_from"] = rr, how
         v["sigma_used"], v["sigma_from"] = sg, sg_how
@@ -1266,6 +1332,7 @@ def main(argv: list[str]) -> int:  # noqa: PLR0912, PLR0915  # the run in the sp
     out["own_threshold_rule_per_fly"] = {
         k: v["own_threshold_rule"] for k, v in per_fly.items() if "own_threshold_rule" in v
     }
+    out["timecourse_fourth_amendment"] = timecourse(tcs, out["read_noise"], rng3)
     out["seconds"] = round(time.time() - t0, 1)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "step4.json").write_text(

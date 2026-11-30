@@ -467,6 +467,63 @@ def fig_settled(lights: list[dict[str, Any]], where: Path) -> None:
     plt.close(fig)
 
 
+def fig_timecourse(d: dict[str, Any], where: Path) -> None:
+    """D-273's fourth amendment, after figure 4 was seen: the moved lights' mean share against time
+    since the first clean volume, with its 2.5th and 97.5th percentiles over resampled flies, per
+    protocol and distance bin, the control flies' moved lights beside. Drawn where at least 5 flies
+    have a value, D-266's rule for long lags."""
+    tc = d["timecourse_fourth_amendment"]
+    pushed = ("bump shifting", "two-site power", "three-site power")
+    fig, axes = plt.subplots(3, 3, figsize=(9.6, 6.8), dpi=200, sharey=True)
+    for i, p in enumerate(pushed):
+        for j, db in enumerate(DBINS):
+            ax = axes[i, j]
+            for prot, col, lab in (
+                (p, HUE[p], SHORT[p]),
+                ("control, no CsChrimson", INK, "control"),
+            ):
+                c = tc.get(prot, {}).get(db)
+                if not c:
+                    continue
+                vs = tc[prot]["volume_s"]
+                keep = np.flatnonzero(np.array(c["flies_at_volume"]) >= 5)
+                if not keep.size:
+                    continue
+                k = np.arange(keep.max() + 1)
+                x = k * vs
+                mean = np.array(c["mean"])[k]
+                lo = np.array(c["p2_5"])[k]
+                hi = np.array(c["p97_5"])[k]
+                if prot == p:
+                    ax.fill_between(x, lo, hi, color=col, alpha=0.25, lw=0)
+                    ax.plot(x, mean, color=col, lw=1.2, label=f"{lab}, {c['moved_lights']} lights")
+                else:
+                    ax.plot(x, lo, color=col, lw=0.5, ls=":")
+                    ax.plot(x, hi, color=col, lw=0.5, ls=":")
+                    ax.plot(
+                        x,
+                        mean,
+                        color=col,
+                        lw=1.0,
+                        ls="--",
+                        label=f"{lab}, {c['moved_lights']} lights",
+                    )
+            ax.axhline(0, color=MUTED, lw=0.5)
+            ax.axhline(1, color=MUTED, lw=0.5)
+            ax.set_ylim(-1.0, 1.6)
+            if i == 0:
+                ax.set_title(f"start to site {db}°", fontsize=8, color=INK, loc="left")
+            if j == 0:
+                ax.set_ylabel(f"{SHORT[p]}\nmean share, 0 start, 1 site", fontsize=7)
+            if i == 2:
+                ax.set_xlabel("s since the first clean volume", fontsize=7)
+            ax.legend(fontsize=5.5, frameon=False, loc="upper right")
+            style(ax)
+    fig.tight_layout()
+    fig.savefig(where / "d273_fig5_share_against_time.png")
+    plt.close(fig)
+
+
 def main(argv: list[str]) -> int:
     where = Path(argv[1])
     where.mkdir(parents=True, exist_ok=True)
@@ -477,6 +534,7 @@ def main(argv: list[str]) -> int:
     fig_landings(lights, where)
     fig_push(d, lights, where)
     fig_settled(lights, where)
+    fig_timecourse(d, where)
     print("figures in", where)
     return 0
 
