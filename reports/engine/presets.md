@@ -1,6 +1,6 @@
 # The engine's presets, mouse v1
 
-Built by `scripts/bio/engine_presets.py` at fba6bac in 36 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md`, 2,000 runs a trial, each run at its instructed side's stable point at the delay's start. A refused preset names the row it lacks.
+Built by `scripts/bio/engine_presets.py` at e8f365c in 35 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md`, 2,000 runs a trial, each run at its instructed side's stable point at the delay's start. A refused preset names the row it lacks.
 
 | preset | channel | engine | measured | source | prediction row |
 |---|---|---|---|---|---|
