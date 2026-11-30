@@ -3,7 +3,10 @@ by its scout's own rule beside the record's number (`intention.bio.engine.fly_pr
 on the goal is run again at the rows it missed with before D-276, the valley's width at the bound of
 86° and the light's strength by the equilibrium formula, and that miss is kept in the report.
 
-Writes reports/engine/fly_v1_presets.md and reports/engine/fly_v1_presets.json.
+Writes reports/engine/fly_v1_presets.md, reports/engine/fly_v1_presets.json and the fly page's data,
+reports/engine/fly_v1_data.json: the presets with their readings and a few of the engine's runs of
+each, the fly's rows of the parameter table, its load list and its prediction rows, every number
+read from its source.
 
     uv run python scripts/bio/engine_fly_presets.py
 """
@@ -11,17 +14,21 @@ Writes reports/engine/fly_v1_presets.md and reports/engine/fly_v1_presets.json.
 from __future__ import annotations
 
 import json
+import re
+import subprocess
 import sys
 import time
+from datetime import UTC, datetime
 from typing import Any
 
 from intention.bio.data.format import git_commit
 from intention.bio.data.registry import REPO_ROOT
-from intention.bio.engine.fly_presets import FLY_PRESETS, maimon_light
+from intention.bio.engine.fly_presets import FLY_PRESETS, maimon_light, sample
 from intention.bio.engine.params import Param, Parameters
 
 OUT_MD = REPO_ROOT / "reports" / "engine" / "fly_v1_presets.md"
 OUT_JSON = REPO_ROOT / "reports" / "engine" / "fly_v1_presets.json"
+OUT_PAGE = REPO_ROOT / "reports" / "engine" / "fly_v1_data.json"
 RUNS, SEED = 1000, 20261202
 
 
@@ -137,6 +144,74 @@ NOTES = {
 }
 
 
+def table_rows(path: str, columns: int) -> list[list[str]]:
+    """Every row of every markdown table in ``path`` with ``columns`` cells, header and rule rows
+    left out, as the mouse page's exporter reads them."""
+    out = []
+    for line in (REPO_ROOT / path).read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| ") or set(line.replace("|", "").strip()) <= {"-"}:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if len(cells) == columns and cells[0] not in ("part", "#", "key", "grade"):
+            out.append(cells)
+    return out
+
+
+def meta(commit: str) -> dict[str, str]:
+    def git(*args: str) -> str:
+        got = subprocess.run(
+            ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+        )
+        return got.stdout.strip()
+
+    remote = git("remote", "get-url", "origin")
+    remote = re.sub(r"^git@github\.com:", "https://github.com/", remote).removesuffix(".git")
+    return {"commit": commit[:7], "repository": remote,
+            "tag": git("describe", "--tags", "--abbrev=0", "--match", "engine-fly-v1*"),
+            "built": datetime.now(tz=UTC).date().isoformat()}  # fmt: skip
+
+
+def page_data(p: Parameters, results: dict[str, Any], commit: str) -> dict[str, Any]:
+    """What the fly page is built from, every number read from its source."""
+    heads = ("part", "parameter", "value", "dataset", "record", "grade")
+    params = [
+        dict(zip(heads, c, strict=True))
+        for c in table_rows("docs/bio/engine_parameters.md", 6)
+        if c[0].startswith("fly")
+    ]
+    pheads = ("row", "predicted", "from", "target", "result", "verdict", "note")
+    preds = [
+        dict(zip(pheads, c, strict=True))
+        for c in table_rows("docs/bio/engine_predictions.md", 7)
+        if c[0].startswith("fly")
+    ]
+    load = [
+        {"key": r.key, "value": r.value, "grade": r.grade, "row": r.row}
+        for r in p.rows.values()
+        if r.key.startswith("fly.")
+    ]
+    presets: list[dict[str, Any]] = []
+    for k, pr in enumerate(FLY_PRESETS):
+        presets.append({
+            "name": pr.name, "title": pr.title, "channel": pr.channel, "source": pr.source,
+            "note": NOTES[pr.name],
+            "readings": [list(r) for r in rows_for(pr.name, results[pr.name])],
+            "sample": sample(pr.name, p, SEED + 500 + k),
+        })  # fmt: skip
+    before = results["maimon_light, before D-276"]
+    kept: dict[str, Any] = {
+        "name": "maimon_light_before_d276",
+        "title": "Mussells Pires 2024, the light on the goal at the rows before D-276, the miss "
+        "kept", "channel": "direct", "source": "D-266, D-276",
+        "note": NOTES["maimon_light, before D-276"],
+        "readings": [list(r) for r in rows_for("maimon_light, before D-276", before)],
+        "sample": None,
+    }  # fmt: skip
+    presets.append(kept)
+    return {"meta": meta(commit), "parameters": params, "load_list": load,
+            "predictions": preds, "presets": presets}  # fmt: skip
+
+
 def main() -> int:
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
@@ -152,6 +227,9 @@ def main() -> int:
     record = {"commit": commit[:7], "runs": RUNS, "seed": SEED, "results": results,
               "seconds": round(time.time() - t0, 1)}  # fmt: skip
     OUT_JSON.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    OUT_PAGE.write_text(
+        json.dumps(page_data(p, results, commit), separators=(",", ":")) + "\n", encoding="utf-8"
+    )
     lines = [
         "# The engine's presets, fly v1",
         "",

@@ -450,6 +450,71 @@ def kim2019_partial(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
     return out
 
 
+#: One trial for each preset that the engine's page draws, a few runs of it, the light's site, the
+#: jump's size and the course the presets' own readings use.
+SAMPLE_TRIALS: dict[str, FlyTrial] = {
+    "maimon_light": FlyTrial(
+        "mussellspires2024_chr", 50.0, lights=(Light("goal", 111.3, 5.0, 35.1),),
+    ),
+    "maimon_jumps": FlyTrial("mussellspires2024", 6.0, jumps=(Jump(2.0, 90.0), Jump(3.99, -90.0))),
+    "kim2017_bump_shifting": FlyTrial(
+        "kim2017_bump_shifting", 6.0, scene=False,
+        lights=(Light("compass", 112.5, 1.0, 1.99, "90-135"),),
+    ),
+    "kim2017_three_site": FlyTrial(
+        "kim2017_three_site_power", 9.0, scene=False,
+        lights=(Light("compass", 157.5, 1.0, 4.04, "135-180.10-and-above"),),
+    ),
+    "kim2017_control": FlyTrial(
+        "kim2017_control", 6.0, scene=False,
+        lights=(Light("compass", 112.5, 1.0, 1.99, "90-135"),),
+    ),
+    "kim2019_partial": FlyTrial(
+        "kim2019_partial_60", 24.0, course=((0.0, -180.0), (24.0, 180.0)),
+        training=Training("partial_60", 82.3, span_deg=(-30.0, 30.0), when="set"),
+    ),
+    "kim2019_training": FlyTrial(
+        "kim2019_one_bar", 24.0, course=((0.0, -180.0), (24.0, 180.0)),
+        training=Training("one_bar", -101.8, when="after"),
+    ),
+}  # fmt: skip
+SAMPLE_RUNS = 3
+
+
+def sample(name: str, p: Parameters, seed: int) -> dict[str, Any]:
+    """A few runs of the preset's page trial, every path at the dataset's frames, the scene's
+    angle beside, and the trial's lights, jumps and trained span for the page to mark."""
+    spec = SAMPLE_TRIALS[name]
+    o = run_fly(spec, SAMPLE_RUNS, seed=seed, params=p)
+    jumped = np.zeros(o.times.size)
+    for j in spec.jumps:
+        jumped += np.where(o.times >= j.at_s, j.size_deg, 0.0)
+    scene = np.asarray(wrap(o.heading + jumped[None, :])) if spec.scene else None
+
+    def r(x: np.ndarray) -> list[list[float]]:
+        return [[round(float(v), 1) for v in row] for row in np.atleast_2d(x)]
+
+    tr = spec.training
+    return {
+        "dataset": spec.dataset,
+        "loop": spec.loop,
+        "scene": spec.scene,
+        "times": [round(float(t), 3) for t in o.times],
+        "goal": r(o.goal),
+        "valley": r(o.valley),
+        "compass": r(o.compass),
+        "anchor": r(o.anchor),
+        "heading": r(o.heading),
+        "scene_angle": r(scene) if scene is not None else None,
+        "turning": r(o.turning),
+        "lights": [{"ring": li.ring, "site": li.site_deg, "on": li.on_s, "off": li.off_s}
+                   for li in spec.lights],
+        "jumps": [{"at": j.at_s, "size": j.size_deg} for j in spec.jumps],
+        "span": list(tr.span_deg) if tr is not None and tr.span_deg is not None else None,
+        "trained": tr is not None,
+    }  # fmt: skip
+
+
 FLY_PRESETS: tuple[FlyPreset, ...] = (
     FlyPreset("maimon_light", "Mussells Pires 2024, a 30 s light on the goal at sites A and B",
               "direct", "D-266, `reports/bio/mussellspires2024_scout/step4.json`, 4c",

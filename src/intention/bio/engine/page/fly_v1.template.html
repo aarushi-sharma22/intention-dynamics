@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A goal on a ring in a fly brain</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f3f3f0;
+  --surface-1: #fbfbf9;
+  --surface-2: #ecebe6;
+  --border: #d9d8d2;
+  --text-primary: #111110;
+  --text-secondary: #4f4e4a;
+  --text-muted: #7a7974;
+  --goal: #eb6834;
+  --compass: #2a78d6;
+  --scene: #1baf7a;
+  --light: #a24fd4;
+  --ring: #c8c7c0;
+  --ring-line: #8f8e87;
+  --band: #e6e5df;
+  --focus: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #131312;
+    --surface-1: #1b1b1a;
+    --surface-2: #232321;
+    --border: #3a3a37;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2bb;
+    --text-muted: #8f8e86;
+    --goal: #d95926;
+    --compass: #3987e5;
+    --scene: #199e70;
+    --light: #b56be0;
+    --ring: #55554f;
+    --ring-line: #8a8983;
+    --band: #2a2a28;
+    --focus: #3987e5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #131312;
+  --surface-1: #1b1b1a;
+  --surface-2: #232321;
+  --border: #3a3a37;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2bb;
+  --text-muted: #8f8e86;
+  --goal: #d95926;
+  --compass: #3987e5;
+  --scene: #199e70;
+  --light: #b56be0;
+  --ring: #55554f;
+  --ring-line: #8a8983;
+  --band: #2a2a28;
+  --focus: #3987e5;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 1480px; margin: 0 auto }
+header.masthead { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding-block: 22px 14px; flex-wrap: wrap }
+h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; font-weight: 650; letter-spacing: -0.005em }
+.dek { margin: 0; color: var(--text-secondary); max-width: 72ch }
+.meta-block { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0 }
+.meta { font-size: 11px; color: var(--text-muted); text-align: right; line-height: 1.6 }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center }
+.species { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--text-muted) }
+.species a { font-size: 13px; color: var(--text-primary); text-decoration: none; border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px; background: var(--surface-1) }
+.species a[aria-current="page"] { background: var(--surface-2); border-color: var(--text-secondary); font-weight: 600 }
+button, select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; min-width: 0 }
+button { cursor: pointer }
+button:hover { border-color: var(--text-muted) }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px }
+button[aria-pressed="true"], button[aria-selected="true"] { background: var(--surface-2); border-color: var(--text-secondary) }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+@media (min-width: 1320px) { .layout { grid-template-columns: minmax(0, 1fr) 380px } }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; min-width: 0 }
+.figure { padding: 12px }
+.panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+@media (min-width: 900px) { .panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) } }
+figure.panel { margin: 0; position: relative; min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.plabel { position: absolute; left: 4px; top: 0; font-weight: 700; font-size: 15px; color: var(--text-primary); z-index: 2 }
+figcaption { font-size: 12px; color: var(--text-secondary); line-height: 1.45 }
+figcaption b { color: var(--text-primary); font-weight: 650 }
+svg text { fill: var(--text-secondary); font-size: 10px }
+#rings, #strip { width: 100%; height: auto; display: block; margin-top: 18px }
+#circuit { width: 100%; max-width: 420px; height: auto; display: block }
+#circuit .node rect { fill: var(--surface-1); stroke: var(--border) }
+#circuit .node text { fill: var(--text-secondary) }
+#circuit .wire { stroke: var(--ring-line); fill: none }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary) }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; background: var(--swatch) }
+.guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border) }
+@media (min-width: 900px) { .guide { grid-template-columns: 420px minmax(0, 1fr) } }
+.controls { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.control-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.scrub { display: flex; gap: 8px; align-items: center }
+.scrub input { flex: 1; min-width: 0; accent-color: var(--text-secondary) }
+.clock { font-size: 12px; color: var(--text-muted) }
+.scenario { padding: 12px; display: flex; flex-direction: column; gap: 14px }
+.scenario h2, .tables h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 6px; font-weight: 600 }
+.scenario select { width: 100% }
+.preset-note { font-size: 12px; color: var(--text-secondary); margin: 6px 0 0 }
+.misses { border-left: 3px solid var(--goal); padding: 6px 10px; color: var(--text-secondary); background: var(--surface-0); font-size: 12px }
+.misses h2 { margin-bottom: 4px }
+.misses p { margin: 0 0 6px }
+table { border-collapse: collapse; width: 100%; font-size: 12px }
+th, td { text-align: left; padding: 5px 6px; vertical-align: top; overflow-wrap: anywhere }
+table.jt { border-top: 1.5px solid var(--text-primary); border-bottom: 1.5px solid var(--text-primary) }
+table.jt caption { text-align: left; font-size: 12px; color: var(--text-secondary); padding-bottom: 4px; caption-side: top }
+table.jt thead th { border-bottom: 1px solid var(--text-secondary); color: var(--text-muted); font-weight: 600 }
+table.jt td { color: var(--text-primary); border-bottom: 1px solid var(--border) }
+.tables { padding: 12px; margin-top: 18px }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px }
+.tabpanel[hidden] { display: none !important }
+.scroll { max-height: 460px; overflow: auto }
+.tabpanel table th { color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--text-secondary); position: sticky; top: 0; background: var(--surface-1) }
+.tabpanel table td { border-bottom: 1px solid var(--border) }
+.method p { max-width: 75ch; color: var(--text-secondary); margin: 0 0 10px }
+.method p b { color: var(--text-primary) }
+footer { padding-block: 18px 32px; font-size: 12px; color: var(--text-muted) }
+footer p { margin: 0 0 6px; max-width: 110ch }
+code { font-size: 12px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <div>
+    <h1 id="title"></h1>
+    <p class="dek" id="dek"></p>
+  </div>
+  <div class="meta-block">
+    <div class="meta" id="meta"></div>
+    <div class="tools">
+      <nav class="species" aria-label="Species">
+        <span id="speciesLabel"></span>
+        <a href="mouse_v1.html" id="toMouse"></a>
+        <a href="fly_v1.html" id="toFly" aria-current="page"></a>
+      </nav>
+      <button type="button" id="theme"></button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="card figure" aria-label="Figure">
+    <div class="panels">
+      <figure class="panel">
+        <span class="plabel">a</span>
+        <svg id="rings" viewBox="0 0 320 320" role="img" aria-labelledby="capA"></svg>
+        <div class="legend" id="legend"></div>
+        <figcaption id="capA"></figcaption>
+      </figure>
+      <figure class="panel">
+        <span class="plabel">b</span>
+        <svg id="strip" viewBox="0 0 520 300" role="img" aria-labelledby="capB"></svg>
+        <figcaption id="capB"></figcaption>
+      </figure>
+    </div>
+    <div class="guide">
+      <svg id="circuit" viewBox="0 0 420 120" role="img" aria-labelledby="circuitLabel"><title id="circuitLabel"></title></svg>
+      <div class="controls">
+        <div class="control-bar">
+          <button type="button" id="play"></button>
+          <button type="button" id="nextRun"></button>
+          <span class="clock" id="clock" aria-live="polite"></span>
+        </div>
+        <div class="scrub">
+          <label class="sr" for="scrub" id="scrubLabel"></label>
+          <input id="scrub" type="range" min="0" max="1000" value="0">
+        </div>
+        <div class="control-bar" id="speed" role="group"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="card scenario" aria-label="The scenario and its numbers">
+    <div>
+      <h2><label for="preset" id="presetLabel"></label></h2>
+      <select id="preset"></select>
+      <p class="preset-note" id="presetNote"></p>
+    </div>
+    <div id="readings"></div>
+    <div class="misses" id="misses"></div>
+  </aside>
+</main>
+
+<section class="card tables" aria-label="Tables">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="tabpanel" role="tabpanel" id="tab-provenance"></div>
+  <div class="tabpanel" role="tabpanel" id="tab-load" hidden></div>
+  <div class="tabpanel" role="tabpanel" id="tab-presets" hidden></div>
+  <div class="tabpanel" role="tabpanel" id="tab-predictions" hidden></div>
+  <div class="tabpanel method" role="tabpanel" id="tab-method" hidden></div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="text">
+{
+  "title": "A goal on a ring in a fly brain: the engine, fly v1",
+  "dek": "Two bumps of activity on two rings of the central complex, the fly's goal and its compass, each a state on a circle, measured from recordings in the Maimon and Jayaraman labs, and this page runs the model that holds them.",
+  "species": {"label": "Species", "mouse": "mouse", "fly": "fly"},
+  "theme": "Theme",
+  "rings": {"compass": "compass, EPG", "goal": "goal, FC2", "scene": "scene", "light": "light", "span": "trained span", "place": "the compass's place", "valley": "the goal's valley"},
+  "legend": {"goal": "goal bump", "compass": "compass bump", "scene": "scene's bar", "light": "light's site"},
+  "capA": "<b>a, the rings.</b> The compass, the EPG bump, runs on the outer ring and the goal, the FC2 bump, on the inner one, each a state on a circle with its own landscape. The open tick on each ring is where its landscape pulls the bump: the compass's place, moved by the fly's turning, and the goal's valley, moved by the gate. The scene's bar is drawn outside the rings, a light's site on the ring it acts on, and a trained span as an arc. One run of the engine is drawn at a time.",
+  "capB": "<b>b, the trial strip.</b> The same run against the trial's time: the compass, the goal and the scene's angle on the ring, from one side of the circle to the other, the lights shaded and any jump marked. The line where the playhead stands is the time drawn in a.",
+  "strip": {"time": "seconds", "angle": "angle on the ring", "jump": "jump"},
+  "circuit_label": "The circuit: the scene and the turning drive the compass, the gate carries the compass to the goal, and the comparator turns the fly toward the goal",
+  "circuit": {"scene": "scene", "turning": "turning", "compass": "compass", "gate": "gate", "goal": "goal", "comparator": "comparator"},
+  "play": "Play the trial", "pause": "Pause", "replay": "Play again",
+  "next_run": "next run",
+  "run_of": "run {k} of {n}",
+  "clock": "{t} s, {run}",
+  "scrub": "Trial time",
+  "speeds": {"real": "real time", "slow": "slower"},
+  "preset_label": "Scenario",
+  "preset_note": "Channel {channel}. Source {source}. {note}",
+  "no_runs": "This scenario keeps a miss in the record, its runs not drawn.",
+  "readings_caption": "The engine's reading beside the record's, read by the scout's own rule",
+  "readings_heads": ["reading", "engine, fly v1", "measured"],
+  "misses_title": "The two kept misses",
+  "misses": [
+    "The goal moves less often in the engine than the flies' FC2 does, at bar jumps and at sham onsets alike, though the engine's reads carry the read error and the mask: the goal's wandering exceeds the engine's noise row. Recorded and not retuned (D-276).",
+    "The partial mapping leaks outside its trained span in the flies, and the engine's hard span does not: the inside is set to the measured change and the outside stays near the read's noise. A soft edge would carry it, and v1 does not build one (D-276)."
+  ],
+  "tabs": {"provenance": "Provenance", "load": "Load list", "presets": "Presets", "predictions": "Predictions", "method": "Method"},
+  "provenance_heads": ["part", "parameter", "value", "dataset", "record", "grade"],
+  "load_heads": ["key", "value", "grade", "row"],
+  "predictions_heads": ["row", "predicted", "from", "target and source", "result", "hit or miss", "note"],
+  "method": [
+    "<b>The equation.</b> Each ring carries its bump as one angle and moves it by the mouse engine's equation, dz = f(z) dt + inputs dt + sigma dW, on the circle. The goal's landscape is a valley at the goal with no rim within half a turn, its stiffness carried as an interval. The compass's landscape is a basin around its place, kept over a pull everywhere on a tiebreak, the two forms not separable on the light pushes.",
+    "<b>The channels.</b> A light pulls its ring's bump toward the site, the direct channel. The scene pulls the compass toward the scene's angle plus the mapping's offset, the input through the heading channel. The fly's turning moves the compass and its place, and the gate moves the goal and its valley by a share of the compass's movement that the turning did not make. The comparator turns the fly by the sine of the goal less the compass.",
+    "<b>Reproductions, not predictions.</b> Every scenario on this page is a reproduction of a scout's reading, the engine built from those same flies, read by the scout's own rule. Where the engine misses, the miss is kept. The fly's registered testing closed for v1 with neither test registrable, and the comparator's gain waits on a registered measurement.",
+    "<b>The grades.</b> Every row carries a grade. A is a measurement on held-out data under a registered rule, B an exploratory measurement on unlocked data, C published behaviour quoted, D a value located on the toy, E the literature alone, and rule a convention set by a ruling. The Provenance tab lists every fly row with its record.",
+    "<b>How to cite this page.</b> The page is cited as the repository at the commit in the header, with the paper's fly section and the papers of the datasets listed in the footer."
+  ],
+  "meta": "Engine tag {tag}. Commit {commit}. Built {built}.",
+  "untagged": "not yet tagged",
+  "footer_numbers": "Every number on this page is read from <code>docs/bio/engine_parameters.md</code>, <code>docs/bio/engine_predictions.md</code> and the presets' record at the commit shown.",
+  "footer_repo": "Repository {repo}. Commit {commit}. Engine tag {tag}. Built {built}.",
+  "footer_datasets": "Datasets drawn on: Mussells Pires, Zhang, Parache, Abbott and Maimon, Nature, on the goal and the compass in walking flies. Kim, Rouault, Druckmann and Jayaraman, Science, on the compass under light and scene. Kim, Hermundstad, Romani, Abbott and Jayaraman, Nature, on the mapping from scene to compass."
+}
+</script>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const TEXT = JSON.parse(document.getElementById("text").textContent);
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : `{${k}}`));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() }
+
+// the header, the species switch, the theme
+$("title").textContent = TEXT.title;
+$("dek").textContent = TEXT.dek;
+const tag = DATA.meta.tag || TEXT.untagged;
+$("meta").textContent = fmt(TEXT.meta, { tag, commit: DATA.meta.commit, built: DATA.meta.built });
+$("speciesLabel").textContent = TEXT.species.label;
+$("toMouse").textContent = TEXT.species.mouse;
+$("toFly").textContent = TEXT.species.fly;
+$("theme").textContent = TEXT.theme;
+$("theme").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  draw();
+});
+$("capA").innerHTML = TEXT.capA;
+$("capB").innerHTML = TEXT.capB;
+$("legend").innerHTML = ["goal", "compass", "scene", "light"].map(k => `<span style="--swatch: var(--${k})">${TEXT.legend[k]}</span>`).join("");
+$("presetLabel").textContent = TEXT.preset_label;
+$("nextRun").textContent = TEXT.next_run;
+$("scrubLabel").textContent = TEXT.scrub;
+$("circuitLabel").textContent = TEXT.circuit_label;
+$("misses").innerHTML = `<h2>${TEXT.misses_title}</h2>` + TEXT.misses.map(p => `<p>${p}</p>`).join("");
+
+// the circuit
+(function circuit() {
+  const svg = $("circuit");
+  const nodes = { scene: [10, 10], turning: [10, 78], compass: [140, 44], gate: [255, 10], goal: [330, 44], comparator: [255, 78] };
+  const wires = [["scene", "compass"], ["turning", "compass"], ["compass", "gate"], ["gate", "goal"], ["goal", "comparator"], ["compass", "comparator"], ["comparator", "turning"]];
+  const W = 80, H = 28;
+  const mid = k => [nodes[k][0] + W / 2, nodes[k][1] + H / 2];
+  for (const [a, b] of wires) {
+    const [x1, y1] = mid(a), [x2, y2] = mid(b);
+    el("path", { class: "wire", d: `M${x1},${y1} L${x2},${y2}` }, svg);
+  }
+  for (const [k, [x, y]] of Object.entries(nodes)) {
+    const g = el("g", { class: "node" }, svg);
+    el("rect", { x, y, width: W, height: H, rx: 5 }, g);
+    const t = el("text", { x: x + W / 2, y: y + H / 2 + 4, "text-anchor": "middle" }, g);
+    t.textContent = TEXT.circuit[k];
+  }
+})();
+
+// the scenarios
+const select = $("preset");
+DATA.presets.forEach((p, i) => { const o = document.createElement("option"); o.value = i; o.textContent = p.title; select.appendChild(o) });
+let P = 0, RUN = 0, F = 0, playing = false, last = 0, speed = 1;
+const SPEEDS = [["real", 1], ["slow", 0.25]];
+SPEEDS.forEach(([k, v], i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = TEXT.speeds[k]; b.setAttribute("aria-pressed", String(i === 0));
+  b.addEventListener("click", () => { speed = v; [...$("speed").children].forEach(c => c.setAttribute("aria-pressed", String(c === b))) });
+  $("speed").appendChild(b);
+});
+
+function preset() { return DATA.presets[P] }
+function sample() { return preset().sample }
+function nFrames() { const s = sample(); return s ? s.times.length : 0 }
+
+function showPreset() {
+  const p = preset();
+  $("presetNote").textContent = fmt(TEXT.preset_note, { channel: p.channel, source: p.source.replace(/`/g, ""), note: p.note }) + (p.sample ? "" : " " + TEXT.no_runs);
+  const heads = TEXT.readings_heads.map(h => `<th>${h}</th>`).join("");
+  const rows = p.readings.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("");
+  $("readings").innerHTML = `<table class="jt"><caption>${TEXT.readings_caption}</caption><thead><tr>${heads}</tr></thead><tbody>${rows}</tbody></table>`;
+  RUN = 0; F = 0; playing = false;
+  $("play").disabled = $("nextRun").disabled = $("scrub").disabled = !p.sample;
+  draw();
+}
+select.addEventListener("change", () => { P = Number(select.value); showPreset() });
+$("nextRun").addEventListener("click", () => { const s = sample(); if (!s) return; RUN = (RUN + 1) % s.compass.length; F = 0; draw() });
+$("play").addEventListener("click", () => {
+  if (!sample()) return;
+  if (F >= nFrames() - 1) F = 0;
+  playing = !playing; last = performance.now(); if (playing) requestAnimationFrame(tick); draw();
+});
+$("scrub").addEventListener("input", e => { if (!sample()) return; F = Math.round(Number(e.target.value) / 1000 * (nFrames() - 1)); playing = false; draw() });
+function tick(now) {
+  if (!playing) return;
+  const s = sample();
+  const t = s.times[F] + (now - last) / 1000 * speed;
+  last = now;
+  while (F < s.times.length - 1 && s.times[F + 1] <= t) F++;
+  if (F >= s.times.length - 1) playing = false;
+  draw();
+  if (playing) requestAnimationFrame(tick);
+}
+
+// the rings: angle zero at the top, positive turning clockwise
+const C = 160, R_OUT = 112, R_IN = 74, R_SCENE = 140;
+function at(r, deg) { const a = deg * Math.PI / 180; return [C + r * Math.sin(a), C - r * Math.cos(a)] }
+function arc(r, a0, a1) {
+  const [x0, y0] = at(r, a0), [x1, y1] = at(r, a1);
+  const large = ((a1 - a0 + 360) % 360) > 180 ? 1 : 0;
+  return `M${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1}`;
+}
+function drawRings() {
+  const svg = $("rings"); svg.innerHTML = "";
+  const s = sample();
+  el("circle", { cx: C, cy: C, r: R_OUT, fill: "none", stroke: css("--ring"), "stroke-width": 14 }, svg);
+  el("circle", { cx: C, cy: C, r: R_IN, fill: "none", stroke: css("--ring"), "stroke-width": 14 }, svg);
+  const lab = (txt, y) => { const t = el("text", { x: C, y, "text-anchor": "middle" }, svg); t.textContent = txt };
+  lab(TEXT.rings.compass, C - R_OUT + 26);
+  lab(TEXT.rings.goal, C - R_IN + 26);
+  if (!s) return;
+  const t = s.times[F];
+  if (s.span) el("path", { d: arc(R_SCENE, s.span[0], s.span[1]), stroke: css("--scene"), "stroke-width": 6, fill: "none", opacity: 0.35 }, svg);
+  for (const li of s.lights) {
+    if (t >= li.on && t < li.off) {
+      const r = li.ring === "goal" ? R_IN : R_OUT;
+      const [x, y] = at(r, li.site);
+      el("circle", { cx: x, cy: y, r: 12, fill: "none", stroke: css("--light"), "stroke-width": 3 }, svg);
+    }
+  }
+  if (s.scene_angle) {
+    const [x0, y0] = at(R_SCENE - 8, s.scene_angle[RUN][F]), [x1, y1] = at(R_SCENE + 8, s.scene_angle[RUN][F]);
+    el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: css("--scene"), "stroke-width": 5, "stroke-linecap": "round" }, svg);
+  }
+  const tick = (r, deg, colour) => { const [x0, y0] = at(r - 10, deg), [x1, y1] = at(r + 10, deg); el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: colour, "stroke-width": 2 }, svg) };
+  tick(R_OUT, s.anchor[RUN][F], css("--ring-line"));
+  tick(R_IN, s.valley[RUN][F], css("--ring-line"));
+  for (const [ring, r, colour] of [["compass", R_OUT, "--compass"], ["goal", R_IN, "--goal"]]) {
+    const [x, y] = at(r, s[ring][RUN][F]);
+    el("circle", { cx: x, cy: y, r: 8, fill: css(colour), stroke: css("--surface-1"), "stroke-width": 2 }, svg);
+  }
+}
+
+// the strip: angle against time, a line broken where it wraps
+function drawStrip() {
+  const svg = $("strip"); svg.innerHTML = "";
+  const s = sample();
+  const L = 44, Rt = 510, T = 10, B = 262;
+  const x = (t, t1) => L + (Rt - L) * t / t1, y = a => T + (B - T) * (180 - a) / 360;
+  el("rect", { x: L, y: T, width: Rt - L, height: B - T, fill: "none", stroke: css("--border") }, svg);
+  for (const a of [-180, -90, 0, 90, 180]) {
+    el("line", { x1: L, x2: Rt, y1: y(a), y2: y(a), stroke: css("--border"), "stroke-width": 0.6 }, svg);
+    const tx = el("text", { x: L - 4, y: y(a) + 3, "text-anchor": "end" }, svg); tx.textContent = `${a}°`;
+  }
+  const ya = el("text", { x: 10, y: (T + B) / 2, transform: `rotate(-90 10 ${(T + B) / 2})`, "text-anchor": "middle" }, svg); ya.textContent = TEXT.strip.angle;
+  if (!s) return;
+  const t1 = s.times[s.times.length - 1];
+  const steps = Math.max(1, Math.round(t1 / 5));
+  for (let k = 0; k <= Math.floor(t1 / steps); k++) {
+    const tx = el("text", { x: x(k * steps, t1), y: B + 14, "text-anchor": "middle" }, svg); tx.textContent = `${k * steps}`;
+  }
+  const xl = el("text", { x: (L + Rt) / 2, y: B + 30, "text-anchor": "middle" }, svg); xl.textContent = TEXT.strip.time;
+  for (const li of s.lights) el("rect", { x: x(li.on, t1), y: T, width: x(li.off, t1) - x(li.on, t1), height: B - T, fill: css("--light"), opacity: 0.12 }, svg);
+  for (const j of s.jumps) el("line", { x1: x(j.at, t1), x2: x(j.at, t1), y1: T, y2: B, stroke: css("--scene"), "stroke-dasharray": "3 3" }, svg);
+  const series = [["scene_angle", "--scene", 1.2], ["compass", "--compass", 2], ["goal", "--goal", 2]];
+  for (const [key, colour, w] of series) {
+    if (!s[key]) continue;
+    const v = s[key][RUN];
+    let d = "";
+    for (let i = 0; i < v.length; i++) {
+      const brk = i === 0 || Math.abs(v[i] - v[i - 1]) > 180;
+      d += `${brk ? "M" : "L"}${x(s.times[i], t1).toFixed(1)},${y(v[i]).toFixed(1)} `;
+    }
+    el("path", { d, fill: "none", stroke: css(colour), "stroke-width": w }, svg);
+  }
+  el("line", { x1: x(s.times[F], t1), x2: x(s.times[F], t1), y1: T, y2: B, stroke: css("--text-primary"), "stroke-width": 1 }, svg);
+}
+
+function draw() {
+  drawRings(); drawStrip();
+  const s = sample();
+  $("play").textContent = playing ? TEXT.pause : (s && F >= nFrames() - 1 ? TEXT.replay : TEXT.play);
+  if (s) {
+    $("scrub").value = Math.round(F / Math.max(1, nFrames() - 1) * 1000);
+    $("clock").textContent = fmt(TEXT.clock, { t: s.times[F].toFixed(1), run: fmt(TEXT.run_of, { k: RUN + 1, n: s.compass.length }) });
+  } else {
+    $("clock").textContent = "";
+  }
+}
+
+// the tables
+function table(heads, rows) {
+  return `<div class="scroll"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const TABS = ["provenance", "load", "presets", "predictions", "method"];
+TABS.forEach((k, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("role", "tab"); b.textContent = TEXT.tabs[k]; b.setAttribute("aria-selected", String(i === 0));
+  b.addEventListener("click", () => {
+    TABS.forEach(o => { $(`tab-${o}`).hidden = o !== k });
+    [...$("tabs").children].forEach(c => c.setAttribute("aria-selected", String(c === b)));
+  });
+  $("tabs").appendChild(b);
+});
+$("tab-provenance").innerHTML = table(TEXT.provenance_heads, DATA.parameters.map(r => [r.part, r.parameter, r.value, r.dataset, r.record, r.grade]));
+$("tab-load").innerHTML = table(TEXT.load_heads, DATA.load_list.map(r => [r.key, JSON.stringify(r.value), r.grade, r.row]));
+$("tab-presets").innerHTML = DATA.presets.map(p => `<h2>${esc(p.title)}</h2>` + table(TEXT.readings_heads, p.readings)).join("");
+$("tab-predictions").innerHTML = table(TEXT.predictions_heads, DATA.predictions.map(r => [r.row, r.predicted, r.from, r.target, r.result, r.verdict, r.note]));
+$("tab-method").innerHTML = TEXT.method.map(p => `<p>${p}</p>`).join("");
+$("foot").innerHTML = `<p>${TEXT.footer_numbers}</p><p>${fmt(TEXT.footer_repo, { repo: esc(DATA.meta.repository), commit: DATA.meta.commit, tag, built: DATA.meta.built })}</p><p>${TEXT.footer_datasets}</p>`;
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+showPreset();
+</script>
+</body>
+</html>
