@@ -1,0 +1,91 @@
+{
+ "session": "20160330b",
+ "behaviour_file": "bump_v1_ss96x3_20160330b_142409_behavior.mat",
+ "compact_file": "04._powerbox_bump_shifting.zip: 04. powerbox bump shifting/bump_v1_ss96x3_20160330b_142409_compact.mat",
+ "reader": {
+  "package": "mat-io",
+  "version": "1.0.2",
+  "licence": "BSD-3-Clause",
+  "wheel": "mat_io-1.0.2-cp311-cp311-macosx_11_0_arm64.whl",
+  "with": {
+   "scipy": "1.17.1",
+   "numpy": "2.4.6",
+   "pandas": "3.1.1",
+   "h5py": "3.16.0"
+  },
+  "python": "3.11.13"
+ },
+ "network_blocked_at_read": true,
+ "class": "sExperimentData (MCOS)",
+ "channels_in_behaviour_file": [
+  "Water_Temperature",
+  "WBF_TTL",
+  "Xpos",
+  "Ypos",
+  "LWB",
+  "L_R",
+  "Freq",
+  "LED_1",
+  "LED_2",
+  "Puff",
+  "TP_frame",
+  "new_trial",
+  "RAND",
+  "time",
+  "RWB",
+  "Puff_2",
+  "pattern_ind",
+  "x_num",
+  "y_num"
+ ],
+ "trials": 40,
+ "trials_found_by_time": 40,
+ "per_channel": {
+  "time": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "pattern_ind": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "Xpos": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "Ypos": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "LWB": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "RWB": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "L_R": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "Freq": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  },
+  "Puff": {
+   "samples": 261586,
+   "equal": 261586,
+   "max_abs_diff": 0.0
+  }
+ },
+ "passes": true
+}
