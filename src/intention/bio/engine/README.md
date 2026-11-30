@@ -68,6 +68,14 @@ the scouts' records, three of them fitted with the engine itself: the compass la
 lights and the scene's pull. The ring's pieces, the bump's profile, the exact pull step, the
 periodic spline and the wrapped grid filter, are in `ring.py`, and the fly ring toy imports them.
 
+The fly's presets (`fly_presets.py`, `scripts/bio/engine_fly_presets.py`) are reproductions of the
+scouts' readings, each read by its scout's own rule beside the record's number: Maimon's light on
+the goal and bar jumps on both rings, Kim 2017's bump shifting, three-site power with its share
+against time and its control flies, and Kim 2019's training and partial mapping. Their report is
+`reports/engine/fly_v1_presets.md`, which keeps the light's miss at the rows before D-276 and the
+misses that stay, the goal's wandering beyond its noise row and the partial mapping's leak outside
+a hard span.
+
 ## Its closing test
 
 The engine's registered prediction on 000363's late light (D-259), row 6 of

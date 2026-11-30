@@ -19,6 +19,7 @@ from intention.bio.engine import (
     Training,
     run_trial,
 )
+from intention.bio.engine.fly_presets import maimon_light_read
 from intention.bio.engine.ring import (
     GRID,
     PeriodicSpline,
@@ -108,15 +109,29 @@ def test_the_wrapped_transition_carries_mass_across_the_ends_and_the_filter_trac
     assert np.all(length[masked] <= length[masked - 1] + 1e-12)
 
 
-def test_the_goal_light_lands_at_the_measured_share_and_the_bump_returns() -> None:
-    share = Parameters.load().get("fly.light.goal.mussellspires2024_chr")["landing_share"]
+def test_the_goal_light_holds_the_bump_short_of_the_site_and_it_returns() -> None:
+    """The light's strength is solved on the landing read at D-266's frame (D-276), so the bump
+    sits short of the site under the light and, the valley having no rim within 180°, returns."""
+    p = Parameters.load()
+    assert p.get("fly.goal.width") == 180.0
     spec = FlyTrial("mussellspires2024_chr", 36.0, scene=False, noise=False,
-                    lights=(FlyLight("goal", 100.0, 0.0, 30.0),))  # fmt: skip
-    for stiffness in ("low", "high"):
+                    lights=(FlyLight("goal", 150.0, 0.0, 30.0),))  # fmt: skip
+    for stiffness in ("low", "middle", "high"):
         out = run_trial(replace(spec, stiffness=stiffness), 1)
         at = int(np.searchsorted(out.times, 30.0)) - 1  # the last frame under the light
-        assert abs(out.goal[0, at] - share * 100.0) < 1.0
+        assert 0.5 * 150.0 < out.goal[0, at] < 150.0
         assert abs(out.goal[0, -1]) < abs(out.goal[0, at]) / 2
+
+
+def test_the_goal_light_lands_at_the_measured_share_read_as_d266_read_it() -> None:
+    p = Parameters.load()
+    target = p.get("fly.light.goal.mussellspires2024_chr")["landing_share"]
+    for stiffness in ("high",):  # the end where the bump starts back fastest after the light
+        r = maimon_light_read(p, 300, 5, stiffness, gap_s=0.6)
+        share = r["share"][np.isfinite(r["share"])]
+        rng = np.random.default_rng(0)
+        se = float(np.std([np.median(rng.choice(share, share.size)) for _ in range(300)]))
+        assert abs(float(np.median(share)) - target) < 3 * se + 0.01, (stiffness, se)
 
 
 def test_the_compass_returns_toward_its_pre_push_place_and_the_gate_carries_the_goal() -> None:

@@ -2,11 +2,11 @@
 written from its record and none typed by hand.
 
 Measured rows are read from the scouts' records: the goal's sigma and the reads from D-266 and
-D-267, the goal valley's stiffness from the return after the light and its width from the
-landings it returned from, the goal light's landing share, the compass-to-goal gain derived from
-the bar jumps' per-fly medians, the compass's sigma and reads from D-273 and D-274, and the trained
-shares from D-274. Three rows are fitted with the engine itself, on D-273's records as development
-data:
+D-267, the goal valley's stiffness from the return after the light and its width from a logistic of
+the return against the landing's distance from the old goal across D-266's lights (D-276), the
+compass-to-goal gain derived from the bar jumps' per-fly medians, the compass's sigma and reads
+from D-273 and D-274, and the trained shares from D-274. Four rows are fitted with the engine
+itself, three on D-273's records as development data and one on D-266's:
 
 - The compass landscape. Each form's numbers are fitted by least squares to figure 5's mean share
   against time in bump shifting and three-site power at 90° to 180°, each moved light's relaxation
@@ -17,12 +17,15 @@ data:
   engine's share of readable landings at the site matches the record's.
 - The scene's pull on the compass, solved so that a 90° jump in open loop moves the compass by the
   EPG flies' median per fly between the windows D-266 read, 1 s before and 1 s to 2 s after.
+- The goal light's strength at each end of the valley's stiffness, solved so that the landing read
+  at D-266's time, the first frame after the 30 s light, lies at the measured median share (D-276).
 
 Writes reports/bio/engine_fly_rows.json and the fly rows of docs/bio/engine_parameters.md: the
 table rows whose record names this script and every load-list key that starts with fly. With
---table-only it rewrites the rows from the record without fitting again.
+--table-only it rewrites the rows from the record without fitting again, and with --goal it reads
+the measured rows again and solves the goal light alone, the compass's fits kept from the record.
 
-    uv run python scripts/bio/engine_fly_rows.py [--table-only]
+    uv run python scripts/bio/engine_fly_rows.py [--table-only | --goal]
 """
 
 from __future__ import annotations
@@ -37,9 +40,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.optimize import minimize
 from scipy.stats import ks_2samp
 
 from intention.bio.engine.fly import FlyTrial, Jump, Light, run_fly
+from intention.bio.engine.fly_presets import maimon_light_read
 from intention.bio.engine.params import TABLE, Param, Parameters
 from intention.bio.engine.ring import wrap
 
@@ -76,6 +81,7 @@ FIT_REPS, LIGHT_REPS, JUMP_RUNS = 4, 12, 2000
 SINE_K = (0.01, 3.0)
 BASIN_W = tuple(range(30, 181, 15))
 JUMP_AT_S = 2.0
+GOAL_RUNS = 600
 
 
 def jload(path: Path) -> Any:
@@ -93,7 +99,7 @@ def cell_key(dist_bin: str, tertile: str | None = None) -> str:
 # ------------------------------------------------------------------ the measured rows
 
 
-def measured() -> dict[str, Any]:
+def measured() -> dict[str, Any]:  # noqa: PLR0915  # one record after another
     s4, epg = jload(MP / "step4.json"), jload(MP / "step4_epg_fourier.json")
     k17, k19 = jload(K17 / "step4.json"), jload(K19 / "step4.json")
     fc2, chr_, a_epg = s4["4a"]["FC2"], s4["4a"]["Chr"], s4["4a"]["EPG"]
@@ -120,7 +126,7 @@ def measured() -> dict[str, Any]:
         "low": min(ks), "high": max(ks), "sites": sites, "bound_deg": bound,
         "plateau_deg2": plateau, "plateau_rate": fc2["sigma_median"] ** 2 / plateau,
     }  # fmt: skip
-    rows["goal.width"] = {"value": max(v["landing_deg"] for v in sites.values())}
+    rows["goal.width"] = valley_width(s4, max(v["landing_deg"] for v in sites.values()))
     both = s4["4c"]["Chr"]["both"]
     rows["goal.light"] = {
         "landing_share": both["share_median"], "interval": both["share_interval_flies"],
@@ -207,8 +213,100 @@ def measured() -> dict[str, Any]:
             "retained_at_s": late["from_training_end_s"],
             "flies": g["flies"],
         }
+    pg = "partial mapping | OFFSET07v2: 60d span only"
+    g = k19["groups"][pg]
+    ss = [s for s in inv19["sessions"] if f"{s['experiment']} | {s['group']}" == pg]
+    # the partial groups have no dark read: the group's own read error on its offset to the scene,
+    # and the one-bar group's unreadable share and dark sigma, borrowed
+    bar = reads["kim2019_one_bar"]["compass"]
+    reads["kim2019_partial_60"] = {
+        "frame_s": float(np.median([s["frame_dt_s"] * s["planes"] for s in ss])),
+        "goal": None,
+        "compass": {
+            "sqrt_r": g["read_noise_offset_scene"]["sqrt_R"]["median"],
+            "unreadable": bar["unreadable"],
+        },
+        "from": "the group's read error on its offset to the scene, the one-bar group's "
+        "unreadable share, borrowed",
+    }
+    sigmas["kim2019_partial_60"] = {
+        "value": sigmas["kim2019_one_bar"]["value"],
+        "from": "the one-bar group's dark sigma, borrowed, the partial groups having no dark read",
+    }
+    rows["partial_60"] = {
+        "inside": g["inside"]["abs_change_per_fly_mean"],
+        "outside": g["outside"]["abs_change_per_fly_mean"],
+        "flies": g["flies"],
+    }
     rows["reads"], rows["sigmas"], rows["training"] = reads, sigmas, training
     return rows
+
+
+def valley_width(s4: dict[str, Any], bound: float) -> dict[str, Any]:
+    """D-276: a logistic of the return against the landing's distance from the old goal across
+    D-266's classed lights with a readable landing and a class, the width the distance at which
+    the return share crosses one half, or a valley with no rim within 180° if it does not."""
+    lights = [
+        x for x in s4["4c"]["lights"]["Chr"]
+        if x.get("classed") and x["landing_readable"]
+        and x["class"] in ("returns", "holds", "neither")
+    ]  # fmt: skip
+    x = np.array([abs(v["landing_vs_pre"]) for v in lights])
+    y = np.array([v["class"] == "returns" for v in lights], dtype=float)
+
+    def nll(th: np.ndarray) -> float:
+        z = th[0] + th[1] * x
+        return float(np.sum(np.logaddexp(0.0, z) - y * z))
+
+    a, b = (float(v) for v in minimize(nll, np.array([2.0, 0.0]), method="BFGS").x)
+    cross = -a / b if b < 0 else float("inf")
+    rimless = not 0.0 < cross < 180.0
+    return {
+        "value": 180.0 if rimless else cross, "rimless": rimless, "crossing_deg": cross,
+        "a": a, "b": b, "lights": int(x.size), "returns": float(y.mean()),
+        "share_at": {f"{d:g}": float(1 / (1 + np.exp(-(a + b * d)))) for d in (0.0, 90.0, 180.0)},
+        "returned_distance_quantiles": {
+            f"{q:g}": float(np.percentile(x[y == 1], q)) for q in (50, 75, 90)
+        },
+        "bound_before": bound,
+    }  # fmt: skip
+
+
+def fit_goal_light(
+    rows: dict[str, Param], landscape: dict[str, Any], scene_pull: float, target: float
+) -> dict[str, Any]:
+    """D-276: the goal light's strength at each end of the valley's stiffness, solved so that the
+    median landing share read at D-266's time lies at the measured median. The mask is random, so
+    it changes which landings are read and not their median, and the solve reads every landing."""
+    read = dict(rows["fly.read.mussellspires2024_chr"].value)
+    read["goal"] = dict(read["goal"]) | {"unreadable": 0.0}
+    out: dict[str, Any] = {"target": target, "runs_per_site": GOAL_RUNS, "pull": {},
+                           "engine": {}, "reachable": {}}  # fmt: skip
+    for i, end in enumerate(("low", "middle", "high")):
+
+        def share(rate: float, end: str = end, i: int = i) -> float:
+            p = params_with(rows, {
+                "fly.compass.landscape": landscape,
+                "fly.compass.scene": {"pull": scene_pull},
+                "fly.read.mussellspires2024_chr": read,
+                "fly.light.goal.mussellspires2024_chr": {"pull": {end: rate}},
+            })  # fmt: skip
+            r = maimon_light_read(p, GOAL_RUNS, SEED + 300 + i, end, gap_s=0.6)
+            return float(np.nanmedian(r["share"]))
+
+        lo, hi = 0.05, 30.0
+        out["reachable"][end] = [share(lo), share(hi)]
+        for _ in range(12):
+            mid = float(np.sqrt(lo * hi))
+            if share(mid) < target:
+                lo = mid
+            else:
+                hi = mid
+        rate = float(np.sqrt(lo * hi))
+        out["pull"][end] = round(rate, 4)
+        out["engine"][end] = share(round(rate, 4))
+        print(f"goal light {end}: pull {rate:.4f}, share {out['engine'][end]:.4f}", flush=True)
+    return out
 
 
 def base_rows(m: dict[str, Any]) -> dict[str, Param]:
@@ -220,9 +318,6 @@ def base_rows(m: dict[str, Any]) -> dict[str, Param]:
             "B",
         ),
         "fly.goal.width": (round(m["goal.width"]["value"], 1), "B"),
-        "fly.light.goal.mussellspires2024_chr": (
-            {"landing_share": round(m["goal.light"]["landing_share"], 3)}, "B",
-        ),
         "fly.gate": ({"gain": round(m["gate"]["gain"], 4)}, "B"),
         "fly.comparator": (1.0, "E"),
         "fly.compass.turning": (1.0, "E"),
@@ -243,6 +338,7 @@ def base_rows(m: dict[str, Any]) -> dict[str, Param]:
             {"after": round(t["after"], 3), "195 s": round(t["195 s"], 3)},
             "B",
         )
+    out["fly.training.partial_60"] = ({"set": 1.0}, "rule")
     return {k: Param(k, v, g, "fitting") for k, (v, g) in out.items()}
 
 
@@ -637,16 +733,44 @@ def md_row(*cells: str) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def table_rows(
+def width_text(wd: dict[str, Any]) -> str:
+    sa = wd["share_at"]
+    q = wd["returned_distance_quantiles"]
+    head = (
+        f"the return share {fmt(sa['0'])} at 0°, {fmt(sa['90'])} at 90° and {fmt(sa['180'])} at "
+        f"180° over {wd['lights']} lights, returned landings {q['50']:.0f}°, {q['75']:.0f}° and "
+        f"{q['90']:.0f}° from the old goal at the median and the 75th and 90th percentiles. "
+    )
+    if wd["rimless"]:
+        body = (
+            f"No crossing inside 180°, the fitted crossing at {wd['crossing_deg']:,.0f}°, so the "
+            "valley spans the ring with no rim within 180° and the engine runs it rimless, at "
+            "180°. "
+        )
+    else:
+        body = f"The crossing at {wd['crossing_deg']:.0f}°, the engine's width. "
+    return (
+        head
+        + body
+        + (
+            f"It replaces the bound of {wd['bound_before']:.0f}°, site A's median landing, set "
+            "after the Maimon light preset missed at that bound, the miss kept in the presets' "
+            "report"
+        )
+    )
+
+
+def table_rows(  # noqa: PLR0917  # the record's parts, one argument each
     m: dict[str, Any],
     land: dict[str, Any],
     lights: dict[str, Any],
     scene: dict[str, Any],
     comp: dict[str, Any],
+    goal: dict[str, Any],
 ) -> list[str]:
     st, gt = m["goal.stiffness"], m["gate"]
     a, b = st["sites"]["A"], st["sites"]["B"]
-    gl, tr = m["goal.light"], m["training"]
+    gl, tr, wd, pm = m["goal.light"], m["training"], m["goal.width"], m["partial_60"]
     rec = f"`reports/bio/engine_fly_rows.json`, written by {SCRIPT}"
     s4 = "`reports/bio/mussellspires2024_scout/step4.json`"
     kept = land["forms"][land["kept"]]
@@ -684,24 +808,28 @@ def table_rows(
         ),
         md_row(
             "fly, goal",
-            "the goal valley's width w_g, at least the larger site's landing distance from the "
-            "old goal, from which the bump returned",
-            f"at least {m['goal.width']['value']:.0f}°, the engine running at the bound. It is "
-            f"site A's landing, {fmt(a['share'])} of the {a['goal_to_site_deg']:.0f}° from the "
-            f"old goal to the site, the larger of the two sites' against {b['landing_deg']:.0f}° "
-            f"at site B, {fmt(b['share'])} of {b['goal_to_site_deg']:.0f}°",
-            "the same",
-            f"{s4}, 4c, D-266, read by {SCRIPT}",
+            "the goal valley's width w_g, the distance from the old goal at which the return share "
+            "crosses one half, by a logistic of the return against the landing's distance across "
+            "D-266's classed lights with a readable landing",
+            width_text(wd),
+            "Mussells Pires 2024, 16 CsChrimson flies",
+            f"{s4}, 4c, D-266, D-276, read by {SCRIPT}",
             "B",
         ),
         md_row(
             "fly, direct",
-            "the goal light's strength, k_g times the share over one less the share, so that a "
-            "30 s light lands the bump at the measured share of the way to the site",
-            f"the share {fmt(gl['landing_share'])} ({fmt(gl['interval'][0])} to "
-            f"{fmt(gl['interval'][1])}) of {gl['lights']} lights in {gl['flies']} flies",
+            "the goal light's strength at each end of the valley's stiffness, a pull toward the "
+            "site solved by the engine so that the landing read at D-266's time, the first frame "
+            "after the 30 s light, lies at the measured median share",
+            f"{fmt(goal['pull']['low'], 3)}, {fmt(goal['pull']['middle'], 3)} and "
+            f"{fmt(goal['pull']['high'], 3)} per s at the low, middle and high stiffness, landing "
+            f"the bump at {fmt(goal['engine']['low'])} to {fmt(goal['engine']['high'])} against "
+            f"the measured {fmt(gl['landing_share'])} ({fmt(gl['interval'][0])} to "
+            f"{fmt(gl['interval'][1])}) of {gl['lights']} lights in {gl['flies']} flies. It "
+            "replaces the equilibrium formula, k_g times the share over one less the share, which "
+            "read the landing at equilibrium and not at D-266's frame",
             "the same",
-            f"{s4}, 4c, D-266, read by {SCRIPT}",
+            f"{rec}, from {s4}, 4c, D-266, D-276",
             "B",
         ),
         md_row(
@@ -798,6 +926,19 @@ def table_rows(
             "B",
         ),
         md_row(
+            "fly, training",
+            "the 60° partial-mapping group, its inside shift set by construction to the measured "
+            "change for the preset, the span hard in v1",
+            f"{pm['inside']['median']:.0f}° inside, set, against {pm['outside']['median']:.0f}° "
+            "measured outside the span, which v1's hard span puts at the engine's noise alone. "
+            "A soft edge would carry the outside's change, not built in v1. Read with the group's "
+            "error on its offset to the scene and the one-bar group's unreadable share and dark "
+            "sigma, borrowed, the partial groups having no dark read",
+            f"Kim 2019, OFFSET07v2, {pm['flies']} flies",
+            f"`reports/bio/kim2019_scout/step4.json`, 4e, D-274, D-276, read by {SCRIPT}",
+            "rule",
+        ),
+        md_row(
             "fly, read",
             "the readability mask, each frame unreadable at random at the dataset's share. Real "
             "unreadable frames come in runs and the mask does not, a v1 simplification",
@@ -810,24 +951,39 @@ def table_rows(
 
 
 def load_rows(
-    m: dict[str, Any], land: dict[str, Any], lights: dict[str, Any], scene: dict[str, Any]
+    m: dict[str, Any],
+    land: dict[str, Any],
+    lights: dict[str, Any],
+    scene: dict[str, Any],
+    goal: dict[str, Any],
 ) -> list[str]:
     base = base_rows(m)
     what = {
         "fly.goal.sigma": "fly, noise, the FC2 goal's sigma",
         "fly.goal.stiffness": "fly, goal, the valley's stiffness, carried as the interval",
-        "fly.goal.width": "fly, goal, the valley's width, at the bound",
-        "fly.light.goal.mussellspires2024_chr": "fly, direct, the goal light's landing share",
+        "fly.goal.width": "fly, goal, the valley's width, 180 for no rim within 180° (D-276)",
         "fly.gate": "fly, gate, the compass-to-goal gain, derived",
         "fly.comparator": "fly, comparator, K, a convention",
         "fly.compass.turning": "fly, heading, the compass's gain on the turning, a convention",
     }
     out = []
     for k, prm in base.items():
-        if k.startswith("fly.read."):
+        if k == "fly.read.kim2019_partial_60":
+            note = (
+                "fly, noise and read, the group's read error on its offset to the scene and the "
+                "one-bar group's unreadable share, borrowed, the partial groups having no dark read"
+            )
+        elif k == "fly.compass.sigma.kim2019_partial_60":
+            note = "fly, noise, the one-bar group's dark sigma, borrowed"
+        elif k.startswith("fly.read."):
             note = "fly, noise and read, the read error, the unreadable share and the frame"
         elif k.startswith("fly.compass.sigma."):
             note = "fly, noise, the compass's sigma"
+        elif k == "fly.training.partial_60":
+            note = (
+                "fly, training, the 60° partial group's inside shift set to the measured change "
+                "by construction, the preset passing it as the attempted shift (D-276)"
+            )
         elif k.startswith("fly.training."):
             note = "fly, training, the trained share after training and at 195 s"
         else:
@@ -849,6 +1005,15 @@ def load_rows(
             f"`{json.dumps({'pull': scene['pull'], 'share': share})}`",
             "B",
             "fly, heading, the scene's pull on the compass and the share of a 90° jump it gives",
+        )
+    )
+    goal_row = {"pull": goal["pull"], "landing_share": round(goal["target"], 4)}
+    out.append(
+        md_row(
+            "`fly.light.goal.mussellspires2024_chr`",
+            f"`{json.dumps(goal_row)}`",
+            "B",
+            "fly, direct, the goal light's strength at each end of the stiffness (D-276)",
         )
     )
     for k, v in sorted(lights.items()):
@@ -878,13 +1043,34 @@ def write_table(species: list[str], load: list[str]) -> None:
     )
 
 
+def write_from(r: dict[str, Any]) -> None:
+    write_table(
+        table_rows(r["measured"], r["landscape"], r["lights"], r["scene"], r["composed"],
+                   r["goal_light"]),
+        load_rows(r["measured"], r["landscape"], r["lights"], r["scene"], r["goal_light"]),
+    )  # fmt: skip
+
+
 def main(argv: list[str]) -> int:
     if "--table-only" in argv:
         r = jload(OUT)
-        write_table(
-            table_rows(r["measured"], r["landscape"], r["lights"], r["scene"], r["composed"]),
-            load_rows(r["measured"], r["landscape"], r["lights"], r["scene"]),
+        r["measured"] = measured()  # read again from the records, which fits do not change
+        OUT.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
+        write_from(r)
+        return 0
+    if "--goal" in argv:
+        r = jload(OUT)
+        t0 = time.time()
+        m = measured()
+        kept = r["landscape"]["forms"][r["landscape"]["kept"]]["row"]
+        r["measured"] = m
+        r["goal_light"] = fit_goal_light(
+            base_rows(m), kept, r["scene"]["pull"], m["goal.light"]["landing_share"]
         )
+        r["goal_light"]["seconds"] = round(time.time() - t0, 1)
+        OUT.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
+        write_from(r)
+        print(json.dumps({"width": m["goal.width"], "goal_light": r["goal_light"]}, indent=1))
         return 0
     t0 = time.time()
     m = measured()
@@ -896,6 +1082,7 @@ def main(argv: list[str]) -> int:
     comp = composed(
         rows, {"fly.compass.landscape": kept, "fly.compass.scene": {"pull": scene["pull"]}}
     )
+    goal = fit_goal_light(rows, kept, scene["pull"], m["goal.light"]["landing_share"])
     record = {
         "spec": "docs/bio/2026-11-30_engine_fly_v1_spec.md",
         "seed": SEED,
@@ -904,11 +1091,12 @@ def main(argv: list[str]) -> int:
         "lights": lights,
         "scene": scene,
         "composed": comp,
+        "goal_light": goal,
         "seconds": round(time.time() - t0, 1),
     }
     OUT.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     if "--no-table" not in argv:
-        write_table(table_rows(m, land, lights, scene, comp), load_rows(m, land, lights, scene))
+        write_from(record)
     forms = {k: v["row"] | {"ks": v["kolmogorov"]} for k, v in land["forms"].items()}
     summary = {"kept": land["kept"], "forms": forms, "scene": scene, "composed": comp}
     print(json.dumps(summary | {"seconds": record["seconds"]}, indent=1))

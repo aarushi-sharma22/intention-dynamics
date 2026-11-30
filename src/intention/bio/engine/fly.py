@@ -2,8 +2,8 @@
 Aarushi at her second reading on 30 November 2026): two rings in degrees, each moving by the mouse's
 equation, dz = f(z) dt + inputs dt + sigma dW, Euler at the load list's step.
 
-- The goal ring, the FC2 bump z_g: a valley at the goal g on a flat ring, f_g = -k_g d for |d| below
-  w_g and 0 beyond, d the bump less g wrapped.
+- The goal ring, the FC2 bump z_g: a valley at the goal g, f_g = -k_g d for |d| below w_g and 0
+  beyond, d the bump less g wrapped. A width of 180° is a valley with no rim within 180° (D-276).
 - The compass ring, the EPG bump z_c: its landscape's form and numbers from its row, a pull toward
   the place c, either -k_c sin(d) scaled so that its slope at the place is -k_c, or a basin, -k_c d
   for |d| below w_c and 0 beyond. c is the compass's place at the trial's start and at each compass
@@ -17,9 +17,9 @@ equation, dz = f(z) dt + inputs dt + sigma dW, Euler at the load list's step.
 - The comparator: the turning is K sin(z_g less z_c) in radians per second. In closed loop it turns
   the heading and the scene with it, and in open loop the heading follows the trial's course and the
   turning is reported only.
-- A light pulls its ring's bump toward the site. On the goal its rate is k_g s / (1 - s), s the
-  measured landing share, which lands the bump at s of the way when the light is long enough. On
-  the compass its rate is its dataset's row for the light's cell.
+- A light pulls its ring's bump toward the site at its row's rate. On the goal the row holds a rate
+  for each end of the valley's stiffness, each solved by the engine on the landing read at D-266's
+  time (D-276), and on the compass its dataset's row for the light's cell.
 
 The readability mask marks each frame unreadable at random at the dataset's share, and a read is
 the path plus a Gaussian reading error of the dataset's square root of R, wrapped, both drawn from a
@@ -190,8 +190,7 @@ def _model(spec: FlyTrial, get: Any) -> _Model:
     lights = []
     for li in spec.lights:
         if li.ring == "goal":
-            share = float(get(f"fly.light.goal.{spec.dataset}")["landing_share"])
-            rate = k_goal * share / (1.0 - share)
+            rate = float(get(f"fly.light.goal.{spec.dataset}")["pull"][spec.stiffness])
         else:
             rate = float(get(f"fly.light.compass.{spec.dataset}.{li.cell}")["pull"])
         lights.append((li.ring, li.site_deg, round(li.on_s / dt), round(li.off_s / dt), rate))
