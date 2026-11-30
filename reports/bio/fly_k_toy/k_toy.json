@@ -1,0 +1,181 @@
+{
+ "pulls": [
+  0.556416158399193,
+  0.9042255467301678,
+  0.2251100897705692,
+  0.6800713060035568,
+  30.0,
+  1.5785818276482384,
+  1.5250805132469638,
+  1.568998402268481,
+  0.005
+ ],
+ "turning_noise": {
+  "window_s": 1.5,
+  "heading_change_var_deg2": 1164.3045868454549,
+  "sd_deg_per_s": 22.747938483841708
+ },
+ "ks": [
+  0.0,
+  0.02,
+  0.05,
+  0.1,
+  0.2,
+  0.35,
+  0.5,
+  1.0
+ ],
+ "d273_flies": 13,
+ "by_k": {
+  "0": {
+   "main": {
+    "passes": 0.04,
+    "agreement_mean": 0.49959000000000003
+   },
+   "beside, 20 a fly": {
+    "passes": 0.073,
+    "agreement_mean": 0.5011430448056415
+   },
+   "no turning noise": {
+    "passes": 0.0,
+    "agreement_mean": 0.0
+   },
+   "engine turning, median abs deg per s": 0.0
+  },
+  "0.02": {
+   "main": {
+    "passes": 0.055,
+    "agreement_mean": 0.5113483333333334
+   },
+   "beside, 20 a fly": {
+    "passes": 0.102,
+    "agreement_mean": 0.5149633978328173
+   },
+   "no turning noise": {
+    "passes": 1.0,
+    "agreement_mean": 0.9609783333333335
+   },
+   "engine turning, median abs deg per s": 0.8974174732030122
+  },
+  "0.05": {
+   "main": {
+    "passes": 0.085,
+    "agreement_mean": 0.5312483333333333
+   },
+   "beside, 20 a fly": {
+    "passes": 0.241,
+    "agreement_mean": 0.5346167978156174
+   },
+   "no turning noise": {
+    "passes": 1.0,
+    "agreement_mean": 0.9618516666666667
+   },
+   "engine turning, median abs deg per s": 2.192021940673154
+  },
+  "0.1": {
+   "main": {
+    "passes": 0.197,
+    "agreement_mean": 0.5616733333333334
+   },
+   "beside, 20 a fly": {
+    "passes": 0.531,
+    "agreement_mean": 0.5665674888200894
+   },
+   "no turning noise": {
+    "passes": 1.0,
+    "agreement_mean": 0.9573066666666666
+   },
+   "engine turning, median abs deg per s": 4.327495657978444
+  },
+  "0.2": {
+   "main": {
+    "passes": 0.486,
+    "agreement_mean": 0.6252266666666667
+   },
+   "beside, 20 a fly": {
+    "passes": 0.921,
+    "agreement_mean": 0.6257508337633299
+   },
+   "no turning noise": {
+    "passes": 1.0,
+    "agreement_mean": 0.9518966666666666
+   },
+   "engine turning, median abs deg per s": 8.308793816675358
+  },
+  "0.35": {
+   "main": {
+    "passes": 0.788,
+    "agreement_mean": 0.69831
+   },
+   "beside, 20 a fly": {
+    "passes": 0.994,
+    "agreement_mean": 0.699909039387685
+   },
+   "no turning noise": {
+    "passes": 0.999,
+    "agreement_mean": 0.9497650000000001
+   },
+   "engine turning, median abs deg per s": 13.450683004438684
+  },
+  "0.5": {
+   "main": {
+    "passes": 0.892,
+    "agreement_mean": 0.7446466666666667
+   },
+   "beside, 20 a fly": {
+    "passes": 0.995,
+    "agreement_mean": 0.7469164705882354
+   },
+   "no turning noise": {
+    "passes": 0.997,
+    "agreement_mean": 0.9449083333333334
+   },
+   "engine turning, median abs deg per s": 17.28386176257426
+  },
+  "1": {
+   "main": {
+    "passes": 0.983,
+    "agreement_mean": 0.8204000000000001
+   },
+   "beside, 20 a fly": {
+    "passes": 0.999,
+    "agreement_mean": 0.8217978151874785
+   },
+   "no turning noise": {
+    "passes": 0.996,
+    "agreement_mean": 0.942185
+   },
+   "engine turning, median abs deg per s": 25.73815356927892
+  }
+ },
+ "rival_pass": 0.04,
+ "powered_ks": [
+  "0.5",
+  "1"
+ ],
+ "registrable_at_rows_k": true,
+ "design": {
+  "flies": 10,
+  "per_fly": 5,
+  "per_fly_beside": 20,
+  "pool": 600,
+  "datasets": 1000,
+  "boot": 200,
+  "light_s": 2.5,
+  "turning_window_s": [
+   1.0,
+   2.5
+  ],
+  "shift_windows_s": [
+   [
+    -1.5,
+    0.0
+   ],
+   [
+    1.0,
+    1.5
+   ]
+  ]
+ },
+ "seconds": 100.0
+}
