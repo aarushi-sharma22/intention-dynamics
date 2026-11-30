@@ -38,13 +38,14 @@ import gzip
 import json
 from dataclasses import dataclass, field
 from functools import cache
-from typing import Any
+from typing import Any, overload
 
 import numpy as np
 import numpy.typing as npt
 
 from intention.bio.data.registry import REPO_ROOT
 from intention.bio.engine.distractor import Drift
+from intention.bio.engine.fly import FlyOutcome, FlyTrial, run_fly
 from intention.bio.engine.params import Parameters, Refusal
 from intention.bio.fit import chen_scoring as cs
 from intention.bio.toy.config import load_config
@@ -52,8 +53,9 @@ from intention.bio.toy.simulate import Light
 from intention.bio.toy.v2 import session as ss
 
 Array = npt.NDArray[np.float64]
-#: The species slots. Fly and monkey exist and are empty, and the engine refuses them.
-SPECIES: dict[str, bool] = {"mouse": True, "fly": False, "monkey": False}
+#: The species slots. The fly's is built (fly v1, ``engine.fly``) and takes a ``FlyTrial``. The
+#: monkey's exists and is empty, and the engine refuses it.
+SPECIES: dict[str, bool] = {"mouse": True, "fly": True, "monkey": False}
 PATH_STEP_S = 0.01  # the kept paths' resolution
 
 
@@ -167,6 +169,8 @@ class _Setup:
 def _checked(spec: TrialSpec, p: Parameters, get: Any) -> tuple[dict[str, float], float]:
     """The species slot, the side, the depth within the delay and across training, and the delay,
     each refused without a row."""
+    if spec.species == "fly":
+        raise Refusal("the fly slot takes a FlyTrial, not a TrialSpec")
     if not SPECIES.get(spec.species, False):
         raise Refusal(f"the {spec.species} slot is empty")
     if spec.side not in ("left", "right"):
@@ -318,17 +322,46 @@ def lapsed(
     return out.astype(np.int8)
 
 
+@overload
 def run_trial(
     spec: TrialSpec,
+    n: int = ...,
+    *,
+    seed: int = ...,
+    params: Parameters | None = ...,
+    keep_paths: bool = ...,
+    spike_units: int = ...,
+) -> Outcome: ...
+
+
+@overload
+def run_trial(
+    spec: FlyTrial,
+    n: int = ...,
+    *,
+    seed: int = ...,
+    params: Parameters | None = ...,
+    keep_paths: bool = ...,
+    spike_units: int = ...,
+) -> FlyOutcome: ...
+
+
+def run_trial(
+    spec: TrialSpec | FlyTrial,
     n: int = 1000,
     *,
     seed: int = 0,
     params: Parameters | None = None,
     keep_paths: bool = False,
     spike_units: int = 0,
-) -> Outcome:
+) -> Outcome | FlyOutcome:
     """``n`` runs of the trial ``spec``. Refuses a species slot that is empty or any parameter
-    without a row."""
+    without a row. A ``FlyTrial`` runs in the fly's slot, which keeps its paths at the dataset's
+    frames and has no cells."""
+    if isinstance(spec, FlyTrial):
+        if spike_units:
+            raise Refusal("the fly slot has no cells")
+        return run_fly(spec, n, seed=seed, params=params)
     p = Parameters.load() if params is None else params
     used: dict[str, str] = {}
 

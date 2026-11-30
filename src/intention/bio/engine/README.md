@@ -51,7 +51,22 @@ built from or predicted: Chen's two-sided and one-sided light, Inagaki's early s
 0.3 mW, Finkelstein's presample, early and late distractors, Inagaki's thirteen delays, 000363's
 no-opsin control, its three sites early in the delay and its three sites in the delay's last half
 second, the registered test of row 6. Each carries its measured number, its source and its
-channel. The fly and monkey slots exist and are empty.
+channel. The monkey slot exists and is empty. The fly's slot is below.
+
+## The fly slot, fly v1
+
+`run_trial(FlyTrial(...))` runs the fly (`fly.py`, `docs/bio/2026-11-30_engine_fly_v1_spec.md`).
+Two rings in degrees: the goal, the FC2 bump, in a valley on a flat ring, and the compass, the EPG
+bump, on its fitted landscape. The scene pulls the compass, the fly's turning feeds it, a gate
+carries a share of the compass's movement to the goal, and a comparator turns the heading toward
+the goal in closed loop. A fly trial names its dataset, its duration, the goal, open or closed loop
+with the heading's course, the scene or darkness, bar jumps, lights on either ring, a trained offset
+and its span, and the goal valley's stiffness from its interval. The engine returns each run's
+goal, valley, compass, the compass's place, heading and turning at the dataset's frames, with each
+ring's readable mask and reads. The fly's rows are written by `scripts/bio/engine_fly_rows.py` from
+the scouts' records, three of them fitted with the engine itself: the compass landscape, the compass
+lights and the scene's pull. The ring's pieces, the bump's profile, the exact pull step, the
+periodic spline and the wrapped grid filter, are in `ring.py`, and the fly ring toy imports them.
 
 ## Its closing test
 
