@@ -450,6 +450,9 @@ def kim2019_partial(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
     return out
 
 
+#: One full turn of the heading over the page's training trials, in quarter turns so that the course
+#: unwraps as a turn and not as standing still.
+TURN = tuple((6.0 * k, -180.0 + 90.0 * k) for k in range(5))
 #: One trial for each preset that the engine's page draws, a few runs of it, the light's site, the
 #: jump's size and the course the presets' own readings use.
 SAMPLE_TRIALS: dict[str, FlyTrial] = {
@@ -470,11 +473,11 @@ SAMPLE_TRIALS: dict[str, FlyTrial] = {
         lights=(Light("compass", 112.5, 1.0, 1.99, "90-135"),),
     ),
     "kim2019_partial": FlyTrial(
-        "kim2019_partial_60", 24.0, course=((0.0, -180.0), (24.0, 180.0)),
+        "kim2019_partial_60", 24.0, course=TURN,
         training=Training("partial_60", 82.3, span_deg=(-30.0, 30.0), when="set"),
     ),
     "kim2019_training": FlyTrial(
-        "kim2019_one_bar", 24.0, course=((0.0, -180.0), (24.0, 180.0)),
+        "kim2019_one_bar", 24.0, course=TURN,
         training=Training("one_bar", -101.8, when="after"),
     ),
 }  # fmt: skip

@@ -131,6 +131,7 @@ table.jt td { color: var(--text-primary); border-bottom: 1px solid var(--border)
 .scroll { max-height: 460px; overflow: auto }
 .tabpanel table th { color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--text-secondary); position: sticky; top: 0; background: var(--surface-1) }
 .tabpanel table td { border-bottom: 1px solid var(--border) }
+.tabpanel table td:first-child, .tabpanel table th:first-child, .tabpanel table td:last-child, .tabpanel table th:last-child { white-space: nowrap; overflow-wrap: normal }
 .method p { max-width: 75ch; color: var(--text-secondary); margin: 0 0 10px }
 .method p b { color: var(--text-primary) }
 footer { padding-block: 18px 32px; font-size: 12px; color: var(--text-muted) }
@@ -222,7 +223,7 @@ code { font-size: 12px }
   "theme": "Theme",
   "rings": {"compass": "compass, EPG", "goal": "goal, FC2", "scene": "scene", "light": "light", "span": "trained span", "place": "the compass's place", "valley": "the goal's valley"},
   "legend": {"goal": "goal bump", "compass": "compass bump", "scene": "scene's bar", "light": "light's site"},
-  "capA": "<b>a, the rings.</b> The compass, the EPG bump, runs on the outer ring and the goal, the FC2 bump, on the inner one, each a state on a circle with its own landscape. The open tick on each ring is where its landscape pulls the bump: the compass's place, moved by the fly's turning, and the goal's valley, moved by the gate. The scene's bar is drawn outside the rings, a light's site on the ring it acts on, and a trained span as an arc. One run of the engine is drawn at a time.",
+  "capA": "<b>a, the rings.</b> The compass, the EPG bump, runs on the outer ring and the goal, the FC2 bump, on the inner one, each a state on a circle with its own landscape. The grey tick on each ring is where its landscape pulls the bump: the compass's place, moved by the fly's turning, and the goal's valley, moved by the gate. The scene's bar is drawn outside the rings, a light's site on the ring it acts on, and a trained span as an arc. One run of the engine is drawn at a time.",
   "capB": "<b>b, the trial strip.</b> The same run against the trial's time: the compass, the goal and the scene's angle on the ring, from one side of the circle to the other, the lights shaded and any jump marked. The line where the playhead stands is the time drawn in a.",
   "strip": {"time": "seconds", "angle": "angle on the ring", "jump": "jump"},
   "circuit_label": "The circuit: the scene and the turning drive the compass, the gate carries the compass to the goal, and the comparator turns the fly toward the goal",
@@ -380,8 +381,8 @@ function drawRings() {
   el("circle", { cx: C, cy: C, r: R_OUT, fill: "none", stroke: css("--ring"), "stroke-width": 14 }, svg);
   el("circle", { cx: C, cy: C, r: R_IN, fill: "none", stroke: css("--ring"), "stroke-width": 14 }, svg);
   const lab = (txt, y) => { const t = el("text", { x: C, y, "text-anchor": "middle" }, svg); t.textContent = txt };
-  lab(TEXT.rings.compass, C - R_OUT + 26);
-  lab(TEXT.rings.goal, C - R_IN + 26);
+  lab(TEXT.rings.compass, C - (R_OUT + R_IN) / 2 + 4);
+  lab(TEXT.rings.goal, C + 4);
   if (!s) return;
   const t = s.times[F];
   if (s.span) el("path", { d: arc(R_SCENE, s.span[0], s.span[1]), stroke: css("--scene"), "stroke-width": 6, fill: "none", opacity: 0.35 }, svg);
@@ -475,6 +476,19 @@ $("foot").innerHTML = `<p>${TEXT.footer_numbers}</p><p>${fmt(TEXT.footer_repo, {
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 showPreset();
+// a link may name the scenario, the time and the run, for the paper's figures: #preset=name&t=s&run=k
+(function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const k = DATA.presets.findIndex(p => p.name === q.get("preset"));
+  if (k < 0) return;
+  P = k; select.value = String(k); showPreset();
+  const s = sample();
+  if (!s) return;
+  RUN = Math.min(Math.max(Number(q.get("run") || 1) - 1, 0), s.compass.length - 1);
+  const t = Number(q.get("t") || 0);
+  F = s.times.reduce((best, v, i) => (Math.abs(v - t) < Math.abs(s.times[best] - t) ? i : best), 0);
+  draw();
+})();
 </script>
 </body>
 </html>
