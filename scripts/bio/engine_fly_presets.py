@@ -73,7 +73,8 @@ def rows_for(name: str, r: dict[str, Any]) -> list[tuple[str, str, str]]:  # noq
                         f"{m['movement, median per fly']:.1f}"))  # fmt: skip
     elif name.startswith("kim2017"):
         for cell, v in r["cells"].items():
-            out.append((f"at the site, {cell}", iv(v["engine"]), iv(v["measured"])))
+            name_ = cell.replace(" | ", ", setting ")
+            out.append((f"at the site, {name_}", iv(v["engine"]), iv(v["measured"])))
         for cell, v in r.get("by distance", {}).items():
             out.append(
                 (f"at the site, {cell}, settings pooled", iv(v["engine"]), iv(v["measured"]))
