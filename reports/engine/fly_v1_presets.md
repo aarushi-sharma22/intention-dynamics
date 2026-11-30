@@ -1,6 +1,6 @@
 # The engine's presets, fly v1
 
-Built by `scripts/bio/engine_fly_presets.py` at 1ce40c8 in 105 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md` and read by its scout's own rule, 1,000 runs a trial or a light's distance repeated. Every preset is a reproduction of a scout's reading, not a prediction, and the engine's intervals are over resampled runs. The record is `reports/engine/fly_v1_presets.json`.
+Built by `scripts/bio/engine_fly_presets.py` at 759acd0 in 104 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md` and read by its scout's own rule, 1,000 runs a trial or a light's distance repeated. Every preset is a reproduction of a scout's reading, not a prediction, and the engine's intervals are over resampled runs. The record is `reports/engine/fly_v1_presets.json`.
 
 ## Mussells Pires 2024, a 30 s light on the goal at sites A and B
 

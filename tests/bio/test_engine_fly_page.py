@@ -18,8 +18,9 @@ from intention.bio.engine.fly_presets import FLY_PRESETS, sample
 
 DATA = REPO_ROOT / "reports" / "engine" / "fly_v1_data.json"
 TEMPLATE = REPO_ROOT / "src" / "intention" / "bio" / "engine" / "page" / "fly_v1.template.html"
-#: Tokens with a digit the page's own words may carry: the engine's name.
-ALLOWED = {"v1"}
+#: Tokens with a digit the page's own words may carry: the engine's name and a cell type's, as the
+#: mouse page allows an area's.
+ALLOWED = {"v1", "FC2"}
 
 
 def _module(name: str) -> ModuleType:
