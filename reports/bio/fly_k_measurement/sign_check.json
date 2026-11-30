@@ -1,0 +1,35 @@
+{
+ "session": "20160330b",
+ "file": "04._powerbox_bump_shifting.zip: 04. powerbox bump shifting/bump_v1_ss96x3_20160330b_142409_compact.mat",
+ "read": "behavior_original's time, pattern_ind, Xpos, Ypos, L_R, LWB and Freq, each trial's panel settings, and the result's Pats and pixel_validity, no ROI series",
+ "trials": 40,
+ "trials_with_a_closed_loop_stretch": 30,
+ "samples": 23111,
+ "panel_settings": [
+  {
+   "mode": "closed loop",
+   "gain_bias": [
+    -25,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "corr_L_R_bar_column_velocity": -0.13194260382378417,
+ "corr_L_R_bar_column_velocity_by_lag": {
+  "0 ms": -0.13194260382378417,
+  "10 ms": -0.10931039222429623,
+  "25 ms": -0.10572802399164367,
+  "50 ms": -0.10115273566130445,
+  "100 ms": -0.07894507097139718
+ },
+ "corr_L_R_x_index_velocity": -0.14913655704383663,
+ "per_trial": {
+  "trials": 26,
+  "negative": 26,
+  "median": -0.09101686644569455
+ },
+ "expected_by_the_code": "negative: a right turn, L_R above zero, moves the bar left",
+ "match": true
+}
