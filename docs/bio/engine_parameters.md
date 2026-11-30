@@ -359,7 +359,26 @@ transient may be the light's unknown ramp (T-M02).
 
 ## Species slots
 
-Fly and monkey have no rows. The engine refuses to run either until rows exist.
+Monkey has no rows. The fly's rows are below, from the scout of Mussells Pires, Zhang, Parache,
+Abbott and Maimon 2024 (D-266, D-267), measured and exploratory, on the ring in degrees: the goal
+bump of FC2 and the compass bump of EPG, in different flies. The ring instrument registers nothing on
+these data (D-275), no key the engine loads reads these rows, and the engine still refuses the fly,
+whose ring dynamics are not built.
+
+| part | parameter | value | dataset | record | grade |
+|---|---|---|---|---|---|
+| fly, noise | the FC2 goal's reading error, the square root of R, without light, on stable stretches | 7.0° (6.4 to 7.9), 0.039 of the half ring | Mussells Pires 2024, the unlit FC2 flies | `reports/bio/mussellspires2024_scout/step4.json`, 4a, D-266 | B |
+| fly, noise | the FC2 goal's sigma | 11.5° per square root of a second (9.4 to 15.1) | the same | the same | B |
+| fly, noise | the EPG compass's reading error, the square root of R | 12.1° (9.9 to 16.2) on the authors' Fourier phase, the primary read, and 11.2° on the population vector | Mussells Pires 2024, 9 EPG flies | `reports/bio/mussellspires2024_scout/step4_epg_fourier.json`, D-267 | B |
+| fly, read | frames under the amplitude floor | 34% of each unlit FC2 recording (17% to 64%), 87% of the frames between lights in the CsChrimson flies | Mussells Pires 2024 | `step4.json`, 4a, D-266 | B |
+| fly, store | where the goals sit on the ring, the pooled uniformity test in the column frame | the 54 stable stretches placed anywhere, Watson's U² at p 0.42, no preferred place shared across flies | Mussells Pires 2024, 10 unlit FC2 flies | `step4.json`, 4c, D-266 | B |
+| fly, drift | the FC2 goal's drift, the variance of its change against lag | 123 deg² at one frame, about 550 by 7 to 9 s and flat to 39 s, against the heading's 1,600 | the same | `step4.json`, 4b, D-266 | B |
+| fly, direct | a 30 s light's landing, as a share of the way from the goal to the lit site | 0.69 (0.54 to 0.82), against -0.03 in the control flies | Mussells Pires 2024, 16 CsChrimson and 10 control flies | `step4.json`, 4c, D-266 | B |
+| fly, direct | after the light, the return to the old goal | 94% of 245 classed lights, 3 holding the site, against 33% at the antipode, the return rule's chance rate | the same | `step4.json`, 4c, and `checks_outside_spec.json`, D-266 | B |
+| fly, direct | the time to settle after the light | a median of 2.1 to 3.0 s by line and site | the same | `step4.json`, 4c, D-266 | B |
+| fly, gate | the gain of the heading channel onto the goal, the FC2 phase's movement in a 90° bar jump's direction, the median per fly | 11° (2.6 to 12.7), a gain of 0.12 (0.03 to 0.14) of the jump, the phase moving beyond the read bound on 75% of readable jumps against 56% at sham onsets | Mussells Pires 2024, 15 FC2 flies, 223 readable jumps | `step4.json`, 4d, D-266, the interval over resampled flies computed for this row (D-275) | B |
+| fly, heading | the compass's movement on the bar jumps, in other flies | a median per fly of 62° (-1 to 107) on the Fourier phase, moving on 91% of readable jumps against 54% at sham onsets | Mussells Pires 2024, 9 EPG flies, 146 readable jumps | `step4_epg_fourier.json`, D-267 | B |
+| fly, lifetime | the goal's lifetime, the plateau time constant on unlit stretches | not measurable on the authors' selected stretches: the toy's selection control shows the plateau in 45%, 64% and 84% of datasets at 8, 15 and 30 flies | the toy at the data's measured properties | `reports/bio/fly_ring_toy/pooled_sizes_claim3_summary.json`, D-271 | none |
 
 ## The engine's load list
 
