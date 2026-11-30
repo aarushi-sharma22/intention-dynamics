@@ -23,9 +23,10 @@ to 0.88 per s, from the return after a light at the two sites of Mussells Pires 
 (D-266), and a trial names its end. The valley's width came from a logistic of the return against
 the landing's distance from the old goal across the 85 classed lights with a readable landing. The
 return share is 0.95 at 0° and 0.92 at 180°, with no crossing of one half inside half a turn, so the
-valley has no rim within 180° (D-276). The plateau of the goal's drift, near 550 deg², gives a rate
-of 0.23 per s with τ near 4 s, which sets nothing, since a plateau appears on a flat ring under the
-authors' selection of stretches (D-271, the spec's dated correction).
+valley has no rim within 180° (D-276). The goal's drift levels at a plateau near 550 deg². That
+plateau gives a rate of 0.23 per s, a τ near 4 s, as the spec's dated correction has it. The rate
+sets nothing in the engine. A plateau appears on a flat ring under the authors' selection of
+stretches (D-271).
 
 The compass sits in a landscape around its place, the pre-push place, set at a trial's start and at
 each light on the compass and moved by the fly's turning. Two forms were fitted by the engine to Kim
@@ -39,11 +40,12 @@ The scene pulls the compass toward its angle plus the mapping's offset at 0.935 
 that a 90° bar jump moves the compass 62° between the windows D-266 read, a share of 0.69. The fly's
 turning moves the compass and its place at a gain of 1, a convention at grade E, which the unread
 inverse-mapping subset of Kim and colleagues would measure. The gate carries the compass's movement
-that the turning did not make to the goal and its valley at 0.176, the goal's median movement per
-fly on the bar jumps, 10.9°, over the compass's, 61.8°. That is a ratio across two populations of
-flies, FC2 in some and EPG in others, and a measurement in one population would replace it. The
-engine composes 0.122 from the scene to the goal against the measured 0.121. The comparator turns
-the fly by K times the sine of the goal less the compass, K a convention of 1 per s at grade E.
+that the turning did not make to the goal and its valley. Its gain is 0.176. That gain is the goal's
+median movement per fly on the bar jumps, 10.9°, over the compass's, 61.8°. It is a ratio across
+two populations of flies, FC2 in some and EPG in others, and a measurement in one population would
+replace it. The engine composes 0.122 from the scene to the goal against the measured 0.121. The
+comparator turns the fly by K times the sine of the goal less the compass, K a convention of 1 per s
+at grade E.
 
 Every frame of a ring's read is unreadable at random at its dataset's share and read with its
 dataset's error. Real unreadable frames come in runs, and the mask does not, a simplification of v1.
@@ -159,6 +161,32 @@ its noise row, a soft edge for the trained mapping, and a jump of the compass's 
 shifts. A test of the landscape against the scene's pull, which the visual-shifting toy could not
 power at ten flies, would need more flies or a quantity less spread between them.
 
-The figures of this section are the engine's fly page
-(`src/intention/bio/engine/page/fly_v1.template.html`, built by `scripts/bio/build_engine_page.py`),
-drawn at the light on the goal, the bar jumps, bump shifting and the partial mapping.
+## Figures
+
+The figures are screenshots of the engine's pages, built by `scripts/bio/build_engine_page.py` from
+`src/intention/bio/engine/page/fly_v1.template.html` and the mouse's template, and taken in light
+mode. Each fly page names its scenario, time and run in its link.
+
+![Figure 1, the light on the goal](figures/bio_fly_light.png)
+
+Figure 1. Mussells Pires and colleagues' 30 s light on the goal at 30 s, the goal's bump most of the
+way to the lit site and returning after the light.
+
+![Figure 2, the bar jumps](figures/bio_fly_jumps.png)
+
+Figure 2. A 90° bar jump at 3.5 s, the compass following most of the way and the goal moving by the
+gate's share.
+
+![Figure 3, bump shifting](figures/bio_fly_bump.png)
+
+Figure 3. Kim and colleagues' bump shifting at 1.9 s, the compass carried to the light's site and
+the goal following by the gate's share, the consequence graded D.
+
+![Figure 4, the partial mapping](figures/bio_fly_partial.png)
+
+Figure 4. Kim and colleagues' 60° partial mapping at 11.5 s, the compass stepping by the set shift
+inside the trained span only.
+
+![Figure 5, the mouse page with its species switch](figures/bio_fly_mouse_switch.png)
+
+Figure 5. The mouse page with the species switch in its masthead, its only change.
