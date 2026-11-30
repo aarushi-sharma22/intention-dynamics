@@ -1,11 +1,15 @@
 # Engine fly v1.1: the two kept misses measured, spec
 
-Draft for Aarushi's first reading, 30 November 2026. Her rulings before the draft are written in:
-Measurement B's falloff fitted on the 180° groups and run as a prediction across groups with the
-far-side share beside, the change signed along the inside change's direction, the engine keeping
-the stable-stretch σ with the whole-recording σ as a check, the threshold at the 99th percentile of
-the read noise and the stable-stretch σ together, the sham windows, lights and jumps left out of
-the count, and a goal change moving the valley's centre with the bump. Nothing has run.
+Draft for Aarushi's second reading. Her rulings before the draft are written in: Measurement B's
+falloff fitted on the 180° groups and run as a prediction across groups with the far-side share
+beside, the change signed along the inside change's direction, the engine keeping the stable-stretch
+σ with the whole-recording σ as a check, the threshold at the 99th percentile of the read noise and
+the stable-stretch σ together, the sham windows, lights and jumps left out of the count, and a goal
+change moving the valley's centre with the bump. Her rulings at the first reading, the same day 30
+November 2026, are written in too: the span correction recorded in the D-row that approves this
+spec with a dated line in the scouting note, the null's valley named as a reason the rate is a
+floor, the random mask named in the limits, and the extrapolation named in the report. Nothing has
+run.
 
 No unread file is opened. The behaviour-session files stay under the K lock (D-279) and the L-06
 subsets stay unread. Every file read here was read whole by D-266's step 4 (D-275) or D-274's step 4.
@@ -40,7 +44,8 @@ the 99th percentile of |m| when the phase is the stable-stretch row read with th
 the rows' medians, σ 11.52 and R 49.4 deg², with 3 frames in each window. The variance is 2R/3 +
 σ² times 5/3 s, where 5/3 s is the variance of the difference between the two windows' means on a
 unit random walk, 1 s for the gap and a third for each window. The SD is 15.9° and T is 2.576 times
-it. The valley is left out of this null, which makes T larger than the engine's own noise would.
+it. The null leaves the valley out, so T is conservative and the counted rate is a floor on that
+account too.
 The change holds if the circular mean over the 5 s after A, t + 2 s to t + 7 s, with at least 10
 readable frames, lies within T of A's mean. T and the hold are fixed here and not revisited.
 
@@ -59,8 +64,9 @@ over flies, shown as a histogram and summarised by their 21 quantiles at every 5
 The row `fly.goal.changes` holds the pooled rate and the 21 quantiles. In the engine the changes
 arrive as a Poisson process at that rate, each size drawn by interpolating the quantiles at a
 uniform draw. Each change moves the valley's centre g and the bump z_g together by its size, so the
-stored goal itself changes. A change below T is neither counted nor added, so the measured rate is
-a floor, and the report says so.
+stored goal itself changes. A change below T is neither counted nor added, and the null that sets T
+leaves the valley out, so the measured rate is a floor on both accounts. The row says it is a floor
+and why, and so does the report.
 
 ## Test A and its check, written before the rerun
 
@@ -85,8 +91,10 @@ positions. The 60° group, OFFSET07v2, is unchanged at 20 inside and 20 outside,
 from 81 and 15 to 47 and 49, each with outside probes in 10 flies. OFFSET07v4 has none outside
 either way. D-274's reading that in the 180° groups the angles outside move about as much as those
 inside was made on the old classing. These counts come from the probes' positions alone, before any
-change was read. The correction goes in the D-row that approves this spec, and D-274's row is not
-edited.
+change was read. The correction goes in the D-row that approves this spec, with D-274's row left as
+it is, and one dated correction line goes into the Kim 2019 scouting note
+(`docs/bio/scouting_kim2019.md`) under its partial-mapping table, where the 180° groups are
+described. The paper's fly section does not describe the 180° groups, so it takes no line.
 
 The data are D-274's probe offsets (`reports/bio/kim2019_scout/step4_flies.json.gz`), per fly, half
 map and probe position, a change being the probe after the half map less the probe before. In each
@@ -113,8 +121,9 @@ base plus the shift times f(d), d the angle's distance from the trained span's n
 inside. The 60° preset (`kim2019_partial`) keeps its inside set to the measured 82.3° by
 construction and its inside probes at ±15°. Its outside probes move from ±90°, 60° from the edge,
 to ±178°, 148° from it, the flies' mean distance. Its outside change is read signed along the inside
-shift, and absolute beside. It is a prediction from other flies, fitted on the 180° groups and
-carried by f from their 90° out to 148°, which the report says.
+shift, and absolute beside. It is a prediction from other flies. The report says that it
+extrapolates the falloff fitted on the 180° groups' 20° to 90° out to 148°, with the far-side share
+at the measured distance beside it.
 
 The order is fixed. w is fitted and the row written, the preset is rerun and its outside written,
 and only then is OFFSET07v2's signed outside read: the median over flies of each fly's mean, with
@@ -135,6 +144,11 @@ after 95% of classed lights and v1's engine after all of them. The bump-shifting
 control and training presets read the compass, which the goal does not reach in open loop, and the
 process draws from its own random stream, so they must come out as v1's did, and the report checks
 it. So must the jumps preset's compass rows.
+
+## Limits
+
+The engine's random mask does not carry the recordings' runs of unreadable frames, as v1's limit
+already says, and the check's 200 engine flies are read through that mask.
 
 ## Read before this spec
 
