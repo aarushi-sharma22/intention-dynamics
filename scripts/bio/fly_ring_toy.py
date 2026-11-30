@@ -27,6 +27,8 @@ from typing import Any
 import numpy as np
 from scipy.optimize import curve_fit
 
+from intention.bio.engine import ring
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scout_mussellspires2024 as inv
 import scout_mussellspires2024_bouts as bt
@@ -39,7 +41,6 @@ SKELETONS = Path(
     "/Users/aarushisharma/Programming/rp3-flat/data/processed/fly_ring_toy/skeletons.pkl"
 )
 SCOUT = s4.OUT
-COL = np.arange(16) * 22.5 + 11.25
 SIGMA = 11.5  # degrees per square root of a second, the unlit FC2 multi-lag sigma (D-266)
 STEER_TAU, STEER_SD = 1.0, 28.0  # the heading's steering on the goal, from the heading curve
 DATASETS, RESAMPLES, WORKERS = 100, 1000, 3
@@ -47,13 +48,13 @@ LAG_MAX_S = 39.4  # the longest lag read on the unlit curve, 5 flies (D-266, 4b)
 
 
 def wrap(a: Any) -> Any:
-    return s4.wrap(a)
+    return ring.wrap(a)
 
 
 def vm(theta: np.ndarray, kappa: float) -> np.ndarray:
-    """The bump's profile over the columns at each phase in ``theta``, frames by columns."""
-    d = np.deg2rad(COL[None, :] - np.asarray(theta, dtype=float)[:, None])
-    return np.asarray(np.exp(kappa * (np.cos(d) - 1.0)))
+    """The bump's profile over the columns at each phase in ``theta``, frames by columns, the
+    engine's (`intention.bio.engine.ring`)."""
+    return ring.von_mises(np.asarray(theta, dtype=float), kappa)
 
 
 # ------------------------------------------------------------------ the skeletons
@@ -205,12 +206,8 @@ def groupby_fly(recs: list[dict[str, Any]]) -> dict[tuple[str, str], list[dict[s
 
 def ou_step(x: float, centre: float, tau: float, dt: float, rng: np.random.Generator) -> float:
     """One exact step of a pull toward ``centre`` at time constant ``tau`` on the circle, at the
-    noise SIGMA, or a free step when ``tau`` is infinite."""
-    if not np.isfinite(tau):
-        return float(wrap(x + SIGMA * np.sqrt(dt) * rng.standard_normal()))
-    e = np.exp(-dt / tau)
-    sd = SIGMA * np.sqrt(tau / 2 * (1 - e * e))
-    return float(wrap(centre + wrap(x - centre) * e + sd * rng.standard_normal()))
+    noise SIGMA, or a free step when ``tau`` is infinite, the engine's step."""
+    return float(ring.pull_step(np.float64(x), np.float64(centre), tau, SIGMA, dt, rng=rng))
 
 
 def steer(h: float, target: float, dt: float, rng: np.random.Generator) -> float:

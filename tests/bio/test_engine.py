@@ -42,11 +42,12 @@ def test_a_retired_form_is_refused() -> None:
         run_trial(TrialSpec("map2024", "right", direct=Direct("left", 5.5)), 5, params=q)
 
 
-def test_the_fly_and_monkey_slots_exist_and_are_empty() -> None:
+def test_the_monkey_slot_is_empty_and_the_fly_slot_takes_a_fly_trial() -> None:
     assert set(SPECIES) == {"mouse", "fly", "monkey"}
-    for species in ("fly", "monkey"):
-        with pytest.raises(Refusal, match=f"the {species} slot is empty"):
-            run_trial(TrialSpec("chen2021", "right", species=species), 5)
+    with pytest.raises(Refusal, match="the monkey slot is empty"):
+        run_trial(TrialSpec("chen2021", "right", species="monkey"), 5)
+    with pytest.raises(Refusal, match="the fly slot takes a FlyTrial"):
+        run_trial(TrialSpec("chen2021", "right", species="fly"), 5)
 
 
 def test_an_input_before_the_delay_is_refused() -> None:
