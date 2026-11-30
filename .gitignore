@@ -78,3 +78,4 @@ htmlcov/
 # The engine's built pages wait for Aarushi's look before either is committed (D-37)
 reports/engine/mouse_v1.html
 reports/engine/mouse_v1_first.html
+reports/engine/fly_v1.html

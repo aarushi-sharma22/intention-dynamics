@@ -176,6 +176,9 @@ table.meaning tr:last-child td { border-bottom: 0 }
 table.meaning tr.now td { color: var(--text-primary); background: var(--surface-2) }
 table.meaning .lapse { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px }
 .speed { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-muted) }
+.species { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--text-muted) }
+.species a { font-size: 13px; color: var(--text-primary); text-decoration: none; border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px; background: var(--surface-1) }
+.species a[aria-current="page"] { background: var(--surface-2); border-color: var(--text-secondary); font-weight: 600 }
 </style>
 </head>
 <body>
@@ -188,6 +191,11 @@ table.meaning .lapse { display: block; font-size: 11px; color: var(--text-muted)
   <div class="meta-block">
     <div class="meta" id="meta"></div>
     <div class="tools">
+      <nav class="species" aria-label="Species">
+        <span id="speciesLabel"></span>
+        <a href="mouse_v1.html" id="toMouse" aria-current="page"></a>
+        <a href="fly_v1.html" id="toFly"></a>
+      </nav>
       <button type="button" id="export">Export figure panels</button>
       <button type="button" id="theme">Theme</button>
     </div>
@@ -270,6 +278,7 @@ table.meaning .lapse { display: block; font-size: 11px; color: var(--text-muted)
   "title": "A goal in a mouse brain: the engine, mouse v1",
   "dek": "The plan is a state resting in one of two valleys, measured from recordings in {labs}, and this page runs the model that holds it.",
   "version": "mouse v1",
+  "species": {"label": "Species", "mouse": "mouse", "fly": "fly"},
   "axis_sentence": "The axis across the landscape is the plan axis: the direction in ALM's population activity along which the two planned licks differ, read from the recordings, and its two ends are the two plans.",
   "axis_line": "position along the plan axis, from the recordings' lick-left end to their lick-right end",
   "labels": {"left": "plan: lick left", "right": "plan: lick right", "ridge": "undecided"},
@@ -1388,6 +1397,9 @@ function tabs() {
 
 function header() {
   $("title").textContent = TEXT.title
+  $("speciesLabel").textContent = TEXT.species.label
+  $("toMouse").textContent = TEXT.species.mouse
+  $("toFly").textContent = TEXT.species.fly
   const labs = [...new Set(Object.values(DATA.datasets).map(d => d.lab))]
   const words = ["no", "one", "two", "three", "four", "five", "six"]
   $("dek").textContent = fill(TEXT.dek, { labs: `${words[labs.length] || labs.length} lab${labs.length === 1 ? "" : "s"}` })
