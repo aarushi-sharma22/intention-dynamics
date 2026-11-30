@@ -33,7 +33,24 @@
    "plateau_rate": 0.23495206188908885
   },
   "goal.width": {
-   "value": 86.42443932994271
+   "value": 180.0,
+   "rimless": true,
+   "crossing_deg": 1090.8634403903166,
+   "a": 2.97504317653256,
+   "b": -0.0027272370366249275,
+   "lights": 85,
+   "returns": 0.9411764705882353,
+   "share_at": {
+    "0": 0.9514338407677156,
+    "90": 0.938750373139809,
+    "180": 0.9230225049781405
+   },
+   "returned_distance_quantiles": {
+    "50": 62.704017053661495,
+    "75": 107.32571390455055,
+    "90": 132.21547325076202
+   },
+   "bound_before": 86.42443932994271
   },
   "goal.light": {
    "landing_share": 0.6896359136645661,
@@ -66,6 +83,25 @@
    "gain": 0.17637793251903242,
    "scene_to_goal": 0.12108261343291216,
    "scene_to_compass": 0.6864952531397118
+  },
+  "partial_60": {
+   "inside": {
+    "median": 82.32898665983436,
+    "interval": [
+     16.686710799361407,
+     88.18646578480636
+    ],
+    "flies": 10
+   },
+   "outside": {
+    "median": 29.612868016619302,
+    "interval": [
+     16.720828590939306,
+     82.64317535502752
+    ],
+    "flies": 10
+   },
+   "flies": 10
   },
   "reads": {
    "mussellspires2024": {
@@ -134,6 +170,15 @@
      "sqrt_r": 6.812979297088601,
      "unreadable": 0.4620123203285421
     }
+   },
+   "kim2019_partial_60": {
+    "frame_s": 0.10199999999999676,
+    "goal": null,
+    "compass": {
+     "sqrt_r": 5.8719558853611575,
+     "unreadable": 0.6277768258346746
+    },
+    "from": "the group's read error on its offset to the scene, the one-bar group's unreadable share, borrowed"
    }
   },
   "sigmas": {
@@ -168,6 +213,10 @@
    "kim2019_natural_scene": {
     "value": 8.34349764556332,
     "from": "CsChrimson | OFFSET04: Optogenetic bump shift with a natural scene"
+   },
+   "kim2019_partial_60": {
+    "value": 10.260423885253593,
+    "from": "the one-bar group's dark sigma, borrowed, the partial groups having no dark read"
    }
   },
   "training": {
@@ -2362,5 +2411,34 @@
    1971
   ]
  },
- "seconds": 957.7
+ "seconds": 957.7,
+ "goal_light": {
+  "target": 0.6896359136645661,
+  "runs_per_site": 600,
+  "pull": {
+   "low": 1.1231,
+   "middle": 2.0942,
+   "high": 3.4198
+  },
+  "engine": {
+   "low": 0.6897037094734503,
+   "middle": 0.6895905195964338,
+   "high": 0.6896552252156181
+  },
+  "reachable": {
+   "low": [
+    0.1102595333487727,
+    0.9269419582687751
+   ],
+   "middle": [
+    0.06455684430747388,
+    0.8843099463659216
+   ],
+   "high": [
+    0.041070523765565484,
+    0.8443414985232935
+   ]
+  },
+  "seconds": 302.4
+ }
 }
