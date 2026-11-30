@@ -673,7 +673,9 @@ def table_rows(
             f"{b['landing_deg']:.0f}° in {b['settle_s']:.1f} s at site B over a bound of "
             f"{st['bound_deg']:.1f}°. Beside it as a limit that sets nothing, the plateau's rate, "
             f"sigma² over the plateau near {st['plateau_deg2']:.0f} deg², "
-            f"{fmt(st['plateau_rate'])} per s, since a plateau appears on a flat ring under the "
+            f"{fmt(st['plateau_rate'])} per s with τ near {1 / st['plateau_rate']:.0f} s, the "
+            "plateau a variance of the change (the spec corrected on #227), since a plateau "
+            "appears on a flat ring under the "
             "authors' selection (D-271). The return's rival, a reset of the goal by the heading, "
             "is not separated",
             "Mussells Pires 2024, 16 CsChrimson flies",
@@ -684,7 +686,10 @@ def table_rows(
             "fly, goal",
             "the goal valley's width w_g, at least the larger site's landing distance from the "
             "old goal, from which the bump returned",
-            f"at least {m['goal.width']['value']:.0f}°, the engine running at the bound",
+            f"at least {m['goal.width']['value']:.0f}°, the engine running at the bound. It is "
+            f"site A's landing, {fmt(a['share'])} of the {a['goal_to_site_deg']:.0f}° from the "
+            f"old goal to the site, the larger of the two sites' against {b['landing_deg']:.0f}° "
+            f"at site B, {fmt(b['share'])} of {b['goal_to_site_deg']:.0f}°",
             "the same",
             f"{s4}, 4c, D-266, read by {SCRIPT}",
             "B",
@@ -707,7 +712,9 @@ def table_rows(
             f"{fmt(gt['gain'], 3)}, {gt['goal']['median_deg']:.1f}° ({gi[0]:.1f} to "
             f"{gi[1]:.1f}) over {gt['compass']['median_deg']:.1f}° ({ci[0]:.1f} to "
             f"{ci[1]:.1f}). The engine composes {fmt(comp['goal_gain'], 3)} from the scene to the "
-            f"goal against the measured {fmt(gt['scene_to_goal'], 3)}",
+            f"goal against the measured {fmt(gt['scene_to_goal'], 3)}. A light on the compass "
+            "reaches the goal at this gain as a consequence of the wiring, untested, since no "
+            "recording has both rings, grade D for that consequence",
             f"Mussells Pires 2024, {gt['goal']['flies']} FC2 and {gt['compass']['flies']} EPG "
             f"flies, {gt['goal']['jumps']} and {gt['compass']['jumps']} readable jumps",
             f"{s4} and `step4_epg_fourier.json`, 4d, D-266, D-267, D-275, read by {SCRIPT}",
@@ -726,7 +733,7 @@ def table_rows(
             "fly, heading",
             "the compass's gain on the fly's own turning, which moves the compass and its place c",
             "1, a convention, implied by the spec's heading channel fed by the turning and not "
-            "named in it",
+            "named in it. Kim 2019's inverse-mapping subset, unread, would measure it",
             "none",
             f"the engine fly v1 spec, written by {SCRIPT}",
             "E",
@@ -735,14 +742,26 @@ def table_rows(
             "fly, landscape",
             "the compass landscape's form, fitted by the engine to figure 5's mean share against "
             "time in bump shifting and three-site power at 90° to 180° from each moved light's "
-            "own landing in darkness, the form kept nearer figure 4's settled shares by the "
-            "Kolmogorov distance",
-            f"{form_text(kept)}, Kolmogorov {fmt(kept['kolmogorov'], 3)}, against "
-            f"{form_text(oth)}, {fmt(oth['kolmogorov'], 3)}. The rival, the fly steering its "
-            "compass back through its wings, is not separated, the fit giving the whole return "
-            "to the landscape",
+            "own landing in darkness, the form to be kept by the Kolmogorov distance to figure "
+            "4's settled shares",
+            f"{form_text(kept)}. The Kolmogorov distances tie at {fmt(kept['kolmogorov'], 3)} "
+            f"and {fmt(oth['kolmogorov'], 3)} against {form_text(oth)}, so the two forms are not "
+            "separable on D-273's data. By Aarushi's ruling on #227 the basin is kept on the "
+            f"recorded tiebreak, figure 5's least squares, {kept['loss']:.1f} against "
+            f"{oth['loss']:.1f}, with the other form as a sensitivity row below. The rival, the "
+            "fly steering its compass back through its wings, is not separated, the fit giving "
+            "the whole return to the landscape",
             f"Kim 2017, {moved} moved lights",
             f"{rec}, from `reports/bio/kim2017_scout/step4.json` and `step4_lights.json.gz`, D-273",
+            "B",
+        ),
+        md_row(
+            "fly, landscape",
+            "the sensitivity, the other form fitted the same way and not loaded by the engine",
+            f"{form_text(oth)}, figure 5's least squares {oth['loss']:.1f}, Kolmogorov "
+            f"{fmt(oth['kolmogorov'], 3)}",
+            f"Kim 2017, {moved} moved lights",
+            f"{rec}, D-273",
             "B",
         ),
         md_row(

@@ -6,6 +6,11 @@ a derived row that must reproduce the measured 0.12, the goal valley's stiffness
 after the light, K a convention, the readability mask at random, the two locks withdrawn with
 section 6 rewritten, and the record's numbers in every preset. Nothing has run.
 
+Corrected on 30 November 2026, after the approval, by Aarushi's ruling on #227: the plateau's rate is
+0.23 per s and not 0.12, with τ near 4 s as `docs/bio/fly_instrument_design.md` has it. The 550 deg²
+plateau is a variance of the change, which levels at sigma² over the rate, and the 0.12 had read it
+as the variance of the place, which levels at half of that. The rate sets nothing in the engine.
+
 The fly slot shows the engine's parts and equation on a second landscape (D-212): wiring and
 presets from measured rows, the presets that reproduce the scouts' readings labelled as
 reproductions, not predictions. The mouse slot, its tags and its rows do not change, and no
@@ -27,11 +32,11 @@ loop and follows the preset's scene course in open loop.
   beyond the valley since D-266 placed the 54 stable stretches anywhere (U², p 0.42). The stiffness
   k_g is set from the return after the light, 0.4 to 0.9 per s carried as the interval, the log of
   the landing's distance over the bound of about 14° over the time to settle, from 87° in 2.1 s at
-  site A and 47° in 3.0 s at site B (D-266), grade B. The plateau's 0.12 per s stands beside as a
-  limit and sets nothing, since D-271 showed a plateau appears on a flat ring under the authors'
-  selection. The return's own rival, a reset of the goal by the heading, is named in the row. The
-  width w_g is at least the landings' distance from the old goal from which the bump returned, about
-  87° at site A.
+  site A and 47° in 3.0 s at site B (D-266), grade B. The plateau's 0.23 per s, sigma² over the
+  550 deg² plateau with τ near 4 s (corrected, above), stands beside as a limit and sets nothing,
+  since D-271 showed a plateau appears on a flat ring under the authors' selection. The return's
+  own rival, a reset of the goal by the heading, is named in the row. The width w_g is at least the
+  landings' distance from the old goal from which the bump returned, about 87° at site A.
 - Compass ring, chosen between two forms on D-273's records as development data: (a) a shallow pull
   everywhere toward the pre-push place c, f_c = -k_c sin(z_c less c), or (b) a basin of finite
   width at c on a flat ring, f_c = -k_c d for |d| < w_c and 0 beyond. Each form's numbers are
