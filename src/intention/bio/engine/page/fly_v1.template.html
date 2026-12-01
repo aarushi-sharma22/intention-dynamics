@@ -340,7 +340,7 @@ function nFrames() { const s = sample(); return s ? s.times.length : 0 }
 
 function showPreset() {
   const p = preset();
-  $("presetNote").textContent = fmt(TEXT.preset_note, { channel: p.channel, source: p.source.replace(/`/g, ""), note: p.note }) + (p.sample ? "" : " " + TEXT.no_runs);
+  $("presetNote").textContent = fmt(TEXT.preset_note, { channel: p.channel, source: p.source.replace(/`/g, ""), note: p.note.replace(/`/g, "") }) + (p.sample ? "" : " " + TEXT.no_runs);
   const heads = TEXT.readings_heads.map(h => `<th>${h}</th>`).join("");
   const rows = p.readings.map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("");
   $("readings").innerHTML = `<table class="jt"><caption>${TEXT.readings_caption}</caption><thead><tr>${heads}</tr></thead><tbody>${rows}</tbody></table>`;
