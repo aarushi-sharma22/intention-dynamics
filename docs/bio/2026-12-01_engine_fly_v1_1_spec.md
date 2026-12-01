@@ -1,15 +1,15 @@
 # Engine fly v1.1: the two kept misses measured, spec
 
-Approved by Aarushi at her second reading on 1 December 2026 (D-281). Her rulings before the draft
-are written in: Measurement B's falloff fitted on the 180° groups and run as a prediction across
-groups with the far-side share beside, the change signed along the inside change's direction, the
-engine keeping the stable-stretch σ with the whole-recording σ as a check, the threshold at the 99th
-percentile of the read noise and the stable-stretch σ together, the sham windows, lights and jumps
-left out of the count, and a goal change moving the valley's centre with the bump. Her rulings at
-the first reading, the same day 30 November 2026, are written in too: the span correction recorded
-in the D-row that approves this spec with a dated line in the scouting note, the null's valley named
-as a reason the rate is a floor, the random mask named in the limits, and the extrapolation named in
-the report. Nothing has run.
+Approved by Aarushi at her second reading on 1 December 2026 (D-281). Her rulings before the draft,
+on 30 November 2026, are written in: Measurement B's falloff fitted on the 180° groups and run as a
+prediction across groups with the far-side share beside, the change signed along the inside change's
+direction, the engine keeping the stable-stretch σ with the whole-recording σ as a check, the
+threshold at the 99th percentile of the read noise and the stable-stretch σ together, the sham
+windows, lights and jumps left out of the count, and a goal change moving the valley's centre with
+the bump. Her rulings at the first reading, the same day, are written in too: the span correction
+recorded in the D-row that approves this spec with a dated line in the scouting note, the null's
+valley named as a reason the rate is a floor, the random mask named in the limits, and the
+extrapolation named in the report. Nothing has run.
 
 No unread file is opened. The behaviour-session files stay under the K lock (D-279) and the L-06
 subsets stay unread. Every file read here was read whole by D-266's step 4 (D-275) or D-274's step 4.
