@@ -100,3 +100,17 @@ def test_the_instrument_changes_nothing_where_it_should(tiny: Any, corpus: fille
     assert float((instrument.forward(tiny, ep, mask=cut)[0] - base).abs().max()) > 0
     r = instrument.readout(base, frm, ep)
     assert 0.0 <= r.share <= 1.0
+
+
+def test_no_trace_records_a_gradient(tiny: Any, corpus: fillers.Corpus) -> None:
+    """Gradients are off in the code (D-288): every parameter is frozen at load, and a trace run
+    with gradients enabled outside the instrument still records none."""
+    assert not any(p.requires_grad for p in tiny.parameters())
+    _, ep, _ = _episode(tiny, corpus, 16)
+    logits, states = instrument.forward(tiny, ep, save=(np.arange(*ep.gap), (0,)))
+    assert not logits.requires_grad and logits.grad_fn is None
+    assert all(not s.requires_grad for s in states)
+    ids = torch.tensor([ep.ids], device=instrument.device_of(tiny))
+    with torch.enable_grad(), tiny.trace(ids, logits_to_keep=1):
+        raw = tiny.lm_head.output.save()
+    assert not raw.requires_grad and raw.grad_fn is None

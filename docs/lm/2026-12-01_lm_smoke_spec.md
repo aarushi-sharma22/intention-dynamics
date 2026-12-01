@@ -182,3 +182,19 @@ is one PR. The report gives each reading's numbers with intervals per model and 
 label, the regime chosen for the main experiment, which parts could be read at this scale, the
 design changes as proposals, and the wall time and memory per reading and model. The forward pass
 time is measured in the builder PR at each gap, and every run over ten minutes is estimated first.
+
+## Amendment, 1 December 2026, the builder's rulings (D-288)
+
+By Aarushi's rulings on the builder, before any reading runs.
+
+- Gradients are off in the code and not by convention: every parameter is frozen when a model loads,
+  so no trace can record a gradient, the instrument's passes run under no-grad as well, and a unit
+  test fails if a trace records one.
+- S1 runs gap by gap from the shortest. Once a gap puts accuracy between 70% and 95% in at least one
+  filler on both models, the regime is set and the longer gaps are not run. The 3,840 cell runs only
+  if every shorter gap stays at the ceiling, its estimate first, and at 100 episodes a cell. The
+  report says which gaps were run and why.
+- Any run estimated over 30 minutes waits until the Mac is on mains.
+- The Gutenberg books come from PGLAF's mirror, gutenberg.org refusing automated requests, and the
+  filler sources' hashes sit in a markdown listing, `reports/lm/smoke/sources.md`, with the
+  allowlist pragma on each hash line.

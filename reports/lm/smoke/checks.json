@@ -1,0 +1,465 @@
+{
+ "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
+ "decision": "D-285",
+ "gap": 64,
+ "models": {
+  "qwen2.5-3b": {
+   "model": {
+    "name": "qwen2.5-3b",
+    "hf_id": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "licence": "qwen-research, for unreleased research readings only"
+   },
+   "timing": {
+    "0": {
+     "seconds_per_pass": 0.26275205612182617,
+     "tokens": 69,
+     "driver_gib": 6.7038116455078125
+    },
+    "16": {
+     "seconds_per_pass": 0.30898276964823407,
+     "tokens": 83,
+     "driver_gib": 6.7116241455078125
+    },
+    "64": {
+     "seconds_per_pass": 0.4246256351470947,
+     "tokens": 130,
+     "driver_gib": 6.7116241455078125
+    },
+    "256": {
+     "seconds_per_pass": 0.8637735843658447,
+     "tokens": 319,
+     "driver_gib": 6.7116241455078125
+    },
+    "1024": {
+     "seconds_per_pass": 3.251673618952433,
+     "tokens": 1088,
+     "driver_gib": 6.7428741455078125
+    },
+    "3840": {
+     "seconds_per_pass": 16.261125326156616,
+     "tokens": 3905,
+     "driver_gib": 9.586624145507812
+    }
+   },
+   "twins_same_length": true,
+   "mask": {
+    "episodes": 100,
+    "all_allow_max_abs_change": 0.0,
+    "all_allow_passes": true,
+    "unmasked_accuracy": 0.87,
+    "unmasked_two_word_share_median": 0.9999934136867523,
+    "unmasked_top_in_pair_share": 1.0,
+    "blocked_accuracy": 0.5,
+    "blocked_band": [
+     0.402,
+     0.598
+    ],
+    "blocked_passes": true
+   },
+   "attention": [
+    {
+     "max_weight_per_layer": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "layer_types": [
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention"
+     ],
+     "passes": true
+    },
+    {
+     "max_weight_per_layer": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "layer_types": [
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention"
+     ],
+     "passes": true
+    }
+   ],
+   "patch_push": {
+    "episodes": 10,
+    "self_patch_max_abs_change": 0.0,
+    "self_patch_passes": true,
+    "zero_push_max_abs_change": 0.0,
+    "zero_push_passes": true
+   },
+   "axis": {
+    "episodes": 200,
+    "train": 94,
+    "test": 106,
+    "bands": [
+     "cue end, 0 to 4",
+     "cue end, 4 to 16",
+     "cue end, 16 to 64",
+     "go, last token",
+     "answer"
+    ],
+    "layers": 36,
+    "training_means_worst_off_unit": 9.9253938401489e-14,
+    "scale_passes": "True",
+    "chance_band_99": [
+     0.37489838092838434,
+     0.6251016190716157
+    ],
+    "controls_share_of_cells_at_chance": {
+     "shuffled": 1.0,
+     "random": 0.9944444444444445,
+     "placebo": 1.0
+    },
+    "controls_pass": true
+   },
+   "passes": true,
+   "seconds": 382.5
+  },
+  "gemma-2-2b": {
+   "model": {
+    "name": "gemma-2-2b",
+    "hf_id": "google/gemma-2-2b-it",
+    "revision": "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+    "licence": "gemma"
+   },
+   "timing": {
+    "0": {
+     "seconds_per_pass": 0.1924279530843099,
+     "tokens": 43,
+     "driver_gib": 5.2672882080078125
+    },
+    "16": {
+     "seconds_per_pass": 0.20352570215861002,
+     "tokens": 60,
+     "driver_gib": 5.2672882080078125
+    },
+    "64": {
+     "seconds_per_pass": 0.3052057425181071,
+     "tokens": 110,
+     "driver_gib": 5.2829132080078125
+    },
+    "256": {
+     "seconds_per_pass": 0.663684606552124,
+     "tokens": 300,
+     "driver_gib": 5.2907257080078125
+    },
+    "1024": {
+     "seconds_per_pass": 2.3853776454925537,
+     "tokens": 1070,
+     "driver_gib": 5.3532257080078125
+    },
+    "3840": {
+     "seconds_per_pass": 11.145055611928305,
+     "tokens": 3884,
+     "driver_gib": 7.3532257080078125
+    }
+   },
+   "twins_same_length": true,
+   "mask": {
+    "episodes": 100,
+    "all_allow_max_abs_change": 0.0,
+    "all_allow_passes": true,
+    "unmasked_accuracy": 0.86,
+    "unmasked_two_word_share_median": 0.9997798800468445,
+    "unmasked_top_in_pair_share": 0.99,
+    "blocked_accuracy": 0.5,
+    "blocked_band": [
+     0.402,
+     0.598
+    ],
+    "blocked_passes": true
+   },
+   "attention": [
+    {
+     "max_weight_per_layer": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "layer_types": [
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention"
+     ],
+     "passes": true
+    },
+    {
+     "max_weight_per_layer": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "layer_types": [
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention",
+      "sliding_attention",
+      "full_attention"
+     ],
+     "passes": true
+    }
+   ],
+   "patch_push": {
+    "episodes": 10,
+    "self_patch_max_abs_change": 0.0,
+    "self_patch_passes": true,
+    "zero_push_max_abs_change": 0.0,
+    "zero_push_passes": true
+   },
+   "axis": {
+    "episodes": 200,
+    "train": 102,
+    "test": 98,
+    "bands": [
+     "cue end, 0 to 4",
+     "cue end, 4 to 16",
+     "cue end, 16 to 64",
+     "go, last token",
+     "answer"
+    ],
+    "layers": 26,
+    "training_means_worst_off_unit": 3.255173908200959e-13,
+    "scale_passes": "True",
+    "chance_band_99": [
+     0.3698923522616753,
+     0.6301076477383247
+    ],
+    "controls_share_of_cells_at_chance": {
+     "shuffled": 1.0,
+     "random": 1.0,
+     "placebo": 1.0
+    },
+    "controls_pass": true
+   },
+   "passes": true,
+   "seconds": 264.7
+  }
+ }
+}
