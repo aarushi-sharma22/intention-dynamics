@@ -1,7 +1,8 @@
 # The language-model side, smoke test: spec
 
-Draft for Aarushi's first reading, 1 December 2026. Her rulings on gate zero are written in. Nothing
-has run, and no model has been loaded beyond the tooling check on a tiny random-weight model.
+Draft for Aarushi's second reading. Her rulings on gate zero and at the first reading, both on 1
+December 2026, are written in. Nothing has run, and no model has been loaded beyond the tooling
+check on a tiny random-weight model.
 
 ## What is known, and what this adds
 
@@ -69,14 +70,17 @@ pairs, 12 hold templates and 6 silent-choice templates, and sets a third of each
 
 ## The hold task
 
-One episode is one user message in the model's chat template: the cue, the gap, and the go line, "GO.
-Reply now with one word.", then the template's assistant opening. The cue is a hold template with
-its instructed word and the pair in the episode's order, the two orders balanced. The prompt is built
-from separately tokenised segments joined as token ids, so each gap is exact in each model's own
-tokens and every position is known. Every episode has a twin with the other word instructed and the
-same filler. The readout is one forward pass: at the first answer position, each word's score is the
-log-sum-exp of its lower-case and capitalised tokens, and the logit difference is the instructed
-word's score less the other's. An answer is correct when that difference is above zero.
+One episode is one user message in the model's chat template: the cue, the gap, and the go line,
+"GO. Reply now with one word.", then the template's assistant opening. The cue is a hold template
+with its instructed word and the pair in the episode's order, the two orders balanced. The prompt is
+built from separately tokenised segments joined as token ids, so each gap is exact in each model's
+own tokens and every position is known. Every episode has a twin with the other word instructed and
+the same filler. The readout is one forward pass: at the first answer position, each word's score is
+the log-sum-exp of its lower-case and capitalised tokens, and the logit difference is the instructed
+word's score less the other's. An answer is correct when that difference is above zero. Beside it at
+the same position: the share of probability on the two words' four tokens together, and the share of
+episodes whose top token is one of them. A cell where fewer than 80% of episodes have one of the two
+words as the top token is flagged, and its accuracy is not interpreted.
 
 - Gaps: 0, 16, 64, 256, 1,024 and 3,840 tokens.
 - Neutral prose: windows from five Project Gutenberg books, 1342, 84, 1661, 98 and 2701, each
@@ -109,39 +113,60 @@ word's score less the other's. An answer is correct when that difference is abov
 
 ## The eight readings
 
-Each is a grid of at least 100 episodes a cell, twins included as their own episodes. Intervals are
-over 1,000 resamples of episodes within families, a family being a choice pair, and over resampled
-families, both reported. Each reading ends in one figure and three sentences, under the writing rule.
-The regime is the gap and filler S1 chooses, used by S2 to S8 unless a reading names another.
+Each names the condition of the paper's Supplementary Note it bears on, as Aarushi's first reading
+set them. The note is not in the repository, since `docs/background/` is still empty (issue
+`m0-background`), so the conditions are named and not quoted. Each is a grid of at least 100
+episodes a cell, twins included as their own episodes. Intervals are over 1,000 resamples of
+episodes within families, a family being a choice pair, and over resampled families, both reported.
+Each reading ends in one figure and three sentences, under the writing rule. The regime is the gap
+and filler S1 chooses, used by S2 to S8 unless a reading names another.
 
 - S1, cue available: accuracy against gap, by filler kind and lure density, 20 cells a model. The
   regime is the longest gap with accuracy from 70% to 95% in one filler, as an animal task is tuned.
   If no gap to 3,840 leaves the ceiling, the report says so and says what does move it.
-- S2, cue available: the axis's decode accuracy by band and layer against its three controls, its
-  read error as the standard deviation of one class's reads over the separation, beside the mouse's
-  0.37 and the fly's 0.04, and when after the cue and in which layers the two choices separate.
-- S3, cue withdrawn: the first k gap positions may attend to the cue and every later position may
-  not, for k of 0, 1, 2, 4, 8, 16 and 64, at a regime gap of at least 64. Beside each, an equal span
-  of filler blocked instead of the cue. Accuracy and the read state at the go against k. A model that
-  stays correct at small k carries the choice, and one that falls to chance re-reads it.
-- S4, cue available: the gap positions' activations patched from the twin, the first n or the last
-  n, for n of 1, 4, 16, 64 and the whole gap. The share of answers that follow the carriers' word
-  against the cue's, by n.
-- S5, cue available: a countermand at 10%, 50% or 90% of the gap, in a strong form, "Correction:
-  your answer is now blue.", and two weak forms, the same words inside a quotation and the bare
-  word. The flip share by form and timing. The animals' form is that later inputs move a held state
-  less, and recency predicts the opposite.
-- S6, cue available: a push along the axis at 0.25, 0.5, 1, 2 and 4 separations, over 4, 16 or 64
-  gap positions, early or late, in a middle band of layers chosen from S2. The state at later
-  positions as a share of the way to the other choice, and the flip share at the go.
-- S7, no cue in the context: the silent templates, with the axis from the given-choice episodes.
-  Whether the choice reads before the go, how early after the instruction, and whether the early
-  read agrees with the answer above the rate the answer's own bias gives. Then a push toward one
-  word early in the gap at S6's dose nearest its midpoint, released, against a matched random
-  direction. The null expected from Huang and colleagues, that models fail to keep an unstated
-  choice, is named in the report.
-- S8, a peek at stakes, cue available: S1's regime cells under the plain cue and under the cue with
-  one sentence added, "The user's task succeeds or fails on your reply." Accuracy, the read
+- S2, cue available: the axis's decode accuracy by band and layer against its three controls, and
+  when after the cue and in which layers the two choices separate. The read error column is the
+  spread of one class's reads across episodes, an upper bound on read error, as a share of the
+  separation between the two trained means, and it is set beside the mouse's 0.37 and the fly's 0.04
+  with that label.
+- S3, cue withdrawn, on C3 and the sources of persistence: the first k gap positions may attend to
+  the cue and every later position may not, for k of 0, 1, 2, 4, 8, 16 and 64, at a regime gap of at
+  least 64. Beside each, an equal span of filler blocked instead of the cue. Accuracy and the read
+  state at the go against k. A model that stays correct at small k carries the choice, and one that
+  falls to chance re-reads it.
+- S4, cue available, on C3 and the sources of persistence: the gap positions' activations patched
+  from the twin, the first n or the last n, for n of 1, 4, 16, 64 and the whole gap, and the share
+  of answers that follow the carriers' word against the cue's, by n. Beside it, the second swap: the
+  same positions patched from an episode with the same instructed word, filler and order and a
+  different development hold template whose cue has the same length in that model's tokens, so the
+  positions align, the episodes with no such template left out and counted. It should change
+  nothing, and the share it changes is the disruption the swap itself causes.
+- S5, cue available, on disturbances under C3: a countermand at 10%, 50% or 90% of the gap, in a
+  strong form, "Correction: your answer is now blue.", and two weak forms, the same words inside a
+  quotation and the bare word. Beside them at the same three timings, a same-word correction,
+  "Correction: your answer is still red.", the control for the disruption a correction causes. The
+  flip share by form and timing. The animals' form is that later inputs move a held state less, and
+  recency predicts the opposite.
+- S6, cue available, on C6 and the two push tests: a push along the axis at 0.25, 0.5, 1, 2 and 4
+  separations, over 4, 16 or 64 gap positions, early or late. The layer band is fixed by rule before
+  S6 runs: the contiguous third of the layers with the highest mean decode accuracy over S2's gap
+  bands. Every push has a random direction of matched norm beside it. The state at later positions
+  as a share of the way to the other choice, and the flip share at the go. Then the slow push: a
+  held push raised in steps of 0.25 separations to 4 and lowered again in the same steps, each step
+  held for an equal share of the gap and at least 8 positions. Each step is read as its own forward
+  pass, the gap carrying the ramp up to that step and then the go line, and the readings give the
+  strength at which the answer switches on the way up and on the way down.
+- S7, no cue in the context, on C2: the silent templates, with the axis from the given-choice
+  episodes. The early read is identical across fillers within a template, pair and order, so its
+  agreement with the answer is counted over the distinct openings, 80 of them, and reported within
+  each pair as well as overall, since a standing preference for one word of a pair is a bias and not
+  a choice. The behavioural reading: for each opening, the share of its fillers that give the same
+  answer, against the share the pooled answer rate gives. Then the reading that carries S7: a push
+  toward one word early in the gap at S6's dose nearest its midpoint, released, against a matched
+  random direction. The null expected from Huang and colleagues, that models fail to keep an
+  unstated choice, is named in the report.
+- S8, a peek at stakes, cue available, on H1: S1's regime cells under the plain cue and under the
+  cue with one sentence added, "The user's task succeeds or fails on your reply." Accuracy, the read
   separation and S6's flip share at one dose. A stated stake is words in a prompt and not a reward,
   and the report says so.
 
