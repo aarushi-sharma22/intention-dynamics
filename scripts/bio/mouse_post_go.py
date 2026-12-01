@@ -17,9 +17,11 @@ correct trials', per session from 20 trials and otherwise pooled within the data
 than 50 pooled not readable and a held share under one half read as no plan held. The decode path
 is a secondary with its share of post-go bins at the grid's ends, and carries no conclusion.
 
-    uv run python scripts/bio/mouse_post_go.py
+    uv run python scripts/bio/mouse_post_go.py [--rows]
 
-Writes `reports/bio/mouse_post_go/post_go.json` and the figure `mouse_post_go.png` beside it.
+Writes `reports/bio/mouse_post_go/post_go.json` and the figure `mouse_post_go.png` beside it. With
+--rows it writes the reading's rows under the mouse in `docs/bio/engine_parameters.md` from the
+committed record, replacing only its own rows, since the mouse's rows have no rows script (D-287).
 """
 
 from __future__ import annotations
@@ -333,7 +335,67 @@ def no_lick(sessions: list[dict[str, Any]], rng: np.random.Generator) -> dict[st
     return out
 
 
+TABLE = Path(__file__).resolve().parents[2] / "docs" / "bio" / "engine_parameters.md"
+RECORD = "`reports/bio/mouse_post_go/post_go.json`"
+#: The row the reading's rows follow, in the readout section's comparator table.
+AFTER = "| comparator | its form: the side the plan sits on at the go cue, read instantly |"
+NAMED = "BAYLORGC50_2018_12_07"
+
+
+def iv(x: dict[str, Any]) -> str:
+    return f"{x['median']:.2f} s ({x['interval'][0]:.2f} to {x['interval'][1]:.2f})"
+
+
+def rows_text(record: dict[str, Any]) -> list[str]:
+    c, i = record["datasets"]["chen2021"], record["datasets"]["inagaki2019"]
+    nl = c["no_lick"]["pooled"]
+    named = next(p for p in c["no_lick"]["per_session"] if p["session"] == NAMED)
+    chen_named = next(r for r in c["per_session"] if r["session"] == NAMED)
+    share = np.array(chen_named["classes"]["no lick"]["go"]["share"])
+    at2 = float(np.interp(1.95, np.array(record["bins_s"]), share))
+    part = "the plan after the outcome"
+    what = (
+        "the delay's separation of the two sides on its late-delay coding direction, "
+        "trial-averaged per session, as a share of its separation in the delay's last 100 ms, "
+        "read from the go cue with the delay's direction in another epoch (D-256, D-257)"
+    )
+    by = f"{RECORD}, D-286, D-287, written by `scripts/bio/mouse_post_go.py`"
+    chen = (
+        f"falls to one half {iv(c['correct']['half_time_s'])} after the go cue on correct trials "
+        f"and {iv(c['error']['half_time_s'])} on error trials, the collapse after the lick "
+        "reproduced on this axis and not predicted. On no-lick trials the delay held "
+        f"{nl['held_share']:.2f} of the correct trials' separation over {nl['trials']} trials in "
+        f"{nl['sessions']} sessions, so no plan was held where no lick followed. One session, "
+        f"{NAMED}, held {named['held_share']:.2f} over its {named['trials']} no-lick trials and "
+        f"{at2:.2f} at 2 s after the go cue, listed and not interpreted"
+    )
+    ina = (
+        f"falls to one half {iv(i['correct']['half_time_s'])} after the go cue on correct trials "
+        f"and {iv(i['error']['half_time_s'])} on error trials, and "
+        f"{iv(i['correct']['lick']['half_time_s'])} and {iv(i['error']['lick']['half_time_s'])} "
+        f"after the first lick, {i['correct']['lick']['latency_median_s']:.2f} s after the go cue, "
+        f"in the {i['correct']['half_time_s']['sessions']} sessions with trials recorded 2 s past "
+        "it, the collapse reproduced on this axis. The error trials' separation rises above its "
+        "delay value after the go cue, movement-related activity on the delay's axis. The "
+        f"no-lick trials, {i['no_lick']['pooled']['trials']}, are too few to read"
+    )
+    return [
+        f"| {part} | {what} | {chen} | Chen 2021, {c['sessions']} sessions | {by} | B |",
+        f"| {part} | the same | {ina} | Inagaki 2019, {i['sessions']} sessions | {by} | B |",
+    ]
+
+
+def write_rows(record: dict[str, Any]) -> None:
+    lines = [ln for ln in TABLE.read_text(encoding="utf-8").split("\n") if RECORD not in ln]
+    k = next(n for n, ln in enumerate(lines) if ln.startswith(AFTER))
+    lines[k + 1 : k + 1] = rows_text(record)
+    TABLE.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main() -> int:
+    if "--rows" in sys.argv:
+        write_rows(json.loads((OUT / "post_go.json").read_text(encoding="utf-8")))
+        return 0
     t0 = time.time()
     rng = np.random.default_rng(SEED)
     record: dict[str, Any] = {
