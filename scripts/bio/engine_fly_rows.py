@@ -258,6 +258,18 @@ def measured() -> dict[str, Any]:  # noqa: PLR0915  # one record after another
     rows["training.unsigned"] = {
         k: v for k, v in mf["unsigned_exploratory"].items() if k != "per_fly"
     }
+    # B1, the goal's dwell (D-286), from its record
+    dw = jload(REPO / "reports" / "bio" / "fly_dwell" / "dwell.json")
+    per_bin = np.array(
+        [
+            [np.nan if b["hazard_per_s"] is None else b["hazard_per_s"] for b in v["binned_hazard"]]
+            for v in dw["per_fly"].values()
+        ]
+    )
+    rows["goal.dwell"] = {
+        k: dw[k]
+        for k in ("km_median_s", "dwells", "events", "weibull_truncated_k", "weibull_shifted_k")
+    } | {"hazard_per_fly_median": np.nanmedian(per_bin, axis=0).tolist()}
     return rows
 
 
@@ -791,6 +803,36 @@ def width_text(wd: dict[str, Any]) -> str:
     )
 
 
+def dwell_row(m: dict[str, Any]) -> str:
+    """B1's row (D-286), replacing the hand-typed lifetime row: the dwell, its hazard per fly, and
+    the selection result of D-271 beside it."""
+    dw = m["goal.dwell"]
+    med, (lo, hi) = dw["km_median_s"]["median"], dw["km_median_s"]["interval"]
+    hz = ", ".join(f"{h:.3f}" for h in dw["hazard_per_fly_median"])
+    kt, ks = dw["weibull_truncated_k"], dw["weibull_shifted_k"]
+    return md_row(
+        "fly, lifetime",
+        "the goal's dwell, the time between moves of the FC2 goal of at least 41° that hold for "
+        "5 s, read by D-282's scan over the whole recordings, and its hazard",
+        f"a median of {med:.1f} s per fly ({lo:.1f} to {hi:.1f} over resampled flies), a ceiling "
+        "since the counted rate of moves is a floor, "
+        f"{dw['events']} of {dw['dwells']:,} dwells ending in a move and the rest censored. The "
+        "hazard per fly, binned from the Kaplan-Meier curve at 2 to 5, 5 to 10, 10 to 20, 20 to "
+        f"40 s and beyond, is flat from 2 to 10 s and falls after, {hz} per s as medians over "
+        "flies, so it does not rise. Beside it, the Weibull shape k, "
+        f"{kt['median']:.2f} ({kt['interval'][0]:.2f} to {kt['interval'][1]:.2f}) truncated at "
+        f"2 s and {ks['median']:.2f} ({ks['interval'][0]:.2f} to {ks['interval'][1]:.2f}) "
+        "shifted to 2 s. The truncated fit is governed by the data at the truncation point and is "
+        "not read. The plateau on the authors' selected stretches stays not measurable, the toy's "
+        "selection control showing it in 45%, 64% and 84% of datasets at 8, 15 and 30 flies "
+        "(D-271)",
+        "Mussells Pires 2024, the 15 unlit FC2 flies",
+        f"`reports/bio/fly_dwell/dwell.json`, D-286, read by {SCRIPT}, and "
+        "`reports/bio/fly_ring_toy/pooled_sizes_claim3_summary.json`, D-271",
+        "B",
+    )
+
+
 def v11_rows(m: dict[str, Any]) -> list[str]:
     """Fly v1.1's rows, each read from its measurement's record: the three the spec named (D-281)
     and the 180° groups' unsigned movement as an exploratory reading (D-282)."""
@@ -1055,6 +1097,7 @@ def table_rows(  # noqa: PLR0917  # the record's parts, one argument each
             "rule",
         ),
         *v11_rows(m),
+        dwell_row(m),
         md_row(
             "fly, read",
             "the readability mask, each frame unreadable at random at the dataset's share. Real "

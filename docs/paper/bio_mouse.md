@@ -180,6 +180,12 @@ mean at the go cue fits a logistic with slope 1.05 per unit of the coordinate on
 comparator's precision and understates it. With a lapse rate at each end it rises to 2.48 on Chen
 (2.05 to 2.92) and 2.11 on Inagaki (1.43 to 3.09).
 
+After the go cue the delay's separation on its own coding direction falls to one half within 0.28 s
+on Chen and 0.37 s on Inagaki on correct trials, the collapse after the lick reproduced on this axis
+and read with the delay's direction in another epoch (D-287). On no-lick trials the delay held 0.07
+of the correct trials' separation over 706 of Chen's trials, so no plan was held where no lick
+followed.
+
 ## The gate on the toy
 
 On Finkelstein toy twins built on Chen's store, only a push whose gain falls through the delay

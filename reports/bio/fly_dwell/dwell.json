@@ -1,0 +1,1106 @@
+{
+ "spec": "docs/bio/2026-12-01_b1_b2_spec.md",
+ "decision": "D-286",
+ "flies": 15,
+ "changes": 1098,
+ "dwells": 1098,
+ "events": 538,
+ "censored": {
+  "excluded window": 207,
+  "more than 5 s without a counted candidate": 341,
+  "the recording's end": 12
+ },
+ "km_median_s": {
+  "median": 10.9119873046875,
+  "interval": [
+   9.495849609375,
+   15.364364624023438
+  ]
+ },
+ "flies_whose_curve_never_halves": [],
+ "weibull_truncated_k": {
+  "median": 1.2171700346431962,
+  "interval": [
+   1.122906210655839,
+   1.3146240038994068
+  ]
+ },
+ "weibull_shifted_k": {
+  "median": 0.8424078350005567,
+  "interval": [
+   0.789112085784155,
+   0.8737597876604256
+  ]
+ },
+ "pooled_binned_hazard": [
+  {
+   "bin_s": [
+    2.0,
+    5.0
+   ],
+   "hazard_per_s": 0.07702965222912357,
+   "events": 184,
+   "at_risk": 1098
+  },
+  {
+   "bin_s": [
+    5.0,
+    10.0
+   ],
+   "hazard_per_s": 0.07990667332692888,
+   "events": 186,
+   "at_risk": 646
+  },
+  {
+   "bin_s": [
+    10.0,
+    20.0
+   ],
+   "hazard_per_s": 0.04744353220954877,
+   "events": 101,
+   "at_risk": 328
+  },
+  {
+   "bin_s": [
+    20.0,
+    40.0
+   ],
+   "hazard_per_s": 0.03482656422508679,
+   "events": 49,
+   "at_risk": 123
+  },
+  {
+   "bin_s": [
+    40.0,
+    null
+   ],
+   "hazard_per_s": 0.03423363318580625,
+   "events": 18,
+   "at_risk": 31
+  }
+ ],
+ "pooled_km_median_s": 10.9053955078125,
+ "per_fly": {
+  "1": {
+   "dwells": 43,
+   "events": 16,
+   "censored": {
+    "excluded window": 10,
+    "more than 5 s without a counted candidate": 16,
+    "the recording's end": 1
+   },
+   "km_median_s": 25.061851501464844,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.122906210655839,
+    "scale_s": 33.17529691784725,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.87934688828829,
+    "scale_s": 32.122723412966735,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.027780549366889114,
+     "events": 3,
+     "at_risk": 43
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.04473902466166736,
+     "events": 6,
+     "at_risk": 33
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.026957105737085086,
+     "events": 4,
+     "at_risk": 21
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.027980789396771115,
+     "events": 3,
+     "at_risk": 10
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 1
+    }
+   ]
+  },
+  "2": {
+   "dwells": 129,
+   "events": 74,
+   "censored": {
+    "excluded window": 21,
+    "more than 5 s without a counted candidate": 32,
+    "the recording's end": 2
+   },
+   "km_median_s": 9.094879150390625,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.2171700346431962,
+    "scale_s": 17.228788840412278,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8347744139052403,
+    "scale_s": 13.887461260162693,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.08404966308391082,
+     "events": 24,
+     "at_risk": 129
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.10864568304662987,
+     "events": 30,
+     "at_risk": 78
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.01927373229456942,
+     "events": 5,
+     "at_risk": 36
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.04836729513372196,
+     "events": 10,
+     "at_risk": 17
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.12298370601009301,
+     "events": 5,
+     "at_risk": 6
+    }
+   ]
+  },
+  "3": {
+   "dwells": 28,
+   "events": 12,
+   "censored": {
+    "excluded window": 3,
+    "more than 5 s without a counted candidate": 12,
+    "the recording's end": 1
+   },
+   "km_median_s": 9.512481689453125,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.1409827477414822,
+    "scale_s": 17.38899867973733,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.789112085784155,
+    "scale_s": 13.986741615939414,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.06967964837755591,
+     "events": 4,
+     "at_risk": 28
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.15970153924355426,
+     "events": 6,
+     "at_risk": 16
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.06931471805599451,
+     "events": 2,
+     "at_risk": 4
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": -0.0,
+     "events": 0,
+     "at_risk": 1
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 1
+    }
+   ]
+  },
+  "4": {
+   "dwells": 115,
+   "events": 59,
+   "censored": {
+    "excluded window": 20,
+    "more than 5 s without a counted candidate": 35,
+    "the recording's end": 1
+   },
+   "km_median_s": 10.9119873046875,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.256109443348303,
+    "scale_s": 18.13481587463763,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8424078350005567,
+    "scale_s": 14.901553355593942,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.0826804944279725,
+     "events": 20,
+     "at_risk": 115
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.07302367688118605,
+     "events": 17,
+     "at_risk": 65
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.04432767148747577,
+     "events": 11,
+     "at_risk": 34
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.049942387925720214,
+     "events": 8,
+     "at_risk": 16
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.08339887047062028,
+     "events": 3,
+     "at_risk": 3
+    }
+   ]
+  },
+  "5": {
+   "dwells": 126,
+   "events": 76,
+   "censored": {
+    "excluded window": 21,
+    "more than 5 s without a counted candidate": 29,
+    "the recording's end": 0
+   },
+   "km_median_s": 7.4689788818359375,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.3146240038994068,
+    "scale_s": 12.26938243796014,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8530565544252748,
+    "scale_s": 8.871845624863374,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.10680978267595259,
+     "events": 28,
+     "at_risk": 126
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.1175426622727526,
+     "events": 26,
+     "at_risk": 68
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.12406903872610986,
+     "events": 18,
+     "at_risk": 28
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.05493061443340548,
+     "events": 4,
+     "at_risk": 6
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 2
+    }
+   ]
+  },
+  "6": {
+   "dwells": 68,
+   "events": 34,
+   "censored": {
+    "excluded window": 20,
+    "more than 5 s without a counted candidate": 12,
+    "the recording's end": 2
+   },
+   "km_median_s": 17.1793212890625,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.046952707256895,
+    "scale_s": 24.387577585378338,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.7128358032073816,
+    "scale_s": 21.8508326727026,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.08326446313519216,
+     "events": 13,
+     "at_risk": 68
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.05358685364283868,
+     "events": 9,
+     "at_risk": 40
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.019415601444095765,
+     "events": 3,
+     "at_risk": 27
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.043773436867694984,
+     "events": 7,
+     "at_risk": 13
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.025117286952815787,
+     "events": 2,
+     "at_risk": 3
+    }
+   ]
+  },
+  "7": {
+   "dwells": 85,
+   "events": 45,
+   "censored": {
+    "excluded window": 14,
+    "more than 5 s without a counted candidate": 26,
+    "the recording's end": 0
+   },
+   "km_median_s": 11.1246337890625,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.0731503406251377,
+    "scale_s": 18.500586464422,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.7109998874780179,
+    "scale_s": 15.828623229580133,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.09595774208051189,
+     "events": 19,
+     "at_risk": 85
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.0720822464000759,
+     "events": 14,
+     "at_risk": 52
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.06186656612578102,
+     "events": 9,
+     "at_risk": 27
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.02209163761395196,
+     "events": 2,
+     "at_risk": 7
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.017353432132658855,
+     "events": 1,
+     "at_risk": 2
+    }
+   ]
+  },
+  "8": {
+   "dwells": 50,
+   "events": 24,
+   "censored": {
+    "excluded window": 9,
+    "more than 5 s without a counted candidate": 17,
+    "the recording's end": 0
+   },
+   "km_median_s": 8.484649658203125,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.4778006050002264,
+    "scale_s": 15.79782423140635,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 1.1266429527525668,
+    "scale_s": 12.886481553300452,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.07961773594769808,
+     "events": 8,
+     "at_risk": 50
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.10561348604009937,
+     "events": 10,
+     "at_risk": 28
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.06286086594223741,
+     "events": 3,
+     "at_risk": 11
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.05493061443340548,
+     "events": 2,
+     "at_risk": 3
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.17070600906719388,
+     "events": 1,
+     "at_risk": 1
+    }
+   ]
+  },
+  "9": {
+   "dwells": 69,
+   "events": 29,
+   "censored": {
+    "excluded window": 14,
+    "more than 5 s without a counted candidate": 26,
+    "the recording's end": 0
+   },
+   "km_median_s": 10.31219482421875,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.1645942878685713,
+    "scale_s": 21.506243169455214,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8735372699662741,
+    "scale_s": 18.53240150704061,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.08155218641196173,
+     "events": 11,
+     "at_risk": 69
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.07343876127602897,
+     "events": 10,
+     "at_risk": 37
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.04224146664219376,
+     "events": 6,
+     "at_risk": 20
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.02350018146228678,
+     "events": 2,
+     "at_risk": 8
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 1
+    }
+   ]
+  },
+  "10": {
+   "dwells": 40,
+   "events": 14,
+   "censored": {
+    "excluded window": 9,
+    "more than 5 s without a counted candidate": 16,
+    "the recording's end": 1
+   },
+   "km_median_s": 53.957393646240234,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 0.9998552064022886,
+    "scale_s": 45.421298035407716,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.79724247563245,
+    "scale_s": 43.97912892757753,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.0462603941653856,
+     "events": 4,
+     "at_risk": 40
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.03646431135879092,
+     "events": 4,
+     "at_risk": 26
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.019823701209985414,
+     "events": 3,
+     "at_risk": 19
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.007707533991362911,
+     "events": 1,
+     "at_risk": 11
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.02165214656645798,
+     "events": 2,
+     "at_risk": 4
+    }
+   ]
+  },
+  "11": {
+   "dwells": 78,
+   "events": 33,
+   "censored": {
+    "excluded window": 16,
+    "more than 5 s without a counted candidate": 28,
+    "the recording's end": 1
+   },
+   "km_median_s": 11.71917724609375,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.0235347384205902,
+    "scale_s": 24.077500236537198,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.594049571688426,
+    "scale_s": 23.349876358614598,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.08294095667656079,
+     "events": 14,
+     "at_risk": 78
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.06181719622298689,
+     "events": 9,
+     "at_risk": 42
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.03275986798572232,
+     "events": 6,
+     "at_risk": 24
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.011944595414117447,
+     "events": 2,
+     "at_risk": 10
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.029100847999969582,
+     "events": 2,
+     "at_risk": 3
+    }
+   ]
+  },
+  "12": {
+   "dwells": 74,
+   "events": 25,
+   "censored": {
+    "excluded window": 15,
+    "more than 5 s without a counted candidate": 32,
+    "the recording's end": 2
+   },
+   "km_median_s": 15.364364624023438,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.3404465954992124,
+    "scale_s": 23.882893751032004,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.9276134793552289,
+    "scale_s": 23.50613138369548,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.034107210871517586,
+     "events": 6,
+     "at_risk": 74
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.05692275636816424,
+     "events": 10,
+     "at_risk": 49
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.04845195041972113,
+     "events": 8,
+     "at_risk": 26
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.03465735902799726,
+     "events": 1,
+     "at_risk": 8
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 1
+    }
+   ]
+  },
+  "13": {
+   "dwells": 35,
+   "events": 15,
+   "censored": {
+    "excluded window": 8,
+    "more than 5 s without a counted candidate": 12,
+    "the recording's end": 0
+   },
+   "km_median_s": 16.16094970703125,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.3493084089850482,
+    "scale_s": 23.93916605009984,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.9348046083718504,
+    "scale_s": 22.128528737588397,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.010257219555584554,
+     "events": 1,
+     "at_risk": 35
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.08372132730626777,
+     "events": 8,
+     "at_risk": 26
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.05108256237659905,
+     "events": 3,
+     "at_risk": 13
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.06931471805599453,
+     "events": 3,
+     "at_risk": 4
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.0,
+     "events": 0,
+     "at_risk": 1
+    }
+   ]
+  },
+  "14": {
+   "dwells": 90,
+   "events": 48,
+   "censored": {
+    "excluded window": 14,
+    "more than 5 s without a counted candidate": 28,
+    "the recording's end": 0
+   },
+   "km_median_s": 9.70391845703125,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.2203031727202713,
+    "scale_s": 15.01288296412572,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8023285485555675,
+    "scale_s": 11.518540342326697,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.08415877863497005,
+     "events": 16,
+     "at_risk": 90
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.09602957339249603,
+     "events": 17,
+     "at_risk": 50
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.09791471668287413,
+     "events": 12,
+     "at_risk": 23
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": 0.014384103622589054,
+     "events": 1,
+     "at_risk": 5
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": 0.05653094544374735,
+     "events": 2,
+     "at_risk": 2
+    }
+   ]
+  },
+  "15": {
+   "dwells": 68,
+   "events": 34,
+   "censored": {
+    "excluded window": 13,
+    "more than 5 s without a counted candidate": 20,
+    "the recording's end": 1
+   },
+   "km_median_s": 9.495849609375,
+   "km_median_reached": true,
+   "weibull_truncated": {
+    "k": 1.5605689121091868,
+    "scale_s": 13.058465058964593,
+    "converged": true
+   },
+   "weibull_shifted": {
+    "k": 0.8737597876604256,
+    "scale_s": 10.371980066883758,
+    "converged": true
+   },
+   "binned_hazard": [
+    {
+     "bin_s": [
+      2.0,
+      5.0
+     ],
+     "hazard_per_s": 0.09868658582141948,
+     "events": 13,
+     "at_risk": 68
+    },
+    {
+     "bin_s": [
+      5.0,
+      10.0
+     ],
+     "hazard_per_s": 0.08652461108059553,
+     "events": 10,
+     "at_risk": 36
+    },
+    {
+     "bin_s": [
+      10.0,
+      20.0
+     ],
+     "hazard_per_s": 0.09374929395247579,
+     "events": 8,
+     "at_risk": 15
+    },
+    {
+     "bin_s": [
+      20.0,
+      40.0
+     ],
+     "hazard_per_s": null,
+     "events": 3,
+     "at_risk": 4
+    },
+    {
+     "bin_s": [
+      40.0,
+      null
+     ],
+     "hazard_per_s": null,
+     "events": 0,
+     "at_risk": 0
+    }
+   ]
+  }
+ },
+ "seconds": 4.9
+}

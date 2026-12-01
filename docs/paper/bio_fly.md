@@ -137,6 +137,12 @@ changes that the stable-stretch row could not see, and what fails is the form th
 Whether the mouse's gap hides a process of the same kind, measured on the read state and missing
 from its row, is not tested here.
 
+The goal's dwell, the time between moves of at least 41° that hold for 5 s, has a median of 10.9 s
+per fly (9.5 to 15.4), a ceiling since the counted rate of moves is a floor, and its hazard per fly
+is flat from 2 to 10 s and falls after, so it does not rise (D-287). The mouse's switching hazard
+rises through the hold, a Weibull k of 2.46 (1.25 to 33.9) (D-226). The two stores differ in this,
+and the difference is stated as an observation.
+
 The light on the goal shows the same process from the other side, as a consequence of the steps and
 not a test. With the goal changes, the engine's goal returns to its old goal after 66% and 64% of
 lights at the two ends of the stiffness, against v1's 100% and the flies' 95%, and the return rule
