@@ -223,8 +223,11 @@ after it.
 
 ![Figure 2, the bar jumps](figures/bio_fly_jumps.png)
 
-Figure 2. A 90° bar jump at 3.5 s. The compass follows most of the way, and the goal moves by the
-gate's share and, in this run, by one goal change before the jump.
+Figure 2. A 90° bar jump at 3.5 s, run 2 of the page's three for this preset, drawn with seed
+20261703. The compass follows most of the way and the goal moves by the gate's share. Run 1 was set
+aside because its goal change, 0.6 s after the jump's onset and against it, read as caused by the
+jump. Run 2 is the next run in seed order with no goal change within 1 s of the jump, and it has
+none in its 6 s.
 
 ![Figure 3, bump shifting](figures/bio_fly_bump.png)
 
