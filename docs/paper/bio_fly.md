@@ -2,13 +2,16 @@
 
 Draft of the paper's fly section, from the parameter table (`docs/bio/engine_parameters.md`), the
 prediction table (`docs/bio/engine_predictions.md`), the presets' report
-(`reports/engine/fly_v1_presets.md`) and the decisions D-266 to D-279. Every number names its
-record. The fly slot was built as fly v1 under the spec Aarushi approved at her second reading on 30
-November 2026 (`docs/bio/2026-11-30_engine_fly_v1_spec.md`). Every reading in this section is a
-reproduction of a scout's reading by the engine built from the same flies, or an exploratory row,
-and none is a registered result. The fly's registered testing closed for v1 with neither of its two
-tests registrable (D-277, D-278), and the one registered item is a measurement of the comparator's
-gain, frozen and not yet scored (D-279).
+(`reports/engine/fly_v1_presets.md`), fly v1.1's tests (`reports/bio/fly_v1_1/tests.md`) and the
+decisions D-266 to D-283. Every number names its record. The fly slot was built as fly v1 under the
+spec Aarushi approved at her second reading on 30 November 2026
+(`docs/bio/2026-11-30_engine_fly_v1_spec.md`), and extended as fly v1.1 under the spec she approved
+on 1 December 2026 (`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`), which measured v1's two kept
+misses on data already read and added a row for each (D-281 to D-283). Every reading in this section
+is a reproduction of a scout's reading by the engine built from the same flies, or an exploratory
+row, and none is a registered result. The fly's registered testing closed for v1 with neither of its
+two tests registrable (D-277, D-278), and the one registered item is a measurement of the
+comparator's gain, frozen and not yet scored (D-279).
 
 ## The equation and its parts
 
@@ -27,6 +30,18 @@ valley has no rim within 180° (D-276). The goal's drift levels at a plateau nea
 plateau gives a rate of 0.23 per s, a τ near 4 s, as the spec's dated correction has it. The rate
 sets nothing in the engine. A plateau appears on a flat ring under the authors' selection of
 stretches (D-271).
+
+Fly v1.1 adds goal changes to the goal ring. A scan of the 15 unlit FC2 flies' whole recordings,
+outside the bar jumps and the sham windows, counted 1,098 moves of the phase beyond 41.0° between
+D-266's windows that held for 5 s. The threshold is the 99th percentile of the read error and the
+stable-stretch noise together. The rate is 4.39 a minute pooled and 5.38 (3.53 to 5.76) per fly,
+with a median size of 46° (D-282). The engine's own goal, scanned the same way with no changes,
+makes 0.47, 0.22 and 0.12 a minute at the low, middle and high stiffness. In the engine the changes
+arrive as a Poisson process at the pooled rate, each a size drawn between the scan's quantiles, and
+each moves the valley's centre and the bump together, so the stored goal itself changes. The rate is
+a floor, since a change below the threshold is neither counted nor added and the threshold's null
+leaves the valley out. Over the whole recording the goal's noise reads 12.5° per square root of a
+second (11.2 to 13.9), a check row beside the stable-stretch 11.5° that the engine keeps.
 
 The compass sits in a landscape around its place, the pre-push place, set at a trial's start and at
 each light on the compass and moved by the fly's turning. Two forms were fitted by the engine to Kim
@@ -48,7 +63,8 @@ comparator turns the fly by K times the sine of the goal less the compass, K a c
 at grade E.
 
 Every frame of a ring's read is unreadable at random at its dataset's share and read with its
-dataset's error. Real unreadable frames come in runs, and the mask does not, a simplification of v1.
+dataset's error. Real unreadable frames come in runs, and the mask does not, a simplification kept
+in v1.1.
 
 ## The channels
 
@@ -64,8 +80,12 @@ The scene reaches the compass through the heading channel and the goal through t
 the compass reaches the goal through the gate too, as a consequence of the wiring, untested since no
 recording has both rings, and graded D for that consequence. Training sets the mapping's offset as a
 share of the attempted shift, on one bar 0.84 after training and 0.86 at 195 s after it, and in a
-natural scene 0.89 and 0.79 (D-274). v1 has no learning rule, so the offset is set and not learned,
-and a partial mapping shifts it inside its span only.
+natural scene 0.89 and 0.79 (D-274). The engine has no learning rule, so the offset is set and not
+learned. In v1 a partial mapping shifted it inside its span only. In v1.1 it shifts fully inside the
+span and by 2^(-d/w) outside it, d the distance from the span's nearest edge, with w 32.5° (1.0 to
+91.8) fitted on Kim and colleagues' two 180° groups (D-282). The fit is loose, 205 of its 1,000
+resampled fits sitting at the search's floor of 1°, and the share by distance does not fall
+steadily.
 
 ## The presets, reproductions and not predictions
 
@@ -75,13 +95,11 @@ or shares were solved on the same reading: Kim and colleagues' bump shifting, at
 0.76 and 0.88 of readable landings by distance against 0.58, 0.76 and 0.89, the trained shares, and
 the compass's median movement on the jumps, 63.2° against 61.8°. The others are the engine's own.
 
-On Mussells Pires and colleagues' 30 s light, the goal lands at 0.71 and 0.72 of the way to the site
-at the two ends of the stiffness against 0.69 (0.54 to 0.82), and returns to the old goal after
-every classed light against 95% of the flies'. The return rule fires at the antipode, the flies'
-chance rate, on none of the engine's lights against 33% of the flies'. On the bar jumps the compass
-moves beyond the read bound on 98% of readable jumps against 91%, and on 45% of sham onsets against
-54%. The goal moves on 53% against 75%, and on 38% of sham onsets against 56%, while its median
-movement is 10.9° against 10.9°.
+On Mussells Pires and colleagues' 30 s light, the goal lands at 0.74 and 0.75 of the way to the site
+at the two ends of the stiffness against 0.69 (0.54 to 0.82). On the bar jumps the compass moves
+beyond the read bound on 98% of readable jumps against 91%, and on 45% of sham onsets against 54%.
+The goal's median movement in the jump's direction is 11.0° against 10.9°. The goal's moved shares
+and the light's returns belong to the two kept misses, below.
 
 On Kim and colleagues' three-site power, the shares at the site by distance with the settings pooled
 are 0.93, 0.94 and 0.95 against 0.88, 0.95 and 0.96. After the light, the mean share of the moved
@@ -90,30 +108,54 @@ to 180°, against 0.95 to 0.40 and 0.97 to 0.49. The landscape was fitted on tha
 a fit and not a prediction, and its prediction row says so. The control flies' light puts no landing
 at the site against 1% to 3%.
 
-The light preset first missed. At the width of 86°, a bound from site A's median landing, the goal's
-noise carried the bump over the rim within the 30 s light, a landing share of 0.88 and returns on
-91% against 0.69 and 95%. The width and the light's strength were set again from D-266's records
-after that miss, and the miss is kept in the presets' report (D-276).
+In v1 the light preset first missed. At the width of 86°, a bound from site A's median landing, the
+goal's noise carried the bump over the rim within the 30 s light, a landing share of 0.88 and
+returns on 91% against 0.69 and 95%. The width and the light's strength were set again from D-266's
+records after that miss, and the miss is kept in the presets' report (D-276).
 
 ## Two kept misses, as findings
 
-The engine's goal moves less than the flies' FC2 phase. On the bar jumps and at sham onsets alike it
-moves beyond the read bound less often, 53% against 75% and 38% against 56%, though the engine's
-reads carry the read error and the mask at the row's 7.0° and 0.34, and the return rule fires at the
-antipode on none of its lights against a third of the flies'. The goal's wandering in the whole
-recording exceeds its noise row, measured on the authors' stable stretches, and it is recorded and
-not retuned (D-276). Set beside the mouse's lifetime misfit, where Chen's store read through the
-one-line instrument holds a plan for 5.8 s (4.6 to 7.8) against about 36 s that the mice's errors
-imply (D-226, D-228), the two misses run in opposite directions. The mouse's read store is shallower
-than the animals behave, and the fly's goal is held more tightly by the engine than its phase moves
-in the flies. In both, a row measured on the read state meets the whole of the behaviour and does
-not cover it, and neither is fitted away.
+The engine's goal moves less than the flies' FC2 phase between D-266's windows. In v1 it moved
+beyond the read bound on 53% of readable bar jumps against the flies' 75% (70% to 80%), and on 38%
+of sham onsets against 56% (48% to 63%), and the miss was kept and not retuned (D-276). Fly v1.1
+measured the goal changes the stable-stretch row could not see and added them at their measured
+rate, and the miss did not close. At the middle stiffness the goal now moves on 59% (57% to 61%) of
+the jumps and 47% (45% to 49%) of sham onsets, 11 and 2 points below the flies' intervals. The check
+written beside the test is not met either, and in the other direction. Read by the same multi-lag
+line, the engine's goal wanders at 16.4° per square root of a second, 16.0 to 16.8 across the
+stiffness, against the flies' 12.5 (11.2 to 13.9). Steps at the measured rate overshoot the
+short-lag noise and undershoot the moves between the windows together, which an instantaneous step
+cannot reconcile. The rows stay as the spec set them (D-283). As a proposal, and not a finding, the
+next version measures the duration of each change from the scan's records before any other change to
+the goal's process.
 
-The mapping leaks beyond the trained span. In Kim and colleagues' 60° partial mapping the offset
-changes by a mean of 82° per fly inside the span and 30° outside it (D-274). The engine's inside is
-set to the measured change by construction, and its outside changes by 4.1°, the read and the drift
-alone under v1's hard span. A soft edge would carry the leak, and v1 does not build one (D-276). Its
-prediction row records the inside as set and the outside as missed.
+Set beside the mouse's lifetime misfit, where Chen's store read through the one-line instrument
+holds a plan for 5.8 s (4.6 to 7.8) against about 36 s that the mice's errors imply (D-226, D-228),
+the fly's miss is now sharper than it was in v1. In both, a row measured on the read state meets the
+whole of the behaviour and does not cover it. For the fly, part of the gap has a measured form, goal
+changes that the stable-stretch row could not see, and what fails is the form the engine gives them.
+Whether the mouse's gap hides a process of the same kind, measured on the read state and missing
+from its row, is not tested here.
+
+The light on the goal shows the same process from the other side, as a consequence of the steps and
+not a test. With the goal changes, the engine's goal returns to its old goal after 66% and 64% of
+lights at the two ends of the stiffness, against v1's 100% and the flies' 95%, and the return rule
+fires at the antipode on 51% and 50% against the flies' 33%. Over the 30 s light and the time after
+it, steps at the measured rate move the stored goal more often than the flies' goal moves (D-283).
+
+Training loosens the map outside the span. In Kim and colleagues' 60° partial mapping the offset
+changes by 82° per fly inside the span and 30° (16.7 to 82.6) outside it, every outside probe 147°
+to 151° from the span's nearest edge (D-274, D-281). Fly v1.1 fitted a falloff on the two 180°
+groups, other flies, and predicted the 60° group's outside before reading it. Signed along the
+inside change, the falloff predicts 3.5° at 148°, 0.0° to 26.9° across its half distance's interval,
+and the flies' signed outside is -3.6° (-22.9 to 15.9), a hit and a weak one, since that interval
+holds zero and nearly all of the predicted range. The far-side share, the outside's slope on the
+inside change at about 148°, is 0.13 (-0.27 to 0.47), a share at one distance and not a width.
+Unsigned, the engine's outside is 4.8° (4.5 to 5.0) against the flies' 30°, a miss. In the 180°
+groups, per fly, the outside probes move 58.8° (43.2 to 91.7) against 47.1° (20.7 to 73.6) for the
+inside probes read alone, mostly not in the inside change's direction (D-282). Training moves the
+map outside the span as much as inside it, and the falloff carries only the part in the inside's
+direction. The finding is recorded at grade B as an exploratory reading (D-283).
 
 ## The registered testing, closed for v1
 
@@ -149,33 +191,40 @@ the grade E row for K with a grade A row.
   group has no dark read and borrows the one-bar group's unreadable share and sigma.
 - The comparator's gain and the turning's gain on the compass are conventions, so the presets run in
   open loop, where the offsets they read do not depend on them.
-- v1 has one bump on each ring that flows and never jumps. The published record of the
-  visual-shifting sessions, read in text and caption only, has the compass's bump jump at the larger
-  shifts, which v1 cannot show.
+- The compass's bump flows and never jumps. The published record of the visual-shifting sessions,
+  read in text and caption only, has it jump at the larger shifts, which the engine cannot show.
+- The goal's changes are steps with no duration, and their rate is a floor.
+- The trained map's falloff is fitted on outside probes 20° to 110° from the edge and carried out to
+  148°, and its half distance is loosely fixed.
+- The readability mask is random, so it does not carry the recordings' runs of unreadable frames,
+  and the check's engine flies are read through it.
 - The two forms of the compass's landscape are not separable on the light pushes.
 
 ## What the next fly version is asked first
 
-The size of K from its registered measurement, the goal's wandering in the whole recording beside
-its noise row, a soft edge for the trained mapping, and a jump of the compass's bump at large
-shifts. A test of the landscape against the scene's pull, which the visual-shifting toy could not
-power at ten flies, would need more flies or a quantity less spread between them.
+The size of K from its registered measurement. The duration of each goal change, measured from the
+scan's records before any other change to the goal's process, as D-283 proposes. A form for the
+map's loosening outside the trained span, which the falloff does not carry. A jump of the compass's
+bump at large shifts. A test of the landscape against the scene's pull, which the visual-shifting
+toy could not power at ten flies, would need more flies or a quantity less spread between them.
 
 ## Figures
 
 The figures are screenshots of the engine's pages, built by `scripts/bio/build_engine_page.py` from
 `src/intention/bio/engine/page/fly_v1.template.html` and the mouse's template, and taken in light
-mode. Each fly page names its scenario, time and run in its link.
+mode, figures 1 to 4 at fly v1.1 and figure 5 at fly v1. Each fly page names its scenario, time and
+run in its link.
 
 ![Figure 1, the light on the goal](figures/bio_fly_light.png)
 
-Figure 1. Mussells Pires and colleagues' 30 s light on the goal at 30 s, the goal's bump most of the
-way to the lit site and returning after the light.
+Figure 1. Mussells Pires and colleagues' 30 s light on the goal at 30 s. The goal's bump sits most
+of the way to the lit site under the light, stepping as the goal changes, and in this run returns
+after it.
 
 ![Figure 2, the bar jumps](figures/bio_fly_jumps.png)
 
-Figure 2. A 90° bar jump at 3.5 s, the compass following most of the way and the goal moving by the
-gate's share.
+Figure 2. A 90° bar jump at 3.5 s. The compass follows most of the way, and the goal moves by the
+gate's share and, in this run, by one goal change before the jump.
 
 ![Figure 3, bump shifting](figures/bio_fly_bump.png)
 
@@ -184,8 +233,9 @@ the goal following by the gate's share, the consequence graded D.
 
 ![Figure 4, the partial mapping](figures/bio_fly_partial.png)
 
-Figure 4. Kim and colleagues' 60° partial mapping at 11.5 s, the compass stepping by the set shift
-inside the trained span only.
+Figure 4. Kim and colleagues' 60° partial mapping at 11.5 s. The compass is shifted fully inside the
+trained span and by the falloff outside it, its offset from the scene shrinking with distance from
+the span's edge.
 
 ![Figure 5, the mouse page with its species switch](figures/bio_fly_mouse_switch.png)
 
