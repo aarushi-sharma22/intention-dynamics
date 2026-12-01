@@ -399,7 +399,7 @@ no cache or activations.
 | Pilot (A100) | `Qwen/Qwen3-8B` (thinking off) | 8.19 B | 16.38 | Apache-2.0, open | Only `main` exists (no intermediate checkpoints). |
 | Pilot (A100) | `Qwen/Qwen2.5-7B-Instruct` | 7.62 B | 15.23 | Apache-2.0, open | Injects a default system prompt. |
 | Pilot (A100) | `meta-llama/Llama-3.1-8B-Instruct` | 8.03 B | 16.06 | **gated** | Also hosted on NDIF. |
-| Excluded | Gemma (all generations) | – | – | – | D-06 |
+| Excluded | Gemma (all generations) | – | – | – | D-06, for any judged work. The language-model smoke test reads logits and has no judge, so `google/gemma-2-2b-it` runs in it, outside the exclusion (D-285). |
 | Research only | `Qwen/Qwen2.5-3B-Instruct` | 3.09 B | 6.17 | **qwen-research** licence | Licence differs from the rest of Qwen2.5. Amended on 1 December 2026 by Aarushi's ruling at the smoke test's gate zero: allowed for unreleased research readings and not for any released artefact. |
 | Avoid | Qwen3.5 (0.8–9 B) | – | – | – | Hybrid linear/full attention. Masking and cache surgery would need separate validation. |
 

@@ -1,8 +1,8 @@
 # The language-model side, smoke test: spec
 
-Draft for Aarushi's second reading. Her rulings on gate zero and at the first reading, both on 1
-December 2026, are written in. Nothing has run, and no model has been loaded beyond the tooling
-check on a tiny random-weight model.
+Approved by Aarushi at her second reading on 1 December 2026 (D-285). Her rulings on gate zero and
+at the first reading, the same day, are written in. Nothing has run, and no model has been loaded
+beyond the tooling check on a tiny random-weight model.
 
 ## What is known, and what this adds
 
@@ -24,7 +24,7 @@ the plain task shows instruction following, not a held goal. So every reading is
 situation it was taken in: cue available (S1, S2, S4, S5, S6, S8), cue withdrawn by the mask (S3), or
 no cue in the context, the model's own silent choice (S7).
 
-## Models and tooling (gate zero, recorded in the D-row that approves this spec)
+## Models and tooling (gate zero, D-285)
 
 - Qwen2.5-3B-Instruct at revision aa8e72537993ba99e69dfaafa59ed015b17504d1, licence "other", named
   "qwen-research", the Qwen Research License Agreement of 19 September 2024, whose non-commercial use
