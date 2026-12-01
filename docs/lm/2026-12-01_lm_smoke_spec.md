@@ -220,7 +220,8 @@ By Aarushi's ruling after gap 16 was read and before gap 64's results, amending 
 - The curve runs to 1,024 tokens for both models, 64 at once and 256 and 1,024 on mains. The main S1
   result is each model's drop from gap 0 at each gap, with its intervals.
 - S2 to S8 run at one shared gap on the transcript filler for both models: 64 if both models' drops
-  there have intervals that exclude zero, and otherwise 256, with 1,024 run beside it. Qwen's 16-token
+  there have intervals that exclude zero, the interval over resampled families deciding, families being
+  the unit, and otherwise 256, with 1,024 run beside it. Qwen's 16-token
   regime under D-289 is recorded and not used, since a 16-token gap leaves no room for S3 and the two
   models are read at one gap.
 - The cue-order bias is reported by gap.
