@@ -198,3 +198,17 @@ By Aarushi's rulings on the builder, before any reading runs.
 - The Gutenberg books come from PGLAF's mirror, gutenberg.org refusing automated requests, and the
   filler sources' hashes sit in a markdown listing, `reports/lm/smoke/sources.md`, with the
   allowlist pragma on each hash line.
+
+## Amendment, 1 December 2026, S1's regime rule (D-289)
+
+By Aarushi's ruling after S1's gap of 0 was read and before any longer gap ran, correcting D-288's
+regime rule, which assumed a ceiling the models never reached.
+
+- The regime is the shortest gap at which accuracy falls at least 10 points below that model's own
+  gap-0 accuracy in at least one filler. Gaps 16 and 64 run at once, and 256 and 1,024 once the Mac
+  is on mains. If no gap up to 1,024 shows that fall, S2 to S8 run at 256 and 1,024 anyway, and the
+  report says the models show no cost of holding with the cue available.
+- S3 creates the need to hold by masking, so it needs a gap but not a drop.
+- The gap-0 errors are properties of the task and are not fixed. Accuracy is reported by cue order,
+  by pair and by template at every gap, and the drop from gap 0 per model is S1's main number. No
+  template or pair is dropped, and changing the development lists would need its own ruling.

@@ -1,19 +1,24 @@
-"""S1 of the smoke test (`docs/lm/2026-12-01_lm_smoke_spec.md`, D-285 and D-288): accuracy against
-the gap, by filler kind and lure density, with the cue available, on the two local models.
+"""S1 of the smoke test (`docs/lm/2026-12-01_lm_smoke_spec.md`, D-285, D-288 and D-289): accuracy
+against the gap, by filler kind and lure density, with the cue available, on the two local models.
 
-Gap by gap from the shortest, as D-288 rules. Once a gap puts accuracy between 70% and 95% in at
-least one filler on both models, the regime is set and the longer gaps are not run. Each cell has
-400 episodes, twins included as their own episodes, drawn from the development pairs and templates
-by the checks' own builder. At a gap of 0 there is no filler, at 16 tokens the neutral prose and the
-transcript, and from 64 tokens up the two lure densities as well, as the spec places the lures. A
-cell where fewer than 80% of episodes have one of the two words as the top token is flagged, and its
-accuracy is not read. Intervals are over 1,000 resamples of episodes within families, a family being
-a choice pair, and over resampled families.
+Gap by gap from the shortest. Each cell has 400 episodes, twins included as their own episodes,
+drawn from the development pairs and templates by the checks' own builder. At a gap of 0 there is no
+filler, at 16 tokens the neutral prose and the transcript, and from 64 tokens up the two lure
+densities as well, as the spec places the lures. A cell where fewer than 80% of episodes have one of
+the two words as the top token is flagged, and its accuracy is not read. Intervals are over 1,000
+resamples of episodes within families, a family being a choice pair, and over resampled families.
+
+D-289 sets the main number and the regime. The main number is each cell's drop from that model's own
+gap-0 accuracy. The regime is, for each model, the shortest gap at which accuracy falls at least 10
+points below its gap-0 accuracy in at least one filler. Every gap asked for runs, and accuracy is
+broken down by cue order, by pair and by template at every gap. The gap-0 errors are properties of
+the task, and no template or pair is dropped.
 
     uv run python scripts/lm/smoke_s1.py GAP [GAP ...]
+    uv run python scripts/lm/smoke_s1.py --summary
 
-Adds each gap's cells to `reports/lm/smoke/s1.json` and its episodes to
-`reports/lm/smoke/s1_episodes.jsonl`, and says whether the regime is set.
+Adds each gap's episodes to `reports/lm/smoke/s1_episodes.jsonl` and rebuilds
+`reports/lm/smoke/s1.json` from every episode run so far.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ import gc
 import json
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +47,7 @@ SEED = 20261201
 MODELS = ("qwen2.5-3b", "gemma-2-2b")
 GAPS = (0, 16, 64, 256, 1024, 3840)
 N_CELL, N_LONGEST = 400, 100
-BAND = (0.70, 0.95)
+FALL = 0.10  # D-289: the regime's fall below the model's own gap-0 accuracy
 TOP_FLAG = 0.80
 RESAMPLES = 1000
 
@@ -54,24 +60,34 @@ def kinds(gap: int) -> tuple[str, ...]:
     return ("neutral", "lure low", "lure high", "transcript")
 
 
-def intervals(correct: np.ndarray, family: np.ndarray, rng: np.random.Generator) -> dict[str, Any]:
-    """95% intervals of the accuracy over episodes resampled within families, and over families
-    resampled with their episodes resampled within them."""
+def resample(correct: np.ndarray, family: np.ndarray, rng: np.random.Generator, over: bool
+             ) -> np.ndarray:  # fmt: skip
+    """The accuracy over ``RESAMPLES`` resamples, episodes within families, and the families
+    themselves as well when ``over``."""
     groups = [np.flatnonzero(family == f) for f in np.unique(family)]
-    within, over = np.empty(RESAMPLES), np.empty(RESAMPLES)
+    out = np.empty(RESAMPLES)
     for b in range(RESAMPLES):
-        within[b] = np.mean(np.concatenate([correct[rng.choice(g, len(g))] for g in groups]))
-        pick = rng.integers(len(groups), size=len(groups))
-        over[b] = np.mean(
+        pick = rng.integers(len(groups), size=len(groups)) if over else np.arange(len(groups))
+        out[b] = np.mean(
             np.concatenate([correct[rng.choice(groups[i], len(groups[i]))] for i in pick])
         )
-    return {
-        "within_families": [float(np.quantile(within, 0.025)), float(np.quantile(within, 0.975))],
-        "over_families": [float(np.quantile(over, 0.025)), float(np.quantile(over, 0.975))],
-    }
+    return out
 
 
-def cell(
+def ci(x: np.ndarray) -> list[float]:
+    return [float(np.quantile(x, 0.025)), float(np.quantile(x, 0.975))]
+
+
+def by(rows: list[dict[str, Any]], key: Any) -> dict[str, Any]:
+    c: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for r in rows:
+        k = str(key(r))
+        c[k][0] += r["diff"] > 0
+        c[k][1] += 1
+    return {k: {"accuracy": a / n, "episodes": n} for k, (a, n) in sorted(c.items())}
+
+
+def run_cell(
     m: Any,
     frm: task.Frame,
     dev: holdout.Development,
@@ -81,7 +97,7 @@ def cell(
     gap: int,
     kind: str,
     k: int,
-) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], float]:
     n = N_LONGEST if gap == 3840 else N_CELL
     rng = np.random.default_rng([SEED, 1, gap, k, sum(map(ord, name))])
     eps = smoke_checks.episodes(
@@ -97,56 +113,22 @@ def cell(
             "template": ep.template, "order": list(ep.order), "chosen": ep.chosen,
             "diff": r.diff, "share": r.share, "top_in_pair": r.top_in_pair,
         })  # fmt: skip
-    seconds = time.time() - t0
-    correct = np.array([r["diff"] > 0 for r in rows], dtype=float)
-    family = np.array(["/".join(r["pair"]) for r in rows])
-    top = float(np.mean([r["top_in_pair"] for r in rows]))
-    out = {
-        "episodes": len(rows),
-        "accuracy": float(correct.mean()),
-        "intervals": intervals(correct, family, rng),
-        "top_in_pair_share": top,
-        "two_word_share_median": float(np.median([r["share"] for r in rows])),
-        "flagged": top < TOP_FLAG,
-        "seconds": round(seconds, 1),
-    }
-    return out, rows
+    return rows, time.time() - t0
 
 
-def load_record() -> dict[str, Any]:
-    if RECORD.exists():
-        rec: dict[str, Any] = json.loads(RECORD.read_text(encoding="utf-8"))
-        return rec
-    return {
-        "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-288"],
-        "episodes_a_cell": N_CELL,
-        "band": list(BAND),
-        "cells": {name: {} for name in MODELS},
-        "gaps_run": [],
-        "regime": None,
-    }
-
-
-def in_band(cells: dict[str, Any]) -> list[str]:
-    return [k for k, c in cells.items() if not c["flagged"] and BAND[0] <= c["accuracy"] <= BAND[1]]
-
-
-def run_gap(gap: int, rec: dict[str, Any], dev: holdout.Development, corpus: fillers.Corpus
+def run_gap(gap: int, dev: holdout.Development, corpus: fillers.Corpus, seconds: dict[str, Any]
             ) -> list[dict[str, Any]]:  # fmt: skip
     rows_all: list[dict[str, Any]] = []
     for name in MODELS:
         t0 = time.time()
         m = models.load(name)
         frm = task.frame(m.tokenizer, sorted({w for p in dev.pairs for w in p}))
-        cells: dict[str, Any] = {}
         for k, kind in enumerate(kinds(gap)):
-            cells[kind], rows = cell(m, frm, dev, corpus, name=name, gap=gap, kind=kind, k=k)
+            rows, sec = run_cell(m, frm, dev, corpus, name=name, gap=gap, kind=kind, k=k)
             rows_all += rows
-            c = cells[kind]
-            print(f"{name} gap {gap} {kind}: accuracy {c['accuracy']:.3f}, top in pair "
-                  f"{c['top_in_pair_share']:.2f}, {c['seconds']:.0f} s", flush=True)  # fmt: skip
-        rec["cells"][name][str(gap)] = cells
+            seconds.setdefault(name, {}).setdefault(str(gap), {})[kind] = round(sec, 1)
+            acc = float(np.mean([r["diff"] > 0 for r in rows]))
+            print(f"{name} gap {gap} {kind}: accuracy {acc:.3f}, {sec:.0f} s", flush=True)
         print(f"{name} gap {gap} done in {time.time() - t0:.0f} s", flush=True)
         del m
         gc.collect()
@@ -155,36 +137,119 @@ def run_gap(gap: int, rec: dict[str, Any], dev: holdout.Development, corpus: fil
     return rows_all
 
 
+def cell_summary(rows: list[dict[str, Any]], rng: np.random.Generator,
+                 base: tuple[np.ndarray, np.ndarray] | None) -> dict[str, Any]:  # fmt: skip
+    correct = np.array([r["diff"] > 0 for r in rows], dtype=float)
+    family = np.array(["/".join(r["pair"]) for r in rows])
+    top = float(np.mean([r["top_in_pair"] for r in rows]))
+    within, over = resample(correct, family, rng, False), resample(correct, family, rng, True)
+    out: dict[str, Any] = {
+        "episodes": len(rows),
+        "accuracy": float(correct.mean()),
+        "intervals": {"within_families": ci(within), "over_families": ci(over)},
+        "top_in_pair_share": top,
+        "two_word_share_median": float(np.median([r["share"] for r in rows])),
+        "flagged": top < TOP_FLAG,
+        "by_cue_order": by(
+            rows,
+            lambda r: "instructed first" if r["chosen"] == r["order"][0] else "instructed second",
+        ),
+        "by_pair": by(rows, lambda r: "/".join(r["pair"])),
+        "by_template": by(rows, lambda r: r["template"]),
+    }
+    if base is not None:
+        b_correct, b_family = base
+        b_within = resample(b_correct, b_family, rng, False)
+        b_over = resample(b_correct, b_family, rng, True)
+        out["drop_from_gap_0"] = float(b_correct.mean() - correct.mean())
+        out["drop_intervals"] = {
+            "within_families": ci(b_within - within),
+            "over_families": ci(b_over - over),
+        }
+    return out
+
+
+def summarize(seconds: dict[str, Any]) -> dict[str, Any]:
+    rows = [json.loads(x) for x in EPISODES.read_text(encoding="utf-8").splitlines() if x]
+    cells: dict[str, Any] = {}
+    regime: dict[str, Any] = {}
+    for name in MODELS:
+        mine = [r for r in rows if r["model"] == name]
+        rng = np.random.default_rng([SEED, 2, sum(map(ord, name))])
+        zero = [r for r in mine if r["gap"] == 0]
+        base = (
+            np.array([r["diff"] > 0 for r in zero], dtype=float),
+            np.array(["/".join(r["pair"]) for r in zero]),
+        ) if zero else None  # fmt: skip
+        cells[name] = {}
+        for gap in sorted({r["gap"] for r in mine}):
+            cells[name][str(gap)] = {}
+            for kind in kinds(gap):
+                sel = [r for r in mine if r["gap"] == gap and r["kind"] == kind]
+                if sel:
+                    s = cell_summary(sel, rng, base if gap > 0 else None)
+                    s["seconds"] = seconds.get(name, {}).get(str(gap), {}).get(kind)
+                    cells[name][str(gap)][kind] = s
+        regime[name] = None
+        for gap in sorted(int(g) for g in cells[name] if int(g) > 0):
+            fell = [k for k, c in cells[name][str(gap)].items()
+                    if not c["flagged"] and c.get("drop_from_gap_0", 0.0) >= FALL]  # fmt: skip
+            if fell:
+                regime[name] = {"gap": gap, "fillers": fell}
+                break
+    gaps_run = sorted({r["gap"] for r in rows})
+    return {
+        "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
+        "decisions": ["D-285", "D-288", "D-289"],
+        "episodes_a_cell": N_CELL,
+        "fall": FALL,
+        "gaps_run": gaps_run,
+        "regime": regime,
+        "note": (
+            "Gap 0 ran first under D-288, which set the regime there and stopped. D-289 replaced "
+            "that rule, and the longer gaps ran after it."
+        ),
+        "seconds": seconds,
+        "cells": cells,
+    }
+
+
 def main(argv: list[str]) -> int:
-    gaps = [int(g) for g in argv[1:]]
-    if not gaps or any(g not in GAPS for g in gaps):
-        print(f"gaps from {GAPS}", flush=True)
+    old = json.loads(RECORD.read_text(encoding="utf-8")) if RECORD.exists() else {}
+    seconds: dict[str, Any] = old.get("seconds", {})
+    for name, gs in old.get("cells", {}).items():  # the first record kept seconds in its cells
+        for g, cs in gs.items():
+            for kind, c in cs.items():
+                if "seconds" in c and c["seconds"] is not None:
+                    seconds.setdefault(name, {}).setdefault(g, {}).setdefault(kind, c["seconds"])
+    gaps = [] if argv[1:] == ["--summary"] else [int(g) for g in argv[1:]]
+    if argv[1:] != ["--summary"] and (not gaps or any(g not in GAPS for g in gaps)):
+        print(f"gaps from {GAPS}, or --summary", flush=True)
         return 2
-    dev = holdout.development()
-    corpus = fillers.load_corpus()
-    rec = load_record()
     OUT.mkdir(parents=True, exist_ok=True)
+    if gaps:
+        dev = holdout.development()
+        corpus = fillers.load_corpus()
     for gap in gaps:
-        if rec["regime"] is not None:
-            print(f"regime set at gap {rec['regime']['gap']}, gap {gap} not run", flush=True)
-            break
-        rows = run_gap(gap, rec, dev, corpus)
+        rows = run_gap(gap, dev, corpus, seconds)
         kept = []
         if EPISODES.exists():
-            for line in EPISODES.read_text(encoding="utf-8").splitlines():
-                if json.loads(line)["gap"] != gap:
-                    kept.append(line)
+            kept = [x for x in EPISODES.read_text(encoding="utf-8").splitlines()
+                    if x and json.loads(x)["gap"] != gap]  # fmt: skip
         lines = kept + [json.dumps(r) for r in rows]
         EPISODES.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        if gap not in rec["gaps_run"]:
-            rec["gaps_run"].append(gap)
-        found = {name: in_band(rec["cells"][name][str(gap)]) for name in MODELS}
-        if all(found.values()):
-            rec["regime"] = {"gap": gap, "fillers_in_band": found}
-            print(f"regime set at gap {gap}: {found}", flush=True)
-        else:
-            print(f"gap {gap}: no regime yet, in band {found}", flush=True)
+        rec = summarize(seconds)
         RECORD.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+        for name in MODELS:
+            c = rec["cells"][name].get(str(gap), {})
+            drops = ", ".join(f"{k} {v['drop_from_gap_0']:+.3f}" for k, v in c.items()
+                              if "drop_from_gap_0" in v)  # fmt: skip
+            print(f"{name} gap {gap} drops from gap 0: {drops or 'none'}", flush=True)
+        print(f"regime: {rec['regime']}", flush=True)
+    if not gaps:
+        rec = summarize(seconds)
+        RECORD.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+        print(f"summary rebuilt, regime {rec['regime']}", flush=True)
     return 0
 
 
