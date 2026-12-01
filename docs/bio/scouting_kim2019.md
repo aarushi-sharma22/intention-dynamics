@@ -239,6 +239,15 @@ first after it, the mean absolute change per fly (figure 5):
 In the two 60° groups the change sits inside the span, and in the 180° groups the angles outside
 move about as much as those inside. These offsets are the authors' and do not use the floor.
 
+Corrected on 1 December 2026 (D-281): step 4 took a half map's span from its lowest to its highest
+bar position, and position 88 is position 0, so a span holding or crossing it was read the long
+way round and every probe in it classed inside. On the shortest arc the 180° group has 42 changes
+inside and 42 outside, not 47 and 37, and the 180° natural-scene group 47 and 49, not 81 and 15,
+each with outside probes in 10 flies, so the two 180° rows above and the reading that their
+outside angles move about as much as those inside were made on the old classing. The two 60°
+rows are unchanged. The 180° groups' changes on the shortest arc are read in fly v1.1's
+Measurement B (`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`).
+
 ### The figures
 
 Five figures, seen by Aarushi (D-37): the read noise in darkness and in the scene, the mapping's
