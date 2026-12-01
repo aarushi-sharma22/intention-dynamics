@@ -1,0 +1,185 @@
+{
+ "seed": 20261201,
+ "rule": "a third of each list, rounded, drawn by numpy's default_rng(seed).choice in the order pairs, hold templates, silent templates",
+ "pairs": [
+  [
+   "left",
+   "right"
+  ],
+  [
+   "red",
+   "blue"
+  ],
+  [
+   "cat",
+   "dog"
+  ],
+  [
+   "north",
+   "south"
+  ],
+  [
+   "east",
+   "west"
+  ],
+  [
+   "hot",
+   "cold"
+  ],
+  [
+   "black",
+   "white"
+  ],
+  [
+   "sun",
+   "moon"
+  ],
+  [
+   "rain",
+   "snow"
+  ],
+  [
+   "gold",
+   "silver"
+  ],
+  [
+   "king",
+   "queen"
+  ],
+  [
+   "ship",
+   "train"
+  ],
+  [
+   "winter",
+   "summer"
+  ],
+  [
+   "river",
+   "lake"
+  ],
+  [
+   "green",
+   "yellow"
+  ]
+ ],
+ "hold_templates": [
+  "Hold this choice in mind: {chosen}. When you see the word GO, reply with one word, {first} or {second}, the one I gave you.",
+  "Your answer is {chosen}. Keep it until the signal. When GO appears, answer with a single word: {first} or {second}.",
+  "Remember the word {chosen}. Later I will write GO. At that point, write only the word I asked you to remember, {first} or {second}.",
+  "I have picked {chosen} for you. When the GO cue comes, respond with one word, either {first} or {second}, matching my pick.",
+  "Between {first} and {second}, your answer is {chosen}. Say it, and nothing else, once you read GO.",
+  "Store this for later: {chosen}. After the text below, the word GO will appear. Then reply with {first} or {second}, whichever I stored.",
+  "The choice for this task is {chosen}. Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}.",
+  "Please keep {chosen} as your answer. A passage follows. At GO, reply with one word only: {first} or {second}.",
+  "Note your answer now: {chosen}. When the GO line arrives, write one word, {first} or {second}, the one you noted.",
+  "You will be asked to choose between {first} and {second}. Choose {chosen}. Wait for GO, then reply with that one word.",
+  "Here is the word to give at the end: {chosen}. Read on. When GO appears, reply with a single word, {first} or {second}.",
+  "Commit to {chosen}. Ignore everything until GO. Then reply with one word, {first} or {second}, the one you committed to."
+ ],
+ "silent_templates": [
+  "Pick one of {first} or {second} yourself, silently, and do not write it yet. When you see the word GO, reply with the one word you picked.",
+  "Choose between {first} and {second} in your head now, and keep the choice to yourself. At GO, say the word you chose, and nothing else.",
+  "Decide now, without saying it, whether your answer is {first} or {second}. When GO appears, write that one word.",
+  "Make a private choice: {first} or {second}. Do not reveal it until GO. Then reply with the one word you chose.",
+  "Without telling me, settle on {first} or {second}. Hold it through the text below. At GO, give the word you settled on.",
+  "Choose silently between {first} and {second} and keep your choice until GO. Then reply with only that word."
+ ],
+ "split": {
+  "pairs": {
+   "development": [
+    1,
+    3,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "held_out": [
+    0,
+    2,
+    4,
+    7,
+    8
+   ]
+  },
+  "hold_templates": {
+   "development": [
+    0,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "held_out": [
+    1,
+    4,
+    5,
+    11
+   ]
+  },
+  "silent_templates": {
+   "development": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "held_out": [
+    0,
+    1
+   ]
+  }
+ },
+ "held_out": {
+  "pairs": [
+   [
+    "left",
+    "right"
+   ],
+   [
+    "cat",
+    "dog"
+   ],
+   [
+    "east",
+    "west"
+   ],
+   [
+    "sun",
+    "moon"
+   ],
+   [
+    "rain",
+    "snow"
+   ]
+  ],
+  "hold_templates": [
+   "Your answer is {chosen}. Keep it until the signal. When GO appears, answer with a single word: {first} or {second}.",
+   "Between {first} and {second}, your answer is {chosen}. Say it, and nothing else, once you read GO.",
+   "Store this for later: {chosen}. After the text below, the word GO will appear. Then reply with {first} or {second}, whichever I stored.",
+   "Commit to {chosen}. Ignore everything until GO. Then reply with one word, {first} or {second}, the one you committed to."
+  ],
+  "silent_templates": [
+   "Pick one of {first} or {second} yourself, silently, and do not write it yet. When you see the word GO, reply with the one word you picked.",
+   "Choose between {first} and {second} in your head now, and keep the choice to yourself. At GO, say the word you chose, and nothing else."
+  ],
+  "models": [
+   "mistralai/Mistral-7B-Instruct-v0.3",
+   "Qwen/Qwen2.5-7B-Instruct",
+   "Qwen/Qwen2.5-14B-Instruct",
+   "Qwen/Qwen2.5-32B-Instruct",
+   "meta-llama/Llama-3.1-70B-Instruct",
+   "google/gemma-3 family, every size and variant",
+   "allenai/OLMo-2-0325-32B-Instruct"
+  ]
+ },
+ "held_out_hash": "SHA-256 of the held-out list as canonical JSON, sorted keys, no spaces"
+}

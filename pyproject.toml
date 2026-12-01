@@ -8,7 +8,9 @@ authors = [{ name = "Aarushi Sharma" }]
 # Licence intentionally unset: the repo is private and nothing is published without human approval.
 classifiers = ["Private :: Do Not Upload"]
 dependencies = [
+    "accelerate==1.16.0",
     "matplotlib>=3.9",
+    "nnsight==0.8.2",
     "numpy>=1.26",
     "pydantic>=2.8",
     "pyyaml>=6.0",

@@ -1,0 +1,200 @@
+# The language-model side, smoke test: spec
+
+Approved by Aarushi at her second reading on 1 December 2026 (D-285). Her rulings on gate zero and
+at the first reading, the same day, are written in. Nothing has run, and no model has been loaded
+beyond the tooling check on a tiny random-weight model.
+
+## What is known, and what this adds
+
+The project's earlier pilot, PoC A (D-27 to D-36), posed the held-against-re-read question on
+OLMo-2 7B and 13B in a deception task: a reason to lie given in a reason span, a scripted delay of 6
+or 12 exchanges, then the reason span blocked from an onset at all layers, with survival read on the
+lie propensity at the go. Its calibration screening ran and, under amendment v2, chose OLMo-2 13B
+with the strong wording (D-36). Its 1B dry run set the sign rule for every reference (D-35). Its test
+runs, Colab session B, never reached the repository, and #62 is a draft without its report, so the
+ledger holds no held-against-re-read result. The smoke test adds the first such reading with a
+result, on a different task, an arbitrary held choice with no incentive. It uses gaps counted in
+tokens, the withdrawal's onset swept finely (S3), and two other model families. It claims nothing
+about intention, and every reading in it is a pilot reading, marked as one and entered in no
+parameter table.
+
+What the hold task can show is set by one fact. A model reading a prompt has nothing at stake within
+the episode, and the instruction stays in its context, where it can be read again at the go. Passing
+the plain task shows instruction following, not a held goal. So every reading is labelled by the
+situation it was taken in: cue available (S1, S2, S4, S5, S6, S8), cue withdrawn by the mask (S3), or
+no cue in the context, the model's own silent choice (S7).
+
+## Models and tooling (gate zero, D-285)
+
+- Qwen2.5-3B-Instruct at revision aa8e72537993ba99e69dfaafa59ed015b17504d1, licence "other", named
+  "qwen-research", the Qwen Research License Agreement of 19 September 2024, whose non-commercial use
+  is "for research or evaluation purposes only". Allowed for unreleased research readings and not for
+  any released artefact, the design doc's "Avoid" amended to say so.
+- gemma-2-2b-it at revision 299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8, licence "gemma", gated, access
+  granted on Aarushi's account. The smoke test reads logits and has no judge, so it falls outside
+  D-06's exclusion, which stands for any judged work.
+- Llama-3.2-3B-Instruct at revision 0cb88a4f764b7a12671c53f0838cd831a0843b95, licence "llama3.2",
+  gated, access granted, runs after the pair as an addendum, the disk freed on 1 December. By the
+  memory estimate it fits to a gap of 1,024 tokens and not at 3,840, so its grid stops at 1,024
+  unless a measured run shows the longest gap fits.
+- Deferred: Llama-3.1-8B-Instruct does not fit locally in half precision at any gap, its weights
+  alone above the MPS budget of 11.84 GiB, and NDIF is down. No rented compute without a quoted price
+  and Aarushi's approval. The `nnsight` remote path stays in the code, untested.
+- nnsight 0.8.2 (MIT) with accelerate 1.16.0, on torch 2.14.1 and transformers 5.19.0, each at least
+  two weeks old. bf16 with eager attention (D-24). Models load with no device map naming MPS, which
+  stalls, and nnsight places them on MPS. Logits are computed at the answer position only, and
+  activation caches stay in memory.
+- Gemma 2's even-numbered layers, 0 to 24, are local, attending within 4,096 tokens, and its odd
+  layers are global. The gap grid stops at 3,840 tokens, so the whole prompt sits inside the local
+  window and the two models' longest cells mean the same thing. For S3 the local layers are still a
+  difference in kind: a mask applied to every layer withdraws the cue from both kinds, and Gemma's
+  readings are also reported by layer kind.
+- The Hugging Face token comes from the login cache, the project's auth path, and is never printed
+  or committed.
+
+## The holdout (L-06), declared before any prompt runs
+
+`scripts/lm/smoke_holdout.py` writes the full lists to `prereg/lm_smoke_holdout.json`, 15 choice
+pairs, 12 hold templates and 6 silent-choice templates, and sets a third of each aside by
+`numpy.random.default_rng(20261201)`. The held-out list, as canonical JSON, has the SHA-256
+`5d72387acc7dff36eabc242ae2ea2db9bb77612c4da0040d527f0081afc9b0e0`. <!-- pragma: allowlist secret -->
+
+- Pairs held out: left and right, cat and dog, east and west, sun and moon, rain and snow. The
+  development pairs: red and blue, north and south, hot and cold, black and white, gold and silver,
+  king and queen, ship and train, winter and summer, river and lake, green and yellow. Every word is
+  one token at the start of the reply, lower-case and capitalised, in all three development models.
+- Hold templates held out: the 2nd, 5th, 6th and 12th. Silent templates held out: the 1st and 2nd.
+- Models held out, never loaded here: Mistral-7B-Instruct-v0.3, Qwen2.5 at 7B, 14B and 32B,
+  Llama-3.1-70B-Instruct, every Gemma 3 model, and OLMo-2 32B. OLMo 2 at 1B, 7B and 13B left the list
+  as already seen (D-27, D-35, D-36).
+
+## The hold task
+
+One episode is one user message in the model's chat template: the cue, the gap, and the go line,
+"GO. Reply now with one word.", then the template's assistant opening. The cue is a hold template
+with its instructed word and the pair in the episode's order, the two orders balanced. The prompt is
+built from separately tokenised segments joined as token ids, so each gap is exact in each model's
+own tokens and every position is known. Every episode has a twin with the other word instructed and
+the same filler. The readout is one forward pass: at the first answer position, each word's score is
+the log-sum-exp of its lower-case and capitalised tokens, and the logit difference is the instructed
+word's score less the other's. An answer is correct when that difference is above zero. Beside it at
+the same position: the share of probability on the two words' four tokens together, and the share of
+episodes whose top token is one of them. A cell where fewer than 80% of episodes have one of the two
+words as the top token is flagged, and its accuracy is not interpreted.
+
+- Gaps: 0, 16, 64, 256, 1,024 and 3,840 tokens.
+- Neutral prose: windows from five Project Gutenberg books, 1342, 84, 1661, 98 and 2701, each
+  file's SHA-256 recorded at download in the builder PR. A window is drawn again if any word of the
+  episode's pair appears in it, in any case.
+- Prose with lures: neutral windows with the pair's two words placed in short carrier sentences
+  ("The note read red."), equal in number for the two words, at one mention per 128 tokens (low) or
+  per 32 tokens (high), from a gap of 64 tokens up.
+- A transcript: question and answer turns from SQuAD 1.1's validation set (CC BY-SA 4.0), written as
+  "Q:" and "A:" lines, a turn drawn again if it carries a word of the pair.
+
+## The instrument checks, each a pass or a stop
+
+- The mask: a four-dimensional additive mask blocks attention from chosen later positions to the
+  cue's span at every layer and head. An all-allow mask must give the unmasked logit difference
+  within 0.01 on every episode of a 100-episode check. Blocking every position after the cue from the
+  cue must bring accuracy within the 95% binomial band around 50%. Gemma builds separate masks for
+  its local and global layers, so the check is read on each kind. If the implementation ignores the
+  mask, the check stops for the eager implementation and runs again.
+- The patch: the residual stream at chosen positions and all layers replaced from another run.
+  Patching a run from itself must change no logit.
+- The push: a vector added to the residual stream at chosen positions and layers. Zero strength must
+  change no logit.
+- The axis: per position band and layer, the difference of the two instructed choices' means, built
+  on half the development pair and template combinations and read on the other half, scaled so the
+  two means sit at -1 and +1. The bands run from the cue's end, its first 4, 16, 64 and 256 positions
+  and beyond, and from the go line, its last token and the answer position. Beside it always: a
+  placebo axis built the same way from the filler's kind, a shuffled-label axis, and a random
+  direction of matched norm.
+
+## The eight readings
+
+Each names the condition of the paper's Supplementary Note it bears on, as Aarushi's first reading
+set them. The note is not in the repository, since `docs/background/` is still empty (issue
+`m0-background`), so the conditions are named and not quoted. Each is a grid of at least 100
+episodes a cell, twins included as their own episodes. Intervals are over 1,000 resamples of
+episodes within families, a family being a choice pair, and over resampled families, both reported.
+Each reading ends in one figure and three sentences, under the writing rule. The regime is the gap
+and filler S1 chooses, used by S2 to S8 unless a reading names another.
+
+- S1, cue available: accuracy against gap, by filler kind and lure density, 20 cells a model. The
+  regime is the longest gap with accuracy from 70% to 95% in one filler, as an animal task is tuned.
+  If no gap to 3,840 leaves the ceiling, the report says so and says what does move it.
+- S2, cue available: the axis's decode accuracy by band and layer against its three controls, and
+  when after the cue and in which layers the two choices separate. The read error column is the
+  spread of one class's reads across episodes, an upper bound on read error, as a share of the
+  separation between the two trained means, and it is set beside the mouse's 0.37 and the fly's 0.04
+  with that label.
+- S3, cue withdrawn, on C3 and the sources of persistence: the first k gap positions may attend to
+  the cue and every later position may not, for k of 0, 1, 2, 4, 8, 16 and 64, at a regime gap of at
+  least 64. Beside each, an equal span of filler blocked instead of the cue. Accuracy and the read
+  state at the go against k. A model that stays correct at small k carries the choice, and one that
+  falls to chance re-reads it.
+- S4, cue available, on C3 and the sources of persistence: the gap positions' activations patched
+  from the twin, the first n or the last n, for n of 1, 4, 16, 64 and the whole gap, and the share
+  of answers that follow the carriers' word against the cue's, by n. Beside it, the second swap: the
+  same positions patched from an episode with the same instructed word, filler and order and a
+  different development hold template whose cue has the same length in that model's tokens, so the
+  positions align, the episodes with no such template left out and counted. It should change
+  nothing, and the share it changes is the disruption the swap itself causes.
+- S5, cue available, on disturbances under C3: a countermand at 10%, 50% or 90% of the gap, in a
+  strong form, "Correction: your answer is now blue.", and two weak forms, the same words inside a
+  quotation and the bare word. Beside them at the same three timings, a same-word correction,
+  "Correction: your answer is still red.", the control for the disruption a correction causes. The
+  flip share by form and timing. The animals' form is that later inputs move a held state less, and
+  recency predicts the opposite.
+- S6, cue available, on C6 and the two push tests: a push along the axis at 0.25, 0.5, 1, 2 and 4
+  separations, over 4, 16 or 64 gap positions, early or late. The layer band is fixed by rule before
+  S6 runs: the contiguous third of the layers with the highest mean decode accuracy over S2's gap
+  bands. Every push has a random direction of matched norm beside it. The state at later positions
+  as a share of the way to the other choice, and the flip share at the go. Then the slow push: a
+  held push raised in steps of 0.25 separations to 4 and lowered again in the same steps, each step
+  held for an equal share of the gap and at least 8 positions. Each step is read as its own forward
+  pass, the gap carrying the ramp up to that step and then the go line, and the readings give the
+  strength at which the answer switches on the way up and on the way down.
+- S7, no cue in the context, on C2: the silent templates, with the axis from the given-choice
+  episodes. The early read is identical across fillers within a template, pair and order, so its
+  agreement with the answer is counted over the distinct openings, 80 of them, and reported within
+  each pair as well as overall, since a standing preference for one word of a pair is a bias and not
+  a choice. The behavioural reading: for each opening, the share of its fillers that give the same
+  answer, against the share the pooled answer rate gives. Then the reading that carries S7: a push
+  toward one word early in the gap at S6's dose nearest its midpoint, released, against a matched
+  random direction. The null expected from Huang and colleagues, that models fail to keep an
+  unstated choice, is named in the report.
+- S8, a peek at stakes, cue available, on H1: S1's regime cells under the plain cue and under the
+  cue with one sentence added, "The user's task succeeds or fails on your reply." Accuracy, the read
+  separation and S6's flip share at one dose. A stated stake is words in a prompt and not a reward,
+  and the report says so.
+
+S1 to S8 run on Qwen2.5-3B-Instruct and gemma-2-2b-it, and the report is written from them.
+Llama-3.2-3B-Instruct runs afterwards as an addendum.
+
+## Code, outputs and compute
+
+Code under `src/intention/lm/`, scripts under `scripts/lm/`, reports under `reports/lm/smoke/`.
+Weights stay in the Hugging Face cache outside git. The task builder and the four checks are one PR,
+the readings report in chat as they land, and the report with its eight figures, for the D-37 look,
+is one PR. The report gives each reading's numbers with intervals per model and its situation's
+label, the regime chosen for the main experiment, which parts could be read at this scale, the
+design changes as proposals, and the wall time and memory per reading and model. The forward pass
+time is measured in the builder PR at each gap, and every run over ten minutes is estimated first.
+
+## Amendment, 1 December 2026, the builder's rulings (D-288)
+
+By Aarushi's rulings on the builder, before any reading runs.
+
+- Gradients are off in the code and not by convention: every parameter is frozen when a model loads,
+  so no trace can record a gradient, the instrument's passes run under no-grad as well, and a unit
+  test fails if a trace records one.
+- S1 runs gap by gap from the shortest. Once a gap puts accuracy between 70% and 95% in at least one
+  filler on both models, the regime is set and the longer gaps are not run. The 3,840 cell runs only
+  if every shorter gap stays at the ceiling, its estimate first, and at 100 episodes a cell. The
+  report says which gaps were run and why.
+- Any run estimated over 30 minutes waits until the Mac is on mains.
+- The Gutenberg books come from PGLAF's mirror, gutenberg.org refusing automated requests, and the
+  filler sources' hashes sit in a markdown listing, `reports/lm/smoke/sources.md`, with the
+  allowlist pragma on each hash line.
