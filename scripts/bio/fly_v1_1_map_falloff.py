@@ -9,6 +9,10 @@ distance d from the span's nearest edge, at 180/44 degrees a position, and its c
 along i, with |o| beside. The falloff f(d) = 2^(-d/w) is fitted by least squares of o on f(d) |i|
 over every outside probe of both groups, its interval over 1,000 resampled flies within each group.
 
+Beside the fit, by Aarushi's ruling of 1 December 2026, an exploratory reading recorded with its
+numbers: the unsigned movement at the outside probes against the inside's, per fly, with each
+inside probe read alone as each outside probe is, and the half map's inside mean beside.
+
 This script reads the 180° groups only. The 60° group's outside, the target of Test B, is read
 after the engine's prediction is written, by the spec's order.
 
@@ -98,6 +102,51 @@ def fit(rows: list[dict[str, Any]]) -> float:
     return float(np.exp(res.x))
 
 
+def unsigned(
+    flies: dict[str, Any], names: dict[str, list[str]], rng: np.random.Generator
+) -> dict[str, Any]:
+    """Per fly, the mean unsigned change at its outside probes, at its inside probes read alone,
+    and of its half maps' inside means, the median over flies with its interval over 1,000
+    resampled flies, and the count of flies whose outside exceeds their inside."""
+    per: dict[str, dict[str, Any]] = {}
+    for g in GROUPS:
+        for name in names[g]:
+            part = flies[name]["partial"]
+            by_half: dict[int, list[dict[str, Any]]] = defaultdict(list)
+            for c in part["changes"]:
+                by_half[c["half_map_trial"]].append(c)
+            out_abs, in_abs, mean_abs = [], [], []
+            for h, cs in by_half.items():
+                start, length = arc([int(q) for q in part["probe_places"][str(h)]])
+                ins = [c["change"] for c in cs if distance(c["x"], start, length) == 0.0]
+                if not ins:
+                    continue
+                in_abs += [abs(x) for x in ins]
+                mean_abs.append(abs(cmean(ins)))
+                out_abs += [abs(c["change"]) for c in cs if distance(c["x"], start, length) > 0.0]
+            if out_abs and in_abs:
+                per[name] = {"group": g, "outside": float(np.mean(out_abs)),
+                             "inside_alone": float(np.mean(in_abs)),
+                             "inside_mean": float(np.mean(mean_abs))}  # fmt: skip
+
+    def med(key: str) -> dict[str, Any]:
+        arr = np.array([v[key] for v in per.values()])
+        meds = [np.median(arr[rng.integers(0, arr.size, arr.size)]) for _ in range(RESAMPLES)]
+        return {"median": float(np.median(arr)),
+                "interval": np.percentile(meds, [2.5, 97.5]).tolist()}  # fmt: skip
+
+    return {
+        "flies": len(per),
+        "outside_deg": med("outside"),
+        "inside_alone_deg": med("inside_alone"),
+        "inside_mean_deg": med("inside_mean"),
+        "flies_outside_over_inside_alone": sum(
+            v["outside"] > v["inside_alone"] for v in per.values()
+        ),
+        "per_fly": per,
+    }
+
+
 def main() -> int:
     t0 = time.time()
     with gzip.open(FLIES) as fh:
@@ -147,9 +196,11 @@ def main() -> int:
         "w_interval_deg": np.percentile(boots, [2.5, 97.5]).tolist(),
         "w_at_search_top": bool(w > 0.99 * W_HI),
         "w_boots_at_search_top": int(np.sum(np.array(boots) > 0.99 * W_HI)),
+        "w_boots_at_search_floor": int(np.sum(np.array(boots) < 1.01 * W_LO)),
         "fitted_range_deg": [min(r["d"] for r in allrows), max(r["d"] for r in allrows)],
         "f_at_148_deg": float(2.0 ** (-148.0 / w)),
         "per_distance": per_distance,
+        "unsigned_exploratory": unsigned(flies, {g: list(data[g]) for g in GROUPS}, rng),
         "rows": {g: data[g] for g in GROUPS},
         "seconds": round(time.time() - t0, 1),
     }

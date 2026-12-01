@@ -19,6 +19,7 @@
  ],
  "w_at_search_top": false,
  "w_boots_at_search_top": 0,
+ "w_boots_at_search_floor": 205,
  "fitted_range_deg": [
   20.454545454545453,
   110.45454545454545
@@ -73,6 +74,153 @@
    "share_slope_through_origin": -1.8199041476388278,
    "o_abs_mean_deg": 168.6367305537924,
    "i_abs_mean_deg": 92.66242443184953
+  }
+ },
+ "unsigned_exploratory": {
+  "flies": 20,
+  "outside_deg": {
+   "median": 58.80636514409284,
+   "interval": [
+    43.197628680590455,
+    91.6910593418834
+   ]
+  },
+  "inside_alone_deg": {
+   "median": 47.099392634854865,
+   "interval": [
+    20.66225755131672,
+    73.55306202257977
+   ]
+  },
+  "inside_mean_deg": {
+   "median": 63.527047997955485,
+   "interval": [
+    13.59013887411993,
+    85.63297632639049
+   ]
+  },
+  "flies_outside_over_inside_alone": 13,
+  "per_fly": {
+   "20180912a": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 33.04045136267644,
+    "inside_alone": 43.51705882685194,
+    "inside_mean": 89.4587360514412
+   },
+   "20180913a": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 53.12358868971646,
+    "inside_alone": 77.7501489455244,
+    "inside_mean": 83.1443970125067
+   },
+   "20180914a": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 44.340034883584266,
+    "inside_alone": 42.33639346127232,
+    "inside_mean": 42.23191000508669
+   },
+   "20180914b": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 53.27931210851392,
+    "inside_alone": 21.18948582079218,
+    "inside_mean": 20.653797036812506
+   },
+   "20180914c": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 126.7941392045717,
+    "inside_alone": 84.852960950719,
+    "inside_mean": 64.24884566255669
+   },
+   "20180915a": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 92.37667084081056,
+    "inside_alone": 19.880776336002867,
+    "inside_mean": 8.413615248934027
+   },
+   "20180915b": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 91.00544784295624,
+    "inside_alone": 13.59013887411993,
+    "inside_mean": 13.59013887411993
+   },
+   "20180915c": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 23.816439297519565,
+    "inside_alone": 46.57898744799764,
+    "inside_mean": 69.89488992779371
+   },
+   "20180917a": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 78.70724367900753,
+    "inside_alone": 8.829904063618926,
+    "inside_mean": 8.829904063618926
+   },
+   "20180917b": {
+    "group": "OFFSET07: half ring remapping",
+    "outside": 34.697948214905395,
+    "inside_alone": 20.135029281841263,
+    "inside_mean": 10.21864896605723
+   },
+   "20190123a": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 134.0171637286166,
+    "inside_alone": 134.1721470886433,
+    "inside_mean": 146.71347040779077
+   },
+   "20190123b": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 65.382443357616,
+    "inside_alone": 47.61979782171208,
+    "inside_mean": 10.871059458155644
+   },
+   "20190123c": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 42.055222477596644,
+    "inside_alone": 69.35597509963513,
+    "inside_mean": 93.00084972643509
+   },
+   "20190124a": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 130.8128242409495,
+    "inside_alone": 84.35506945682737,
+    "inside_mean": 84.79373436344805
+   },
+   "20190124b": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 35.77643356356644,
+    "inside_alone": 16.900837160219744,
+    "inside_mean": 18.442884020511173
+   },
+   "20190124c": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 64.33341817967175,
+    "inside_alone": 62.80525033335428,
+    "inside_mean": 62.80525033335428
+   },
+   "20190125a": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 45.5645221018669,
+    "inside_alone": 56.193662564023406,
+    "inside_mean": 93.06184753339147
+   },
+   "20190129a": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 115.80711944142384,
+    "inside_alone": 107.64344847253922,
+    "inside_mean": 86.43793161212356
+   },
+   "20190129b": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 124.08998229534379,
+    "inside_alone": 126.24362585120643,
+    "inside_mean": 93.78964863467174
+   },
+   "20190130a": {
+    "group": "OFFSET07v5, 180d with natural scene",
+    "outside": 34.184777496331165,
+    "inside_alone": 11.386070578076602,
+    "inside_mean": 1.7046883672405455
+   }
   }
  },
  "rows": {
