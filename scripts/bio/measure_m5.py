@@ -4,8 +4,14 @@ For each animal, the variance of a held state's change at every lag k, pooled ov
 inside its held stretches, V(k). The multi-lag line over the short lags 1 to 4 gives 2R and sigma
 squared as its intercept and slope, and the ratio at lag k is V(k) over the line extrapolated there,
 E = V(k) / (2R + sigma^2 k dt). Near 1 is free diffusion, below 1 confinement, above 1 excess
-wandering. The dataset's value at each lag is the median over animals, and its interval comes from
-resampling animals, with each animal's stretches resampled within it by Poisson weights.
+wandering, a variance growing faster than the lag as a persistent drift gives. Changes made of
+sudden jumps at random times grow the variance linearly, so the short-lag line absorbs them and E
+cannot see them. The dataset's value at each lag is the median over animals, and its interval comes
+from resampling animals, with each animal's stretches resampled within it by Poisson weights.
+
+The second quantity is the kurtosis of the change at the primary lag, per animal, its dataset value
+the median over animals and its interval over resampled animals. Gaussian diffusion and read noise
+give 3, and jumps give more.
 """
 
 from __future__ import annotations
@@ -27,14 +33,15 @@ class Sums:
     n: Array
     s1: Array
     s2: Array
+    s3: Array
+    s4: Array
 
 
 def stretch_sums(stretches: list[Array], max_lag: int, circular: bool) -> Sums:
     """Per-stretch pair counts and sums at lags 1 to ``max_lag``. Unreadable reads are NaN, and a
     ring state's change is wrapped to +-180 degrees."""
     n = np.zeros((len(stretches), max_lag))
-    s1 = np.zeros_like(n)
-    s2 = np.zeros_like(n)
+    s1, s2, s3, s4 = (np.zeros_like(n) for _ in range(4))
     for i, x in enumerate(stretches):
         for k in range(1, min(max_lag, len(x) - 1) + 1):
             d = x[k:] - x[:-k]
@@ -44,7 +51,9 @@ def stretch_sums(stretches: list[Array], max_lag: int, circular: bool) -> Sums:
             n[i, k - 1] = ok.sum()
             s1[i, k - 1] = d[ok].sum()
             s2[i, k - 1] = (d[ok] ** 2).sum()
-    return Sums(n, s1, s2)
+            s3[i, k - 1] = (d[ok] ** 3).sum()
+            s4[i, k - 1] = (d[ok] ** 4).sum()
+    return Sums(n, s1, s2, s3, s4)
 
 
 def ratio(n: Array, s1: Array, s2: Array, dt: float) -> Array:
@@ -83,3 +92,25 @@ def interval(animals: list[Sums], dt: float, rng: np.random.Generator, resamples
     med = np.nanmedian(draws, axis=1)
     out: Array = np.nanpercentile(med, [2.5, 97.5], axis=0)
     return out
+
+
+def kurtosis(a: Sums) -> Array:
+    """One animal's kurtosis of the change at every lag, its stretches pooled."""
+    n = a.n.sum(0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        m1, m2, m3, m4 = (x.sum(0) / n for x in (a.s1, a.s2, a.s3, a.s4))
+        var = m2 - m1**2
+        c4 = m4 - 4 * m1 * m3 + 6 * m1**2 * m2 - 3 * m1**4
+        out: Array = c4 / var**2
+    return out
+
+
+def dataset_kurtosis(animals: list[Sums], rng: np.random.Generator, resamples: int = 1000
+                     ) -> tuple[Array, Array]:  # fmt: skip
+    """The median over animals of the kurtosis at every lag, and its 2.5th and 97.5th
+    percentiles over resamples of animals, (2, K)."""
+    per = np.array([kurtosis(a) for a in animals])
+    pick = rng.integers(len(animals), size=(resamples, len(animals)))
+    med = np.nanmedian(per[pick], axis=1)
+    out: Array = np.nanmedian(per, axis=0)
+    return out, np.nanpercentile(med, [2.5, 97.5], axis=0)
