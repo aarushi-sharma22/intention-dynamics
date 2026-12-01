@@ -57,10 +57,10 @@ At each subset's published size, its animals, stretches and reads a stretch, wit
 values the multi-lag line gives on the read datasets, Kim 2017's visual-environment dark trials for
 the compass (D-273) and 000363's fit half for the mouse. Three regimes, 1,000 simulated datasets each:
 
-- free diffusion, where the estimator must recover E near 1;
-- a valley of the measured width and stiffness, the compass's basin of 150° at 0.156 per s and the
-  mouse store's valleys at 1.46 and 1.37 per s, where it must give E below 1;
-- diffusion with changes at the measured rate, 4.39 a minute at the measured sizes for the fly and a
+- Free diffusion, where the estimator must recover E near 1.
+- A valley of the measured width and stiffness, the compass's basin of 150° at 0.156 per s and the
+  mouse store's valleys at 1.46 and 1.37 per s, where it must give E below 1.
+- Diffusion with changes at the measured rate, 4.39 a minute at the measured sizes for the fly and a
   switch at the 27.7 s lifetime for the mouse, where it must give E above 1.
 
 ## Instrument checks, before the quantity is read
