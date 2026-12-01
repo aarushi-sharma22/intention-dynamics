@@ -44,6 +44,13 @@ MP = REPO / "reports" / "bio" / "mussellspires2024_scout"
 CHECK_RUNS, CHECK_SECONDS, CHECK_SEED = 200, 600.0, 20261201
 #: The presets whose rows did not move, and the jumps preset's compass, must come out as v1's.
 UNMOVED = ("kim2017_bump_shifting", "kim2017_three_site", "kim2017_control", "kim2019_training")
+NAMES = {
+    "kim2017_bump_shifting": "Kim 2017's bump shifting",
+    "kim2017_three_site": "three-site power",
+    "kim2017_control": "the control flies",
+    "kim2019_training": "Kim 2019's training",
+    "maimon_jumps, compass": "the jumps preset's compass",
+}
 
 
 def jload(path: Path) -> Any:
@@ -219,7 +226,8 @@ def where(x: dict[str, Any]) -> str:
     """Where a value lies against the flies' interval, in points."""
     if x["within"]:
         return "lies within the flies' interval"
-    return f"lies {abs(x['by']) * 100:.0f} points {'above' if x['by'] > 0 else 'below'} it"
+    side = "above" if x["by"] > 0 else "below"
+    return f"lies {abs(x['by']) * 100:.0f} points {side} the flies' interval"
 
 
 def share_cell(a: dict[str, Any], key: str) -> str:
@@ -297,19 +305,20 @@ def report(r: dict[str, Any]) -> str:
         f"{b['signed_range_deg'][1]:.1f}° across w's interval, {b['w_interval_deg'][0]:.1f}° to "
         f"{b['w_interval_deg'][1]:.1f}°. The range is wide and a hit inside it weak. The engine's "
         "own signed outside, with its read and drift, is "
-        f"{presets.iv(b['signed_engine_deg'], 1)}°. The flies' signed outside is read after this, "
-        "in its own commit.",
+        f"{presets.iv(b['signed_engine_deg'], 1)} degrees. The flies' signed outside is read after "
+        "this, in its own commit.",
         "",
         f"The unsigned outside, the engine's own under the falloff with its noise and mask: "
-        f"{presets.iv(b['unsigned_engine_deg'], 1)}°, against the flies' "
-        f"{presets.iv(b['unsigned_flies_deg'], 1)}°, read by D-274, a second reading. It "
+        f"{presets.iv(b['unsigned_engine_deg'], 1)} degrees, against the flies' "
+        f"{presets.iv(b['unsigned_flies_deg'], 1)} degrees, read by D-274, a second reading. It "
         f"{'lies within' if b['unsigned']['within'] else 'lies outside'} the flies' interval.",
         "",
         "## The presets whose rows did not move",
         "",
         "Against v1's record at the tag engine-fly-v1: "
         + ", ".join(
-            f"{k} {'identical' if v else 'changed'}" for k, v in r["unchanged_from_v1"].items()
+            f"{NAMES.get(k, k)} {'identical' if v else 'changed'}"
+            for k, v in r["unchanged_from_v1"].items()
         )
         + ".",
         "",
