@@ -194,7 +194,8 @@ def one(job: tuple[str, str]) -> dict[str, Any]:  # noqa: PLR0915  # one session
             [
                 ends.get(int(i), -np.inf) >= g + POST_S
                 for i, g in zip(t["trial_id"][cr], go, strict=True)
-            ]
+            ],
+            dtype=bool,
         )
         c_go = {"trials": int(cr.size), "dropped_for_coverage": int((~covered).sum())}
         x = (
@@ -249,7 +250,8 @@ def one(job: tuple[str, str]) -> dict[str, Any]:  # noqa: PLR0915  # one session
                 [
                     ends.get(int(i), -np.inf) >= v + POST_S if np.isfinite(v) else False
                     for i, v in zip(t["trial_id"][cr], lk, strict=True)
-                ]
+                ],
+                dtype=bool,
             )
             use = ok & cov
             rec["lick"] = {
