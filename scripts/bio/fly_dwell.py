@@ -335,11 +335,12 @@ def figure(flies: dict[str, list[dict[str, Any]]], record: dict[str, Any]) -> No
     a.set_ylabel("share of dwells not yet ended")
     a.set_title("a. Kaplan-Meier curves, per fly (grey) and pooled", loc="left", fontsize=10)
     a.legend(frameon=False, fontsize=8)
-    edges = [2, 5, 10, 20, 40, 80]
+    pos = np.arange(5)
+    names = ["2 to 5", "5 to 10", "10 to 20", "20 to 40", "over 40"]
     for v in record["per_fly"].values():
         hz = [x["hazard_per_s"] for x in v["binned_hazard"]]
         b.plot(
-            np.sqrt(np.array(edges[:-1]) * np.array(edges[1:])),
+            pos,
             [np.nan if h is None else h for h in hz],
             color="0.75",
             lw=0.8,
@@ -348,22 +349,23 @@ def figure(flies: dict[str, list[dict[str, Any]]], record: dict[str, Any]) -> No
         )
     hz = [x["hazard_per_s"] for x in record["pooled_binned_hazard"]]
     b.plot(
-        np.sqrt(np.array(edges[:-1]) * np.array(edges[1:])),
+        pos,
         [np.nan if h is None else h for h in hz],
         color="#c8562a",
         lw=2,
         marker="o",
         label="pooled, shown and not interpreted",
     )
-    b.set_xscale("log")
-    b.set_xlabel("dwell bin, s (2 to 5, 5 to 10, 10 to 20, 20 to 40, beyond 40)")
+    b.set_xticks(pos, names)
+    b.set_xlabel("dwell bin, s")
     b.set_ylabel("hazard, per s")
-    k = record["weibull_truncated_k"]
+    k, ks = record["weibull_truncated_k"], record["weibull_shifted_k"]
     b.set_title(
-        f"b. binned hazard. Weibull shape, truncated at 2 s: {k['median']:.2f} "
-        f"({k['interval'][0]:.2f} to {k['interval'][1]:.2f})",
+        f"b. binned hazard per fly (grey). Weibull shape k, truncated at 2 s: {k['median']:.2f} "
+        f"({k['interval'][0]:.2f} to {k['interval'][1]:.2f}),\nshifted to 2 s: {ks['median']:.2f} "
+        f"({ks['interval'][0]:.2f} to {ks['interval'][1]:.2f})",
         loc="left",
-        fontsize=10,
+        fontsize=9,
     )
     b.legend(frameon=False, fontsize=8)
     for ax in (a, b):
