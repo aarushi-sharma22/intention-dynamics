@@ -1,4 +1,4 @@
-"""Run the engine's fly presets, fly v1, and write their report: each preset a reproduction read
+"""Run the engine's fly presets, fly v1.1, and write their report: each preset a reproduction read
 by its scout's own rule beside the record's number (`intention.bio.engine.fly_presets`). The light
 on the goal is run again at the rows it missed with before D-276, the valley's width at the bound of
 86° and the light's strength by the equilibrium formula, and that miss is kept in the report.
@@ -98,6 +98,14 @@ def rows_for(name: str, r: dict[str, Any]) -> list[tuple[str, str, str]]:  # noq
         for k in ("inside", "outside"):
             out.append((f"absolute change {k} the span, degrees", iv(r[k], 1),
                         iv(r["measured"][k], 1)))  # fmt: skip
+        if "outside, signed" in r:
+            out.append(
+                (
+                    "change outside the span signed along the inside shift, degrees",
+                    iv(r["outside, signed"], 1),
+                    "read after the prediction, Test B",
+                )
+            )
     return out
 
 
@@ -105,8 +113,9 @@ NOTES = {
     "maimon_light": (
         "Run at the rows of D-276: the valley with no rim within 180° and the light's strength "
         "solved on the landing read at D-266's time. The landing share reproduces by construction. "
-        "The return rule's rate at the antipode, the flies' chance rate, stays below theirs, the "
-        "engine's goal held in its valley and the flies' wandering farther."
+        "In v1.1 the goal changes act under the light and after it, so the landing and the "
+        "return are a consequence of them, reported beside v1's in "
+        "`reports/bio/fly_v1_1/tests.md` and not a test (D-281)."
     ),
     "maimon_light, before D-276": (
         "The miss that set D-276, kept: at the width of 86°, site A's landing 9° inside the rim, "
@@ -117,8 +126,9 @@ NOTES = {
     "maimon_jumps": (
         "Open loop, each jump 1.99 s, read by D-266's windows and bound with the read error and "
         "the mask, as the read check confirms. The compass's median movement reproduces by "
-        "construction. The goal moves less often than the flies' FC2 at jumps and at sham onsets, "
-        "a miss recorded as the goal's wandering exceeding the engine's noise row, not retuned."
+        "construction. In v1.1 the goal carries the measured goal changes, and whether its moved "
+        "shares at the jumps and at sham onsets come within the flies' intervals is Test A "
+        "(D-281), reported in `reports/bio/fly_v1_1/tests.md`."
     ),
     "kim2017_bump_shifting": (
         "Each cell's strength was solved on this reading, a reproduction by construction."
@@ -137,9 +147,9 @@ NOTES = {
     ),
     "kim2019_partial": (
         "The inside shift is set to the measured change by construction. Outside the span the "
-        "engine's change is the read and the drift alone under v1's hard span, against 30° "
-        "measured: a miss of v1's hard-span locality, the mapping's change leaking outside the "
-        "span. A soft edge would carry it, not built in v1."
+        "offset falls off by the row fitted on the two 180° groups, the outside probes at ±178°, "
+        "148° from the edge, where the flies' sat. The outside, signed and absolute, is Test B's "
+        "prediction across groups (D-281, D-282), reported in `reports/bio/fly_v1_1/tests.md`."
     ),
 }
 
@@ -231,7 +241,7 @@ def main() -> int:
         json.dumps(page_data(p, results, commit), separators=(",", ":")) + "\n", encoding="utf-8"
     )
     lines = [
-        "# The engine's presets, fly v1",
+        "# The engine's presets, fly v1.1",
         "",
         f"Built by `scripts/bio/engine_fly_presets.py` at {commit[:7]} in "
         f"{record['seconds']:.0f} s, "

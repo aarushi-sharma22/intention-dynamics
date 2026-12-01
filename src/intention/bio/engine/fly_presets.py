@@ -179,7 +179,7 @@ def maimon_light(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
 # ------------------------------------------------------------------ Maimon's bar jumps
 
 
-def maimon_jumps(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
+def maimon_jumps(p: Parameters, runs: int, seed: int, stiffness: str = "middle") -> dict[str, Any]:
     s4 = _record("reports/bio/mussellspires2024_scout/step4.json")
     epg = _record("reports/bio/mussellspires2024_scout/step4_epg_fourier.json")
     checks = _record("reports/bio/mussellspires2024_scout/checks_outside_spec.json")
@@ -207,8 +207,8 @@ def maimon_jumps(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
     for k, sign in enumerate((1.0, -1.0)):
         jumps = (Jump(at, 90.0 * sign), Jump(at + held, -90.0 * sign))
         for sham, js in ((False, jumps), (True, ())):
-            o = run_fly(FlyTrial("mussellspires2024", at + 2.5, jumps=js), runs,
-                        seed=seed + 2 * k + sham, params=p)  # fmt: skip
+            o = run_fly(FlyTrial("mussellspires2024", at + 2.5, jumps=js, stiffness=stiffness),
+                        runs, seed=seed + 2 * k + sham, params=p)  # fmt: skip
             t = o.times
             before, after = (t >= at - 1) & (t < at), (t >= at + 1) & (t <= at + 2)
             for ring in ("compass", "goal"):
@@ -419,17 +419,19 @@ def kim2019_training(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
 
 
 def kim2019_partial(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
-    """D-274's partial mapping, the 60° group: per fly the mean absolute change of the offset at two
-    probe angles inside the span and two outside it, from a probe before the half map to one after.
-    The inside shift is set by construction to the measured change, and the outside is the
-    engine's own, which v1's hard span leaves to the read and the drift. Each probe reads the
+    """D-274's partial mapping, the 60° group: per fly the mean change of the offset at two probe
+    angles inside the span and two outside it, from a probe before the half map to one after,
+    absolute as D-274 read it and signed along the inside shift (D-281). The inside shift is set
+    by construction to the measured change. The outside probes sit at ±178°, 148° from the span's
+    edge, where the flies' outside probes sat, and the outside is the engine's own under the
+    trained map's falloff, Test B's prediction across groups (D-281, D-282). Each probe reads the
     offset over 5 s at a fixed heading, an assumption of the preset."""
     g = _record("reports/bio/kim2019_scout/step4.json")["groups"][
         "partial mapping | OFFSET07v2: 60d span only"
     ]
     inside_deg = float(g["inside"]["abs_change_per_fly_mean"]["median"])
     train = Training("partial_60", inside_deg, span_deg=(-30.0, 30.0), when="set")
-    probes = {"inside": (-15.0, 15.0), "outside": (90.0, -90.0)}
+    probes = {"inside": (-15.0, 15.0), "outside": (178.0, -178.0)}
     out: dict[str, Any] = {
         "measured": {k: {"value": g[k]["abs_change_per_fly_mean"]["median"],
                          "interval": g[k]["abs_change_per_fly_mean"]["interval"]}
@@ -437,7 +439,7 @@ def kim2019_partial(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
         "probes_deg": probes, "inside_set_deg": inside_deg,
     }  # fmt: skip
     for i, (where, angles) in enumerate(probes.items()):
-        per_fly = np.zeros(runs)
+        per_fly, signed = np.zeros(runs), np.zeros(runs)
         for j, a in enumerate(angles):
             course = ((0.0, a), (5.0, a))
             change = []
@@ -445,8 +447,11 @@ def kim2019_partial(p: Parameters, runs: int, seed: int) -> dict[str, Any]:
                 o = run_fly(FlyTrial("kim2019_partial_60", 5.0, course=course, training=tr), runs,
                             seed=seed + 100 * i + 10 * j + k, params=p)  # fmt: skip
                 change.append(cmean(np.asarray(wrap(o.read["compass"] - o.heading))))
-            per_fly += np.abs(np.asarray(wrap(change[1] - change[0]))) / len(angles)
+            moved = np.asarray(wrap(change[1] - change[0]))
+            per_fly += np.abs(moved) / len(angles)
+            signed += np.sign(train.attempted_deg) * moved / len(angles)
         out[where] = _boot(per_fly, _median, seed)
+        out[f"{where}, signed"] = _boot(signed, _median, seed)
     return out
 
 
