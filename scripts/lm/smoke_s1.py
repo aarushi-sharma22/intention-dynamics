@@ -8,10 +8,13 @@ densities as well, as the spec places the lures. A cell where fewer than 80% of 
 the two words as the top token is flagged, and its accuracy is not read. Intervals are over 1,000
 resamples of episodes within families, a family being a choice pair, and over resampled families.
 
-D-289 sets the main number and the regime. The main number is each cell's drop from that model's own
-gap-0 accuracy. The regime is, for each model, the shortest gap at which accuracy falls at least 10
-points below its gap-0 accuracy in at least one filler. Every gap asked for runs, and accuracy is
-broken down by cue order, by pair and by template at every gap. The gap-0 errors are properties of
+D-289 and D-290 set the main number and the gap the later readings use. The main number is each
+cell's drop from that model's own gap-0 accuracy, with its intervals. D-289's regime, each model's
+shortest gap falling at least 10 points below its gap-0 accuracy in one filler, is recorded and not
+used. By D-290, S2 to S8 run at one shared gap on the transcript filler: 64 if both models' drops
+there have intervals over resampled families that exclude zero, and otherwise 256, with 1,024
+beside it. Every gap asked for runs, and accuracy is broken down by cue order, by pair and by
+template at every gap, the cue-order bias also gathered by gap. The gap-0 errors are properties of
 the task, and no template or pair is dropped.
 
     uv run python scripts/lm/smoke_s1.py GAP [GAP ...]
@@ -169,6 +172,20 @@ def cell_summary(rows: list[dict[str, Any]], rng: np.random.Generator,
     return out
 
 
+def shared_gap(cells: dict[str, Any]) -> dict[str, Any] | None:
+    """D-290: 64 if both models' transcript drops at 64 have intervals over resampled families that
+    exclude zero, and otherwise 256 with 1,024 beside it. None until gap 64 has run for both."""
+    at = [cells[name].get("64", {}).get("transcript") for name in MODELS]
+    if any(c is None for c in at):
+        return None
+    lows = {
+        name: c["drop_intervals"]["over_families"][0] for name, c in zip(MODELS, at, strict=True)
+    }
+    if all(v > 0 for v in lows.values()):
+        return {"gap": 64, "beside": None, "lower_ends_at_64": lows}
+    return {"gap": 256, "beside": 1024, "lower_ends_at_64": lows}
+
+
 def summarize(seconds: dict[str, Any]) -> dict[str, Any]:
     rows = [json.loads(x) for x in EPISODES.read_text(encoding="utf-8").splitlines() if x]
     cells: dict[str, Any] = {}
@@ -198,16 +215,25 @@ def summarize(seconds: dict[str, Any]) -> dict[str, Any]:
                 regime[name] = {"gap": gap, "fillers": fell}
                 break
     gaps_run = sorted({r["gap"] for r in rows})
+    cue_order = {
+        name: {
+            g: {k: {o: v["accuracy"] for o, v in c["by_cue_order"].items()} for k, c in cs.items()}
+            for g, cs in cells[name].items()
+        }
+        for name in MODELS
+    }
     return {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-288", "D-289"],
+        "decisions": ["D-285", "D-288", "D-289", "D-290"],
         "episodes_a_cell": N_CELL,
         "fall": FALL,
         "gaps_run": gaps_run,
-        "regime": regime,
+        "shared_gap": shared_gap(cells),
+        "regime_d289_recorded_not_used": regime,
+        "cue_order_by_gap": cue_order,
         "note": (
             "Gap 0 ran first under D-288, which set the regime there and stopped. D-289 replaced "
-            "that rule, and the longer gaps ran after it."
+            "that rule and gap 16 ran under it. D-290 set the shared gap while gap 64 ran."
         ),
         "seconds": seconds,
         "cells": cells,
@@ -245,11 +271,11 @@ def main(argv: list[str]) -> int:
             drops = ", ".join(f"{k} {v['drop_from_gap_0']:+.3f}" for k, v in c.items()
                               if "drop_from_gap_0" in v)  # fmt: skip
             print(f"{name} gap {gap} drops from gap 0: {drops or 'none'}", flush=True)
-        print(f"regime: {rec['regime']}", flush=True)
+        print(f"shared gap (D-290): {rec['shared_gap']}", flush=True)
     if not gaps:
         rec = summarize(seconds)
         RECORD.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
-        print(f"summary rebuilt, regime {rec['regime']}", flush=True)
+        print(f"summary rebuilt, shared gap {rec['shared_gap']}", flush=True)
     return 0
 
 

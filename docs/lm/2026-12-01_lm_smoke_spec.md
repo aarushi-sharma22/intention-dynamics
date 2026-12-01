@@ -212,3 +212,15 @@ regime rule, which assumed a ceiling the models never reached.
 - The gap-0 errors are properties of the task and are not fixed. Accuracy is reported by cue order,
   by pair and by template at every gap, and the drop from gap 0 per model is S1's main number. No
   template or pair is dropped, and changing the development lists would need its own ruling.
+
+## Amendment, 1 December 2026, S1's curve and the shared gap (D-290)
+
+By Aarushi's ruling after gap 16 was read and before gap 64's results, amending D-289.
+
+- The curve runs to 1,024 tokens for both models, 64 at once and 256 and 1,024 on mains. The main S1
+  result is each model's drop from gap 0 at each gap, with its intervals.
+- S2 to S8 run at one shared gap on the transcript filler for both models: 64 if both models' drops
+  there have intervals that exclude zero, and otherwise 256, with 1,024 run beside it. Qwen's 16-token
+  regime under D-289 is recorded and not used, since a 16-token gap leaves no room for S3 and the two
+  models are read at one gap.
+- The cue-order bias is reported by gap.
