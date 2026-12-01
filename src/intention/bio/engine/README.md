@@ -68,6 +68,13 @@ the scouts' records, three of them fitted with the engine itself: the compass la
 lights and the scene's pull. The ring's pieces, the bump's profile, the exact pull step, the
 periodic spline and the wrapped grid filter, are in `ring.py`, and the fly ring toy imports them.
 
+Fly v1.1 (`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`, D-281) adds two parts, each behind its row
+and refused without it. Goal changes arrive as a Poisson process at the rate measured on D-266's
+unlit FC2 flies, each moving the valley's centre and the bump together by a size drawn between the
+row's quantiles, from a random stream of their own and off with the noise. The trained map shifts
+fully inside its span and by 2^(-d/w) outside it, d the distance from the span's nearest edge and
+w the half distance fitted on D-274's two 180° groups.
+
 The fly's presets (`fly_presets.py`, `scripts/bio/engine_fly_presets.py`) are reproductions of the
 scouts' readings, each read by its scout's own rule beside the record's number: Maimon's light on
 the goal and bar jumps on both rings, Kim 2017's bump shifting, three-site power with its share

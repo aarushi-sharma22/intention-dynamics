@@ -1,16 +1,22 @@
 """The engine's fly slot, fly v1 (`docs/bio/2026-11-30_engine_fly_v1_spec.md`, approved by
-Aarushi at her second reading on 30 November 2026): two rings in degrees, each moving by the mouse's
-equation, dz = f(z) dt + inputs dt + sigma dW, Euler at the load list's step.
+Aarushi at her second reading on 30 November 2026) with fly v1.1's two additions
+(`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`, D-281): two rings in degrees, each moving by the
+mouse's equation, dz = f(z) dt + inputs dt + sigma dW, Euler at the load list's step.
 
 - The goal ring, the FC2 bump z_g: a valley at the goal g, f_g = -k_g d for |d| below w_g and 0
   beyond, d the bump less g wrapped. A width of 180° is a valley with no rim within 180° (D-276).
+- Goal changes, fly v1.1: a Poisson process at the row's rate, each change a size drawn between the
+  row's quantiles, moving the valley's centre g and the bump z_g together, so the stored goal itself
+  changes. It is drawn from a stream of its own, so the other paths are unchanged, and it is off
+  with the noise.
 - The compass ring, the EPG bump z_c: its landscape's form and numbers from its row, a pull toward
   the place c, either -k_c sin(d) scaled so that its slope at the place is -k_c, or a basin, -k_c d
   for |d| below w_c and 0 beyond. c is the compass's place at the trial's start and at each compass
   light's onset, the pre-push place, and moves with the turning.
 - The scene pulls the compass at its row's rate toward the scene's angle plus the offset o. o is the
-  trial's offset, shifted inside the trained span by the training row's share of the attempted
-  shift, set and not learned.
+  trial's offset, shifted by the training row's share of the attempted shift, set and not learned:
+  fully inside the trained span and, fly v1.1, by f(d) = 2^(-d/w) outside it, d the scene's
+  distance from the span's nearest edge and w the edge row's half distance.
 - The heading channel: the turning feeds the compass at the turning gain and moves c with it.
 - The gate: the goal and its valley's centre move by the derived compass-to-goal gain times the
   compass's movement that the turning did not make.
@@ -135,13 +141,42 @@ def compass_drift(form: dict[str, Any], d: Array) -> Array:
     raise Refusal(f"no rule for a compass landscape of form {form['form']!r}")
 
 
-def offset_at(scene: Array, base: float, shift: float, span: tuple[float, float] | None) -> Array:
-    """The mapping's offset at the scene's angle, shifted inside the trained span."""
-    if span is None:
+def offset_at(
+    scene: Array,
+    base: float,
+    shift: float,
+    span: tuple[float, float] | None,
+    half_deg: float | None = None,
+) -> Array:
+    """The mapping's offset at the scene's angle: the full shift inside the trained span and the
+    shift times 2^(-d/w) outside it, d the angle's distance from the span's nearest edge and w
+    ``half_deg``. A ``half_deg`` of None is no falloff, the shift on the whole ring."""
+    if span is None or half_deg is None:
         return np.full(np.shape(scene), base + shift)
     lo, hi = span
-    inside = (np.asarray(scene) - lo) % 360.0 <= (hi - lo) % 360.0
-    return np.where(inside, base + shift, base)
+    off = (np.asarray(scene, dtype=float) - lo) % 360.0
+    length = (hi - lo) % 360.0
+    d = np.where(off <= length, 0.0, np.minimum(off - length, 360.0 - off))
+    return np.asarray(base + shift * 2.0 ** (-d / half_deg))
+
+
+def goal_changes(
+    rate_per_min: float, quantiles: list[float], *, n: int, steps: int, dt: float, seed: int
+) -> dict[int, tuple[npt.NDArray[np.int_], Array]]:
+    """The goal changes of ``n`` runs over ``steps`` steps, by step: the runs that change and the
+    sizes, a Poisson process at ``rate_per_min``, each size interpolated between the ``quantiles``
+    at a uniform draw. Drawn from a stream of its own, so the other paths are unchanged."""
+    rng = np.random.default_rng([seed, 2])
+    counts = rng.poisson(rate_per_min / 60.0 * steps * dt, n)
+    runs = np.repeat(np.arange(n), counts)
+    at = rng.integers(0, steps, runs.size)
+    grid = np.linspace(0.0, 1.0, len(quantiles))
+    sizes = np.interp(rng.random(runs.size), grid, np.asarray(quantiles, dtype=float))
+    out: dict[int, tuple[npt.NDArray[np.int_], Array]] = {}
+    for k in np.unique(at):
+        sel = at == k
+        out[int(k)] = (runs[sel], sizes[sel])
+    return out
 
 
 def _checked(spec: FlyTrial) -> None:
@@ -175,6 +210,8 @@ class _Model:
     turning_gain: float
     lights: tuple[tuple[str, float, int, int, float], ...]  # ring, site, on step, off step, rate
     shift: float
+    half_deg: float | None
+    changes: dict[str, Any] | None
     reads: dict[str, dict[str, float] | None]
 
 
@@ -195,11 +232,16 @@ def _model(spec: FlyTrial, get: Any) -> _Model:
             rate = float(get(f"fly.light.compass.{spec.dataset}.{li.cell}")["pull"])
         lights.append((li.ring, li.site_deg, round(li.on_s / dt), round(li.off_s / dt), rate))
     shift = 0.0
+    half_deg = None
     if spec.training is not None:
         row = get(f"fly.training.{spec.training.group}")
         if spec.training.when not in row:
             raise Refusal(f"no row for the trained share {spec.training.when!r} after training")
         shift = float(row[spec.training.when]) * spec.training.attempted_deg
+        if spec.training.span_deg is not None:
+            edge = get("fly.training.edge")
+            half_deg = None if edge["half_deg"] is None else float(edge["half_deg"])
+    changes = get("fly.goal.changes")
     sigma_goal = float(get("fly.goal.sigma"))
     sigma_compass = float(get(f"fly.compass.sigma.{spec.dataset}"))
     return _Model(
@@ -216,6 +258,8 @@ def _model(spec: FlyTrial, get: Any) -> _Model:
         turning_gain=float(get("fly.compass.turning")),
         lights=tuple(lights),
         shift=shift,
+        half_deg=half_deg,
+        changes=changes if spec.noise else None,
         reads={ring: reads.get(ring) for ring in RINGS},
     )
 
@@ -252,7 +296,7 @@ def run_fly(  # noqa: PLR0912, PLR0915  # one Euler loop, its state named as the
     span = spec.training.span_deg if spec.training is not None else None
 
     def offset(scene: Array) -> Array:
-        return offset_at(scene, spec.offset_deg, m.shift, span)
+        return offset_at(scene, spec.offset_deg, m.shift, span, m.half_deg)
 
     steps = round(spec.duration_s / m.dt)
     times = np.arange(0.0, spec.duration_s + m.dt / 2, m.frame)
@@ -262,6 +306,18 @@ def run_fly(  # noqa: PLR0912, PLR0915  # one Euler loop, its state named as the
     for j in spec.jumps:
         jumps[round(j.at_s / m.dt)] = jumps.get(round(j.at_s / m.dt), 0.0) + j.size_deg
     onsets = {on for ring, _s, on, _o, _r in m.lights if ring == "compass"}
+    changes = (
+        goal_changes(
+            float(m.changes["rate_per_min"]),
+            list(m.changes["sizes_quantiles_deg"]),
+            n=n,
+            steps=steps,
+            dt=m.dt,
+            seed=seed,
+        )
+        if m.changes is not None
+        else {}
+    )
 
     h = np.full(n, float(np.interp(0.0, ct, ch)))
     jumped = 0.0
@@ -285,6 +341,11 @@ def run_fly(  # noqa: PLR0912, PLR0915  # one Euler loop, its state named as the
         if k == steps:
             break
         jumped += jumps.get(k, 0.0)
+        if k in changes:
+            who, size = changes[k]
+            np.add.at(z_g, who, size)
+            np.add.at(g, who, size)
+            z_g, g = np.asarray(wrap(z_g)), np.asarray(wrap(g))
         if k in onsets:
             c = z_c.copy()
         if spec.loop == "open":
