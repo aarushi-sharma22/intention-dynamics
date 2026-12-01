@@ -26,6 +26,11 @@ table rows whose record names this script and every load-list key that starts wi
 the measured rows again and solves the goal light alone, the compass's fits kept from the record.
 
     uv run python scripts/bio/engine_fly_rows.py [--table-only | --goal]
+
+Fly v1.1 (`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`, D-281) adds three rows read from its two
+measurements' records, none fitted here: the goal's sigma over the whole recording, a check row the
+engine does not load, the goal changes, and the trained map's falloff outside its span. They are
+written with --table-only, so no fitted row is fitted again.
 """
 
 from __future__ import annotations
@@ -53,6 +58,7 @@ OUT = REPO / "reports" / "bio" / "engine_fly_rows.json"
 MP = REPO / "reports" / "bio" / "mussellspires2024_scout"
 K17 = REPO / "reports" / "bio" / "kim2017_scout"
 K19 = REPO / "reports" / "bio" / "kim2019_scout"
+V11 = REPO / "reports" / "bio" / "fly_v1_1"
 SCRIPT = "`scripts/bio/engine_fly_rows.py`"
 SEED = 20261130
 RESAMPLES = 1000
@@ -239,6 +245,19 @@ def measured() -> dict[str, Any]:  # noqa: PLR0915  # one record after another
         "flies": g["flies"],
     }
     rows["reads"], rows["sigmas"], rows["training"] = reads, sigmas, training
+    # fly v1.1, from its two measurements' records (D-281)
+    gc, mf = jload(V11 / "goal_changes.json"), jload(V11 / "map_falloff.json")
+    rows["goal.sigma_whole"] = gc["whole_recording_noise"]
+    rows["goal.changes"] = gc["goal_changes"] | {"rule": gc["rule"]}
+    rows["goal.changes"].pop("per_fly")
+    rows["goal.changes"].pop("sizes_deg")
+    rows["goal.null_scan"] = jload(V11 / "null_scan.json")["engine"]
+    rows["training.edge"] = {
+        k: v for k, v in mf.items() if k not in ("rows", "unsigned_exploratory")
+    }
+    rows["training.unsigned"] = {
+        k: v for k, v in mf["unsigned_exploratory"].items() if k != "per_fly"
+    }
     return rows
 
 
@@ -339,6 +358,18 @@ def base_rows(m: dict[str, Any]) -> dict[str, Param]:
             "B",
         )
     out["fly.training.partial_60"] = ({"set": 1.0}, "rule")
+    gc, ed = m["goal.changes"], m["training.edge"]
+    out["fly.goal.changes"] = (
+        {
+            "rate_per_min": round(gc["pooled_rate_per_min"], 3),
+            "sizes_quantiles_deg": [round(q, 1) for q in gc["sizes_quantiles_deg"]],
+        },
+        "B",
+    )
+    out["fly.training.edge"] = (
+        {"form": "2^(-d/w)", "half_deg": None if ed["w_at_search_top"] else round(ed["w_deg"], 1)},
+        "B",
+    )
     return {k: Param(k, v, g, "fitting") for k, (v, g) in out.items()}
 
 
@@ -760,6 +791,90 @@ def width_text(wd: dict[str, Any]) -> str:
     )
 
 
+def v11_rows(m: dict[str, Any]) -> list[str]:
+    """Fly v1.1's rows, each read from its measurement's record: the three the spec named (D-281)
+    and the 180° groups' unsigned movement as an exploratory reading (D-282)."""
+    sw, gc, ed, nl = (
+        m["goal.sigma_whole"],
+        m["goal.changes"],
+        m["training.edge"],
+        m["goal.null_scan"],
+    )
+    un = m["training.unsigned"]
+    s, r = sw["sigma"], sw["R"]
+    rate = gc["rate_per_min"]
+    lo, hi = ed["w_interval_deg"]
+    a, b = ed["fitted_range_deg"]
+    by = f"read by {SCRIPT}"
+    return [
+        md_row(
+            "fly, noise",
+            "the FC2 goal's sigma over the whole recording, D-266's multi-lag line over every run "
+            "of readable frames, the authors' stretches not selected and the bar jumps left out, a "
+            "check row the engine does not load",
+            f"{s['median']:.1f}° per square root of a second ({s['interval'][0]:.1f} to "
+            f"{s['interval'][1]:.1f}), with R {r['median']:.0f} deg², beside the stable-stretch "
+            "row's 11.5°, which the engine keeps. The engine's own goal read the same way is "
+            "checked against this interval",
+            f"Mussells Pires 2024, the {s['flies']} unlit FC2 flies",
+            f"`reports/bio/fly_v1_1/goal_changes.json`, D-281, {by}",
+            "B",
+        ),
+        md_row(
+            "fly, goal",
+            f"the goal changes, a move of the FC2 phase beyond {gc['rule']['T_deg']:.1f}° between "
+            "D-266's windows that holds for 5 s, outside the bar jumps and the sham windows, "
+            "entering the engine as a Poisson process that moves the valley's centre and the bump "
+            "together, so the stored goal changes",
+            f"{gc['pooled_rate_per_min']:.2f} a minute pooled and {rate['median']:.2f} "
+            f"({rate['interval'][0]:.2f} to {rate['interval'][1]:.2f}) per fly, "
+            f"{gc['changes']:,} changes in {gc['exposure_min']:.0f} minutes, a median size of "
+            f"{gc['abs_size_median_deg']:.0f}° and {gc['positive_share']:.0%} positive, carried as "
+            "21 quantiles. A floor, since a change below the threshold is neither counted nor "
+            "added and the null that set it leaves the valley out. The engine's own goal scanned "
+            f"the same way with no changes gives {nl['low']['rate_per_min']:.2f}, "
+            f"{nl['middle']['rate_per_min']:.2f} and {nl['high']['rate_per_min']:.2f} a minute at "
+            "the low, middle and high stiffness, a check outside the spec kept by Aarushi's ruling",
+            f"Mussells Pires 2024, the {s['flies']} unlit FC2 flies",
+            "`reports/bio/fly_v1_1/goal_changes.json` and `null_scan.json`, D-281, " + by,
+            "B",
+        ),
+        md_row(
+            "fly, training",
+            "the trained map's falloff outside its span, f(d) = 2^(-d/w) of the inside shift at "
+            "the distance d from the span's nearest edge, w fitted by least squares of each "
+            "outside probe's change, signed along its half map's inside change, on f(d) times the "
+            "inside change",
+            f"w {ed['w_deg']:.1f}° ({lo:.1f} to {hi:.1f} over resampled flies, "
+            f"{ed['w_boots_at_search_floor']} of 1,000 at the search's floor of 1°), fitted on "
+            f"outside probes {a:.0f}° to {b:.0f}° from the edge, so f is {ed['f_at_148_deg']:.3f} "
+            "at 148°. Loosely fixed, the share by distance not falling steadily",
+            "Kim 2019, OFFSET07 and OFFSET07v5, the two 180° groups, 20 flies, spans on the "
+            "shortest arc (D-281)",
+            f"`reports/bio/fly_v1_1/map_falloff.json`, D-281, {by}",
+            "B",
+        ),
+        md_row(
+            "fly, training",
+            "the trained map's unsigned movement at the outside probes against the inside's, per "
+            "fly, an exploratory reading the engine does not load",
+            f"outside {un['outside_deg']['median']:.1f}° "
+            f"({un['outside_deg']['interval'][0]:.1f} to "
+            f"{un['outside_deg']['interval'][1]:.1f}), against the inside probes read alone, as "
+            f"each outside probe is, {un['inside_alone_deg']['median']:.1f}° "
+            f"({un['inside_alone_deg']['interval'][0]:.1f} to "
+            f"{un['inside_alone_deg']['interval'][1]:.1f}) and the half maps' inside means "
+            f"{un['inside_mean_deg']['median']:.1f}°, the outside above the inside read alone in "
+            f"{un['flies_outside_over_inside_alone']} of {un['flies']} flies. Training moves the "
+            "map outside the span as much as inside it, mostly not in the inside change's "
+            "direction, with the intervals overlapping",
+            "Kim 2019, OFFSET07 and OFFSET07v5, the two 180° groups, spans on the shortest arc",
+            f"`reports/bio/fly_v1_1/map_falloff.json`, D-282, {by}",
+            "B",
+        ),
+    ]
+
+
 def table_rows(  # noqa: PLR0917  # the record's parts, one argument each
     m: dict[str, Any],
     land: dict[str, Any],
@@ -928,16 +1043,18 @@ def table_rows(  # noqa: PLR0917  # the record's parts, one argument each
         md_row(
             "fly, training",
             "the 60° partial-mapping group, its inside shift set by construction to the measured "
-            "change for the preset, the span hard in v1",
+            "change for the preset, its outside carried by the trained map's falloff in v1.1",
             f"{pm['inside']['median']:.0f}° inside, set, against {pm['outside']['median']:.0f}° "
-            "measured outside the span, which v1's hard span puts at the engine's noise alone. "
-            "A soft edge would carry the outside's change, not built in v1. Read with the group's "
-            "error on its offset to the scene and the one-bar group's unreadable share and dark "
-            "sigma, borrowed, the partial groups having no dark read",
+            "measured outside the span. v1's hard span put the outside at the engine's noise "
+            "alone (D-276), and in v1.1 the falloff row below, fitted on other flies, predicts it "
+            "(D-281). Read with the group's error on its offset to the scene and the one-bar "
+            "group's unreadable share and dark sigma, borrowed, the partial groups having no dark "
+            "read",
             f"Kim 2019, OFFSET07v2, {pm['flies']} flies",
             f"`reports/bio/kim2019_scout/step4.json`, 4e, D-274, D-276, read by {SCRIPT}",
             "rule",
         ),
+        *v11_rows(m),
         md_row(
             "fly, read",
             "the readability mask, each frame unreadable at random at the dataset's share. Real "
@@ -965,6 +1082,14 @@ def load_rows(
         "fly.gate": "fly, gate, the compass-to-goal gain, derived",
         "fly.comparator": "fly, comparator, K, a convention",
         "fly.compass.turning": "fly, heading, the compass's gain on the turning, a convention",
+        "fly.goal.changes": (
+            "fly, goal, the goal changes' rate a minute and their sizes' 21 quantiles, a floor "
+            "(D-281)"
+        ),
+        "fly.training.edge": (
+            "fly, training, the trained map's falloff outside its span and its half distance "
+            "(D-281)"
+        ),
     }
     out = []
     for k, prm in base.items():
@@ -984,7 +1109,7 @@ def load_rows(
                 "fly, training, the 60° partial group's inside shift set to the measured change "
                 "by construction, the preset passing it as the attempted shift (D-276)"
             )
-        elif k.startswith("fly.training."):
+        elif k.startswith("fly.training.") and k not in what:
             note = "fly, training, the trained share after training and at 195 s"
         else:
             note = what[k]

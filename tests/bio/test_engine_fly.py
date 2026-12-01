@@ -1,5 +1,7 @@
 """The engine's fly slot, fly v1: its rows and refusals, the ring's pieces, the channels, and the
-composed gain from the scene to the goal (`docs/bio/2026-11-30_engine_fly_v1_spec.md`)."""
+composed gain from the scene to the goal (`docs/bio/2026-11-30_engine_fly_v1_spec.md`), with fly
+v1.1's goal changes and the trained map's falloff
+(`docs/bio/2026-12-01_engine_fly_v1_1_spec.md`)."""
 
 from __future__ import annotations
 
@@ -19,7 +21,9 @@ from intention.bio.engine import (
     Training,
     run_trial,
 )
+from intention.bio.engine.fly import offset_at
 from intention.bio.engine.fly_presets import maimon_light_read
+from intention.bio.engine.params import Param
 from intention.bio.engine.ring import (
     GRID,
     PeriodicSpline,
@@ -34,6 +38,15 @@ JUMP_AT = 2.0
 def _without(key: str) -> Parameters:
     p = Parameters.load()
     return Parameters({k: v for k, v in p.rows.items() if k != key}, p.source)
+
+
+def _with(**rows: object) -> Parameters:
+    """The table with the given rows replaced, keys written with dots as double underscores."""
+    p = Parameters.load()
+    more = {
+        k.replace("__", "."): Param(k.replace("__", "."), v, "B", "test") for k, v in rows.items()
+    }
+    return Parameters(p.rows | more, p.source)
 
 
 def _movement(read: np.ndarray, times: np.ndarray, at: float) -> np.ndarray:
@@ -157,10 +170,12 @@ def test_closed_loop_turns_the_compass_onto_the_goal() -> None:
     assert abs(out.turning[0, -1]) < 2.0 < abs(out.turning[0, 0])
 
 
-def test_training_shifts_the_offset_inside_its_span_only() -> None:
-    share = Parameters.load().get("fly.training.one_bar")["after"]
+def test_training_shifts_the_offset_inside_its_span_and_less_by_the_falloff_outside() -> None:
+    p = Parameters.load()
+    share = p.get("fly.training.one_bar")["after"]
+    half = p.get("fly.training.edge")["half_deg"]
     train = Training("one_bar", 90.0, span_deg=(-30.0, 30.0))
-    for heading, expected in ((0.0, share * 90.0), (120.0, 0.0)):
+    for heading, expected in ((0.0, share * 90.0), (120.0, share * 90.0 * 2.0 ** (-90.0 / half))):
         spec = FlyTrial("kim2019_one_bar", 1.0, course=((0.0, heading), (1.0, heading)),
                         training=train, noise=False)  # fmt: skip
         out = run_trial(spec, 1)
@@ -170,6 +185,49 @@ def test_training_shifts_the_offset_inside_its_span_only() -> None:
     assert np.allclose(out.compass[0], Parameters.load().get("fly.training.one_bar")["195 s"] * 90)
     with pytest.raises(Refusal, match="trained share"):
         run_trial(FlyTrial("kim2019_one_bar", 1.0, training=Training("one_bar", 90, when="1 h")), 1)
+
+
+def test_the_falloff_halves_the_shift_at_its_half_distance_and_wraps_across_zero() -> None:
+    span = (330.0, 30.0)
+    angles = np.array([0.0, 30.0, 40.0, 50.0, 180.0, -50.0])
+    got = offset_at(angles, 5.0, 80.0, span, 20.0)
+    want = 5.0 + 80.0 * np.array([1.0, 1.0, 0.5**0.5, 0.5, 2.0 ** (-150.0 / 20.0), 0.5])
+    assert np.allclose(got, want)
+    assert np.allclose(offset_at(angles, 5.0, 80.0, span, None), 85.0)
+    assert np.allclose(offset_at(angles, 5.0, 80.0, None, 20.0), 85.0)
+
+
+def test_the_falloff_and_the_goal_changes_are_refused_without_their_rows() -> None:
+    train = Training("one_bar", 90.0, span_deg=(-30.0, 30.0))
+    with pytest.raises(Refusal, match=r"no row for fly\.training\.edge"):
+        run_trial(FlyTrial("kim2019_one_bar", 1.0, training=train), 1,
+                  params=_without("fly.training.edge"))  # fmt: skip
+    with pytest.raises(Refusal, match=r"no row for fly\.goal\.changes"):
+        run_trial(FlyTrial("mussellspires2024", 1.0), 1, params=_without("fly.goal.changes"))
+
+
+def test_a_goal_change_moves_the_valley_and_the_bump_together_at_the_row_rate() -> None:
+    """With no other noise, the goal and its valley's centre move only by the changes, together,
+    and over 10 s at 60 a minute each run changes a Poisson number of times with mean 10."""
+    p = _with(fly__goal__changes={"rate_per_min": 60.0, "sizes_quantiles_deg": [1.0] * 21},
+              fly__goal__sigma=0.0, fly__compass__sigma__mussellspires2024=0.0)  # fmt: skip
+    out = run_trial(FlyTrial("mussellspires2024", 10.0, scene=False), 400, seed=3, params=p)
+    assert np.allclose(out.goal, out.valley, atol=1e-9)
+    moved = out.valley[:, -1]
+    assert np.allclose(moved, np.round(moved))
+    assert abs(float(moved.mean()) - 10.0) < 4 * np.sqrt(10.0 / 400)
+    assert abs(float(moved.var()) - 10.0) < 2.5
+
+
+def test_the_goal_changes_leave_the_other_paths_alone_and_stop_with_the_noise() -> None:
+    spec = FlyTrial("mussellspires2024", 20.0, jumps=(Jump(5.0, 90.0),))
+    none = _with(fly__goal__changes={"rate_per_min": 0.0, "sizes_quantiles_deg": [0.0] * 21})
+    a = run_trial(spec, 30, seed=4, params=none)
+    b = run_trial(spec, 30, seed=4)
+    assert np.array_equal(a.compass, b.compass) and np.array_equal(a.heading, b.heading)
+    assert not np.array_equal(a.goal, b.goal)
+    quiet = replace(spec, noise=False)
+    assert np.array_equal(run_trial(quiet, 3, params=none).goal, run_trial(quiet, 3).goal)
 
 
 def test_the_mask_is_random_at_the_row_share_and_an_unrecorded_ring_has_no_read() -> None:

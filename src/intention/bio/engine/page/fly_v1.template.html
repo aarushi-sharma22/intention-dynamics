@@ -238,11 +238,11 @@ code { font-size: 12px }
   "preset_note": "Channel {channel}. Source {source}. {note}",
   "no_runs": "This scenario keeps a miss in the record, its runs not drawn.",
   "readings_caption": "The engine's reading beside the record's, read by the scout's own rule",
-  "readings_heads": ["reading", "engine, fly v1", "measured"],
+  "readings_heads": ["reading", "engine", "measured"],
   "misses_title": "The two kept misses",
   "misses": [
-    "The goal moves less often in the engine than the flies' FC2 does, at bar jumps and at sham onsets alike, though the engine's reads carry the read error and the mask: the goal's wandering exceeds the engine's noise row. Recorded and not retuned (D-276).",
-    "The partial mapping leaks outside its trained span in the flies, and the engine's hard span does not: the inside is set to the measured change and the outside stays near the read's noise. A soft edge would carry it, and v1 does not build one (D-276)."
+    "The goal moves less often in the engine than the flies' FC2 does, at bar jumps and at sham onsets alike. The goal changes measured on the same flies, now in the engine, raise both shares and close neither, while the engine's goal wanders more than the flies' at short lags and leaves its old goal after a light far more often than theirs does. The rows stay as the spec set them (D-283).",
+    "The partial mapping's change outside its trained span. The falloff fitted on other flies predicts a small change in the inside's direction, and the flies' signed change lies near zero either way, a weak hit. Their unsigned change is many times the engine's: training loosens the map outside the span, which the engine does not carry (D-283)."
   ],
   "tabs": {"provenance": "Provenance", "load": "Load list", "presets": "Presets", "predictions": "Predictions", "method": "Method"},
   "provenance_heads": ["part", "parameter", "value", "dataset", "record", "grade"],

@@ -1,30 +1,30 @@
-# The engine's presets, fly v1
+# The engine's presets, fly v1.1
 
-Built by `scripts/bio/engine_fly_presets.py` at c551b46 in 102 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md` and read by its scout's own rule, 1,000 runs a trial or a light's distance repeated. Every preset is a reproduction of a scout's reading, not a prediction, and the engine's intervals are over resampled runs. The record is `reports/engine/fly_v1_presets.json`.
+Built by `scripts/bio/engine_fly_presets.py` at ff3b621 in 109 s, each preset run by `intention.bio.engine` on its rows of `docs/bio/engine_parameters.md` and read by its scout's own rule, 1,000 runs a trial or a light's distance repeated. Every preset is a reproduction of a scout's reading, not a prediction, and the engine's intervals are over resampled runs. The record is `reports/engine/fly_v1_presets.json`.
 
 ## Mussells Pires 2024, a 30 s light on the goal at sites A and B
 
-Channel direct. Source D-266, `reports/bio/mussellspires2024_scout/step4.json`, 4c. Run at the rows of D-276: the valley with no rim within 180° and the light's strength solved on the landing read at D-266's time. The landing share reproduces by construction. The return rule's rate at the antipode, the flies' chance rate, stays below theirs, the engine's goal held in its valley and the flies' wandering farther.
+Channel direct. Source D-266, `reports/bio/mussellspires2024_scout/step4.json`, 4c. Run at the rows of D-276: the valley with no rim within 180° and the light's strength solved on the landing read at D-266's time. The landing share reproduces by construction. In v1.1 the goal changes act under the light and after it, so the landing and the return are a consequence of them, reported beside v1's in `reports/bio/fly_v1_1/tests.md` and not a test (D-281).
 
 | reading | engine | measured |
 |---|---|---|
-| landing share | low 0.71 (0.67 to 0.73), high 0.72 (0.69 to 0.73) | 0.69 (0.54 to 0.82) |
-| returns | low 1.00 (1.00 to 1.00), high 1.00 (1.00 to 1.00) | 0.95 (0.93 to 0.97) |
-| holds | low 0.00 (0.00 to 0.00), high 0.00 (0.00 to 0.00) | 0.01 (0.00 to 0.03) |
-| return rule at the antipode | low 0.00 (0.00 to 0.00), high 0.00 (0.00 to 0.00) | 0.33 (0.21 to 0.45) |
+| landing share | low 0.74 (0.69 to 0.80), high 0.75 (0.70 to 0.82) | 0.69 (0.54 to 0.82) |
+| returns | low 0.66 (0.63 to 0.68), high 0.64 (0.62 to 0.66) | 0.95 (0.93 to 0.97) |
+| holds | low 0.08 (0.07 to 0.10), high 0.08 (0.07 to 0.10) | 0.01 (0.00 to 0.03) |
+| return rule at the antipode | low 0.51 (0.49 to 0.53), high 0.50 (0.48 to 0.53) | 0.33 (0.21 to 0.45) |
 
 ## Mussells Pires 2024, bar jumps of 90° either way, compass and goal
 
-Channel input. Source D-266, D-267, `step4.json` and `step4_epg_fourier.json`, 4d. Open loop, each jump 1.99 s, read by D-266's windows and bound with the read error and the mask, as the read check confirms. The compass's median movement reproduces by construction. The goal moves less often than the flies' FC2 at jumps and at sham onsets, a miss recorded as the goal's wandering exceeding the engine's noise row, not retuned.
+Channel input. Source D-266, D-267, `step4.json` and `step4_epg_fourier.json`, 4d. Open loop, each jump 1.99 s, read by D-266's windows and bound with the read error and the mask, as the read check confirms. The compass's median movement reproduces by construction. In v1.1 the goal carries the measured goal changes, and whether its moved shares at the jumps and at sham onsets come within the flies' intervals is Test A (D-281), reported in `reports/bio/fly_v1_1/tests.md`.
 
 | reading | engine | measured |
 |---|---|---|
 | compass, moved | 0.98 (0.98 to 0.99) | 0.91 |
 | compass, moved at sham onsets | 0.45 (0.43 to 0.47) | 0.54 |
 | compass, movement in the jump's direction, median | 63.2 (62.0 to 64.3) | 61.8 |
-| goal, moved | 0.53 (0.51 to 0.56) | 0.75 |
-| goal, moved at sham onsets | 0.38 (0.36 to 0.40) | 0.56 |
-| goal, movement in the jump's direction, median | 10.9 (10.2 to 11.3) | 10.9 |
+| goal, moved | 0.59 (0.57 to 0.61) | 0.75 |
+| goal, moved at sham onsets | 0.47 (0.45 to 0.49) | 0.56 |
+| goal, movement in the jump's direction, median | 11.0 (10.2 to 11.6) | 10.9 |
 
 The read check: compass read error 12.1° against the row's 12.1°, unreadable 0.06 against 0.06, goal read error 7.0° against the row's 7.0°, unreadable 0.34 against 0.34.
 
@@ -77,12 +77,13 @@ Channel direct. Source D-273, `step4.json`, 4b. The control flies' light pulls n
 
 ## Kim 2019, partial mapping over a 60° span, inside and outside
 
-Channel training. Source D-274, `reports/bio/kim2019_scout/step4.json`, 4e. The inside shift is set to the measured change by construction. Outside the span the engine's change is the read and the drift alone under v1's hard span, against 30° measured: a miss of v1's hard-span locality, the mapping's change leaking outside the span. A soft edge would carry it, not built in v1.
+Channel training. Source D-274, `reports/bio/kim2019_scout/step4.json`, 4e. The inside shift is set to the measured change by construction. Outside the span the offset falls off by the row fitted on the two 180° groups, the outside probes at ±178°, 148° from the edge, where the flies' sat. The outside, signed and absolute, is Test B's prediction across groups (D-281, D-282), reported in `reports/bio/fly_v1_1/tests.md`.
 
 | reading | engine | measured |
 |---|---|---|
 | absolute change inside the span, degrees | 82.3 (82.0 to 82.6) | 82.3 (16.7 to 88.2) |
-| absolute change outside the span, degrees | 4.1 (3.9 to 4.3) | 29.6 (16.7 to 82.6) |
+| absolute change outside the span, degrees | 4.8 (4.5 to 5.0) | 29.6 (16.7 to 82.6) |
+| change outside the span signed along the inside shift, degrees | 3.2 (2.8 to 3.4) | read after the prediction, Test B |
 
 ## Kim 2019, training on one bar and in a natural scene
 
@@ -101,7 +102,7 @@ Channel direct. Source D-266, D-276. The miss that set D-276, kept: at the width
 
 | reading | engine | measured |
 |---|---|---|
-| landing share | low 0.88 (0.80 to 0.92), high 0.88 (0.80 to 0.93) | 0.69 (0.54 to 0.82) |
-| returns | low 0.91 (0.89 to 0.92), high 0.91 (0.90 to 0.92) | 0.95 (0.93 to 0.97) |
-| holds | low 0.02 (0.01 to 0.03), high 0.01 (0.01 to 0.02) | 0.01 (0.00 to 0.03) |
-| return rule at the antipode | low 0.18 (0.16 to 0.19), high 0.18 (0.16 to 0.20) | 0.33 (0.21 to 0.45) |
+| landing share | low 0.94 (0.88 to 0.97), high 0.95 (0.89 to 0.98) | 0.69 (0.54 to 0.82) |
+| returns | low 0.62 (0.59 to 0.64), high 0.61 (0.58 to 0.63) | 0.95 (0.93 to 0.97) |
+| holds | low 0.10 (0.09 to 0.11), high 0.10 (0.09 to 0.12) | 0.01 (0.00 to 0.03) |
+| return rule at the antipode | low 0.59 (0.57 to 0.62), high 0.59 (0.57 to 0.61) | 0.33 (0.21 to 0.45) |

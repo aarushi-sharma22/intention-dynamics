@@ -1,0 +1,30 @@
+{
+ "outside_the_spec": true,
+ "ruling": "kept in the record by Aarushi, 1 December 2026, as D-266's checks were",
+ "runs": 20,
+ "seconds_each": 600.0,
+ "seed": 7,
+ "rule": "the spec's scan, scripts/bio/fly_v1_1_goal_changes.py",
+ "engine": {
+  "low": {
+   "changes": 56,
+   "exposure_min": 120.02473500000139,
+   "rate_per_min": 0.4665704948234158,
+   "abs_size_median_deg": 43.483040410293455
+  },
+  "middle": {
+   "changes": 27,
+   "exposure_min": 120.66057500000143,
+   "rate_per_min": 0.22376820266271463,
+   "abs_size_median_deg": 43.1269196613041
+  },
+  "high": {
+   "changes": 14,
+   "exposure_min": 120.91226166666807,
+   "rate_per_min": 0.11578643726469459,
+   "abs_size_median_deg": 42.769654729978
+  }
+ },
+ "flies_pooled_rate_per_min": 4.394154165420939,
+ "seconds": 32.1
+}

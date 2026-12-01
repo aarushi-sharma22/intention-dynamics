@@ -163,3 +163,23 @@ Measurement A rereads the 27 recordings' phase as step 4 did, and Measurement B 
 record. Test A's preset reruns in about the minute v1's took, and Test B's in seconds. The check's
 200 engine flies of 10 minutes each are estimated before they run. Every run over ten minutes is
 estimated first and reported.
+
+## Amendment, 1 December 2026, before the 60° group's outside is read
+
+By Aarushi's ruling after the two measurements (D-282), with OFFSET07v2's signed outside not yet
+read.
+
+- Test B is written as two predictions. The first is the signed outside, 3.5° at the preset's 148°,
+  the inside's 82.3° times f(148) at w = 32.5°, with 0° to 27° across w's interval over resampled
+  flies, a hit or a miss by whether it lies within the flies' interval. The range is wide, 205 of the
+  1,000 resampled fits sitting at the search's floor, so a hit inside it is weak, and the report says
+  so. The second is the unsigned outside, the engine's own under the falloff with its noise and mask,
+  read as D-274 read the flies, against their 30° (17° to 83°), a second reading, since D-274 read
+  that number. If the unsigned misses, the finding is recorded as training loosening the map outside
+  the span, in the paper's misses and in the next version's list, as an exploratory reading at grade
+  B.
+- The check outside the spec, the scan on the engine's own goal with no change process, is kept in the
+  record as D-266's checks were: 0.47, 0.22 and 0.12 changes a minute at the low, middle and high
+  stiffness against the flies' 4.4 (`reports/bio/fly_v1_1/null_scan.json`).
+- The 180° groups' unsigned movement at the outside probes against the inside's is recorded as an
+  exploratory reading with its numbers, in the parameter table.

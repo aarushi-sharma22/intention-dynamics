@@ -1,5 +1,6 @@
-"""The engine's fly presets, fly v1: each names its channel and source, the reproductions by
-construction come out at their records, and the read carries the read error and the mask."""
+"""The engine's fly presets, fly v1 and v1.1: each names its channel and source, the reproductions
+by construction come out at their records, the partial mapping's outside follows the falloff row,
+and the read carries the read error and the mask."""
 
 from __future__ import annotations
 
@@ -36,10 +37,16 @@ def test_training_reproduces_its_shares_by_construction() -> None:
             assert abs(v[k]["value"] - v["measured"][k]["value"]) < 0.03, (grp, k)
 
 
-def test_partial_mapping_sets_the_inside_and_leaves_the_outside_to_noise() -> None:
-    r = kim2019_partial(Parameters.load(), 100, 1)
+def test_partial_mapping_sets_the_inside_and_carries_the_outside_by_the_falloff() -> None:
+    """The inside is set to the measured change, and the outside follows the falloff row at the
+    preset's outside probes, the read and the drift adding a few degrees."""
+    p = Parameters.load()
+    r = kim2019_partial(p, 100, 1)
     assert abs(r["inside"]["value"] - r["measured"]["inside"]["value"]) < 3.0
-    assert r["outside"]["value"] < r["measured"]["outside"]["value"] / 2
+    half = p.get("fly.training.edge")["half_deg"]
+    d = min(min(abs(a - 30.0) % 360.0, abs(a + 30.0) % 360.0) for a in r["probes_deg"]["outside"])
+    want = r["inside_set_deg"] * 2.0 ** (-d / half)
+    assert abs(r["outside"]["value"] - want) < 6.0, (r["outside"]["value"], want)
 
 
 def test_the_jump_read_carries_the_read_error_and_the_mask() -> None:
