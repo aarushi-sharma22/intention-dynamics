@@ -361,8 +361,10 @@ def figure(flies: dict[str, list[dict[str, Any]]], record: dict[str, Any]) -> No
     b.set_ylabel("hazard, per s")
     k, ks = record["weibull_truncated_k"], record["weibull_shifted_k"]
     b.set_title(
-        f"b. binned hazard per fly (grey). Weibull shape k, truncated at 2 s: {k['median']:.2f} "
-        f"({k['interval'][0]:.2f} to {k['interval'][1]:.2f}),\nshifted to 2 s: {ks['median']:.2f} "
+        "b. binned hazard per fly (grey)\n"
+        f"Weibull shape k, truncated at 2 s: {k['median']:.2f} "
+        f"({k['interval'][0]:.2f} to {k['interval'][1]:.2f})\n"
+        f"Weibull shape k, shifted to 2 s: {ks['median']:.2f} "
         f"({ks['interval'][0]:.2f} to {ks['interval'][1]:.2f})",
         loc="left",
         fontsize=9,
