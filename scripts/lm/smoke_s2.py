@@ -62,7 +62,9 @@ def bands(ep: task.Episode) -> dict[str, np.ndarray]:
     c1, end = ep.cue[1], ep.gap[1]
     out: dict[str, np.ndarray] = {}
     for lo, hi in itertools.pairwise(EDGES):
-        out[f"cue end, {lo} to {hi}"] = np.arange(c1 + lo, min(c1 + hi, end))
+        idx = np.arange(c1 + lo, min(c1 + hi, end))
+        if idx.size:  # D-295: no empty band
+            out[f"cue end, {lo} to {hi}"] = idx
     if end - (c1 + EDGES[-1]) >= 4:  # the open band, where the gap reaches past it
         out[f"cue end, {EDGES[-1]} to filler end"] = np.arange(c1 + EDGES[-1], end)
     out["go, last token"] = np.array([ep.go[1] - 1])

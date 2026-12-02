@@ -1,0 +1,201 @@
+"""The smoke test's decoder after the audit (D-295, `docs/lm/2026-12-01_lm_smoke_spec.md`).
+
+- Each pair has its own axis, fitted on half its templates and read on the other half, then the
+  halves swapped, so every twin pair is read once by an axis that never saw it (cross-fitting).
+- The decode is scored by twins: a twin pair is a hit when the sign of the first episode's
+  projection less its twin's matches the sign of their labels' difference. The midpoint rule, a
+  threshold halfway between the training classes' mean projections, and the area under the curve
+  are read beside it.
+- Three estimators of the axis: the difference of class means, shrinkage LDA with the Ledoit and
+  Wolf weight, and L2 logistic regression on dimensions standardised on the training half.
+- The null swaps the held-out labels within twin pairs, which turns each twin pair's hit into a miss
+  and back, the same swaps applied to every cell, so the largest accuracy over cells gives a
+  family-wise threshold.
+- Intervals resample families only, a family being a pair, with every twin pair of a drawn family
+  kept as it is.
+"""
+
+from __future__ import annotations
+
+import itertools
+from collections.abc import Sequence
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+from scipy.optimize import minimize
+
+Array = npt.NDArray[np.float64]
+EDGES = (0, 4, 16, 64, 256)
+ESTIMATORS = ("mean", "lda", "logistic")
+PENALTY = 1.0
+
+
+def bands(cue_end: int, gap_end: int, go_end: int, answer: int) -> dict[str, npt.NDArray[np.int64]]:
+    """S2's bands from the cue's end, the open one only where the gap leaves at least 4 positions
+    past 256, and no empty band (D-295), then the go line's last token and the answer."""
+    out: dict[str, npt.NDArray[np.int64]] = {}
+    for lo, hi in itertools.pairwise(EDGES):
+        idx = np.arange(cue_end + lo, min(cue_end + hi, gap_end))
+        if idx.size:
+            out[f"cue end, {lo} to {hi}"] = idx
+    if gap_end - (cue_end + EDGES[-1]) >= 4:
+        out[f"cue end, {EDGES[-1]} to filler end"] = np.arange(cue_end + EDGES[-1], gap_end)
+    out["go, last token"] = np.array([go_end - 1])
+    out["answer"] = np.array([answer])
+    return out
+
+
+def _ledoit_wolf_inverse(xc: Array, v: Array) -> Array:
+    """Apply the inverse of the Ledoit-Wolf shrunk covariance of the centred rows ``xc`` to ``v``,
+    through the n by n Gram matrix, so the p by p matrix is never formed."""
+    n, p = xc.shape
+    gram = xc @ xc.T
+    tr = np.trace(gram) / n  # trace of S
+    mu = tr / p
+    s_fro2 = float((gram**2).sum()) / n**2  # squared Frobenius norm of S
+    d2 = s_fro2 - p * mu**2  # of S less mu I
+    row4 = np.diag(gram) ** 2
+    quad = (gram**2).sum(1) / n  # x_k' S x_k
+    b2bar = float((row4 - 2 * quad).sum() + n * s_fro2) / n**2
+    delta = min(b2bar, d2) / d2 if d2 > 0 else 1.0
+    a = delta * mu
+    b = (1 - delta) / n
+    if a <= 0:
+        a = 1e-12
+    inner = np.linalg.solve(a * np.eye(n) + b * gram, xc @ v)
+    out: Array = (v - b * (xc.T @ inner)) / a
+    return out
+
+
+def fit(x: Array, y: npt.NDArray[np.int64], estimator: str) -> Array:
+    """The axis's direction from training rows ``x`` and labels ``y`` in {-1, +1}."""
+    pos, neg = x[y == 1], x[y == -1]
+    if estimator == "mean":
+        d: Array = pos.mean(0) - neg.mean(0)
+        return d
+    if estimator == "lda":
+        xc = np.concatenate([pos - pos.mean(0), neg - neg.mean(0)])
+        return _ledoit_wolf_inverse(xc, pos.mean(0) - neg.mean(0))
+    if estimator == "logistic":
+        mu, sd = x.mean(0), x.std(0) + 1e-6
+        z = (x - mu) / sd
+        t = (y + 1) / 2.0
+
+        def loss(wb: Array) -> tuple[float, Array]:
+            w, b0 = wb[:-1], wb[-1]
+            m = z @ w + b0
+            p = 1.0 / (1.0 + np.exp(-m))
+            ll = np.logaddexp(0.0, m) - t * m
+            g = p - t
+            grad = np.concatenate([z.T @ g + PENALTY * w, [g.sum()]])
+            return float(ll.sum() + 0.5 * PENALTY * w @ w), grad
+
+        res = minimize(loss, np.zeros(z.shape[1] + 1), jac=True, method="L-BFGS-B",
+                       options={"maxiter": 500})  # fmt: skip
+        out: Array = res.x[:-1] / sd
+        return out
+    raise ValueError(f"no estimator {estimator!r}")
+
+
+def halves(templates: Sequence[int], rng: np.random.Generator) -> tuple[set[int], set[int]]:
+    t = sorted(set(templates))
+    perm = [t[i] for i in rng.permutation(len(t))]
+    return set(perm[: len(t) // 2]), set(perm[len(t) // 2 :])
+
+
+def crossfit(
+    x: Array,
+    labels: npt.NDArray[np.int64],
+    *,
+    pairs: Sequence[str],
+    templates: Sequence[int],
+    split: dict[str, tuple[set[int], set[int]]],
+    estimator: str,
+    train_labels: npt.NDArray[np.int64] | None = None,
+) -> tuple[Array, Array]:  # fmt: skip
+    """Every episode's held-out projection and the midpoint threshold that went with it. Within each
+    pair, the axis fitted on one half of its templates reads the other half. ``train_labels``, when
+    given, are the labels the axis is fitted on, as for a placebo, and ``labels`` are ignored."""
+    fit_lab = labels if train_labels is None else train_labels
+    proj = np.full(len(labels), np.nan)
+    mid = np.full(len(labels), np.nan)
+    pairs_a, temps = np.asarray(pairs), np.asarray(templates)
+    for pair, (h0, h1) in split.items():
+        in_pair = pairs_a == pair
+        for train_t, test_t in ((h0, h1), (h1, h0)):
+            tr = in_pair & np.isin(temps, list(train_t))
+            te = in_pair & np.isin(temps, list(test_t))
+            if not te.any() or (fit_lab[tr] == 1).sum() < 2 or (fit_lab[tr] == -1).sum() < 2:
+                continue
+            w = fit(x[tr], fit_lab[tr], estimator)
+            ptr = x[tr] @ w
+            proj[te] = x[te] @ w
+            mid[te] = 0.5 * (ptr[fit_lab[tr] == 1].mean() + ptr[fit_lab[tr] == -1].mean())
+    return proj, mid
+
+
+def twin_hits(proj: Array, labels: npt.NDArray[np.int64]) -> Array:
+    """One value per twin pair, the episodes at 2k and 2k + 1: 1 when the projection's difference
+    has the labels' sign, 0 when it has the other, 0.5 on a tie, NaN when either is unread."""
+    a, b = proj[0::2], proj[1::2]
+    s = np.sign(a - b) * np.sign(labels[0::2] - labels[1::2])
+    out: Array = np.where(np.isnan(s), np.nan, np.where(s > 0, 1.0, np.where(s < 0, 0.0, 0.5)))
+    return out
+
+
+def midpoint_accuracy(proj: Array, mid: Array, labels: npt.NDArray[np.int64]) -> float:
+    ok = ~np.isnan(proj)
+    return float(np.mean(np.sign(proj[ok] - mid[ok]) == labels[ok]))
+
+
+def auc(proj: Array, labels: npt.NDArray[np.int64]) -> float:
+    ok = ~np.isnan(proj)
+    pos, neg = proj[ok & (labels == 1)], proj[ok & (labels == -1)]
+    if not len(pos) or not len(neg):
+        return float("nan")
+    gt = (pos[:, None] > neg[None, :]).mean()
+    eq = (pos[:, None] == neg[None, :]).mean()
+    return float(gt + 0.5 * eq)
+
+
+def permutation(hits: Array, rng: np.random.Generator, n: int = 2000) -> dict[str, Any]:
+    """The within-twin swap null for cells by twin pairs ``hits``, (cells, twin pairs), NaN where
+    unread. Returns each cell's accuracy, its own permutation p, and its family-wise p from the
+    largest accuracy over cells under the same swaps."""
+    h = np.asarray(hits, dtype=float)
+    ok = ~np.isnan(h)
+    filled = np.where(ok, h, 0.0)
+    count = ok.sum(1)
+    acc = filled.sum(1) / count
+    flips = (rng.random((n, h.shape[1])) < 0.5).astype(float)  # (n, twin pairs)
+    # swapping a twin pair's labels turns h into 1 - h
+    perm = (filled @ (1.0 - flips).T + np.where(ok, 1.0 - h, 0.0) @ flips.T) / count[:, None]
+    single = ((perm >= acc[:, None] - 1e-12).sum(1) + 1) / (n + 1)
+    top = perm.max(0)
+    family = ((top[None, :] >= acc[:, None] - 1e-12).sum(1) + 1) / (n + 1)
+    return {"accuracy": acc, "p": single, "p_family": family,
+            "family_threshold_95": float(np.quantile(top, 0.95))}  # fmt: skip
+
+
+def family_interval(hits: Array, families: Sequence[str], rng: np.random.Generator,
+                    n: int = 1000) -> list[float]:  # fmt: skip
+    """The 95% interval of the twin-scored accuracy over resampled families, every twin pair of a
+    drawn family kept. ``families`` has one entry per twin pair."""
+    fam = np.asarray(families)
+    names = sorted(set(fam[~np.isnan(hits)]))
+    groups = [hits[(fam == f) & ~np.isnan(hits)] for f in names]
+    draws = np.empty(n)
+    for k in range(n):
+        pick = rng.integers(len(groups), size=len(groups))
+        draws[k] = np.concatenate([groups[i] for i in pick]).mean()
+    return [float(np.quantile(draws, 0.025)), float(np.quantile(draws, 0.975))]
+
+
+def effect_size(ep_states: Array, twin_states: Array, control_states: Array) -> dict[str, float]:
+    """The twin difference's norm against a control twin's, (rows, width) each, the control having
+    the same word on another template of equal cue length."""
+    t = np.linalg.norm(ep_states - twin_states, axis=-1)
+    c = np.linalg.norm(ep_states - control_states, axis=-1)
+    return {"twin_norm_median": float(np.median(t)), "control_norm_median": float(np.median(c)),
+            "ratio_of_medians": float(np.median(t) / np.median(c)), "rows": len(t)}  # fmt: skip
