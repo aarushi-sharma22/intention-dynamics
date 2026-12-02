@@ -123,8 +123,10 @@ def collect(name: str, gap: int, tag: str, seed: int) -> Path:
         if e in controls:
             k = rows.index(e)
             cb[k], cp[k] = _states(m, controls[e], s, names)
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                            cwd=REPO, check=True).stdout.strip()  # fmt: skip
+    git = ["git", "rev-parse", "--short=7", "HEAD"]
+    commit = subprocess.run(
+        git, capture_output=True, text=True, cwd=REPO, check=True
+    ).stdout.strip()
     meta = {
         "model": name, "gap": gap, "tag": tag, "seed": seed, "commit": commit, "bands": names,
         "pairs": ["/".join(ep.pair) for ep in eps], "templates": [ep.template for ep in eps],
