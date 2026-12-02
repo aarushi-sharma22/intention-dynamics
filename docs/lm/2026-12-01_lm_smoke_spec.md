@@ -238,3 +238,17 @@ By Aarushi's ruling after S1's curve to 1,024 was read.
 - The neutral filler's dip at 1,024 is reported as variation within wide intervals.
 - The design-change list proposes the number of word pairs that would bring the family-level
   intervals under 8 points, estimated from S1's between-pair variance.
+
+## Amendment, 2 December 2026, S1's report and S2's choices (D-294)
+
+By Aarushi's ruling before S2 ran.
+
+- S1's report makes the observation for Qwen and describes Gemma's opposite pattern as it is, with
+  the wide intervals stated. About 70 pairs and 1,600 episodes per deciding cell go on the
+  design-change list, and new pairs need their own ruling.
+- Every S-reading is labelled a pilot whose intervals are set by the 10 development pairs.
+- S2: 200 neutral episodes at the same gap build the placebo axis only, from equal numbers of each
+  kind. A band and layer cell separates when the axis's lower end over resampled families lies
+  above the 99% chance band and above every control's accuracy, each control resampled as the axis
+  is, and the report states how many cells were tested. The read error is the mean of the two
+  classes' spreads as a share of the separation between the trained means, an upper bound.

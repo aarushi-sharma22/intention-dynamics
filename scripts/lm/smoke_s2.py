@@ -9,8 +9,8 @@ two instructed words' mean states, built on half the pair and template combinati
 other half, scaled so the training means sit at -1 and +1. Its controls, as in the check: a
 shuffled-label axis, a random direction of matched norm, and a placebo axis built the same way from
 the filler's kind. The placebo needs a second kind, so 200 neutral episodes at the same gap are run
-for it alone, split by the same combinations, and every control is read on the transcript test
-episodes.
+for it alone, split by the same combinations, and it is built from equal numbers of each kind
+(D-294). Every control is read on the transcript test episodes and resampled as the axis is.
 
 The bands run from the cue's end, its positions 0 to 4, 4 to 16, 16 to 64, 64 to 256 and from 256 to
 the filler's end where the gap leaves at least 4 such positions, and from the go line, its last
@@ -20,7 +20,8 @@ being a pair. A cell separates when the axis's lower end over families lies abov
 band and above every control's accuracy in that cell. The read error is the spread of one class's
 test reads, the mean of the two classes' standard deviations, as a share of the separation between
 the two trained means, 2 after scaling: an upper bound on read error, set beside the mouse's 0.37
-and the fly's 0.04 with that label.
+and the fly's 0.04 with that label. The record counts the band and layer cells tested, and labels
+the reading a pilot whose intervals are set by the 10 development pairs (D-294).
 
     uv run python scripts/lm/smoke_s2.py --estimate     # a few episodes a model and gap, timed
     uv run python scripts/lm/smoke_s2.py GAP [GAP ...]  # the full run
@@ -135,6 +136,14 @@ def decode(data: np.ndarray, names: list[str], main: list[task.Episode],
     sd = np.sqrt(0.25 / n_test)
     band99 = [0.5 - 2.576 * sd, 0.5 + 2.576 * sd]
     shuffled = rng.permutation(label[tr])
+    # D-294: the placebo is built from equal numbers of each kind, the neutral episodes' training
+    # half and as many training transcript episodes, drawn as twins so each kind's instructed
+    # words stay balanced
+    neutral = np.flatnonzero(train & ~is_main)
+    starts = np.flatnonzero(tr)[0::2]
+    assert np.array_equal(np.flatnonzero(tr)[1::2], starts + 1), "twins sit side by side"
+    keep = rng.choice(starts, len(neutral) // 2, replace=False)
+    plac = np.sort(np.concatenate([neutral, keep, keep + 1]))
     cells: dict[str, dict[str, Any]] = {}
     for b, name in enumerate(names):
         cells[name] = {}
@@ -145,31 +154,44 @@ def decode(data: np.ndarray, names: list[str], main: list[task.Episode],
             hit = np.sign(z) == label[te]
             spread = 0.5 * (z[label[te] == 1].std() + z[label[te] == -1].std())
             ds, as_, cs = scaled(x[tr], shuffled)
-            dp, ap, cp = scaled(x[train], kind[train])
+            dp, ap, cp = scaled(x[plac], kind[plac])
             rand = rng.standard_normal(x.shape[1])
             rand = rand * float(np.linalg.norm(d) / np.linalg.norm(rand))
             pr = x[tr] @ rand
             mid = 0.5 * (pr[label[tr] == 1].mean() + pr[label[tr] == -1].mean())
-            controls = {
-                "shuffled": float(np.mean(np.sign(as_ * (x[te] @ ds) + cs) == label[te])),
-                "placebo": float(np.mean(np.sign(ap * (x[te] @ dp) + cp) == label[te])),
-                "random": float(np.mean(np.sign(x[te] @ rand - mid) == label[te])),
+            hits = {
+                "shuffled": np.sign(as_ * (x[te] @ ds) + cs) == label[te],
+                "placebo": np.sign(ap * (x[te] @ dp) + cp) == label[te],
+                "random": np.sign(x[te] @ rand - mid) == label[te],
             }
+            controls = {  # D-294: each control resampled as the axis is
+                k: {"accuracy": float(h.mean()), "within_families": boot_ci(h, within),
+                    "over_families": boot_ci(h, over)}
+                for k, h in hits.items()
+            }  # fmt: skip
             lo_over = boot_ci(hit, over)
+            top = max(float(h.mean()) for h in hits.values())
             cells[name][str(i)] = {
                 "accuracy": float(hit.mean()),
                 "within_families": boot_ci(hit, within),
                 "over_families": lo_over,
-                "read_error": float(spread / 2.0),
+                "read_error_upper_bound": float(spread / 2.0),
                 "controls": controls,
-                "separates": bool(lo_over[0] > band99[1] and lo_over[0] > max(controls.values())),
+                "separates": bool(lo_over[0] > band99[1] and lo_over[0] > top),
             }
     first = next((n for n in names if any(c["separates"] for c in cells[n].values())), None)
     return {
         "train_main": int(tr.sum()),
         "test_main": n_test,
         "placebo_episodes": len(placebo),
-        "chance_band_99": band99,
+        "placebo_built_from": {"neutral": len(neutral), "transcript": 2 * len(keep)},
+        "chance_band_99": [float(v) for v in band99],
+        "cells_tested": len(names) * int(data.shape[2]),
+        "read_error_label": (
+            "an upper bound on read error: the spread of one class's test reads, the mean of the "
+            "two classes' standard deviations, as a share of the separation between the two "
+            "trained means"
+        ),
         "cells": cells,
         "first_band_that_separates": first,
         "layers_that_separate": {
@@ -242,7 +264,8 @@ def main(argv: list[str]) -> int:
         models_out: dict[str, Any] = {}
         rec: dict[str, Any] = {
             "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-            "decisions": ["D-285", "D-290", "D-292"],
+            "decisions": ["D-285", "D-290", "D-292", "D-294"],
+            "label": "a pilot reading, its intervals set by the 10 development pairs",
             "mouse_read_error": MOUSE,
             "fly_read_error": FLY,
             "models": models_out,
