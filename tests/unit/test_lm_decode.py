@@ -166,3 +166,20 @@ def test_the_control_ratio_and_its_interval() -> None:
     )
     assert out["ratio"] == pytest.approx(0.25, abs=0.02)
     assert out["interval"][0] < 0.25 < out["interval"][1] and out["twin_pairs"] == 100
+
+
+def test_the_single_split_reads_one_half_and_the_family_reference_tops_each_cell() -> None:
+    rng = np.random.default_rng(14)
+    x, lab, pairs, temps = simulate(rng, size=1.0)
+    split = _split(pairs, temps, rng)
+    z1 = decode.unit_projections(x, lab, pairs=pairs, templates=temps, split=split,
+                                 estimator="lda", single=True)  # fmt: skip
+    z2 = decode.unit_projections(x, lab, pairs=pairs, templates=temps, split=split, estimator="lda")
+    assert 0 < np.isfinite(z1).sum() < np.isfinite(z2).sum()
+    diffs = decode.oriented(x, lab)
+    top, per = decode.random_max_reference(
+        [diffs, diffs * 2], pairs[0::2], np.isfinite(z1), rng, 50
+    )
+    assert per.shape == (2, 50) and np.allclose(top, per.max(0))
+    assert decode.clopper_pearson(5, 100)[1] == pytest.approx(0.1128, abs=1e-3)
+    assert decode.clopper_pearson(0, 100)[0] == 0.0

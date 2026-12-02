@@ -169,15 +169,15 @@ def split_of(meta: dict[str, Any], seed: int) -> dict[str, tuple[set[int], set[i
 
 def decoder(x: np.ndarray, labels: np.ndarray, meta: dict[str, Any],  # noqa: PLR0917
             split: dict[str, tuple[set[int], set[int]]], estimator: str, rng: np.random.Generator,
-            reference: bool = True) -> dict[str, Any]:  # fmt: skip
+            reference: bool = True, single: bool = False) -> dict[str, Any]:  # fmt: skip
     """The axis's d prime with its random reference, the placebo's, twin-scored accuracy, the
     midpoint rule and the area under the curve, for one cell's episode states ``x``."""
     pairs, temps = meta["pairs"], meta["templates"]
     attr = np.array([1 if h else -1 for h in meta["halves"][0::2]])
     z = decode.unit_projections(x, labels, pairs=pairs, templates=temps, split=split,
-                                estimator=estimator)  # fmt: skip
+                                estimator=estimator, single=single)  # fmt: skip
     proj, mid = decode.crossfit(x, labels, pairs=pairs, templates=temps, split=split,
-                                estimator=estimator)  # fmt: skip
+                                estimator=estimator, single=single)  # fmt: skip
     out: dict[str, Any] = {
         "z": z,
         "dprime": decode.dprime(z),
@@ -187,9 +187,18 @@ def decoder(x: np.ndarray, labels: np.ndarray, meta: dict[str, Any],  # noqa: PL
     }
     if reference:
         diffs = decode.oriented(x, labels)
-        ref = decode.random_reference(diffs, pairs[0::2], ~np.isnan(z), rng, RANDOM_DIRECTIONS)
-        zp = decode.unit_projections(x, labels, pairs=pairs, templates=temps, split=split,
-                                     estimator=estimator, attribute=attr)  # fmt: skip
+        keep = ~np.isnan(z)
+        ref = decode.random_reference(diffs, pairs[0::2], keep, rng, RANDOM_DIRECTIONS)
+        zp = decode.unit_projections(
+            x,
+            labels,
+            pairs=pairs,
+            templates=temps,
+            split=split,
+            estimator=estimator,
+            attribute=attr,
+            single=single,
+        )
         out["reference_95"] = float(np.quantile(ref, 0.95))
         out["axis_exceeds_reference"] = bool(abs(out["dprime"]) > out["reference_95"])
         out["placebo_dprime"] = decode.dprime(zp)

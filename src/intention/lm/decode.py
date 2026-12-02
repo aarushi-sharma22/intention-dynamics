@@ -24,6 +24,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 from scipy.optimize import minimize
+from scipy.stats import beta
 
 Array = npt.NDArray[np.float64]
 EDGES = (0, 4, 16, 64, 256)
@@ -113,6 +114,7 @@ def crossfit(
     split: dict[str, tuple[set[int], set[int]]],
     estimator: str,
     train_labels: npt.NDArray[np.int64] | None = None,
+    single: bool = False,
 ) -> tuple[Array, Array]:  # fmt: skip
     """Every episode's held-out projection and the midpoint threshold that went with it. Within each
     pair, the axis fitted on one half of its templates reads the other half. ``train_labels``, when
@@ -123,7 +125,8 @@ def crossfit(
     pairs_a, temps = np.asarray(pairs), np.asarray(templates)
     for pair, (h0, h1) in split.items():
         in_pair = pairs_a == pair
-        for train_t, test_t in ((h0, h1), (h1, h0)):
+        folds = ((h0, h1),) if single else ((h0, h1), (h1, h0))
+        for train_t, test_t in folds:
             tr = in_pair & np.isin(temps, list(train_t))
             te = in_pair & np.isin(temps, list(test_t))
             if not te.any() or (fit_lab[tr] == 1).sum() < 2 or (fit_lab[tr] == -1).sum() < 2:
@@ -256,8 +259,8 @@ def dprime(z: Array) -> float:
 
 def unit_projections(x: Array, labels: npt.NDArray[np.int64], *, pairs: Sequence[str],
                      templates: Sequence[int], split: dict[str, tuple[set[int], set[int]]],
-                     estimator: str, attribute: npt.NDArray[np.int64] | None = None
-                     ) -> Array:  # fmt: skip
+                     estimator: str, attribute: npt.NDArray[np.int64] | None = None,
+                     single: bool = False) -> Array:  # fmt: skip
     """Each twin pair's oriented difference projected on its own pair's unit axis, fitted on the
     other half of the pair's templates, NaN where unread. With ``attribute``, one label per twin
     pair, the axis is the placebo's, fitted on the twin pairs' averages."""
@@ -267,7 +270,8 @@ def unit_projections(x: Array, labels: npt.NDArray[np.int64], *, pairs: Sequence
     out = np.full(len(diffs), np.nan)
     for pair, (h0, h1) in split.items():
         in_pair = tp == pair
-        for train_t, test_t in ((h0, h1), (h1, h0)):
+        folds = ((h0, h1),) if single else ((h0, h1), (h1, h0))  # D-297: the decoder's single split
+        for train_t, test_t in folds:
             tr = in_pair & np.isin(tt, list(train_t))
             te = in_pair & np.isin(tt, list(test_t))
             if not te.any():
@@ -332,3 +336,31 @@ def control_ratio(twin_norms: Array, control_norms: Array, families: Sequence[st
     return {"ratio": float(np.median(twin_norms) / np.median(control_norms)),
             "interval": [float(np.quantile(draws, 0.025)), float(np.quantile(draws, 0.975))],
             "twin_pairs": len(fam)}  # fmt: skip
+
+
+def random_max_reference(diff_cells: Sequence[Array], groups: Sequence[str],
+                         keep: npt.NDArray[np.bool_], rng: np.random.Generator, n: int = 200
+                         ) -> tuple[Array, Array]:  # fmt: skip
+    """D-297's family-wise reference: for each of ``n`` draws, one random unit direction per group
+    and cell, the absolute d prime in every cell over the twin pairs in ``keep``. Returns the draws'
+    largest absolute d prime over cells, (n,), and every cell's, (cells, n)."""
+    g = np.asarray(groups)
+    names = sorted(set(g[keep]))
+    per_cell = np.empty((len(diff_cells), n))
+    for c, diffs in enumerate(diff_cells):
+        z = np.full((n, len(diffs)), np.nan)
+        for name in names:
+            idx = np.flatnonzero((g == name) & keep)
+            r = rng.standard_normal((n, diffs.shape[1]))
+            r /= np.linalg.norm(r, axis=1, keepdims=True)
+            z[:, idx] = r @ diffs[idx].T
+        zz = z[:, keep]
+        per_cell[c] = np.abs(zz.mean(1) / (zz.std(1, ddof=1) + 1e-12))
+    return per_cell.max(0), per_cell
+
+
+def clopper_pearson(k: int, n: int) -> list[float]:
+    """The 95% interval of a proportion of ``k`` in ``n``."""
+    lo = 0.0 if k == 0 else float(beta.ppf(0.025, k, n - k + 1))
+    hi = 1.0 if k == n else float(beta.ppf(0.975, k + 1, n - k))
+    return [lo, hi]
