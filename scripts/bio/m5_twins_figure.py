@@ -97,16 +97,20 @@ def fly_kurtosis(ax: plt.Axes, runs: dict[str, dict[str, Any]]) -> None:
                     label=g if i == 0 else None)  # fmt: skip
             ax.text(x + 0.05, kur[g]["median"], f"{kur[g]['share_excluding_3']:.0%}", fontsize=5.5,
                     color=MUTED, va="center")  # fmt: skip
+        # D-293: jump-like only above the free twins' 95th percentile at the subset's size
+        thr = kur["free"]["q05_q95"][1]
+        ax.text(i - 0.22, 2.05, f"jump-like\nabove {thr:.2f}", fontsize=5.5, color=INK,
+                ha="center", va="center")  # fmt: skip
     ax.axhline(3.0, color=RULE, lw=0.7, zorder=0)
     ax.text(2.55, 3.0, "3, Gaussian", fontsize=6, color=MUTED, va="bottom", ha="right")
     ax.set_xticks(range(3), ["M1", "M3, Janelia", "M3, not reliable"])
     ax.set_xlim(-0.5, 2.6)
     ax.set_yscale("log")
-    ax.set_ylim(2, 34)
+    ax.set_ylim(1.75, 34)
     ax.set_yticks([2, 3, 5, 10, 20], ["2", "3", "5", "10", "20"])
     ax.yaxis.set_minor_formatter(mpl.ticker.NullFormatter())
     ax.set_ylabel("kurtosis at the primary lag")
-    ax.set_title("fly kurtosis, 5th to 95th percentile of twins, share excluding 3 beside",
+    ax.set_title("fly kurtosis, twins' 5th to 95th percentile, share of raw intervals excluding 3",
                  fontsize=7, loc="left", color=INK)  # fmt: skip
     ax.legend(frameon=False, fontsize=6, loc="upper right")
 

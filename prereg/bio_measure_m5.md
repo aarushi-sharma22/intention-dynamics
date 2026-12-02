@@ -1,7 +1,7 @@
 # M5, the excess-variability ratio, the shared protocol
 
-Aarushi's third reading, 1 December 2026, her rulings at all three readings written in, with the
-full twins. Not tagged. No file named here has been read for it, beyond M3's trial counts and
+Aarushi's fourth reading, 2 December 2026, her rulings at all four readings written in, with the
+full twins. Not yet tagged: the tag goes on the commit that merges it, and D-293 records it. No file named here has been read for it, beyond M3's trial counts and
 lengths under the instrument check she allowed. It is fixed before M1 or M3 is read, and each of
 them computes M5 on its own files when it is scored, through its own lock's path, on her "score"
 for it.
@@ -26,13 +26,12 @@ The second registered quantity is the kurtosis of the change at the primary lag,
 its interval over resampled animals. Gaussian diffusion and Gaussian read noise give 3, and jumps
 give more.
 
-Together the two quantities test the v1.1 proposal (D-283) that the goal's changes are slow drifts
-rather than jumps. Jumps leave E near 1 and lift the kurtosis. A persistent drift lifts E above 1
+Together the two quantities test whether the compass's offset to the scene changes by slow drifts
+or by jumps. Jumps leave E near 1 and lift the kurtosis. A persistent drift lifts E above 1
 and lifts the kurtosis as well, to 5.6 in M1's twins and 8.4 in M3's against the jumps' 10.8
-and 11.1, so the kurtosis tells changes from none and E tells drift from jumps. D-283's proposal
-concerns the FC2 goal, and M1 and M3 read the EPG compass's offset, so on these subsets the two
-quantities test that form of change in the compass's offset, and the goal's own test waits for a
-dataset that images the goal.
+and 11.1, so the kurtosis tells changes from none and E tells drift from jumps. It does not test D-283's
+proposal that the FC2 goal's changes are slow drifts, since no unread FC2 data exist, and a result
+on the compass is reported as a result about the compass map.
 
 The fly's held state is the compass's offset to the scene, not its phase, since in closed loop the
 phase follows the fly's turning and the offset is the held map. M3's draft read the offset already,
@@ -80,9 +79,21 @@ out of the registered set (D-291).
 ## Precision targets
 
 E: a 95% interval no wider than 0.4 at the primary lag, met in at least 80% of the free and valley
-twins at the subset's size. Kurtosis: an interval that excludes 3 in at least 80% of the jump twins.
-A subset that misses either is reported as not measurable at this size for that quantity, with the
-size that would meet it, and no target is loosened.
+twins at the subset's size. On the drift twins the share in which E's interval excludes 1 is
+reported as the detection rate for persistent drift at this size, 80.7% for M1 and 100% for M3 in
+both conditions, and it is not a pass condition.
+
+Kurtosis: an interval that excludes 3 in at least 80% of the jump twins, met in every jump twin of
+all three subsets. Its reading is calibrated on the twins: a result is read as jump-like only when
+the observed kurtosis exceeds the 95th percentile of the free twins at the subset's size, 3.11 for
+M1, 3.05 for M3's Janelia scenes and 3.06 for its scenes that are not reliable. The raw interval
+excludes 3 in 7 to 12% of the free twins, 11.7% for M1 and 8.8% and 7.1% for M3, against 5% for a
+true 95% interval, and that false-alarm rate is stated beside each result. Jump and drift twins
+both exceed the threshold in more than 95% of twins, so a kurtosis above it is read with E, which
+tells the two apart.
+
+A subset that misses either target is reported as not measurable at this size for that quantity,
+with the size that would meet it, and no target is loosened.
 
 ## Twins, before registration
 
@@ -119,9 +130,10 @@ per s, as two ends confine the plan, and drift leaves E where free diffusion has
 tried, so persistent drift through E is not detectable up to 2 per s. The projection's kurtosis is
 4.4 to 5.0 under free diffusion and excludes 3 in every twin, from the Poisson counts and the cells'
 tuning, and switches lower it, so jumps through the kurtosis are not detectable at any rate tried.
-The twins' cells are the toy's: Inagaki's card's rates (grade B) and the configured tuning shapes
-(grade D, D-84), at each session's unit count, for the 142 of 173 sessions whose count is recorded.
-No session's own tuning is recorded, and deriving it would read the fit half again.
+The twins' cells are the toy's, labelled so: Inagaki's card's rates (grade B) and the configured
+tuning shapes (grade D, D-84), at each session's unit count. No session's own tuning is recorded,
+and deriving it would read the fit half again. The 31 of the 173 sessions with no recorded unit
+count are left out of the twins and counted here, leaving 142.
 
 ## Instrument checks, before the quantity is read
 
@@ -145,7 +157,8 @@ Agreement with a reference is reported as replication across datasets, with no h
 
 ## Scoring and the row
 
-Each fly dataset's E at the primary lag with its curve, and its kurtosis at the primary lag, is
-written as a grade A row by the rows script when its protocol is scored. The mouse's E curve and
-kurtosis are written as descriptive and carry no grade A row. The D-row and the tag
-`prereg-bio-measure-m5-v1` follow Aarushi's look at the twins.
+Each fly dataset's E at the primary lag with its curve, its drift detection rate, and its kurtosis
+at the primary lag read against the calibrated threshold with the raw interval's false-alarm rate
+beside it, is written as a grade A row by the rows script when its protocol is scored. The mouse's
+E curve and kurtosis are written as descriptive, side by side, and carry no grade A row. The tag
+`prereg-bio-measure-m5-v1` goes on the commit that merges this protocol, and D-293 records it.
