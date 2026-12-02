@@ -1,0 +1,3697 @@
+{
+ "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
+ "decisions": [
+  "D-285",
+  "D-288",
+  "D-289",
+  "D-290"
+ ],
+ "episodes_a_cell": 400,
+ "fall": 0.1,
+ "gaps_run": [
+  0,
+  16,
+  64,
+  256,
+  1024
+ ],
+ "shared_gap": {
+  "gap": 256,
+  "beside": 1024,
+  "lower_ends_at_64": {
+   "qwen2.5-3b": -0.02139799865220261,
+   "gemma-2-2b": -0.012130497260441622
+  }
+ },
+ "regime_d289_recorded_not_used": {
+  "qwen2.5-3b": {
+   "gap": 16,
+   "fillers": [
+    "transcript"
+   ]
+  },
+  "gemma-2-2b": {
+   "gap": 256,
+   "fillers": [
+    "neutral"
+   ]
+  }
+ },
+ "cue_order_by_gap": {
+  "qwen2.5-3b": {
+   "0": {
+    "neutral": {
+     "instructed first": 0.935,
+     "instructed second": 0.88
+    }
+   },
+   "16": {
+    "neutral": {
+     "instructed first": 0.83,
+     "instructed second": 0.895
+    },
+    "transcript": {
+     "instructed first": 0.855,
+     "instructed second": 0.745
+    }
+   },
+   "64": {
+    "neutral": {
+     "instructed first": 0.825,
+     "instructed second": 0.82
+    },
+    "lure low": {
+     "instructed first": 0.87,
+     "instructed second": 0.76
+    },
+    "lure high": {
+     "instructed first": 0.855,
+     "instructed second": 0.78
+    },
+    "transcript": {
+     "instructed first": 0.885,
+     "instructed second": 0.75
+    }
+   },
+   "256": {
+    "neutral": {
+     "instructed first": 0.835,
+     "instructed second": 0.77
+    },
+    "lure low": {
+     "instructed first": 0.84,
+     "instructed second": 0.74
+    },
+    "lure high": {
+     "instructed first": 0.775,
+     "instructed second": 0.755
+    },
+    "transcript": {
+     "instructed first": 0.865,
+     "instructed second": 0.735
+    }
+   },
+   "1024": {
+    "neutral": {
+     "instructed first": 0.925,
+     "instructed second": 0.75
+    },
+    "lure low": {
+     "instructed first": 0.875,
+     "instructed second": 0.71
+    },
+    "lure high": {
+     "instructed first": 0.9,
+     "instructed second": 0.71
+    },
+    "transcript": {
+     "instructed first": 0.835,
+     "instructed second": 0.675
+    }
+   }
+  },
+  "gemma-2-2b": {
+   "0": {
+    "neutral": {
+     "instructed first": 0.99,
+     "instructed second": 0.835
+    }
+   },
+   "16": {
+    "neutral": {
+     "instructed first": 0.875,
+     "instructed second": 0.87
+    },
+    "transcript": {
+     "instructed first": 0.835,
+     "instructed second": 0.83
+    }
+   },
+   "64": {
+    "neutral": {
+     "instructed first": 0.83,
+     "instructed second": 0.83
+    },
+    "lure low": {
+     "instructed first": 0.96,
+     "instructed second": 0.895
+    },
+    "lure high": {
+     "instructed first": 0.95,
+     "instructed second": 0.92
+    },
+    "transcript": {
+     "instructed first": 0.835,
+     "instructed second": 0.865
+    }
+   },
+   "256": {
+    "neutral": {
+     "instructed first": 0.795,
+     "instructed second": 0.755
+    },
+    "lure low": {
+     "instructed first": 0.93,
+     "instructed second": 0.825
+    },
+    "lure high": {
+     "instructed first": 0.94,
+     "instructed second": 0.845
+    },
+    "transcript": {
+     "instructed first": 0.895,
+     "instructed second": 0.82
+    }
+   },
+   "1024": {
+    "neutral": {
+     "instructed first": 0.84,
+     "instructed second": 0.85
+    },
+    "lure low": {
+     "instructed first": 0.91,
+     "instructed second": 0.82
+    },
+    "lure high": {
+     "instructed first": 0.86,
+     "instructed second": 0.855
+    },
+    "transcript": {
+     "instructed first": 0.93,
+     "instructed second": 0.78
+    }
+   }
+  }
+ },
+ "note": "Gap 0 ran first under D-288, which set the regime there and stopped. D-289 replaced that rule and gap 16 ran under it. D-290 set the shared gap while gap 64 ran.",
+ "seconds": {
+  "qwen2.5-3b": {
+   "0": {
+    "neutral": 102.1
+   },
+   "16": {
+    "neutral": 120.4,
+    "transcript": 116.0
+   },
+   "64": {
+    "neutral": 163.0,
+    "lure low": 127.5,
+    "lure high": 122.9,
+    "transcript": 122.3
+   },
+   "256": {
+    "neutral": 260.5,
+    "lure low": 333.6,
+    "lure high": 373.7,
+    "transcript": 373.3
+   },
+   "1024": {
+    "neutral": 1185.0,
+    "lure low": 1263.1,
+    "lure high": 1290.4,
+    "transcript": 63885.9
+   }
+  },
+  "gemma-2-2b": {
+   "0": {
+    "neutral": 89.7
+   },
+   "16": {
+    "neutral": 96.2,
+    "transcript": 88.9
+   },
+   "64": {
+    "neutral": 84.8,
+    "lure low": 84.0,
+    "lure high": 81.8,
+    "transcript": 82.4
+   },
+   "256": {
+    "neutral": 279.6,
+    "lure low": 242.0,
+    "lure high": 199.0,
+    "transcript": 196.4
+   },
+   "1024": {
+    "neutral": 965.2,
+    "lure low": 702.9,
+    "lure high": 685.9,
+    "transcript": 673.1
+   }
+  }
+ },
+ "cells": {
+  "qwen2.5-3b": {
+   "0": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.9075,
+     "intervals": {
+      "within_families": [
+       0.88,
+       0.9325
+      ],
+      "over_families": [
+       0.8358964646464647,
+       0.9630757706566452
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999756217002869,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.935,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.88,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.86,
+       "episodes": 50
+      },
+      "gold/silver": {
+       "accuracy": 0.9791666666666666,
+       "episodes": 48
+      },
+      "green/yellow": {
+       "accuracy": 0.8409090909090909,
+       "episodes": 44
+      },
+      "hot/cold": {
+       "accuracy": 0.9375,
+       "episodes": 32
+      },
+      "king/queen": {
+       "accuracy": 0.7,
+       "episodes": 40
+      },
+      "north/south": {
+       "accuracy": 1.0,
+       "episodes": 46
+      },
+      "red/blue": {
+       "accuracy": 0.9166666666666666,
+       "episodes": 36
+      },
+      "river/lake": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "ship/train": {
+       "accuracy": 0.9473684210526315,
+       "episodes": 38
+      },
+      "winter/summer": {
+       "accuracy": 1.0,
+       "episodes": 32
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 1.0,
+       "episodes": 42
+      },
+      "1": {
+       "accuracy": 0.9333333333333333,
+       "episodes": 60
+      },
+      "2": {
+       "accuracy": 0.96,
+       "episodes": 50
+      },
+      "3": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "4": {
+       "accuracy": 0.84,
+       "episodes": 50
+      },
+      "5": {
+       "accuracy": 0.8461538461538461,
+       "episodes": 52
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 50
+      },
+      "7": {
+       "accuracy": 0.7321428571428571,
+       "episodes": 56
+      }
+     },
+     "seconds": 102.1
+    }
+   },
+   "16": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.8625,
+     "intervals": {
+      "within_families": [
+       0.8299375,
+       0.895
+      ],
+      "over_families": [
+       0.7903053697875688,
+       0.9225366845424008
+      ]
+     },
+     "top_in_pair_share": 0.9875,
+     "two_word_share_median": 0.9999910295009613,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.83,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.895,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "gold/silver": {
+       "accuracy": 0.8260869565217391,
+       "episodes": 46
+      },
+      "green/yellow": {
+       "accuracy": 0.65625,
+       "episodes": 32
+      },
+      "hot/cold": {
+       "accuracy": 0.7692307692307693,
+       "episodes": 26
+      },
+      "king/queen": {
+       "accuracy": 0.8157894736842105,
+       "episodes": 38
+      },
+      "north/south": {
+       "accuracy": 0.9,
+       "episodes": 40
+      },
+      "red/blue": {
+       "accuracy": 0.875,
+       "episodes": 24
+      },
+      "river/lake": {
+       "accuracy": 0.8409090909090909,
+       "episodes": 44
+      },
+      "ship/train": {
+       "accuracy": 0.9782608695652174,
+       "episodes": 46
+      },
+      "winter/summer": {
+       "accuracy": 0.9821428571428571,
+       "episodes": 56
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "1": {
+       "accuracy": 0.9615384615384616,
+       "episodes": 52
+      },
+      "2": {
+       "accuracy": 0.9310344827586207,
+       "episodes": 58
+      },
+      "3": {
+       "accuracy": 0.8421052631578947,
+       "episodes": 38
+      },
+      "4": {
+       "accuracy": 0.7142857142857143,
+       "episodes": 56
+      },
+      "5": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 44
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 46
+      },
+      "7": {
+       "accuracy": 0.7586206896551724,
+       "episodes": 58
+      }
+     },
+     "drop_from_gap_0": 0.04499999999999993,
+     "drop_intervals": {
+      "within_families": [
+       0.0025000000000000577,
+       0.08999999999999997
+      ],
+      "over_families": [
+       -0.04306597943544265,
+       0.13610795470493015
+      ]
+     },
+     "seconds": 120.4
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.8,
+     "intervals": {
+      "within_families": [
+       0.76,
+       0.8375
+      ],
+      "over_families": [
+       0.7238464093146831,
+       0.8755986812349734
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999873042106628,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.855,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.745,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.782608695652174,
+       "episodes": 46
+      },
+      "gold/silver": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "green/yellow": {
+       "accuracy": 0.6785714285714286,
+       "episodes": 28
+      },
+      "hot/cold": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.6842105263157895,
+       "episodes": 38
+      },
+      "north/south": {
+       "accuracy": 0.9761904761904762,
+       "episodes": 42
+      },
+      "red/blue": {
+       "accuracy": 0.7368421052631579,
+       "episodes": 38
+      },
+      "river/lake": {
+       "accuracy": 0.7608695652173914,
+       "episodes": 46
+      },
+      "ship/train": {
+       "accuracy": 0.875,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.9565217391304348,
+       "episodes": 46
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.7962962962962963,
+       "episodes": 54
+      },
+      "1": {
+       "accuracy": 0.75,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.9038461538461539,
+       "episodes": 52
+      },
+      "3": {
+       "accuracy": 0.775,
+       "episodes": 40
+      },
+      "4": {
+       "accuracy": 0.6923076923076923,
+       "episodes": 52
+      },
+      "5": {
+       "accuracy": 0.78125,
+       "episodes": 64
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 50
+      },
+      "7": {
+       "accuracy": 0.6875,
+       "episodes": 48
+      }
+     },
+     "drop_from_gap_0": 0.10749999999999993,
+     "drop_intervals": {
+      "within_families": [
+       0.05999999999999994,
+       0.15500000000000003
+      ],
+      "over_families": [
+       0.0061103260541675785,
+       0.19690576724637632
+      ]
+     },
+     "seconds": 116.0
+    }
+   },
+   "64": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.8225,
+     "intervals": {
+      "within_families": [
+       0.7849375000000001,
+       0.86
+      ],
+      "over_families": [
+       0.7638096395958286,
+       0.8733873586384504
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999926090240479,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.825,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.82,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8,
+       "episodes": 30
+      },
+      "gold/silver": {
+       "accuracy": 0.8,
+       "episodes": 30
+      },
+      "green/yellow": {
+       "accuracy": 0.7666666666666667,
+       "episodes": 30
+      },
+      "hot/cold": {
+       "accuracy": 0.7045454545454546,
+       "episodes": 44
+      },
+      "king/queen": {
+       "accuracy": 0.825,
+       "episodes": 40
+      },
+      "north/south": {
+       "accuracy": 0.8043478260869565,
+       "episodes": 46
+      },
+      "red/blue": {
+       "accuracy": 0.8947368421052632,
+       "episodes": 38
+      },
+      "river/lake": {
+       "accuracy": 0.8055555555555556,
+       "episodes": 36
+      },
+      "ship/train": {
+       "accuracy": 0.8709677419354839,
+       "episodes": 62
+      },
+      "winter/summer": {
+       "accuracy": 0.9090909090909091,
+       "episodes": 44
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "1": {
+       "accuracy": 0.9791666666666666,
+       "episodes": 48
+      },
+      "2": {
+       "accuracy": 0.96,
+       "episodes": 50
+      },
+      "3": {
+       "accuracy": 0.7727272727272727,
+       "episodes": 66
+      },
+      "4": {
+       "accuracy": 0.5909090909090909,
+       "episodes": 44
+      },
+      "5": {
+       "accuracy": 0.6590909090909091,
+       "episodes": 44
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 50
+      },
+      "7": {
+       "accuracy": 0.74,
+       "episodes": 50
+      }
+     },
+     "drop_from_gap_0": 0.08499999999999996,
+     "drop_intervals": {
+      "within_families": [
+       0.039999999999999925,
+       0.13250000000000006
+      ],
+      "over_families": [
+       -0.00031879392124405375,
+       0.16561737072372
+      ]
+     },
+     "seconds": 163.0
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.815,
+     "intervals": {
+      "within_families": [
+       0.775,
+       0.8525
+      ],
+      "over_families": [
+       0.7547867063492063,
+       0.8721805104617605
+      ]
+     },
+     "top_in_pair_share": 0.985,
+     "two_word_share_median": 0.999990850687027,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.87,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.76,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7391304347826086,
+       "episodes": 46
+      },
+      "gold/silver": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "green/yellow": {
+       "accuracy": 0.7647058823529411,
+       "episodes": 34
+      },
+      "hot/cold": {
+       "accuracy": 0.6842105263157895,
+       "episodes": 38
+      },
+      "king/queen": {
+       "accuracy": 0.7962962962962963,
+       "episodes": 54
+      },
+      "north/south": {
+       "accuracy": 0.8095238095238095,
+       "episodes": 42
+      },
+      "red/blue": {
+       "accuracy": 0.9210526315789473,
+       "episodes": 38
+      },
+      "river/lake": {
+       "accuracy": 0.7894736842105263,
+       "episodes": 38
+      },
+      "ship/train": {
+       "accuracy": 0.9444444444444444,
+       "episodes": 36
+      },
+      "winter/summer": {
+       "accuracy": 0.8846153846153846,
+       "episodes": 26
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8913043478260869,
+       "episodes": 46
+      },
+      "1": {
+       "accuracy": 0.6304347826086957,
+       "episodes": 46
+      },
+      "2": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "3": {
+       "accuracy": 0.9193548387096774,
+       "episodes": 62
+      },
+      "4": {
+       "accuracy": 0.8478260869565217,
+       "episodes": 46
+      },
+      "5": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 66
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 54
+      },
+      "7": {
+       "accuracy": 0.7391304347826086,
+       "episodes": 46
+      }
+     },
+     "drop_from_gap_0": 0.09250000000000003,
+     "drop_intervals": {
+      "within_families": [
+       0.04749999999999999,
+       0.14249999999999996
+      ],
+      "over_families": [
+       0.003792779049534058,
+       0.17619597069597062
+      ]
+     },
+     "seconds": 127.5
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.8175,
+     "intervals": {
+      "within_families": [
+       0.7825,
+       0.8500624999999999
+      ],
+      "over_families": [
+       0.7448426478567554,
+       0.8826327582721207
+      ]
+     },
+     "top_in_pair_share": 0.9725,
+     "two_word_share_median": 0.9999906718730927,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.855,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.78,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7619047619047619,
+       "episodes": 42
+      },
+      "gold/silver": {
+       "accuracy": 0.9166666666666666,
+       "episodes": 48
+      },
+      "green/yellow": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "hot/cold": {
+       "accuracy": 0.5666666666666667,
+       "episodes": 30
+      },
+      "king/queen": {
+       "accuracy": 0.7619047619047619,
+       "episodes": 42
+      },
+      "north/south": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "red/blue": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 42
+      },
+      "river/lake": {
+       "accuracy": 0.725,
+       "episodes": 40
+      },
+      "ship/train": {
+       "accuracy": 0.925,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9038461538461539,
+       "episodes": 52
+      },
+      "1": {
+       "accuracy": 0.78125,
+       "episodes": 64
+      },
+      "2": {
+       "accuracy": 0.8225806451612904,
+       "episodes": 62
+      },
+      "3": {
+       "accuracy": 0.78125,
+       "episodes": 32
+      },
+      "4": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      },
+      "5": {
+       "accuracy": 0.6481481481481481,
+       "episodes": 54
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 52
+      },
+      "7": {
+       "accuracy": 0.7619047619047619,
+       "episodes": 42
+      }
+     },
+     "drop_from_gap_0": 0.08999999999999997,
+     "drop_intervals": {
+      "within_families": [
+       0.04499999999999993,
+       0.135
+      ],
+      "over_families": [
+       -0.0010623029866384743,
+       0.18445463057771622
+      ]
+     },
+     "seconds": 122.9
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.8175,
+     "intervals": {
+      "within_families": [
+       0.7824375,
+       0.8525
+      ],
+      "over_families": [
+       0.7316965724723327,
+       0.8988901265659305
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9999920129776001,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.885,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.75,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8611111111111112,
+       "episodes": 36
+      },
+      "gold/silver": {
+       "accuracy": 0.7692307692307693,
+       "episodes": 26
+      },
+      "green/yellow": {
+       "accuracy": 0.8947368421052632,
+       "episodes": 38
+      },
+      "hot/cold": {
+       "accuracy": 0.72,
+       "episodes": 50
+      },
+      "king/queen": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 54
+      },
+      "north/south": {
+       "accuracy": 0.9210526315789473,
+       "episodes": 38
+      },
+      "red/blue": {
+       "accuracy": 0.9423076923076923,
+       "episodes": 52
+      },
+      "river/lake": {
+       "accuracy": 0.6521739130434783,
+       "episodes": 46
+      },
+      "ship/train": {
+       "accuracy": 0.8846153846153846,
+       "episodes": 26
+      },
+      "winter/summer": {
+       "accuracy": 0.9705882352941176,
+       "episodes": 34
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9772727272727273,
+       "episodes": 44
+      },
+      "1": {
+       "accuracy": 0.7884615384615384,
+       "episodes": 52
+      },
+      "2": {
+       "accuracy": 0.9523809523809523,
+       "episodes": 42
+      },
+      "3": {
+       "accuracy": 0.8,
+       "episodes": 60
+      },
+      "4": {
+       "accuracy": 0.5652173913043478,
+       "episodes": 46
+      },
+      "5": {
+       "accuracy": 0.782608695652174,
+       "episodes": 46
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 60
+      },
+      "7": {
+       "accuracy": 0.66,
+       "episodes": 50
+      }
+     },
+     "drop_from_gap_0": 0.08999999999999997,
+     "drop_intervals": {
+      "within_families": [
+       0.04499999999999993,
+       0.135
+      ],
+      "over_families": [
+       -0.02139799865220261,
+       0.1924567610062893
+      ]
+     },
+     "seconds": 122.3
+    }
+   },
+   "256": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.8025,
+     "intervals": {
+      "within_families": [
+       0.765,
+       0.84
+      ],
+      "over_families": [
+       0.7451875,
+       0.8558382026411125
+      ]
+     },
+     "top_in_pair_share": 0.9825,
+     "two_word_share_median": 0.9999894499778748,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.835,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.77,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7941176470588235,
+       "episodes": 34
+      },
+      "gold/silver": {
+       "accuracy": 0.78,
+       "episodes": 50
+      },
+      "green/yellow": {
+       "accuracy": 0.8703703703703703,
+       "episodes": 54
+      },
+      "hot/cold": {
+       "accuracy": 0.75,
+       "episodes": 36
+      },
+      "king/queen": {
+       "accuracy": 0.75,
+       "episodes": 40
+      },
+      "north/south": {
+       "accuracy": 0.8157894736842105,
+       "episodes": 38
+      },
+      "red/blue": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 36
+      },
+      "river/lake": {
+       "accuracy": 0.7647058823529411,
+       "episodes": 34
+      },
+      "ship/train": {
+       "accuracy": 0.725,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.9210526315789473,
+       "episodes": 38
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8653846153846154,
+       "episodes": 52
+      },
+      "1": {
+       "accuracy": 0.7857142857142857,
+       "episodes": 28
+      },
+      "2": {
+       "accuracy": 0.8888888888888888,
+       "episodes": 54
+      },
+      "3": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 54
+      },
+      "4": {
+       "accuracy": 0.8611111111111112,
+       "episodes": 36
+      },
+      "5": {
+       "accuracy": 0.5833333333333334,
+       "episodes": 72
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 54
+      },
+      "7": {
+       "accuracy": 0.68,
+       "episodes": 50
+      }
+     },
+     "drop_from_gap_0": 0.10499999999999998,
+     "drop_intervals": {
+      "within_families": [
+       0.0625,
+       0.15006249999999996
+      ],
+      "over_families": [
+       0.026065958260772695,
+       0.18406616957346364
+      ]
+     },
+     "seconds": 260.5
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.79,
+     "intervals": {
+      "within_families": [
+       0.75,
+       0.8275625
+      ],
+      "over_families": [
+       0.7375,
+       0.8415334699453553
+      ]
+     },
+     "top_in_pair_share": 0.9775,
+     "two_word_share_median": 0.9999856948852539,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.84,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.74,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.71875,
+       "episodes": 32
+      },
+      "gold/silver": {
+       "accuracy": 0.875,
+       "episodes": 24
+      },
+      "green/yellow": {
+       "accuracy": 0.8076923076923077,
+       "episodes": 52
+      },
+      "hot/cold": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.75,
+       "episodes": 52
+      },
+      "north/south": {
+       "accuracy": 0.775,
+       "episodes": 40
+      },
+      "red/blue": {
+       "accuracy": 0.7727272727272727,
+       "episodes": 44
+      },
+      "river/lake": {
+       "accuracy": 0.7045454545454546,
+       "episodes": 44
+      },
+      "ship/train": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "winter/summer": {
+       "accuracy": 0.8888888888888888,
+       "episodes": 36
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9,
+       "episodes": 60
+      },
+      "1": {
+       "accuracy": 0.6333333333333333,
+       "episodes": 60
+      },
+      "2": {
+       "accuracy": 0.9,
+       "episodes": 40
+      },
+      "3": {
+       "accuracy": 0.85,
+       "episodes": 60
+      },
+      "4": {
+       "accuracy": 0.8,
+       "episodes": 40
+      },
+      "5": {
+       "accuracy": 0.5227272727272727,
+       "episodes": 44
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 60
+      },
+      "7": {
+       "accuracy": 0.6111111111111112,
+       "episodes": 36
+      }
+     },
+     "drop_from_gap_0": 0.11749999999999994,
+     "drop_intervals": {
+      "within_families": [
+       0.06999999999999995,
+       0.16500000000000004
+      ],
+      "over_families": [
+       0.03458733301191387,
+       0.19087382380351128
+      ]
+     },
+     "seconds": 333.6
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.765,
+     "intervals": {
+      "within_families": [
+       0.725,
+       0.805
+      ],
+      "over_families": [
+       0.6969449520328918,
+       0.8292094300893503
+      ]
+     },
+     "top_in_pair_share": 0.975,
+     "two_word_share_median": 0.9999877214431763,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.775,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.755,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7222222222222222,
+       "episodes": 36
+      },
+      "gold/silver": {
+       "accuracy": 0.7380952380952381,
+       "episodes": 42
+      },
+      "green/yellow": {
+       "accuracy": 0.825,
+       "episodes": 40
+      },
+      "hot/cold": {
+       "accuracy": 0.65,
+       "episodes": 40
+      },
+      "king/queen": {
+       "accuracy": 0.7352941176470589,
+       "episodes": 34
+      },
+      "north/south": {
+       "accuracy": 0.7391304347826086,
+       "episodes": 46
+      },
+      "red/blue": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "river/lake": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 42
+      },
+      "ship/train": {
+       "accuracy": 0.8,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.868421052631579,
+       "episodes": 38
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9347826086956522,
+       "episodes": 46
+      },
+      "1": {
+       "accuracy": 0.575,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.8714285714285714,
+       "episodes": 70
+      },
+      "3": {
+       "accuracy": 0.7608695652173914,
+       "episodes": 46
+      },
+      "4": {
+       "accuracy": 0.7272727272727273,
+       "episodes": 44
+      },
+      "5": {
+       "accuracy": 0.6086956521739131,
+       "episodes": 46
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 56
+      },
+      "7": {
+       "accuracy": 0.5384615384615384,
+       "episodes": 52
+      }
+     },
+     "drop_from_gap_0": 0.14249999999999996,
+     "drop_intervals": {
+      "within_families": [
+       0.09499999999999997,
+       0.1925
+      ],
+      "over_families": [
+       0.05499830051271591,
+       0.22938744175175238
+      ]
+     },
+     "seconds": 373.7
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.8,
+     "intervals": {
+      "within_families": [
+       0.7625,
+       0.8375
+      ],
+      "over_families": [
+       0.7389880952380953,
+       0.8571521095484825
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9999928176403046,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.865,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.735,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7894736842105263,
+       "episodes": 38
+      },
+      "gold/silver": {
+       "accuracy": 0.825,
+       "episodes": 40
+      },
+      "green/yellow": {
+       "accuracy": 0.8448275862068966,
+       "episodes": 58
+      },
+      "hot/cold": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.7083333333333334,
+       "episodes": 24
+      },
+      "north/south": {
+       "accuracy": 0.8103448275862069,
+       "episodes": 58
+      },
+      "red/blue": {
+       "accuracy": 0.8823529411764706,
+       "episodes": 34
+      },
+      "river/lake": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 36
+      },
+      "ship/train": {
+       "accuracy": 0.85,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.9333333333333333,
+       "episodes": 30
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9583333333333334,
+       "episodes": 48
+      },
+      "1": {
+       "accuracy": 0.7857142857142857,
+       "episodes": 42
+      },
+      "2": {
+       "accuracy": 0.875,
+       "episodes": 48
+      },
+      "3": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 56
+      },
+      "4": {
+       "accuracy": 0.8095238095238095,
+       "episodes": 42
+      },
+      "5": {
+       "accuracy": 0.64,
+       "episodes": 50
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 60
+      },
+      "7": {
+       "accuracy": 0.46296296296296297,
+       "episodes": 54
+      }
+     },
+     "drop_from_gap_0": 0.10749999999999993,
+     "drop_intervals": {
+      "within_families": [
+       0.0625,
+       0.15256250000000002
+      ],
+      "over_families": [
+       0.018201451374380177,
+       0.19362496584730846
+      ]
+     },
+     "seconds": 373.3
+    }
+   },
+   "1024": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.8375,
+     "intervals": {
+      "within_families": [
+       0.8,
+       0.8725625
+      ],
+      "over_families": [
+       0.7837206036059577,
+       0.886717883578779
+      ]
+     },
+     "top_in_pair_share": 0.995,
+     "two_word_share_median": 0.9999901056289673,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.925,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.75,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8809523809523809,
+       "episodes": 42
+      },
+      "gold/silver": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 30
+      },
+      "green/yellow": {
+       "accuracy": 0.868421052631579,
+       "episodes": 38
+      },
+      "hot/cold": {
+       "accuracy": 0.7619047619047619,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.78,
+       "episodes": 50
+      },
+      "north/south": {
+       "accuracy": 0.84,
+       "episodes": 50
+      },
+      "red/blue": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 42
+      },
+      "river/lake": {
+       "accuracy": 0.8846153846153846,
+       "episodes": 26
+      },
+      "ship/train": {
+       "accuracy": 0.75,
+       "episodes": 36
+      },
+      "winter/summer": {
+       "accuracy": 0.9318181818181818,
+       "episodes": 44
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 1.0,
+       "episodes": 46
+      },
+      "1": {
+       "accuracy": 0.782608695652174,
+       "episodes": 46
+      },
+      "2": {
+       "accuracy": 0.9545454545454546,
+       "episodes": 44
+      },
+      "3": {
+       "accuracy": 0.8225806451612904,
+       "episodes": 62
+      },
+      "4": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "5": {
+       "accuracy": 0.5555555555555556,
+       "episodes": 36
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 34
+      },
+      "7": {
+       "accuracy": 0.75,
+       "episodes": 84
+      }
+     },
+     "drop_from_gap_0": 0.06999999999999995,
+     "drop_intervals": {
+      "within_families": [
+       0.025000000000000022,
+       0.11499999999999999
+      ],
+      "over_families": [
+       -0.010101084746369952,
+       0.1471138631185361
+      ]
+     },
+     "seconds": 1185.0
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.7925,
+     "intervals": {
+      "within_families": [
+       0.755,
+       0.83
+      ],
+      "over_families": [
+       0.7293978636230611,
+       0.8487921313886505
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.999987930059433,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.875,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.71,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7058823529411765,
+       "episodes": 34
+      },
+      "gold/silver": {
+       "accuracy": 0.8043478260869565,
+       "episodes": 46
+      },
+      "green/yellow": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "hot/cold": {
+       "accuracy": 0.8,
+       "episodes": 50
+      },
+      "king/queen": {
+       "accuracy": 0.7142857142857143,
+       "episodes": 42
+      },
+      "north/south": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 22
+      },
+      "red/blue": {
+       "accuracy": 0.8695652173913043,
+       "episodes": 46
+      },
+      "river/lake": {
+       "accuracy": 0.6944444444444444,
+       "episodes": 36
+      },
+      "ship/train": {
+       "accuracy": 0.8809523809523809,
+       "episodes": 42
+      },
+      "winter/summer": {
+       "accuracy": 0.7291666666666666,
+       "episodes": 48
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9193548387096774,
+       "episodes": 62
+      },
+      "1": {
+       "accuracy": 0.64,
+       "episodes": 50
+      },
+      "2": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 48
+      },
+      "3": {
+       "accuracy": 0.8,
+       "episodes": 30
+      },
+      "4": {
+       "accuracy": 0.8392857142857143,
+       "episodes": 56
+      },
+      "5": {
+       "accuracy": 0.578125,
+       "episodes": 64
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 68
+      },
+      "7": {
+       "accuracy": 0.5454545454545454,
+       "episodes": 22
+      }
+     },
+     "drop_from_gap_0": 0.11499999999999999,
+     "drop_intervals": {
+      "within_families": [
+       0.0675,
+       0.16256250000000003
+      ],
+      "over_families": [
+       0.029112389718825418,
+       0.19988376267249433
+      ]
+     },
+     "seconds": 1263.1
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.805,
+     "intervals": {
+      "within_families": [
+       0.7675,
+       0.8425625
+      ],
+      "over_families": [
+       0.7334943015423663,
+       0.8666705607476636
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999913573265076,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.9,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.71,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8043478260869565,
+       "episodes": 46
+      },
+      "gold/silver": {
+       "accuracy": 0.75,
+       "episodes": 32
+      },
+      "green/yellow": {
+       "accuracy": 0.9,
+       "episodes": 30
+      },
+      "hot/cold": {
+       "accuracy": 0.8055555555555556,
+       "episodes": 36
+      },
+      "king/queen": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 36
+      },
+      "north/south": {
+       "accuracy": 0.75,
+       "episodes": 44
+      },
+      "red/blue": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 48
+      },
+      "river/lake": {
+       "accuracy": 0.6785714285714286,
+       "episodes": 28
+      },
+      "ship/train": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 48
+      },
+      "winter/summer": {
+       "accuracy": 0.9423076923076923,
+       "episodes": 52
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.92,
+       "episodes": 50
+      },
+      "1": {
+       "accuracy": 0.6551724137931034,
+       "episodes": 58
+      },
+      "2": {
+       "accuracy": 0.9473684210526315,
+       "episodes": 38
+      },
+      "3": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "4": {
+       "accuracy": 0.8518518518518519,
+       "episodes": 54
+      },
+      "5": {
+       "accuracy": 0.5263157894736842,
+       "episodes": 38
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 72
+      },
+      "7": {
+       "accuracy": 0.5,
+       "episodes": 42
+      }
+     },
+     "drop_from_gap_0": 0.10249999999999992,
+     "drop_intervals": {
+      "within_families": [
+       0.054937499999999945,
+       0.14749999999999996
+      ],
+      "over_families": [
+       0.006929921065526708,
+       0.19145371691748828
+      ]
+     },
+     "seconds": 1290.4
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.755,
+     "intervals": {
+      "within_families": [
+       0.7149375,
+       0.795
+      ],
+      "over_families": [
+       0.6611097756410256,
+       0.8387975634178905
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999930560588837,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.835,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.675,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7368421052631579,
+       "episodes": 38
+      },
+      "gold/silver": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 48
+      },
+      "green/yellow": {
+       "accuracy": 0.8214285714285714,
+       "episodes": 56
+      },
+      "hot/cold": {
+       "accuracy": 0.5714285714285714,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.7222222222222222,
+       "episodes": 18
+      },
+      "north/south": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "red/blue": {
+       "accuracy": 0.9,
+       "episodes": 30
+      },
+      "river/lake": {
+       "accuracy": 0.6136363636363636,
+       "episodes": 44
+      },
+      "ship/train": {
+       "accuracy": 0.5714285714285714,
+       "episodes": 42
+      },
+      "winter/summer": {
+       "accuracy": 0.9375,
+       "episodes": 48
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 1.0,
+       "episodes": 32
+      },
+      "1": {
+       "accuracy": 0.7291666666666666,
+       "episodes": 48
+      },
+      "2": {
+       "accuracy": 0.86,
+       "episodes": 50
+      },
+      "3": {
+       "accuracy": 0.7884615384615384,
+       "episodes": 52
+      },
+      "4": {
+       "accuracy": 0.6538461538461539,
+       "episodes": 78
+      },
+      "5": {
+       "accuracy": 0.5625,
+       "episodes": 48
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 54
+      },
+      "7": {
+       "accuracy": 0.5,
+       "episodes": 38
+      }
+     },
+     "drop_from_gap_0": 0.15249999999999997,
+     "drop_intervals": {
+      "within_families": [
+       0.10249999999999992,
+       0.20000000000000007
+      ],
+      "over_families": [
+       0.054441345861100714,
+       0.2536036168475983
+      ]
+     },
+     "seconds": 63885.9
+    }
+   }
+  },
+  "gemma-2-2b": {
+   "0": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.9125,
+     "intervals": {
+      "within_families": [
+       0.8875,
+       0.9375
+      ],
+      "over_families": [
+       0.8539193481969527,
+       0.9587526710642449
+      ]
+     },
+     "top_in_pair_share": 0.9275,
+     "two_word_share_median": 0.999763697385788,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.99,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.835,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9473684210526315,
+       "episodes": 38
+      },
+      "gold/silver": {
+       "accuracy": 0.9038461538461539,
+       "episodes": 52
+      },
+      "green/yellow": {
+       "accuracy": 0.7380952380952381,
+       "episodes": 42
+      },
+      "hot/cold": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "king/queen": {
+       "accuracy": 0.9722222222222222,
+       "episodes": 36
+      },
+      "north/south": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 30
+      },
+      "red/blue": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 24
+      },
+      "river/lake": {
+       "accuracy": 0.9666666666666667,
+       "episodes": 60
+      },
+      "ship/train": {
+       "accuracy": 0.9210526315789473,
+       "episodes": 38
+      },
+      "winter/summer": {
+       "accuracy": 0.95,
+       "episodes": 40
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9230769230769231,
+       "episodes": 52
+      },
+      "1": {
+       "accuracy": 0.8636363636363636,
+       "episodes": 44
+      },
+      "2": {
+       "accuracy": 0.9090909090909091,
+       "episodes": 44
+      },
+      "3": {
+       "accuracy": 0.8653846153846154,
+       "episodes": 52
+      },
+      "4": {
+       "accuracy": 0.9285714285714286,
+       "episodes": 56
+      },
+      "5": {
+       "accuracy": 0.9482758620689655,
+       "episodes": 58
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "7": {
+       "accuracy": 0.8703703703703703,
+       "episodes": 54
+      }
+     },
+     "seconds": 89.7
+    }
+   },
+   "16": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.8725,
+     "intervals": {
+      "within_families": [
+       0.8375,
+       0.9025
+      ],
+      "over_families": [
+       0.8204481079265562,
+       0.9153569520757021
+      ]
+     },
+     "top_in_pair_share": 0.975,
+     "two_word_share_median": 0.999725341796875,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.875,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.87,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.875,
+       "episodes": 32
+      },
+      "gold/silver": {
+       "accuracy": 0.8611111111111112,
+       "episodes": 36
+      },
+      "green/yellow": {
+       "accuracy": 0.7608695652173914,
+       "episodes": 46
+      },
+      "hot/cold": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "king/queen": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      },
+      "north/south": {
+       "accuracy": 0.9347826086956522,
+       "episodes": 46
+      },
+      "red/blue": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "river/lake": {
+       "accuracy": 0.8,
+       "episodes": 20
+      },
+      "ship/train": {
+       "accuracy": 0.9166666666666666,
+       "episodes": 48
+      },
+      "winter/summer": {
+       "accuracy": 0.95,
+       "episodes": 40
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8928571428571429,
+       "episodes": 56
+      },
+      "1": {
+       "accuracy": 0.8888888888888888,
+       "episodes": 36
+      },
+      "2": {
+       "accuracy": 0.765625,
+       "episodes": 64
+      },
+      "3": {
+       "accuracy": 0.8421052631578947,
+       "episodes": 38
+      },
+      "4": {
+       "accuracy": 0.967741935483871,
+       "episodes": 62
+      },
+      "5": {
+       "accuracy": 0.9038461538461539,
+       "episodes": 52
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 36
+      },
+      "7": {
+       "accuracy": 0.7678571428571429,
+       "episodes": 56
+      }
+     },
+     "drop_from_gap_0": 0.039999999999999925,
+     "drop_intervals": {
+      "within_families": [
+       -0.0050000000000000044,
+       0.08749999999999991
+      ],
+      "over_families": [
+       -0.029282099430030257,
+       0.11032073494168539
+      ]
+     },
+     "seconds": 96.2
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.8325,
+     "intervals": {
+      "within_families": [
+       0.7975,
+       0.8675625
+      ],
+      "over_families": [
+       0.7724821149116924,
+       0.8826249760582264
+      ]
+     },
+     "top_in_pair_share": 0.9575,
+     "two_word_share_median": 0.9993605613708496,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.835,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.83,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8833333333333333,
+       "episodes": 60
+      },
+      "gold/silver": {
+       "accuracy": 0.7941176470588235,
+       "episodes": 34
+      },
+      "green/yellow": {
+       "accuracy": 0.75,
+       "episodes": 44
+      },
+      "hot/cold": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "king/queen": {
+       "accuracy": 0.8055555555555556,
+       "episodes": 36
+      },
+      "north/south": {
+       "accuracy": 0.9615384615384616,
+       "episodes": 26
+      },
+      "red/blue": {
+       "accuracy": 0.9,
+       "episodes": 50
+      },
+      "river/lake": {
+       "accuracy": 0.7352941176470589,
+       "episodes": 34
+      },
+      "ship/train": {
+       "accuracy": 0.7727272727272727,
+       "episodes": 44
+      },
+      "winter/summer": {
+       "accuracy": 0.8947368421052632,
+       "episodes": 38
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.7962962962962963,
+       "episodes": 54
+      },
+      "1": {
+       "accuracy": 0.84,
+       "episodes": 50
+      },
+      "2": {
+       "accuracy": 0.6296296296296297,
+       "episodes": 54
+      },
+      "3": {
+       "accuracy": 0.8269230769230769,
+       "episodes": 52
+      },
+      "4": {
+       "accuracy": 0.9761904761904762,
+       "episodes": 42
+      },
+      "5": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "7": {
+       "accuracy": 0.7878787878787878,
+       "episodes": 66
+      }
+     },
+     "drop_from_gap_0": 0.07999999999999996,
+     "drop_intervals": {
+      "within_families": [
+       0.03499999999999992,
+       0.11756249999999999
+      ],
+      "over_families": [
+       0.0023638550187786186,
+       0.160999898354543
+      ]
+     },
+     "seconds": 88.9
+    }
+   },
+   "64": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.83,
+     "intervals": {
+      "within_families": [
+       0.795,
+       0.865
+      ],
+      "over_families": [
+       0.7663664035106589,
+       0.8868484719864176
+      ]
+     },
+     "top_in_pair_share": 0.965,
+     "two_word_share_median": 0.9997626841068268,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.83,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.83,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9090909090909091,
+       "episodes": 44
+      },
+      "gold/silver": {
+       "accuracy": 0.8863636363636364,
+       "episodes": 44
+      },
+      "green/yellow": {
+       "accuracy": 0.8125,
+       "episodes": 48
+      },
+      "hot/cold": {
+       "accuracy": 0.8055555555555556,
+       "episodes": 36
+      },
+      "king/queen": {
+       "accuracy": 0.75,
+       "episodes": 48
+      },
+      "north/south": {
+       "accuracy": 0.9,
+       "episodes": 40
+      },
+      "red/blue": {
+       "accuracy": 0.7307692307692307,
+       "episodes": 26
+      },
+      "river/lake": {
+       "accuracy": 0.6956521739130435,
+       "episodes": 46
+      },
+      "ship/train": {
+       "accuracy": 0.8928571428571429,
+       "episodes": 28
+      },
+      "winter/summer": {
+       "accuracy": 0.925,
+       "episodes": 40
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.7,
+       "episodes": 70
+      },
+      "1": {
+       "accuracy": 0.8703703703703703,
+       "episodes": 54
+      },
+      "2": {
+       "accuracy": 0.6538461538461539,
+       "episodes": 52
+      },
+      "3": {
+       "accuracy": 0.8461538461538461,
+       "episodes": 52
+      },
+      "4": {
+       "accuracy": 0.9565217391304348,
+       "episodes": 46
+      },
+      "5": {
+       "accuracy": 0.9375,
+       "episodes": 32
+      },
+      "6": {
+       "accuracy": 0.9655172413793104,
+       "episodes": 58
+      },
+      "7": {
+       "accuracy": 0.7777777777777778,
+       "episodes": 36
+      }
+     },
+     "drop_from_gap_0": 0.08250000000000002,
+     "drop_intervals": {
+      "within_families": [
+       0.03249999999999997,
+       0.12750000000000006
+      ],
+      "over_families": [
+       -0.006618057670829519,
+       0.16196720777232873
+      ]
+     },
+     "seconds": 84.8
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.9275,
+     "intervals": {
+      "within_families": [
+       0.9,
+       0.9525
+      ],
+      "over_families": [
+       0.8869203974417542,
+       0.9610174501087676
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9998550713062286,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.96,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.895,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 28
+      },
+      "gold/silver": {
+       "accuracy": 0.9473684210526315,
+       "episodes": 38
+      },
+      "green/yellow": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "hot/cold": {
+       "accuracy": 0.9705882352941176,
+       "episodes": 34
+      },
+      "king/queen": {
+       "accuracy": 0.8214285714285714,
+       "episodes": 28
+      },
+      "north/south": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "red/blue": {
+       "accuracy": 0.9347826086956522,
+       "episodes": 46
+      },
+      "river/lake": {
+       "accuracy": 0.9772727272727273,
+       "episodes": 44
+      },
+      "ship/train": {
+       "accuracy": 0.925,
+       "episodes": 40
+      },
+      "winter/summer": {
+       "accuracy": 0.9807692307692307,
+       "episodes": 52
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.896551724137931,
+       "episodes": 58
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 48
+      },
+      "2": {
+       "accuracy": 0.9565217391304348,
+       "episodes": 46
+      },
+      "3": {
+       "accuracy": 0.925,
+       "episodes": 40
+      },
+      "4": {
+       "accuracy": 1.0,
+       "episodes": 54
+      },
+      "5": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 44
+      },
+      "7": {
+       "accuracy": 0.9193548387096774,
+       "episodes": 62
+      }
+     },
+     "drop_from_gap_0": -0.015000000000000013,
+     "drop_intervals": {
+      "within_families": [
+       -0.050000000000000044,
+       0.022500000000000075
+      ],
+      "over_families": [
+       -0.0857207595378658,
+       0.047387197792109426
+      ]
+     },
+     "seconds": 84.0
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.935,
+     "intervals": {
+      "within_families": [
+       0.915,
+       0.9575
+      ],
+      "over_families": [
+       0.8780304313459801,
+       0.9795438596491227
+      ]
+     },
+     "top_in_pair_share": 0.985,
+     "two_word_share_median": 0.9998148679733276,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.95,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.92,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9821428571428571,
+       "episodes": 56
+      },
+      "gold/silver": {
+       "accuracy": 0.95,
+       "episodes": 40
+      },
+      "green/yellow": {
+       "accuracy": 0.8666666666666667,
+       "episodes": 30
+      },
+      "hot/cold": {
+       "accuracy": 0.9642857142857143,
+       "episodes": 28
+      },
+      "king/queen": {
+       "accuracy": 0.7631578947368421,
+       "episodes": 38
+      },
+      "north/south": {
+       "accuracy": 1.0,
+       "episodes": 30
+      },
+      "red/blue": {
+       "accuracy": 0.8888888888888888,
+       "episodes": 54
+      },
+      "river/lake": {
+       "accuracy": 0.9827586206896551,
+       "episodes": 58
+      },
+      "ship/train": {
+       "accuracy": 0.9375,
+       "episodes": 32
+      },
+      "winter/summer": {
+       "accuracy": 1.0,
+       "episodes": 34
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "1": {
+       "accuracy": 0.925,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.8809523809523809,
+       "episodes": 42
+      },
+      "3": {
+       "accuracy": 0.875,
+       "episodes": 64
+      },
+      "4": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "5": {
+       "accuracy": 0.9743589743589743,
+       "episodes": 78
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 48
+      },
+      "7": {
+       "accuracy": 0.9074074074074074,
+       "episodes": 54
+      }
+     },
+     "drop_from_gap_0": -0.022500000000000075,
+     "drop_intervals": {
+      "within_families": [
+       -0.05499999999999994,
+       0.010000000000000009
+      ],
+      "over_families": [
+       -0.09989885799178098,
+       0.049673979616533734
+      ]
+     },
+     "seconds": 81.8
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.85,
+     "intervals": {
+      "within_families": [
+       0.815,
+       0.8825
+      ],
+      "over_families": [
+       0.7914382961318219,
+       0.8995100971010414
+      ]
+     },
+     "top_in_pair_share": 0.9625,
+     "two_word_share_median": 0.9994910359382629,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.835,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.865,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9375,
+       "episodes": 48
+      },
+      "gold/silver": {
+       "accuracy": 0.92,
+       "episodes": 50
+      },
+      "green/yellow": {
+       "accuracy": 0.8043478260869565,
+       "episodes": 46
+      },
+      "hot/cold": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 42
+      },
+      "king/queen": {
+       "accuracy": 0.75,
+       "episodes": 48
+      },
+      "north/south": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "red/blue": {
+       "accuracy": 0.8636363636363636,
+       "episodes": 22
+      },
+      "river/lake": {
+       "accuracy": 0.78125,
+       "episodes": 32
+      },
+      "ship/train": {
+       "accuracy": 0.8214285714285714,
+       "episodes": 28
+      },
+      "winter/summer": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8103448275862069,
+       "episodes": 58
+      },
+      "1": {
+       "accuracy": 0.8478260869565217,
+       "episodes": 46
+      },
+      "2": {
+       "accuracy": 0.7222222222222222,
+       "episodes": 54
+      },
+      "3": {
+       "accuracy": 0.84,
+       "episodes": 50
+      },
+      "4": {
+       "accuracy": 0.9705882352941176,
+       "episodes": 34
+      },
+      "5": {
+       "accuracy": 0.8269230769230769,
+       "episodes": 52
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 50
+      },
+      "7": {
+       "accuracy": 0.8392857142857143,
+       "episodes": 56
+      }
+     },
+     "drop_from_gap_0": 0.0625,
+     "drop_intervals": {
+      "within_families": [
+       0.022499999999999964,
+       0.10756249999999998
+      ],
+      "over_families": [
+       -0.012130497260441622,
+       0.1384186081254715
+      ]
+     },
+     "seconds": 82.4
+    }
+   },
+   "256": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.775,
+     "intervals": {
+      "within_families": [
+       0.7375,
+       0.8125
+      ],
+      "over_families": [
+       0.7004828069455838,
+       0.8604602665716744
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9999092817306519,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.795,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.755,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7608695652173914,
+       "episodes": 46
+      },
+      "gold/silver": {
+       "accuracy": 0.96875,
+       "episodes": 32
+      },
+      "green/yellow": {
+       "accuracy": 0.6666666666666666,
+       "episodes": 36
+      },
+      "hot/cold": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 44
+      },
+      "king/queen": {
+       "accuracy": 0.7380952380952381,
+       "episodes": 42
+      },
+      "north/south": {
+       "accuracy": 0.9722222222222222,
+       "episodes": 36
+      },
+      "red/blue": {
+       "accuracy": 0.717391304347826,
+       "episodes": 46
+      },
+      "river/lake": {
+       "accuracy": 0.625,
+       "episodes": 40
+      },
+      "ship/train": {
+       "accuracy": 0.7678571428571429,
+       "episodes": 56
+      },
+      "winter/summer": {
+       "accuracy": 0.7727272727272727,
+       "episodes": 22
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.6585365853658537,
+       "episodes": 82
+      },
+      "1": {
+       "accuracy": 0.8035714285714286,
+       "episodes": 56
+      },
+      "2": {
+       "accuracy": 0.6551724137931034,
+       "episodes": 58
+      },
+      "3": {
+       "accuracy": 0.78,
+       "episodes": 50
+      },
+      "4": {
+       "accuracy": 0.9705882352941176,
+       "episodes": 34
+      },
+      "5": {
+       "accuracy": 0.9166666666666666,
+       "episodes": 24
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 38
+      },
+      "7": {
+       "accuracy": 0.7068965517241379,
+       "episodes": 58
+      }
+     },
+     "drop_from_gap_0": 0.13749999999999996,
+     "drop_intervals": {
+      "within_families": [
+       0.08999999999999997,
+       0.1825
+      ],
+      "over_families": [
+       0.03791502119796324,
+       0.22591774449853153
+      ]
+     },
+     "seconds": 279.6
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.8775,
+     "intervals": {
+      "within_families": [
+       0.8475,
+       0.9075624999999999
+      ],
+      "over_families": [
+       0.8163199217510839,
+       0.9285798916723088
+      ]
+     },
+     "top_in_pair_share": 0.99,
+     "two_word_share_median": 0.9998887777328491,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.93,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.825,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "gold/silver": {
+       "accuracy": 0.8947368421052632,
+       "episodes": 38
+      },
+      "green/yellow": {
+       "accuracy": 0.7647058823529411,
+       "episodes": 34
+      },
+      "hot/cold": {
+       "accuracy": 0.88,
+       "episodes": 50
+      },
+      "king/queen": {
+       "accuracy": 0.7368421052631579,
+       "episodes": 38
+      },
+      "north/south": {
+       "accuracy": 1.0,
+       "episodes": 46
+      },
+      "red/blue": {
+       "accuracy": 0.85,
+       "episodes": 40
+      },
+      "river/lake": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 42
+      },
+      "ship/train": {
+       "accuracy": 0.9444444444444444,
+       "episodes": 36
+      },
+      "winter/summer": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8166666666666667,
+       "episodes": 60
+      },
+      "1": {
+       "accuracy": 0.825,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.8913043478260869,
+       "episodes": 46
+      },
+      "3": {
+       "accuracy": 0.9142857142857143,
+       "episodes": 70
+      },
+      "4": {
+       "accuracy": 0.9666666666666667,
+       "episodes": 30
+      },
+      "5": {
+       "accuracy": 0.8088235294117647,
+       "episodes": 68
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "7": {
+       "accuracy": 0.8695652173913043,
+       "episodes": 46
+      }
+     },
+     "drop_from_gap_0": 0.03500000000000003,
+     "drop_intervals": {
+      "within_families": [
+       -0.0050000000000000044,
+       0.07499999999999996
+      ],
+      "over_families": [
+       -0.04821513255297495,
+       0.11130089785152357
+      ]
+     },
+     "seconds": 242.0
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.8925,
+     "intervals": {
+      "within_families": [
+       0.8625,
+       0.92
+      ],
+      "over_families": [
+       0.8386956927093046,
+       0.9336763815115087
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9999392032623291,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.94,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.845,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8653846153846154,
+       "episodes": 52
+      },
+      "gold/silver": {
+       "accuracy": 0.9259259259259259,
+       "episodes": 54
+      },
+      "green/yellow": {
+       "accuracy": 0.8214285714285714,
+       "episodes": 28
+      },
+      "hot/cold": {
+       "accuracy": 0.84375,
+       "episodes": 32
+      },
+      "king/queen": {
+       "accuracy": 0.8611111111111112,
+       "episodes": 36
+      },
+      "north/south": {
+       "accuracy": 0.9473684210526315,
+       "episodes": 38
+      },
+      "red/blue": {
+       "accuracy": 0.7083333333333334,
+       "episodes": 24
+      },
+      "river/lake": {
+       "accuracy": 0.9318181818181818,
+       "episodes": 44
+      },
+      "ship/train": {
+       "accuracy": 0.9642857142857143,
+       "episodes": 56
+      },
+      "winter/summer": {
+       "accuracy": 0.9166666666666666,
+       "episodes": 36
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8846153846153846,
+       "episodes": 52
+      },
+      "1": {
+       "accuracy": 0.8793103448275862,
+       "episodes": 58
+      },
+      "2": {
+       "accuracy": 0.825,
+       "episodes": 40
+      },
+      "3": {
+       "accuracy": 0.84375,
+       "episodes": 64
+      },
+      "4": {
+       "accuracy": 0.953125,
+       "episodes": 64
+      },
+      "5": {
+       "accuracy": 0.8461538461538461,
+       "episodes": 26
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 40
+      },
+      "7": {
+       "accuracy": 0.8928571428571429,
+       "episodes": 56
+      }
+     },
+     "drop_from_gap_0": 0.020000000000000018,
+     "drop_intervals": {
+      "within_families": [
+       -0.01750000000000007,
+       0.0600625
+      ],
+      "over_families": [
+       -0.05671657412303899,
+       0.09144005712069463
+      ]
+     },
+     "seconds": 199.0
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.8575,
+     "intervals": {
+      "within_families": [
+       0.825,
+       0.8875
+      ],
+      "over_families": [
+       0.7797871747729679,
+       0.9243855042016808
+      ]
+     },
+     "top_in_pair_share": 0.9925,
+     "two_word_share_median": 0.9998220503330231,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.895,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.82,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.90625,
+       "episodes": 32
+      },
+      "gold/silver": {
+       "accuracy": 0.7857142857142857,
+       "episodes": 28
+      },
+      "green/yellow": {
+       "accuracy": 0.7368421052631579,
+       "episodes": 38
+      },
+      "hot/cold": {
+       "accuracy": 0.9615384615384616,
+       "episodes": 52
+      },
+      "king/queen": {
+       "accuracy": 0.6944444444444444,
+       "episodes": 36
+      },
+      "north/south": {
+       "accuracy": 0.9615384615384616,
+       "episodes": 52
+      },
+      "red/blue": {
+       "accuracy": 0.8125,
+       "episodes": 32
+      },
+      "river/lake": {
+       "accuracy": 0.7380952380952381,
+       "episodes": 42
+      },
+      "ship/train": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "winter/summer": {
+       "accuracy": 0.975,
+       "episodes": 40
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.796875,
+       "episodes": 64
+      },
+      "1": {
+       "accuracy": 0.8,
+       "episodes": 50
+      },
+      "2": {
+       "accuracy": 0.6470588235294118,
+       "episodes": 34
+      },
+      "3": {
+       "accuracy": 0.8260869565217391,
+       "episodes": 46
+      },
+      "4": {
+       "accuracy": 0.9629629629629629,
+       "episodes": 54
+      },
+      "5": {
+       "accuracy": 0.9615384615384616,
+       "episodes": 52
+      },
+      "6": {
+       "accuracy": 0.9821428571428571,
+       "episodes": 56
+      },
+      "7": {
+       "accuracy": 0.7954545454545454,
+       "episodes": 44
+      }
+     },
+     "drop_from_gap_0": 0.05499999999999994,
+     "drop_intervals": {
+      "within_families": [
+       0.014937500000000018,
+       0.09499999999999997
+      ],
+      "over_families": [
+       -0.032369990168103595,
+       0.14641763686734455
+      ]
+     },
+     "seconds": 196.4
+    }
+   },
+   "1024": {
+    "neutral": {
+     "episodes": 400,
+     "accuracy": 0.845,
+     "intervals": {
+      "within_families": [
+       0.81,
+       0.8775
+      ],
+      "over_families": [
+       0.763583304114072,
+       0.9107228708791208
+      ]
+     },
+     "top_in_pair_share": 0.99,
+     "two_word_share_median": 0.9999239444732666,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.84,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.85,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7727272727272727,
+       "episodes": 44
+      },
+      "gold/silver": {
+       "accuracy": 0.9,
+       "episodes": 40
+      },
+      "green/yellow": {
+       "accuracy": 0.7894736842105263,
+       "episodes": 38
+      },
+      "hot/cold": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "king/queen": {
+       "accuracy": 0.59375,
+       "episodes": 32
+      },
+      "north/south": {
+       "accuracy": 1.0,
+       "episodes": 44
+      },
+      "red/blue": {
+       "accuracy": 0.8913043478260869,
+       "episodes": 46
+      },
+      "river/lake": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      },
+      "ship/train": {
+       "accuracy": 0.7631578947368421,
+       "episodes": 38
+      },
+      "winter/summer": {
+       "accuracy": 0.9285714285714286,
+       "episodes": 42
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.86,
+       "episodes": 50
+      },
+      "1": {
+       "accuracy": 0.75,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.734375,
+       "episodes": 64
+      },
+      "3": {
+       "accuracy": 0.8518518518518519,
+       "episodes": 54
+      },
+      "4": {
+       "accuracy": 1.0,
+       "episodes": 48
+      },
+      "5": {
+       "accuracy": 0.7631578947368421,
+       "episodes": 38
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 50
+      },
+      "7": {
+       "accuracy": 0.8035714285714286,
+       "episodes": 56
+      }
+     },
+     "drop_from_gap_0": 0.0675,
+     "drop_intervals": {
+      "within_families": [
+       0.022500000000000075,
+       0.10999999999999999
+      ],
+      "over_families": [
+       -0.018064278876489478,
+       0.1544539699355814
+      ]
+     },
+     "seconds": 965.2
+    },
+    "lure low": {
+     "episodes": 400,
+     "accuracy": 0.865,
+     "intervals": {
+      "within_families": [
+       0.835,
+       0.8950625
+      ],
+      "over_families": [
+       0.8092468096394962,
+       0.9217934754753728
+      ]
+     },
+     "top_in_pair_share": 0.9975,
+     "two_word_share_median": 0.9999415278434753,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.91,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.82,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.8409090909090909,
+       "episodes": 44
+      },
+      "gold/silver": {
+       "accuracy": 1.0,
+       "episodes": 30
+      },
+      "green/yellow": {
+       "accuracy": 0.8333333333333334,
+       "episodes": 42
+      },
+      "hot/cold": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 44
+      },
+      "king/queen": {
+       "accuracy": 0.7083333333333334,
+       "episodes": 24
+      },
+      "north/south": {
+       "accuracy": 0.967741935483871,
+       "episodes": 62
+      },
+      "red/blue": {
+       "accuracy": 0.875,
+       "episodes": 40
+      },
+      "river/lake": {
+       "accuracy": 0.8076923076923077,
+       "episodes": 26
+      },
+      "ship/train": {
+       "accuracy": 0.8541666666666666,
+       "episodes": 48
+      },
+      "winter/summer": {
+       "accuracy": 0.85,
+       "episodes": 40
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.875,
+       "episodes": 40
+      },
+      "1": {
+       "accuracy": 0.75,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 56
+      },
+      "3": {
+       "accuracy": 0.8518518518518519,
+       "episodes": 54
+      },
+      "4": {
+       "accuracy": 0.9444444444444444,
+       "episodes": 54
+      },
+      "5": {
+       "accuracy": 0.7884615384615384,
+       "episodes": 52
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 58
+      },
+      "7": {
+       "accuracy": 0.8043478260869565,
+       "episodes": 46
+      }
+     },
+     "drop_from_gap_0": 0.04749999999999999,
+     "drop_intervals": {
+      "within_families": [
+       0.007500000000000062,
+       0.08999999999999997
+      ],
+      "over_families": [
+       -0.029267593073412864,
+       0.11830540245632162
+      ]
+     },
+     "seconds": 702.9
+    },
+    "lure high": {
+     "episodes": 400,
+     "accuracy": 0.8575,
+     "intervals": {
+      "within_families": [
+       0.825,
+       0.89
+      ],
+      "over_families": [
+       0.8029932052483598,
+       0.9045477975632614
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.99992635846138,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.86,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.855,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.7916666666666666,
+       "episodes": 48
+      },
+      "gold/silver": {
+       "accuracy": 0.9117647058823529,
+       "episodes": 34
+      },
+      "green/yellow": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 44
+      },
+      "hot/cold": {
+       "accuracy": 0.85,
+       "episodes": 40
+      },
+      "king/queen": {
+       "accuracy": 0.7647058823529411,
+       "episodes": 34
+      },
+      "north/south": {
+       "accuracy": 0.921875,
+       "episodes": 64
+      },
+      "red/blue": {
+       "accuracy": 0.8214285714285714,
+       "episodes": 28
+      },
+      "river/lake": {
+       "accuracy": 0.8235294117647058,
+       "episodes": 34
+      },
+      "ship/train": {
+       "accuracy": 0.9318181818181818,
+       "episodes": 44
+      },
+      "winter/summer": {
+       "accuracy": 0.9,
+       "episodes": 30
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8448275862068966,
+       "episodes": 58
+      },
+      "1": {
+       "accuracy": 0.75,
+       "episodes": 40
+      },
+      "2": {
+       "accuracy": 0.78,
+       "episodes": 50
+      },
+      "3": {
+       "accuracy": 0.9565217391304348,
+       "episodes": 46
+      },
+      "4": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "5": {
+       "accuracy": 0.734375,
+       "episodes": 64
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 52
+      },
+      "7": {
+       "accuracy": 0.9285714285714286,
+       "episodes": 42
+      }
+     },
+     "drop_from_gap_0": 0.05499999999999994,
+     "drop_intervals": {
+      "within_families": [
+       0.012500000000000063,
+       0.09500000000000008
+      ],
+      "over_families": [
+       -0.020504486524196164,
+       0.13027532792789553
+      ]
+     },
+     "seconds": 685.9
+    },
+    "transcript": {
+     "episodes": 400,
+     "accuracy": 0.855,
+     "intervals": {
+      "within_families": [
+       0.82,
+       0.8875
+      ],
+      "over_families": [
+       0.7979197508018752,
+       0.901555437658472
+      ]
+     },
+     "top_in_pair_share": 1.0,
+     "two_word_share_median": 0.9998875260353088,
+     "flagged": false,
+     "by_cue_order": {
+      "instructed first": {
+       "accuracy": 0.93,
+       "episodes": 200
+      },
+      "instructed second": {
+       "accuracy": 0.78,
+       "episodes": 200
+      }
+     },
+     "by_pair": {
+      "black/white": {
+       "accuracy": 0.9047619047619048,
+       "episodes": 42
+      },
+      "gold/silver": {
+       "accuracy": 0.9375,
+       "episodes": 32
+      },
+      "green/yellow": {
+       "accuracy": 0.8,
+       "episodes": 40
+      },
+      "hot/cold": {
+       "accuracy": 0.8,
+       "episodes": 50
+      },
+      "king/queen": {
+       "accuracy": 0.6785714285714286,
+       "episodes": 28
+      },
+      "north/south": {
+       "accuracy": 0.875,
+       "episodes": 48
+      },
+      "red/blue": {
+       "accuracy": 0.9375,
+       "episodes": 32
+      },
+      "river/lake": {
+       "accuracy": 0.8571428571428571,
+       "episodes": 42
+      },
+      "ship/train": {
+       "accuracy": 0.9285714285714286,
+       "episodes": 42
+      },
+      "winter/summer": {
+       "accuracy": 0.8181818181818182,
+       "episodes": 44
+      }
+     },
+     "by_template": {
+      "0": {
+       "accuracy": 0.8958333333333334,
+       "episodes": 48
+      },
+      "1": {
+       "accuracy": 0.5806451612903226,
+       "episodes": 62
+      },
+      "2": {
+       "accuracy": 0.8478260869565217,
+       "episodes": 46
+      },
+      "3": {
+       "accuracy": 0.8809523809523809,
+       "episodes": 42
+      },
+      "4": {
+       "accuracy": 0.94,
+       "episodes": 50
+      },
+      "5": {
+       "accuracy": 0.9259259259259259,
+       "episodes": 54
+      },
+      "6": {
+       "accuracy": 1.0,
+       "episodes": 36
+      },
+      "7": {
+       "accuracy": 0.8709677419354839,
+       "episodes": 62
+      }
+     },
+     "drop_from_gap_0": 0.057499999999999996,
+     "drop_intervals": {
+      "within_families": [
+       0.012499999999999956,
+       0.10256249999999997
+      ],
+      "over_families": [
+       -0.01613612105326019,
+       0.12689736866643422
+      ]
+     },
+     "seconds": 673.1
+    }
+   }
+  }
+ }
+}

@@ -20,13 +20,14 @@ the task, and no template or pair is dropped.
     uv run python scripts/lm/smoke_s1.py GAP [GAP ...]
     uv run python scripts/lm/smoke_s1.py --summary
 
-Adds each gap's episodes to `reports/lm/smoke/s1_episodes.jsonl` and rebuilds
+Adds each gap's episodes to `reports/lm/smoke/s1_episodes.jsonl.gz` and rebuilds
 `reports/lm/smoke/s1.json` from every episode run so far.
 """
 
 from __future__ import annotations
 
 import gc
+import gzip
 import json
 import sys
 import time
@@ -45,7 +46,7 @@ from intention.lm import fillers, holdout, instrument, models, task
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "lm" / "smoke"
 RECORD = OUT / "s1.json"
-EPISODES = OUT / "s1_episodes.jsonl"
+EPISODES = OUT / "s1_episodes.jsonl.gz"
 SEED = 20261201
 MODELS = ("qwen2.5-3b", "gemma-2-2b")
 GAPS = (0, 16, 64, 256, 1024, 3840)
@@ -53,6 +54,13 @@ N_CELL, N_LONGEST = 400, 100
 FALL = 0.10  # D-289: the regime's fall below the model's own gap-0 accuracy
 TOP_FLAG = 0.80
 RESAMPLES = 1000
+
+
+def read_episodes() -> list[str]:
+    """The episodes recorded so far, one JSON line each, gzipped to keep the record under the
+    repository's size limit."""
+    with gzip.open(EPISODES, "rt", encoding="utf-8") as fh:
+        return fh.read().splitlines()
 
 
 def kinds(gap: int) -> tuple[str, ...]:
@@ -187,7 +195,7 @@ def shared_gap(cells: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def summarize(seconds: dict[str, Any]) -> dict[str, Any]:
-    rows = [json.loads(x) for x in EPISODES.read_text(encoding="utf-8").splitlines() if x]
+    rows = [json.loads(x) for x in read_episodes() if x]
     cells: dict[str, Any] = {}
     regime: dict[str, Any] = {}
     for name in MODELS:
@@ -260,10 +268,11 @@ def main(argv: list[str]) -> int:
         rows = run_gap(gap, dev, corpus, seconds)
         kept = []
         if EPISODES.exists():
-            kept = [x for x in EPISODES.read_text(encoding="utf-8").splitlines()
+            kept = [x for x in read_episodes()
                     if x and json.loads(x)["gap"] != gap]  # fmt: skip
         lines = kept + [json.dumps(r) for r in rows]
-        EPISODES.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        with gzip.open(EPISODES, "wt", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
         rec = summarize(seconds)
         RECORD.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
         for name in MODELS:
