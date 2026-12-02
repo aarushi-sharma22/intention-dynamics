@@ -349,3 +349,30 @@ Set by the implementer before the gate reran, for Aarushi's reading:
   at least one layer, reported with the ratio to the control twin and the decoder beside it.
 - The gate reruns on new episodes, seed 20261207, by `scripts/lm/smoke_gate2.py`, the first gate's
   script and record kept as they ran.
+
+## Amendment, 2 December 2026, the gate's third pass (D-297)
+
+By Aarushi's rulings after the rerun, instrument development on development data. S2 stays a pilot.
+
+- The decoder uses a single split, each pair's axis fitted on one half of its templates and read
+  only on the other, and the estimator is chosen again under it.
+- Every null is calibrated on the saved arrays with random labels and no plant, at least 100 draws,
+  before any check is read, and passes when the 95% interval of its family-wise false-alarm rate
+  includes 5% with an upper end below 10%.
+- Check 5 passes when the planted cell is found by the decoder-free measure and the decoder and the
+  placebo stays below its reference. Extra cells are reported and do not fail it.
+- A decoder that fails calibration is dropped, and S2 reads the decoder-free measure alone.
+
+Set by the implementer before the calibration ran, for Aarushi's reading:
+
+- The training half is the first of each pair's two template halves as the seeded split gives them.
+- Random labels draw one member of each twin pair at random as the first class. The interval is
+  Clopper and Pearson's 95% interval on the count of draws with any family-wise false alarm.
+- The family-wise tests: the decoder-free measure and the decoder's d prime by the standardised max
+  statistic over cells under within-twin flips. The random-direction comparison and the placebo are
+  made family-wise by comparing a cell's absolute d prime with the 95th percentile, over 200 draws,
+  of the largest absolute d prime of random unit directions across all cells, one direction per pair
+  and cell in each draw.
+- In check 5, found by the decoder-free measure means significant at the planted cell by its max
+  statistic, and found by the decoder means the axis's absolute d prime exceeds that family-wise
+  random reference.
