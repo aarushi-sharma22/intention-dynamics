@@ -225,3 +225,16 @@ By Aarushi's ruling after gap 16 was read and before gap 64's results, amending 
   regime under D-289 is recorded and not used, since a 16-token gap leaves no room for S3 and the two
   models are read at one gap.
 - The cue-order bias is reported by gap.
+
+## Amendment, 2 December 2026, S1 accepted (D-292)
+
+By Aarushi's ruling after S1's curve to 1,024 was read.
+
+- The shared gap stays at 256, with 1,024 beside it.
+- The S1 report adds the errors by direction at each gap and filler, the shares going to the
+  first-mentioned and the second-mentioned word with intervals over word pairs, and the drop from
+  gap 0 for episodes where the instructed word came first and where it came second. A shift of
+  errors towards the first-mentioned word with the gap is reported as an observation only.
+- The neutral filler's dip at 1,024 is reported as variation within wide intervals.
+- The design-change list proposes the number of word pairs that would bring the family-level
+  intervals under 8 points, estimated from S1's between-pair variance.
