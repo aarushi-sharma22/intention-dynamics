@@ -309,3 +309,36 @@ Set by the implementer before the gate ran, for Aarushi's reading:
   planted at the middle layer in the band 64 to 256 is significant there by the max statistic over
   all cells and in no other cell, with the placebo and the random direction not significant there,
   and it is reported with the smallest planted size found.
+
+## Amendment, 2 December 2026, the gate's rulings (D-296)
+
+By Aarushi's rulings after the gate failed check 5, twin scoring letting any direction that overlaps
+the planted vector detect it.
+
+- S2's primary measure is decoder-free: the ratio of the twin difference's norm to the control
+  twin's at each band and layer, and the mean twin-difference vector's norm against its within-twin
+  permutation null.
+- The decoder is secondary, scored by d prime on held-out twin pairs within pair and tested against
+  the absolute d prime of 200 random unit directions in the cell. Twin-scored accuracy is reported
+  and decides nothing.
+- The placebo is built on twin-pair averages with an irrelevant attribute as its label and read
+  against the same reference.
+- Check 5 and the estimator's choice follow the new rule. Arrays are saved in half precision.
+
+Set by the implementer before the gate reran, for Aarushi's reading:
+
+- Each twin difference is oriented by its label, the episode instructed with the pair's first word
+  less its twin. The mean twin-difference statistic is the mean over pairs of the norm of each
+  pair's mean oriented difference, its null 2,000 sign flips, one per twin pair, and its max
+  statistic over cells is taken on the statistic standardised by each cell's null mean and spread.
+- The ratio is the median twin difference's norm over the median control difference's norm, over
+  the twin pairs that have a control, its 95% interval from 1,000 resamples of families.
+- d prime: each pair's axis is scaled to unit length, every held-out twin difference is projected on
+  its own pair's axis, and d prime is their mean over their standard deviation, pooled over pairs.
+  A random reference draws one random unit direction per pair, 200 times. The decoder's max
+  statistic over cells uses d prime under the same sign flips.
+- The placebo's attribute is the transcript's source half, its axis fitted within pair on the twin
+  pairs' averages, cross-fitted like the axis.
+- A planted size is found when, at all three planted cells, the axis's absolute d prime exceeds the
+  random reference's 95th percentile and the placebo's does not.
+- Arrays are saved as half-precision band means under `data/lm_smoke/`, outside git.
