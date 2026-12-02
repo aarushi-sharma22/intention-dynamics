@@ -342,3 +342,10 @@ Set by the implementer before the gate reran, for Aarushi's reading:
 - A planted size is found when, at all three planted cells, the axis's absolute d prime exceeds the
   random reference's 95th percentile and the placebo's does not.
 - Arrays are saved as half-precision band means under `data/lm_smoke/`, outside git.
+- Checks 1 and 2 under D-296, twin-scored accuracy no longer deciding. Check 1 passes when, at
+  the instructed word, the mean twin difference is significant by the max statistic over layers and
+  the axis's absolute d prime exceeds its random reference, in every layer. Check 2 passes when, at
+  the cue's last token, the mean twin difference is significant by the max statistic over layers in
+  at least one layer, reported with the ratio to the control twin and the decoder beside it.
+- The gate reruns on new episodes, seed 20261207, by `scripts/lm/smoke_gate2.py`, the first gate's
+  script and record kept as they ran.
