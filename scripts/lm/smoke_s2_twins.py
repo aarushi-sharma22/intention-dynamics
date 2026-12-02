@@ -18,7 +18,12 @@ layer:
 Every reading reports the smallest planted signal its decoder finds at this size, the decoder's
 twin.
 
-    uv run python scripts/lm/smoke_s2_twins.py GAP
+    uv run python scripts/lm/smoke_s2_twins.py GAP           # everything, once the gate passes
+    uv run python scripts/lm/smoke_s2_twins.py GAP --free    # the decoder-free measure alone
+
+D-297: the decoder-free measure runs without waiting for the decoder, its null first calibrated on
+the reading's own arrays with 100 draws of random labels and no plant, and the decoder's reading is
+added to the same arrays once it passes.
 
 Writes `reports/lm/smoke/s2r_<gap>.json`.
 """
@@ -109,8 +114,78 @@ def analyse(arrays: dict[str, np.ndarray], meta: dict[str, Any], est: str) -> di
             "decoders_twin": decoders_twin(arrays, meta, split, est)}  # fmt: skip
 
 
+CAL_DRAWS = 100
+
+
+def free_calibration(arrays: dict[str, np.ndarray], meta: dict[str, Any], signs: np.ndarray
+                     ) -> dict[str, Any]:  # fmt: skip
+    """D-297: the decoder-free measure's family-wise false-alarm rate over every band cell, with
+    random labels and no plant, before the real labels are read."""
+    bands = arrays["bands"]
+    n_eps = bands.shape[0]
+    raw = [decode.oriented(bands[:, b, i].astype(np.float64), np.resize([1, -1], n_eps))
+           for b in range(bands.shape[1]) for i in range(bands.shape[2])]  # fmt: skip
+    groups = list(np.asarray(meta["pairs"])[0::2])
+    hits = 0
+    for draw in range(CAL_DRAWS):
+        lab = gate.synthetic(n_eps, np.random.default_rng([SEED, 100, draw]))
+        s = np.sign(lab[0::2] - lab[1::2]).astype(float)
+        obs, null = [], []
+        for d in raw:
+            t, tn = decode.mean_difference(d * s[:, None], groups, signs)
+            obs.append(t)
+            null.append(tn)
+        _, pf = decode.standardised_family_p(np.array(obs), np.array(null))
+        hits += bool((pf < 0.05).any())
+    lo, hi = decode.clopper_pearson(hits, CAL_DRAWS)
+    return {"false_alarms": hits, "draws": CAL_DRAWS, "rate": hits / CAL_DRAWS,
+            "interval": [lo, hi], "passes": bool(lo <= 0.05 <= hi < 0.10)}  # fmt: skip
+
+
+def free_reading(arrays: dict[str, np.ndarray], meta: dict[str, Any]) -> dict[str, Any]:
+    """The decoder-free measure at every band cell, on the real labels, after its calibration."""
+    word, first = tw.labels_of(meta)
+    signs = decode.flips(len(word) // 2, np.random.default_rng([SEED, 4]), tw.PERMS)
+    cal = free_calibration(arrays, meta, signs)
+    out: dict[str, Any] = {"calibration": cal, "decoder": "pending its calibration (D-297)"}
+    if not cal["passes"]:
+        out["cells"] = None
+        return out
+    bands, cbands = arrays["bands"], arrays["control_bands"]
+    everyone = ["all"] * (len(word) // 2)
+    cells, tobs, tnull, sobs, snull = [], [], [], [], []
+    for bi, name in enumerate(meta["bands"]):
+        for i in range(bands.shape[2]):
+            x = bands[:, bi, i].astype(np.float64)
+            t, tn = decode.mean_difference(decode.oriented(x, word), meta["pairs"][0::2], signs)
+            sv, sn = decode.mean_difference(decode.oriented(x, first), everyone, signs)
+            ratio = tw.control_ratio(x, cbands[:, bi, i].astype(np.float64), meta,
+                                     np.random.default_rng([SEED, bi, i, 1]))  # fmt: skip
+            tobs.append(t)
+            tnull.append(tn)
+            sobs.append(sv)
+            snull.append(sn)
+            cells.append({
+                "band": name, "layer": i, "ratio_to_control": ratio, "mean_difference": t,
+                "mean_difference_null_95": float(np.quantile(tn, 0.95)),
+                "first_named_mean_difference": sv,
+                "first_named_null_95": float(np.quantile(sn, 0.95)),
+            })  # fmt: skip
+    tp, tpf = decode.standardised_family_p(np.array(tobs), np.array(tnull))
+    sp, spf = decode.standardised_family_p(np.array(sobs), np.array(snull))
+    for k, c in enumerate(cells):
+        c.update({
+            "mean_difference_p": float(tp[k]), "mean_difference_p_family": float(tpf[k]),
+            "first_named_p": float(sp[k]), "first_named_p_family": float(spf[k]),
+        })  # fmt: skip
+    out.update({"cells": cells, "cells_tested": len(cells)})
+    return out
+
+
 def main(argv: list[str]) -> int:
     gap = int(argv[1])
+    if argv[2:] == ["--free"]:
+        return main_free(gap)
     gate_rec = json.loads((OUT / "gate2.json").read_text(encoding="utf-8"))
     if not gate_rec["gate_passes"]:
         print("the gate has not passed, so S2 does not run", flush=True)
@@ -138,6 +213,32 @@ def main(argv: list[str]) -> int:
                     "seconds_analyse": round(time.time() - t1, 1)})  # fmt: skip
         rec["models"][name] = res
         print(name, gap, "done", flush=True)
+        del arrays
+        gc.collect()
+        (OUT / f"s2r_{gap}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
+                                             encoding="utf-8")  # fmt: skip
+    return 0
+
+
+def main_free(gap: int) -> int:
+    rec: dict[str, Any] = {
+        "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
+        "decisions": ["D-285", "D-290", "D-294", "D-295", "D-296", "D-297"],
+        "label": "a pilot reading, its intervals set by the 10 development pairs",
+        "gap": gap, "seed": SEED, "permutations": tw.PERMS, "models": {},
+    }  # fmt: skip
+    for name in MODELS:
+        path = tw.DATA / f"{TAG}_{name}_{gap}.npz"
+        if not path.exists():
+            path = tw.collect(name, gap, TAG, SEED)
+        t1 = time.time()
+        arrays, meta = tw.load(path)
+        res = free_reading(arrays, meta)
+        res.update({"arrays": str(path.relative_to(REPO)), "commit": meta["commit"],
+                    "episodes": len(meta["pairs"]), "controls": len(meta["control_rows"]),
+                    "seconds_analyse": round(time.time() - t1, 1)})  # fmt: skip
+        rec["models"][name] = res
+        print(name, gap, "calibration", res["calibration"], flush=True)
         del arrays
         gc.collect()
         (OUT / f"s2r_{gap}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
