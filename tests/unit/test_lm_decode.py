@@ -106,3 +106,63 @@ def test_the_effect_size_is_the_ratio_of_the_two_differences() -> None:
     a = np.zeros((4, 3))
     out = decode.effect_size(a, a + np.array([3.0, 4.0, 0.0]), a + np.array([0.0, 0.0, 10.0]))
     assert out["ratio_of_medians"] == pytest.approx(0.5) and out["rows"] == 4
+
+
+def _split(
+    pairs: list[str], temps: list[int], rng: np.random.Generator
+) -> dict[str, tuple[set[int], set[int]]]:
+    return {p: decode.halves([t for q, t in zip(pairs, temps, strict=True) if q == p], rng)
+            for p in PAIRS}  # fmt: skip
+
+
+def test_differences_are_oriented_by_label() -> None:
+    x = np.array([[1.0], [3.0], [5.0], [2.0]])
+    lab = np.array([-1, 1, 1, -1])
+    assert np.array_equal(decode.oriented(x, lab), [[2.0], [3.0]])
+
+
+def test_the_mean_difference_beats_its_null_only_when_the_word_leaves_a_trace() -> None:
+    rng = np.random.default_rng(10)
+    signs = decode.flips(160, rng, 1000)
+    obs, nulls = [], []
+    for size in (0.0, 0.0, 0.0, 1.0):
+        x, lab, pairs, _ = simulate(rng, size=size)
+        o, n = decode.mean_difference(decode.oriented(x, lab), pairs[0::2], signs)
+        obs.append(o)
+        nulls.append(n)
+    single, family = decode.standardised_family_p(np.array(obs), np.array(nulls))
+    assert family[3] < 0.01 and single[3] < 0.01
+    assert np.all(single[:3] > 0.01) and np.all(family >= single)
+
+
+def test_the_axis_beats_random_directions_and_the_placebo_does_not() -> None:
+    rng = np.random.default_rng(11)
+    x, lab, pairs, temps = simulate(rng, size=1.0)
+    split = _split(pairs, temps, rng)
+    attr = np.resize([1, -1], len(lab) // 2)  # an irrelevant attribute, balanced
+    diffs = decode.oriented(x, lab)
+    for est in decode.ESTIMATORS:
+        z = decode.unit_projections(
+            x, lab, pairs=pairs, templates=temps, split=split, estimator=est
+        )
+        ref = decode.random_reference(diffs, pairs[0::2], ~np.isnan(z), rng)
+        assert abs(decode.dprime(z)) > np.quantile(ref, 0.95)
+        zp = decode.unit_projections(x, lab, pairs=pairs, templates=temps, split=split,
+                                     estimator=est, attribute=attr)  # fmt: skip
+        assert abs(decode.dprime(zp)) <= np.quantile(ref, 0.95)
+    null = simulate(np.random.default_rng(12), size=0.0)
+    z0 = decode.unit_projections(null[0], null[1], pairs=null[2], templates=null[3], split=split,
+                                 estimator="mean")  # fmt: skip
+    signs = decode.flips(len(z0), rng, 1000)
+    d0 = decode.dprime_null(z0[None, :], signs)[0]
+    assert np.mean(d0 >= decode.dprime(z0)) > 0.01
+
+
+def test_the_control_ratio_and_its_interval() -> None:
+    rng = np.random.default_rng(13)
+    fams = [PAIRS[k % 10] for k in range(100)]
+    out = decode.control_ratio(
+        np.full(100, 2.0) + rng.normal(0, 0.1, 100), np.full(100, 8.0), fams, rng
+    )
+    assert out["ratio"] == pytest.approx(0.25, abs=0.02)
+    assert out["interval"][0] < 0.25 < out["interval"][1] and out["twin_pairs"] == 100

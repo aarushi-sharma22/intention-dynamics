@@ -199,3 +199,136 @@ def effect_size(ep_states: Array, twin_states: Array, control_states: Array) -> 
     c = np.linalg.norm(ep_states - control_states, axis=-1)
     return {"twin_norm_median": float(np.median(t)), "control_norm_median": float(np.median(c)),
             "ratio_of_medians": float(np.median(t) / np.median(c)), "rows": len(t)}  # fmt: skip
+
+
+# D-296: the decoder-free measures and the decoder's d prime
+
+
+def oriented(x: Array, labels: npt.NDArray[np.int64]) -> Array:
+    """Each twin pair's difference, the episode labelled +1 less its twin, (twin pairs, width), for
+    rows of episodes in twin pairs at 2k and 2k + 1."""
+    sign = np.sign(labels[0::2] - labels[1::2]).astype(float)
+    out: Array = (x[0::2] - x[1::2]) * sign[:, None]
+    return out
+
+
+def flips(n_twins: int, rng: np.random.Generator, n: int = 2000) -> Array:
+    """Sign flips for the within-twin swap null, one per twin pair, shared by every cell."""
+    out: Array = np.where(rng.random((n, n_twins)) < 0.5, -1.0, 1.0)
+    return out
+
+
+def mean_difference(diffs: Array, groups: Sequence[str], signs: Array) -> tuple[float, Array]:
+    """The mean over groups of the norm of each group's mean oriented difference, and the same
+    under each row of ``signs``, through each group's Gram matrix."""
+    g = np.asarray(groups)
+    obs, null = 0.0, np.zeros(signs.shape[0])
+    names = sorted(set(g))
+    for name in names:
+        idx = np.flatnonzero(g == name)
+        gram = diffs[idx] @ diffs[idx].T
+        n = len(idx)
+        obs += float(np.sqrt(max(gram.sum(), 0.0))) / n
+        s = signs[:, idx]
+        null += np.sqrt(np.maximum(np.einsum("pi,ij,pj->p", s, gram, s), 0.0)) / n
+    return obs / len(names), null / len(names)
+
+
+def standardised_family_p(obs: Array, null: Array) -> tuple[Array, Array]:
+    """Each cell's own p and its family-wise p from the max over cells of the statistic
+    standardised by its own null, ``obs`` (cells,) and ``null`` (cells, permutations)."""
+    mu, sd = null.mean(1), null.std(1) + 1e-12
+    z_obs = (obs - mu) / sd
+    z_null = (null - mu[:, None]) / sd[:, None]
+    n = null.shape[1]
+    single = ((null >= obs[:, None] - 1e-12).sum(1) + 1) / (n + 1)
+    top = z_null.max(0)
+    family = ((top[None, :] >= z_obs[:, None] - 1e-12).sum(1) + 1) / (n + 1)
+    return single, family
+
+
+def dprime(z: Array) -> float:
+    z = z[~np.isnan(z)]
+    if len(z) < 3 or z.std(ddof=1) == 0:
+        return float("nan")
+    return float(z.mean() / z.std(ddof=1))
+
+
+def unit_projections(x: Array, labels: npt.NDArray[np.int64], *, pairs: Sequence[str],
+                     templates: Sequence[int], split: dict[str, tuple[set[int], set[int]]],
+                     estimator: str, attribute: npt.NDArray[np.int64] | None = None
+                     ) -> Array:  # fmt: skip
+    """Each twin pair's oriented difference projected on its own pair's unit axis, fitted on the
+    other half of the pair's templates, NaN where unread. With ``attribute``, one label per twin
+    pair, the axis is the placebo's, fitted on the twin pairs' averages."""
+    diffs = oriented(x, labels)
+    tp = np.asarray(pairs)[0::2]
+    tt = np.asarray(templates)[0::2]
+    out = np.full(len(diffs), np.nan)
+    for pair, (h0, h1) in split.items():
+        in_pair = tp == pair
+        for train_t, test_t in ((h0, h1), (h1, h0)):
+            tr = in_pair & np.isin(tt, list(train_t))
+            te = in_pair & np.isin(tt, list(test_t))
+            if not te.any():
+                continue
+            if attribute is None:
+                rows = np.flatnonzero(np.repeat(tr, 2))
+                lab = labels[rows]
+                if (lab == 1).sum() < 2 or (lab == -1).sum() < 2:
+                    continue
+                w = fit(x[rows], lab, estimator)
+            else:
+                avg = 0.5 * (x[0::2][tr] + x[1::2][tr])
+                lab = attribute[tr]
+                if (lab == 1).sum() < 2 or (lab == -1).sum() < 2:
+                    continue
+                w = fit(avg, lab, estimator)
+            norm = float(np.linalg.norm(w))
+            if norm > 0:
+                out[te] = diffs[te] @ (w / norm)
+    return out
+
+
+def random_reference(diffs: Array, groups: Sequence[str], keep: npt.NDArray[np.bool_],
+                     rng: np.random.Generator, n: int = 200) -> Array:  # fmt: skip
+    """The absolute d prime of ``n`` draws of one random unit direction per group, over the twin
+    pairs in ``keep``."""
+    g = np.asarray(groups)
+    out = np.empty(n)
+    names = sorted(set(g[keep]))
+    for k in range(n):
+        z = np.full(len(diffs), np.nan)
+        for name in names:
+            idx = np.flatnonzero((g == name) & keep)
+            r = rng.standard_normal(diffs.shape[1])
+            z[idx] = diffs[idx] @ (r / np.linalg.norm(r))
+        out[k] = abs(dprime(z))
+    return out
+
+
+def dprime_null(z_cells: Array, signs: Array) -> Array:
+    """d prime under each row of ``signs`` for every cell, (cells, permutations), unread twin pairs
+    left out."""
+    out = np.empty((z_cells.shape[0], signs.shape[0]))
+    for c, z in enumerate(z_cells):
+        ok = ~np.isnan(z)
+        zz = signs[:, ok] * z[ok]
+        out[c] = zz.mean(1) / (zz.std(1, ddof=1) + 1e-12)
+    return out
+
+
+def control_ratio(twin_norms: Array, control_norms: Array, families: Sequence[str],
+                  rng: np.random.Generator, n: int = 1000) -> dict[str, Any]:  # fmt: skip
+    """The median twin difference over the median control difference, with its 95% interval over
+    resampled families, every twin pair of a drawn family kept."""
+    fam = np.asarray(families)
+    names = sorted(set(fam))
+    groups = [np.flatnonzero(fam == f) for f in names]
+    draws = np.empty(n)
+    for k in range(n):
+        idx = np.concatenate([groups[i] for i in rng.integers(len(groups), size=len(groups))])
+        draws[k] = np.median(twin_norms[idx]) / np.median(control_norms[idx])
+    return {"ratio": float(np.median(twin_norms) / np.median(control_norms)),
+            "interval": [float(np.quantile(draws, 0.025)), float(np.quantile(draws, 0.975))],
+            "twin_pairs": len(fam)}  # fmt: skip
