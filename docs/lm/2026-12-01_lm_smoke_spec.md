@@ -252,3 +252,60 @@ By Aarushi's ruling before S2 ran.
   above the 99% chance band and above every control's accuracy, each control resampled as the axis
   is, and the report states how many cells were tested. The read error is the mean of the two
   classes' spreads as a share of the separation between the trained means, an upper bound.
+
+## Amendment, 2 December 2026, the instrument after the audit (D-295)
+
+By Aarushi's rulings on the audit (`reports/lm/smoke/audit.md`), made after S2's null was seen. S2
+stays a pilot reading.
+
+- Decoding is scored by twins, the sign of an episode's projection less its twin's, with the
+  midpoint rule and the area under the curve beside it. Every reading reports the twin difference's
+  norm against a control twin's as an effect size, and a twin-scored decode is never interpreted
+  alone. S2's figure sits beside S4's patch result.
+- The primary label is the instructed word within each pair, each pair with its own axis and its
+  accuracies pooled across pairs. The option named first against second is a secondary label. The
+  stored-order label is retired.
+- The estimator is chosen by planted signals only, from the difference of means, shrinkage LDA and
+  L2 logistic regression fitted within pair at the reading's own size, and every reading reports the
+  smallest planted signal its decoder finds per model.
+- The null swaps labels within twin pairs, a max-statistic permutation over a reading's cells
+  controls significance, and the binomial band is retired.
+- The placebo is an axis for an irrelevant attribute inside the transcript episodes, balanced
+  across classes, read on a test half holding both levels.
+- Gemma's logits are capped as the model caps them. Every single-token spelling of a word is scored.
+- Intervals resample families only, twin pairs as units, over cross-fitted scores. S1's drop
+  intervals resample the same families for gap 0 and the gap.
+- Fillers are scanned by token id and drawn again on any hit. The segment joins are kept, seeds are
+  written into every record, and empty bands are dropped.
+- Before S2 is rerun, checks 1, 2 and 5 pass on both models at S2's size.
+
+Set by the implementer before the gate ran, for Aarushi's reading:
+
+- Cross-fitting. Within each pair the templates present are split into two halves by seed, and each
+  half's twin pairs are scored by the axis fitted on the other half, so every twin pair is scored
+  once and no episode scores itself.
+- The null. The held-out labels are swapped within twin pairs, the cross-fitted axes held fixed,
+  2,000 permutations, the same swaps applied to every cell for the max statistic.
+- The control twin. The same pair, order, instructed word and filler on another template whose cue
+  has the same length in that model's tokens. Templates 1 and 7 of the development list share a
+  length in Qwen, and 1, 3 and 7 in Gemma, so the effect size covers the episodes on those templates,
+  and the rest are counted.
+- The placebo's attribute is the transcript filler's source half, its turns all drawn from the first
+  or the second half of SQuAD's validation turns, alternating across a pair's twin pairs so each
+  class holds both halves equally.
+- The estimator's choice. One member of each twin pair is drawn at random as the planted class, so
+  no real label enters, and a random unit vector is added to that member's states at 1/16, 1/8, 1/4,
+  1/2, 1 and 2 standard deviations of the states along it, in the band 64 to 256 at the layers a
+  quarter, a half and three quarters deep, at a gap of 256 on S2's 400 transcript episodes. A size is
+  found when the twin-scored decode has a permutation p below 0.05 at all three planted cells and the
+  placebo and the random direction do not. The estimator chosen has the smallest value of the larger
+  of its two models' smallest found sizes, a tie going to the difference of means, then shrinkage
+  LDA, then logistic regression. Shrinkage LDA uses the Ledoit and Wolf weight, and the logistic
+  regression a penalty of 1 on dimensions standardised on the training half.
+- The gate. Check 1 passes when the twin-scored decode at the instructed word is at least 0.95 in
+  every layer. Check 2 passes when the twin-scored decode at the cue's last token is significant by
+  the max statistic over layers in at least one layer, and it is reported with the twin difference's
+  norm against the control twin's by layer. Check 5 passes when a vector of 2 standard deviations
+  planted at the middle layer in the band 64 to 256 is significant there by the max statistic over
+  all cells and in no other cell, with the placebo and the random direction not significant there,
+  and it is reported with the smallest planted size found.
