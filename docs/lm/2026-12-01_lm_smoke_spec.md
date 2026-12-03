@@ -382,3 +382,18 @@ Set by the implementer before the calibration ran, for Aarushi's reading:
   100 draws, Qwen's decoder at 5 and 6 false alarms in 100 and its random-direction comparison at 0.
 - L2 logistic regression is solved over the training rows by Newton's method, the same optimum as
   over every dimension and tested so, because the calibration refits about 2,000 axes a draw.
+
+## Amendment, 3 December 2026, the gate passes and the calibration rule (D-298)
+
+By Aarushi's ruling on the gate's third pass, which passes.
+
+- A null fails calibration if the upper end of its false-alarm interval is above 10%. A null whose
+  interval lies below 5% passes and is labelled conservative, since a too-strict null limits power
+  and not validity. The random-direction comparison and Qwen's placebo on the band cells are
+  conservative at their measured rates.
+- Where the random-direction comparison fails to confirm a cell that the decoder-free measure and
+  the decoder both find, the report says it may be missing a weak real signal, and this is no
+  evidence against the cell.
+- S2 runs on this instrument at 256 and 1,024, each calibrated on its own arrays before any real
+  label is read, at 400 draws as in the gate. Every band and layer reports the trace as a fraction
+  of a template change beside the decoder's d prime. S3 and S4 follow with the same calibration.
