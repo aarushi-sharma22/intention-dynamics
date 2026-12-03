@@ -147,6 +147,7 @@ class Cells:
         top95 = float(np.quantile(per.max(0), 0.95))
         pd = np.array([abs(decode.dprime(p * sr)) for p in self.placebo])
         return {"free_p_family": free_pf, "dprime": dobs, "dprime_p_family": dec_pf,
+                "twin_scored": np.array([float(np.mean(z > 0)) for z in z_cells]),
                 "reference_95_family": top95, "axis_exceeds": np.abs(dobs) > top95,
                 "placebo_dprime": pd, "placebo_exceeds": pd > top95,
                 "mean_difference": np.array(tobs)}  # fmt: skip

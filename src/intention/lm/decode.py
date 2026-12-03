@@ -390,3 +390,11 @@ def clopper_pearson(k: int, n: int) -> list[float]:
     lo = 0.0 if k == 0 else float(beta.ppf(0.025, k, n - k + 1))
     hi = 1.0 if k == n else float(beta.ppf(0.975, k + 1, n - k))
     return [lo, hi]
+
+
+def calibration_verdict(false_alarms: int, draws: int) -> dict[str, Any]:
+    """D-298: a null fails when the upper end of its false-alarm interval is above 10%, and one
+    whose interval lies below 5% passes, labelled conservative."""
+    lo, hi = clopper_pearson(false_alarms, draws)
+    return {"false_alarms": false_alarms, "draws": draws, "rate": false_alarms / draws,
+            "interval": [lo, hi], "passes": hi <= 0.10, "conservative": hi < 0.05}  # fmt: skip

@@ -209,3 +209,13 @@ def test_the_logistic_fit_over_the_rows_matches_the_fit_over_every_dimension() -
     cos = w_primal @ w_dual / np.linalg.norm(w_primal) / np.linalg.norm(w_dual)
     assert cos > 0.9999
     assert np.linalg.norm(w_dual) == pytest.approx(np.linalg.norm(w_primal), rel=1e-3)
+
+
+def test_the_amended_calibration_rule_passes_conservative_nulls_and_fails_loose_ones() -> None:
+    assert decode.calibration_verdict(20, 400)["passes"]
+    assert not decode.calibration_verdict(20, 400)["conservative"]
+    assert (
+        decode.calibration_verdict(4, 400)["passes"]
+        and decode.calibration_verdict(4, 400)["conservative"]
+    )
+    assert not decode.calibration_verdict(40, 400)["passes"]
