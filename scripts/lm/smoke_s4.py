@@ -1,0 +1,227 @@
+"""S4, patching from the twin (`docs/lm/2026-12-01_lm_smoke_spec.md`, D-285, D-299), on the gate's
+instrument, a pilot reading whose intervals are set by the 10 development pairs.
+
+The episodes are S2's at a gap of 256, regenerated from their seed and checked against S2's record.
+For each twin pair, both episodes run unmasked, their filler positions' residual streams kept in
+every layer, then each is patched from the other at the first n or last n filler positions, n of 1,
+4, 16 and 64, and at the whole filler. Where the pair has a control twin, the first episode is also
+patched from it at the same positions, the same word, filler and order on another template of the
+same cue length, the swap's own disruption. Each patched pass keeps its readout and the states at
+the go line's last token and the answer in every layer, in half precision under `data/lm_smoke/`.
+
+The reading calibrates the decoder-free measure on each patch's go-line and answer arrays with 400
+draws of random labels and no plant before any real label is read, then reports, by patch: the
+share of answers that follow the carried copy against the cue, beside the unpatched share; the
+control's disruption; and the trace at the go line and the answer, its significance and its
+projection on the unpatched trace as a share of it.
+
+    uv run python scripts/lm/smoke_s4.py collect MODEL
+    uv run python scripts/lm/smoke_s4.py read MODEL
+    uv run python scripts/lm/smoke_s4.py combine          # reports/lm/smoke/s4_256.json
+"""
+
+from __future__ import annotations
+
+import gc
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import smoke_gate2 as g2
+import smoke_twins as tw
+
+from intention.lm import decode, fillers, holdout, instrument, models, task
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "reports" / "lm" / "smoke"
+GAP = 256
+S2_SEED = 20261208
+SEED = 20261212
+NS = (1, 4, 16, 64)
+PATCHES = (*(f"{side} {n}" for side in ("first", "last") for n in NS), "whole")
+DRAWS = 400
+MODELS = ("qwen2.5-3b", "gemma-2-2b")
+
+
+def cdir(name: str) -> Path:
+    return tw.DATA / f"s4_{name}_{GAP}"
+
+
+def positions(ep: task.Episode, patch: str) -> np.ndarray:
+    gap = np.arange(*ep.gap)
+    if patch == "whole":
+        return gap
+    side, n = patch.split()
+    return gap[: int(n)] if side == "first" else gap[-int(n) :]
+
+
+def collect(name: str) -> int:
+    t0 = time.time()
+    dev, corpus = holdout.development(), fillers.load_corpus()
+    m = models.load(name)
+    frm = task.frame(m.tokenizer, sorted({w for p in dev.pairs for w in p}))
+    rng = np.random.default_rng([S2_SEED, GAP, sum(map(ord, name))])
+    eps, halves, controls = tw.build(m.tokenizer, frm, dev, corpus, rng, GAP)
+    _, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
+    assert ["/".join(e.pair) for e in eps] == s2meta["pairs"]
+    assert [e.chosen for e in eps] == s2meta["chosen"] and halves == s2meta["halves"]
+    assert sorted(controls) == s2meta["control_rows"]
+    layers = tuple(range(instrument.n_layers(m)))
+    width = m.config.hidden_size
+    d = cdir(name)
+    d.mkdir(parents=True, exist_ok=True)
+    shape = (len(eps), len(PATCHES), 2, len(layers), width)
+    states = np.lib.format.open_memmap(
+        d / "go_answer.npy", mode="w+", dtype=np.float16, shape=shape
+    )
+    diffs = np.zeros((len(eps), len(PATCHES)))
+    plain = np.zeros(len(eps))
+    control: dict[int, dict[str, float]] = {}
+    for j in range(0, len(eps), 2):
+        a, b = eps[j], eps[j + 1]
+        gap = np.arange(*a.gap)
+        kept: dict[int | str, Any] = {}
+        for e, ep in ((j, a), (j + 1, b)):
+            logits, st = instrument.forward(m, ep, save=(gap, layers))
+            plain[e] = instrument.readout(logits, frm, ep).diff
+            kept[e] = st
+        if j in controls:
+            _, kept["control"] = instrument.forward(m, controls[j], save=(gap, layers))
+        for p, patch in enumerate(PATCHES):
+            pos = positions(a, patch)
+            idx = pos - a.gap[0]
+            ends = np.array([a.go[1] - 1, a.answer])
+            for e, ep, src in ((j, a, j + 1), (j + 1, b, j)):
+                fix = {i: (pos, kept[src][i][idx]) for i in range(len(layers))}
+                logits, st = instrument.forward(m, ep, patch=fix, save=(ends, layers))
+                diffs[e, p] = instrument.readout(logits, frm, ep).diff
+                states[e, p] = np.stack([s.float().cpu().numpy() for s in st], axis=1).astype(
+                    np.float16
+                )
+            if j in controls:
+                fix = {i: (pos, kept["control"][i][idx]) for i in range(len(layers))}
+                logits, _ = instrument.forward(m, a, patch=fix)
+                control.setdefault(j, {})[patch] = instrument.readout(logits, frm, a).diff
+        del kept
+        if j % 50 == 0:
+            print(name, j, "of", len(eps), round(time.time() - t0), "s", flush=True)
+    states.flush()
+    git = ["git", "rev-parse", "--short=7", "HEAD"]
+    meta = {"model": name, "gap": GAP, "s2_seed": S2_SEED, "patches": list(PATCHES),
+            "episodes": len(eps), "unpatched_diffs": plain.tolist(),
+            "patched_diffs": diffs.tolist(),
+            "control_diffs": {str(k): v for k, v in control.items()},
+            "commit": subprocess.run(git, capture_output=True, text=True, cwd=REPO,
+                                     check=True).stdout.strip(),
+            "seconds": round(time.time() - t0, 1)}  # fmt: skip
+    (d / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    del m
+    gc.collect()
+    torch.mps.empty_cache()
+    return 0
+
+
+def read(name: str) -> int:
+    t0 = time.time()
+    d = cdir(name)
+    cmeta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    s2, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
+    n_eps = cmeta["episodes"]
+    word, _ = tw.labels_of(s2meta)
+    groups = s2meta["pairs"][0::2]
+    signs = decode.flips(n_eps // 2, np.random.default_rng([SEED, 4]), tw.PERMS)
+    states = np.load(d / "go_answer.npy", mmap_mode="r")
+    go_b, ans_b = s2meta["bands"].index("go, last token"), s2meta["bands"].index("answer")
+    unpatched = np.stack([s2["bands"][:, go_b], s2["bands"][:, ans_b]], axis=1)  # (eps, 2, L, W)
+    plain = np.array(cmeta["unpatched_diffs"])
+    rec: dict[str, Any] = {"model": name, "unpatched_share_twins_word": float(np.mean(plain < 0)),
+                           "patches": {}}  # fmt: skip
+    fams = s2meta["pairs"]
+    for p, patch in enumerate(cmeta["patches"]):
+        x = np.asarray(states[:, p])  # (eps, 2, L, W)
+        raw = [decode.oriented(x[:, w, i].astype(np.float64), np.resize([1, -1], n_eps))
+               for w in range(2) for i in range(x.shape[2])]  # fmt: skip
+        hits = 0
+        for draw in range(DRAWS):
+            lab = g2.synthetic(n_eps, np.random.default_rng([SEED, 100, draw]))
+            s = np.sign(lab[0::2] - lab[1::2]).astype(float)
+            obs, null = zip(*(decode.mean_difference(r * s[:, None], groups, signs) for r in raw),
+                            strict=True)  # fmt: skip
+            hits += bool(
+                (decode.standardised_family_p(np.array(obs), np.array(null))[1] < 0.05).any()
+            )
+        cal = decode.calibration_verdict(hits, DRAWS)
+        diffs = np.array(cmeta["patched_diffs"])[:, p]
+        follows = (diffs < 0).astype(float)
+        out: dict[str, Any] = {
+            "calibration": cal,
+            "share_following_carried_copy": float(follows.mean()),
+            "interval": decode.family_interval(follows, fams, np.random.default_rng([SEED, p])),
+        }
+        ctrl = [(int(k), v[patch]) for k, v in cmeta["control_diffs"].items()]
+        if ctrl:
+            changed = [float(np.sign(v) != np.sign(plain[k])) for k, v in ctrl]
+            out["control_disruption"] = {
+                "share_changed": float(np.mean(changed)),
+                "pairs": len(ctrl),
+            }
+        if cal["passes"]:
+            cells, tobs, tnull = [], [], []
+            for w, where in enumerate(("go, last token", "answer")):
+                for i in range(x.shape[2]):
+                    dp = decode.oriented(x[:, w, i].astype(np.float64), word)
+                    du = decode.oriented(unpatched[:, w, i].astype(np.float64), word)
+                    t, tn = decode.mean_difference(dp, groups, signs)
+                    share = float((dp * du).sum() / (du * du).sum())
+                    tobs.append(t)
+                    tnull.append(tn)
+                    cells.append({"where": where, "layer": i, "mean_difference": t,
+                                  "share_of_unpatched_trace": share})  # fmt: skip
+            _, pf = decode.standardised_family_p(np.array(tobs), np.array(tnull))
+            for c, v in zip(cells, pf, strict=True):
+                c["mean_difference_p_family"] = float(v)
+            out["cells"] = cells
+        rec["patches"][patch] = out
+        share = round(out["share_following_carried_copy"], 3)
+        print(name, patch, "cal", hits, "follows carried", share,
+              flush=True)  # fmt: skip
+    rec["seconds_read"] = round(time.time() - t0, 1)
+    (OUT / f"s4_{GAP}_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
+                                               encoding="utf-8")  # fmt: skip
+    return 0
+
+
+def combine() -> int:
+    rec: dict[str, Any] = {
+        "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
+        "decisions": ["D-285", "D-295", "D-296", "D-297", "D-298", "D-299"],
+        "label": "a pilot reading, its intervals set by the 10 development pairs",
+        "gap": GAP, "patches": list(PATCHES), "seed": SEED, "draws": DRAWS, "models": {},
+    }  # fmt: skip
+    for name in MODELS:
+        p = OUT / f"s4_{GAP}_{name}.json"
+        rec["models"][name] = json.loads(p.read_text(encoding="utf-8"))
+        p.unlink()
+    (OUT / f"s4_{GAP}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
+                                        encoding="utf-8")  # fmt: skip
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] in ("collect", "read"):
+        return (collect if argv[1] == "collect" else read)(argv[2])
+    if argv[1:] == ["combine"]:
+        return combine()
+    print("collect MODEL, read MODEL or combine", flush=True)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

@@ -397,3 +397,49 @@ By Aarushi's ruling on the gate's third pass, which passes.
 - S2 runs on this instrument at 256 and 1,024, each calibrated on its own arrays before any real
   label is read, at 400 draws as in the gate. Every band and layer reports the trace as a fraction
   of a template change beside the decoder's d prime. S3 and S4 follow with the same calibration.
+
+## Amendment, 3 December 2026, S2 accepted, S3 and S4 set (D-299)
+
+By Aarushi's ruling after S2. S3 and S4 run on the gate's instrument, each calibrated on its own
+arrays before any real label is read, S3 first. Every choice below was set before either ran.
+
+S3, the cue withdrawn, by `scripts/lm/smoke_s3.py`:
+
+- The episodes are S2's at a gap of 256, regenerated from S2's seed and checked against S2's record,
+  and an unmasked pass of every episode reproduces S2's saved states and gives S2's behaviour for
+  these episodes, so every masked value sits beside its unmasked value.
+- For k of 0, 1, 2, 4, 8, 16 and 64, counted from the cue's end so the separator is the first
+  position, the cue mask blocks every position from the cue's end plus k onwards from attending to
+  the cue's span, the go line and the answer included.
+- The filler-mask control at each k blocks the cue-length span of filler starting at the cue's end
+  plus k from every position after it. Its readings are compared with the cue mask's at the bands
+  after that span, and the bands inside it have no control reading.
+- At each k: behaviour, the accuracy with its interval over families. At every band and layer, the
+  decoder-free trace as a fraction of a template change and its family-wise significance, and the
+  decoder's d prime with its family-wise significance, each cell flagged as read when its band lies
+  wholly after the withdrawn point, the longest cue setting the filler mask's.
+- Calibration at 400 draws: the decoder-free measure on every one of the 14 conditions, and the
+  decoder, the random-direction comparison and the placebo on three of them, the cue mask at k of 0
+  and 64 and the filler mask at 0. The decoder's null depends on the estimator, the split and the
+  array's size, the same in every condition, and calibrating it on all 14 would take about 8 hours
+  a model.
+- The gap is 256. S3 at 1,024 is left for a ruling after 256 is read, since it would take about
+  four times the compute and more disk than is free.
+
+S4, patching from the twin, by `scripts/lm/smoke_s4.py`:
+
+- The episodes are S2's at 256, as in S3. For each n of 1, 4, 16 and 64, the first n and the last n
+  positions of the filler, and the whole filler, nine patches, the residual stream at those
+  positions in every layer is replaced from the twin's unmasked pass, each episode of a twin pair
+  patched from the other.
+- Behaviour: the share of patched answers that follow the carried copy, the twin's word, against the
+  cue's word, by patch, beside the unpatched share that answers the twin's word.
+- The disruption control: the same positions patched from the control twin, the same word, filler
+  and order on another template of the same cue length, for the twin pairs that have one, the rest
+  counted. The share of answers it changes from the unpatched answer is the swap's own disruption.
+- The trace at the go line after patching: with both twins patched from each other, the oriented
+  twin difference at the go line's last token and at the answer, in every layer, against its
+  within-twin null, and its projection on the unpatched difference as a share of the unpatched
+  trace, 1 when the patch leaves it, 0 when it erases it and below 0 when it reverses it.
+- Calibration at 400 draws of the decoder-free measure on the patched go-line and answer arrays for
+  each patch, before the real labels are read.
