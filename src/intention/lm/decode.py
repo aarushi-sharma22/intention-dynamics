@@ -23,7 +23,6 @@ from typing import Any
 
 import numpy as np
 import numpy.typing as npt
-from scipy.optimize import minimize
 from scipy.stats import beta
 
 Array = npt.NDArray[np.float64]
@@ -69,6 +68,46 @@ def _ledoit_wolf_inverse(xc: Array, v: Array) -> Array:
     return out
 
 
+def _logistic_dual(gram: Array, t: Array) -> Array:
+    """L2 logistic regression with penalty PENALTY and a free intercept, solved over the training
+    rows: the optimal weights lie in the span of the rows, w = z' a, so the problem is fitted on a
+    through the Gram matrix z z', the same optimum as over every dimension. Newton's method on the
+    n + 1 unknowns with a backtracking line search, a few steps where the rows are few (D-297)."""
+    n = len(t)
+    ab = np.zeros(n + 1)
+
+    def value(v: Array) -> float:
+        ka = gram @ v[:-1]
+        m = ka + v[-1]
+        return float((np.logaddexp(0.0, m) - t * m).sum() + 0.5 * PENALTY * v[:-1] @ ka)
+
+    f = value(ab)
+    for _ in range(100):
+        a, b0 = ab[:-1], ab[-1]
+        m = gram @ a + b0
+        p = 1.0 / (1.0 + np.exp(-m))
+        w = p * (1.0 - p)
+        g = np.concatenate([gram @ (p - t + PENALTY * a), [(p - t).sum()]])
+        h = np.empty((n + 1, n + 1))
+        h[:n, :n] = gram @ (w[:, None] * gram) + PENALTY * gram
+        h[:n, n] = h[n, :n] = gram @ w
+        h[n, n] = w.sum()
+        step = np.linalg.lstsq(h + 1e-10 * np.eye(n + 1), g, rcond=None)[0]
+        k = 1.0
+        while k > 1e-8:
+            new = ab - k * step
+            fn = value(new)
+            if fn <= f - 1e-4 * k * float(g @ step):
+                break
+            k /= 2
+        ab, done = new, abs(f - fn) < 1e-12 * max(1.0, abs(f))
+        f = fn
+        if done:
+            break
+    out: Array = ab[:-1]
+    return out
+
+
 def fit(x: Array, y: npt.NDArray[np.int64], estimator: str) -> Array:
     """The axis's direction from training rows ``x`` and labels ``y`` in {-1, +1}."""
     pos, neg = x[y == 1], x[y == -1]
@@ -81,20 +120,7 @@ def fit(x: Array, y: npt.NDArray[np.int64], estimator: str) -> Array:
     if estimator == "logistic":
         mu, sd = x.mean(0), x.std(0) + 1e-6
         z = (x - mu) / sd
-        t = (y + 1) / 2.0
-
-        def loss(wb: Array) -> tuple[float, Array]:
-            w, b0 = wb[:-1], wb[-1]
-            m = z @ w + b0
-            p = 1.0 / (1.0 + np.exp(-m))
-            ll = np.logaddexp(0.0, m) - t * m
-            g = p - t
-            grad = np.concatenate([z.T @ g + PENALTY * w, [g.sum()]])
-            return float(ll.sum() + 0.5 * PENALTY * w @ w), grad
-
-        res = minimize(loss, np.zeros(z.shape[1] + 1), jac=True, method="L-BFGS-B",
-                       options={"maxiter": 500})  # fmt: skip
-        out: Array = res.x[:-1] / sd
+        out: Array = (z.T @ _logistic_dual(z @ z.T, (y + 1) / 2.0)) / sd
         return out
     raise ValueError(f"no estimator {estimator!r}")
 

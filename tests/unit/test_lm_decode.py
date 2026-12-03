@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from scipy.optimize import minimize
 
 from intention.lm import decode
 
@@ -183,3 +184,28 @@ def test_the_single_split_reads_one_half_and_the_family_reference_tops_each_cell
     assert per.shape == (2, 50) and np.allclose(top, per.max(0))
     assert decode.clopper_pearson(5, 100)[1] == pytest.approx(0.1128, abs=1e-3)
     assert decode.clopper_pearson(0, 100)[0] == 0.0
+
+
+def test_the_logistic_fit_over_the_rows_matches_the_fit_over_every_dimension() -> None:
+    """D-297: the logistic axis fitted through the Gram matrix of the training rows is the same
+    optimum as the one fitted over every dimension."""
+    rng = np.random.default_rng(15)
+    x = rng.normal(0, 1, (20, 300)) * rng.uniform(0.1, 20, 300)
+    y = np.resize([1, -1], 20)
+    x[y == 1, :5] += 3.0
+    mu, sd = x.mean(0), x.std(0) + 1e-6
+    z, t = (x - mu) / sd, (y + 1) / 2.0
+
+    def primal(wb: np.ndarray) -> tuple[float, np.ndarray]:
+        m = z @ wb[:-1] + wb[-1]
+        g = 1.0 / (1.0 + np.exp(-m)) - t
+        f = float((np.logaddexp(0.0, m) - t * m).sum() + 0.5 * wb[:-1] @ wb[:-1])
+        return f, np.concatenate([z.T @ g + wb[:-1], [g.sum()]])
+
+    res = minimize(primal, np.zeros(301), jac=True, method="L-BFGS-B",
+                   options={"maxiter": 5000, "gtol": 1e-12, "ftol": 1e-15})  # fmt: skip
+    w_primal = res.x[:-1] / sd
+    w_dual = decode.fit(x, y, "logistic")
+    cos = w_primal @ w_dual / np.linalg.norm(w_primal) / np.linalg.norm(w_dual)
+    assert cos > 0.9999
+    assert np.linalg.norm(w_dual) == pytest.approx(np.linalg.norm(w_primal), rel=1e-3)

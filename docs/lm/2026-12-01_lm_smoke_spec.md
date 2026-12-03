@@ -376,3 +376,9 @@ Set by the implementer before the calibration ran, for Aarushi's reading:
 - In check 5, found by the decoder-free measure means significant at the planted cell by its max
   statistic, and found by the decoder means the axis's absolute d prime exceeds that family-wise
   random reference.
+- Calibration takes 400 draws, above D-297's floor of 100, because at 100 draws a null at exactly
+  5% passes the interval rule less than half the time. Each null's count after its first 100 draws
+  is kept beside the count after 400. Set on 3 December 2026 after the third pass stopped partway at
+  100 draws, Qwen's decoder at 5 and 6 false alarms in 100 and its random-direction comparison at 0.
+- L2 logistic regression is solved over the training rows by Newton's method, the same optimum as
+  over every dimension and tested so, because the calibration refits about 2,000 axes a draw.
