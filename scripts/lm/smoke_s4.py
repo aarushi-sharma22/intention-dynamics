@@ -6,8 +6,12 @@ For each twin pair, both episodes run unmasked, their filler positions' residual
 every layer, then each is patched from the other at the first n or last n filler positions, n of 1,
 4, 16 and 64, and at the whole filler. Where the pair has a control twin, the first episode is also
 patched from it at the same positions, the same word, filler and order on another template of the
-same cue length, the swap's own disruption. Each patched pass keeps its readout and the states at
-the go line's last token and the answer in every layer, in half precision under `data/lm_smoke/`.
+same cue length, the swap's own disruption. A tenth condition (D-300) patches the whole filler from
+the twin with the cue blocked from the go line, the chat template's closing and the answer, so the
+answer can read the instructed word only through the patched gap. Each patched pass keeps its
+readout and the states at the go line's last token and the answer in every layer, in half precision
+under `data/lm_smoke/`, and the collection saves as it goes, so a sleep or a restart costs only the
+twin pairs since the last save.
 
 The reading calibrates the decoder-free measure on each patch's go-line and answer arrays with 400
 draws of random labels and no plant before any real label is read, then reports, by patch: the
@@ -45,7 +49,8 @@ GAP = 256
 S2_SEED = 20261208
 SEED = 20261212
 NS = (1, 4, 16, 64)
-PATCHES = (*(f"{side} {n}" for side in ("first", "last") for n in NS), "whole")
+BLOCKED = "whole, cue blocked from the readout"
+PATCHES = (*(f"{side} {n}" for side in ("first", "last") for n in NS), "whole", BLOCKED)
 DRAWS = 400
 MODELS = ("qwen2.5-3b", "gemma-2-2b")
 
@@ -56,13 +61,13 @@ def cdir(name: str) -> Path:
 
 def positions(ep: task.Episode, patch: str) -> np.ndarray:
     gap = np.arange(*ep.gap)
-    if patch == "whole":
+    if patch.startswith("whole"):
         return gap
     side, n = patch.split()
     return gap[: int(n)] if side == "first" else gap[-int(n) :]
 
 
-def collect(name: str) -> int:
+def collect(name: str) -> int:  # noqa: PLR0915
     t0 = time.time()
     dev, corpus = holdout.development(), fillers.load_corpus()
     m = models.load(name)
@@ -75,18 +80,31 @@ def collect(name: str) -> int:
     assert sorted(controls) == s2meta["control_rows"]
     layers = tuple(range(instrument.n_layers(m)))
     width = m.config.hidden_size
+    dtype, device = next(m.parameters()).dtype, instrument.device_of(m)
     d = cdir(name)
     d.mkdir(parents=True, exist_ok=True)
+    # resumable: the arrays, the readouts and the progress are kept on disk as the passes go
+    prog = d / "progress.json"
+    resume = prog.exists()
+    mode = "r+" if resume else "w+"
     shape = (len(eps), len(PATCHES), 2, len(layers), width)
-    states = np.lib.format.open_memmap(
-        d / "go_answer.npy", mode="w+", dtype=np.float16, shape=shape
-    )
-    diffs = np.zeros((len(eps), len(PATCHES)))
-    plain = np.zeros(len(eps))
-    control: dict[int, dict[str, float]] = {}
-    for j in range(0, len(eps), 2):
+    states = np.lib.format.open_memmap(d / "go_answer.npy", mode=mode, dtype=np.float16,
+                                       shape=shape)  # fmt: skip
+    diffs = np.lib.format.open_memmap(d / "diffs.npy", mode=mode, dtype=np.float64,
+                                      shape=(len(eps), len(PATCHES)))  # fmt: skip
+    plain = np.lib.format.open_memmap(d / "plain.npy", mode=mode, dtype=np.float64,
+                                      shape=(len(eps),))  # fmt: skip
+    control = np.lib.format.open_memmap(d / "control.npy", mode=mode, dtype=np.float64,
+                                        shape=(len(eps) // 2, len(PATCHES)))  # fmt: skip
+    if not resume:
+        control[:] = np.nan
+    done = int(json.loads(prog.read_text(encoding="utf-8"))["done"]) if resume else 0
+    for j in range(done, len(eps), 2):
         a, b = eps[j], eps[j + 1]
         gap = np.arange(*a.gap)
+        causal = instrument.causal_mask(len(a.ids), dtype, device)
+        # the cue blocked from the go line, the chat template's closing and the answer
+        cut = instrument.blocked(causal, np.arange(a.go[0], len(a.ids)), a.cue)
         kept: dict[int | str, Any] = {}
         for e, ep in ((j, a), (j + 1, b)):
             logits, st = instrument.forward(m, ep, save=(gap, layers))
@@ -98,26 +116,31 @@ def collect(name: str) -> int:
             pos = positions(a, patch)
             idx = pos - a.gap[0]
             ends = np.array([a.go[1] - 1, a.answer])
+            mask = cut if patch == BLOCKED else None
             for e, ep, src in ((j, a, j + 1), (j + 1, b, j)):
                 fix = {i: (pos, kept[src][i][idx]) for i in range(len(layers))}
-                logits, st = instrument.forward(m, ep, patch=fix, save=(ends, layers))
+                logits, st = instrument.forward(m, ep, mask=mask, patch=fix, save=(ends, layers))
                 diffs[e, p] = instrument.readout(logits, frm, ep).diff
                 states[e, p] = np.stack([s.float().cpu().numpy() for s in st], axis=1).astype(
                     np.float16
                 )
             if j in controls:
                 fix = {i: (pos, kept["control"][i][idx]) for i in range(len(layers))}
-                logits, _ = instrument.forward(m, a, patch=fix)
-                control.setdefault(j, {})[patch] = instrument.readout(logits, frm, a).diff
+                logits, _ = instrument.forward(m, a, mask=mask, patch=fix)
+                control[j // 2, p] = instrument.readout(logits, frm, a).diff
         del kept
+        if j % 10 == 8 or j + 2 >= len(eps):
+            for arr in (states, diffs, plain, control):
+                arr.flush()
+            prog.write_text(json.dumps({"done": j + 2}) + "\n", encoding="utf-8")
         if j % 50 == 0:
             print(name, j, "of", len(eps), round(time.time() - t0), "s", flush=True)
-    states.flush()
     git = ["git", "rev-parse", "--short=7", "HEAD"]
     meta = {"model": name, "gap": GAP, "s2_seed": S2_SEED, "patches": list(PATCHES),
-            "episodes": len(eps), "unpatched_diffs": plain.tolist(),
-            "patched_diffs": diffs.tolist(),
-            "control_diffs": {str(k): v for k, v in control.items()},
+            "episodes": len(eps), "unpatched_diffs": np.asarray(plain).tolist(),
+            "patched_diffs": np.asarray(diffs).tolist(),
+            "control_diffs": {str(k): dict(zip(PATCHES, control[k // 2].tolist(), strict=True))
+                              for k in sorted(controls)},
             "commit": subprocess.run(git, capture_output=True, text=True, cwd=REPO,
                                      check=True).stdout.strip(),
             "seconds": round(time.time() - t0, 1)}  # fmt: skip
@@ -128,7 +151,7 @@ def collect(name: str) -> int:
     return 0
 
 
-def read(name: str) -> int:
+def read(name: str) -> int:  # noqa: PLR0915
     t0 = time.time()
     d = cdir(name)
     cmeta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
@@ -165,6 +188,12 @@ def read(name: str) -> int:
             "share_following_carried_copy": float(follows.mean()),
             "interval": decode.family_interval(follows, fams, np.random.default_rng([SEED, p])),
         }
+        if patch == BLOCKED:
+            # its unpatched baseline: S3b's passes with the cue blocked from the same positions
+            s3b_meta = tw.DATA / f"s3b_{name}_{GAP}" / "meta.json"
+            s3b = json.loads(s3b_meta.read_text(encoding="utf-8"))
+            base = np.array(s3b["diffs"]["cue_goans"][:n_eps])
+            out["cue_blocked_unpatched_share_twins_word"] = float(np.mean(base < 0))
         ctrl = [(int(k), v[patch]) for k, v in cmeta["control_diffs"].items()]
         if ctrl:
             changed = [float(np.sign(v) != np.sign(plain[k])) for k, v in ctrl]
@@ -201,8 +230,9 @@ def read(name: str) -> int:
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-295", "D-296", "D-297", "D-298", "D-299"],
-        "label": "a pilot reading, its intervals set by the 10 development pairs",
+        "decisions": ["D-285", "D-295", "D-296", "D-297", "D-298", "D-299", "D-300"],
+        "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by "
+                 "the 10 development pairs",
         "gap": GAP, "patches": list(PATCHES), "seed": SEED, "draws": DRAWS, "models": {},
     }  # fmt: skip
     for name in MODELS:

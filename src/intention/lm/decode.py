@@ -348,6 +348,20 @@ def dprime_null(z_cells: Array, signs: Array) -> Array:
     return out
 
 
+def dprime_family(z_cells: Array, signs: Array) -> tuple[Array, Array, npt.NDArray[np.bool_]]:
+    """d prime at every cell and its family-wise p, with the cells whose projections have no
+    variation left out of the family (D-300). Such a cell, as where a mask leaves both twins the
+    same, has no d prime to test: it is recorded as 0 with no p, where before its undefined value
+    was scored as the most significant cell. Returns d prime, the family-wise p and which cells
+    were in the family."""
+    d = np.array([dprime(z) for z in z_cells])
+    live = np.isfinite(d)
+    p = np.full(len(d), np.nan)
+    if live.any():
+        _, p[live] = standardised_family_p(d[live], dprime_null(z_cells[live], signs))
+    return np.where(live, d, 0.0), p, live
+
+
 def control_ratio(twin_norms: Array, control_norms: Array, families: Sequence[str],
                   rng: np.random.Generator, n: int = 1000) -> dict[str, Any]:  # fmt: skip
     """The median twin difference over the median control difference, with its 95% interval over

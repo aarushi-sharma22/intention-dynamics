@@ -38,6 +38,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import smoke_gate2 as g2
 import smoke_gate3 as g3
+import smoke_s2_read as s2r
 import smoke_twins as tw
 
 from intention.lm import decode, fillers, holdout, instrument, models, task
@@ -184,7 +185,7 @@ def read(name: str, only: list[str] | None = None) -> int:  # noqa: PLR0915
     n_eps = cmeta["episodes"]
     est = json.loads((OUT / "gate3.json").read_text(encoding="utf-8"))["estimator"]
     meta = {**s2meta, "n_eps": n_eps}
-    split = tw.split_of(s2meta, S2_SEED)
+    split = tw.split_of(s2meta, s2r.SEED)  # S2's reading split (D-300)
     word, _ = tw.labels_of(s2meta)
     signs = decode.flips(n_eps // 2, np.random.default_rng([SEED, 4]), tw.PERMS)
     names = cmeta["bands"]
@@ -239,12 +240,11 @@ def read(name: str, only: list[str] | None = None) -> int:  # noqa: PLR0915
                                           "ratio_to_control": ratio, "mean_difference": t,
                                           "dprime": decode.dprime(z)})  # fmt: skip
                 _, tpf = decode.standardised_family_p(np.array(tobs), np.array(tnull))
-                _, dpf = decode.standardised_family_p(
-                    np.array([c["dprime"] for c in cells_out]),
-                    decode.dprime_null(np.array(zs), signs),
-                )
-                for c, p1, p2 in zip(cells_out, tpf, dpf, strict=True):
-                    c.update({"mean_difference_p_family": float(p1), "dprime_p_family": float(p2)})
+                dp, dpf, live = decode.dprime_family(np.array(zs), signs)
+                for c, p1, d1, p2, ok in zip(cells_out, tpf, dp, dpf, live, strict=True):
+                    c.update({"mean_difference_p_family": float(p1), "dprime": float(d1),
+                              "dprime_p_family": float(p2) if ok else None,
+                              "exact_zero": bool(not ok)})  # fmt: skip
                 cond["cells"] = cells_out
             rec["conditions"][f"{mk}_{k}"] = cond
             print(name, mk, k, "free cal", cond["free_calibration"]["false_alarms"], "accuracy",
@@ -256,6 +256,116 @@ def read(name: str, only: list[str] | None = None) -> int:  # noqa: PLR0915
     tag = "_".join(only) if only else "all"
     path = OUT / f"s3_{GAP}_{name}_{tag}.json"
     path.write_text(json.dumps(rec, indent=1, default=float) + "\n", encoding="utf-8")
+    return 0
+
+
+def redecode(name: str, only: list[str] | None = None) -> int:
+    """D-300: the decoder alone, read again on the saved arrays after the degenerate-cell fix and on
+    S2's reading split. Its null is calibrated on the three conditions at 400 draws before the real
+    labels, then d prime is read at every cell of every condition, the cells with no variation left
+    out of the family and recorded as exact zeros. The decoder-free measure and behaviour are not
+    touched."""
+    t0 = time.time()
+    d = cdir(name)
+    cmeta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    _, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
+    n_eps = cmeta["episodes"]
+    est = json.loads((OUT / "gate3.json").read_text(encoding="utf-8"))["estimator"]
+    split = tw.split_of(s2meta, s2r.SEED)
+    word, _ = tw.labels_of(s2meta)
+    signs = decode.flips(n_eps // 2, np.random.default_rng([SEED, 4]), tw.PERMS)
+    names = cmeta["bands"]
+    rec: dict[str, Any] = {"model": name, "split_seed": s2r.SEED, "conditions": {}}
+    for mk in MASKS:
+        for k in KS:
+            if only and f"{mk}_{k}" not in only:
+                continue
+            bands = np.asarray(np.load(d / f"{mk}_{k}.npy", mmap_mode="r"))
+            x = bands[:n_eps].reshape(n_eps, -1, bands.shape[-1])
+            cond: dict[str, Any] = {}
+            if (mk, k) in DECODER_CALIBRATED:
+                cells = g3.Cells(x, s2meta, split, est, np.random.default_rng([SEED, 9]))
+                g3.DRAWS = DRAWS
+                raw = g3.calibrate(cells, n_eps, signs)
+                cond["decoder_calibration"] = {
+                    kk: decode.calibration_verdict(v["false_alarms"], v["draws"])
+                    for kk, v in raw.items()
+                }  # fmt: skip
+                del cells
+                gc.collect()
+            zs, zero = [], []
+            for c in range(x.shape[1]):
+                xi = x[:, c].astype(np.float64)
+                zero.append(not np.any(decode.oriented(xi, word)))
+                zs.append(decode.unit_projections(xi, word, pairs=s2meta["pairs"],
+                                                  templates=s2meta["templates"], split=split,
+                                                  estimator=est, single=True))  # fmt: skip
+            dp, dpf, live = decode.dprime_family(np.array(zs), signs)
+            bad = [c for c in range(len(live)) if not live[c] and not zero[c]]
+            assert not bad, f"cells left out that are not exact zeros: {bad}"
+            n_l = bands.shape[2]
+            cond["cells"] = [{"band": names[c // n_l], "layer": c % n_l, "dprime": float(dp[c]),
+                              "dprime_p_family": float(dpf[c]) if live[c] else None,
+                              "exact_zero": bool(zero[c])} for c in range(len(live))]  # fmt: skip
+            rec["conditions"][f"{mk}_{k}"] = cond
+            cal = cond.get("decoder_calibration", {}).get("decoder", {})
+            print(name, mk, k, "decoder", cal.get("false_alarms", "-"), "exact zeros",
+                  int((~live).sum()), round(time.time() - t0), "s", flush=True)  # fmt: skip
+            del bands, x
+            gc.collect()
+    tag = "_".join(only) if only else "all"
+    (OUT / f"s3d_{GAP}_{name}_{tag}.json").write_text(json.dumps(rec, indent=1, default=float)
+                                                      + "\n", encoding="utf-8")  # fmt: skip
+    return 0
+
+
+def merge_decoder() -> int:
+    """Put the corrected decoder into `s3_256.json` (D-300), the first reading's decoder calibration
+    kept beside it, and add the two descriptive values reported with S3: the word's effect on the
+    answer as a share of its unmasked size, and the mean twin difference as a share of S2's."""
+    path = OUT / f"s3_{GAP}.json"
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    rec["decisions"] = sorted({*rec["decisions"], "D-300"})
+    rec["decoder_corrected"] = (
+        "D-300: cells with no variation left out of the decoder's family and recorded as exact "
+        "zeros, on S2's reading split, the decoder's null recalibrated and d prime read again; "
+        "the decoder-free measure and behaviour unchanged"
+    )
+    s2 = json.loads((OUT / f"s2r_{GAP}.json").read_text(encoding="utf-8"))
+    for name in MODELS:
+        model = rec["models"][name]
+        model["decoder_split_seed"] = s2r.SEED
+        cmeta = json.loads((cdir(name) / "meta.json").read_text(encoding="utf-8"))
+        n = cmeta["episodes"]
+        un = np.array(cmeta["unmasked_diffs"][:n])
+        effect = float(np.mean(un[0::2] + un[1::2]) / 2)
+        model["unmasked_effect"] = effect
+        s2c = {(c["band"], c["layer"]): c for c in s2["models"][name]["cells"]}
+        parts = sorted(OUT.glob(f"s3d_{GAP}_{name}_*.json"))
+        new: dict[str, Any] = {}
+        for p in parts:
+            new.update(json.loads(p.read_text(encoding="utf-8"))["conditions"])
+        for cname, cond in model["conditions"].items():
+            dd = np.array(cmeta["diffs"][cname][:n])
+            cond["behaviour"]["effect_share"] = float(np.mean(dd[0::2] + dd[1::2]) / 2 / effect)
+            fix = new[cname]
+            if "decoder_calibration" in cond:
+                cond["decoder_calibration_first_reading"] = cond.pop("decoder_calibration")
+            if "decoder_calibration" in fix:
+                cond["decoder_calibration"] = fix["decoder_calibration"]
+            by = {(c["band"], c["layer"]): c for c in fix["cells"]}
+            for c in cond.get("cells", []):
+                f = by[(c["band"], c["layer"])]
+                c.update({"dprime": f["dprime"], "dprime_p_family": f["dprime_p_family"],
+                          "exact_zero": f["exact_zero"]})  # fmt: skip
+                ref = s2c[(c["band"], c["layer"])]["mean_difference"]
+                c["share_of_s2_mean_difference"] = float(c["mean_difference"] / ref)
+            if "cells" not in cond:
+                cond["decoder_cells"] = fix["cells"]
+        for p in parts:
+            p.unlink()
+    path.write_text(json.dumps(rec, indent=1, default=float) + "\n", encoding="utf-8")
+    print("merged", path.name, flush=True)
     return 0
 
 
@@ -286,9 +396,13 @@ def main(argv: list[str]) -> int:
         return collect(argv[2])
     if len(argv) >= 3 and argv[1] == "read":
         return read(argv[2], argv[3:] or None)
+    if len(argv) >= 3 and argv[1] == "decoder":
+        return redecode(argv[2], argv[3:] or None)
     if argv[1:] == ["combine"]:
         return combine()
-    print("collect MODEL, read MODEL or combine", flush=True)
+    if argv[1:] == ["merge-decoder"]:
+        return merge_decoder()
+    print("collect MODEL, read MODEL, decoder MODEL, combine or merge-decoder", flush=True)
     return 2
 
 

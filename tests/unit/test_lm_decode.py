@@ -211,6 +211,27 @@ def test_the_logistic_fit_over_the_rows_matches_the_fit_over_every_dimension() -
     assert np.linalg.norm(w_dual) == pytest.approx(np.linalg.norm(w_primal), rel=1e-3)
 
 
+def test_cells_without_variation_are_left_out_of_the_decoders_family() -> None:
+    """D-300: a cell where both twins are the same has no d prime. Left in, its undefined value was
+    scored as the most significant cell, so every draw raised an alarm. Left out, the other cells'
+    family is the one they would have without it."""
+    rng = np.random.default_rng(16)
+    signs = decode.flips(40, rng, 500)
+    live = rng.normal(0, 1, (3, 40))
+    z = np.vstack([live, np.zeros((2, 40))])
+    d, p, ok = decode.dprime_family(z, signs)
+    assert ok.tolist() == [True, True, True, False, False]
+    assert np.all(d[3:] == 0.0) and np.all(np.isnan(p[3:]))
+    ref = decode.standardised_family_p(
+        np.array([decode.dprime(x) for x in live]), decode.dprime_null(live, signs)
+    )[1]
+    assert np.allclose(p[:3], ref)
+    before = decode.standardised_family_p(
+        np.array([decode.dprime(x) for x in z]), decode.dprime_null(z, signs)
+    )[1]
+    assert before[3] < 0.05
+
+
 def test_the_amended_calibration_rule_passes_conservative_nulls_and_fails_loose_ones() -> None:
     assert decode.calibration_verdict(20, 400)["passes"]
     assert not decode.calibration_verdict(20, 400)["conservative"]

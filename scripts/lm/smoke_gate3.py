@@ -134,10 +134,8 @@ class Cells:
             zs.append(z[self.read])
         _, free_pf = decode.standardised_family_p(np.array(tobs), np.array(tnull))
         z_cells = np.array(zs)
-        dobs = np.array([decode.dprime(z) for z in z_cells])
-        _, dec_pf = decode.standardised_family_p(
-            dobs, decode.dprime_null(z_cells, signs[:, self.read])
-        )
+        # cells with no variation are left out of the decoder's family (D-300)
+        dobs, dec_pf, _ = decode.dprime_family(z_cells, signs[:, self.read])
         pick = rng.choice(POOL, 200, replace=False)
         sr = s[self.read]
         per = np.empty((len(self.raw), 200))

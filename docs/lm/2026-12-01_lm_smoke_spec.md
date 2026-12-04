@@ -443,3 +443,61 @@ S4, patching from the twin, by `scripts/lm/smoke_s4.py`:
   trace, 1 when the patch leaves it, 0 when it erases it and below 0 when it reverses it.
 - Calibration at 400 draws of the decoder-free measure on the patched go-line and answer arrays for
   each patch, before the real labels are read.
+
+## Amendment, 4 December 2026, S3 read, the decoder corrected, S3b added and S4 extended (D-300)
+
+By Aarushi's ruling after S3's reading at 256. Every choice below was set before S3b or S4 ran and
+before the decoder was read again.
+
+The decoder's correction, by `scripts/lm/smoke_s3.py decoder` and `merge-decoder`:
+
+- A cell whose projections have no variation, as where a mask leaves both twins the same, is left
+  out of the decoder's family by `decode.dprime_family` and recorded as an exact zero, its d prime 0
+  and its p empty. Before, its undefined d prime was scored as the most significant cell. The
+  reading checks that every cell left out is an exact zero, both twins the same at every episode.
+- S3's decoder is read on S2's reading split, seed 20261210, the split S2's d prime was read on.
+- The decoder's null, the random-direction comparison and the placebo are calibrated again on the
+  three conditions at 400 draws before the real labels, and d prime is read again at every cell of
+  every condition. The first reading's decoder calibration is kept beside the new one in the record.
+- The decoder-free measure and behaviour are not read again. Two descriptive values reported in chat
+  with S3 are added to its record: the word's effect on the answer, the mean over twin pairs of half
+  the sum of the twins' logit differences, as a share of its unmasked size, and at each cell the
+  mean twin difference as a share of S2's at the same cell.
+- Gate 3 and S2 had no cell without variation, so their readings are what the corrected code gives.
+
+S3b, the cue withdrawn from the readout alone, by `scripts/lm/smoke_s3b.py`:
+
+- The episodes and control twins are S2's at 256, regenerated and checked against S2's record, on
+  S3's collection settings.
+- Four conditions, each a forward pass of every episode. The cue is blocked from the go line and
+  the answer, read as every position from the go line's first token to the answer, the chat
+  template's closing and the assistant's header included, five tokens in both models, since those
+  positions could otherwise read the cue and pass it on to the answer. The separator before the go
+  line stays with the gap. The second condition blocks the cue from the answer position alone. The
+  controls block the same positions from the cue-length span of filler starting at the cue's end,
+  the span S3's filler mask blocked at k of 0.
+- Every blocked position comes after the gap, so the gap's states are S2's. Each pass checks its gap
+  bands against S2's saved states and the record keeps the largest difference. There is no unmasked
+  pass, since S3 reproduced S2's states and behaviour on these episodes, and the unmasked behaviour
+  is S3's.
+- Calibration at 400 draws of random labels and no plant of the decoder-free measure on each
+  condition's go-line and answer cells, every layer of the two bands, before any real label is read.
+- Readings for each condition: behaviour, the accuracy with its interval over families and the
+  word's effect on the answer as a share of its unmasked size, and at the go line and the answer, the
+  trace as a fraction of a template change, its family-wise significance and the mean twin
+  difference as a share of S2's. The reading seed is 20261213.
+- If behaviour falls to chance while the gap carries its full S2 trace, the report says the answer
+  needs direct access to the cue even with a full-strength carried copy present.
+
+S4's extension, by `scripts/lm/smoke_s4.py`:
+
+- A tenth condition patches the whole filler from the twin with the cue blocked from the same
+  positions as S3b's first condition, so the answer can read the instructed word only through the
+  patched gap. It reports the share of answers that follow the patched gap, the twin's word, beside
+  S3b's share answering the twin's word with the cue blocked and nothing patched. The control twin's
+  patch runs beside it under the same block.
+- The collection is resumable, its arrays, readouts and progress saved every five twin pairs.
+
+Order and compute: the decoder read again, about an hour on six workers, then S3b, about 45 minutes
+of passes and a few minutes of reading, then S4, about 2 hours 15 minutes, all on mains under the
+power guard. Gemma's S3b passes run beside the decoder's reading, the rest one after another.
