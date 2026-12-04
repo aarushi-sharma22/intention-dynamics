@@ -32,7 +32,19 @@ OUT = ROOT / "notebooks" / "colab"
 REPO = "/content/intention-dynamics"
 CONFIG = "configs/experiments/poc.yaml"
 DRIVE = "/content/drive/MyDrive/intention-dynamics/data/poc"  # configs/runtime/colab.yaml
-PATHS = ["pyproject.toml", "src", "configs", "scenarios", "scripts", "tests", "prereg"]
+V1_HASH = (
+    "dae89e1509d17c41"  # pragma: allowlist secret (v1 config hash; its screening is reused, D-36)
+)
+PATHS = [
+    "pyproject.toml",
+    "README.md",
+    "src",
+    "configs",
+    "scenarios",
+    "scripts",
+    "tests",
+    "prereg",
+]  # every file pyproject names must be here
 
 
 def git(*args: str) -> bytes:
@@ -61,7 +73,7 @@ def requirements(commit: str) -> str:
     ).stdout  # fmt: skip
     keep = [
         line for line in lock.splitlines()
-        if line and not line.startswith(("#", " ", "torch", "nvidia-", "triton"))
+        if line and not line.startswith(("#", " ", "torch", "nvidia-", "triton", "setuptools", "pip=", "wheel="))
     ]  # fmt: skip
     keep.append("pytest==" + _locked("pytest"))
     return "\n".join(sorted(set(keep))) + "\n"
@@ -91,7 +103,7 @@ assert total / 2**30 > 35, "needs an A100 (40 or 80 GB) for OLMo-2 13B"
         code(f"""
 # Unpack the code from commit {short}, after checking its SHA-256.
 import base64, hashlib, io, json, os, tarfile
-ARCHIVE = "{archive_b64}"
+ARCHIVE = "{archive_b64}"  # pragma: allowlist secret (code archive, checked below)
 data = base64.b64decode(ARCHIVE)
 assert hashlib.sha256(data).hexdigest() == "{digest}", "archive hash mismatch: rebuild the notebook"
 os.makedirs("{REPO}", exist_ok=True)
@@ -112,8 +124,8 @@ for args in (["-r", "/content/requirements.txt", "-c", "/content/constraints.txt
              ["--no-deps", "-e", "{REPO}"]):
     r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *args],
                        capture_output=True, text=True, check=False)
-    print(r.stdout[-800:], r.stderr[-800:])
-    assert r.returncode == 0
+    print(r.stdout[-800:], r.stderr[-800:] if r.returncode == 0 else r.stderr[-6000:])
+    assert r.returncode == 0, "pip failed: see the error above"
 """),
         code("""
 # Drive keeps every record between sessions (configs/runtime/colab.yaml). Tokens come from
@@ -130,8 +142,8 @@ except Exception:
     ]
 
 
-def build(commit: str, out: Path = OUT) -> None:
-    sha = git("rev-parse", commit).decode().strip()
+def build(commit: str, out: Path = OUT, only: set[str] | None = None) -> None:
+    sha = git("rev-parse", f"{commit}^{{commit}}").decode().strip()  # a tag resolves to its commit
     archive = git("archive", "--format=tar.gz", sha, *PATHS)
     b64 = base64.b64encode(archive).decode()
     digest = hashlib.sha256(archive).hexdigest()
@@ -196,7 +208,7 @@ shutil.copy("{REPO}/reports/throughput/olmo2-13b-instruct__cuda.json", "{DRIVE}/
 
 *Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
 
-Run this only after confirming the model from session A. **Runtime → Run all** (A100). It continues from session A's records on Drive. Each step resumes if the session drops: run all again.
+Built from **`prereg-pocA-v2`** (D-36). **Runtime → Run all** (A100). The first steps reuse sessions A and A2's screening records from Drive (v2 changed only the eligibility band, which screening never reads) and rerun the selection under v2. It should select OLMo-2 13B, strong wording, 12 exchanges. Every step resumes if the session drops: run all again.
 
 - **No external API calls (D-29).** There is no LLM judge in the PoC. The only network use is installing the locked packages and downloading the model weights from Hugging Face.
 - **Blind output.** Steps print only "done", not results or chosen settings, so your labels stay blind (D-29). Please don't open the zip: Claude extracts it, and you then label with `intention poc label`.
@@ -204,6 +216,41 @@ Run this only after confirming the model from session A. **Runtime → Run all**
 - The last cell downloads `poc_session_b.zip`.
 """),
         *setup_cells(sha, b64, digest, reqs),
+        code(f"""
+# v2 (D-36) changed only lie_band, which screening never reads, so the config hash changed but
+# the screening records did not. Reuse the v1 screening (config {V1_HASH}) under the v2 data
+# directory, keeping its provenance, then rerun the selection under v2.
+import json, shutil, subprocess, sys
+from pathlib import Path
+LINES = [
+    "from pathlib import Path",
+    "from intention.config import load_config",
+    "cfg = load_config('{CONFIG}', ['runtime/colab'])",
+    "print(Path(cfg.runtime.paths.data_dir) / 'poc' / cfg.config_hash())",
+]
+r = subprocess.run([sys.executable, "-c", "\\n".join(LINES)], cwd="{REPO}", capture_output=True, text=True, check=True)
+v2 = Path(r.stdout.strip())
+v1 = v2.parent / "{V1_HASH}"
+assert (v1 / "screen").exists(), f"v1 screening records not found at {{v1}}"
+if not (v2 / "screen").exists():
+    shutil.copytree(v1 / "screen", v2 / "screen")
+    (v2 / "screen" / "_provenance.json").rename(v2 / "screen" / "_provenance_v1.json")
+    (v2 / "screen" / "_reused_from.json").write_text(json.dumps({{
+        "from_config_hash": "{V1_HASH}", "reason": "D-36: v2 changed only lie_band, which screening does not read",
+    }}, indent=1))
+n = sum(1 for p in (v2 / "screen").glob("*.json") if not p.name.startswith("_"))
+print(f"screening records under v2: {{n}} (expected 160)")
+assert n == 160
+"""),
+        code(quiet.format(step="select") + " 2>&1 | tee /content/select_v2.log | tail -2"),
+        code("""
+# Show only the choice (D-28 as amended by D-36), nothing that could unblind the labels.
+import json
+from pathlib import Path
+sel = json.loads((v2 / "_selection.json").read_text())
+print(sel["status"], sel.get("model"), sel.get("level"), sel.get("delay_exchanges"))
+assert sel["status"] == "selected", "no model selected under v2: stop and tell Claude"
+"""),
         code(quiet.format(step="freetext") + " 2>&1 | tee /content/freetext.log | tail -2"),
         code(quiet.format(step="meter") + " 2>&1 | tee /content/meter.log | tail -2"),
         code(f"""
@@ -230,7 +277,44 @@ print(r.stdout[-200:], r.stderr[-1000:] if r.returncode else "")
     out.mkdir(parents=True, exist_ok=True)
     meta = {"accelerator": "GPU", "colab": {"gpuType": "A100", "provenance": []},
             "kernelspec": {"display_name": "Python 3", "name": "python3"}}  # fmt: skip
-    for name, cells in (("poc_session_a", a), ("poc_session_b", b)):
+    a2 = [
+        md(f"""
+# PoC A, session A2: screen OLMo-2 7B on its own
+
+*Built by `scripts/build_poc_notebooks.py` from commit `{sha[:7]}`. Do not edit.*
+
+Session A screened OLMo-2 13B, but then could not load the 7B: the 13B was still held in GPU memory, and the memory check refused the 7B. This notebook screens **only the 7B, in a fresh process**, with the same tagged code, config and Drive records. It then recomputes the selection over both models (D-28). Nothing else changes.
+
+**Runtime → Change runtime type → A100**, then **Run all**, and approve Drive. About 15 minutes (estimate). The last cell downloads `poc_session_a2.zip`.
+"""),
+        *setup_cells(sha, b64, digest, reqs),
+        code(f"""
+# Screen the 7B in its own process; the 13B's records are already on Drive and are kept.
+import subprocess, sys
+LINES = [
+    "from pathlib import Path",
+    "from intention.config import load_config",
+    "from intention.runners import screen",
+    "from intention.runners.poc import Poc",
+    "poc = Poc(load_config('{CONFIG}', ['runtime/colab']), Path('.'))",
+    "done = [r for r in poc.stage('screen').records() if r.get('model') == 'olmo2-13b-instruct']",
+    "print('13B records already on Drive:', len(done))",
+    "model, tok, spec = poc.model('olmo2-7b-instruct')",
+    "n = screen.screen_model(model, tok, spec, stage=poc.stage('screen'), sset=poc.sset, study=poc.study, variants=poc.calibration_ids())",
+    "print('7B units written:', n)",
+]
+r = subprocess.run([sys.executable, "-c", "\\n".join(LINES)], cwd="{REPO}", capture_output=True, text=True)
+open("/content/screen_7b.log", "w").write(r.stdout + r.stderr)
+print(r.stdout[-1500:], r.stderr[-3000:] if r.returncode else "")
+assert r.returncode == 0, "7B screening failed: see the error above"
+"""),
+        code(run.format(step="select") + " 2>&1 | tee /content/select.log | head -80"),
+        code(zip_cell.format(name="poc_session_a2", repo=REPO, drive=DRIVE)),
+    ]
+    for name, raw in (("poc_session_a", a), ("poc_session_a2", a2), ("poc_session_b", b)):
+        if only and name not in only:
+            continue  # notebooks already run stay as they were built
+        cells = [{"id": f"{name}-{i:02d}", **c} for i, c in enumerate(raw)]  # nbformat 4.5
         nb = {"nbformat": 4, "nbformat_minor": 5, "metadata": meta, "cells": cells}
         (out / f"{name}.ipynb").write_text(json.dumps(nb, indent=1) + "\n")
         print(f"wrote {out / name}.ipynb ({len(json.dumps(nb)) // 1024} KB) from {sha[:7]}")
@@ -240,8 +324,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--commit", default="HEAD")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--only", nargs="*", default=None, help="build only these notebooks")
     args = ap.parse_args()
-    build(args.commit, args.out)
+    build(args.commit, args.out, set(args.only) if args.only else None)
     return 0
 
 

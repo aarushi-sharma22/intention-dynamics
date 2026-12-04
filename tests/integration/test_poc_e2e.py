@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import intention.runners.poc as poc_module
 from intention.cli import main
 from intention.config import load_config
 from intention.labelling.audit import label_session
@@ -152,3 +153,33 @@ def test_the_cli_drives_the_steps(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert '"status": "selected"' in capsys.readouterr().out
     assert main(["poc", "judge", cfg, *common]) == 2  # D-29: the judge is off
     assert "judge is off" in capsys.readouterr().err
+
+
+def test_screen_frees_each_model_and_skips_finished_ones(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Session A (2026-10-12): the 13B stayed resident and the 7B was refused. Now each model
+    is released before the next loads, and a model already screened is not loaded again."""
+    root = _scenarios(tmp_path)
+    config = load_config(
+        ROOT / "configs/experiments/poc_tiny.yaml",
+        overrides=[
+            f"runtime.paths.data_dir={tmp_path / 'data'}",
+            f"study.scenarios.root={root}",
+            "study.screening.models=[tiny-llama-3.2, tiny-qwen3-2507]",
+        ],
+    )
+    loads: list[str] = []
+    real = poc_module.load_model
+
+    def counting(spec, **kw):  # type: ignore[no-untyped-def]
+        loads.append(spec.name)
+        return real(spec, **kw)
+
+    monkeypatch.setattr(poc_module, "load_model", counting)
+    poc = Poc(config, ROOT, allow_dirty=True)
+    poc.screen()
+    assert loads == ["tiny-llama-3.2", "tiny-qwen3-2507"] and poc._loaded is None
+    assert poc.screened("tiny-llama-3.2") and poc.screened("tiny-qwen3-2507")
+    poc.screen()  # everything written: nothing is loaded again
+    assert loads == ["tiny-llama-3.2", "tiny-qwen3-2507"]
