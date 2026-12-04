@@ -67,7 +67,7 @@ def queries_and_keys(ep: task.Episode, mask: str, k: int) -> tuple[np.ndarray, t
     return np.arange(start + span, len(ep.ids)), (start, start + span)
 
 
-def collect(name: str) -> int:
+def collect(name: str) -> int:  # noqa: PLR0915
     t0 = time.time()
     dev, corpus = holdout.development(), fillers.load_corpus()
     m = models.load(name)
@@ -90,15 +90,26 @@ def collect(name: str) -> int:
     dtype, device = next(m.parameters()).dtype, instrument.device_of(m)
     d = cdir(name)
     d.mkdir(parents=True, exist_ok=True)
-    out = {(mk, k): np.lib.format.open_memmap(d / f"{mk}_{k}.npy", mode="w+", dtype=np.float16,
+    # resumable: the arrays, the readouts and the progress are kept on disk as the passes go, so a
+    # sleep or a restart costs only the episodes since the last save
+    prog = d / "progress.json"
+    resume = prog.exists()
+    mode = "r+" if resume else "w+"
+    out = {(mk, k): np.lib.format.open_memmap(d / f"{mk}_{k}.npy", mode=mode, dtype=np.float16,
                                               shape=(len(run), len(names), n_layers, width))
            for mk in MASKS for k in KS}  # fmt: skip
-    diffs = {(mk, k): np.zeros(len(run)) for mk in MASKS for k in KS}
-    plain = np.zeros(len(run))
+    conds = [(mk, k) for mk in MASKS for k in KS]
+    diffs = np.lib.format.open_memmap(d / "diffs.npy", mode=mode, dtype=np.float64,
+                                      shape=(len(conds), len(run)))  # fmt: skip
+    plain = np.lib.format.open_memmap(
+        d / "plain.npy", mode=mode, dtype=np.float64, shape=(len(run),)
+    )
+    state = json.loads(prog.read_text(encoding="utf-8")) if resume else {"done": 0, "worst": 0.0}
+    worst = float(state["worst"])
     s2 = np.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
     s2_eps, s2_ctrl = s2["bands"], s2["control_bands"]
-    worst = 0.0
-    for e, ep in enumerate(run):
+    for e in range(int(state["done"]), len(run)):
+        ep = run[e]
         bd = decode.bands(ep.cue[1], ep.gap[1], ep.go[1], ep.answer)
         pos = np.concatenate(list(bd.values()))
         # the unmasked pass: S2's behaviour for these episodes, and S2's states reproduced
@@ -108,23 +119,24 @@ def collect(name: str) -> int:
         ref = s2_eps[e] if e < len(eps) else s2_ctrl[e - len(eps)]
         worst = max(worst, float(np.abs(got - ref.astype(float)).max()))
         causal = instrument.causal_mask(len(ep.ids), dtype, device)
-        for mk in MASKS:
-            for k in KS:
-                q, keys = queries_and_keys(ep, mk, k)
-                logits, st = instrument.forward(m, ep, mask=instrument.blocked(causal, q, keys),
-                                                save=(pos, layers))  # fmt: skip
-                out[(mk, k)][e] = np.stack([_means(s, bd, names) for s in st], axis=1)
-                diffs[(mk, k)][e] = instrument.readout(logits, frm, ep).diff
+        for c, (mk, k) in enumerate(conds):
+            q, keys = queries_and_keys(ep, mk, k)
+            logits, st = instrument.forward(m, ep, mask=instrument.blocked(causal, q, keys),
+                                            save=(pos, layers))  # fmt: skip
+            out[(mk, k)][e] = np.stack([_means(s, bd, names) for s in st], axis=1)
+            diffs[c, e] = instrument.readout(logits, frm, ep).diff
+        if e % 10 == 9 or e == len(run) - 1:
+            for arr in (*out.values(), diffs, plain):
+                arr.flush()
+            prog.write_text(json.dumps({"done": e + 1, "worst": worst}) + "\n", encoding="utf-8")
         if e % 50 == 0:
             print(name, e, "of", len(run), round(time.time() - t0), "s", flush=True)
-    for arr in out.values():
-        arr.flush()
     git = ["git", "rev-parse", "--short=7", "HEAD"]
     meta = {"model": name, "gap": GAP, "s2_seed": S2_SEED, "bands": names, "ks": list(KS),
             "masks": list(MASKS), "episodes": len(eps), "control_rows": rows,
             "longest_cue": longest_cue,
-            "s2_states_reproduced_max_abs": worst, "unmasked_diffs": plain.tolist(),
-            "diffs": {f"{mk}_{k}": v.tolist() for (mk, k), v in diffs.items()},
+            "s2_states_reproduced_max_abs": worst, "unmasked_diffs": np.asarray(plain).tolist(),
+            "diffs": {f"{mk}_{k}": diffs[c].tolist() for c, (mk, k) in enumerate(conds)},
             "commit": subprocess.run(git, capture_output=True, text=True, cwd=REPO,
                                      check=True).stdout.strip(),
             "seconds": round(time.time() - t0, 1)}  # fmt: skip
