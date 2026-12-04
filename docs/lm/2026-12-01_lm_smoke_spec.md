@@ -509,6 +509,9 @@ D-298's calibration rule, amended from S3b on:
   of 16 and the filler mask at 1 and 4, and any of the decoder's recalibrated nulls that fall there.
 - It applies to S3b's and S4's decoder-free nulls and to every later reading.
 
+S3's record is committed gzipped, `reports/lm/smoke/s3_256.json.gz`, since at 2.7 MB it is over
+the repository's 1 MB limit for a file, as S1's episodes were.
+
 Order and compute: the decoder read again, about an hour on six workers, then S3b, about 45 minutes
 of passes and a few minutes of reading, then S4, about 2 hours 15 minutes, all on mains under the
 power guard. Gemma's S3b passes run beside the decoder's reading, the rest one after another.
