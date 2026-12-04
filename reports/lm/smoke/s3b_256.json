@@ -6,7 +6,8 @@
   "D-296",
   "D-298",
   "D-299",
-  "D-300"
+  "D-300",
+  "D-301"
  ],
  "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by the 10 development pairs",
  "gap": 256,
@@ -7713,5 +7714,7 @@
    },
    "seconds_read": 691.1
   }
- }
+ },
+ "reading": "In both models, the behaviour depends mainly on direct attention from the readout to the cue. A copy of the instructed word is relayed down the gap. In Qwen it does not drive the answer even at full strength. In Gemma, at full strength, it accounts for about a fifth of the effect on the answer. The two models also route the cue differently at the readout. In Qwen the answer position's own access to the cue carries most of the effect. In Gemma the go line and the chat-template tokens read the cue and pass most of it on. A pilot on 2 to 3B models with an arbitrary choice.",
+ "proposal": "A proposal, not tested in the smoke test: Gemma's architecture is one possible source of the difference between the two models."
 }
