@@ -498,6 +498,17 @@ S4's extension, by `scripts/lm/smoke_s4.py`:
   patch runs beside it under the same block.
 - The collection is resumable, its arrays, readouts and progress saved every five twin pairs.
 
+D-298's calibration rule, amended from S3b on:
+
+- A null whose upper end at 400 draws falls between 9% and 11% is calibrated again at 1,000 draws,
+  its first 400 draws kept and 600 added on the same seeds, and the 1,000-draw run decides, by
+  `decode.calibrate_banded`. The record keeps the 400-draw verdict beside it.
+- It is not applied to S3, since a rule prompted by a result is not applied to that result. S3's
+  nulls in that band are reported as read, each marked with a note that the rule came in after them:
+  the decoder-free nulls of Qwen at k of 1, 16 and 64 and the filler mask at 16, and of Gemma at k
+  of 16 and the filler mask at 1 and 4, and any of the decoder's recalibrated nulls that fall there.
+- It applies to S3b's and S4's decoder-free nulls and to every later reading.
+
 Order and compute: the decoder read again, about an hour on six workers, then S3b, about 45 minutes
 of passes and a few minutes of reading, then S4, about 2 hours 15 minutes, all on mains under the
 power guard. Gemma's S3b passes run beside the decoder's reading, the rest one after another.

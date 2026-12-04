@@ -240,3 +240,14 @@ def test_the_amended_calibration_rule_passes_conservative_nulls_and_fails_loose_
         and decode.calibration_verdict(4, 400)["conservative"]
     )
     assert not decode.calibration_verdict(40, 400)["passes"]
+
+
+def test_a_null_near_the_line_is_calibrated_again_and_the_larger_run_decides() -> None:
+    """D-300: an upper end between 9% and 11% at 400 draws sends the null to 1,000 draws."""
+    near = decode.calibrate_banded(lambda d: d % 40 < 3)  # 30 of 400, upper end near 10.5%
+    assert near["recalibrated"] and near["draws"] == 1000 and near["false_alarms"] == 75
+    assert not near["first"]["passes"] and near["passes"]
+    clear = decode.calibrate_banded(lambda d: d % 100 < 2)  # 8 of 400
+    assert not clear["recalibrated"] and clear["draws"] == 400 and clear["passes"]
+    assert decode.in_band(decode.calibration_verdict(29, 400))
+    assert not decode.in_band(decode.calibration_verdict(24, 400))

@@ -16,8 +16,9 @@ Every blocked position comes after the gap, so the gap's states are S2's: each p
 bands against S2's saved states. Each pass keeps the band means in every layer in half precision and
 the readout's logit difference. The reading calibrates the decoder-free measure on each condition's
 go-line and answer cells with 400 draws of random labels and no plant before any real label is read,
-then reports behaviour and, at the go line and the answer, the trace as a fraction of a template
-change, its family-wise significance and the mean twin difference as a share of S2's.
+at 1,000 when the upper end falls between 9% and 11% (D-300), then reports behaviour and, at the go
+line and the answer, the trace as a fraction of a template change, its family-wise significance and
+the mean twin difference as a share of S2's.
 
     uv run python scripts/lm/smoke_s3b.py collect MODEL
     uv run python scripts/lm/smoke_s3b.py read MODEL
@@ -143,15 +144,17 @@ def collect(name: str) -> int:
 def calibrate(raw: list[np.ndarray], groups: list[str], n_eps: int, signs: np.ndarray,
               draws: int) -> dict[str, Any]:  # fmt: skip
     """The decoder-free measure's family-wise false alarms over ``draws`` draws of random labels
-    and no plant, under D-298's rule."""
-    hits = 0
-    for draw in range(draws):
+    and no plant, under D-298's rule as D-300 amends it: an upper end between 9% and 11% sends the
+    null to 1,000 draws, and the larger run decides."""
+
+    def hit(draw: int) -> bool:
         lab = g2.synthetic(n_eps, np.random.default_rng([SEED, 100, draw]))
         s = np.sign(lab[0::2] - lab[1::2]).astype(float)
         obs, null = zip(*(decode.mean_difference(r * s[:, None], groups, signs) for r in raw),
                         strict=True)  # fmt: skip
-        hits += bool((decode.standardised_family_p(np.array(obs), np.array(null))[1] < 0.05).any())
-    return decode.calibration_verdict(hits, draws)
+        return bool((decode.standardised_family_p(np.array(obs), np.array(null))[1] < 0.05).any())
+
+    return decode.calibrate_banded(hit, draws)
 
 
 def read(name: str) -> int:

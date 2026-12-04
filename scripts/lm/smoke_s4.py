@@ -14,7 +14,8 @@ under `data/lm_smoke/`, and the collection saves as it goes, so a sleep or a res
 twin pairs since the last save.
 
 The reading calibrates the decoder-free measure on each patch's go-line and answer arrays with 400
-draws of random labels and no plant before any real label is read, then reports, by patch: the
+draws of random labels and no plant, 1,000 when the upper end falls between 9% and 11% (D-300),
+before any real label is read, then reports, by patch: the
 share of answers that follow the carried copy against the cue, beside the unpatched share; the
 control's disruption; and the trace at the go line and the answer, its significance and its
 projection on the unpatched trace as a share of it.
@@ -31,6 +32,7 @@ import json
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -151,7 +153,22 @@ def collect(name: str) -> int:  # noqa: PLR0915
     return 0
 
 
-def read(name: str) -> int:  # noqa: PLR0915
+def _hit(raw: list[np.ndarray], groups: list[str], signs: np.ndarray, n_eps: int
+         ) -> Callable[[int], bool]:  # fmt: skip
+    """Whether one draw of random labels and no plant raises a family-wise false alarm of the
+    decoder-free measure, for D-298's rule as D-300 amends it."""
+
+    def hit(draw: int) -> bool:
+        lab = g2.synthetic(n_eps, np.random.default_rng([SEED, 100, draw]))
+        s = np.sign(lab[0::2] - lab[1::2]).astype(float)
+        obs, null = zip(*(decode.mean_difference(r * s[:, None], groups, signs) for r in raw),
+                        strict=True)  # fmt: skip
+        return bool((decode.standardised_family_p(np.array(obs), np.array(null))[1] < 0.05).any())
+
+    return hit
+
+
+def read(name: str) -> int:
     t0 = time.time()
     d = cdir(name)
     cmeta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
@@ -171,16 +188,8 @@ def read(name: str) -> int:  # noqa: PLR0915
         x = np.asarray(states[:, p])  # (eps, 2, L, W)
         raw = [decode.oriented(x[:, w, i].astype(np.float64), np.resize([1, -1], n_eps))
                for w in range(2) for i in range(x.shape[2])]  # fmt: skip
-        hits = 0
-        for draw in range(DRAWS):
-            lab = g2.synthetic(n_eps, np.random.default_rng([SEED, 100, draw]))
-            s = np.sign(lab[0::2] - lab[1::2]).astype(float)
-            obs, null = zip(*(decode.mean_difference(r * s[:, None], groups, signs) for r in raw),
-                            strict=True)  # fmt: skip
-            hits += bool(
-                (decode.standardised_family_p(np.array(obs), np.array(null))[1] < 0.05).any()
-            )
-        cal = decode.calibration_verdict(hits, DRAWS)
+        cal = decode.calibrate_banded(_hit(raw, groups, signs, n_eps), DRAWS)
+        hits = cal["false_alarms"]
         diffs = np.array(cmeta["patched_diffs"])[:, p]
         follows = (diffs < 0).astype(float)
         out: dict[str, Any] = {

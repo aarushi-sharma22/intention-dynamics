@@ -53,6 +53,9 @@ MASKS = ("cue", "filler")
 DECODER_CALIBRATED = (("cue", 0), ("cue", 64), ("filler", 0))
 DRAWS = 400
 MODELS = ("qwen2.5-3b", "gemma-2-2b")
+BAND_NOTE = (
+    "upper end between 9% and 11%, reported as read: D-300's recalibration rule came in after it"
+)
 
 
 def cdir(name: str) -> Path:
@@ -331,6 +334,12 @@ def merge_decoder() -> int:
         "zeros, on S2's reading split, the decoder's null recalibrated and d prime read again; "
         "the decoder-free measure and behaviour unchanged"
     )
+    rec["calibration_note"] = (
+        "D-300 amends D-298 from S3b on: a null whose upper end falls between 9% and 11% is "
+        "calibrated again at 1,000 draws and the larger run decides. It is not applied to S3, "
+        "since a rule prompted by a result is not applied to that result, and S3's nulls in that "
+        "band are reported as read, each marked"
+    )
     s2 = json.loads((OUT / f"s2r_{GAP}.json").read_text(encoding="utf-8"))
     for name in MODELS:
         model = rec["models"][name]
@@ -349,10 +358,15 @@ def merge_decoder() -> int:
             dd = np.array(cmeta["diffs"][cname][:n])
             cond["behaviour"]["effect_share"] = float(np.mean(dd[0::2] + dd[1::2]) / 2 / effect)
             fix = new[cname]
+            if decode.in_band(cond["free_calibration"]):
+                cond["free_calibration"]["note"] = BAND_NOTE
             if "decoder_calibration" in cond:
                 cond["decoder_calibration_first_reading"] = cond.pop("decoder_calibration")
             if "decoder_calibration" in fix:
                 cond["decoder_calibration"] = fix["decoder_calibration"]
+                for v in cond["decoder_calibration"].values():
+                    if decode.in_band(v):
+                        v["note"] = BAND_NOTE
             by = {(c["band"], c["layer"]): c for c in fix["cells"]}
             for c in cond.get("cells", []):
                 f = by[(c["band"], c["layer"])]

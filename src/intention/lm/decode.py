@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import itertools
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -412,3 +412,27 @@ def calibration_verdict(false_alarms: int, draws: int) -> dict[str, Any]:
     lo, hi = clopper_pearson(false_alarms, draws)
     return {"false_alarms": false_alarms, "draws": draws, "rate": false_alarms / draws,
             "interval": [lo, hi], "passes": hi <= 0.10, "conservative": hi < 0.05}  # fmt: skip
+
+
+BAND = (0.09, 0.11)  # D-300's amendment to D-298
+EXTENDED = 1000
+
+
+def in_band(verdict: dict[str, Any]) -> bool:
+    """Whether a null's upper end falls between 9% and 11%, the band D-300 recalibrates."""
+    return bool(BAND[0] <= verdict["interval"][1] <= BAND[1])
+
+
+def calibrate_banded(
+    hit: Callable[[int], bool], draws: int = 400, extended: int = EXTENDED
+) -> dict[str, Any]:
+    """D-298's rule with D-300's amendment, standing from S3b on: a null whose upper end at
+    ``draws`` falls between 9% and 11% is calibrated again at ``extended`` draws, its first draws
+    kept and the rest added, and the larger run decides. ``hit(draw)`` says whether that draw of
+    random labels raised a family-wise false alarm."""
+    hits = sum(bool(hit(d)) for d in range(draws))
+    first = calibration_verdict(hits, draws)
+    if not in_band(first):
+        return {**first, "recalibrated": False}
+    hits += sum(bool(hit(d)) for d in range(draws, extended))
+    return {**calibration_verdict(hits, extended), "recalibrated": True, "first": first}
