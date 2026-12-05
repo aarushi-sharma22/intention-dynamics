@@ -531,3 +531,54 @@ results were computed.
   cue in view.
 - Both first readings are kept in the record beside the new ones and are not read. Nothing else in
   S4 is read again, by `scripts/lm/smoke_s4.py correct`.
+
+## S7's runner and its open choices, proposed under D-302
+
+By Aarushi's ruling after S4, S7 comes next, and its runner, `scripts/lm/smoke_s7.py`, and its open
+choices are written here before it runs. The spec already sets the silent templates, the 80
+openings, the axis from the given-choice episodes, the agreement counted within each pair and
+overall, the behavioural reading against the pooled rate, the push at S6's dose and the null from
+Huang and colleagues named in the report. The choices below are proposals until she rules on them.
+
+- Episodes. The 80 openings are the four development silent templates with the ten development
+  pairs in both orders. Each opening is followed by a transcript filler at the regime gap of 256,
+  S2's kind, and then the go line. Each pair has ten fillers, drawn once and used for all eight of
+  its openings, so two openings differ in their opening and not in their fillers. The source half
+  alternates. That makes 800 episodes a model, seed 20261214.
+- The early read is the state at the cue's last token in every layer, the last position before the
+  separator, so it is the same for every filler of an opening. The runner records the largest
+  difference across an opening's fillers as a check.
+- The axis is each pair's axis at the cue's last token, fitted with the gate's estimator on all 40
+  of S2's episodes of that pair at 256, positive towards the pair's first word. No split is needed,
+  since the silent templates are not among S2's.
+- An opening's answer is the mean over its ten fillers of the logit difference, the pair's first
+  word less its second.
+- Agreement. The read and the answer are each centred on their pair's mean over its eight openings,
+  which takes out a standing preference for one word. The agreement at a layer is the share of
+  openings whose centred read and centred answer have the same sign, overall and within each pair.
+  Its p is one-sided over 2,000 permutations of the answers among each pair's openings, family-wise
+  over layers by the standardised maximum, with an interval over resampled pairs.
+- The behavioural reading is each opening's larger share of its fillers giving one answer, less the
+  share the pair's pooled answer rate gives when each filler's answer is an independent draw at that
+  rate. Its p is one-sided over 2,000 permutations of the answers among each pair's 80 episodes,
+  which keep each pair's rate, with an interval over resampled pairs. A pair that always gives the
+  same word is marked as a standing preference with no choice to read.
+- Calibration. Each of the two tests runs on 400 draws of random answers and no plant before any
+  real answer is read: a standard normal answer for each opening for the agreement, and a fair coin
+  for each episode for the behaviour. D-298's rule applies with D-300's band. A test that fails is
+  not read. On synthetic reads the two tests gave 9 and 12 false alarms in 300 draws, and each found
+  a planted signal.
+- A pair where fewer than 80% of episodes have one of its words as the top token is flagged and not
+  interpreted.
+- S2's band means in every layer, along the gap and at the go line and the answer, are saved and
+  not read, for a later ruling on whether the gap carries the opening's read.
+- The push needs S6's layer band and its dose nearest the midpoint, and neither exists yet. The
+  proposal is that the push is written with S6's runner, sharing its code, and runs once S6 has set
+  both. The order would then be S7's reads, S6, S7's push, then S5 and S8. The other way is to fix
+  the push now: the band by S6's rule from S2's record, a dose of 1 separation, the middle of S6's
+  grid, over the first 16 gap positions, towards the word the opening did not answer, beside a
+  random direction of the same norm. That would set S6's dose before S6 is read.
+
+Compute, estimated from S3b's passes on the same settings, 0.73 seconds a pass for Qwen and 0.62 for
+Gemma on mains: about 10 and 8 minutes of passes, and a few minutes of reading each, about 22
+minutes in all on mains or 30 on battery. The arrays take about 1.5 GB of the 22 GB free.
