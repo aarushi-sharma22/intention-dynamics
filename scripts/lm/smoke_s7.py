@@ -9,21 +9,27 @@ for every filler of an opening, and S2's band means in every layer, in half prec
 `data/lm_smoke/`. The collection saves as it goes, so a sleep or a restart costs only the episodes
 since the last save.
 
-The reading uses the axis from the given-choice episodes: each pair's axis at the cue's last token,
-fitted on all of S2's episodes at 256 with the gate's estimator. Before any real answer is read, the
-early read's agreement and the behavioural reading are each calibrated with 400 draws of random
-answers and no plant, 1,000 when the upper end falls between 9% and 11% (D-300). Then:
+The reading (D-304) uses the axis from the given-choice episodes: each pair's axis at each
+position and layer, fitted with the gate's estimator on all 40 of S2's episodes of that pair at
+256. The positions are the cue's last token, the primary, then S2's gap bands, the go line and the
+answer, each opening's read the mean over its fillers. Before any real answer is read, each test
+is calibrated with 400 draws of random answers and no plant, 1,000 when the upper end falls between
+9% and 11% (D-300). Then:
 
-- the early read's agreement with the answer over the 80 openings, the read and the answer each
+- the agreement of the read with the answer over the 80 openings, the read and the answer each
   centred within their pair so a standing preference for one word is not counted, overall and
   within each pair, against permutations of the answers among each pair's openings, family-wise
-  over layers.
+  over the cue's last token's layers for the primary and over every position and layer for the
+  earliest band where the read agrees.
+- the secondary reading: within each pair, an axis fitted on half the silent episodes by template,
+  labelled by the model's eventual answer, with the difference of means, and read on the other
+  half, each half in turn, tested as the agreement is. It is labelled as able to decode the
+  answer's own computation at late bands.
 - the behavioural reading: for each opening, the larger share of its fillers that give one answer,
   against the share the pair's pooled answer rate gives, against permutations of the answers among
   each pair's episodes.
 
-The push toward one word early in the gap is not in this runner. The spec's S7 section sets out
-when and how it runs.
+The push toward one word early in the gap runs after S6, with S6's layer band and dose (D-304).
 
     uv run python scripts/lm/smoke_s7.py collect MODEL
     uv run python scripts/lm/smoke_s7.py read MODEL
@@ -38,6 +44,7 @@ import math
 import subprocess
 import sys
 import time
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -143,10 +150,10 @@ def collect(name: str) -> int:
 
 
 def centred(x: np.ndarray, groups: np.ndarray) -> np.ndarray:
-    """Each row less its group's mean, along the first axis."""
+    """Each row less its group's mean over the rows read, along the first axis."""
     out = x.astype(np.float64).copy()
     for g in np.unique(groups):
-        out[groups == g] -= out[groups == g].mean(0)
+        out[groups == g] -= np.nanmean(out[groups == g], axis=0)
     return out
 
 
@@ -160,12 +167,22 @@ def within(groups: np.ndarray, rng: np.random.Generator, n: int) -> np.ndarray:
 
 
 def agreement(r: np.ndarray, a: np.ndarray, perms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The share of openings whose centred early read ``r`` (openings, layers) has the sign of the
-    centred answer ``a`` (openings,), by layer, and its null over the permutations of ``a``."""
-    sr, sa = np.sign(r), np.sign(a)
-    obs = (sr == sa[:, None]).mean(0)
-    null = (sr[None] == sa[perms][:, :, None]).mean(1).T  # (layers, permutations)
+    """The share of openings whose centred read ``r`` (openings, cells) has the sign of the
+    centred answer ``a`` (openings,), by cell, over the openings the cell reads, and its null over
+    the permutations of ``a``, (cells, permutations)."""
+    valid = np.isfinite(r)
+    n = np.maximum(valid.sum(0), 1)
+    sr, sa = np.sign(np.nan_to_num(r)), np.sign(a)
+    obs = ((sr == sa[:, None]) & valid).sum(0) / n
+    null = (((sr[None] == sa[perms][:, :, None]) & valid[None]).sum(1) / n).T
     return obs, null
+
+
+def family_hit(r: np.ndarray, a: np.ndarray, perms: np.ndarray) -> bool:
+    """Whether any cell read by at least one opening is family-wise significant at 5%."""
+    live = np.isfinite(r).any(0)
+    obs, null = agreement(r[:, live], a, perms)
+    return bool((decode.standardised_family_p(obs, null)[1] < 0.05).any())
 
 
 def expected_share(p: float, n: int) -> float:
@@ -213,25 +230,129 @@ def behaviour(first: np.ndarray, pair_o: np.ndarray, pair_e: np.ndarray, perms: 
     return out
 
 
-def axis_reads(name: str, early: np.ndarray, pair_o: np.ndarray) -> np.ndarray:
-    """The early read of each opening at each layer, its state projected on its pair's unit axis
-    at the cue's last token, fitted on all of S2's episodes of that pair at 256, positive towards
-    the pair's first word."""
+POS0 = "cue, last token"
+LABEL_ANSWER_AXIS = (
+    "an axis fitted within each pair on half the silent episodes, labelled by the model's eventual "
+    "answer, and read on the other half: able to decode the answer's own computation at late bands"
+)
+
+
+class Folds:
+    """The answer-trained axis's halves: within each pair, the silent templates split in two by a
+    seeded draw, each half read by the axis fitted on the other, and the Gram matrices that give
+    the difference-of-means axis's read for any labels."""
+
+    def __init__(self, pair_e: np.ndarray, templates: np.ndarray, n_pos: int, n_l: int) -> None:
+        rng = np.random.default_rng([SEED, 8])
+        self.folds: list[tuple[np.ndarray, np.ndarray]] = []
+        for p in np.unique(pair_e):
+            h0, h1 = decode.halves(list(templates[pair_e == p]), rng)
+            for tr, te in ((h0, h1), (h1, h0)):
+                in_pair = pair_e == p
+                train = np.flatnonzero(in_pair & np.isin(templates, list(tr)))
+                test = np.flatnonzero(in_pair & np.isin(templates, list(te)))
+                self.folds.append((train, test))
+        self.cross = [np.zeros((n_pos, n_l, len(te), len(tr))) for tr, te in self.folds]
+        self.train = [np.zeros((n_pos, n_l, len(tr), len(tr))) for tr, _ in self.folds]
+
+    def add(self, k: int, i: int, x: np.ndarray) -> None:
+        for f, (tr, te) in enumerate(self.folds):
+            self.cross[f][k, i] = x[te] @ x[tr].T
+            self.train[f][k, i] = x[tr] @ x[tr].T
+
+    def reads(self, diff: np.ndarray, n_open: int) -> np.ndarray:
+        """Each opening's mean read on its pair's answer-trained unit axis, (openings, positions,
+        layers), NaN where the training half has only one answer."""
+        n_pos, n_l = self.cross[0].shape[:2]
+        out = np.full((n_open, n_pos, n_l), np.nan)
+        lab = np.sign(diff)
+        for f, (tr, te) in enumerate(self.folds):
+            y = lab[tr]
+            n_pos_, n_neg = int((y > 0).sum()), int((y < 0).sum())
+            if n_pos_ == 0 or n_neg == 0:
+                continue
+            w = np.where(y > 0, 1.0 / n_pos_, -1.0 / n_neg)
+            norm = np.sqrt(np.einsum("klij,i,j->kl", self.train[f], w, w))
+            r = (self.cross[f] @ w) / np.where(norm > 0, norm, np.nan)[..., None]
+            out[np.unique(te // FILLERS)] = (
+                r.reshape(n_pos, n_l, -1, FILLERS).mean(-1).transpose(2, 0, 1)
+            )
+        return out
+
+
+def collect_reads(name: str, d: Path, meta: dict[str, Any]) -> tuple[np.ndarray, Folds]:
+    """The reads that need no answer: every opening's mean read at every position and layer on
+    its pair's axis from S2's given-choice episodes, fitted on all 40 of the pair's episodes with
+    the gate's estimator, positive towards the pair's first word, and the answer-trained axis's
+    Gram matrices."""
     s2, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
+    assert s2meta["bands"] == meta["bands"]
     est = json.loads((OUT / "gate3.json").read_text(encoding="utf-8"))["estimator"]
     word, _ = tw.labels_of(s2meta)
-    x2 = s2["points"][:, 1]  # (episodes, layers, width), the cue's last token
     pairs2 = np.asarray(s2meta["pairs"])
-    out = np.zeros(early.shape[:2])
-    for p in np.unique(pair_o):
-        rows, o = pairs2 == p, pair_o == p
-        for i in range(early.shape[1]):
-            w = decode.fit(x2[rows, i].astype(np.float64), word[rows], est)
-            out[o, i] = early[o, i].astype(np.float64) @ (w / np.linalg.norm(w))
+    pair_e = np.asarray(meta["pairs"])
+    early = np.load(d / "early.npy", mmap_mode="r")
+    bands = np.load(d / "bands.npy", mmap_mode="r")
+    n_pos, n_l = 1 + len(meta["bands"]), early.shape[1]
+    n_open = meta["episodes"] // FILLERS
+    out = np.zeros((n_open, n_pos, n_l))
+    folds = Folds(pair_e, np.asarray(meta["templates"]), n_pos, n_l)
+    for k in range(n_pos):
+        for i in range(n_l):
+            x = np.asarray(early[:, i] if k == 0 else bands[:, k - 1, i], np.float64)
+            x2 = s2["points"][:, 1, i] if k == 0 else s2["bands"][:, k - 1, i]
+            for p in np.unique(pair_e):
+                rows, pe = pairs2 == p, np.flatnonzero(pair_e == p)
+                w = decode.fit(x2[rows].astype(np.float64), word[rows], est)
+                out[pe[::FILLERS] // FILLERS, k, i] = (
+                    (x[pe] @ (w / np.linalg.norm(w))).reshape(-1, FILLERS).mean(1)
+                )
+            folds.add(k, i, x)
+    return out, folds
+
+
+def cells(r: np.ndarray, a: np.ndarray, perms: np.ndarray, pair_o: np.ndarray, *,
+          positions: list[str], seed: int) -> list[dict[str, Any]]:  # fmt: skip
+    """Every cell's agreement, its p and family-wise p over the cells read, its interval over
+    resampled pairs and its agreement within each pair, for reads ``r`` (openings, positions,
+    layers) and centred answers ``a``."""
+    n_l = r.shape[2]
+    flat = r.reshape(len(r), -1)
+    live = np.isfinite(flat).any(0)
+    single, family = np.full(flat.shape[1], np.nan), np.full(flat.shape[1], np.nan)
+    obs, null = agreement(flat[:, live], a, perms)
+    single[live], family[live] = decode.standardised_family_p(obs, null)
+    hits = np.where(np.isfinite(flat), np.sign(np.nan_to_num(flat)) == np.sign(a)[:, None], np.nan)
+    out = []
+    for c in range(flat.shape[1]):
+        k, i = divmod(c, n_l)
+        rec: dict[str, Any] = {"where": positions[k], "layer": i, "read": bool(live[c])}
+        if live[c]:
+            h = hits[:, c]
+            rec.update({
+                "agreement": float(np.nanmean(h)), "p": float(single[c]),
+                "p_family": float(family[c]),
+                "interval": decode.family_interval(h, list(pair_o),
+                                                   np.random.default_rng([SEED, seed, c])),
+                "by_pair": {str(p): (float(np.nanmean(h[pair_o == p]))
+                                     if np.isfinite(h[pair_o == p]).any() else None)
+                            for p in np.unique(pair_o)},
+            })  # fmt: skip
+        out.append(rec)
     return out
 
 
-def read(name: str) -> int:
+def earliest(cs: list[dict[str, Any]], positions: list[str]) -> dict[str, Any]:
+    """The earliest position with a cell family-wise significant at 5%, and its layers."""
+    for pos in positions:
+        layers = [c["layer"] for c in cs if c["where"] == pos and c["read"]
+                  and c["p_family"] < 0.05]  # fmt: skip
+        if layers:
+            return {"where": pos, "layers": layers}
+    return {"where": None, "layers": []}
+
+
+def read(name: str) -> int:  # noqa: PLR0915
     t0 = time.time()
     d = cdir(name)
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
@@ -239,25 +360,41 @@ def read(name: str) -> int:
     opening = np.arange(n_eps) // FILLERS
     pair_e = np.asarray(meta["pairs"])
     pair_o = pair_e[::FILLERS]
-    early = np.asarray(np.load(d / "early.npy", mmap_mode="r")[::FILLERS])  # one per opening
-    r = centred(axis_reads(name, early, pair_o), pair_o)
+    positions = [POS0, *meta["bands"]]
+    with np.errstate(invalid="ignore"):
+        reads, folds = collect_reads(name, d, meta)
+    r_all = centred(reads.reshape(len(pair_o), -1), pair_o).reshape(reads.shape)
+    r0 = r_all[:, 0]  # the primary, the cue's last token
     rng = np.random.default_rng([SEED, 5])
     perm_o, perm_e = within(pair_o, rng, PERMS), within(pair_e, rng, PERMS)
+    flat = r_all.reshape(len(pair_o), -1)
 
-    def agree_hit(draw: int) -> bool:
-        a = np.random.default_rng([SEED, 100, draw]).standard_normal(len(pair_o))
-        obs, null = agreement(r, centred(a, pair_o), perm_o)
-        return bool((decode.standardised_family_p(obs, null)[1] < 0.05).any())
+    def answer(draw: int) -> np.ndarray:
+        return centred(np.random.default_rng([SEED, 100, draw]).standard_normal(len(pair_o)),
+                       pair_o)  # fmt: skip
+
+    def answer_axis_hit(draw: int) -> bool:
+        g = np.random.default_rng([SEED, 300, draw])
+        diff = np.repeat(g.standard_normal(len(pair_o)), FILLERS) + g.standard_normal(n_eps)
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            r = centred(folds.reads(diff, len(pair_o)).reshape(len(pair_o), -1), pair_o)
+        a = centred(np.bincount(opening, weights=diff) / FILLERS, pair_o)
+        return family_hit(r, a, perm_o)
 
     def behave_hit(draw: int) -> bool:
         first = (np.random.default_rng([SEED, 200, draw]).random(n_eps) < 0.5).astype(float)
         return bool(behaviour(first, pair_o, pair_e, perm_e)["p"] < 0.05)
 
-    cal_a = decode.calibrate_banded(agree_hit, DRAWS)
-    cal_b = decode.calibrate_banded(behave_hit, DRAWS)
-    print(name, "calibration, agreement", cal_a["false_alarms"], "behaviour",
-          cal_b["false_alarms"], flush=True)  # fmt: skip
-    rec: dict[str, Any] = {"model": name, "calibration": {"agreement": cal_a, "behaviour": cal_b},
+    cal = {
+        "agreement": decode.calibrate_banded(lambda k: family_hit(r0, answer(k), perm_o), DRAWS),
+        "agreement_by_band": decode.calibrate_banded(lambda k: family_hit(flat, answer(k), perm_o),
+                                                     DRAWS),
+        "answer_axis": decode.calibrate_banded(answer_axis_hit, DRAWS),
+        "behaviour": decode.calibrate_banded(behave_hit, DRAWS),
+    }  # fmt: skip
+    print(name, "calibration", {k: v["false_alarms"] for k, v in cal.items()}, flush=True)
+    rec: dict[str, Any] = {"model": name, "calibration": cal, "positions": positions,
                            "early_read_same_across_fillers_max_abs":
                                meta["early_read_same_across_fillers_max_abs"]}  # fmt: skip
     # the real answers are read from here on
@@ -272,20 +409,25 @@ def read(name: str) -> int:
         "pairs_flagged_top_token_below_80": sorted(p for p, v in tops.items() if v < TOP_FLAG),
         "top_token_in_pair_by_pair": tops,
     }
-    if cal_a["passes"]:
-        a = centred(np.bincount(opening, weights=diff) / FILLERS, pair_o)
-        obs, null = agreement(r, a, perm_o)
-        single, family = decode.standardised_family_p(obs, null)
-        hits = np.sign(r) == np.sign(a)[:, None]
-        rec["agreement"] = [
-            {"layer": i, "agreement": float(obs[i]), "p": float(single[i]),
-             "p_family": float(family[i]),
-             "interval": decode.family_interval(hits[:, i].astype(float), list(pair_o),
-                                                np.random.default_rng([SEED, 6, i])),
-             "by_pair": {str(p): float(hits[pair_o == p, i].mean()) for p in np.unique(pair_o)}}
-            for i in range(len(obs))
-        ]  # fmt: skip
-    if cal_b["passes"]:
+    a = centred(np.bincount(opening, weights=diff) / FILLERS, pair_o)
+    if cal["agreement"]["passes"]:
+        rec["agreement"] = cells(r_all[:, :1], a, perm_o, pair_o, positions=positions, seed=6)
+    if cal["agreement_by_band"]["passes"]:
+        by_band = cells(r_all, a, perm_o, pair_o, positions=positions, seed=9)
+        rec["agreement_by_band"] = {"cells": by_band, "earliest": earliest(by_band, positions)}
+    if cal["answer_axis"]["passes"]:
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            r = centred(folds.reads(diff, len(pair_o)).reshape(len(pair_o), -1),
+                        pair_o).reshape(reads.shape)  # fmt: skip
+        axis_cells = cells(r, a, perm_o, pair_o, positions=positions, seed=10)
+        rec["answer_axis"] = {
+            "label": LABEL_ANSWER_AXIS,
+            "estimator": "mean",
+            "cells": axis_cells,
+            "earliest": earliest(axis_cells, positions),
+        }
+    if cal["behaviour"]["passes"]:
         b = behaviour(first, pair_o, pair_e, perm_e)
         b["interval"] = decode.family_interval(b.pop("by_opening"), list(pair_o),
                                                np.random.default_rng([SEED, 7]))  # fmt: skip
@@ -299,7 +441,7 @@ def read(name: str) -> int:
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-298", "D-300", "D-302"],
+        "decisions": ["D-285", "D-298", "D-300", "D-302", "D-304"],
         "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by "
                  "the 10 development pairs",
         "gap": GAP, "seed": SEED, "fillers": FILLERS, "draws": DRAWS, "permutations": PERMS,

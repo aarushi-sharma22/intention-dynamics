@@ -582,3 +582,48 @@ Huang and colleagues named in the report. The choices below are proposals until 
 Compute, estimated from S3b's passes on the same settings, 0.73 seconds a pass for Qwen and 0.62 for
 Gemma on mains: about 10 and 8 minutes of passes, and a few minutes of reading each, about 22
 minutes in all on mains or 30 on battery. The arrays take about 1.5 GB of the 22 GB free.
+
+## Amendment, 5 December 2026, S4's separators and S7 approved (D-303, D-304)
+
+By Aarushi's rulings after D-302's reading and on S7's open choices. Every choice below was set
+before the runs it governs.
+
+S4's extra condition, by `scripts/lm/smoke_s4.py collect-separated` and `read-separated`:
+
+- Every position from the cue's end to the go line's first token, the separator after the cue, the
+  filler and the separator before the go line, is patched from the twin in every layer, with the cue
+  blocked from the go line onwards as in the first condition. The control twin's patch runs beside
+  it under the same block.
+- The unpatched passes run again to keep the separators' states, and their answers are checked
+  against the first collection's.
+- It is read as D-302 reads the first condition: calibration at 400 draws, the share of answers
+  following the twin's word beside S3b's cue-blocked share, the control's disruption against S3b's
+  cue-blocked run of the same episode, and the trace at the go line and the answer against S3b's
+  cue-blocked trace. The record keeps both conditions.
+
+S7, by `scripts/lm/smoke_s7.py`, with the choices approved in D-304 and these where the ruling left
+room:
+
+- At the gap bands, the go line and the answer, an opening's read is the mean over its ten fillers
+  of each episode's read on its pair's S2 axis at that band and layer, so every position is tested
+  on the 80 openings as the cue's last token is, against the same permutations.
+- The primary is the agreement at the cue's last token, family-wise over its layers. The earliest
+  band comes from a second test, family-wise over every position and layer, the cue's last token
+  included, and is the first position in the episode's order with a cell below 5%.
+- The secondary reading's halves are drawn within each pair by template, two of the four silent
+  templates each, by a seeded draw, and each half is read by the axis fitted on the other, so every
+  opening is read once by an axis that never saw it. Its estimator is the difference of means, not
+  the gate's logistic regression: the calibration fits the axis again at every draw, 5,040 fits a
+  draw at 3 ms each for logistic regression, about 50 minutes a model, while the difference of means
+  gives every read from the episodes' Gram matrices in seconds. A training half in which the model
+  gives only one answer has no axis, and its openings are not read. The test is the agreement of the
+  centred read with the centred answer, family-wise over every position and layer, and the record
+  gives the earliest position where it agrees.
+- Four tests are calibrated at 400 draws each before any real answer is read: the primary, the
+  agreement by band, the secondary and the behaviour. The secondary's random answers are a draw for
+  each opening plus a draw for each episode, so they are grouped by opening as real answers may be.
+
+Order and compute: S7 first, on battery at her word, about 25 minutes of passes and a few minutes
+of reading each model. S4's extra condition needs the unpatched passes again, about 900 passes a
+model, about 33 minutes in all, so it waits for mains under the power guard, after S7. Then S6,
+S7's push, S5 and S8.
