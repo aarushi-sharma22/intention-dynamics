@@ -595,10 +595,14 @@ def amend(name: str) -> int:
     axis = suite(reads, folds, diff, keep=everything, group_o=pair_o, pair_o=pair_o,
                  positions=positions, which=("answer_axis",), seed=400)  # fmt: skip
     smallest = plant["smallest_found"]
-    found = "none of the sizes tried" if smallest is None else f"{smallest} SD"
+    found = (
+        f"it found no planted signal at any size tried, up to {max(g2.SIZES):g} SD"
+        if smallest is None
+        else f"the smallest planted signal it found was {smallest:g} SD"
+    )
     rec["answer_axis"] = {
         "label": f"{LABEL_ANSWER_AXIS} At S7's design, on S7's arrays, with the gate's planting "
-                 f"procedure, the smallest planted signal it found was {found}. A null on this "
+                 f"procedure, {found}. A null on this "
                  "axis is reported as possibly a lack of power.",
         "estimator": "mean", "split": "single, the first template half trained, the second read",
         "calibration": axis["calibration"]["answer_axis"],
