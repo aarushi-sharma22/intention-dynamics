@@ -627,3 +627,29 @@ Order and compute: S7 first, on battery at her word, about 25 minutes of passes 
 of reading each model. S4's extra condition needs the unpatched passes again, about 900 passes a
 model, about 33 minutes in all, so it waits for mains under the power guard, after S7. Then S6,
 S7's push, S5 and S8.
+
+## Amendment, 5 December 2026, S7 read again where D-306 asks (D-306)
+
+By Aarushi's rulings after S7's first reading, by `scripts/lm/smoke_s7.py amend`. Every choice below
+was set before the second reading ran.
+
+- The answer-trained axis is fitted on the first of each pair's two template halves as the seeded
+  draw gives them and read only on the second, as D-297 set for the decoder. Its answers are
+  centred within the pair's test openings and shuffled only among them, so the reads stay fixed and
+  the null is exact. It is calibrated at 400 draws and read if it passes. The first implementation's
+  calibration is kept in the record and not read.
+- Its smallest planted signal at S7's design follows the gate's procedure on S7's own arrays: a
+  random class for each opening, all its fillers in it, a random unit vector added to that class's
+  states at 1/16, 1/8, 1/4, 1/2, 1 and 2 standard deviations of the states along it, in the band 64
+  to 256 at the layers a quarter, a half and three quarters deep, one cell at a time. A size is
+  found when the planted cell's family-wise p is below 0.05 at all three layers. A class drawn for
+  each opening stands in for the gate's twin member, since S7 has no twins and its answers are set
+  by the opening.
+- The order share is the share of episodes answering the option named first, with its interval
+  over resampled pairs, for each model and for Gemma's unflagged pairs.
+- The order-centred secondary reading applies to the primary agreement, the agreement by band and
+  the behaviour, each centred, pooled and shuffled within pair and order, and each calibrated at 400
+  draws. It is not applied to the answer-trained axis, which would have two test openings a cell.
+- Gemma's sensitivity reading runs the four registered tests on its four unflagged pairs, each
+  calibrated at 400 draws, with the order share beside them.
+- Compute: no new passes, a few minutes of reading for each model, on battery.

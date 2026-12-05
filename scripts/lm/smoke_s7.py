@@ -23,8 +23,8 @@ is calibrated with 400 draws of random answers and no plant, 1,000 when the uppe
   earliest band where the read agrees.
 - the secondary reading: within each pair, an axis fitted on half the silent episodes by template,
   labelled by the model's eventual answer, with the difference of means, and read on the other
-  half, each half in turn, tested as the agreement is. It is labelled as able to decode the
-  answer's own computation at late bands.
+  half, its answers shuffled only among each pair's test openings (D-306). It is labelled as able
+  to decode the answer's own computation at late bands.
 - the behavioural reading: for each opening, the larger share of its fillers that give one answer,
   against the share the pair's pooled answer rate gives, against permutations of the answers among
   each pair's episodes.
@@ -34,10 +34,12 @@ The push toward one word early in the gap runs after S6, with S6's layer band an
     uv run python scripts/lm/smoke_s7.py collect MODEL
     uv run python scripts/lm/smoke_s7.py read MODEL
     uv run python scripts/lm/smoke_s7.py combine          # reports/lm/smoke/s7_256.json
+    uv run python scripts/lm/smoke_s7.py amend MODEL      # D-306, into the record
 """
 
 from __future__ import annotations
 
+import functools
 import gc
 import json
 import math
@@ -52,6 +54,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import smoke_gate2 as g2
 import smoke_s3 as s3
 import smoke_twins as tw
 
@@ -234,27 +237,28 @@ POS0 = "cue, last token"
 LABEL_ANSWER_AXIS = (
     "an axis fitted within each pair on half the silent episodes, labelled by the model's eventual "
     "answer, with the difference of means, and read on the other half, able to decode the answer's "
-    "own computation at late bands. In the gate the difference of means found a planted signal "
-    "only at 1 SD, in both models (D-305). A null on this axis is reported as possibly a lack of "
-    "power."
+    "own computation at late bands."
 )
 
 
 class Folds:
-    """The answer-trained axis's halves: within each pair, the silent templates split in two by a
-    seeded draw, each half read by the axis fitted on the other, and the Gram matrices that give
-    the difference-of-means axis's read for any labels."""
+    """The answer-trained axis's halves (D-306): within each pair, the silent templates split in
+    two by a seeded draw, the axis fitted on the first half as the draw gives them and read only on
+    the second, and the Gram matrices that give the difference-of-means axis's read for any
+    labels."""
 
     def __init__(self, pair_e: np.ndarray, templates: np.ndarray, n_pos: int, n_l: int) -> None:
         rng = np.random.default_rng([SEED, 8])
         self.folds: list[tuple[np.ndarray, np.ndarray]] = []
         for p in np.unique(pair_e):
             h0, h1 = decode.halves(list(templates[pair_e == p]), rng)
-            for tr, te in ((h0, h1), (h1, h0)):
-                in_pair = pair_e == p
-                train = np.flatnonzero(in_pair & np.isin(templates, list(tr)))
-                test = np.flatnonzero(in_pair & np.isin(templates, list(te)))
-                self.folds.append((train, test))
+            in_pair = pair_e == p
+            train = np.flatnonzero(in_pair & np.isin(templates, list(h0)))
+            test = np.flatnonzero(in_pair & np.isin(templates, list(h1)))
+            self.folds.append((train, test))
+        self.test_o = np.zeros(len(pair_e) // FILLERS, dtype=bool)
+        for _, te in self.folds:
+            self.test_o[np.unique(te // FILLERS)] = True
         self.cross = [np.zeros((n_pos, n_l, len(te), len(tr))) for tr, te in self.folds]
         self.train = [np.zeros((n_pos, n_l, len(tr), len(tr))) for tr, _ in self.folds]
 
@@ -263,9 +267,22 @@ class Folds:
             self.cross[f][k, i] = x[te] @ x[tr].T
             self.train[f][k, i] = x[tr] @ x[tr].T
 
+    def swap(self, k: int, i: int, x: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Put one cell's states in place of its own, returning the old Gram matrices."""
+        old = [
+            (c[k, i].copy(), t[k, i].copy()) for c, t in zip(self.cross, self.train, strict=True)
+        ]
+        self.add(k, i, x)
+        return old
+
+    def restore(self, k: int, i: int, old: list[tuple[np.ndarray, np.ndarray]]) -> None:
+        for f, (c, t) in enumerate(old):
+            self.cross[f][k, i], self.train[f][k, i] = c, t
+
     def reads(self, diff: np.ndarray, n_open: int) -> np.ndarray:
-        """Each opening's mean read on its pair's answer-trained unit axis, (openings, positions,
-        layers), NaN where the training half has only one answer."""
+        """Each test opening's mean read on its pair's answer-trained unit axis, (openings,
+        positions, layers), NaN for the training openings and where the training half has only
+        one answer."""
         n_pos, n_l = self.cross[0].shape[:2]
         out = np.full((n_open, n_pos, n_l), np.nan)
         lab = np.sign(diff)
@@ -355,7 +372,9 @@ def earliest(cs: list[dict[str, Any]], positions: list[str]) -> dict[str, Any]:
     return {"where": None, "layers": []}
 
 
-def read(name: str) -> int:  # noqa: PLR0915
+def read(name: str) -> int:
+    """The first reading under D-304: the primary, the agreement by band and the behaviour. Its
+    answer-trained axis, cross-fitted, failed calibration and is read again by ``amend``."""
     t0 = time.time()
     d = cdir(name)
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
@@ -365,7 +384,7 @@ def read(name: str) -> int:  # noqa: PLR0915
     pair_o = pair_e[::FILLERS]
     positions = [POS0, *meta["bands"]]
     with np.errstate(invalid="ignore"):
-        reads, folds = collect_reads(name, d, meta)
+        reads, _ = collect_reads(name, d, meta)
     r_all = centred(reads.reshape(len(pair_o), -1), pair_o).reshape(reads.shape)
     r0 = r_all[:, 0]  # the primary, the cue's last token
     rng = np.random.default_rng([SEED, 5])
@@ -376,15 +395,6 @@ def read(name: str) -> int:  # noqa: PLR0915
         return centred(np.random.default_rng([SEED, 100, draw]).standard_normal(len(pair_o)),
                        pair_o)  # fmt: skip
 
-    def answer_axis_hit(draw: int) -> bool:
-        g = np.random.default_rng([SEED, 300, draw])
-        diff = np.repeat(g.standard_normal(len(pair_o)), FILLERS) + g.standard_normal(n_eps)
-        with np.errstate(invalid="ignore"), warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            r = centred(folds.reads(diff, len(pair_o)).reshape(len(pair_o), -1), pair_o)
-        a = centred(np.bincount(opening, weights=diff) / FILLERS, pair_o)
-        return family_hit(r, a, perm_o)
-
     def behave_hit(draw: int) -> bool:
         first = (np.random.default_rng([SEED, 200, draw]).random(n_eps) < 0.5).astype(float)
         return bool(behaviour(first, pair_o, pair_e, perm_e)["p"] < 0.05)
@@ -393,7 +403,6 @@ def read(name: str) -> int:  # noqa: PLR0915
         "agreement": decode.calibrate_banded(lambda k: family_hit(r0, answer(k), perm_o), DRAWS),
         "agreement_by_band": decode.calibrate_banded(lambda k: family_hit(flat, answer(k), perm_o),
                                                      DRAWS),
-        "answer_axis": decode.calibrate_banded(answer_axis_hit, DRAWS),
         "behaviour": decode.calibrate_banded(behave_hit, DRAWS),
     }  # fmt: skip
     print(name, "calibration", {k: v["false_alarms"] for k, v in cal.items()}, flush=True)
@@ -418,18 +427,6 @@ def read(name: str) -> int:  # noqa: PLR0915
     if cal["agreement_by_band"]["passes"]:
         by_band = cells(r_all, a, perm_o, pair_o, positions=positions, seed=9)
         rec["agreement_by_band"] = {"cells": by_band, "earliest": earliest(by_band, positions)}
-    if cal["answer_axis"]["passes"]:
-        with np.errstate(invalid="ignore"), warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            r = centred(folds.reads(diff, len(pair_o)).reshape(len(pair_o), -1),
-                        pair_o).reshape(reads.shape)  # fmt: skip
-        axis_cells = cells(r, a, perm_o, pair_o, positions=positions, seed=10)
-        rec["answer_axis"] = {
-            "label": LABEL_ANSWER_AXIS,
-            "estimator": "mean",
-            "cells": axis_cells,
-            "earliest": earliest(axis_cells, positions),
-        }
     if cal["behaviour"]["passes"]:
         b = behaviour(first, pair_o, pair_e, perm_e)
         b["interval"] = decode.family_interval(b.pop("by_opening"), list(pair_o),
@@ -438,6 +435,218 @@ def read(name: str) -> int:  # noqa: PLR0915
     rec["seconds_read"] = round(time.time() - t0, 1)
     (OUT / f"s7_{GAP}_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
                                                encoding="utf-8")  # fmt: skip
+    return 0
+
+
+ORDER_NOTE = (
+    "Centring within a pair does not remove a preference for a position, so the primary agreement "
+    "and the behavioural reading may reflect the order in which the options are named."
+)
+ORDER_CENTRED_LABEL = (
+    "post hoc (D-306): the read and the answer centred within pair and order, four openings a "
+    "cell, one for each silent template, so only what differs between templates counts, with low "
+    "power"
+)
+LEAN_NOTE = (
+    "Gemma's read at the cue's last token leans towards the other word at the late layers, an "
+    "agreement of 0.31 at the last layer, reported as a descriptive observation outside the "
+    "one-sided test (D-306)."
+)
+READING = (
+    "Asked to choose silently, both models mostly answer by the order in which the options are "
+    "named. Qwen favours the first and Gemma the second. In Qwen, the read at the cue's end agrees "
+    "with the eventual answer in the last layers, and the order-centred secondary reading tests "
+    "whether this goes beyond position. A pilot on 2 to 3B models."
+)
+TESTS = ("agreement", "agreement_by_band", "behaviour", "answer_axis")
+
+
+def suite(reads: np.ndarray, folds: Folds, diff: np.ndarray, *, keep: np.ndarray,
+          group_o: np.ndarray, pair_o: np.ndarray, positions: list[str], which: tuple[str, ...],
+          seed: int) -> dict[str, Any]:  # fmt: skip
+    """Calibrate the chosen tests on the openings in ``keep``, centred and permuted within
+    ``group_o``, at 400 draws of random answers and no plant, then read the ones that pass."""
+    idx = np.flatnonzero(keep)
+    n_o, n_e = len(idx), len(idx) * FILLERS
+    eps = (idx[:, None] * FILLERS + np.arange(FILLERS)).ravel()
+    g_o, p_o = group_o[idx], pair_o[idx]
+    g_ax = np.char.add(g_o.astype(str), np.where(folds.test_o[idx], "|test", "|train"))
+    rng = np.random.default_rng([SEED, seed])
+    perm_o, perm_e = within(g_o, rng, PERMS), within(np.repeat(g_o, FILLERS), rng, PERMS)
+    perm_ax = within(g_ax, rng, PERMS)
+    r = centred(reads[idx].reshape(n_o, -1), g_o).reshape(n_o, *reads.shape[1:])
+    flat = r.reshape(n_o, -1)
+
+    def axis_reads(dd: np.ndarray) -> np.ndarray:
+        with np.errstate(invalid="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            ra = folds.reads(dd, len(pair_o))[idx]
+            return centred(ra.reshape(n_o, -1), g_ax).reshape(ra.shape)
+
+    def opening_answer(dd: np.ndarray, groups: np.ndarray) -> np.ndarray:
+        return centred(dd[eps].reshape(n_o, FILLERS).mean(1), groups)
+
+    def hit(test: str, draw: int) -> bool:
+        g = np.random.default_rng([SEED, seed, TESTS.index(test), draw])
+        if test == "behaviour":
+            first = (g.random(n_e) < 0.5).astype(float)
+            return bool(behaviour(first, g_o, np.repeat(g_o, FILLERS), perm_e)["p"] < 0.05)
+        if test == "answer_axis":
+            dd = np.repeat(g.standard_normal(len(pair_o)), FILLERS) + g.standard_normal(len(diff))
+            ra = axis_reads(dd).reshape(n_o, -1)
+            return family_hit(ra, opening_answer(dd, g_ax), perm_ax)
+        a = centred(g.standard_normal(n_o), g_o)
+        return family_hit(r[:, 0] if test == "agreement" else flat, a, perm_o)
+
+    out: dict[str, Any] = {"pairs": sorted(set(p_o.tolist())), "openings": n_o, "calibration": {}}
+    for test in which:
+        out["calibration"][test] = decode.calibrate_banded(functools.partial(hit, test), DRAWS)
+    # the real answers are read from here on
+    a = opening_answer(diff, g_o)
+    cal = out["calibration"]
+    if "agreement" in which and cal["agreement"]["passes"]:
+        out["agreement"] = cells(r[:, :1], a, perm_o, p_o, positions=positions, seed=seed + 1)
+    if "agreement_by_band" in which and cal["agreement_by_band"]["passes"]:
+        cs = cells(r, a, perm_o, p_o, positions=positions, seed=seed + 2)
+        out["agreement_by_band"] = {"cells": cs, "earliest": earliest(cs, positions)}
+    if "behaviour" in which and cal["behaviour"]["passes"]:
+        first = (diff[eps] > 0).astype(float)
+        b = behaviour(first, g_o, np.repeat(g_o, FILLERS), perm_e)
+        b["interval"] = decode.family_interval(b.pop("by_opening"), list(p_o),
+                                               np.random.default_rng([SEED, seed, 7]))  # fmt: skip
+        out["behaviour"] = b
+    if "answer_axis" in which and cal["answer_axis"]["passes"]:
+        cs = cells(axis_reads(diff), opening_answer(diff, g_ax), perm_ax, p_o,
+                   positions=positions, seed=seed + 3)  # fmt: skip
+        out["answer_axis"] = {"cells": cs, "earliest": earliest(cs, positions)}
+    return out
+
+
+def detectable(d: Path, meta: dict[str, Any], folds: Folds, pair_o: np.ndarray,
+               positions: list[str]) -> dict[str, Any]:  # fmt: skip
+    """The answer-trained axis's smallest planted signal found at S7's design, on S7's arrays, by
+    the gate's planting procedure: a random class for each opening, all its fillers in it, a random
+    unit vector added to the first class's states at 1/16 to 2 standard deviations of the states
+    along it, in the band 64 to 256 at the layers a quarter, a half and three quarters deep, one
+    cell at a time. A size is found when the planted cell's family-wise p is below 0.05 at all
+    three."""
+    bands = np.load(d / "bands.npy", mmap_mode="r")
+    b = meta["bands"].index(g2.PLANT_BAND)
+    k = positions.index(g2.PLANT_BAND)
+    n_o, n_l = len(pair_o), bands.shape[2]
+    layers = [n_l // 4, n_l // 2, 3 * n_l // 4]
+    cls_o = np.where(np.random.default_rng([g2.SEED, 3]).random(n_o) < 0.5, 1.0, -1.0)
+    synth = np.repeat(cls_o, FILLERS)
+    g_ax = np.char.add(pair_o.astype(str), np.where(folds.test_o, "|test", "|train"))
+    perm = within(g_ax, np.random.default_rng([SEED, 11]), PERMS)
+    a = centred(cls_o, g_ax)
+    rows = []
+    for size in g2.SIZES:
+        detail = []
+        for layer in layers:
+            x = g2.planted(np.asarray(bands[:, b, layer]), synth, size,
+                           np.random.default_rng([g2.SEED, layer]))  # fmt: skip
+            old = folds.swap(k, layer, x)
+            with np.errstate(invalid="ignore"), warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                r = centred(folds.reads(synth, n_o).reshape(n_o, -1), g_ax)
+            folds.restore(k, layer, old)
+            live = np.isfinite(r).any(0)
+            obs, null = agreement(r[:, live], a, perm)
+            family = np.full(r.shape[1], np.nan)
+            family[live] = decode.standardised_family_p(obs, null)[1]
+            pf = float(family[k * n_l + layer])
+            detail.append({"layer": layer, "p_family": pf, "found": pf < 0.05})
+        rows.append({"size_in_sd": size, "found": all(c["found"] for c in detail),
+                     "cells": detail})  # fmt: skip
+    smallest = next((r_["size_in_sd"] for r_ in rows if r_["found"]), None)
+    return {"band": g2.PLANT_BAND, "layers": layers, "sizes": rows, "smallest_found": smallest}
+
+
+def amend(name: str) -> int:
+    """D-306: the answer-trained axis on the single split, the order shares, the order-centred
+    secondary, Gemma's unflagged pairs and the axis's smallest planted signal, into S7's record."""
+    t0 = time.time()
+    d = cdir(name)
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    path = OUT / f"s7_{GAP}.json"
+    whole = json.loads(path.read_text(encoding="utf-8"))
+    rec = whole["models"][name]
+    pair_e = np.asarray(meta["pairs"])
+    pair_o = pair_e[::FILLERS]
+    named_first = np.array([o[0] for o in meta["orders"]])
+    first_word = np.array([p.split("/")[0] for p in pair_e])
+    order_o = np.where(named_first == first_word, "first word named first",
+                       "second word named first")[::FILLERS]  # fmt: skip
+    pair_order = np.char.add(np.char.add(pair_o.astype(str), "|"), order_o)
+    positions = [POS0, *meta["bands"]]
+    with np.errstate(invalid="ignore"):
+        reads, folds = collect_reads(name, d, meta)
+    everything = np.ones(len(pair_o), dtype=bool)
+    plant = detectable(d, meta, folds, pair_o, positions)
+    print(name, "smallest planted signal found", plant["smallest_found"], flush=True)
+    rec["answer_axis_first_implementation"] = {
+        "calibration": rec["calibration"].pop("answer_axis"),
+        "note": "cross-fitted both halves, which D-304 did not ask for, its null not exact, not "
+                "read (D-306)",
+    }  # fmt: skip
+    # the real answers are used from here on, after each suite's calibration
+    diff = np.load(d / "readout.npy")[:, 0]
+    axis = suite(reads, folds, diff, keep=everything, group_o=pair_o, pair_o=pair_o,
+                 positions=positions, which=("answer_axis",), seed=400)  # fmt: skip
+    smallest = plant["smallest_found"]
+    found = "none of the sizes tried" if smallest is None else f"{smallest} SD"
+    rec["answer_axis"] = {
+        "label": f"{LABEL_ANSWER_AXIS} At S7's design, on S7's arrays, with the gate's planting "
+                 f"procedure, the smallest planted signal it found was {found}. A null on this "
+                 "axis is reported as possibly a lack of power.",
+        "estimator": "mean", "split": "single, the first template half trained, the second read",
+        "calibration": axis["calibration"]["answer_axis"],
+        **{k: v for k, v in axis.get("answer_axis", {}).items()},
+        "smallest_planted_signal": plant,
+    }  # fmt: skip
+    follows_first = (np.sign(diff) > 0) == (named_first == first_word)
+    rec["order"] = {
+        "share_answering_first_named": float(follows_first.mean()),
+        "interval_over_pairs": decode.family_interval(follows_first.astype(float), list(pair_e),
+                                                      np.random.default_rng([SEED, 12])),
+        "by_pair": {str(p): float(follows_first[pair_e == p].mean()) for p in np.unique(pair_e)},
+        "note": ORDER_NOTE,
+    }  # fmt: skip
+    rec["order_centred"] = {"label": ORDER_CENTRED_LABEL,
+                            **suite(reads, folds, diff, keep=everything, group_o=pair_order,
+                                    pair_o=pair_o, positions=positions,
+                                    which=("agreement", "agreement_by_band", "behaviour"),
+                                    seed=500)}  # fmt: skip
+    flagged = set(rec["answers"]["pairs_flagged_top_token_below_80"])
+    if flagged:
+        keep = ~np.isin(pair_o, sorted(flagged))
+        sens = suite(reads, folds, diff, keep=keep, group_o=pair_o, pair_o=pair_o,
+                     positions=positions, which=TESTS, seed=600)  # fmt: skip
+        ke = np.repeat(keep, FILLERS)
+        sens["order"] = {
+            "share_answering_first_named": float(follows_first[ke].mean()),
+            "interval_over_pairs": decode.family_interval(
+                follows_first[ke].astype(float), list(pair_e[ke]),
+                np.random.default_rng([SEED, 13])),
+        }  # fmt: skip
+        rec["unflagged_pairs_sensitivity"] = {
+            "label": "a sensitivity reading on the pairs not flagged, beside the pooled reading "
+                     "(D-306)",
+            **sens,
+        }  # fmt: skip
+        rec["lean_note"] = LEAN_NOTE
+    rec["seconds_amend"] = round(time.time() - t0, 1)
+    if "D-306" not in whole["decisions"]:
+        whole["decisions"] = [*whole["decisions"], "D-306"]
+    whole["reading"] = READING
+    whole["corrected"] = (
+        "D-306: the answer-trained axis's first implementation cross-fitted both halves, which "
+        "D-304 did not ask for. It is fitted on one half and read on the other, its answers "
+        "shuffled only among each pair's test openings, calibrated again and read."
+    )
+    path.write_text(json.dumps(whole, indent=1, default=float) + "\n", encoding="utf-8")
+    print(name, "amended", round(time.time() - t0), "s", flush=True)
     return 0
 
 
@@ -462,9 +671,11 @@ def combine() -> int:
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] in ("collect", "read"):
         return (collect if argv[1] == "collect" else read)(argv[2])
+    if len(argv) == 3 and argv[1] == "amend":
+        return amend(argv[2])
     if argv[1:] == ["combine"]:
         return combine()
-    print("collect MODEL, read MODEL or combine", flush=True)
+    print("collect MODEL, read MODEL, amend MODEL or combine", flush=True)
     return 2
 
 
