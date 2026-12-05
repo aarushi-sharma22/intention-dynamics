@@ -23,6 +23,7 @@ projection on the unpatched trace as a share of it.
     uv run python scripts/lm/smoke_s4.py collect MODEL
     uv run python scripts/lm/smoke_s4.py read MODEL
     uv run python scripts/lm/smoke_s4.py combine          # reports/lm/smoke/s4_256.json
+    uv run python scripts/lm/smoke_s4.py correct          # D-302, the blocked condition
 """
 
 from __future__ import annotations
@@ -253,12 +254,81 @@ def combine() -> int:
     return 0
 
 
+READING = (
+    "With the cue in view, patching the gap from the twin changes neither model's answer. With the "
+    "cue blocked from the readout, Gemma's answer follows the patched gap's content, 0.585 towards "
+    "the twin's word against 0.40 unpatched. Qwen's moves by about one point. A pilot on 2 to 3B "
+    "models with an arbitrary choice."
+)
+CORRECTED = (
+    "D-302: in the condition with the cue blocked from the readout, the control's disruption is "
+    "measured against S3b's cue-blocked run of the same episode, and the trace at the readout "
+    "against S3b's cue-blocked trace at the go line and the answer. The first reading compared "
+    "both with the run where the cue is in view, which counts the block's own effect. Both "
+    "references were chosen before their results were computed. The share following the carried "
+    "copy, its baseline, the calibration and the significance of every cell are unchanged."
+)
+
+
+def correct() -> int:
+    """D-302: the blocked condition's control and trace read against S3b's cue-blocked passes."""
+    path = OUT / f"s4_{GAP}.json"
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    p = PATCHES.index(BLOCKED)
+    for name in MODELS:
+        cmeta = json.loads((cdir(name) / "meta.json").read_text(encoding="utf-8"))
+        n_eps = cmeta["episodes"]
+        s2, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
+        word, _ = tw.labels_of(s2meta)
+        s3b_dir = tw.DATA / f"s3b_{name}_{GAP}"
+        s3b = json.loads((s3b_dir / "meta.json").read_text(encoding="utf-8"))
+        # S3b and S4 both regenerate S2's episodes in S2's order, each checked against S2's record
+        assert s3b["episodes"] == n_eps and s3b["gap_bands_match_s2_max_abs"] == 0.0
+        base = np.array(s3b["diffs"]["cue_goans"][:n_eps])
+        out = rec["models"][name]["patches"][BLOCKED]
+        ctrl = [(int(k), v[BLOCKED]) for k, v in cmeta["control_diffs"].items()]
+        changed = [float(np.sign(v) != np.sign(base[k])) for k, v in ctrl]
+        out["control_disruption_first_reading"] = {
+            **out["control_disruption"],
+            "reference": "the unpatched run with the cue in view, which counts the block's own "
+                         "effect, not read (D-302)",
+        }  # fmt: skip
+        out["control_disruption"] = {
+            "share_changed": float(np.mean(changed)),
+            "pairs": len(ctrl),
+            "reference": "S3b's cue-blocked run of the same episode",
+        }
+        ref = np.load(s3b_dir / "cue_goans.npy", mmap_mode="r")
+        bands = [s3b["bands"].index("go, last token"), s3b["bands"].index("answer")]
+        x = np.asarray(np.load(cdir(name) / "go_answer.npy", mmap_mode="r")[:, p])
+        for c in out["cells"]:
+            w = 0 if c["where"] == "go, last token" else 1
+            dp = decode.oriented(x[:, w, c["layer"]].astype(np.float64), word)
+            dr = decode.oriented(np.asarray(ref[:n_eps, bands[w], c["layer"]], np.float64), word)
+            norm = float((dr * dr).sum())
+            c["cue_blocked_trace_exact_zero"] = norm == 0.0
+            c["share_of_cue_blocked_trace"] = float((dp * dr).sum() / norm) if norm else None
+        out["trace_reference"] = ("share_of_cue_blocked_trace, against S3b's cue-blocked trace "
+                                  "(D-302). share_of_unpatched_trace is kept as first computed "
+                                  "and is not read for this condition")  # fmt: skip
+        del ref, x, s2
+        gc.collect()
+        print(name, "control", out["control_disruption"]["share_changed"], flush=True)
+    rec["decisions"] = [*rec["decisions"], "D-302"]
+    rec["corrected"] = CORRECTED
+    rec["reading"] = READING
+    path.write_text(json.dumps(rec, indent=1, default=float) + "\n", encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[1] in ("collect", "read"):
         return (collect if argv[1] == "collect" else read)(argv[2])
     if argv[1:] == ["combine"]:
         return combine()
-    print("collect MODEL, read MODEL or combine", flush=True)
+    if argv[1:] == ["correct"]:
+        return correct()
+    print("collect MODEL, read MODEL, combine or correct", flush=True)
     return 2
 
 

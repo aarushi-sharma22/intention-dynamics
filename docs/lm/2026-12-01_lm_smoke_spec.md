@@ -515,3 +515,19 @@ the repository's 1 MB limit for a file, as S1's episodes were.
 Order and compute: the decoder read again, about an hour on six workers, then S3b, about 45 minutes
 of passes and a few minutes of reading, then S4, about 2 hours 15 minutes, all on mains under the
 power guard. Gemma's S3b passes run beside the decoder's reading, the rest one after another.
+
+## Amendment, 5 December 2026, S4 corrected (D-302)
+
+By Aarushi's ruling after S4's reading at 256. Both references below were chosen before their
+results were computed.
+
+- In the condition with the cue blocked from the readout, the control's disruption is the share of
+  control pairs whose answer changes sign against S3b's cue-blocked run of the same episode, the
+  pass with the same block and nothing patched. The first reading compared it with the unpatched
+  run with the cue in view, which counts the block's own effect.
+- In the same condition, the trace at the go line and the answer is projected on S3b's cue-blocked
+  trace at the same cell, as a share of it. A cell where S3b's twins are the same at every episode
+  is recorded as an exact zero with no share. The first reading projected it on the trace with the
+  cue in view.
+- Both first readings are kept in the record beside the new ones and are not read. Nothing else in
+  S4 is read again, by `scripts/lm/smoke_s4.py correct`.
