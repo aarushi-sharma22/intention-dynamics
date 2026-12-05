@@ -233,7 +233,10 @@ def behaviour(first: np.ndarray, pair_o: np.ndarray, pair_e: np.ndarray, perms: 
 POS0 = "cue, last token"
 LABEL_ANSWER_AXIS = (
     "an axis fitted within each pair on half the silent episodes, labelled by the model's eventual "
-    "answer, and read on the other half: able to decode the answer's own computation at late bands"
+    "answer, with the difference of means, and read on the other half, able to decode the answer's "
+    "own computation at late bands. In the gate the difference of means found a planted signal "
+    "only at 1 SD, in both models (D-305). A null on this axis is reported as possibly a lack of "
+    "power."
 )
 
 
@@ -441,7 +444,7 @@ def read(name: str) -> int:  # noqa: PLR0915
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-298", "D-300", "D-302", "D-304"],
+        "decisions": ["D-285", "D-298", "D-300", "D-302", "D-304", "D-305"],
         "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by "
                  "the 10 development pairs",
         "gap": GAP, "seed": SEED, "fillers": FILLERS, "draws": DRAWS, "permutations": PERMS,
