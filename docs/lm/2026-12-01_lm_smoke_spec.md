@@ -735,3 +735,32 @@ unpushed pass is 100 passes, a minute or two each. The spec's ladder is 6,000 pa
 and 35 minutes. The spec's ladder alone is about 3.6 hours. With the second ladder it is about 5.9
 hours, and 1.3 hours more if the conditional slow push runs. All of it waits for mains, after S4's
 extra condition. The arrays take under 100 MB.
+
+## Amendment, 6 December 2026, S6 reshaped after S4 (D-309)
+
+By Aarushi's ruling after S4, recorded before any S6 pass, `scripts/lm/smoke_s6.py` runs the grid
+below. Where D-309 leaves a detail open, the runner's choice is stated here.
+
+- The primary condition is S3b's block: the go line and the answer kept from the cue. The separator
+  before the go line can still read the cue, as in S3b and in S4's first reading, where it carried
+  about 2 points of Gemma's effect. The baseline is S3b's blocked run of the same episode.
+- One unpushed pass for each episode in each condition is checked against S3's unmasked pass and
+  S3b's blocked pass, the largest difference recorded, and the blocked pass also gives the mean norm
+  at the push layer over the filler, frozen before any push.
+- The primary grid has spans 16 and 64, early and late, and both ladders, with a random direction
+  beside every push: 40 comparisons. The secondary check has the cue in view, the first 64 positions
+  and the top two doses of each ladder, 2 and 4 separations and 1/2 and 1 norm: 4 comparisons. The
+  family for each model covers all 44.
+- In each condition, the flip share counts the episodes whose unpushed answer in that condition is
+  the instructed word. The test, the calibration and the share answering the other word use all 100
+  episodes.
+- The state share's unpushed projection comes from S3b's blocked band means in the blocked
+  condition and from S2's band means with the cue in view.
+- S7's fallback dose compares sizes in norms, a dose in separations taken at its median over pairs.
+  The unpushed flip share it is measured against is 0, as D-309 counts flips.
+- If both ladders have a dose with a flip share between 0.4 and 0.6, the slow push uses the ladder
+  whose dose comes nearer one half. Its switches are read over the episodes whose unpushed blocked
+  answer is the instructed word, taken from the full episode. A cut episode's own unpushed answer
+  is not run, and the random ramp beside it stands in for that check.
+- The reading writes, for each model, whether the slow push runs and why, and S7's dose with the
+  rule that set it.

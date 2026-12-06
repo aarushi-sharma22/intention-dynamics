@@ -1,37 +1,42 @@
-"""S6, the push tests (`docs/lm/2026-12-01_lm_smoke_spec.md`, D-285, D-307), on the gate's
+"""S6, the push tests (`docs/lm/2026-12-01_lm_smoke_spec.md`, D-285, D-309), on the gate's
 instrument, a pilot reading whose intervals are set by the 10 development pairs.
 
-The episodes are S2's at a gap of 256, regenerated from S2's seed and checked against S2's record.
-One episode of each of ten twin pairs a development pair is pushed, 100 a cell, the instructed word
-balanced within each pair. The push is toward the other word along the pair's axis, fitted with the
-gate's estimator on S2's gap bands, at the layer band S6's rule fixes from S2's record, and its size
-is counted in separations, the distance between the two classes' means along the axis. A second
-ladder, proposed for S6 and not in the spec, counts it in D-07's unit, the mean norm of the residual
-stream at the push layer over the selected episodes' filler positions, measured on an unpushed pass
-before any push. Beside every push, a random unit direction of the same norm.
+D-309 reshaped S6 after S4. The primary condition blocks the cue from the go line and the answer,
+as in S3b, with the gap pushed, against S3b's blocked run. The secondary condition, the cue in
+view, is a check of S4's bound only. The episodes are S2's at a gap of 256, regenerated from S2's
+seed and checked against S2's record. One episode of each of ten twin pairs a development pair is
+pushed, 100 a model, the instructed word balanced within each pair. The push is toward the other
+word along the pair's axis, fitted with the gate's estimator on S2's gap bands, at the middle layer
+of the band S6's rule fixes from S2's record. Its size is counted on two ladders: the spec's
+separations, the distance between the two classes' means along the axis, and D-07's unit, the mean
+norm of the residual stream at the push layer over the selected episodes' filler positions,
+measured on an unpushed pass before any push. Beside every push, a random unit direction of the
+same norm.
 
-- the reference: one unpushed pass an episode, its readout checked against S3's unmasked one, and
-  the residual stream's norm at the push layers over the filler.
-- pulses: 0.25, 0.5, 1, 2 and 4 separations, and on the second ladder 1/16, 1/8, 1/4, 1/2 and 1
-  norm, over the first or the last 4, 16 or 64 filler positions, each a forward pass keeping the
-  readout and, at every band and layer, the band mean's projection on the pair's axis.
-- the slow push: 32 steps of 8 filler positions each, raised by a sixteenth of the top a step to
-  the top, 4 separations or 1 norm, and lowered again to 0. Step s is its own forward pass, the
-  filler cut to its first 8s tokens and carrying the ramp up to step s, then the go line, so each
-  step's readout is the answer at that point of the ramp.
+- the reference: unpushed passes with the cue in view and blocked, each readout checked against S3's
+  unmasked pass and S3b's blocked pass, and the residual stream's norm at the push layer over the
+  filler.
+- pulses, blocked: 0.25, 0.5, 1, 2 and 4 separations and 1/16, 1/8, 1/4, 1/2 and 1 norm, over the
+  first or the last 16 or 64 filler positions. In view: the first 64, at the top two doses of each
+  ladder. Each a forward pass keeping the readout and, at every band and layer, the band mean's
+  projection on the pair's axis.
+- the slow push, blocked, when D-309's rule calls for it: 32 steps of 8 filler positions, raised
+  by a sixteenth of the ladder's top a step and lowered again. Step s is its own forward pass, the
+  filler cut to its first 8s tokens and carrying the ramp up to step s, then the go line.
 
 The collections save as they go. The reading calibrates the comparison of the axis with the random
-direction at 400 draws of random labels and no plant, 1,000 when the upper end falls between 9% and
-11% (D-300), then reports by pulse the share of answers that flip to the other word beside the
-random direction's and the unpushed share, the state at later positions as a share of the way to
-the other word, the dose nearest the midpoint, and for the slow push the strength at which the
-answer switches on the way up and on the way down.
+direction at 400 draws of random signs by pair and no plant, 1,000 when the upper end falls between
+9% and 11% (D-300), then reports by pulse the share answering the other word, the flip share among
+the episodes whose unpushed answer is the instructed word (D-309), the state at every band and layer
+as a share of the way to the other word, the dose for S7's push by D-309's rule, whether the slow
+push runs, and its switch strengths when it has.
 
+    uv run python scripts/lm/smoke_s6.py time MODEL            # speed only, random pushes
     uv run python scripts/lm/smoke_s6.py reference MODEL
     uv run python scripts/lm/smoke_s6.py pulses MODEL
-    uv run python scripts/lm/smoke_s6.py slow MODEL [separations|norms]
     uv run python scripts/lm/smoke_s6.py read MODEL
-    uv run python scripts/lm/smoke_s6.py combine          # reports/lm/smoke/s6_256.json
+    uv run python scripts/lm/smoke_s6.py slow MODEL UNIT       # when the reading says it runs
+    uv run python scripts/lm/smoke_s6.py combine               # reports/lm/smoke/s6_256.json
 """
 
 from __future__ import annotations
@@ -58,14 +63,22 @@ GAP = 256
 S2_SEED = 20261208
 SEED = 20261215
 PER_PAIR = 10
+BLOCKED, IN_VIEW = "blocked", "in view"
 LADDERS = {"separations": (0.25, 0.5, 1.0, 2.0, 4.0),  # the spec's
-           "norms": (0.0625, 0.125, 0.25, 0.5, 1.0)}  # proposed, D-07's unit  # fmt: skip
-SPANS = (4, 16, 64)
+           "norms": (0.0625, 0.125, 0.25, 0.5, 1.0)}  # D-07's unit, D-309  # fmt: skip
+TOP_TWO = {u: d[-2:] for u, d in LADDERS.items()}
+SPANS = (16, 64)
 SIDES = ("first", "last")
 KINDS = ("axis", "random")
-PULSES = [(side, span, unit, dose, kind) for unit, doses in LADDERS.items() for side in SIDES
-          for span in SPANS for dose in doses for kind in KINDS]  # fmt: skip
+PULSES = [(BLOCKED, side, span, unit, dose, kind) for unit, doses in LADDERS.items()
+          for side in SIDES for span in SPANS for dose in doses for kind in KINDS]  # fmt: skip
+PULSES += [(IN_VIEW, "first", 64, unit, dose, kind) for unit, doses in TOP_TWO.items()
+           for dose in doses for kind in KINDS]  # fmt: skip
 HOLD, STEPS = 8, 16
+DRAWS = 400
+PERMS = 2000
+MIDPOINT_NEAR, RANDOM_NEAR, SLOW_BAND = 0.1, 0.05, (0.4, 0.6)  # D-309
+MODELS = ("qwen2.5-3b", "gemma-2-2b")
 
 
 def ramp(unit: str) -> list[float]:
@@ -73,12 +86,6 @@ def ramp(unit: str) -> list[float]:
     top = LADDERS[unit][-1]
     up = [top * (j + 1) / STEPS for j in range(STEPS)]
     return up + [top - top * (j + 1) / STEPS for j in range(STEPS)]
-
-
-PUSH_AT = "middle"  # the band's middle layer, or "spread" over every layer of the band
-DRAWS = 400
-PERMS = 2000
-MODELS = ("qwen2.5-3b", "gemma-2-2b")
 
 
 def band(name: str) -> tuple[int, int]:
@@ -95,9 +102,10 @@ def band(name: str) -> tuple[int, int]:
     return start, start + w - 1
 
 
-def push_layers(name: str) -> list[int]:
+def push_layer(name: str) -> int:
+    """The band's middle layer, where the whole dose goes (D-07, D-309)."""
     lo, hi = band(name)
-    return [(lo + hi) // 2] if PUSH_AT == "middle" else list(range(lo, hi + 1))
+    return (lo + hi) // 2
 
 
 class Axes:
@@ -145,7 +153,7 @@ def chosen(eps: list[task.Episode], rng: np.random.Generator) -> list[int]:
     return out
 
 
-def regenerate(m: Any, frm: task.Frame) -> tuple[list[task.Episode], dict[str, Any]]:
+def regenerate(m: Any, frm: task.Frame) -> list[task.Episode]:
     dev, corpus = holdout.development(), fillers.load_corpus()
     rng = np.random.default_rng([S2_SEED, GAP, sum(map(ord, m.name))])
     eps, halves, controls = tw.build(m.tokenizer, frm, dev, corpus, rng, GAP)
@@ -153,7 +161,7 @@ def regenerate(m: Any, frm: task.Frame) -> tuple[list[task.Episode], dict[str, A
     assert ["/".join(e.pair) for e in eps] == s2meta["pairs"]
     assert [e.chosen for e in eps] == s2meta["chosen"] and halves == s2meta["halves"]
     assert sorted(controls) == s2meta["control_rows"]
-    return eps, s2meta
+    return eps
 
 
 def toward_other(ep: task.Episode) -> float:
@@ -172,69 +180,104 @@ def cdir(name: str, part: str) -> Path:
     return tw.DATA / f"s6{part}_{name}_{GAP}"
 
 
-def reference(name: str) -> int:
-    """One unpushed pass an episode: its readout beside S3's unmasked one, and the mean norm of the
-    residual stream at each push layer over the filler's positions, D-07's unit, frozen before any
-    push is run."""
-    t0 = time.time()
-    m, frm, eps, sel, _, layers = _setup(name)
-    s3 = json.loads((tw.DATA / f"s3_{name}_{GAP}" / "meta.json").read_text(encoding="utf-8"))
-    plain: list[float] = []
-    norms: dict[int, list[float]] = {i: [] for i in layers}
-    for j in sel:
-        ep = eps[j]
-        logits, st = instrument.forward(m, ep, save=(np.arange(*ep.gap), tuple(layers)))
-        plain.append(instrument.readout(logits, frm, ep).diff)
-        for i, x in zip(layers, st, strict=True):
-            norms[i].append(float(torch.linalg.vector_norm(x.float(), dim=1).mean()))
-    s3_plain = np.array(s3["unmasked_diffs"])[sel]
-    rec = {"model": name, "selected": sel, "push_layers": layers, "unpushed_diffs": plain,
-           "unpushed_match_s3_max_abs": float(np.abs(np.array(plain) - s3_plain).max()),
-           "mean_norm": {str(i): float(np.mean(v)) for i, v in norms.items()},
-           "seconds": round(time.time() - t0, 1)}  # fmt: skip
-    d = cdir(name, "r")
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "reference.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
-    print(name, "reference", rec["unpushed_match_s3_max_abs"], rec["mean_norm"], flush=True)
-    return 0
-
-
-def norms_of(name: str) -> dict[int, float]:
-    ref = json.loads((cdir(name, "r") / "reference.json").read_text(encoding="utf-8"))
-    return {int(i): float(v) for i, v in ref["mean_norm"].items()}
-
-
-def _setup(name: str) -> tuple[Any, task.Frame, list[task.Episode], list[int], Axes, list[int]]:
+def _setup(name: str) -> tuple[Any, task.Frame, list[task.Episode], list[int]]:
     m = models.load(name)
     m.name = name
     dev = holdout.development()
     frm = task.frame(m.tokenizer, sorted({w for p in dev.pairs for w in p}))
-    eps, _ = regenerate(m, frm)
-    sel = chosen(eps, np.random.default_rng([SEED, 1]))
-    return m, frm, eps, sel, Axes(name), push_layers(name)
+    eps = regenerate(m, frm)
+    return m, frm, eps, chosen(eps, np.random.default_rng([SEED, 1]))
 
 
-def _push(ax: Axes, ep: task.Episode, layers: list[int], *, pos: np.ndarray, sizes: np.ndarray,
-          unit: str, kind: str, rng: np.random.Generator, norms: dict[int, float]
+def _masks(m: Any, ep: task.Episode) -> dict[str, torch.Tensor | None]:
+    """No mask with the cue in view, and S3b's block, the go line and the answer kept from the
+    cue, in the blocked condition."""
+    dtype, device = next(m.parameters()).dtype, instrument.device_of(m)
+    causal = instrument.causal_mask(len(ep.ids), dtype, device)
+    cut = instrument.blocked(causal, np.arange(ep.go[0], len(ep.ids)), ep.cue)
+    return {IN_VIEW: None, BLOCKED: cut}
+
+
+def _push(ax: Axes, ep: task.Episode, layer: int, *, pos: np.ndarray, sizes: np.ndarray,
+          unit: str, kind: str, rng: np.random.Generator, norm: float
           ) -> dict[int, tuple[np.ndarray, torch.Tensor]]:  # fmt: skip
-    """The push at ``layers``, ``sizes`` in ``unit`` at each of ``pos``, along the axis towards
-    the other word or along a random unit direction of the same norm, split equally over the
-    layers when there are several."""
+    """The push at ``layer``, ``sizes`` in ``unit`` at each of ``pos``, along the axis towards the
+    other word or along a random unit direction of the same norm."""
     k = ax.index(ep.pair)
+    d = (ax.unit[k, layer] * toward_other(ep) if kind == "axis"
+         else random_unit(ax.unit.shape[2], rng))  # fmt: skip
+    scale = ax.sep[k, layer] if unit == "separations" else norm
+    vec = (sizes[:, None] * scale) * d[None, :]
+    return {layer: (pos, torch.as_tensor(vec, dtype=torch.float32))}
+
+
+def timing(name: str) -> int:
+    """Seconds a pass for each kind of pass the grid runs, on one episode with random pushes
+    only, every output discarded, so the time can be estimated before any reading."""
+    m, _, eps, _ = _setup(name)
+    ep, n_l = eps[0], instrument.n_layers(m)
+    bd = decode.bands(ep.cue[1], ep.gap[1], ep.go[1], ep.answer)
+    save = (np.concatenate(list(bd.values())), tuple(range(n_l)))
+    rng = np.random.default_rng(0)
+    width = int(m.config.hidden_size)
+    pos = np.arange(ep.gap[0], ep.gap[0] + 64)
+    vec = torch.as_tensor(rng.standard_normal((64, width)) * 0.01, dtype=torch.float32)
+    push = {push_layer(name): (pos, vec)}
     out = {}
-    for i in layers:
-        d = (ax.unit[k, i] * toward_other(ep) if kind == "axis"
-             else random_unit(ax.unit.shape[2], rng))  # fmt: skip
-        scale = ax.sep[k, i] if unit == "separations" else norms[i]
-        vec = (sizes[:, None] * scale / len(layers)) * d[None, :]
-        out[i] = (pos, torch.as_tensor(vec, dtype=torch.float32))
+    for cond, mask in _masks(m, ep).items():
+        instrument.forward(m, ep, mask=mask, push=push, save=save)  # warm
+        t0 = time.time()
+        for _ in range(8):
+            instrument.forward(m, ep, mask=mask, push=push, save=save)
+            torch.mps.synchronize()
+        out[cond] = round((time.time() - t0) / 8, 3)
+    print(name, "seconds a pulse pass", out, flush=True)
+    return 0
+
+
+def reference(name: str) -> int:
+    """Unpushed passes with the cue in view and blocked, each readout beside S3's unmasked one and
+    S3b's blocked one, and the mean norm of the residual stream at the push layer over the
+    filler's positions, D-07's unit, frozen before any push is run."""
+    t0 = time.time()
+    m, frm, eps, sel = _setup(name)
+    layer = push_layer(name)
+    s3 = json.loads((tw.DATA / f"s3_{name}_{GAP}" / "meta.json").read_text(encoding="utf-8"))
+    s3b = json.loads((tw.DATA / f"s3b_{name}_{GAP}" / "meta.json").read_text(encoding="utf-8"))
+    plain: dict[str, list[float]] = {IN_VIEW: [], BLOCKED: []}
+    norms: list[float] = []
+    for j in sel:
+        ep = eps[j]
+        for cond, mask in _masks(m, ep).items():
+            logits, st = instrument.forward(m, ep, mask=mask,
+                                            save=(np.arange(*ep.gap), (layer,)))  # fmt: skip
+            plain[cond].append(instrument.readout(logits, frm, ep).diff)
+            if cond == BLOCKED:
+                norms.append(float(torch.linalg.vector_norm(st[0].float(), dim=1).mean()))
+    was = {IN_VIEW: np.array(s3["unmasked_diffs"])[sel],
+           BLOCKED: np.array(s3b["diffs"]["cue_goans"])[sel]}  # fmt: skip
+    rec = {"model": name, "selected": sel, "push_layer": layer, "unpushed_diffs": plain,
+           "unpushed_match": {IN_VIEW: "S3's unmasked pass", BLOCKED: "S3b's blocked pass"},
+           "unpushed_match_max_abs": {c: float(np.abs(np.array(plain[c]) - was[c]).max())
+                                      for c in plain},
+           "mean_norm": float(np.mean(norms)), "seconds": round(time.time() - t0, 1)}  # fmt: skip
+    d = cdir(name, "r")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "reference.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    print(name, "reference", rec["unpushed_match_max_abs"], rec["mean_norm"], flush=True)
+    return 0
+
+
+def _ref(name: str) -> dict[str, Any]:
+    path = cdir(name, "r") / "reference.json"
+    out: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return out
 
 
 def pulses(name: str) -> int:
     t0 = time.time()
-    m, frm, eps, sel, ax, layers = _setup(name)
-    norms = norms_of(name)
+    m, frm, eps, sel = _setup(name)
+    ax, layer, norm = Axes(name), push_layer(name), float(_ref(name)["mean_norm"])
     n_l = instrument.n_layers(m)
     dev_ = instrument.device_of(m)
     names = list(decode.bands(eps[0].cue[1], eps[0].gap[1], eps[0].go[1], eps[0].answer))
@@ -260,13 +303,15 @@ def pulses(name: str) -> int:
         for b, nm in enumerate(names):
             avg[b, j : j + bd[nm].size] = 1.0 / bd[nm].size
             j += bd[nm].size
+        masks = _masks(m, ep)
         gap = np.arange(*ep.gap)
-        for c, (side, span, unit, dose, kind) in enumerate(PULSES):
+        for c, (cond, side, span, unit, dose, kind) in enumerate(PULSES):
             pos = gap[:span] if side == "first" else gap[-span:]
             rng = np.random.default_rng([SEED, 2, sel[s], c])
-            push = _push(ax, ep, layers, pos=pos, sizes=np.full(len(pos), dose), unit=unit,
-                         kind=kind, rng=rng, norms=norms)  # fmt: skip
-            logits, st = instrument.forward(m, ep, push=push, save=(save, tuple(range(n_l))))
+            push = _push(ax, ep, layer, pos=pos, sizes=np.full(len(pos), dose), unit=unit,
+                         kind=kind, rng=rng, norm=norm)  # fmt: skip
+            logits, st = instrument.forward(m, ep, mask=masks[cond], push=push,
+                                            save=(save, tuple(range(n_l))))  # fmt: skip
             diffs[s, c] = instrument.readout(logits, frm, ep).diff
             means = torch.einsum("bp,lpw->lbw", avg, torch.stack(st).float())
             proj[s, c] = torch.einsum("lbw,lw->bl", means, axis[k]).cpu().numpy()
@@ -278,8 +323,7 @@ def pulses(name: str) -> int:
             print(name, "pulses", s, "of", len(sel), round(time.time() - t0), "s", flush=True)
     git = ["git", "rev-parse", "--short=7", "HEAD"]
     meta = {"model": name, "gap": GAP, "seed": SEED, "selected": sel, "pulses": PULSES,
-            "bands": names, "band": band(name), "push_layers": layers,
-            "mean_norm": {str(i): v for i, v in norms.items()},
+            "bands": names, "band": band(name), "push_layer": layer, "mean_norm": norm,
             "commit": subprocess.run(git, capture_output=True, text=True, cwd=REPO,
                                      check=True).stdout.strip(),
             "seconds": round(time.time() - t0, 1)}  # fmt: skip
@@ -290,13 +334,14 @@ def pulses(name: str) -> int:
     return 0
 
 
-def slow(name: str, unit: str = "separations") -> int:
+def slow(name: str, unit: str) -> int:
+    """D-309's slow push, in the blocked condition, on the ladder the reading named."""
     t0 = time.time()
-    m, frm, eps, sel, ax, layers = _setup(name)
-    norms = norms_of(name)
+    m, frm, eps, sel = _setup(name)
+    ax, layer, norm = Axes(name), push_layer(name), float(_ref(name)["mean_norm"])
     steps = ramp(unit)
     dev = holdout.development()
-    d = cdir(name, "s" if unit == "separations" else "sn")
+    d = cdir(name, "s")
     d.mkdir(parents=True, exist_ok=True)
     prog = d / "progress.json"
     resume = prog.exists()
@@ -314,18 +359,19 @@ def slow(name: str, unit: str = "separations") -> int:
                              kind=ep.kind)  # fmt: skip
             pos = np.arange(cut.gap[0], cut.gap[0] + HOLD * step)
             sizes = np.repeat(np.array(steps[:step]), HOLD)
+            mask = _masks(m, cut)[BLOCKED]
             for q, kind in enumerate(KINDS):
                 rng = np.random.default_rng([SEED, 3, sel[s]])  # one random direction a ramp
-                push = _push(ax, cut, layers, pos=pos, sizes=sizes, unit=unit, kind=kind, rng=rng,
-                             norms=norms)  # fmt: skip
-                logits, _ = instrument.forward(m, cut, push=push)
+                push = _push(ax, cut, layer, pos=pos, sizes=sizes, unit=unit, kind=kind, rng=rng,
+                             norm=norm)  # fmt: skip
+                logits, _ = instrument.forward(m, cut, mask=mask, push=push)
                 diffs[s, q, step - 1] = instrument.readout(logits, frm, cut).diff
         diffs.flush()
         prog.write_text(json.dumps({"done": s + 1}) + "\n", encoding="utf-8")
         if s % 10 == 0:
             print(name, "slow", s, "of", len(sel), round(time.time() - t0), "s", flush=True)
     meta = {"model": name, "selected": sel, "unit": unit, "ramp": steps, "hold": HOLD,
-            "push_layers": layers,
+            "push_layer": layer, "condition": BLOCKED,
             "seconds": round(time.time() - t0, 1)}  # fmt: skip
     (d / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     del m
@@ -350,18 +396,50 @@ def switches(diffs: np.ndarray, steps: list[float]) -> tuple[np.ndarray, np.ndar
     return up, down
 
 
-def midpoint(rows: list[dict[str, Any]], side: str, span: int, unit: str) -> dict[str, float]:
-    """The dose whose flip share along the axis lies nearest one half, for one side, span and
-    ladder, with that share, so a ladder that never nears one half shows it."""
-    got = {r["dose"]: r["axis"]["flip_share"] for r in rows
-           if r["side"] == side and r["span"] == span and r["unit"] == unit}  # fmt: skip
-    best = min(LADDERS[unit], key=lambda x: abs(got[x] - 0.5))
-    return {"dose": best, "flip_share": got[best]}
+def in_norms(row: dict[str, Any]) -> float:
+    """A row's dose in norms, the median over pairs for a dose in separations."""
+    return float(row["dose"] if row["unit"] == "norms" else row["dose_other_unit"]["median"])
+
+
+def s7_dose(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-309's dose for S7's push: early in the gap, span 16, blocked, the dose nearest a flip share
+    of one half on either ladder. If none comes within 0.1, the largest dose, compared in norms,
+    at which the random direction's flip share stays within 0.05 of the unpushed share, which is 0
+    for the flip share as D-309 counts it."""
+    cands = [r for r in rows if r["condition"] == BLOCKED and r["side"] == "first"
+             and r["span"] == 16]  # fmt: skip
+    best = min(cands, key=lambda r: abs(r["axis"]["flip_share"] - 0.5))
+    pick = {"unit": best["unit"], "dose": best["dose"], "flip_share": best["axis"]["flip_share"]}
+    if abs(best["axis"]["flip_share"] - 0.5) <= MIDPOINT_NEAR:
+        return {"rule": "the dose nearest a flip share of one half", **pick}
+    calm = [r for r in cands if r["random"]["flip_share"] <= RANDOM_NEAR]
+    if not calm:
+        return {"rule": "none: the random direction's flip share exceeds 0.05 at every dose",
+                "nearest_one_half": pick}  # fmt: skip
+    top = max(calm, key=in_norms)
+    return {"rule": "no dose within 0.1 of one half, so the largest dose whose random direction "
+                    "stays within 0.05 of the unpushed share",
+            "unit": top["unit"], "dose": top["dose"], "flip_share": top["axis"]["flip_share"],
+            "random_flip_share": top["random"]["flip_share"], "nearest_one_half": pick}  # fmt: skip
+
+
+def slow_rule(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-309: the slow push runs when some blocked dose on either ladder has a flip share between
+    0.4 and 0.6, on that ladder, the one nearer one half when both qualify."""
+    ok = [r for r in rows if r["condition"] == BLOCKED
+          and SLOW_BAND[0] <= r["axis"]["flip_share"] <= SLOW_BAND[1]]  # fmt: skip
+    if not ok:
+        return {"runs": False, "reason": "no blocked dose on either ladder has a flip share "
+                                         "between 0.4 and 0.6"}  # fmt: skip
+    best = min(ok, key=lambda r: abs(r["axis"]["flip_share"] - 0.5))
+    because = {k: best[k] for k in ("side", "span", "dose")}
+    return {"runs": True, "unit": best["unit"],
+            "because": {**because, "flip_share": best["axis"]["flip_share"]}}  # fmt: skip
 
 
 def slow_reading(sl: np.ndarray, steps: list[float], keep: np.ndarray) -> dict[str, Any]:
-    """The slow push's switch strengths, over the episodes whose unpushed answer is the instructed
-    word, the only ones that can switch."""
+    """The slow push's switch strengths, over the episodes whose unpushed blocked answer is the
+    instructed word."""
     out: dict[str, Any] = {"episodes": int(keep.sum())}
     for q, kind in enumerate(KINDS):
         up, down = switches(sl[keep, q], steps)
@@ -378,29 +456,29 @@ def slow_reading(sl: np.ndarray, steps: list[float], keep: np.ndarray) -> dict[s
 def read(name: str) -> int:  # noqa: PLR0915
     t0 = time.time()
     pmeta = json.loads((cdir(name, "p") / "meta.json").read_text(encoding="utf-8"))
-    sel = pmeta["selected"]
+    ref = _ref(name)
+    sel, layer, norm = pmeta["selected"], pmeta["push_layer"], float(pmeta["mean_norm"])
     s2, s2meta = tw.load(tw.DATA / f"s2r_{name}_{GAP}.npz")
-    ref = json.loads((cdir(name, "r") / "reference.json").read_text(encoding="utf-8"))
-    norms = norms_of(name)
+    s3b_states = np.load(tw.DATA / f"s3b_{name}_{GAP}" / "cue_goans.npy", mmap_mode="r")
     pairs = np.asarray(s2meta["pairs"])[sel]
     word, _ = tw.labels_of(s2meta)
-    other = -word[sel].astype(float)  # towards the other word along an axis positive to the first
-    unpushed = np.array(ref["unpushed_diffs"])
+    other_dir = -word[sel].astype(float)  # towards the other word, the axis positive to the first
+    unpushed = {c: np.array(v) for c, v in ref["unpushed_diffs"].items()}
+    switchable = {c: v > 0 for c, v in unpushed.items()}  # D-309's flip share counts these
     diffs = np.load(cdir(name, "p") / "diffs.npy")
     proj = np.load(cdir(name, "p") / "proj.npy")
-    flips = (diffs < 0).astype(float)
+    other = (diffs < 0).astype(float)
     ax = Axes(name)
     k_of = np.array([ax.pairs.index(p) for p in pairs])
-    base = np.einsum("ebiw,eiw->ebi", s2["bands"][sel].astype(np.float64), ax.unit[k_of])
+    base = {c: np.einsum("ebiw,eiw->ebi", np.asarray(x[sel], np.float64), ax.unit[k_of])
+            for c, x in ((IN_VIEW, s2["bands"]), (BLOCKED, s3b_states))}  # fmt: skip
     sep = ax.sep[k_of]  # (episodes, layers)
+    sep_at = ax.sep[:, layer]
     names = pmeta["bands"]
-    conds = [(side, span, unit, dose) for unit, doses in LADDERS.items() for side in SIDES
-             for span in SPANS for dose in doses]  # fmt: skip
-    at = pmeta["push_layers"][len(pmeta["push_layers"]) // 2]
-    sep_at = ax.sep[:, at]  # each pair's separation at the push layer
+    conds = list(dict.fromkeys(p[:5] for p in PULSES))
     a_idx = [PULSES.index((*c, "axis")) for c in conds]
     r_idx = [PULSES.index((*c, "random")) for c in conds]
-    delta = flips[:, a_idx] - flips[:, r_idx]  # (episodes, conditions)
+    delta = other[:, a_idx] - other[:, r_idx]  # (episodes, conditions)
     # signs flipped by development pair, every episode of a pair together, since the axis and the
     # intervals are the pair's
     signs = np.random.default_rng([SEED, 4]).choice([-1.0, 1.0], size=(PERMS, len(ax.pairs)))
@@ -415,60 +493,73 @@ def read(name: str) -> int:  # noqa: PLR0915
         return bool((family(delta * g[k_of, None]) < 0.05).any())
 
     cal = decode.calibrate_banded(hit, DRAWS)
-    rec: dict[str, Any] = {"model": name, "band": pmeta["band"],
-                           "push_layers": pmeta["push_layers"], "episodes": len(sel),
-                           "mean_norm": ref["mean_norm"],
-                           "separation_at_push_layer": {"median": float(np.median(sep_at)),
-                                                        "range": [float(sep_at.min()),
-                                                                  float(sep_at.max())]},
-                           "unpushed_match_s3_max_abs": ref["unpushed_match_s3_max_abs"],
-                           "calibration": cal,
-                           "unpushed_share_other_word": float((unpushed < 0).mean())}  # fmt: skip
+    rec: dict[str, Any] = {
+        "model": name, "band": pmeta["band"], "push_layer": layer, "episodes": len(sel),
+        "mean_norm": norm,
+        "separation_at_push_layer": {"median": float(np.median(sep_at)),
+                                     "range": [float(sep_at.min()), float(sep_at.max())]},
+        "unpushed_match_max_abs": ref["unpushed_match_max_abs"],
+        "unpushed_share_other_word": {c: float((v < 0).mean()) for c, v in unpushed.items()},
+        "switchable_episodes": {c: int(v.sum()) for c, v in switchable.items()},
+        "calibration": cal,
+    }  # fmt: skip
     pf = family(delta) if cal["passes"] else np.full(len(conds), np.nan)
     rows = []
-    for c, (side, span, unit, dose) in enumerate(conds):
-        row: dict[str, Any] = {"side": side, "span": span, "unit": unit, "dose": dose}
+    for c, (cond, side, span, unit, dose) in enumerate(conds):
+        row: dict[str, Any] = {"condition": cond, "side": side, "span": span, "unit": unit,
+                               "dose": dose}  # fmt: skip
         # the dose on the other ladder's scale, by pair, median and range
-        ratio = sep_at / norms[at] if unit == "separations" else norms[at] / sep_at
+        ratio = sep_at / norm if unit == "separations" else norm / sep_at
         row["dose_other_unit"] = {"unit": "norms" if unit == "separations" else "separations",
                                   "median": float(dose * np.median(ratio)),
                                   "range": [float(dose * ratio.min()),
                                             float(dose * ratio.max())]}  # fmt: skip
+        sw = switchable[cond]
         for kind, idx in (("axis", a_idx[c]), ("random", r_idx[c])):
-            f = flips[:, idx]
-            share = (proj[:, idx] - base) * other[:, None, None] / sep[:, None, :]
+            f = other[:, idx]
+            share = (proj[:, idx] - base[cond]) * other_dir[:, None, None] / sep[:, None, :]
+            rng = np.random.default_rng([SEED, 5, idx])
             row[kind] = {
-                "flip_share": float(f.mean()),
-                "interval": decode.family_interval(f, list(pairs),
-                                                   np.random.default_rng([SEED, 5, idx])),
+                "share_other_word": float(f.mean()),
+                "interval": decode.family_interval(f, list(pairs), rng),
+                "flip_share": float(f[sw].mean()),
+                "flip_interval": decode.family_interval(f[sw], list(pairs[sw]), rng),
                 "share_of_way": {nm: share[:, b].mean(0).tolist() for b, nm in enumerate(names)},
-            }  # fmt: skip
+            }
         row["axis_less_random"] = float(delta[:, c].mean())
         row["p_family"] = float(pf[c])
         rows.append(row)
     rec["pulses"] = rows
-    rec["midpoint"] = {f"{side} {span} {unit}": midpoint(rows, side, span, unit)
-                       for unit in LADDERS for side in SIDES for span in SPANS}  # fmt: skip
-    rec["slow"] = {}
-    for unit, part in (("separations", "s"), ("norms", "sn")):
-        sd = cdir(name, part) / "diffs.npy"
-        if sd.exists():
-            rec["slow"][unit] = slow_reading(np.load(sd), ramp(unit), unpushed > 0)
+    rec["s7_push"] = s7_dose(rows)
+    rec["slow_push"] = slow_rule(rows)
+    sd = cdir(name, "s") / "diffs.npy"
+    if sd.exists():
+        smeta = json.loads((cdir(name, "s") / "meta.json").read_text(encoding="utf-8"))
+        rec["slow_push"]["reading"] = slow_reading(np.load(sd), smeta["ramp"],
+                                                   switchable[BLOCKED])  # fmt: skip
     rec["seconds_read"] = round(time.time() - t0, 1)
     (OUT / f"s6_{GAP}_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
                                                encoding="utf-8")  # fmt: skip
+    print(name, "calibration", cal["false_alarms"], "s7", rec["s7_push"].get("rule"),
+          "slow", rec["slow_push"]["runs"], flush=True)  # fmt: skip
     return 0
 
 
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-298", "D-300", "D-307"],
+        "decisions": ["D-285", "D-298", "D-300", "D-307", "D-309"],
         "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by "
                  "the 10 development pairs",
+        "primary": "the cue blocked from the go line and the answer, as in S3b, against S3b's "
+                   "blocked run (D-309)",
+        "secondary": "the cue in view, a check of S4's bound only (D-309)",
+        "band_note": "the band rule picks the earliest layers, where decoding reflects the gap "
+                     "reading the cue (D-309)",
+        "flip_share": "among the episodes whose unpushed answer in that condition is the "
+                      "instructed word, the share whose answer moves to the other word (D-309)",
         "gap": GAP, "seed": SEED, "ladders": LADDERS, "spans": list(SPANS),
-        "ramps": {u: ramp(u) for u in LADDERS}, "hold": HOLD, "push_at": PUSH_AT,
-        "draws": DRAWS, "models": {},
+        "ramps": {u: ramp(u) for u in LADDERS}, "hold": HOLD, "draws": DRAWS, "models": {},
     }  # fmt: skip
     for name in MODELS:
         p = OUT / f"s6_{GAP}_{name}.json"
@@ -480,15 +571,14 @@ def combine() -> int:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 3 and argv[1] in ("reference", "pulses", "slow", "read"):
-        return {"reference": reference, "pulses": pulses, "slow": slow, "read": read}[argv[1]](
-            argv[2]
-        )
+    runs = {"time": timing, "reference": reference, "pulses": pulses, "read": read}
+    if len(argv) == 3 and argv[1] in runs:
+        return runs[argv[1]](argv[2])
     if len(argv) == 4 and argv[1] == "slow" and argv[3] in LADDERS:
         return slow(argv[2], argv[3])
     if argv[1:] == ["combine"]:
         return combine()
-    print("reference MODEL, pulses MODEL, slow MODEL [UNIT], read MODEL or combine", flush=True)
+    print("time, reference, pulses or read MODEL, slow MODEL UNIT, or combine", flush=True)
     return 2
 
 
