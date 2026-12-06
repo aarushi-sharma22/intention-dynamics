@@ -418,6 +418,19 @@ def collect_separated(name: str) -> int:  # noqa: PLR0915
     return 0
 
 
+IDENTITY_NOTE = (
+    "Found on reading D-303's condition: with the cue blocked from the go line and the answer, and"
+    " the filler and both separators patched from the twin, the positions before the cue match the"
+    " twin's, the cue is blocked, every position from the cue's end to the go line carries the "
+    "twin's states and the go line's tokens match the twin's. The patched episode is then its "
+    "twin's S3b cue-blocked run, and its readout equals the twin's in every episode, the largest "
+    "difference recorded here. Its share following the carried copy is 1 less the cue-blocked "
+    "unpatched share by construction, and its trace share is minus 1 in every layer where the "
+    "trace is not zero. The condition shows the block and the patch leave no other route, and its "
+    "difference from the first reading is what the separator before the go line carried."
+)
+
+
 def read_separated(name: str) -> int:
     """D-303's condition read as D-302 reads the blocked condition, into S4's record."""
     t0 = time.time()
@@ -451,6 +464,11 @@ def read_separated(name: str) -> int:
                                "reference": "S3b's cue-blocked run of the same episode"},
         "unpatched_match_first_collection_max_abs":
             xmeta["unpatched_match_first_collection_max_abs"],
+        # twins sit side by side, 2j and 2j + 1, and the readout is the instructed word less the
+        # other, so the twin's run read from this episode's side is its negative
+        "equals_twin_cue_blocked_max_abs":
+            float(np.abs(diffs + base[np.arange(n_eps) ^ 1]).max()),
+        "identity": IDENTITY_NOTE,
     }  # fmt: skip
     if cal["passes"]:
         ref = np.load(s3b_dir / "cue_goans.npy", mmap_mode="r")

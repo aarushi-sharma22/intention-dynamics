@@ -8,7 +8,8 @@
   "D-298",
   "D-299",
   "D-300",
-  "D-302"
+  "D-302",
+  "D-303"
  ],
  "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by the 10 development pairs",
  "gap": 256,
@@ -22,7 +23,8 @@
   "last 16",
   "last 64",
   "whole",
-  "whole, cue blocked from the readout"
+  "whole, cue blocked from the readout",
+  "whole and both separators, cue blocked from the readout"
  ],
  "seed": 20261212,
  "draws": 400,
@@ -5472,6 +5474,613 @@
       "reference": "the unpatched run with the cue in view, which counts the block's own effect, not read (D-302)"
      },
      "trace_reference": "share_of_cue_blocked_trace, against S3b's cue-blocked trace (D-302). share_of_unpatched_trace is kept as first computed and is not read for this condition"
+    },
+    "whole and both separators, cue blocked from the readout": {
+     "calibration": {
+      "false_alarms": 14,
+      "draws": 400,
+      "rate": 0.035,
+      "interval": [
+       0.019264466585879922,
+       0.05802726168241613
+      ],
+      "passes": true,
+      "conservative": false,
+      "recalibrated": false
+     },
+     "share_following_carried_copy": 0.5025,
+     "interval": [
+      0.48743749999999997,
+      0.52
+     ],
+     "cue_blocked_unpatched_share_twins_word": 0.4975,
+     "control_disruption": {
+      "share_changed": 0.14,
+      "pairs": 50,
+      "reference": "S3b's cue-blocked run of the same episode"
+     },
+     "unpatched_match_first_collection_max_abs": 0.0,
+     "equals_twin_cue_blocked_max_abs": 0.0,
+     "identity": "Found on reading D-303's condition: with the cue blocked from the go line and the answer, and the filler and both separators patched from the twin, the positions before the cue match the twin's, the cue is blocked, every position from the cue's end to the go line carries the twin's states and the go line's tokens match the twin's. The patched episode is then its twin's S3b cue-blocked run, and its readout equals the twin's in every episode, the largest difference recorded here. Its share following the carried copy is 1 less the cue-blocked unpatched share by construction, and its trace share is minus 1 in every layer where the trace is not zero. The condition shows the block and the patch leave no other route, and its difference from the first reading is what the separator before the go line carried.",
+     "cells": [
+      {
+       "where": "go, last token",
+       "layer": 0,
+       "mean_difference": 0.0,
+       "cue_blocked_trace_exact_zero": true,
+       "share_of_cue_blocked_trace": null,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "go, last token",
+       "layer": 1,
+       "mean_difference": 0.008252824335459088,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.9975012493753124
+      },
+      {
+       "where": "go, last token",
+       "layer": 2,
+       "mean_difference": 0.02990722284933603,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.8520739630184908
+      },
+      {
+       "where": "go, last token",
+       "layer": 3,
+       "mean_difference": 0.0453035888846378,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.8605697151424287
+      },
+      {
+       "where": "go, last token",
+       "layer": 4,
+       "mean_difference": 0.054746526500291326,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.9080459770114943
+      },
+      {
+       "where": "go, last token",
+       "layer": 5,
+       "mean_difference": 0.060602691476125695,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.952023988005997
+      },
+      {
+       "where": "go, last token",
+       "layer": 6,
+       "mean_difference": 0.07471274154394977,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.7946026986506747
+      },
+      {
+       "where": "go, last token",
+       "layer": 7,
+       "mean_difference": 0.09834078111861276,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.38780609695152424
+      },
+      {
+       "where": "go, last token",
+       "layer": 8,
+       "mean_difference": 0.13675309645654052,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 9,
+       "mean_difference": 0.15646609717471094,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 10,
+       "mean_difference": 0.17538411815750918,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 11,
+       "mean_difference": 0.19465533419350223,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 12,
+       "mean_difference": 0.20649484320099404,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 13,
+       "mean_difference": 0.22517610148105574,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 14,
+       "mean_difference": 0.22203574185652902,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 15,
+       "mean_difference": 0.22702773971584683,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 16,
+       "mean_difference": 0.25580204748768626,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 17,
+       "mean_difference": 0.3067435466796507,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 18,
+       "mean_difference": 0.3767179107991503,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 19,
+       "mean_difference": 0.44186962600049773,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 20,
+       "mean_difference": 0.5686115682513508,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 21,
+       "mean_difference": 0.6648060941774009,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 22,
+       "mean_difference": 0.7341244308328422,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 23,
+       "mean_difference": 0.8999946498491562,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 24,
+       "mean_difference": 1.0619685135472934,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 25,
+       "mean_difference": 1.2143477591595186,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 26,
+       "mean_difference": 1.4498819095769435,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 27,
+       "mean_difference": 1.7733927947930783,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 28,
+       "mean_difference": 2.1636562086681534,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 29,
+       "mean_difference": 2.5043473892386245,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 30,
+       "mean_difference": 3.1851028781442317,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 31,
+       "mean_difference": 3.8947905208501012,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 32,
+       "mean_difference": 4.846393532508788,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 33,
+       "mean_difference": 5.520461215014257,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 34,
+       "mean_difference": 6.525359229863153,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 35,
+       "mean_difference": 7.488398307032779,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 0,
+       "mean_difference": 0.0,
+       "cue_blocked_trace_exact_zero": true,
+       "share_of_cue_blocked_trace": null,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 1,
+       "mean_difference": 0.008157480615797422,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.004497751124437781
+      },
+      {
+       "where": "answer",
+       "layer": 2,
+       "mean_difference": 0.025894583380806656,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 3,
+       "mean_difference": 0.039788959739700105,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 4,
+       "mean_difference": 0.04919958450959147,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 5,
+       "mean_difference": 0.05962080340685302,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 6,
+       "mean_difference": 0.07551164875823264,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 7,
+       "mean_difference": 0.0975251965021243,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.5337331334332833
+      },
+      {
+       "where": "answer",
+       "layer": 8,
+       "mean_difference": 0.15629820729218014,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 9,
+       "mean_difference": 0.16668302267275056,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 10,
+       "mean_difference": 0.17297067504194097,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 11,
+       "mean_difference": 0.1785968927678657,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 12,
+       "mean_difference": 0.18915216533557638,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 13,
+       "mean_difference": 0.20337182894435876,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 14,
+       "mean_difference": 0.19990256882949706,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 15,
+       "mean_difference": 0.189971788823714,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 16,
+       "mean_difference": 0.22316263203267966,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 17,
+       "mean_difference": 0.23482589089693362,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 18,
+       "mean_difference": 0.2573894186736025,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 19,
+       "mean_difference": 0.32644508059604754,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 20,
+       "mean_difference": 0.3789140410881947,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 21,
+       "mean_difference": 0.4853487102287121,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 22,
+       "mean_difference": 0.5927732796794183,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 23,
+       "mean_difference": 0.7465847992668809,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 24,
+       "mean_difference": 0.9388946946091273,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 25,
+       "mean_difference": 1.0702504541100937,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 26,
+       "mean_difference": 1.3429656042955593,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 27,
+       "mean_difference": 1.660359532433669,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 28,
+       "mean_difference": 2.053424267200018,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0014992503748125937
+      },
+      {
+       "where": "answer",
+       "layer": 29,
+       "mean_difference": 2.3826045435474548,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0074962518740629685
+      },
+      {
+       "where": "answer",
+       "layer": 30,
+       "mean_difference": 2.8594448819796447,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.005497251374312844
+      },
+      {
+       "where": "answer",
+       "layer": 31,
+       "mean_difference": 3.66170755749578,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.03548225887056472
+      },
+      {
+       "where": "answer",
+       "layer": 32,
+       "mean_difference": 4.570720178319712,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.11644177911044477
+      },
+      {
+       "where": "answer",
+       "layer": 33,
+       "mean_difference": 5.191826411554044,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.27136431784107945
+      },
+      {
+       "where": "answer",
+       "layer": 34,
+       "mean_difference": 6.045786958401625,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.19390304847576212
+      },
+      {
+       "where": "answer",
+       "layer": 35,
+       "mean_difference": 6.7385090503575,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.21539230384807595
+      }
+     ],
+     "seconds_read": 107.3
     }
    },
    "seconds_read": 2031.5
@@ -9481,11 +10090,459 @@
       "reference": "the unpatched run with the cue in view, which counts the block's own effect, not read (D-302)"
      },
      "trace_reference": "share_of_cue_blocked_trace, against S3b's cue-blocked trace (D-302). share_of_unpatched_trace is kept as first computed and is not read for this condition"
+    },
+    "whole and both separators, cue blocked from the readout": {
+     "calibration": {
+      "false_alarms": 17,
+      "draws": 400,
+      "rate": 0.0425,
+      "interval": [
+       0.024949619202114755,
+       0.06717611443869687
+      ],
+      "passes": true,
+      "conservative": false,
+      "recalibrated": false
+     },
+     "share_following_carried_copy": 0.6025,
+     "interval": [
+      0.5725,
+      0.6375
+     ],
+     "cue_blocked_unpatched_share_twins_word": 0.3975,
+     "control_disruption": {
+      "share_changed": 0.125,
+      "pairs": 80,
+      "reference": "S3b's cue-blocked run of the same episode"
+     },
+     "unpatched_match_first_collection_max_abs": 0.0,
+     "equals_twin_cue_blocked_max_abs": 0.0,
+     "identity": "Found on reading D-303's condition: with the cue blocked from the go line and the answer, and the filler and both separators patched from the twin, the positions before the cue match the twin's, the cue is blocked, every position from the cue's end to the go line carries the twin's states and the go line's tokens match the twin's. The patched episode is then its twin's S3b cue-blocked run, and its readout equals the twin's in every episode, the largest difference recorded here. Its share following the carried copy is 1 less the cue-blocked unpatched share by construction, and its trace share is minus 1 in every layer where the trace is not zero. The condition shows the block and the patch leave no other route, and its difference from the first reading is what the separator before the go line carried.",
+     "cells": [
+      {
+       "where": "go, last token",
+       "layer": 0,
+       "mean_difference": 0.0,
+       "cue_blocked_trace_exact_zero": true,
+       "share_of_cue_blocked_trace": null,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "go, last token",
+       "layer": 1,
+       "mean_difference": 0.04704529941469085,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 2,
+       "mean_difference": 0.05997313534297895,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 3,
+       "mean_difference": 0.09871838752658676,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 4,
+       "mean_difference": 0.157085149007476,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 5,
+       "mean_difference": 0.22030822142485662,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 6,
+       "mean_difference": 0.2794064257591927,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 7,
+       "mean_difference": 0.39237058374599654,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 8,
+       "mean_difference": 0.6219121041964664,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 9,
+       "mean_difference": 0.8802820654050377,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 10,
+       "mean_difference": 1.1893344460451842,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 11,
+       "mean_difference": 1.652453100276804,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 12,
+       "mean_difference": 2.773972188802134,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 13,
+       "mean_difference": 3.9374436725764204,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 14,
+       "mean_difference": 5.323699175803945,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 15,
+       "mean_difference": 4.883456681994298,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 16,
+       "mean_difference": 6.012728301005686,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 17,
+       "mean_difference": 5.96065511764891,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 18,
+       "mean_difference": 7.140144007707373,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 19,
+       "mean_difference": 7.578680377036944,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 20,
+       "mean_difference": 8.03230599358414,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 21,
+       "mean_difference": 8.486240614508699,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 22,
+       "mean_difference": 10.215096182405608,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 23,
+       "mean_difference": 11.324729209391315,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 24,
+       "mean_difference": 12.631548658256914,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "go, last token",
+       "layer": 25,
+       "mean_difference": 17.15248126667602,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 0,
+       "mean_difference": 0.0,
+       "cue_blocked_trace_exact_zero": true,
+       "share_of_cue_blocked_trace": null,
+       "mean_difference_p_family": 1.0
+      },
+      {
+       "where": "answer",
+       "layer": 1,
+       "mean_difference": 0.04472279739897152,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 2,
+       "mean_difference": 0.06971336686454252,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 3,
+       "mean_difference": 0.10824455296223778,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 4,
+       "mean_difference": 0.14973709302227706,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 5,
+       "mean_difference": 0.20830444927605035,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 6,
+       "mean_difference": 0.1935466383390508,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 7,
+       "mean_difference": 0.2655398035786226,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 8,
+       "mean_difference": 0.47748351667777245,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 9,
+       "mean_difference": 0.5844953352913411,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 10,
+       "mean_difference": 0.7140522493119721,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 11,
+       "mean_difference": 0.9050189647963822,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 12,
+       "mean_difference": 1.3410961610868575,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 13,
+       "mean_difference": 2.4364167893665805,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 14,
+       "mean_difference": 2.973830141951784,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 15,
+       "mean_difference": 3.352658620938589,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 16,
+       "mean_difference": 4.713324385135108,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 17,
+       "mean_difference": 4.89135055943816,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 18,
+       "mean_difference": 5.247447886903819,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 19,
+       "mean_difference": 5.679516955463081,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 20,
+       "mean_difference": 5.915270543841698,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 21,
+       "mean_difference": 6.93529396279189,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 22,
+       "mean_difference": 8.453102763472172,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 23,
+       "mean_difference": 10.089025649035898,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 24,
+       "mean_difference": 11.839980980284654,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      },
+      {
+       "where": "answer",
+       "layer": 25,
+       "mean_difference": 16.039916006806628,
+       "cue_blocked_trace_exact_zero": false,
+       "share_of_cue_blocked_trace": -1.0,
+       "mean_difference_p_family": 0.0004997501249375312
+      }
+     ],
+     "seconds_read": 76.3
     }
    },
    "seconds_read": 1477.0
   }
  },
  "corrected": "D-302: in the condition with the cue blocked from the readout, the control's disruption is measured against S3b's cue-blocked run of the same episode, and the trace at the readout against S3b's cue-blocked trace at the go line and the answer. The first reading compared both with the run where the cue is in view, which counts the block's own effect. Both references were chosen before their results were computed. The share following the carried copy, its baseline, the calibration and the significance of every cell are unchanged.",
- "reading": "With the cue in view, patching the gap from the twin changes neither model's answer. With the cue blocked from the readout, Gemma's answer follows the patched gap's content, 0.585 towards the twin's word against 0.40 unpatched. Qwen's moves by about one point. A pilot on 2 to 3B models with an arbitrary choice."
+ "reading": "With the cue in view, patching the gap from the twin changes neither model's answer. With the cue blocked from the readout, Gemma's answer follows the patched gap's content, 0.585 towards the twin's word against 0.40 unpatched. Qwen's moves by about one point. A pilot on 2 to 3B models with an arbitrary choice.",
+ "separators": "D-303: D-300 said the blocked condition lets the answer read the instructed word only through the patched gap. That did not hold for the first reading, since the whole-gap patch covered the filler's tokens only and the separator before the go line, unpatched and not blocked, could still read the cue. This condition also patches both separators, the one after the cue and the one before the go line, from the twin, under the same block, against the same S3b baseline. Both readings are reported."
 }
