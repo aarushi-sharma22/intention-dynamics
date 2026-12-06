@@ -653,3 +653,85 @@ was set before the second reading ran.
 - Gemma's sensitivity reading runs the four registered tests on its four unflagged pairs, each
   calibrated at 400 draws, with the order share beside them.
 - Compute: no new passes, a few minutes of reading for each model, on battery.
+
+## S6's runner and its open choices, proposed under D-307
+
+By Aarushi's ruling after S7's reading, S6 comes next, and its runner, `scripts/lm/smoke_s6.py`, and
+its open choices are written here before it runs. The spec already sets the push along the axis at
+0.25, 0.5, 1, 2 and 4 separations over 4, 16 or 64 gap positions, early or late, the layer band's
+rule, a random direction of matched norm beside every push, the state at later positions as a share
+of the way to the other choice, the flip share at the go and the slow push. The choices below are
+proposals until she rules on them.
+
+- The layer band, by the rule from S2's record at 256: the twin-scored decode accuracy averaged over
+  the four gap bands at each layer, and the contiguous third of the layers with the highest mean.
+  That is layers 0 to 11 of Qwen's 36 and 0 to 8 of Gemma's 26, and d′ gives the same windows. The
+  rule picks the earliest third because decoding across the gap is highest there: the mean accuracy
+  by third is 0.99, 0.93 and 0.84 in Qwen and 0.999, 0.983 and 0.986 in Gemma, and layer 0 already
+  decodes at 1.0, which fits the early layers reading the cue's word through attention.
+- The push layer is the band's middle layer, 5 in Qwen and 4 in Gemma, all of the dose there, as
+  D-07 pushes at the output of one decoder layer. The other way is to spread the dose over the
+  band's layers in equal shares.
+- Episodes. S2's 400 episodes at 256 are regenerated from S2's seed and checked against S2's record.
+  For each development pair, ten of its twin pairs are drawn with seed 20261215 and one member of
+  each is taken, the instructed word alternating so each pair has five of each, 100 episodes a
+  model. Every episode is pushed in every condition, with the cue in view.
+- The axis is each pair's axis at each layer, fitted with the gate's estimator on S2's four gap bands
+  at 256, each of the pair's 40 episodes giving its four band means as four rows, then scaled to unit
+  length. A separation is the distance between the two classes' means along it on the same rows.
+  The pushed episodes are among those it was fitted on, which a push test allows, since the
+  direction is fixed before any push and nothing is decoded from the pushed episodes.
+- The direction is towards the other word, the one not instructed. The random direction is a fresh
+  unit direction for each episode and condition, added at the same positions with the same norm.
+- The size of a separation, measured from S2's record before any push: at the push layer a
+  separation is a median 0.05 in Qwen, from 0.04 to 0.08 across pairs, and 0.35 in Gemma, from 0.24
+  to 0.68, while the band means it is measured on have norms near 20 and 50. The spec's top dose of 4
+  separations is then near 1% of the band mean's norm in Qwen and 3% in Gemma, and less of a single
+  position's. A flip at those sizes would be a strong result, and none may come. The main design's
+  primary unit, D-07's, is a multiple of the mean norm of the residual stream at the push layer, with
+  the separation logged beside it under D-20. The proposal keeps the spec's ladder and adds a second
+  in D-07's unit: 1/16, 1/8, 1/4, 1/2 and 1 of the mean norm at the push layer over the selected
+  episodes' filler positions, at the same spans and sides, with the random direction beside each.
+  The norm is measured on an unpushed pass of each selected episode before any push and frozen.
+  Every dose is reported on both scales, by pair. Without the second ladder, if no dose of the
+  spec's ladder nears a flip share of one half, S6 has no midpoint dose for S7's push. The other way
+  is the spec's ladder alone.
+- The unpushed pass also gives each episode's unpushed answer, checked against S3's unmasked pass of
+  the same episode, the largest difference recorded. S3 reproduced S2's states exactly.
+- The flip share is the share of the 100 episodes whose logit difference at the answer favours the
+  other word, for the axis and for the random direction, beside the unpushed share, each with an
+  interval over resampled pairs.
+- The test is the axis's flip less the random direction's for each episode, averaged over episodes.
+  Its p is one-sided over 2,000 sign flips made by development pair, all of a pair's episodes flipped
+  together, since the axis and the intervals are the pair's. It is family-wise over every condition
+  of both ladders by the standardised maximum. With 10 pairs a condition reaches 0.05 only when the
+  effect holds in most pairs.
+- Calibration. The test runs on 400 draws of random signs, one for each pair, applied to the
+  differences, with no plant, before any real difference is read, under D-298's rule and D-300's
+  band. The null is exact by construction, so this checks the code. On synthetic data it gave 13
+  false alarms in 400 draws and found a planted effect at p near 0.001.
+- The state share at each band and layer is the band mean's projection on that layer's axis less
+  the same episode's unpushed projection from S2's record, signed towards the other word, as a share
+  of that layer's separation: 1 is the full way to the other word's mean. It is reported for every
+  band and layer, the later positions being those after the push.
+- The midpoint for each side, span and ladder is the dose whose flip share along the axis is nearest
+  one half, given with that share, so a ladder that never nears one half shows it. The proposal for
+  S7's push is the first side, the span of 16, and the dose nearest one half on whichever ladder
+  comes nearer, against a random direction of the same norm.
+- The slow push follows the spec: steps of 0.25 separations up to 4 and down again, 32 steps of 8
+  filler positions, the 256 positions of the filler. Step s is its own pass, the filler cut to its
+  first 8s tokens and carrying the ramp up to step s, then the go line. The axis and one random
+  direction for each episode's ramp are both run. For each episode whose unpushed answer is the
+  instructed word, the reading is the strength at the first step up that answers the other word and
+  the strength at the first step down after it that answers the instructed word again, with the
+  share that switch and the medians. Proposed and set now: if no pulse at the first side on the
+  spec's ladder reaches a flip share of one half along the axis, the slow push also runs on the
+  second ladder, steps of 1/16 norm up to 1 and down, the same 32 steps.
+
+Compute, estimated from S3b's passes, 0.73 seconds a pass for Qwen and 0.62 for Gemma on mains,
+measured again at the start of the run, since the pulses keep every layer at 258 positions. The
+unpushed pass is 100 passes, a minute or two each. The spec's ladder is 6,000 passes, about 73 and
+62 minutes, and the second ladder the same again. The slow push is 6,400 shorter passes, about 43
+and 35 minutes. The spec's ladder alone is about 3.6 hours. With the second ladder it is about 5.9
+hours, and 1.3 hours more if the conditional slow push runs. All of it waits for mains, after S4's
+extra condition. The arrays take under 100 MB.
