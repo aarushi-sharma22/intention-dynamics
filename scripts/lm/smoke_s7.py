@@ -456,7 +456,13 @@ READING = (
     "Asked to choose silently, both models mostly answer by the order in which the options are "
     "named. Qwen favours the first and Gemma the second. In Qwen, the read at the cue's end agrees "
     "with the eventual answer in the last layers, and the order-centred secondary reading tests "
-    "whether this goes beyond position. A pilot on 2 to 3B models."
+    "whether this goes beyond position. It finds no agreement beyond position at the cue's last "
+    "token, at low power. A pilot on 2 to 3B models."
+)
+AXIS_READING = (
+    "The answer-trained axis reads the answer only at the answer position, plus Gemma's one gap "
+    "cell, at positions 4 to 16 of the gap at layer 8. At this design it found no planted signal "
+    "at any size tried, up to 2 SD (D-307)."
 )
 TESTS = ("agreement", "agreement_by_band", "behaviour", "answer_axis")
 
@@ -644,6 +650,7 @@ def amend(name: str) -> int:
     if "D-306" not in whole["decisions"]:
         whole["decisions"] = [*whole["decisions"], "D-306"]
     whole["reading"] = READING
+    whole["answer_axis_reading"] = AXIS_READING
     whole["corrected"] = (
         "D-306: the answer-trained axis's first implementation cross-fitted both halves, which "
         "D-304 did not ask for. It is fitted on one half and read on the other, its answers "

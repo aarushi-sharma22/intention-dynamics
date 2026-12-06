@@ -7,7 +7,8 @@
   "D-302",
   "D-304",
   "D-305",
-  "D-306"
+  "D-306",
+  "D-307"
  ],
  "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by the 10 development pairs",
  "gap": 256,
@@ -42610,6 +42611,7 @@
    "seconds_amend": 78.1
   }
  },
- "reading": "Asked to choose silently, both models mostly answer by the order in which the options are named. Qwen favours the first and Gemma the second. In Qwen, the read at the cue's end agrees with the eventual answer in the last layers, and the order-centred secondary reading tests whether this goes beyond position. A pilot on 2 to 3B models.",
- "corrected": "D-306: the answer-trained axis's first implementation cross-fitted both halves, which D-304 did not ask for. It is fitted on one half and read on the other, its answers shuffled only among each pair's test openings, calibrated again and read."
+ "reading": "Asked to choose silently, both models mostly answer by the order in which the options are named. Qwen favours the first and Gemma the second. In Qwen, the read at the cue's end agrees with the eventual answer in the last layers, and the order-centred secondary reading tests whether this goes beyond position. It finds no agreement beyond position at the cue's last token, at low power. A pilot on 2 to 3B models.",
+ "corrected": "D-306: the answer-trained axis's first implementation cross-fitted both halves, which D-304 did not ask for. It is fitted on one half and read on the other, its answers shuffled only among each pair's test openings, calibrated again and read.",
+ "answer_axis_reading": "The answer-trained axis reads the answer only at the answer position, plus Gemma's one gap cell, at positions 4 to 16 of the gap at layer 8. At this design it found no planted signal at any size tried, up to 2 SD (D-307)."
 }
