@@ -17,6 +17,12 @@ tau^2 / k, and the drop's width at k pairs and N episodes follows from gap 0's c
 The same is read with families resampled jointly across gap 0 and the gap, which removes the
 between-pair spread that the two cells share.
 
+D-308 reads the estimate again under D-295's interval, beside D-290's: word pairs resampled as units
+with every twin pair kept and no inner resampling, the same pairs drawn for gap 0 and the gap. Each
+family's own episode noise then enters once, so the drop's variance is about tau^2 / k + s^2 / N,
+the within part read from twin pairs resampled within each family with the families kept, and the
+between part as the rest. It draws from a generator of its own, so D-290's numbers are unchanged.
+
     uv run python scripts/lm/smoke_s1_errors.py
 """
 
@@ -127,6 +133,55 @@ def paired_width(rows: list[dict[str, Any]], base: list[dict[str, Any]], rng: np
     )
 
 
+def twin_units(rows: list[dict[str, Any]]) -> dict[str, list[np.ndarray]]:
+    """Each family's twin pairs as hit arrays of two, as S1's D-295 intervals take them."""
+    u: dict[str, list[np.ndarray]] = {}
+    for j in range(0, len(rows), 2):
+        a, b = rows[j], rows[j + 1]
+        assert a["pair"] == b["pair"]
+        u.setdefault(a["family"], []).append(np.array([a["correct"], b["correct"]], dtype=float))
+    return u
+
+
+def d295_width(rows: list[dict[str, Any]], base: list[dict[str, Any]], rng: np.random.Generator
+               ) -> tuple[float, float, float]:  # fmt: skip
+    """D-308: the drop's 95% width under D-295's interval, families drawn jointly for gap 0 and the
+    gap with every twin pair kept, and its between-pair part and within part, the latter from twin
+    pairs resampled within each family with the families kept."""
+    g, z = twin_units(rows), twin_units(base)
+    fams = sorted(set(g) & set(z))
+    k = len(fams)
+
+    def mean(units: dict[str, list[np.ndarray]], pick: np.ndarray, inner: bool) -> float:
+        hits = []
+        for i in pick:
+            us = units[fams[i]]
+            take = rng.integers(len(us), size=len(us)) if inner else np.arange(len(us))
+            hits.append(np.concatenate([us[t] for t in take]))
+        return float(np.concatenate(hits).mean())
+
+    over = np.empty(RESAMPLES)
+    within = np.empty(RESAMPLES)
+    for b in range(RESAMPLES):
+        pick = rng.integers(k, size=k)
+        over[b] = mean(z, pick, False) - mean(g, pick, False)
+        within[b] = mean(z, np.arange(k), True) - mean(g, np.arange(k), True)
+    v_w = float(np.var(within))
+    return (
+        float(np.quantile(over, 0.975) - np.quantile(over, 0.025)),
+        max(float(np.var(over)) - v_w, 0.0),
+        v_w,
+    )
+
+
+def d295_pairs_needed(between: float, within: float, k: int, n_scale: float) -> int | None:
+    """As ``pairs_needed`` under D-295's interval, where the within part enters once."""
+    room = (TARGET / Z) ** 2 - within / n_scale
+    if room <= 0:
+        return None
+    return int(np.ceil(between * k / room)) if between > 0 else k
+
+
 def pairs_needed(between: float, within: float, k: int, n_scale: float) -> int | None:
     """The fewest pairs giving a width under TARGET, with episodes a cell scaled by n_scale; None if
     the within part alone is too wide."""
@@ -139,7 +194,9 @@ def pairs_needed(between: float, within: float, k: int, n_scale: float) -> int |
 def main() -> int:
     rows = load()
     rng = np.random.default_rng(SEED)
+    rng295 = np.random.default_rng([SEED, 295])  # D-308's, apart from D-290's draws
     out: dict[str, Any] = {"source": "reports/lm/smoke/s1_episodes.jsonl.gz", "decision": "D-292",
+                           "d295_reading": "D-308",
                            "target_width": TARGET, "cells": {}, "pairs": {}}  # fmt: skip
     for name in MODELS:
         mine = [r for r in rows if r["model"] == name]
@@ -166,6 +223,14 @@ def main() -> int:
                         "paired_width_now": pw,
                         "paired_pairs_needed_at_400": pairs_needed(pb, pwi, k, 1.0),
                         "paired_pairs_needed_at_800": pairs_needed(pb, pwi, k, 2.0),
+                    }
+                    dw, db, dwi = d295_width(sel, base, rng295)
+                    out["pairs"][name]["cells"][f"{gap} {kind}"]["d295"] = {
+                        "width_now": dw,
+                        "between_share_of_variance": db / (db + dwi) if db + dwi else None,
+                        "pairs_needed_at_400": d295_pairs_needed(db, dwi, k, 1.0),
+                        "pairs_needed_at_800": d295_pairs_needed(db, dwi, k, 2.0),
+                        "pairs_needed_at_1600": d295_pairs_needed(db, dwi, k, 4.0),
                     }
                 out["cells"][name].setdefault(str(gap), {})[kind] = cell
     RECORD.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
