@@ -9,7 +9,8 @@
   "D-299",
   "D-300",
   "D-302",
-  "D-303"
+  "D-303",
+  "D-308"
  ],
  "label": "a pilot reading on 2 to 3B models with an arbitrary choice, its intervals set by the 10 development pairs",
  "gap": 256,
@@ -5502,6 +5503,7 @@
      "unpatched_match_first_collection_max_abs": 0.0,
      "equals_twin_cue_blocked_max_abs": 0.0,
      "identity": "Found on reading D-303's condition: with the cue blocked from the go line and the answer, and the filler and both separators patched from the twin, the positions before the cue match the twin's, the cue is blocked, every position from the cue's end to the go line carries the twin's states and the go line's tokens match the twin's. The patched episode is then its twin's S3b cue-blocked run, and its readout equals the twin's in every episode, the largest difference recorded here. Its share following the carried copy is 1 less the cue-blocked unpatched share by construction, and its trace share is minus 1 in every layer where the trace is not zero. The condition shows the block and the patch leave no other route, and its difference from the first reading is what the separator before the go line carried.",
+     "label": "a confirmation that no other route remains, not a new measurement (D-308)",
      "cells": [
       {
        "where": "go, last token",
@@ -6080,7 +6082,7 @@
        "mean_difference_p_family": 0.21539230384807595
       }
      ],
-     "seconds_read": 107.3
+     "seconds_read": 106.2
     }
    },
    "seconds_read": 2031.5
@@ -10118,6 +10120,7 @@
      "unpatched_match_first_collection_max_abs": 0.0,
      "equals_twin_cue_blocked_max_abs": 0.0,
      "identity": "Found on reading D-303's condition: with the cue blocked from the go line and the answer, and the filler and both separators patched from the twin, the positions before the cue match the twin's, the cue is blocked, every position from the cue's end to the go line carries the twin's states and the go line's tokens match the twin's. The patched episode is then its twin's S3b cue-blocked run, and its readout equals the twin's in every episode, the largest difference recorded here. Its share following the carried copy is 1 less the cue-blocked unpatched share by construction, and its trace share is minus 1 in every layer where the trace is not zero. The condition shows the block and the patch leave no other route, and its difference from the first reading is what the separator before the go line carried.",
+     "label": "a confirmation that no other route remains, not a new measurement (D-308)",
      "cells": [
       {
        "where": "go, last token",
@@ -10536,7 +10539,7 @@
        "mean_difference_p_family": 0.0004997501249375312
       }
      ],
-     "seconds_read": 76.3
+     "seconds_read": 76.4
     }
    },
    "seconds_read": 1477.0
@@ -10544,5 +10547,6 @@
  },
  "corrected": "D-302: in the condition with the cue blocked from the readout, the control's disruption is measured against S3b's cue-blocked run of the same episode, and the trace at the readout against S3b's cue-blocked trace at the go line and the answer. The first reading compared both with the run where the cue is in view, which counts the block's own effect. Both references were chosen before their results were computed. The share following the carried copy, its baseline, the calibration and the significance of every cell are unchanged.",
  "reading": "With the cue in view, patching the gap from the twin changes neither model's answer. With the cue blocked from the readout, Gemma's answer follows the patched gap's content, 0.585 towards the twin's word against 0.40 unpatched. Qwen's moves by about one point. A pilot on 2 to 3B models with an arbitrary choice.",
- "separators": "D-303: D-300 said the blocked condition lets the answer read the instructed word only through the patched gap. That did not hold for the first reading, since the whole-gap patch covered the filler's tokens only and the separator before the go line, unpatched and not blocked, could still read the cue. This condition also patches both separators, the one after the cue and the one before the go line, from the twin, under the same block, against the same S3b baseline. Both readings are reported."
+ "separators": "D-303: D-300 said the blocked condition lets the answer read the instructed word only through the patched gap. That did not hold for the first reading, since the whole-gap patch covered the filler's tokens only and the separator before the go line, unpatched and not blocked, could still read the cue. This condition also patches both separators, the one after the cue and the one before the go line, from the twin, under the same block, against the same S3b baseline. Both readings are reported.",
+ "separators_reading": "D-308: with the cue blocked from the readout and every position between the cue and the go line patched from the twin, the readout sees what the twin's readout sees in S3b's blocked run, checked episode by episode. With the readout cut off from the cue, Gemma's answer follows the word carried in the gap in about 60% of episodes, whichever word that is. Qwen's stays at chance. The separator before the go line carried about 2 points of Gemma's effect in the first reading."
 }

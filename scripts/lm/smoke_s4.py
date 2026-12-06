@@ -430,6 +430,16 @@ IDENTITY_NOTE = (
     "difference from the first reading is what the separator before the go line carried."
 )
 
+SEPARATED_LABEL = "a confirmation that no other route remains, not a new measurement (D-308)"
+SEPARATED_READING = (
+    "D-308: with the cue blocked from the readout and every position between the cue and the go "
+    "line patched from the twin, the readout sees what the twin's readout sees in S3b's blocked "
+    "run, checked episode by episode. With the readout cut off from the cue, Gemma's answer "
+    "follows the word carried in the gap in about 60% of episodes, whichever word that is. Qwen's "
+    "stays at chance. The separator before the go line carried about 2 points of Gemma's effect "
+    "in the first reading."
+)
+
 
 def read_separated(name: str) -> int:
     """D-303's condition read as D-302 reads the blocked condition, into S4's record."""
@@ -469,6 +479,7 @@ def read_separated(name: str) -> int:
         "equals_twin_cue_blocked_max_abs":
             float(np.abs(diffs + base[np.arange(n_eps) ^ 1]).max()),
         "identity": IDENTITY_NOTE,
+        "label": SEPARATED_LABEL,
     }  # fmt: skip
     if cal["passes"]:
         ref = np.load(s3b_dir / "cue_goans.npy", mmap_mode="r")
@@ -498,6 +509,9 @@ def read_separated(name: str) -> int:
         rec["decisions"] = [*rec["decisions"], "D-303"]
         rec["patches"] = [*rec["patches"], SEPARATED]
     rec["separators"] = SEPARATED_NOTE
+    rec["separators_reading"] = SEPARATED_READING
+    if "D-308" not in rec["decisions"]:
+        rec["decisions"] = [*rec["decisions"], "D-308"]
     path.write_text(json.dumps(rec, indent=1, default=float) + "\n", encoding="utf-8")
     print(name, SEPARATED, "cal", cal["false_alarms"], "follows carried",
           round(out["share_following_carried_copy"], 3), flush=True)  # fmt: skip
