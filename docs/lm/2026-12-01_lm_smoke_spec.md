@@ -847,3 +847,12 @@ Compute, measured on mains: 0.62 seconds a pass for Qwen and 0.47 for Gemma, the
 opening blocked. With the opening in view only, 1,680 passes a model, about 17 and 13 minutes of
 passes, about 35 minutes in all with loading and reading, on mains. With the blocked arm, 2,400
 more passes a model, about 80 minutes in all.
+
+## Amendment, 7 December 2026, S7's push approved (D-312)
+
+Aarushi approved the runner's choices as proposed above, with the opening in view only. The smoke
+test is finished as written, so the blocked arm is not run. Before any pushed pass, the test was
+tried on simulated twins on S7's pair layout, with moved answers drawn for each episode. With the
+random push moving 2 to 5% of answers, an axis less random effect of 3 to 4 points in every pair is
+found at 80% or more, and with half that size of spread between pairs as well. With no plant, the
+false alarms are 3 to 4%.
