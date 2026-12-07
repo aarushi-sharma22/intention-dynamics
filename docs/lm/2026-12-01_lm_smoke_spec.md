@@ -803,3 +803,47 @@ blocked from the readout. The gap is patched from the twin at one layer at a tim
 contiguous thirds of the layers, and Gemma's follow share is reported for each. It finds where the
 copy the answer uses is carried. The main experiment's push doses and layers are then chosen from
 it, not from where decoding is strongest.
+
+## S7's push runner and its open choices, proposed under D-311
+
+`scripts/lm/smoke_s7_push.py` runs S7's push under D-311. Where the spec, D-309 and D-311 leave a
+detail open, the runner's choice is stated here, and it goes to Aarushi before any pushed pass.
+
+- The episodes are S7's 800 silent episodes a model at a gap of 256, built again from S7's seed and
+  checked against S7's record for pair, template and order. Before any push, 80 unpushed passes,
+  the first filler of each opening, are checked against S7's stored readouts, the largest
+  difference recorded, and the run stops if it is over 0.001.
+- Direction. Each episode is pushed toward the word its own unpushed run did not answer, read from
+  S7's stored readout. Every episode can then move, and the share moved is 0 unpushed by
+  construction, as D-309 counts flips. The proposal under D-302 said the word the opening did not
+  answer. An opening's ten fillers need not agree, so the runner reads it episode by episode.
+- Axis and layer. The pair's S6 axis, fitted on S2's given-choice gap bands, the spec's axis from
+  the given-choice episodes, at S6's push layer, layer 5 in Qwen and layer 4 in Gemma.
+- Dose. A quarter of S6's frozen mean norm at that layer, 8.56 in Qwen and 21.05 in Gemma at each
+  position, over the first 16 filler positions, then released for the rest of the gap. S7's own
+  mean norm over the checked episodes' filler is recorded beside it and not used.
+- Arm. The opening stays in view, as the spec's S7 has it. D-309's fallback dose was chosen with
+  the cue blocked, and S6's check with the cue in view moved nothing even at half and at the full
+  norm, so by S4's bound this arm is expected to read null. A second arm, not run unless she rules
+  it in, blocks the opening from the go line and the answer, as in S3b, with each episode's own
+  unpushed blocked answer setting its direction and its baseline.
+- Random control. Beside each push, a random unit direction of the same norm, drawn for each
+  episode and arm.
+- Test. The share moved to the pushed word, axis less random, for each episode. Its p is one-sided
+  over 2,000 sign flips by development pair, family-wise over the arms run, calibrated at 400 draws
+  under D-298 and D-300's band before any real difference is read. Intervals are over resampled
+  pairs.
+- Gemma's four pairs that S7 did not flag under D-306, king/queen, river/lake, ship/train and
+  winter/summer, are described only, since sign flips over four pairs give a smallest p of 1/16.
+- Described beside the test: the moved shares by pair, and split by whether the pushed word is
+  named first or second in the opening, since the two models lean opposite ways (unpushed, Gemma
+  answers the word named first in 12% of episodes and Qwen in 78%), the share whose top token
+  leaves the pair, and the state at every band and layer as a share of the way to the pushed word,
+  against S7's stored band means.
+- The report names the null expected from Huang and colleagues, that models fail to keep an
+  unstated choice.
+
+Compute, measured on mains: 0.62 seconds a pass for Qwen and 0.47 for Gemma, the same with the
+opening blocked. With the opening in view only, 1,680 passes a model, about 17 and 13 minutes of
+passes, about 35 minutes in all with loading and reading, on mains. With the blocked arm, 2,400
+more passes a model, about 80 minutes in all.
