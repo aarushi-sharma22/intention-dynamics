@@ -38,12 +38,13 @@ hysteresis read only as the axis ramp's beyond the random ramp's (D-310).
     uv run python scripts/lm/smoke_s6.py pulses MODEL
     uv run python scripts/lm/smoke_s6.py read MODEL
     uv run python scripts/lm/smoke_s6.py slow MODEL UNIT       # when the reading says it runs
-    uv run python scripts/lm/smoke_s6.py combine               # reports/lm/smoke/s6_256.json
+    uv run python scripts/lm/smoke_s6.py combine               # reports/lm/smoke/s6_256.json.gz
 """
 
 from __future__ import annotations
 
 import gc
+import gzip
 import json
 import subprocess
 import sys
@@ -620,8 +621,9 @@ def combine() -> int:
         p.unlink()
     rec["reading_fits"] = all(m["reading_check"]["no_push_beats_random"]
                               for m in rec["models"].values())  # fmt: skip
-    (OUT / f"s6_{GAP}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
-                                        encoding="utf-8")  # fmt: skip
+    # gzipped, since the record passes the repository's 1 MB limit on a file
+    with gzip.open(OUT / f"s6_{GAP}.json.gz", "wt", encoding="utf-8", compresslevel=9) as fh:
+        fh.write(json.dumps(rec, indent=1, default=float) + "\n")
     return 0
 
 
