@@ -268,18 +268,36 @@ def read(name: str) -> int:
             flips[cue][f"{kind}_interval"] = interval(
                 f, pairs[sel][ok], 20 + i + (10 if cue == "stake" else 0)
             )
+    # described only (D-314): the unpushed blocked share answering the instructed word
+    blocked_unpushed: dict[str, Any] = {}
+    for cue, x in flip_sets.items():
+        y = (x[:, 0] > 0).astype(float)
+        blocked_unpushed[cue] = float(y.mean())
+        blocked_unpushed[f"{cue}_interval"] = interval(y, pairs[sel], 41 if cue == "stake" else 40)
+    pairing = {
+        "s6_cell": dict(zip(("condition", "side", "span", "unit", "dose"), FLIP, strict=True)),
+        "s6_pulse_columns": {"axis": cols[0], "random": cols[1]},
+        "s6_episodes": sel.tolist(),
+        "plain_unpushed": "S6's reference pass of the same episode in the blocked condition",
+        "random_direction": f"S6's own draw, seeded [{s6.SEED}, 2, episode, pulse column]",
+    }
     rec: dict[str, Any] = {
         "model": name, "episodes": len(pairs), "stake": STAKE, "calibration": cal,
         "accuracy": {"plain": float(plain.mean()), "plain_interval": interval(plain, pairs, 1),
                      "stake": float(stake.mean()), "stake_interval": interval(stake, pairs, 2),
                      "stake_less_plain": float(change.mean()),
                      "stake_less_plain_interval": interval(change, pairs, 3),
-                     "p_two_sided": p},
+                     "p_two_sided": p,
+                     "plain_room_below_ceiling": float(1.0 - plain.mean())},
         "top_token_leaves_pair_stake": float(1.0 - np.load(d / "readout.npy")[:, 2].mean()),
         "trace_median_over_layers_by_band": trace_by_band,
         "trace_calibration": {cue: r_.get("calibration") for cue, r_ in traces.items()},
         "trace_cells": {cue: r_.get("cells") for cue, r_ in traces.items()},
-        "flip_condition": list(FLIP), "flip_share": flips,
+        "flip_condition": list(FLIP), "flip_share": flips, "flip_pairs_with": pairing,
+        "blocked_unpushed_answers_instructed_word": blocked_unpushed,
+        "flip_note": "In the flip share's condition the stake sentence is blocked from the go "
+                     "line and the answer along with the rest of the cue, and the gap can still "
+                     "read it.",
     }  # fmt: skip
     rec["seconds_read"] = round(time.time() - t0, 1)
     (OUT / f"s8_{GAP}_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
@@ -292,10 +310,13 @@ def read(name: str) -> int:
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-307", "D-313"],
-        "label": "a pilot reading on 2 to 3B models with the cue in view, its intervals set by the "
-                 "10 development pairs",
-        "situation": "cue available",
+        "decisions": ["D-285", "D-307", "D-313", "D-314"],
+        "label": "a pilot reading on 2 to 3B models in one regime cell, the transcript at a gap of "
+                 "256, its intervals set by the 10 development pairs",
+        "situation": "cue available for accuracy and the trace, and for the flip share the cue "
+                     "blocked from the go line and the answer, since S4 and S6 show a push in the "
+                     "gap can only matter with the cue blocked (D-314)",
+        "tests": "one, the change in accuracy, and everything else described only",
         "note": "A stated stake is words in a prompt and not a reward.",
         "gap": GAP, "seed": SEED, "draws": DRAWS, "models": {},
     }  # fmt: skip

@@ -268,6 +268,8 @@ def read(name: str) -> int:
                                                           float(where[:, i].max() / GAP)]
                                       for i, f in enumerate(TIMINGS)},
         "line_tokens_median": {fm: float(np.median(lens[:, i])) for i, fm in enumerate(FORMS)},
+        "countermand_less_same_word_tokens": [int((lens[:, 0] - lens[:, 3]).min()),
+                                              int((lens[:, 0] - lens[:, 3]).max())],
         "conditions": conds,
         "countermand_test": tests,
         "timing_test": {"countermand_late_less_early": float(late_less_early.mean()),
@@ -287,10 +289,14 @@ def read(name: str) -> int:
 def combine() -> int:
     rec: dict[str, Any] = {
         "spec": "docs/lm/2026-12-01_lm_smoke_spec.md",
-        "decisions": ["D-285", "D-307", "D-313"],
+        "decisions": ["D-285", "D-307", "D-313", "D-314"],
         "label": "a pilot reading on 2 to 3B models with the cue in view, its intervals set by the "
                  "10 development pairs",
         "situation": "cue available",
+        "tests": "one family-wise test of the countermand and one of its timing, and everything "
+                 "else described only",
+        "control_note": "The quoted and bare forms are compared against the same-word correction, "
+                        "a control of a different form, and their cells are read with that limit.",
         "gap": GAP, "seed": SEED, "draws": DRAWS, "models": {},
     }  # fmt: skip
     for name in MODELS:

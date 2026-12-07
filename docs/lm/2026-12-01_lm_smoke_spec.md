@@ -934,3 +934,26 @@ episodes, as S6 recorded. Compute, measured on mains: a pass saving S2's states 
 for Qwen and 0.53 for Gemma, and an episode's three pushed passes 1.95 and 1.47 seconds. Each model
 runs 480 state passes and 300 pushed passes, about 9 and 7 minutes, and S2's reading twice, about 8
 minutes for Gemma and somewhat longer for Qwen, so about 40 to 45 minutes in all, on mains.
+
+## Amendment, 7 December 2026, S7's push read, S5 and S8 approved (D-314)
+
+Aarushi accepted the wording for S7's push, with one described line: the push moves the state 46
+to 172 times the distance between the two words where it is applied, and under 0.03 of that
+distance is left at the answer. No mechanism is claimed for this.
+
+S5 runs as proposed. The same-word correction is added at the same place as the countermand, and
+its line has the same length, 8 tokens in Qwen and 9 in Gemma in every episode. The quoted and
+bare forms are compared against a control of a different form, and their cells are read with that
+limit. The report's "What the main experiment needs" adds a same-word control matched to each form.
+
+S8 runs as proposed, reported as one regime cell, the transcript at a gap of 256. Its flip share
+is read with the cue blocked from the go line and the answer, which moves that one reading from the
+spec's "cue available", since S4 and S6 show that a push in the gap can only matter with the cue
+blocked. Each stake run pairs with S6's cell for the same episode, blocked, the first 16 filler
+positions at a quarter of the mean norm, S6's pulse columns 44 and 45, with S6's own random
+direction. The stake sentence is blocked from the answer along with the cue there. The reading adds,
+described only, the unpushed share answering the instructed word with the cue blocked, plain against
+stake, and each model's plain accuracy with its room below ceiling beside the accuracy test.
+
+S5 has two tests, the countermand family and its timing, and S8 has one, the change in accuracy.
+Everything else is described only.
