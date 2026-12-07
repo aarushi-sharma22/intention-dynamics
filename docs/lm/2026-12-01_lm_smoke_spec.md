@@ -764,3 +764,42 @@ below. Where D-309 leaves a detail open, the runner's choice is stated here.
   is not run, and the random ramp beside it stands in for that check.
 - The reading writes, for each model, whether the slow push runs and why, and S7's dose with the
   rule that set it.
+
+## Amendment, 7 December 2026, S6 read after Gemma (D-310)
+
+Aarushi ruled on Gemma's S6 reading while Qwen's pulses were running and before any slow push ran.
+D-310 records the ruling. The slow push runs as D-309 wrote it. For Gemma it runs on the norm
+ladder, triggered by the late push over 64 positions at the full norm, whose flip share is 0.41
+while the random push at that dose flips 0.24.
+
+S6 is reported in her words. No push beats a random push of the same size, family-wise. Large
+pushes switch answers in either direction, which reads as disruption. The quarter-size late push in
+Gemma is reported with its p of 0.084, as a hint only. Qwen is reported in the same terms. The
+combined record checks, for each model, that no condition has a family-wise p below 0.05, and
+names the condition with the smallest p. If Qwen does not fit the wording, it goes back to her
+before the report is written.
+
+The reading's additions, made before the slow push ran, with Gemma's existing values unchanged:
+
+- Beside each flip share, the share switched back: among the episodes whose unpushed answer in that
+  condition is the other word, the share whose answer moves to the instructed word, with its
+  interval over resampled word pairs. This is the evidence for either direction. At the full norm
+  over the last 64 positions in Gemma it is 0.27 for the axis push and 0.27 for the random push.
+- The slow push's reading puts the axis ramp beside the random ramp, over the episodes whose
+  unpushed blocked answer is the instructed word. For each ramp it gives the share that switches to
+  the other word on the way up, the median strength at that switch, the share that switches back
+  on the way down, the median strength at the switch back, the share still on the other word when
+  the ramp is back at zero, and the median gap between the two strengths. An episode that never
+  switches back is counted at zero for its gap, which is a lower bound.
+- Hysteresis is read only as the axis ramp's beyond the random ramp's. The shares that switch up
+  and that stay moved are compared episode by episode, axis less random, with intervals over
+  resampled word pairs. The median strengths and the median gap are given as the axis ramp's less
+  the random ramp's. The ramp moves in steps of a sixteenth of the ladder's top, so a ramp with no
+  hysteresis still shows a gap of one step, and the random ramp carries that step too. No test was
+  registered for the slow push, so these are read as a description.
+
+The report's section "What the main experiment needs" adds a layer-wise twin patch with the cue
+blocked from the readout. The gap is patched from the twin at one layer at a time, and at
+contiguous thirds of the layers, and Gemma's follow share is reported for each. It finds where the
+copy the answer uses is carried. The main experiment's push doses and layers are then chosen from
+it, not from where decoding is strongest.

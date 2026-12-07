@@ -27,9 +27,11 @@ same norm.
 The collections save as they go. The reading calibrates the comparison of the axis with the random
 direction at 400 draws of random signs by pair and no plant, 1,000 when the upper end falls between
 9% and 11% (D-300), then reports by pulse the share answering the other word, the flip share among
-the episodes whose unpushed answer is the instructed word (D-309), the state at every band and layer
-as a share of the way to the other word, the dose for S7's push by D-309's rule, whether the slow
-push runs, and its switch strengths when it has.
+the episodes whose unpushed answer is the instructed word (D-309), the share switched back among the
+episodes whose unpushed answer is the other word (D-310), the state at every band and layer as a
+share of the way to the other word, the dose for S7's push by D-309's rule, whether the slow push
+runs, and, when it has, its switch strengths up and down for the axis ramp beside the random ramp,
+hysteresis read only as the axis ramp's beyond the random ramp's (D-310).
 
     uv run python scripts/lm/smoke_s6.py time MODEL            # speed only, random pushes
     uv run python scripts/lm/smoke_s6.py reference MODEL
@@ -79,6 +81,13 @@ DRAWS = 400
 PERMS = 2000
 MIDPOINT_NEAR, RANDOM_NEAR, SLOW_BAND = 0.1, 0.05, (0.4, 0.6)  # D-309
 MODELS = ("qwen2.5-3b", "gemma-2-2b")
+ALPHA = 0.05
+COND_KEYS = ("condition", "side", "span", "unit", "dose")
+READING = (
+    "No push beats a random push of the same size, family-wise. Large pushes switch answers "
+    "in either direction, which reads as disruption. The quarter-size late push in Gemma "
+    "is reported with its p of 0.084, as a hint only (D-310)."
+)
 
 
 def ramp(unit: str) -> list[float]:
@@ -437,19 +446,48 @@ def slow_rule(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "because": {**because, "flip_share": best["axis"]["flip_share"]}}  # fmt: skip
 
 
-def slow_reading(sl: np.ndarray, steps: list[float], keep: np.ndarray) -> dict[str, Any]:
-    """The slow push's switch strengths, over the episodes whose unpushed blocked answer is the
-    instructed word."""
+def _median(x: np.ndarray) -> float | None:
+    return float(np.nanmedian(x)) if np.isfinite(x).any() else None
+
+
+def _less(a: float | None, b: float | None) -> float | None:
+    return None if a is None or b is None else a - b
+
+
+def slow_reading(sl: np.ndarray, steps: list[float], keep: np.ndarray,
+                 pairs: np.ndarray) -> dict[str, Any]:  # fmt: skip
+    """The slow push over the episodes whose unpushed blocked answer is the instructed word, the
+    axis ramp beside the random ramp (D-310): the strength at the switch on the way up and at the
+    switch back on the way down, the share still on the other word when the ramp is back at zero,
+    and the gap between the two strengths, an episode that never switches back counted at zero, a
+    lower bound on its gap. Hysteresis is read only as the axis ramp's beyond the random ramp's,
+    each episode's axis ramp less its random ramp, with intervals over resampled word pairs."""
     out: dict[str, Any] = {"episodes": int(keep.sum())}
+    per: dict[str, dict[str, np.ndarray]] = {}
     for q, kind in enumerate(KINDS):
         up, down = switches(sl[keep, q], steps)
+        went = np.isfinite(up)
+        gap = np.where(went, up - np.where(np.isfinite(down), down, 0.0), np.nan)
+        per[kind] = {"switched_up": went.astype(float),
+                     "stayed_moved": (went & ~np.isfinite(down)).astype(float)}  # fmt: skip
         out[kind] = {
-            "switched_up": float(np.isfinite(up).mean()),
-            "median_switch_up": float(np.nanmedian(up)) if np.isfinite(up).any() else None,
+            "switched_up": float(went.mean()),
+            "median_switch_up": _median(up),
             "returned_down": float(np.isfinite(down).mean()),
-            "median_switch_down": float(np.nanmedian(down)) if np.isfinite(down).any() else None,
+            "median_switch_down": _median(down),
+            "stayed_moved": float(per[kind]["stayed_moved"].mean()),
+            "median_gap": _median(gap),
             "share_other_word_by_step": (sl[keep, q] < 0).mean(0).tolist(),
         }
+    rng = np.random.default_rng([SEED, 6])
+    beyond: dict[str, Any] = {}
+    for key in ("switched_up", "stayed_moved"):
+        dl = per["axis"][key] - per["random"][key]
+        beyond[key] = {"value": float(dl.mean()),
+                       "interval": decode.family_interval(dl, list(pairs), rng)}  # fmt: skip
+    for key in ("median_switch_up", "median_switch_down", "median_gap"):
+        beyond[key] = _less(out["axis"][key], out["random"][key])
+    out["axis_beyond_random"] = beyond
     return out
 
 
@@ -515,8 +553,10 @@ def read(name: str) -> int:  # noqa: PLR0915
                                   "range": [float(dose * ratio.min()),
                                             float(dose * ratio.max())]}  # fmt: skip
         sw = switchable[cond]
+        bk = unpushed[cond] < 0  # D-310's switched back counts these
         for kind, idx in (("axis", a_idx[c]), ("random", r_idx[c])):
             f = other[:, idx]
+            back = 1.0 - f[bk]
             share = (proj[:, idx] - base[cond]) * other_dir[:, None, None] / sep[:, None, :]
             rng = np.random.default_rng([SEED, 5, idx])
             row[kind] = {
@@ -524,6 +564,8 @@ def read(name: str) -> int:  # noqa: PLR0915
                 "interval": decode.family_interval(f, list(pairs), rng),
                 "flip_share": float(f[sw].mean()),
                 "flip_interval": decode.family_interval(f[sw], list(pairs[sw]), rng),
+                "switched_back": float(back.mean()),
+                "switched_back_interval": decode.family_interval(back, list(pairs[bk]), rng),
                 "share_of_way": {nm: share[:, b].mean(0).tolist() for b, nm in enumerate(names)},
             }
         row["axis_less_random"] = float(delta[:, c].mean())
@@ -535,8 +577,8 @@ def read(name: str) -> int:  # noqa: PLR0915
     sd = cdir(name, "s") / "diffs.npy"
     if sd.exists():
         smeta = json.loads((cdir(name, "s") / "meta.json").read_text(encoding="utf-8"))
-        rec["slow_push"]["reading"] = slow_reading(np.load(sd), smeta["ramp"],
-                                                   switchable[BLOCKED])  # fmt: skip
+        keep = switchable[BLOCKED]
+        rec["slow_push"]["reading"] = slow_reading(np.load(sd), smeta["ramp"], keep, pairs[keep])
     rec["seconds_read"] = round(time.time() - t0, 1)
     (OUT / f"s6_{GAP}_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
                                                encoding="utf-8")  # fmt: skip
@@ -558,13 +600,26 @@ def combine() -> int:
                      "reading the cue (D-309)",
         "flip_share": "among the episodes whose unpushed answer in that condition is the "
                       "instructed word, the share whose answer moves to the other word (D-309)",
+        "switched_back": "among the episodes whose unpushed answer in that condition is the "
+                         "other word, the share whose answer moves to the instructed word (D-310)",
+        "hysteresis": "read only as the axis ramp's beyond the random ramp's (D-310)",
+        "reading": READING,
         "gap": GAP, "seed": SEED, "ladders": LADDERS, "spans": list(SPANS),
         "ramps": {u: ramp(u) for u in LADDERS}, "hold": HOLD, "draws": DRAWS, "models": {},
     }  # fmt: skip
+    rec["decisions"].append("D-310")
     for name in MODELS:
         p = OUT / f"s6_{GAP}_{name}.json"
-        rec["models"][name] = json.loads(p.read_text(encoding="utf-8"))
+        m = json.loads(p.read_text(encoding="utf-8"))
+        least = min(m["pulses"], key=lambda r: r["p_family"])
+        m["reading_check"] = {
+            "no_push_beats_random": all(r["p_family"] >= ALPHA for r in m["pulses"]),
+            "smallest_p": {k: least[k] for k in (*COND_KEYS, "p_family")},
+        }
+        rec["models"][name] = m
         p.unlink()
+    rec["reading_fits"] = all(m["reading_check"]["no_push_beats_random"]
+                              for m in rec["models"].values())  # fmt: skip
     (OUT / f"s6_{GAP}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
                                         encoding="utf-8")  # fmt: skip
     return 0
