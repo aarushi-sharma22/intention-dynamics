@@ -79,3 +79,7 @@ htmlcov/
 reports/engine/mouse_v1.html
 reports/engine/mouse_v1_first.html
 reports/engine/fly_v1.html
+
+# Figure 1's PNGs pass the 1024 KB limit. The build makes them again and their SHA-256 is in
+# docs/paper/figure_captions.md, beside the committed PDFs.
+docs/paper/figures/fig1_account*.png

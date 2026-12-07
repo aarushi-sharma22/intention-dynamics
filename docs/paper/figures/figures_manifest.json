@@ -1,0 +1,326 @@
+[
+ {
+  "figure": "1b",
+  "value_name": "left stable point",
+  "value": -1.509,
+  "source": "engine_parameters.md, store.left"
+ },
+ {
+  "figure": "1b",
+  "value_name": "the hill",
+  "value": -0.257,
+  "source": "engine_parameters.md, store.ridge"
+ },
+ {
+  "figure": "1b",
+  "value_name": "right stable point",
+  "value": 1.491,
+  "source": "engine_parameters.md, store.right"
+ },
+ {
+  "figure": "1b",
+  "value_name": "delay, s",
+  "value": 1.7,
+  "source": "engine_parameters.md, timing.chen2021"
+ },
+ {
+  "figure": "1b",
+  "value_name": "the store's potential",
+  "value": "801 points",
+  "source": "mouse_v1_data.json, store, at its commit"
+ },
+ {
+  "figure": "1b",
+  "value_name": "Chen's light, onset, full and ramp, s",
+  "value": [
+   0.004,
+   0.61,
+   0.154
+  ],
+  "source": "engine_parameters.md, light.chen2021"
+ },
+ {
+  "figure": "1b",
+  "value_name": "engine runs drawn",
+  "value": 32,
+  "source": "mouse_v1_data.json, presets, chen_two_sided, samples"
+ },
+ {
+  "figure": "1b",
+  "value_name": "engine runs ending past the ridge, light on, %",
+  "value": 17.1,
+  "source": "mouse_v1_data.json, chen_two_sided"
+ },
+ {
+  "figure": "1b",
+  "value_name": "engine runs ending past the ridge, light off, %",
+  "value": 15.2,
+  "source": "mouse_v1_data.json, chen_two_sided"
+ },
+ {
+  "figure": "1b",
+  "value_name": "drawn runs that crossed, cued left and cued right",
+  "value": [
+   2,
+   1
+  ],
+  "source": "counted on the drawn runs"
+ },
+ {
+  "figure": "1a",
+  "value_name": "sample epoch, s",
+  "value": 1.3,
+  "source": "engine_parameters.md, timing.chen2021"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 4 after D-253, engine and mice, %",
+  "value": [
+   [
+    15.2,
+    14.04,
+    16.6
+   ],
+   [
+    17.79,
+    15.97,
+    19.73
+   ]
+  ],
+  "source": "mouse_v1_data.json, predictions_d253 row 4, and predictions row 4's observed share"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, both ALM, right-instructed, engine and mice, %",
+  "value": [
+   [
+    16.5,
+    14.9,
+    18.4
+   ],
+   29.6
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, both ALM, left-instructed, engine and mice, %",
+  "value": [
+   [
+    20.0,
+    17.3,
+    23.2
+   ],
+   25.7
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, left ALM, right-instructed, engine and mice, %",
+  "value": [
+   [
+    16.5,
+    14.9,
+    18.5
+   ],
+   26.5
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, left ALM, left-instructed, engine and mice, %",
+  "value": [
+   [
+    19.4,
+    17.0,
+    22.7
+   ],
+   22.3
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, right ALM, right-instructed, engine and mice, %",
+  "value": [
+   [
+    16.5,
+    15.0,
+    18.5
+   ],
+   21.2
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1c",
+  "value_name": "row 6, right ALM, left-instructed, engine and mice, %",
+  "value": [
+   [
+    19.8,
+    17.2,
+    23.6
+   ],
+   23.8
+  ],
+  "source": "mouse_v1_data.json, predictions, row 6"
+ },
+ {
+  "figure": "1e",
+  "value_name": "goal valley stiffness, per s, the interval's middle",
+  "value": 0.6485,
+  "source": "engine_parameters.md, fly.goal.stiffness"
+ },
+ {
+  "figure": "1e",
+  "value_name": "goal valley width, degrees",
+  "value": 180.0,
+  "source": "engine_parameters.md, fly.goal.width"
+ },
+ {
+  "figure": "1e",
+  "value_name": "the light's site, degrees from the goal",
+  "value": 111.3,
+  "source": "fly_v1_data.json, maimon_light, sample"
+ },
+ {
+  "figure": "1e",
+  "value_name": "the light on, s",
+  "value": 5.0,
+  "source": "the same"
+ },
+ {
+  "figure": "1e",
+  "value_name": "the light off, s",
+  "value": 35.1,
+  "source": "the same"
+ },
+ {
+  "figure": "1e",
+  "value_name": "engine runs drawn",
+  "value": 3,
+  "source": "fly_v1_data.json, maimon_light, sample"
+ },
+ {
+  "figure": "1d",
+  "value_name": "the compass-to-goal gain, derived",
+  "value": 0.1764,
+  "source": "engine_parameters.md, fly.gate"
+ },
+ {
+  "figure": "1d",
+  "value_name": "the compass's movement on a 90\u00b0 bar jump, degrees, flies",
+  "value": 61.8,
+  "source": "fly_v1_data.json, maimon_jumps, measured"
+ },
+ {
+  "figure": "1d",
+  "value_name": "the goal's movement on a 90\u00b0 bar jump, degrees, flies",
+  "value": 10.9,
+  "source": "fly_v1_data.json, maimon_jumps, measured"
+ },
+ {
+  "figure": "1f",
+  "value_name": "light: landing, share of the way, engine and flies",
+  "value": [
+   [
+    0.745,
+    0.69,
+    0.82
+   ],
+   [
+    0.69,
+    0.54,
+    0.82
+   ]
+  ],
+  "source": "fly_v1_data.json, maimon_light, maimon_jumps, and predictions fly 4"
+ },
+ {
+  "figure": "1f",
+  "value_name": "light: goal returns after, engine and flies",
+  "value": [
+   [
+    0.65,
+    0.62,
+    0.68
+   ],
+   [
+    0.95,
+    0.93,
+    0.97
+   ]
+  ],
+  "source": "fly_v1_data.json, maimon_light, maimon_jumps, and predictions fly 4"
+ },
+ {
+  "figure": "1f",
+  "value_name": "bar jump: goal moves, engine and flies",
+  "value": [
+   [
+    0.59,
+    0.57,
+    0.61
+   ],
+   [
+    0.75,
+    0.7,
+    0.8
+   ]
+  ],
+  "source": "fly_v1_data.json, maimon_light, maimon_jumps, and predictions fly 4"
+ },
+ {
+  "figure": "1f",
+  "value_name": "no jump: goal moves anyway, engine and flies",
+  "value": [
+   [
+    0.47,
+    0.45,
+    0.49
+   ],
+   [
+    0.56,
+    0.48,
+    0.63
+   ]
+  ],
+  "source": "fly_v1_data.json, maimon_light, maimon_jumps, and predictions fly 4"
+ },
+ {
+  "figure": "1f",
+  "value_name": "map change outside, signed, engine and flies, degrees",
+  "value": [
+   [
+    3.5,
+    0.0,
+    26.9
+   ],
+   [
+    -3.6,
+    -22.9,
+    15.9
+   ]
+  ],
+  "source": "fly_v1_data.json, predictions, fly 3"
+ },
+ {
+  "figure": "1f",
+  "value_name": "map change outside, size, engine and flies, degrees",
+  "value": [
+   [
+    4.8,
+    4.5,
+    5.0
+   ],
+   [
+    29.6,
+    16.8,
+    75.2
+   ]
+  ],
+  "source": "fly_v1_data.json, predictions, fly 3"
+ }
+]
