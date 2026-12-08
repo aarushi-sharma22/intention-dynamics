@@ -1,0 +1,30 @@
+{
+ "qwen2.5-3b 256": {
+  "load_and_build": 8.4,
+  "passes": 9.3,
+  "per_episode": 0.776,
+  "full_run_minutes": 7.9,
+  "driver_gib": 6.71
+ },
+ "qwen2.5-3b 1024": {
+  "load_and_build": 6.7,
+  "passes": 28.7,
+  "per_episode": 2.393,
+  "full_run_minutes": 24.0,
+  "driver_gib": 6.74
+ },
+ "gemma-2-2b 256": {
+  "load_and_build": 6.1,
+  "passes": 6.6,
+  "per_episode": 0.547,
+  "full_run_minutes": 5.6,
+  "driver_gib": 5.29
+ },
+ "gemma-2-2b 1024": {
+  "load_and_build": 6.2,
+  "passes": 21.0,
+  "per_episode": 1.749,
+  "full_run_minutes": 17.6,
+  "driver_gib": 6.26
+ }
+}

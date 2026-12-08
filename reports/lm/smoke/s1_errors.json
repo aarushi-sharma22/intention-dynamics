@@ -1,0 +1,1326 @@
+{
+ "source": "reports/lm/smoke/s1_episodes.jsonl.gz",
+ "decision": "D-292",
+ "d295_reading": "D-308",
+ "target_width": 0.08,
+ "cells": {
+  "qwen2.5-3b": {
+   "0": {
+    "neutral": {
+     "direction": {
+      "errors": 37,
+      "share_to_first_mentioned": 0.6486486486486487,
+      "interval_over_pairs": [
+       0.3569980694980695,
+       0.8823529411764706
+      ]
+     }
+    }
+   },
+   "16": {
+    "neutral": {
+     "direction": {
+      "errors": 55,
+      "share_to_first_mentioned": 0.38181818181818183,
+      "interval_over_pairs": [
+       0.20927810077519382,
+       0.5740740740740741
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.1050000000000001,
+       "interval": [
+        -0.0018821935534943295,
+        0.20553688914183116
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.015000000000000013,
+       "interval": [
+        -0.13281376713006895,
+        0.10558264419826281
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 80,
+      "share_to_first_mentioned": 0.6375,
+      "interval_over_pairs": [
+       0.4938003220611916,
+       0.7604361007462686
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.08000000000000007,
+       "interval": [
+        -0.014899270742936854,
+        0.16435434996896786
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.135,
+       "interval": [
+        -0.01610308135805345,
+        0.27793165577960194
+       ]
+      }
+     }
+    }
+   },
+   "64": {
+    "lure high": {
+     "direction": {
+      "errors": 73,
+      "share_to_first_mentioned": 0.6027397260273972,
+      "interval_over_pairs": [
+       0.4399375,
+       0.7656510416666666
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.08000000000000007,
+       "interval": [
+        -0.017730693805683238,
+        0.17990380667322312
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.09999999999999998,
+       "interval": [
+        -0.022080010117549266,
+        0.2402258207630878
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 74,
+      "share_to_first_mentioned": 0.6486486486486487,
+      "interval_over_pairs": [
+       0.5146671826625386,
+       0.7894736842105263
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.06500000000000006,
+       "interval": [
+        -0.029456197683751868,
+        0.15121297127995717
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.12,
+       "interval": [
+        -0.010582909220026023,
+        0.24935414097568187
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 71,
+      "share_to_first_mentioned": 0.5070422535211268,
+      "interval_over_pairs": [
+       0.33895442052221714,
+       0.6863051470588235
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.1100000000000001,
+       "interval": [
+        0.0030541014570883763,
+        0.21625613683218795
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.06000000000000005,
+       "interval": [
+        -0.052794257004977155,
+        0.17320697272999905
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 73,
+      "share_to_first_mentioned": 0.684931506849315,
+      "interval_over_pairs": [
+       0.48834227787716156,
+       0.8507542076849793
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.050000000000000044,
+       "interval": [
+        -0.04167033925718278,
+        0.15127776016702343
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.13,
+       "interval": [
+        -0.03876403018191248,
+        0.271224979149291
+       ]
+      }
+     }
+    }
+   },
+   "256": {
+    "lure high": {
+     "direction": {
+      "errors": 94,
+      "share_to_first_mentioned": 0.5212765957446809,
+      "interval_over_pairs": [
+       0.35575657894736845,
+       0.6771102729885058
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.16000000000000003,
+       "interval": [
+        0.060921802925800635,
+        0.2622588814202501
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.125,
+       "interval": [
+        -0.0165947064351186,
+        0.2597155102668235
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 84,
+      "share_to_first_mentioned": 0.6190476190476191,
+      "interval_over_pairs": [
+       0.47913194444444446,
+       0.7531986531986531
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.09500000000000008,
+       "interval": [
+        0.004821404981303141,
+        0.18878167179730043
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.14,
+       "interval": [
+        0.02154390148983797,
+        0.24142512207381872
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 79,
+      "share_to_first_mentioned": 0.5822784810126582,
+      "interval_over_pairs": [
+       0.3912092391304348,
+       0.7868939658179281
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.10000000000000009,
+       "interval": [
+        -0.007412988135781803,
+        0.19930733067700782
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.10999999999999999,
+       "interval": [
+        -0.015777811679934365,
+        0.22987424716618557
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 80,
+      "share_to_first_mentioned": 0.6625,
+      "interval_over_pairs": [
+       0.48744485294117645,
+       0.8255940343781598
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.07000000000000006,
+       "interval": [
+        -0.03071666440808471,
+        0.17735137330363798
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.14500000000000002,
+       "interval": [
+        0.0070064961559615415,
+        0.27383351901137204
+       ]
+      }
+     }
+    }
+   },
+   "1024": {
+    "lure high": {
+     "direction": {
+      "errors": 78,
+      "share_to_first_mentioned": 0.7435897435897436,
+      "interval_over_pairs": [
+       0.5698343504795118,
+       0.8913431677018633
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.03500000000000003,
+       "interval": [
+        -0.0595479743664606,
+        0.12135146068398488
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.17000000000000004,
+       "interval": [
+        0.0336998203033554,
+        0.3291735618777349
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 83,
+      "share_to_first_mentioned": 0.6987951807228916,
+      "interval_over_pairs": [
+       0.5216858482523444,
+       0.8674936588459099
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.06000000000000005,
+       "interval": [
+        -0.03211981667285535,
+        0.16457618680678407
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.17000000000000004,
+       "interval": [
+        0.03546866105022459,
+        0.30125146588486135
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 65,
+      "share_to_first_mentioned": 0.7692307692307693,
+      "interval_over_pairs": [
+       0.560590909090909,
+       0.9285965794768611
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.010000000000000009,
+       "interval": [
+        -0.07436518181662241,
+        0.09462136475719014
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.13,
+       "interval": [
+        -0.001505676658872623,
+        0.252761299687288
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 98,
+      "share_to_first_mentioned": 0.6632653061224489,
+      "interval_over_pairs": [
+       0.48739495798319327,
+       0.9027986947791165
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.10000000000000009,
+       "interval": [
+        -0.04121145485268445,
+        0.24648851874178218
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.20499999999999996,
+       "interval": [
+        0.06585088482814488,
+        0.3392461056739138
+       ]
+      }
+     }
+    }
+   }
+  },
+  "gemma-2-2b": {
+   "0": {
+    "neutral": {
+     "direction": {
+      "errors": 35,
+      "share_to_first_mentioned": 0.9428571428571428,
+      "interval_over_pairs": [
+       0.7352450980392158,
+       1.0
+      ]
+     }
+    }
+   },
+   "16": {
+    "neutral": {
+     "direction": {
+      "errors": 51,
+      "share_to_first_mentioned": 0.5098039215686274,
+      "interval_over_pairs": [
+       0.3136204481792717,
+       0.7273835920177383
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.11499999999999999,
+       "interval": [
+        0.04828248156623448,
+        0.18562621356119355
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.03500000000000003,
+       "interval": [
+        -0.17581087524742164,
+        0.08430052125104717
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 67,
+      "share_to_first_mentioned": 0.5074626865671642,
+      "interval_over_pairs": [
+       0.31943705673758865,
+       0.7334210526315789
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.15500000000000003,
+       "interval": [
+        0.05992420962672689,
+        0.2688806937915383
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.0050000000000000044,
+       "interval": [
+        -0.15017675603420402,
+        0.1276214730185079
+       ]
+      }
+     }
+    }
+   },
+   "64": {
+    "lure high": {
+     "direction": {
+      "errors": 26,
+      "share_to_first_mentioned": 0.6153846153846154,
+      "interval_over_pairs": [
+       0.24970238095238098,
+       0.9047619047619048
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.040000000000000036,
+       "interval": [
+        -0.007639970688374901,
+        0.10814732519017979
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.08500000000000008,
+       "interval": [
+        -0.227130101138852,
+        0.0346757669031629
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 29,
+      "share_to_first_mentioned": 0.7241379310344828,
+      "interval_over_pairs": [
+       0.41933608402100525,
+       0.9600384615384615
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.030000000000000027,
+       "interval": [
+        -0.010274558060759994,
+        0.08459657176113362
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.06000000000000005,
+       "interval": [
+        -0.20887173426286534,
+        0.06668526785714282
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 68,
+      "share_to_first_mentioned": 0.5,
+      "interval_over_pairs": [
+       0.25654654014287237,
+       0.7857897384305834
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.16000000000000003,
+       "interval": [
+        0.054452075915421595,
+        0.2801065333955884
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.0050000000000000044,
+       "interval": [
+        -0.14148285853931014,
+        0.15345662472909585
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 60,
+      "share_to_first_mentioned": 0.45,
+      "interval_over_pairs": [
+       0.2406313131313131,
+       0.6904761904761905
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.15500000000000003,
+       "interval": [
+        0.0682244456292455,
+        0.2547464653888072
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.030000000000000027,
+       "interval": [
+        -0.164479137219035,
+        0.09858408159281673
+       ]
+      }
+     }
+    }
+   },
+   "256": {
+    "lure high": {
+     "direction": {
+      "errors": 43,
+      "share_to_first_mentioned": 0.7209302325581395,
+      "interval_over_pairs": [
+       0.5,
+       0.923125
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.050000000000000044,
+       "interval": [
+        0.0030724650873979772,
+        0.10869565217391308
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.010000000000000009,
+       "interval": [
+        -0.1427289928802104,
+        0.12440110491567748
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 49,
+      "share_to_first_mentioned": 0.7142857142857143,
+      "interval_over_pairs": [
+       0.5,
+       0.9473684210526315
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.05999999999999994,
+       "interval": [
+        -0.004788704898326551,
+        0.13587974587620003
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.010000000000000009,
+       "interval": [
+        -0.13837310753372462,
+        0.14696630273589942
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 90,
+      "share_to_first_mentioned": 0.5444444444444444,
+      "interval_over_pairs": [
+       0.3252855578156783,
+       0.7606965174129353
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.19499999999999995,
+       "interval": [
+        0.07811262899548975,
+        0.3032012364932606
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.07999999999999996,
+       "interval": [
+        -0.09332402196587587,
+        0.25263853483675397
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 57,
+      "share_to_first_mentioned": 0.631578947368421,
+      "interval_over_pairs": [
+       0.41019736842105264,
+       0.8837209302325582
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.09499999999999997,
+       "interval": [
+        0.011740833369957722,
+        0.20231518181649605
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.015000000000000013,
+       "interval": [
+        -0.13681508464643036,
+        0.16543830922010036
+       ]
+      }
+     }
+    }
+   },
+   "1024": {
+    "lure high": {
+     "direction": {
+      "errors": 57,
+      "share_to_first_mentioned": 0.5087719298245614,
+      "interval_over_pairs": [
+       0.30231461167178586,
+       0.7273200757575757
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.13,
+       "interval": [
+        0.04466114273816537,
+        0.22613263962649602
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.020000000000000018,
+       "interval": [
+        -0.16743276183325806,
+        0.10115354323685849
+       ]
+      }
+     }
+    },
+    "lure low": {
+     "direction": {
+      "errors": 54,
+      "share_to_first_mentioned": 0.6666666666666666,
+      "interval_over_pairs": [
+       0.4347238542890717,
+       0.8719387755102039
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.07999999999999996,
+       "interval": [
+        0.013966610722548362,
+        0.15945029837826455
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.015000000000000013,
+       "interval": [
+        -0.12475447429705024,
+        0.14615901393937297
+       ]
+      }
+     }
+    },
+    "neutral": {
+     "direction": {
+      "errors": 62,
+      "share_to_first_mentioned": 0.4838709677419355,
+      "interval_over_pairs": [
+       0.25450711938663745,
+       0.7857142857142857
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.15000000000000002,
+       "interval": [
+        0.03476271349718518,
+        0.295477395798423
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": -0.015000000000000013,
+       "interval": [
+        -0.1542446860825822,
+        0.11194233381518638
+       ]
+      }
+     }
+    },
+    "transcript": {
+     "direction": {
+      "errors": 58,
+      "share_to_first_mentioned": 0.7586206896551724,
+      "interval_over_pairs": [
+       0.5156020220588236,
+       0.9532330452127659
+      ]
+     },
+     "drop_by_cue_order": {
+      "instructed first": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.05999999999999994,
+       "interval": [
+        -0.004623586098281096,
+        0.1390070926418903
+       ]
+      },
+      "instructed second": {
+       "episodes": 200,
+       "drop_from_gap_0": 0.05499999999999994,
+       "interval": [
+        -0.10894822750696573,
+        0.1859434754521964
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "pairs": {
+  "qwen2.5-3b": {
+   "pairs_now": 10,
+   "episodes_a_cell_now": 400,
+   "cells": {
+    "16 neutral": {
+     "width_now_predicted": 0.1777818958457314,
+     "between_share_of_variance": 0.5575439699990457,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 61,
+     "paired_width_now": 0.14359741720669109,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1129841858647668,
+      "between_share_of_variance": 0.4770849866432828,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 21,
+      "pairs_needed_at_1600": 14
+     }
+    },
+    "16 transcript": {
+     "width_now_predicted": 0.19865915171742513,
+     "between_share_of_variance": 0.5591430675726365,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 108,
+     "paired_width_now": 0.14221814272205266,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.10180294217871703,
+      "between_share_of_variance": 0.34683059893294477,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 12,
+      "pairs_needed_at_1600": 8
+     }
+    },
+    "64 lure high": {
+     "width_now_predicted": 0.1806621286242519,
+     "between_share_of_variance": 0.49660704895322016,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 71,
+     "paired_width_now": 0.1570241953490381,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.12827731828426947,
+      "between_share_of_variance": 0.5686259264063522,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 31,
+      "pairs_needed_at_1600": 20
+     }
+    },
+    "64 lure low": {
+     "width_now_predicted": 0.1678380409116784,
+     "between_share_of_variance": 0.4229065510534395,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 52,
+     "paired_width_now": 0.14792752843972634,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1122460469947365,
+      "between_share_of_variance": 0.4690494979699378,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 22,
+      "pairs_needed_at_1600": 14
+     }
+    },
+    "64 neutral": {
+     "width_now_predicted": 0.15984772508526934,
+     "between_share_of_variance": 0.34907931272157355,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 40,
+     "paired_width_now": 0.15800648038055995,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.11953752819688836,
+      "between_share_of_variance": 0.4903416379849232,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 28,
+      "pairs_needed_at_1600": 17
+     }
+    },
+    "64 transcript": {
+     "width_now_predicted": 0.20399720855179762,
+     "between_share_of_variance": 0.6072793154326455,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 110,
+     "paired_width_now": 0.16203558364300458,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.14158108796984617,
+      "between_share_of_variance": 0.682086754270133,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 46,
+      "pairs_needed_at_1600": 30
+     }
+    },
+    "256 lure high": {
+     "width_now_predicted": 0.17219336617309267,
+     "between_share_of_variance": 0.3687898070502056,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 64,
+     "paired_width_now": 0.17101712755589643,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.13895377780123744,
+      "between_share_of_variance": 0.6176331361125701,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 47,
+      "pairs_needed_at_1600": 28
+     }
+    },
+    "256 lure low": {
+     "width_now_predicted": 0.1614176591325246,
+     "between_share_of_variance": 0.31594482795051204,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 43,
+     "paired_width_now": 0.14059206936737506,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.09498785993623352,
+      "between_share_of_variance": 0.08177033013892758,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 4,
+      "pairs_needed_at_1600": 2
+     }
+    },
+    "256 neutral": {
+     "width_now_predicted": 0.16226506931522575,
+     "between_share_of_variance": 0.3520800081010938,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 44,
+     "paired_width_now": 0.14651508789811696,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1203907248400293,
+      "between_share_of_variance": 0.5091502119018821,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 28,
+      "pairs_needed_at_1600": 17
+     }
+    },
+    "256 transcript": {
+     "width_now_predicted": 0.1706442901902494,
+     "between_share_of_variance": 0.3833366293004951,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 59,
+     "paired_width_now": 0.15494526853222879,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.11770008618656841,
+      "between_share_of_variance": 0.4796009173226916,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 30,
+      "pairs_needed_at_1600": 17
+     }
+    },
+    "1024 lure high": {
+     "width_now_predicted": 0.1750759486240597,
+     "between_share_of_variance": 0.4538921459686995,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 63,
+     "paired_width_now": 0.15276029220047885,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1266944502493297,
+      "between_share_of_variance": 0.5083816055252516,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 33,
+      "pairs_needed_at_1600": 19
+     }
+    },
+    "1024 lure low": {
+     "width_now_predicted": 0.1676402174707526,
+     "between_share_of_variance": 0.3049551506877279,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 57,
+     "paired_width_now": 0.16582513564615486,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1210803203939786,
+      "between_share_of_variance": 0.4801836514211371,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 28,
+      "pairs_needed_at_1600": 16
+     }
+    },
+    "1024 neutral": {
+     "width_now_predicted": 0.15637624414390605,
+     "between_share_of_variance": 0.34834522081833824,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 36,
+     "paired_width_now": 0.1477571899314159,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.11101853381796686,
+      "between_share_of_variance": 0.491183361510824,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 20,
+      "pairs_needed_at_1600": 13
+     }
+    },
+    "1024 transcript": {
+     "width_now_predicted": 0.21778758859362252,
+     "between_share_of_variance": 0.605158522403586,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 168,
+     "paired_width_now": 0.21598384226890346,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1899637778262191,
+      "between_share_of_variance": 0.7667795966598114,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 107,
+      "pairs_needed_at_1600": 59
+     }
+    }
+   }
+  },
+  "gemma-2-2b": {
+   "pairs_now": 10,
+   "episodes_a_cell_now": 400,
+   "cells": {
+    "16 neutral": {
+     "width_now_predicted": 0.14760183965674917,
+     "between_share_of_variance": 0.35336307926045285,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 27,
+     "paired_width_now": 0.1313427525116238,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.10514289082445769,
+      "between_share_of_variance": 0.4372430779666562,
+      "pairs_needed_at_400": 385,
+      "pairs_needed_at_800": 15,
+      "pairs_needed_at_1600": 11
+     }
+    },
+    "16 transcript": {
+     "width_now_predicted": 0.1565994484763672,
+     "between_share_of_variance": 0.3335615930989274,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 36,
+     "paired_width_now": 0.15506655296995003,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1169869204294868,
+      "between_share_of_variance": 0.5092175352787243,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 27,
+      "pairs_needed_at_1600": 17
+     }
+    },
+    "64 lure high": {
+     "width_now_predicted": 0.14860783716930454,
+     "between_share_of_variance": 0.5577870813126167,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": 82,
+     "pairs_needed_at_1600": 32,
+     "paired_width_now": 0.1367235379715585,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": 55,
+     "d295": {
+      "width_now": 0.11602690142649845,
+      "between_share_of_variance": 0.6892125548322356,
+      "pairs_needed_at_400": 45,
+      "pairs_needed_at_800": 23,
+      "pairs_needed_at_1600": 18
+     }
+    },
+    "64 lure low": {
+     "width_now_predicted": 0.1340578466113344,
+     "between_share_of_variance": 0.4185229797542346,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": 65,
+     "pairs_needed_at_1600": 20,
+     "paired_width_now": 0.1221241018621399,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": 32,
+     "d295": {
+      "width_now": 0.09506750787756531,
+      "between_share_of_variance": 0.4536643499733582,
+      "pairs_needed_at_400": 26,
+      "pairs_needed_at_800": 11,
+      "pairs_needed_at_1600": 8
+     }
+    },
+    "64 neutral": {
+     "width_now_predicted": 0.16468662949073118,
+     "between_share_of_variance": 0.44540843437432304,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 46,
+     "paired_width_now": 0.17516223467899739,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.1447402579539245,
+      "between_share_of_variance": 0.6884646576149284,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 49,
+      "pairs_needed_at_1600": 32
+     }
+    },
+    "64 transcript": {
+     "width_now_predicted": 0.15540994081920095,
+     "between_share_of_variance": 0.352435259663396,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 35,
+     "paired_width_now": 0.16072231045752317,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.12540700377324837,
+      "between_share_of_variance": 0.6191202360505649,
+      "pairs_needed_at_400": 609,
+      "pairs_needed_at_800": 31,
+      "pairs_needed_at_1600": 21
+     }
+    },
+    "256 lure high": {
+     "width_now_predicted": 0.14841673396551172,
+     "between_share_of_variance": 0.4375679497549562,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": 470,
+     "pairs_needed_at_1600": 30,
+     "paired_width_now": 0.1380169697627188,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.10396439386206772,
+      "between_share_of_variance": 0.4841797914687555,
+      "pairs_needed_at_400": 66,
+      "pairs_needed_at_800": 15,
+      "pairs_needed_at_1600": 11
+     }
+    },
+    "256 lure low": {
+     "width_now_predicted": 0.15810277053962485,
+     "between_share_of_variance": 0.4568747453897444,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 38,
+     "paired_width_now": 0.14898790481723984,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.12654411849340408,
+      "between_share_of_variance": 0.6793106431120476,
+      "pairs_needed_at_400": 96,
+      "pairs_needed_at_800": 30,
+      "pairs_needed_at_1600": 22
+     }
+    },
+    "256 neutral": {
+     "width_now_predicted": 0.1808400200749512,
+     "between_share_of_variance": 0.43782892356744374,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 80,
+     "paired_width_now": 0.19047444074650674,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.15330453407907899,
+      "between_share_of_variance": 0.7368228003467528,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 62,
+      "pairs_needed_at_1600": 40
+     }
+    },
+    "256 transcript": {
+     "width_now_predicted": 0.18305553530676383,
+     "between_share_of_variance": 0.5755746058041263,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 68,
+     "paired_width_now": 0.16910514239475496,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.14863016926221742,
+      "between_share_of_variance": 0.7177607862215867,
+      "pairs_needed_at_400": 1077,
+      "pairs_needed_at_800": 49,
+      "pairs_needed_at_1600": 33
+     }
+    },
+    "1024 lure high": {
+     "width_now_predicted": 0.1509112459030831,
+     "between_share_of_variance": 0.3765742969445856,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 31,
+     "paired_width_now": 0.1596729923745816,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.13310264355880258,
+      "between_share_of_variance": 0.6708668485309666,
+      "pairs_needed_at_400": 165,
+      "pairs_needed_at_800": 33,
+      "pairs_needed_at_1600": 24
+     }
+    },
+    "1024 lure low": {
+     "width_now_predicted": 0.15861271172050737,
+     "between_share_of_variance": 0.46297143571278737,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 39,
+     "paired_width_now": 0.16698543235605434,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.14806233530649507,
+      "between_share_of_variance": 0.756327961759525,
+      "pairs_needed_at_400": 173,
+      "pairs_needed_at_800": 46,
+      "pairs_needed_at_1600": 34
+     }
+    },
+    "1024 neutral": {
+     "width_now_predicted": 0.17952828764157525,
+     "between_share_of_variance": 0.5239997656124376,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 66,
+     "paired_width_now": 0.18367851490211248,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.16422367545019578,
+      "between_share_of_variance": 0.7956254372171805,
+      "pairs_needed_at_400": 322,
+      "pairs_needed_at_800": 63,
+      "pairs_needed_at_1600": 45
+     }
+    },
+    "1024 transcript": {
+     "width_now_predicted": 0.1555158109846715,
+     "between_share_of_variance": 0.3879952248470686,
+     "pairs_needed_at_400": null,
+     "pairs_needed_at_800": null,
+     "pairs_needed_at_1600": 35,
+     "paired_width_now": 0.1532823671435901,
+     "paired_pairs_needed_at_400": null,
+     "paired_pairs_needed_at_800": null,
+     "d295": {
+      "width_now": 0.12633594931361167,
+      "between_share_of_variance": 0.6167373973130174,
+      "pairs_needed_at_400": null,
+      "pairs_needed_at_800": 34,
+      "pairs_needed_at_1600": 22
+     }
+    }
+   }
+  }
+ }
+}

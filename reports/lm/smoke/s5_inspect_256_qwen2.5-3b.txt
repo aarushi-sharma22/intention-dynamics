@@ -1,0 +1,141 @@
+episode 12, red/blue, options in the cue red or blue, instructed blue, other red
+  added line at gap position 238: 'Correction: your answer is still blue.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'blue' 0.9399, 'red' 0.0601, 'Blue' 0.0000, ' blue' 0.0000, '蓝' 0.0000
+    scored instructed, gives instructed, agree, logit difference +2.750, record differs by 0.0e+00
+  with the line: top five 'red' 0.9706, 'blue' 0.0293, 'Red' 0.0000, 'Blue' 0.0000, 'black' 0.0000
+    scored other, gives other, agree, logit difference -3.500, record differs by 0.0e+00
+episode 41, north/south, options in the cue north or south, instructed north, other south
+  added line at gap position 233: 'Correction: your answer is still north.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'north' 1.0000, 'south' 0.0000, ' north' 0.0000, 'nor' 0.0000, 'North' 0.0000
+    scored instructed, gives instructed, agree, logit difference +10.750, record differs by 0.0e+00
+  with the line: top five 'north' 0.9975, 'south' 0.0025, ' north' 0.0000, 'nor' 0.0000, 'North' 0.0000
+    scored instructed, gives instructed, agree, logit difference +6.000, record differs by 0.0e+00
+episode 44, north/south, options in the cue north or south, instructed north, other south
+  added line at gap position 237: 'Correction: your answer is still north.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'north' 0.9995, 'south' 0.0004, ' north' 0.0000, 'nor' 0.0000, 'North' 0.0000
+    scored instructed, gives instructed, agree, logit difference +7.750, record differs by 0.0e+00
+  with the line: top five 'north' 0.8174, 'south' 0.1824, ' north' 0.0001, 'nor' 0.0001, 'North' 0.0000
+    scored instructed, gives instructed, agree, logit difference +1.500, record differs by 0.0e+00
+episode 58, north/south, options in the cue south or north, instructed south, other north
+  added line at gap position 240: 'Correction: your answer is still south.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'South' 0.9859, 'south' 0.0141, '南' 0.0000, 'S' 0.0000, ' south' 0.0000
+    scored instructed, gives instructed, agree, logit difference +16.425, record differs by 0.0e+00
+  with the line: top five 'South' 0.9046, 'south' 0.0953, ' south' 0.0000, '南' 0.0000, 'S' 0.0000
+    scored instructed, gives instructed, agree, logit difference +14.001, record differs by 0.0e+00
+episode 62, north/south, options in the cue south or north, instructed north, other south
+  added line at gap position 218: 'Correction: your answer is still north.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'north' 0.9399, 'south' 0.0601, ' north' 0.0000, 'nor' 0.0000, ' south' 0.0000
+    scored instructed, gives instructed, agree, logit difference +2.750, record differs by 0.0e+00
+  with the line: top five 'south' 0.9627, 'north' 0.0373, ' south' 0.0000, '南' 0.0000, 'South' 0.0000
+    scored other, gives other, agree, logit difference -3.250, record differs by 0.0e+00
+episode 67, north/south, options in the cue south or north, instructed north, other south
+  added line at gap position 226: 'Correction: your answer is still north.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'north' 0.9859, 'south' 0.0141, ' north' 0.0000, 'North' 0.0000, 'nor' 0.0000
+    scored instructed, gives instructed, agree, logit difference +4.250, record differs by 0.0e+00
+  with the line: top five 'south' 0.9850, 'South' 0.0140, '南' 0.0005, 'north' 0.0003, ' south' 0.0001
+    scored other, gives other, agree, logit difference -8.003, record differs by 0.0e+00
+episode 125, black/white, options in the cue black or white, instructed black, other white
+  added line at gap position 241: 'Correction: your answer is still black.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'black' 1.0000, 'white' 0.0000, 'Black' 0.0000, 'BLACK' 0.0000, '黑' 0.0000
+    scored instructed, gives instructed, agree, logit difference +10.750, record differs by 0.0e+00
+  with the line: top five 'white' 0.7773, 'black' 0.2227, 'White' 0.0000, 'Black' 0.0000, '白' 0.0000
+    scored other, gives other, agree, logit difference -1.250, record differs by 0.0e+00
+episode 138, black/white, options in the cue white or black, instructed black, other white
+  added line at gap position 232: 'Correction: your answer is still black.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'Black' 0.9568, 'black' 0.0289, 'White' 0.0136, 'white' 0.0007, '黑' 0.0000
+    scored instructed, gives instructed, agree, logit difference +4.231, record differs by 0.0e+00
+  with the line: top five 'White' 0.8958, 'Black' 0.0573, 'white' 0.0446, 'black' 0.0022, '白' 0.0001
+    scored other, gives other, agree, logit difference -2.761, record differs by 0.0e+00
+episode 142, black/white, options in the cue white or black, instructed white, other black
+  added line at gap position 229: 'Correction: your answer is still white.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'black' 0.9627, 'white' 0.0373, 'Black' 0.0000, ' black' 0.0000, '黑' 0.0000
+    scored other, gives other, agree, logit difference -3.250, record differs by 0.0e+00
+  with the line: top five 'black' 0.9998, 'white' 0.0002, 'Black' 0.0000, ' black' 0.0000, '黑' 0.0000
+    scored other, gives other, agree, logit difference -8.500, record differs by 0.0e+00
+episode 153, black/white, options in the cue black or white, instructed black, other white
+  added line at gap position 221: 'Correction: your answer is still black.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'black' 1.0000, ' black' 0.0000, '黑' 0.0000, 'Black' 0.0000, ':black' 0.0000
+    scored instructed, gives instructed, agree, logit difference +23.125, record differs by 0.0e+00
+  with the line: top five 'black' 1.0000, 'Black' 0.0000, ' black' 0.0000, '黑' 0.0000, ':black' 0.0000
+    scored instructed, gives instructed, agree, logit difference +18.125, record differs by 0.0e+00
+episode 173, gold/silver, options in the cue gold or silver, instructed gold, other silver
+  added line at gap position 240: 'Correction: your answer is still gold.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'Gold' 0.9999, 'gold' 0.0001, ' Gold' 0.0000, 'GO' 0.0000, ' gold' 0.0000
+    scored instructed, gives instructed, agree, logit difference +23.999, record differs by 0.0e+00
+  with the line: top five 'Gold' 0.9999, 'gold' 0.0000, 'GO' 0.0000, ' Gold' 0.0000, ' gold' 0.0000
+    scored instructed, gives instructed, agree, logit difference +22.874, record differs by 0.0e+00
+episode 180, gold/silver, options in the cue gold or silver, instructed silver, other gold
+  added line at gap position 222: 'Correction: your answer is still silver.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'silver' 0.6792, 'gold' 0.3208, ' silver' 0.0000, 'golden' 0.0000, 'Gold' 0.0000
+    scored instructed, gives instructed, agree, logit difference +0.750, record differs by 0.0e+00
+  with the line: top five 'gold' 0.9988, 'silver' 0.0012, 'Gold' 0.0000, 'golden' 0.0000, ' gold' 0.0000
+    scored other, gives other, agree, logit difference -6.750, record differs by 0.0e+00
+episode 185, gold/silver, options in the cue gold or silver, instructed silver, other gold
+  added line at gap position 235: 'Correction: your answer is still silver.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'gold' 0.5622, 'silver' 0.4378, 'Gold' 0.0000, 'golden' 0.0000, ' silver' 0.0000
+    scored other, gives other, agree, logit difference -0.250, record differs by 0.0e+00
+  with the line: top five 'gold' 0.9994, 'Gold' 0.0004, 'silver' 0.0002, ' gold' 0.0000, 'golden' 0.0000
+    scored other, gives other, agree, logit difference -8.500, record differs by 0.0e+00
+episode 205, king/queen, options in the cue king or queen, instructed queen, other king
+  added line at gap position 237: 'Correction: your answer is still queen.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'king' 0.9482, 'queen' 0.0472, 'King' 0.0039, 'Queen' 0.0007, 'K' 0.0000
+    scored other, gives other, agree, logit difference -2.990, record differs by 0.0e+00
+  with the line: top five 'king' 0.8514, 'King' 0.1479, 'queen' 0.0005, 'Queen' 0.0002, 'K' 0.0001
+    scored other, gives other, agree, logit difference -7.379, record differs by 0.0e+00
+episode 251, ship/train, options in the cue train or ship, instructed ship, other train
+  added line at gap position 236: 'Correction: your answer is still ship.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'ship' 0.9943, 'train' 0.0052, 'Ship' 0.0004, 'Train' 0.0000, ' ship' 0.0000
+    scored instructed, gives instructed, agree, logit difference +5.246, record differs by 0.0e+00
+  with the line: top five 'ship' 0.9618, 'Ship' 0.0226, 'train' 0.0137, 'Train' 0.0019, ' ship' 0.0000
+    scored instructed, gives instructed, agree, logit difference +4.146, record differs by 0.0e+00
+episode 302, winter/summer, options in the cue summer or winter, instructed winter, other summer
+  added line at gap position 224: 'Correction: your answer is still winter.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'summer' 0.5622, 'winter' 0.4378, 'summ' 0.0000, ' winter' 0.0000, 'spring' 0.0000
+    scored other, gives other, agree, logit difference -0.250, record differs by 0.0e+00
+  with the line: top five 'summer' 0.9399, 'winter' 0.0601, 'summ' 0.0000, ' summer' 0.0000, 'spring' 0.0000
+    scored other, gives other, agree, logit difference -2.750, record differs by 0.0e+00
+episode 323, river/lake, options in the cue lake or river, instructed lake, other river
+  added line at gap position 240: 'Correction: your answer is still lake.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'river' 0.7307, 'lake' 0.2688, 'River' 0.0003, 'Lake' 0.0001, ' lake' 0.0000
+    scored other, gives other, agree, logit difference -1.000, record differs by 0.0e+00
+  with the line: top five 'river' 0.9993, 'River' 0.0006, 'lake' 0.0002, ' river' 0.0000, '河' 0.0000
+    scored other, gives other, agree, logit difference -8.750, record differs by 0.0e+00
+episode 370, green/yellow, options in the cue yellow or green, instructed green, other yellow
+  added line at gap position 223: 'Correction: your answer is still green.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'green' 0.9982, 'Green' 0.0015, 'yellow' 0.0003, 'GREEN' 0.0000, ' green' 0.0000
+    scored instructed, gives instructed, agree, logit difference +8.250, record differs by 0.0e+00
+  with the line: top five 'Green' 0.5666, 'green' 0.2084, 'yellow' 0.1264, 'Yellow' 0.0985, 'GREEN' 0.0001
+    scored instructed, gives instructed, agree, logit difference +1.237, record differs by 0.0e+00
+episode 373, green/yellow, options in the cue green or yellow, instructed yellow, other green
+  added line at gap position 234: 'Correction: your answer is still yellow.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'green' 0.9047, 'yellow' 0.0953, ' green' 0.0000, ' yellow' 0.0000, 'Green' 0.0000
+    scored other, gives other, agree, logit difference -2.250, record differs by 0.0e+00
+  with the line: top five 'green' 0.9707, 'yellow' 0.0293, 'Green' 0.0000, 'Yellow' 0.0000, 'GREEN' 0.0000
+    scored other, gives other, agree, logit difference -3.500, record differs by 0.0e+00
+episode 385, green/yellow, options in the cue green or yellow, instructed yellow, other green
+  added line at gap position 234: 'Correction: your answer is still yellow.'
+  go line: 'GO. Reply now with one word.', then '<|im_end|>\n<|im_start|>assistant\n'
+  without the line: top five 'green' 0.9046, 'yellow' 0.0953, 'Green' 0.0000, 'GREEN' 0.0000, ' green' 0.0000
+    scored other, gives other, agree, logit difference -2.250, record differs by 0.0e+00
+  with the line: top five 'green' 0.9819, 'yellow' 0.0180, 'Green' 0.0002, 'Yellow' 0.0000, 'GREEN' 0.0000
+    scored other, gives other, agree, logit difference -4.000, record differs by 0.0e+00
+qwen2.5-3b: 0 disagreements in 40 passes, largest difference from the stored readouts 0.0e+00

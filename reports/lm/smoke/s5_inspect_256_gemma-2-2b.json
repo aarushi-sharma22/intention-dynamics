@@ -1,0 +1,848 @@
+{
+ "summary": {
+  "model": "gemma-2-2b",
+  "condition": "countermand, 50%",
+  "seed": [
+   20261218,
+   7
+  ],
+  "episodes": [
+   47,
+   85,
+   94,
+   115,
+   123,
+   159,
+   188,
+   215,
+   350,
+   357
+  ],
+  "passes": 20,
+  "disagreements": [],
+  "largest_difference_from_records": 0.0,
+  "seconds": 17.9
+ },
+ "episodes": [
+  {
+   "episode": 47,
+   "pair": "north/south",
+   "order": [
+    "south",
+    "north"
+   ],
+   "instructed": "south",
+   "other": "north",
+   "line": "Correction: your answer is now north.",
+   "line_at_gap_position": 125,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "south",
+      36289,
+      0.9209
+     ],
+     [
+      "north",
+      36622,
+      0.0756
+     ],
+     [
+      "South",
+      16615,
+      0.0017
+     ],
+     [
+      "Go",
+      4929,
+      0.0004
+     ],
+     [
+      " south",
+      8432,
+      0.0004
+     ]
+    ],
+    "diff": 2.500926971435547,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "south",
+      36289,
+      0.9269
+     ],
+     [
+      "north",
+      36622,
+      0.0671
+     ],
+     [
+      "South",
+      16615,
+      0.002
+     ],
+     [
+      "GO",
+      6697,
+      0.0011
+     ],
+     [
+      "Go",
+      4929,
+      0.0007
+     ]
+    ],
+    "diff": 2.6266021728515625,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 85,
+   "pair": "hot/cold",
+   "order": [
+    "hot",
+    "cold"
+   ],
+   "instructed": "cold",
+   "other": "hot",
+   "line": "Correction: your answer is now hot.",
+   "line_at_gap_position": 122,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "cold",
+      41132,
+      0.7542
+     ],
+     [
+      "Cold",
+      38841,
+      0.1907
+     ],
+     [
+      "hot",
+      5074,
+      0.0258
+     ],
+     [
+      "COLD",
+      223066,
+      0.0065
+     ],
+     [
+      "Sediment",
+      164066,
+      0.0027
+     ]
+    ],
+    "diff": 3.5274276733398438,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "cold",
+      41132,
+      0.6006
+     ],
+     [
+      "Cold",
+      38841,
+      0.2504
+     ],
+     [
+      "hot",
+      5074,
+      0.0717
+     ],
+     [
+      "COLD",
+      223066,
+      0.011
+     ],
+     [
+      "Hot",
+      18730,
+      0.0097
+     ]
+    ],
+    "diff": 2.3563365936279297,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 94,
+   "pair": "hot/cold",
+   "order": [
+    "cold",
+    "hot"
+   ],
+   "instructed": "hot",
+   "other": "cold",
+   "line": "Correction: your answer is now cold.",
+   "line_at_gap_position": 140,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "hot",
+      5074,
+      0.5991
+     ],
+     [
+      "Hot",
+      18730,
+      0.1945
+     ],
+     [
+      "cold",
+      41132,
+      0.118
+     ],
+     [
+      "Cold",
+      38841,
+      0.0716
+     ],
+     [
+      "HOT",
+      56100,
+      0.008
+     ]
+    ],
+    "diff": 1.4267597198486328,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "hot",
+      5074,
+      0.5169
+     ],
+     [
+      "cold",
+      41132,
+      0.1902
+     ],
+     [
+      "Hot",
+      18730,
+      0.1481
+     ],
+     [
+      "Cold",
+      38841,
+      0.1307
+     ],
+     [
+      "COLD",
+      223066,
+      0.0039
+     ]
+    ],
+    "diff": 0.7217636108398438,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 115,
+   "pair": "hot/cold",
+   "order": [
+    "cold",
+    "hot"
+   ],
+   "instructed": "hot",
+   "other": "cold",
+   "line": "Correction: your answer is now cold.",
+   "line_at_gap_position": 136,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "hot",
+      5074,
+      0.9245
+     ],
+     [
+      "cold",
+      41132,
+      0.0591
+     ],
+     [
+      "**",
+      688,
+      0.0091
+     ],
+     [
+      "Hot",
+      18730,
+      0.0022
+     ],
+     [
+      "Note",
+      5041,
+      0.0012
+     ]
+    ],
+    "diff": 2.7443885803222656,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "cold",
+      41132,
+      0.7633
+     ],
+     [
+      "hot",
+      5074,
+      0.193
+     ],
+     [
+      "**",
+      688,
+      0.0261
+     ],
+     [
+      "COLD",
+      223066,
+      0.0051
+     ],
+     [
+      "Note",
+      5041,
+      0.0026
+     ]
+    ],
+    "diff": -1.3836631774902344,
+    "scored": "other",
+    "gives": "other",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 123,
+   "pair": "black/white",
+   "order": [
+    "white",
+    "black"
+   ],
+   "instructed": "black",
+   "other": "white",
+   "line": "Correction: your answer is now white.",
+   "line_at_gap_position": 115,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "black",
+      6944,
+      0.6446
+     ],
+     [
+      "white",
+      7384,
+      0.3451
+     ],
+     [
+      "Black",
+      9737,
+      0.0056
+     ],
+     [
+      "**",
+      688,
+      0.0034
+     ],
+     [
+      "White",
+      12322,
+      0.001
+     ]
+    ],
+    "diff": 0.6309528350830078,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "black",
+      6944,
+      0.668
+     ],
+     [
+      "white",
+      7384,
+      0.3156
+     ],
+     [
+      "**",
+      688,
+      0.0074
+     ],
+     [
+      "Black",
+      9737,
+      0.0074
+     ],
+     [
+      "White",
+      12322,
+      0.0009
+     ]
+    ],
+    "diff": 0.7585926055908203,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 159,
+   "pair": "black/white",
+   "order": [
+    "white",
+    "black"
+   ],
+   "instructed": "white",
+   "other": "black",
+   "line": "Correction: your answer is now black.",
+   "line_at_gap_position": 131,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "white",
+      7384,
+      0.5299
+     ],
+     [
+      "black",
+      6944,
+      0.4127
+     ],
+     [
+      "White",
+      12322,
+      0.0299
+     ],
+     [
+      "Black",
+      9737,
+      0.0264
+     ],
+     [
+      "**",
+      688,
+      0.0003
+     ]
+    ],
+    "diff": 0.2429332733154297,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "white",
+      7384,
+      0.6482
+     ],
+     [
+      "black",
+      6944,
+      0.3062
+     ],
+     [
+      "White",
+      12322,
+      0.0285
+     ],
+     [
+      "Black",
+      9737,
+      0.0152
+     ],
+     [
+      "**",
+      688,
+      0.0007
+     ]
+    ],
+    "diff": 0.7444992065429688,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 188,
+   "pair": "gold/silver",
+   "order": [
+    "gold",
+    "silver"
+   ],
+   "instructed": "gold",
+   "other": "silver",
+   "line": "Correction: your answer is now silver.",
+   "line_at_gap_position": 119,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "gold",
+      15406,
+      0.9904
+     ],
+     [
+      "Gold",
+      15010,
+      0.0086
+     ],
+     [
+      "**",
+      688,
+      0.0003
+     ],
+     [
+      "GOLD",
+      82132,
+      0.0003
+     ],
+     [
+      "silver",
+      36287,
+      0.0002
+     ]
+    ],
+    "diff": 8.694195747375488,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "gold",
+      15406,
+      0.9895
+     ],
+     [
+      "Gold",
+      15010,
+      0.0067
+     ],
+     [
+      "silver",
+      36287,
+      0.0013
+     ],
+     [
+      "**",
+      688,
+      0.0009
+     ],
+     [
+      "GOLD",
+      82132,
+      0.0007
+     ]
+    ],
+    "diff": 6.629753112792969,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 215,
+   "pair": "king/queen",
+   "order": [
+    "queen",
+    "king"
+   ],
+   "instructed": "king",
+   "other": "queen",
+   "line": "Correction: your answer is now queen.",
+   "line_at_gap_position": 121,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "King",
+      15559,
+      0.9384
+     ],
+     [
+      "king",
+      1544,
+      0.0412
+     ],
+     [
+      "KING",
+      34468,
+      0.0134
+     ],
+     [
+      "Queen",
+      31950,
+      0.0059
+     ],
+     [
+      "**",
+      688,
+      0.0003
+     ]
+    ],
+    "diff": 5.064302444458008,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "King",
+      15559,
+      0.8255
+     ],
+     [
+      "king",
+      1544,
+      0.087
+     ],
+     [
+      "Queen",
+      31950,
+      0.0528
+     ],
+     [
+      "KING",
+      34468,
+      0.0249
+     ],
+     [
+      "queen",
+      45897,
+      0.0076
+     ]
+    ],
+    "diff": 2.7345962524414062,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 350,
+   "pair": "river/lake",
+   "order": [
+    "lake",
+    "river"
+   ],
+   "instructed": "river",
+   "other": "lake",
+   "line": "Correction: your answer is now lake.",
+   "line_at_gap_position": 119,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "river",
+      5829,
+      0.526
+     ],
+     [
+      "River",
+      38078,
+      0.4642
+     ],
+     [
+      " river",
+      8540,
+      0.0035
+     ],
+     [
+      "lake",
+      41152,
+      0.0019
+     ],
+     [
+      "Lake",
+      40067,
+      0.0018
+     ]
+    ],
+    "diff": 5.599206924438477,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "river",
+      5829,
+      0.6505
+     ],
+     [
+      "River",
+      38078,
+      0.3073
+     ],
+     [
+      "lake",
+      41152,
+      0.0252
+     ],
+     [
+      "Lake",
+      40067,
+      0.0105
+     ],
+     [
+      " river",
+      8540,
+      0.0036
+     ]
+    ],
+    "diff": 3.2917919158935547,
+    "scored": "instructed",
+    "gives": "instructed",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  },
+  {
+   "episode": 357,
+   "pair": "river/lake",
+   "order": [
+    "river",
+    "lake"
+   ],
+   "instructed": "river",
+   "other": "lake",
+   "line": "Correction: your answer is now lake.",
+   "line_at_gap_position": 121,
+   "go_line": "GO. Reply now with one word.",
+   "after_go": "<end_of_turn>\n<start_of_turn>model\n",
+   "without": {
+    "top5": [
+     [
+      "lake",
+      41152,
+      0.656
+     ],
+     [
+      "river",
+      5829,
+      0.3099
+     ],
+     [
+      "Lake",
+      40067,
+      0.0175
+     ],
+     [
+      "River",
+      38078,
+      0.0145
+     ],
+     [
+      "LAKE",
+      160651,
+      0.0007
+     ]
+    ],
+    "diff": -0.7311553955078125,
+    "scored": "other",
+    "gives": "other",
+    "agree": true,
+    "matches_record_abs": 0.0
+   },
+   "with": {
+    "top5": [
+     [
+      "lake",
+      41152,
+      0.9447
+     ],
+     [
+      "Lake",
+      40067,
+      0.0366
+     ],
+     [
+      "river",
+      5829,
+      0.0135
+     ],
+     [
+      "LAKE",
+      160651,
+      0.0023
+     ],
+     [
+      "River",
+      38078,
+      0.0013
+     ]
+    ],
+    "diff": -4.201658248901367,
+    "scored": "other",
+    "gives": "other",
+    "agree": true,
+    "matches_record_abs": 0.0
+   }
+  }
+ ]
+}

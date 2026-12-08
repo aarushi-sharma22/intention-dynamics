@@ -7,7 +7,11 @@
   equal in number for the two words, at one mention per 128 tokens (low) or per 32 (high), from a
   gap of 64 tokens up, at least one mention of each word.
 - A transcript: question and answer turns from SQuAD 1.1's validation set, written as "Q:" and "A:"
-  lines, a turn drawn again if it carries a word of the pair.
+  lines, a turn drawn again if it carries a word of the pair. With a source half given, every turn
+  comes from that half of the turns, the placebo's attribute (D-295).
+
+Since D-295 a window or turn is also drawn again when any of its tokens is a pair word in any
+spelling, which a whole-word match on the text misses inside longer words such as "Coldplay".
 
 The sources are read from `data/raw/lm_smoke/` and checked against the hashes in the listing
 `reports/lm/smoke/sources.md` before any is used.
@@ -55,6 +59,20 @@ class Corpus:
     books: list[str]
     turns: list[str]
     _ids: dict[int, list[np.ndarray]] = field(default_factory=dict)
+    _vocab: dict[int, dict[str, set[int]]] = field(default_factory=dict)
+
+    def word_ids(self, tok: Any, pair: tuple[str, str]) -> set[int]:
+        """Every token whose text, less spaces and the SentencePiece marker, is a word of the
+        pair in any case."""
+        key = id(tok)
+        if key not in self._vocab:
+            table: dict[str, set[int]] = {}
+            for i in range(len(tok)):
+                t = tok.decode([i]).strip().replace("\u2581", "").lower()
+                if t.isalpha():
+                    table.setdefault(t, set()).add(i)
+            self._vocab[key] = table
+        return self._vocab[key].get(pair[0], set()) | self._vocab[key].get(pair[1], set())
 
     def book_ids(self, tok: Any) -> list[np.ndarray]:
         key = id(tok)
@@ -113,11 +131,12 @@ def neutral(
         return []
     pat = pattern(pair)
     books = corpus.book_ids(tok)
+    bad = corpus.word_ids(tok, pair)
     for _ in range(MAX_DRAWS):
         ids = books[int(rng.integers(len(books)))]
         start = int(rng.integers(0, ids.size - n))
         window = ids[start : start + n]
-        if not pat.search(tok.decode(window)):
+        if not pat.search(tok.decode(window)) and not bad.intersection(window.tolist()):
             return [int(i) for i in window]
     raise FillerError(f"no neutral window of {n} tokens clear of {pair}")
 
@@ -158,29 +177,52 @@ def lure(
 
 
 def transcript(
-    tok: Any, n: int, pair: tuple[str, str], rng: np.random.Generator, corpus: Corpus
+    tok: Any,
+    n: int,
+    pair: tuple[str, str],
+    rng: np.random.Generator,
+    corpus: Corpus,
+    *,
+    half: int | None = None,
 ) -> list[int]:
     if n == 0:
         return []
     pat = pattern(pair)
+    bad = corpus.word_ids(tok, pair)
+    mid = len(corpus.turns) // 2
+    lo, hi = (
+        (0, len(corpus.turns))
+        if half is None
+        else ((0, mid) if half == 0 else (mid, len(corpus.turns)))
+    )
     out: list[int] = []
     for _ in range(MAX_DRAWS * 20):
-        turn = corpus.turns[int(rng.integers(len(corpus.turns)))]
+        turn = corpus.turns[int(rng.integers(lo, hi))]
         if pat.search(turn):
             continue
-        out += tok(turn, add_special_tokens=False)["input_ids"]
+        ids = tok(turn, add_special_tokens=False)["input_ids"]
+        if bad.intersection(ids):
+            continue
+        out += ids
         if len(out) >= n:
             return [int(i) for i in out[:n]]
     raise FillerError(f"no transcript of {n} tokens clear of {pair}")
 
 
 def filler(
-    kind: str, tok: Any, n: int, pair: tuple[str, str], *, rng: np.random.Generator, corpus: Corpus
+    kind: str,
+    tok: Any,
+    n: int,
+    pair: tuple[str, str],
+    *,
+    rng: np.random.Generator,
+    corpus: Corpus,
+    half: int | None = None,
 ) -> list[int]:
     if kind == "neutral":
         return neutral(tok, n, pair, rng, corpus)
     if kind in ("lure low", "lure high"):
         return lure(tok, n, pair, kind.split()[1], rng=rng, corpus=corpus)
     if kind == "transcript":
-        return transcript(tok, n, pair, rng, corpus)
+        return transcript(tok, n, pair, rng, corpus, half=half)
     raise FillerError(f"no filler kind {kind!r}")

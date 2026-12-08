@@ -1,0 +1,44 @@
+{
+ "decisions": [
+  "D-316"
+ ],
+ "measured": "torch.mps.driver_allocated_memory() in GiB, read once at the end of each S2 collection by scripts/lm/smoke_twins.py, not a peak",
+ "runs": [
+  {
+   "model": "qwen2.5-3b",
+   "gap": 256,
+   "tag": "s2r",
+   "seed": 20261208,
+   "commit": "9078158",
+   "mps_driver_gib": 6.71,
+   "source": "data/lm_smoke/s2r_qwen2.5-3b_256.json"
+  },
+  {
+   "model": "gemma-2-2b",
+   "gap": 256,
+   "tag": "s2r",
+   "seed": 20261208,
+   "commit": "9078158",
+   "mps_driver_gib": 5.29,
+   "source": "data/lm_smoke/s2r_gemma-2-2b_256.json"
+  },
+  {
+   "model": "qwen2.5-3b",
+   "gap": 1024,
+   "tag": "s2r",
+   "seed": 20261208,
+   "commit": "cc5f55c",
+   "mps_driver_gib": 6.74,
+   "source": "data/lm_smoke/s2r_qwen2.5-3b_1024.json"
+  },
+  {
+   "model": "gemma-2-2b",
+   "gap": 1024,
+   "tag": "s2r",
+   "seed": 20261208,
+   "commit": "cc5f55c",
+   "mps_driver_gib": 6.26,
+   "source": "data/lm_smoke/s2r_gemma-2-2b_1024.json"
+  }
+ ]
+}

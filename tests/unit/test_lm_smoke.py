@@ -114,3 +114,59 @@ def test_no_trace_records_a_gradient(tiny: Any, corpus: fillers.Corpus) -> None:
     with torch.enable_grad(), tiny.trace(ids, logits_to_keep=1):
         raw = tiny.lm_head.output.save()
     assert not raw.requires_grad and raw.grad_fn is None
+
+
+def test_every_single_token_spelling_is_scored_and_lower_and_capitalised_come_first(
+    tiny: Any,
+) -> None:
+    """D-295: every spelling that is one token at the reply's start enters the score."""
+    tok = tiny.tokenizer
+    frm = task.frame(tok, list(PAIR))
+    for w in PAIR:
+        ids = frm.words[w]
+        assert len(ids) >= 2 and len(set(ids)) == len(ids)
+        assert tok.decode([ids[0]]) == w and tok.decode([ids[1]]) == w.capitalize()
+        assert all(tok.decode([i]).strip().lower() == w for i in ids)
+    assert not set(frm.words["red"]) & set(frm.words["blue"])
+
+
+def test_logits_are_capped_where_the_model_caps_them(tiny: Any, corpus: fillers.Corpus) -> None:
+    """D-295: a model with a final logit cap is read through it, as Gemma 2 is."""
+    _, ep, _ = _episode(tiny, corpus, 16)
+    base, _ = instrument.forward(tiny, ep)
+    tiny.config.final_logit_softcapping = 2.0
+    try:
+        capped, _ = instrument.forward(tiny, ep)
+    finally:
+        tiny.config.final_logit_softcapping = None
+    assert torch.allclose(capped, 2.0 * torch.tanh(base / 2.0), atol=1e-6)
+    assert float(capped.abs().max()) <= 2.0
+
+
+def test_the_transcript_keeps_to_its_source_half(tiny: Any, corpus: fillers.Corpus) -> None:
+    """D-295: the placebo's attribute, every turn from one half of the turns."""
+    tok = tiny.tokenizer
+    for half, ok in ((0, range(100)), (1, range(100, 200))):
+        ids = fillers.filler("transcript", tok, 200, PAIR, rng=np.random.default_rng(6),
+                             corpus=corpus, half=half)  # fmt: skip
+        piles = {int(m) for m in re.findall(r"pile (\d+)", tok.decode(ids))}
+        assert piles and piles <= set(ok)
+
+
+def test_a_pair_word_inside_a_longer_word_is_drawn_again(tiny: Any) -> None:
+    """D-295: the scan by token id catches what a whole-word match on the text lets through."""
+    tok = tiny.tokenizer
+
+    def pieces(w: str) -> set[str]:
+        return {
+            tok.decode([i]).strip().lower() for i in tok(w, add_special_tokens=False)["input_ids"]
+        }
+
+    hit = next(
+        w for w in ("Coldplay", "Redwood", "Fredrick", "redness") if pieces(w) & {"red", "cold"}
+    )
+    bad = fillers.Corpus(books=[TEXT], turns=[f"Q: Who was {hit}?\nA: no one\n"] * 50 + [
+        "Q: Where is the mill?\nA: by the hill\n"] * 50)  # fmt: skip
+    pair = ("red", "blue") if "red" in hit.lower() else ("hot", "cold")
+    ids = fillers.filler("transcript", tok, 64, pair, rng=np.random.default_rng(7), corpus=bad)
+    assert hit not in tok.decode(ids)

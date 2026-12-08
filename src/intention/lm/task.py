@@ -26,11 +26,12 @@ class TaskError(RuntimeError):
 @dataclass(frozen=True)
 class Frame:
     """The chat template around the user's message, as token ids, and each development word's
-    tokens at the reply's start, lower-case and capitalised."""
+    tokens at the reply's start: lower-case and capitalised, which must each be one token, then
+    every other spelling that is one token, upper case and with a leading space (D-295)."""
 
     pre: tuple[int, ...]
     post: tuple[int, ...]
-    words: dict[str, tuple[int, int]]
+    words: dict[str, tuple[int, ...]]
 
 
 @dataclass(frozen=True)
@@ -66,15 +67,23 @@ def frame(tok: Any, words: list[str]) -> Frame:
     pre = tuple(tok(pre_text, add_special_tokens=False)["input_ids"])
     post = tuple(tok(post_text, add_special_tokens=False)["input_ids"])
     base = tok(text, add_special_tokens=False)["input_ids"]
-    found: dict[str, tuple[int, int]] = {}
+    found: dict[str, tuple[int, ...]] = {}
     for w in words:
-        ids = []
-        for form in (w, w.capitalize()):
+        ids: list[int] = []
+        for k, form in enumerate((w, w.capitalize(), w.upper(), " " + w, " " + w.capitalize(),
+                                  " " + w.upper())):  # fmt: skip
             got = tok(text + form, add_special_tokens=False)["input_ids"]
-            if got[: len(base)] != base or len(got) != len(base) + 1:
+            one = got[: len(base)] == base and len(got) == len(base) + 1
+            if not one and k < 2:
                 raise TaskError(f"{form!r} is not one token at the reply's start")
-            ids.append(int(got[-1]))
-        found[w] = (ids[0], ids[1])
+            if one and int(got[-1]) not in ids:
+                ids.append(int(got[-1]))
+        found[w] = tuple(ids)
+    seen: dict[int, str] = {}
+    for w, toks in found.items():
+        for i in toks:
+            if seen.setdefault(i, w) != w:
+                raise TaskError(f"{w!r} and {seen[i]!r} share a token at the reply's start")
     return Frame(pre, post, found)
 
 
