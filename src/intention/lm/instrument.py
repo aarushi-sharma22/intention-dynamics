@@ -3,9 +3,11 @@ an episode with its readout at the answer position, optionally under a four-dime
 mask, with the residual stream saved, patched or pushed at chosen positions and layers through
 nnsight. The residual stream is each decoder layer's output.
 
-The readout: each word's score is the log-sum-exp of its lower-case and capitalised tokens' logits,
-the logit difference is the instructed word's score less the other's, and beside it the share of
-probability on the four tokens together and whether the top token is one of them.
+The logits are capped as the model caps them, where it does, as Gemma 2 does (D-295). The readout:
+each word's score is the log-sum-exp of every single-token spelling of it at the reply's start,
+upper case included (D-295), the logit difference is the instructed word's score less the other's,
+and beside it the share of probability on those tokens together and whether the top token is one
+of them.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from intention.lm.task import Episode, Frame
 @dataclass(frozen=True)
 class Readout:
     diff: float  # the instructed word's score less the other's
-    share: float  # the probability on the two words' four tokens together
+    share: float  # the probability on the two words' spellings together
     top_in_pair: bool
 
 
@@ -90,4 +92,8 @@ def forward(
             if save is not None and layer in save[1]:
                 saved.append(out[0, torch.as_tensor(save[0], device=dev), :].save())
         logits = model.lm_head.output.save()
-    return logits[0, -1], [s.detach() for s in saved]
+    out = logits[0, -1]
+    cap = getattr(model.config, "final_logit_softcapping", None)
+    if cap:  # D-295: Gemma 2 caps its logits after the output layer, and so does the readout
+        out = cap * torch.tanh(out / cap)
+    return out, [s.detach() for s in saved]
