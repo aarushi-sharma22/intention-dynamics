@@ -88,8 +88,15 @@ ARMS: dict[str, dict[str, Any]] = {
     "leak_g100_steer": {"k": 0.0, "g": 1.0, "steer": True},
     "leak_greh": {"k": 0.0, "g": None},
     "leak_greh_steer": {"k": 0.0, "g": None, "steer": True},
+    # The alternative put to her: a wait of two decay times, 17 volumes, with the later read fitted
+    # to a light on frames 201 to 300, so that no session is left out.
+    "w2_null": {"k": 0.0, "wait": 2.142, "read": (2.85, 3.55)},
+    "w2_failed_a2": {"k": 0.0, "push": False, "a": 2.0, "wait": 2.142, "read": (2.85, 3.55)},
+    "w2_full_s50": {"k": fp.ROW_K, "spread": 0.5, "wait": 2.142, "read": (2.85, 3.55)},
 }
 NULLS = (
+    "w2_null",
+    "w2_failed_a2",
     "null",
     "failed_a2",
     "failed_a1",
@@ -245,7 +252,14 @@ def dataset(
             trials, t, on, off = lit_twin(f, k, kind, arm, g_leak, bank=bank, rng=rng)
             for tr in trials:
                 rc = fp.corrected(tr["read"], tr["head"], fit["g"], float(tr["head"][0]))
-                qs.append(fp.trial_quantity(rc, t, on, off))
+                win = {}
+                if "wait" in arm:
+                    win = {
+                        "wait_s": arm["wait"],
+                        "read_from": arm["read"][0],
+                        "read_to": arm["read"][1],
+                    }
+                qs.append(fp.trial_quantity(rc, t, on, off, **win))
         sc = fp.fly_scores(fit, qs)
         flies.append(
             {"k_true": k, "k": fit["k"], "g": fit["g"], "sigma": fit["sigma"], "R": fit["R"]} | sc
@@ -311,8 +325,8 @@ def main(argv: list[str]) -> int:
             "a_lit": arm.get("a", A_LIT),
             "tau_s": TAU,
             "pull_per_s": PULL,
-            "wait_s": fp.WAIT_S,
-            "read_s": [fp.READ_FROM_S, fp.READ_TO_S],
+            "wait_s": arm.get("wait", fp.WAIT_S),
+            "read_s": list(arm.get("read", (fp.READ_FROM_S, fp.READ_TO_S))),
         },
         "null": name in NULLS,
         "summary": summary(results),
