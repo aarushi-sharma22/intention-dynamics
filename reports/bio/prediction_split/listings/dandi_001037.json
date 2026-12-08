@@ -1,0 +1,61 @@
+{
+ "dandiset": "001037",
+ "version": "0.260609.1402",
+ "fetched": "2026-12-08",
+ "source": "https://api.dandiarchive.org/api/dandisets/001037/versions/0.260609.1402/assets/",
+ "fields": "each asset's path and size",
+ "assets": [
+  {
+   "path": "sub-M168/sub-M168_ses-None.nwb",
+   "bytes": 2409344
+  },
+  {
+   "path": "sub-M174/sub-M174_ses-None.nwb",
+   "bytes": 2532888
+  },
+  {
+   "path": "sub-M179/sub-M179_ses-None.nwb",
+   "bytes": 3898072
+  },
+  {
+   "path": "sub-M18R/sub-M18R_ses-None.nwb",
+   "bytes": 4397840
+  },
+  {
+   "path": "sub-M30L/sub-M30L_ses-20230517_behavior.nwb",
+   "bytes": 4003816
+  },
+  {
+   "path": "sub-M35R/sub-M35R_ses-20230517_behavior.nwb",
+   "bytes": 2850304
+  },
+  {
+   "path": "sub-M36L/sub-M36L_ses-20230517_behavior.nwb",
+   "bytes": 9710432
+  },
+  {
+   "path": "sub-M37R/sub-M37R_ses-20230517_behavior.nwb",
+   "bytes": 7281272
+  },
+  {
+   "path": "sub-M38R/sub-M38R_ses-20230517_behavior.nwb",
+   "bytes": 7552472
+  },
+  {
+   "path": "sub-M70/sub-M70_ses-20230323_behavior.nwb",
+   "bytes": 4287928
+  },
+  {
+   "path": "sub-M70/sub-M70_ses-None_behavior.nwb",
+   "bytes": 2510852
+  },
+  {
+   "path": "sub-M79RL/sub-M79RL_ses-None.nwb",
+   "bytes": 3339504
+  },
+  {
+   "path": "sub-M99RL/sub-M99RL_ses-None.nwb",
+   "bytes": 3153752
+  }
+ ]
+}

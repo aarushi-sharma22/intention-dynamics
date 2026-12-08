@@ -1,0 +1,437 @@
+{
+ "dandiset": "001097",
+ "version": "0.260624.0330",
+ "fetched": "2026-12-08",
+ "source": "https://api.dandiarchive.org/api/dandisets/001097/versions/0.260624.0330/assets/",
+ "fields": "each asset's path and size",
+ "assets": [
+  {
+   "path": "sub-543_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 3427200
+  },
+  {
+   "path": "sub-543_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 1862768
+  },
+  {
+   "path": "sub-543_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 2069568
+  },
+  {
+   "path": "sub-m438_ses-OVX_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 1377344
+  },
+  {
+   "path": "sub-m438_ses-OVX_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 1656320
+  },
+  {
+   "path": "sub-m438_ses-OVX_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 1372176
+  },
+  {
+   "path": "sub-m438_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 2882122
+  },
+  {
+   "path": "sub-m438_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 2295122
+  },
+  {
+   "path": "sub-m438_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 2900922
+  },
+  {
+   "path": "sub-m438_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1383008
+  },
+  {
+   "path": "sub-m438_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 2833044
+  },
+  {
+   "path": "sub-m449_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1860339
+  },
+  {
+   "path": "sub-m540_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1828735
+  },
+  {
+   "path": "sub-m541/sub-m541_behavior.nwb",
+   "bytes": 9315160
+  },
+  {
+   "path": "sub-m541_ses-OVX_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 5179216
+  },
+  {
+   "path": "sub-m541_ses-OVX_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4806788
+  },
+  {
+   "path": "sub-m541_ses-OVX_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 4956400
+  },
+  {
+   "path": "sub-m541_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 7014576
+  },
+  {
+   "path": "sub-m541_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4863744
+  },
+  {
+   "path": "sub-m541_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 4872072
+  },
+  {
+   "path": "sub-m541_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 4966368
+  },
+  {
+   "path": "sub-m541_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 6879543
+  },
+  {
+   "path": "sub-m542/sub-m542_behavior.nwb",
+   "bytes": 6301280
+  },
+  {
+   "path": "sub-m542_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 3657677
+  },
+  {
+   "path": "sub-m542_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 3752629
+  },
+  {
+   "path": "sub-m542_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 3557445
+  },
+  {
+   "path": "sub-m542_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 5349860
+  },
+  {
+   "path": "sub-m543_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 4204052
+  },
+  {
+   "path": "sub-m546_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1502328
+  },
+  {
+   "path": "sub-m551_ses-OVX_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 3720889
+  },
+  {
+   "path": "sub-m551_ses-OVX_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 3822097
+  },
+  {
+   "path": "sub-m551_ses-OVX_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 6145949
+  },
+  {
+   "path": "sub-m551_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 8292507
+  },
+  {
+   "path": "sub-m551_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4750299
+  },
+  {
+   "path": "sub-m551_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 5283923
+  },
+  {
+   "path": "sub-m551_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 6163881
+  },
+  {
+   "path": "sub-m551_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 8209210
+  },
+  {
+   "path": "sub-m553_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 992704
+  },
+  {
+   "path": "sub-m610_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 5514588
+  },
+  {
+   "path": "sub-m610_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 2398872
+  },
+  {
+   "path": "sub-m610_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 2400776
+  },
+  {
+   "path": "sub-m764_ses-WT_3d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 5323698
+  },
+  {
+   "path": "sub-m764_ses-WT_3d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 3619978
+  },
+  {
+   "path": "sub-m764_ses-WT_3d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 6127834
+  },
+  {
+   "path": "sub-m764_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 5323698
+  },
+  {
+   "path": "sub-m764_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 5669980
+  },
+  {
+   "path": "sub-m774_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1391191
+  },
+  {
+   "path": "sub-m774_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 7079347
+  },
+  {
+   "path": "sub-m775_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 2233824
+  },
+  {
+   "path": "sub-m775_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 2332191
+  },
+  {
+   "path": "sub-m776_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 4157443
+  },
+  {
+   "path": "sub-m776_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 4141291
+  },
+  {
+   "path": "sub-m857_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 3035127
+  },
+  {
+   "path": "sub-m858_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 4429445
+  },
+  {
+   "path": "sub-m858_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 4989144
+  },
+  {
+   "path": "sub-m858_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 3115930
+  },
+  {
+   "path": "sub-m859_ses-ovx_primed_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 3360144
+  },
+  {
+   "path": "sub-m859_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 3120639
+  },
+  {
+   "path": "sub-m864_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 2541249
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 3846436
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4024280
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 3941092
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 3348476
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 3913180
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 3775948
+  },
+  {
+   "path": "sub-m918_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 4017080
+  },
+  {
+   "path": "sub-m918_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 4696407
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 4521091
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4468987
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 3935087
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 3444799
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 3980367
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 3713743
+  },
+  {
+   "path": "sub-m928_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 3899335
+  },
+  {
+   "path": "sub-m928_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 2310548
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 3697703
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 3959059
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 3640323
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 4032991
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 3907415
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 3992631
+  },
+  {
+   "path": "sub-m929_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 4278103
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 2032735
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 2033039
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 1808987
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 1958523
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 2051243
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 1996559
+  },
+  {
+   "path": "sub-m930_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 2263067
+  },
+  {
+   "path": "sub-m930_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 1950595
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 2546828
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 2854528
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 2577512
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 2785024
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 3162584
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 3252060
+  },
+  {
+   "path": "sub-m931_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 2890984
+  },
+  {
+   "path": "sub-m931_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 4006402
+  },
+  {
+   "path": "sub-m932_ses-wireless_opto_ecephys+behavior.nwb",
+   "bytes": 2759754
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d1_ecephys+behavior.nwb",
+   "bytes": 4746349
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d2_ecephys+behavior.nwb",
+   "bytes": 4688109
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d3_ecephys+behavior.nwb",
+   "bytes": 4996285
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d4_ecephys+behavior.nwb",
+   "bytes": 5457625
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d5_ecephys+behavior.nwb",
+   "bytes": 6451541
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d6_ecephys+behavior.nwb",
+   "bytes": 5790365
+  },
+  {
+   "path": "sub-m940_ses-WT_7d_mating_d7_ecephys+behavior.nwb",
+   "bytes": 5247081
+  },
+  {
+   "path": "sub-m940_ses-wt_proestrus_receptive_mating_ecephys+behavior.nwb",
+   "bytes": 5436383
+  }
+ ]
+}
