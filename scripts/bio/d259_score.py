@@ -13,6 +13,10 @@ control and the gate held, so each site and instructed side is read on its own, 
 interval holds the observed share and is narrower than both W and W', a miss otherwise, and not a
 prediction when its interval crosses the hill. Each site's pool is reported beside, not read.
 
+When this ran for D-264, ``score_held_out`` took no list and decoded every score-half row of
+each session, 12,943 rows of which the count tallied 2,707 (D-326). The call now passes the
+prediction's own trials, so that the lock decodes those rows alone.
+
 The score half is read once: the script refuses to run when its record exists. Writes
 reports/bio/d259/score.md and reports/bio/d259/runs/score.json.gz.
 
@@ -63,7 +67,8 @@ def score_one(job: dict[str, Any]) -> dict[str, Any]:
                 out[site][side][outcomes[trial][0]] += 1
         return out
 
-    return {"session": sid, "counts": heldout.score_held_out(map2024.DATASET, sid, count)}
+    counts = heldout.score_held_out(map2024.DATASET, sid, sorted(cells), count)
+    return {"session": sid, "counts": counts}
 
 
 def main() -> int:

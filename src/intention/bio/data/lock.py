@@ -5,7 +5,8 @@ The list file names every silenced trial of Inagaki 2019 and Li 2016, every tria
 each trial belongs to. ``read_session`` in ``intention.bio.data.format`` checks the list
 file's SHA-256 against the hash recorded in the preregistration on every read and returns
 every listed trial's outcome fields as ``locked``. ``listed_outcomes`` is the one function
-that returns real outcomes, those of the score half only, and only
+that returns real outcomes, those of a scoring protocol's declared trials in the score half
+only, selected before any outcome field is decoded (D-326), and only
 ``intention.bio.score.heldout`` imports it, which a test checks by reading every module.
 
 The v2 lock does the same for Chen 2021 (D-157, #157). Its list file names every silenced trial
@@ -167,34 +168,48 @@ def mask(session: Session) -> Session:
     return replace(session, trials=out)
 
 
-def listed_outcomes(dataset: str, session_id: str) -> dict[int, tuple[str, str]]:
-    """The one function that returns real outcomes: for each score-half trial of one
-    session, its ``outcome`` and ``lick_side_actual``. No fit-half trial's are returned. For
-    a dataset blinded at load they come from its verified raw file."""
+def listed_outcomes(
+    dataset: str, session_id: str, declared: Iterable[int]
+) -> dict[int, tuple[str, str]]:
+    """The one function that returns real outcomes: for each trial of ``declared``, a scoring
+    protocol's declared list for one session, its ``outcome`` and ``lick_side_actual``. The
+    rows are selected by that list before any outcome field is decoded, and only those rows
+    are decoded (D-326). Every declared trial must be in the session's score half, so no
+    fit-half trial's outcome is returned. For a dataset blinded at load the outcomes come from
+    its verified raw file, read at the declared rows alone. For the others the processed file
+    loads its trials table as one array, and the outcome fields are read at the declared rows
+    alone."""
     from intention.bio.data.format import _read_unmasked  # noqa: PLC0415
 
     halves = listed(dataset, session_id)
+    rows = sorted({int(t) for t in declared})
+    outside = [t for t in rows if halves.get(t) != "score"]
+    if outside:
+        raise LockError(
+            f"{dataset}/{session_id}: {len(outside)} declared trials are not in the score half,"
+            f" the first {outside[0]}"
+        )
+    if not rows:
+        return {}
     session = _read_unmasked(PROCESSED_ROOT / dataset / f"{session_id}.npz")
     if dataset in MAP_DATASETS:
         from intention.bio.data import map2024  # noqa: PLC0415
 
-        score = [t for t, h in halves.items() if h == "score"]
-        return map2024.unblinded_outcomes(session.sidecar.source_files[0].path, score)
+        return map2024.unblinded_outcomes(session.sidecar.source_files[0].path, rows)
     if dataset in BLINDED_AT_LOAD:
         # both loaders import format, which imports this module
         from intention.bio.data import chen2021, finkelstein2021  # noqa: PLC0415
 
-        score = [t for t, h in halves.items() if h == "score"]
         source = session.sidecar.source_files[0].path
         if dataset in FINKELSTEIN_DATASETS:
-            return finkelstein2021._unblinded_outcomes(source, score)
-        return chen2021._unblinded_outcomes(source, score)
-    out = {}
-    for row in session.trials:
-        trial = int(row["trial_id"])
-        if halves.get(trial) == "score":
-            out[trial] = (str(row["outcome"]), str(row["lick_side_actual"]))
-    return out
+            return finkelstein2021._unblinded_outcomes(source, rows)
+        return chen2021._unblinded_outcomes(source, rows)
+    trials = session.trials
+    index = {int(t): k for k, t in enumerate(trials["trial_id"].tolist())}
+    at = [index[t] for t in rows]
+    outcome = trials["outcome"][at]
+    actual = trials["lick_side_actual"][at]
+    return {t: (str(o), str(a)) for t, o, a in zip(rows, outcome, actual, strict=True)}
 
 
 def split(

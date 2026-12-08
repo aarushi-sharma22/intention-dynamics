@@ -1,0 +1,49 @@
+{
+ "dandiset": "001131",
+ "version": "0.260601.1203",
+ "fetched": "2026-12-08",
+ "source": "https://api.dandiarchive.org/api/dandisets/001131/versions/0.260601.1203/assets/",
+ "fields": "each asset's path and size",
+ "assets": [
+  {
+   "path": "sub-ctrlm482/sub-ctrlm482_ses-residentintruder_behavior.nwb",
+   "bytes": 10477818
+  },
+  {
+   "path": "sub-ctrlm508/sub-ctrlm508_ses-residentintruder_behavior.nwb",
+   "bytes": 38006168
+  },
+  {
+   "path": "sub-ctrlm510/sub-ctrlm510_ses-20230201_behavior.nwb",
+   "bytes": 11634020
+  },
+  {
+   "path": "sub-ctrlm511/sub-ctrlm511_ses-residentintruder_behavior.nwb",
+   "bytes": 12413180
+  },
+  {
+   "path": "sub-mutm440/sub-mutm440_ses-residentintruder_behavior.nwb",
+   "bytes": 2840352
+  },
+  {
+   "path": "sub-mutm441/sub-mutm441_ses-residentintruder_behavior.nwb",
+   "bytes": 4518704
+  },
+  {
+   "path": "sub-mutm488/sub-mutm488_ses-residentintruder_behavior.nwb",
+   "bytes": 4748404
+  },
+  {
+   "path": "sub-mutm497/sub-mutm497_ses-residentintruder_behavior.nwb",
+   "bytes": 9413140
+  },
+  {
+   "path": "sub-mutm500/sub-mutm500_ses-20221220_behavior.nwb",
+   "bytes": 12054340
+  },
+  {
+   "path": "sub-mutm501/sub-mutm501_ses-residentintruder_behavior.nwb",
+   "bytes": 9349342
+  }
+ ]
+}

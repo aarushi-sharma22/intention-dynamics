@@ -1,0 +1,10 @@
+list	dataset	animal	session	part	trial_id	site	exposure	note
+unseen-trials reserve	daie2021	st24	15	whole session			partly read	outcome counts in the scout's table, disclosed (D-321)
+unseen-trials reserve	daie2021	st42	57	whole session			partly read	outcome counts in the scout's table, disclosed (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094245_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094249_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094251_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094255_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094257_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094307_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)
+unseen-trials reserve	guo2017	anm00322807	sub-anm00322807_ses-20170627T094308_ecephys+ogen.nwb	whole session			clean	never opened beyond the electrode metadata (D-321)

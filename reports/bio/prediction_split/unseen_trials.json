@@ -1,0 +1,4034 @@
+{
+ "decisions": [
+  "D-319"
+ ],
+ "map2024": [
+  {
+   "session": "sub-440956_ses-20190207T120657",
+   "mouse": "440956",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 14,
+    "alm_right": 0,
+    "alm_both": 26
+   },
+   "fit_silenced": 38,
+   "undisturbed": {
+    "fit": 145,
+    "score": 145
+   }
+  },
+  {
+   "session": "sub-440956_ses-20190208T133600",
+   "mouse": "440956",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 0,
+    "alm_both": 42
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 177,
+    "score": 177
+   }
+  },
+  {
+   "session": "sub-440956_ses-20190209T150135",
+   "mouse": "440956",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 0,
+    "alm_both": 46
+   },
+   "fit_silenced": 65,
+   "undisturbed": {
+    "fit": 192,
+    "score": 194
+   }
+  },
+  {
+   "session": "sub-440956_ses-20190210T155629",
+   "mouse": "440956",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 28,
+    "alm_right": 0,
+    "alm_both": 58
+   },
+   "fit_silenced": 85,
+   "undisturbed": {
+    "fit": 205,
+    "score": 206
+   }
+  },
+  {
+   "session": "sub-440957_ses-20190211T143614",
+   "mouse": "440957",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 39,
+    "alm_both": 0
+   },
+   "fit_silenced": 38,
+   "undisturbed": {
+    "fit": 221,
+    "score": 222
+   }
+  },
+  {
+   "session": "sub-440957_ses-20190212T153751",
+   "mouse": "440957",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 45,
+    "alm_both": 0
+   },
+   "fit_silenced": 44,
+   "undisturbed": {
+    "fit": 221,
+    "score": 221
+   }
+  },
+  {
+   "session": "sub-440957_ses-20190213T145027",
+   "mouse": "440957",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 44,
+    "alm_both": 0
+   },
+   "fit_silenced": 44,
+   "undisturbed": {
+    "fit": 206,
+    "score": 207
+   }
+  },
+  {
+   "session": "sub-440957_ses-20190214T144611",
+   "mouse": "440957",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 35,
+    "alm_right": 0,
+    "alm_both": 52
+   },
+   "fit_silenced": 85,
+   "undisturbed": {
+    "fit": 244,
+    "score": 244
+   }
+  },
+  {
+   "session": "sub-440958_ses-20190213T115547",
+   "mouse": "440958",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 37,
+    "alm_both": 0
+   },
+   "fit_silenced": 37,
+   "undisturbed": {
+    "fit": 223,
+    "score": 224
+   }
+  },
+  {
+   "session": "sub-440958_ses-20190214T123412",
+   "mouse": "440958",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 41,
+    "alm_both": 0
+   },
+   "fit_silenced": 40,
+   "undisturbed": {
+    "fit": 219,
+    "score": 220
+   }
+  },
+  {
+   "session": "sub-440958_ses-20190215T141028",
+   "mouse": "440958",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 0,
+    "alm_both": 49
+   },
+   "fit_silenced": 63,
+   "undisturbed": {
+    "fit": 201,
+    "score": 201
+   }
+  },
+  {
+   "session": "sub-440958_ses-20190216T162508",
+   "mouse": "440958",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 0,
+    "alm_both": 51
+   },
+   "fit_silenced": 73,
+   "undisturbed": {
+    "fit": 236,
+    "score": 237
+   }
+  },
+  {
+   "session": "sub-440958_ses-20190217T154414",
+   "mouse": "440958",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 0,
+    "alm_both": 50
+   },
+   "fit_silenced": 72,
+   "undisturbed": {
+    "fit": 222,
+    "score": 223
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190219T121506",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 0,
+    "alm_both": 27
+   },
+   "fit_silenced": 45,
+   "undisturbed": {
+    "fit": 172,
+    "score": 173
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190220T134256",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 70,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 69,
+   "undisturbed": {
+    "fit": 192,
+    "score": 194
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190221T140717",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 43,
+    "alm_both": 0
+   },
+   "fit_silenced": 43,
+   "undisturbed": {
+    "fit": 217,
+    "score": 218
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190222T130111",
+   "mouse": "440959",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 285,
+    "score": 286
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190223T173853",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 13,
+    "alm_right": 0,
+    "alm_both": 35
+   },
+   "fit_silenced": 47,
+   "undisturbed": {
+    "fit": 176,
+    "score": 177
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190224T133648",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 0,
+    "alm_both": 39
+   },
+   "fit_silenced": 51,
+   "undisturbed": {
+    "fit": 169,
+    "score": 170
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190225T142613",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 0,
+    "alm_both": 36
+   },
+   "fit_silenced": 52,
+   "undisturbed": {
+    "fit": 187,
+    "score": 188
+   }
+  },
+  {
+   "session": "sub-440959_ses-20190226T140636",
+   "mouse": "440959",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 0,
+    "alm_both": 35
+   },
+   "fit_silenced": 51,
+   "undisturbed": {
+    "fit": 167,
+    "score": 168
+   }
+  },
+  {
+   "session": "sub-441666_ses-20190513T144253",
+   "mouse": "441666",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 25,
+    "alm_both": 15
+   },
+   "fit_silenced": 59,
+   "undisturbed": {
+    "fit": 206,
+    "score": 207
+   }
+  },
+  {
+   "session": "sub-441666_ses-20190514T154424",
+   "mouse": "441666",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 24,
+    "alm_both": 20
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 227,
+    "score": 227
+   }
+  },
+  {
+   "session": "sub-441666_ses-20190515T153723",
+   "mouse": "441666",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 22,
+    "alm_both": 21
+   },
+   "fit_silenced": 64,
+   "undisturbed": {
+    "fit": 236,
+    "score": 237
+   }
+  },
+  {
+   "session": "sub-441666_ses-20190516T152922",
+   "mouse": "441666",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 19,
+    "alm_both": 23
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 161,
+    "score": 162
+   }
+  },
+  {
+   "session": "sub-441666_ses-20190517T150543",
+   "mouse": "441666",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 34,
+    "alm_right": 24,
+    "alm_both": 30
+   },
+   "fit_silenced": 85,
+   "undisturbed": {
+    "fit": 255,
+    "score": 256
+   }
+  },
+  {
+   "session": "sub-442571_ses-20190227T134351",
+   "mouse": "442571",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 0,
+    "alm_both": 46
+   },
+   "fit_silenced": 68,
+   "undisturbed": {
+    "fit": 201,
+    "score": 202
+   }
+  },
+  {
+   "session": "sub-442571_ses-20190228T140832",
+   "mouse": "442571",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 0,
+    "alm_both": 41
+   },
+   "fit_silenced": 61,
+   "undisturbed": {
+    "fit": 168,
+    "score": 168
+   }
+  },
+  {
+   "session": "sub-442571_ses-20190301T140324",
+   "mouse": "442571",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 0,
+    "alm_both": 41
+   },
+   "fit_silenced": 58,
+   "undisturbed": {
+    "fit": 191,
+    "score": 192
+   }
+  },
+  {
+   "session": "sub-442571_ses-20190302T150148",
+   "mouse": "442571",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 0,
+    "alm_both": 40
+   },
+   "fit_silenced": 55,
+   "undisturbed": {
+    "fit": 194,
+    "score": 195
+   }
+  },
+  {
+   "session": "sub-442571_ses-20190303T144606",
+   "mouse": "442571",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 32,
+    "alm_right": 0,
+    "alm_both": 47
+   },
+   "fit_silenced": 77,
+   "undisturbed": {
+    "fit": 268,
+    "score": 268
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190530T173316",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 24,
+    "alm_both": 27
+   },
+   "fit_silenced": 74,
+   "undisturbed": {
+    "fit": 254,
+    "score": 256
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190531T161406",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 28,
+    "alm_right": 32,
+    "alm_both": 35
+   },
+   "fit_silenced": 93,
+   "undisturbed": {
+    "fit": 306,
+    "score": 306
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190601T175411",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 32,
+    "alm_right": 26,
+    "alm_both": 32
+   },
+   "fit_silenced": 87,
+   "undisturbed": {
+    "fit": 241,
+    "score": 242
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190602T155210",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 31,
+    "alm_right": 28,
+    "alm_both": 31
+   },
+   "fit_silenced": 87,
+   "undisturbed": {
+    "fit": 256,
+    "score": 257
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190603T160047",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 19,
+    "alm_both": 16
+   },
+   "fit_silenced": 50,
+   "undisturbed": {
+    "fit": 163,
+    "score": 163
+   }
+  },
+  {
+   "session": "sub-449141_ses-20190604T152447",
+   "mouse": "449141",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 27,
+    "alm_both": 25
+   },
+   "fit_silenced": 73,
+   "undisturbed": {
+    "fit": 256,
+    "score": 257
+   }
+  },
+  {
+   "session": "sub-455219_ses-20190805T152117",
+   "mouse": "455219",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 23,
+    "alm_both": 25
+   },
+   "fit_silenced": 66,
+   "undisturbed": {
+    "fit": 212,
+    "score": 214
+   }
+  },
+  {
+   "session": "sub-455219_ses-20190806T143015",
+   "mouse": "455219",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 24,
+    "alm_both": 22
+   },
+   "fit_silenced": 67,
+   "undisturbed": {
+    "fit": 237,
+    "score": 237
+   }
+  },
+  {
+   "session": "sub-455219_ses-20190807T134913",
+   "mouse": "455219",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 127,
+   "undisturbed": {
+    "fit": 503,
+    "score": 0
+   }
+  },
+  {
+   "session": "sub-455219_ses-20190808T140448",
+   "mouse": "455219",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 34,
+    "alm_both": 25
+   },
+   "fit_silenced": 82,
+   "undisturbed": {
+    "fit": 291,
+    "score": 291
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190729T145044",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 21,
+    "alm_both": 30
+   },
+   "fit_silenced": 71,
+   "undisturbed": {
+    "fit": 216,
+    "score": 218
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190730T154125",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 16,
+    "alm_both": 25
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 216,
+    "score": 218
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190731T151805",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 29,
+    "alm_both": 21
+   },
+   "fit_silenced": 66,
+   "undisturbed": {
+    "fit": 193,
+    "score": 195
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190801T135056",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 20,
+    "alm_both": 20
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 228,
+    "score": 229
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190803T150200",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 22,
+    "alm_both": 22
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 211,
+    "score": 212
+   }
+  },
+  {
+   "session": "sub-455220_ses-20190804T152922",
+   "mouse": "455220",
+   "protocol": "early light",
+   "opened": "fit half read D-205 to D-211",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 24,
+    "alm_both": 20
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 193,
+    "score": 194
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191119T115109",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 15,
+    "alm_both": 17
+   },
+   "fit_silenced": 45,
+   "undisturbed": {
+    "fit": 178,
+    "score": 178
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191119T130822",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 9,
+    "alm_right": 20,
+    "alm_both": 12
+   },
+   "fit_silenced": 39,
+   "undisturbed": {
+    "fit": 160,
+    "score": 160
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191120T115527",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 12,
+    "alm_right": 16,
+    "alm_both": 14
+   },
+   "fit_silenced": 37,
+   "undisturbed": {
+    "fit": 162,
+    "score": 163
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191120T130334",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 14,
+    "alm_right": 17,
+    "alm_both": 20
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 176,
+    "score": 178
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191121T113844",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 17,
+    "alm_both": 13
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 172,
+    "score": 174
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191121T124405",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 17,
+    "alm_both": 18
+   },
+   "fit_silenced": 51,
+   "undisturbed": {
+    "fit": 188,
+    "score": 189
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191122T134226",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 16,
+    "alm_both": 20
+   },
+   "fit_silenced": 50,
+   "undisturbed": {
+    "fit": 184,
+    "score": 185
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191122T144855",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 17,
+    "alm_both": 17
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 157,
+    "score": 159
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191123T135013",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 13,
+    "alm_right": 17,
+    "alm_both": 18
+   },
+   "fit_silenced": 43,
+   "undisturbed": {
+    "fit": 165,
+    "score": 165
+   }
+  },
+  {
+   "session": "sub-456772_ses-20191123T145127",
+   "mouse": "456772",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 21,
+    "alm_both": 26
+   },
+   "fit_silenced": 64,
+   "undisturbed": {
+    "fit": 235,
+    "score": 235
+   }
+  },
+  {
+   "session": "sub-456773_ses-20191002T143533",
+   "mouse": "456773",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 17,
+    "alm_both": 20
+   },
+   "fit_silenced": 51,
+   "undisturbed": {
+    "fit": 237,
+    "score": 239
+   }
+  },
+  {
+   "session": "sub-456773_ses-20191003T153548",
+   "mouse": "456773",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 15,
+    "alm_both": 14
+   },
+   "fit_silenced": 43,
+   "undisturbed": {
+    "fit": 208,
+    "score": 209
+   }
+  },
+  {
+   "session": "sub-456773_ses-20191004T143720",
+   "mouse": "456773",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 21,
+    "alm_both": 15
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 195,
+    "score": 195
+   }
+  },
+  {
+   "session": "sub-456773_ses-20191005T142316",
+   "mouse": "456773",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 23,
+    "alm_both": 34
+   },
+   "fit_silenced": 74,
+   "undisturbed": {
+    "fit": 273,
+    "score": 274
+   }
+  },
+  {
+   "session": "sub-456774_ses-20191021T142044",
+   "mouse": "456774",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 19,
+    "alm_both": 15
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 171,
+    "score": 173
+   }
+  },
+  {
+   "session": "sub-456774_ses-20191022T133136",
+   "mouse": "456774",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 14,
+    "alm_both": 21
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 228,
+    "score": 230
+   }
+  },
+  {
+   "session": "sub-456774_ses-20191023T142402",
+   "mouse": "456774",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 19,
+    "alm_both": 20
+   },
+   "fit_silenced": 61,
+   "undisturbed": {
+    "fit": 202,
+    "score": 204
+   }
+  },
+  {
+   "session": "sub-460432_ses-20191217T123303",
+   "mouse": "460432",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 16,
+    "alm_both": 13
+   },
+   "fit_silenced": 44,
+   "undisturbed": {
+    "fit": 180,
+    "score": 182
+   }
+  },
+  {
+   "session": "sub-460432_ses-20191218T111453",
+   "mouse": "460432",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 22,
+    "alm_both": 13
+   },
+   "fit_silenced": 52,
+   "undisturbed": {
+    "fit": 206,
+    "score": 207
+   }
+  },
+  {
+   "session": "sub-460432_ses-20191219T134919",
+   "mouse": "460432",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 18,
+    "alm_both": 17
+   },
+   "fit_silenced": 47,
+   "undisturbed": {
+    "fit": 176,
+    "score": 177
+   }
+  },
+  {
+   "session": "sub-460432_ses-20191220T140433",
+   "mouse": "460432",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 19,
+    "alm_both": 17
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 195,
+    "score": 196
+   }
+  },
+  {
+   "session": "sub-460434_ses-20191112T114755",
+   "mouse": "460434",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 12,
+    "alm_both": 14
+   },
+   "fit_silenced": 39,
+   "undisturbed": {
+    "fit": 198,
+    "score": 200
+   }
+  },
+  {
+   "session": "sub-460434_ses-20191113T135640",
+   "mouse": "460434",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 13,
+    "alm_right": 15,
+    "alm_both": 18
+   },
+   "fit_silenced": 42,
+   "undisturbed": {
+    "fit": 167,
+    "score": 168
+   }
+  },
+  {
+   "session": "sub-460434_ses-20191114T142520",
+   "mouse": "460434",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 16,
+    "alm_both": 22
+   },
+   "fit_silenced": 60,
+   "undisturbed": {
+    "fit": 190,
+    "score": 191
+   }
+  },
+  {
+   "session": "sub-460434_ses-20191115T135939",
+   "mouse": "460434",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 21,
+    "alm_both": 22
+   },
+   "fit_silenced": 60,
+   "undisturbed": {
+    "fit": 271,
+    "score": 272
+   }
+  },
+  {
+   "session": "sub-460436_ses-20200107T111633",
+   "mouse": "460436",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 18,
+    "alm_both": 20
+   },
+   "fit_silenced": 55,
+   "undisturbed": {
+    "fit": 212,
+    "score": 214
+   }
+  },
+  {
+   "session": "sub-460436_ses-20200108T105741",
+   "mouse": "460436",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 22,
+    "alm_both": 23
+   },
+   "fit_silenced": 67,
+   "undisturbed": {
+    "fit": 252,
+    "score": 253
+   }
+  },
+  {
+   "session": "sub-460436_ses-20200109T111437",
+   "mouse": "460436",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 21,
+    "alm_both": 16
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 207,
+    "score": 208
+   }
+  },
+  {
+   "session": "sub-460436_ses-20200110T142717",
+   "mouse": "460436",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 16,
+    "alm_both": 24
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 194,
+    "score": 194
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200921T162104",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 9,
+    "alm_right": 12,
+    "alm_both": 12
+   },
+   "fit_silenced": 31,
+   "undisturbed": {
+    "fit": 128,
+    "score": 128
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200922T135318",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 23,
+    "alm_both": 19
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 207,
+    "score": 208
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200923T151145",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 24,
+    "alm_both": 21
+   },
+   "fit_silenced": 59,
+   "undisturbed": {
+    "fit": 204,
+    "score": 205
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200924T134307",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 29,
+    "alm_right": 25,
+    "alm_both": 21
+   },
+   "fit_silenced": 72,
+   "undisturbed": {
+    "fit": 241,
+    "score": 241
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200925T153348",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 14,
+    "alm_both": 16
+   },
+   "fit_silenced": 43,
+   "undisturbed": {
+    "fit": 186,
+    "score": 187
+   }
+  },
+  {
+   "session": "sub-479121_ses-20200928T141416",
+   "mouse": "479121",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 21,
+    "alm_both": 17
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 214,
+    "score": 214
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201209T115448",
+   "mouse": "479149",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 290,
+    "score": 290
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201210T113111",
+   "mouse": "479149",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 15,
+    "alm_both": 26
+   },
+   "fit_silenced": 58,
+   "undisturbed": {
+    "fit": 260,
+    "score": 262
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201211T110651",
+   "mouse": "479149",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 204,
+    "score": 206
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201214T120340",
+   "mouse": "479149",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 224,
+    "score": 226
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201216T120333",
+   "mouse": "479149",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 3,
+    "alm_right": 4,
+    "alm_both": 3
+   },
+   "fit_silenced": 7,
+   "undisturbed": {
+    "fit": 123,
+    "score": 124
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201217T120512",
+   "mouse": "479149",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 25,
+    "alm_both": 0
+   },
+   "fit_silenced": 24,
+   "undisturbed": {
+    "fit": 195,
+    "score": 196
+   }
+  },
+  {
+   "session": "sub-479149_ses-20201218T113815",
+   "mouse": "479149",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 18,
+    "alm_both": 0
+   },
+   "fit_silenced": 18,
+   "undisturbed": {
+    "fit": 242,
+    "score": 242
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201224T122322",
+   "mouse": "480133",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 234,
+    "score": 236
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201225T114244",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 25,
+    "alm_both": 28
+   },
+   "fit_silenced": 69,
+   "undisturbed": {
+    "fit": 261,
+    "score": 262
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201226T121710",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 23,
+    "alm_both": 23
+   },
+   "fit_silenced": 67,
+   "undisturbed": {
+    "fit": 281,
+    "score": 281
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201229T125330",
+   "mouse": "480133",
+   "protocol": "none",
+   "opened": "no, trial labels and light events only, in the lock build",
+   "spikes_streamed": false,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 0,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 0,
+   "undisturbed": {
+    "fit": 264,
+    "score": 266
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201230T112558",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 25,
+    "alm_both": 24
+   },
+   "fit_silenced": 66,
+   "undisturbed": {
+    "fit": 201,
+    "score": 203
+   }
+  },
+  {
+   "session": "sub-480133_ses-20201231T114638",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 16,
+    "alm_both": 18
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 197,
+    "score": 198
+   }
+  },
+  {
+   "session": "sub-480133_ses-20210101T123136",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 17,
+    "alm_both": 17
+   },
+   "fit_silenced": 53,
+   "undisturbed": {
+    "fit": 195,
+    "score": 196
+   }
+  },
+  {
+   "session": "sub-480133_ses-20210103T133044",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 23,
+    "alm_both": 23
+   },
+   "fit_silenced": 64,
+   "undisturbed": {
+    "fit": 205,
+    "score": 206
+   }
+  },
+  {
+   "session": "sub-480133_ses-20210104T131503",
+   "mouse": "480133",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 23,
+    "alm_both": 21
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 245,
+    "score": 247
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210106T125834",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 14,
+    "alm_both": 17
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 230,
+    "score": 231
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210107T120825",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 18,
+    "alm_both": 20
+   },
+   "fit_silenced": 53,
+   "undisturbed": {
+    "fit": 194,
+    "score": 195
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210108T135220",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 17,
+    "alm_both": 17
+   },
+   "fit_silenced": 50,
+   "undisturbed": {
+    "fit": 208,
+    "score": 209
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210110T134005",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 24,
+    "alm_both": 26
+   },
+   "fit_silenced": 75,
+   "undisturbed": {
+    "fit": 283,
+    "score": 285
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210111T122809",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 17,
+    "alm_both": 17
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 220,
+    "score": 221
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210112T130202",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 27,
+    "alm_both": 22
+   },
+   "fit_silenced": 66,
+   "undisturbed": {
+    "fit": 243,
+    "score": 245
+   }
+  },
+  {
+   "session": "sub-480134_ses-20210113T125455",
+   "mouse": "480134",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 30,
+    "alm_right": 18,
+    "alm_both": 24
+   },
+   "fit_silenced": 69,
+   "undisturbed": {
+    "fit": 269,
+    "score": 270
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210225T155426",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 13,
+    "alm_right": 14,
+    "alm_both": 17
+   },
+   "fit_silenced": 41,
+   "undisturbed": {
+    "fit": 227,
+    "score": 228
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210226T161028",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 16,
+    "alm_both": 16
+   },
+   "fit_silenced": 43,
+   "undisturbed": {
+    "fit": 204,
+    "score": 206
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210227T131716",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 22,
+    "alm_both": 18
+   },
+   "fit_silenced": 61,
+   "undisturbed": {
+    "fit": 197,
+    "score": 198
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210301T144130",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 17,
+    "alm_both": 13
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 203,
+    "score": 203
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210302T140243",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 21,
+    "alm_both": 17
+   },
+   "fit_silenced": 52,
+   "undisturbed": {
+    "fit": 221,
+    "score": 222
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210303T161010",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 14,
+    "alm_both": 17
+   },
+   "fit_silenced": 47,
+   "undisturbed": {
+    "fit": 200,
+    "score": 201
+   }
+  },
+  {
+   "session": "sub-480135_ses-20210304T163309",
+   "mouse": "480135",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 38,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 38,
+   "undisturbed": {
+    "fit": 242,
+    "score": 242
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210218T122535",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 4,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 4,
+   "undisturbed": {
+    "fit": 161,
+    "score": 161
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210219T132453",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 30,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 28,
+   "undisturbed": {
+    "fit": 200,
+    "score": 202
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210220T124834",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 3,
+    "alm_right": 4,
+    "alm_both": 2
+   },
+   "fit_silenced": 9,
+   "undisturbed": {
+    "fit": 181,
+    "score": 182
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210221T130859",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 17,
+    "alm_both": 22
+   },
+   "fit_silenced": 59,
+   "undisturbed": {
+    "fit": 240,
+    "score": 240
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210222T130313",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 21,
+    "alm_both": 22
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 230,
+    "score": 231
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210223T135753",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 16,
+    "alm_both": 18
+   },
+   "fit_silenced": 56,
+   "undisturbed": {
+    "fit": 231,
+    "score": 232
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210224T133042",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 22,
+    "alm_both": 20
+   },
+   "fit_silenced": 59,
+   "undisturbed": {
+    "fit": 198,
+    "score": 199
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210225T115002",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 20,
+    "alm_both": 15
+   },
+   "fit_silenced": 52,
+   "undisturbed": {
+    "fit": 227,
+    "score": 227
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210226T133429",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 22,
+    "alm_right": 21,
+    "alm_both": 13
+   },
+   "fit_silenced": 51,
+   "undisturbed": {
+    "fit": 231,
+    "score": 232
+   }
+  },
+  {
+   "session": "sub-480927_ses-20210228T131818",
+   "mouse": "480927",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 21,
+    "alm_both": 20
+   },
+   "fit_silenced": 68,
+   "undisturbed": {
+    "fit": 257,
+    "score": 257
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210121T153333",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 21,
+    "alm_both": 16
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 204,
+    "score": 205
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210122T131850",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 16,
+    "alm_both": 19
+   },
+   "fit_silenced": 50,
+   "undisturbed": {
+    "fit": 261,
+    "score": 262
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210123T132015",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 22,
+    "alm_both": 19
+   },
+   "fit_silenced": 59,
+   "undisturbed": {
+    "fit": 239,
+    "score": 240
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210125T124258",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 21,
+    "alm_both": 20
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 237,
+    "score": 237
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210126T134951",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 14,
+    "alm_right": 19,
+    "alm_both": 25
+   },
+   "fit_silenced": 54,
+   "undisturbed": {
+    "fit": 214,
+    "score": 214
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210127T140737",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 22,
+    "alm_both": 21
+   },
+   "fit_silenced": 58,
+   "undisturbed": {
+    "fit": 191,
+    "score": 193
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210128T133949",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 48,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 261,
+    "score": 263
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210129T132207",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 22,
+    "alm_both": 22
+   },
+   "fit_silenced": 65,
+   "undisturbed": {
+    "fit": 282,
+    "score": 284
+   }
+  },
+  {
+   "session": "sub-480928_ses-20210130T135022",
+   "mouse": "480928",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 14,
+    "alm_both": 22
+   },
+   "fit_silenced": 55,
+   "undisturbed": {
+    "fit": 234,
+    "score": 235
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210318T171131",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 12,
+    "alm_right": 12,
+    "alm_both": 15
+   },
+   "fit_silenced": 37,
+   "undisturbed": {
+    "fit": 194,
+    "score": 195
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210319T144211",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 20,
+   "undisturbed": {
+    "fit": 279,
+    "score": 280
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210321T131204",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 9,
+    "alm_right": 6,
+    "alm_both": 9
+   },
+   "fit_silenced": 21,
+   "undisturbed": {
+    "fit": 227,
+    "score": 228
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210322T122309",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 10,
+    "alm_right": 10,
+    "alm_both": 9
+   },
+   "fit_silenced": 27,
+   "undisturbed": {
+    "fit": 257,
+    "score": 257
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210323T121231",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 12,
+    "alm_right": 14,
+    "alm_both": 13
+   },
+   "fit_silenced": 35,
+   "undisturbed": {
+    "fit": 197,
+    "score": 199
+   }
+  },
+  {
+   "session": "sub-484672_ses-20210324T143423",
+   "mouse": "484672",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 23,
+    "alm_right": 20,
+    "alm_both": 29
+   },
+   "fit_silenced": 71,
+   "undisturbed": {
+    "fit": 249,
+    "score": 250
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210427T145157",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 16,
+   "undisturbed": {
+    "fit": 204,
+    "score": 204
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210428T133442",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 22,
+    "alm_both": 21
+   },
+   "fit_silenced": 65,
+   "undisturbed": {
+    "fit": 212,
+    "score": 213
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210429T131158",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 23,
+    "alm_both": 12
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 215,
+    "score": 217
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210430T132651",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 18,
+   "undisturbed": {
+    "fit": 231,
+    "score": 232
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210504T121957",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 28,
+    "alm_both": 24
+   },
+   "fit_silenced": 74,
+   "undisturbed": {
+    "fit": 254,
+    "score": 255
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210505T131153",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 31,
+    "alm_right": 23,
+    "alm_both": 18
+   },
+   "fit_silenced": 71,
+   "undisturbed": {
+    "fit": 273,
+    "score": 274
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210506T134206",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 15,
+    "alm_both": 24
+   },
+   "fit_silenced": 63,
+   "undisturbed": {
+    "fit": 275,
+    "score": 276
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210507T135524",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 28,
+    "alm_both": 21
+   },
+   "fit_silenced": 67,
+   "undisturbed": {
+    "fit": 297,
+    "score": 297
+   }
+  },
+  {
+   "session": "sub-484673_ses-20210508T132858",
+   "mouse": "484673",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 30,
+    "alm_right": 27,
+    "alm_both": 21
+   },
+   "fit_silenced": 76,
+   "undisturbed": {
+    "fit": 253,
+    "score": 253
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210504T155124",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 19,
+    "alm_both": 26
+   },
+   "fit_silenced": 60,
+   "undisturbed": {
+    "fit": 248,
+    "score": 248
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210505T170309",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 27,
+    "alm_both": 24
+   },
+   "fit_silenced": 71,
+   "undisturbed": {
+    "fit": 256,
+    "score": 257
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210506T174036",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 25,
+    "alm_both": 19
+   },
+   "fit_silenced": 60,
+   "undisturbed": {
+    "fit": 210,
+    "score": 210
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210507T172825",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 21,
+    "alm_both": 21
+   },
+   "fit_silenced": 63,
+   "undisturbed": {
+    "fit": 200,
+    "score": 201
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210509T131820",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 15,
+    "alm_right": 22,
+    "alm_both": 10
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 208,
+    "score": 209
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210510T162815",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 13,
+    "alm_right": 11,
+    "alm_both": 16
+   },
+   "fit_silenced": 38,
+   "undisturbed": {
+    "fit": 170,
+    "score": 172
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210511T140555",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 19,
+    "alm_right": 14,
+    "alm_both": 17
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 201,
+    "score": 201
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210513T120445",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 20,
+    "alm_right": 17,
+    "alm_both": 13
+   },
+   "fit_silenced": 47,
+   "undisturbed": {
+    "fit": 231,
+    "score": 232
+   }
+  },
+  {
+   "session": "sub-484674_ses-20210514T111526",
+   "mouse": "484674",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 0,
+    "alm_both": 0
+   },
+   "fit_silenced": 27,
+   "undisturbed": {
+    "fit": 272,
+    "score": 274
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210318T122039",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 12,
+    "alm_right": 13,
+    "alm_both": 10
+   },
+   "fit_silenced": 32,
+   "undisturbed": {
+    "fit": 179,
+    "score": 179
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210319T121514",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 16,
+    "alm_both": 16
+   },
+   "fit_silenced": 46,
+   "undisturbed": {
+    "fit": 233,
+    "score": 234
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210320T130513",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 14,
+    "alm_right": 13,
+    "alm_both": 18
+   },
+   "fit_silenced": 41,
+   "undisturbed": {
+    "fit": 239,
+    "score": 240
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210322T164725",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 17,
+    "alm_both": 20
+   },
+   "fit_silenced": 53,
+   "undisturbed": {
+    "fit": 196,
+    "score": 197
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210323T164459",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 17,
+    "alm_both": 28
+   },
+   "fit_silenced": 68,
+   "undisturbed": {
+    "fit": 269,
+    "score": 271
+   }
+  },
+  {
+   "session": "sub-484675_ses-20210324T182545",
+   "mouse": "484675",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 17,
+    "alm_right": 12,
+    "alm_both": 16
+   },
+   "fit_silenced": 42,
+   "undisturbed": {
+    "fit": 209,
+    "score": 209
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210413T112028",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 18,
+    "alm_right": 17,
+    "alm_both": 21
+   },
+   "fit_silenced": 52,
+   "undisturbed": {
+    "fit": 220,
+    "score": 222
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210414T121243",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 17,
+    "alm_both": 23
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 250,
+    "score": 252
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210415T121842",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 22,
+    "alm_both": 16
+   },
+   "fit_silenced": 57,
+   "undisturbed": {
+    "fit": 216,
+    "score": 218
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210416T140326",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 25,
+    "alm_right": 20,
+    "alm_both": 23
+   },
+   "fit_silenced": 65,
+   "undisturbed": {
+    "fit": 273,
+    "score": 274
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210419T130102",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 18,
+    "alm_both": 26
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 236,
+    "score": 237
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210420T130906",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 19,
+    "alm_both": 13
+   },
+   "fit_silenced": 47,
+   "undisturbed": {
+    "fit": 219,
+    "score": 220
+   }
+  },
+  {
+   "session": "sub-484676_ses-20210421T141806",
+   "mouse": "484676",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 24,
+    "alm_right": 22,
+    "alm_both": 21
+   },
+   "fit_silenced": 62,
+   "undisturbed": {
+    "fit": 255,
+    "score": 256
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210413T150250",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 27,
+    "alm_right": 27,
+    "alm_both": 29
+   },
+   "fit_silenced": 81,
+   "undisturbed": {
+    "fit": 267,
+    "score": 269
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210414T153241",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 21,
+    "alm_both": 17
+   },
+   "fit_silenced": 56,
+   "undisturbed": {
+    "fit": 232,
+    "score": 233
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210415T161621",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 16,
+    "alm_right": 17,
+    "alm_both": 19
+   },
+   "fit_silenced": 48,
+   "undisturbed": {
+    "fit": 210,
+    "score": 210
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210418T132006",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": true,
+   "score_silenced": {
+    "alm_left": 26,
+    "alm_right": 24,
+    "alm_both": 26
+   },
+   "fit_silenced": 73,
+   "undisturbed": {
+    "fit": 285,
+    "score": 286
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210419T161140",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 21,
+    "alm_right": 14,
+    "alm_both": 17
+   },
+   "fit_silenced": 49,
+   "undisturbed": {
+    "fit": 189,
+    "score": 190
+   }
+  },
+  {
+   "session": "sub-484677_ses-20210420T170516",
+   "mouse": "484677",
+   "protocol": "late light",
+   "opened": "fit half read D-259",
+   "spikes_streamed": true,
+   "scored_d264": false,
+   "score_silenced": {
+    "alm_left": 30,
+    "alm_right": 20,
+    "alm_both": 19
+   },
+   "fit_silenced": 66,
+   "undisturbed": {
+    "fit": 257,
+    "score": 258
+   }
+  }
+ ],
+ "li2016": [
+  {
+   "session": "ANM255200_20140910",
+   "mouse": "ANM255200",
+   "type": "silencing on excluded codes only (E6, D-62)",
+   "score": 54,
+   "fit": 48,
+   "analysable_by_site": {
+    "left": "0 / 0",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140911",
+   "mouse": "ANM255200",
+   "type": "silencing on excluded codes only (E6, D-62)",
+   "score": 58,
+   "fit": 54,
+   "analysable_by_site": {
+    "left": "0 / 0",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140912",
+   "mouse": "ANM255200",
+   "type": "silencing on excluded codes only (E6, D-62)",
+   "score": 61,
+   "fit": 56,
+   "analysable_by_site": {
+    "left": "0 / 0",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140913",
+   "mouse": "ANM255200",
+   "type": "one-sided silencing",
+   "score": 80,
+   "fit": 77,
+   "analysable_by_site": {
+    "left": "157 / 153",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140914",
+   "mouse": "ANM255200",
+   "type": "one-sided silencing",
+   "score": 78,
+   "fit": 73,
+   "analysable_by_site": {
+    "left": "151 / 148",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140915",
+   "mouse": "ANM255200",
+   "type": "one-sided silencing",
+   "score": 53,
+   "fit": 47,
+   "analysable_by_site": {
+    "left": "100 / 97",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255200_20140916",
+   "mouse": "ANM255200",
+   "type": "one-sided silencing",
+   "score": 79,
+   "fit": 75,
+   "analysable_by_site": {
+    "left": "154 / 151",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255201_20141120",
+   "mouse": "ANM255201",
+   "type": "one-sided silencing",
+   "score": 73,
+   "fit": 67,
+   "analysable_by_site": {
+    "left": "140 / 129",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255201_20141121",
+   "mouse": "ANM255201",
+   "type": "one-sided and bilateral silencing",
+   "score": 48,
+   "fit": 44,
+   "analysable_by_site": {
+    "left": "38 / 37",
+    "right": "27 / 27",
+    "both": "27 / 27"
+   }
+  },
+  {
+   "session": "ANM255201_20141122",
+   "mouse": "ANM255201",
+   "type": "one-sided silencing",
+   "score": 69,
+   "fit": 67,
+   "analysable_by_site": {
+    "left": "136 / 132",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255201_20141123",
+   "mouse": "ANM255201",
+   "type": "one-sided and bilateral silencing",
+   "score": 42,
+   "fit": 38,
+   "analysable_by_site": {
+    "left": "21 / 21",
+    "right": "18 / 16",
+    "both": "41 / 39"
+   }
+  },
+  {
+   "session": "ANM255201_20141124",
+   "mouse": "ANM255201",
+   "type": "one-sided silencing",
+   "score": 61,
+   "fit": 58,
+   "analysable_by_site": {
+    "left": "119 / 110",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255201_20141125",
+   "mouse": "ANM255201",
+   "type": "one-sided silencing",
+   "score": 40,
+   "fit": 34,
+   "analysable_by_site": {
+    "left": "74 / 70",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255203_20141112",
+   "mouse": "ANM255203",
+   "type": "one-sided silencing",
+   "score": 34,
+   "fit": 31,
+   "analysable_by_site": {
+    "left": "65 / 53",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255203_20141113",
+   "mouse": "ANM255203",
+   "type": "one-sided silencing",
+   "score": 27,
+   "fit": 21,
+   "analysable_by_site": {
+    "left": "48 / 30",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255203_20141114",
+   "mouse": "ANM255203",
+   "type": "one-sided silencing",
+   "score": 61,
+   "fit": 57,
+   "analysable_by_site": {
+    "left": "118 / 102",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255203_20141115",
+   "mouse": "ANM255203",
+   "type": "one-sided silencing",
+   "score": 54,
+   "fit": 50,
+   "analysable_by_site": {
+    "left": "104 / 72",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM255203_20141116",
+   "mouse": "ANM255203",
+   "type": "one-sided silencing",
+   "score": 61,
+   "fit": 56,
+   "analysable_by_site": {
+    "left": "117 / 104",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM257636_20150330",
+   "mouse": "ANM257636",
+   "type": "one-sided and bilateral silencing",
+   "score": 47,
+   "fit": 42,
+   "analysable_by_site": {
+    "left": "29 / 24",
+    "right": "33 / 27",
+    "both": "27 / 21"
+   }
+  },
+  {
+   "session": "ANM257636_20150331",
+   "mouse": "ANM257636",
+   "type": "one-sided and bilateral silencing",
+   "score": 50,
+   "fit": 47,
+   "analysable_by_site": {
+    "left": "38 / 36",
+    "right": "31 / 31",
+    "both": "28 / 28"
+   }
+  },
+  {
+   "session": "ANM257636_20150401",
+   "mouse": "ANM257636",
+   "type": "one-sided and bilateral silencing",
+   "score": 43,
+   "fit": 39,
+   "analysable_by_site": {
+    "left": "29 / 27",
+    "right": "24 / 22",
+    "both": "29 / 27"
+   }
+  },
+  {
+   "session": "ANM257636_20150403",
+   "mouse": "ANM257636",
+   "type": "one-sided and bilateral silencing",
+   "score": 58,
+   "fit": 52,
+   "analysable_by_site": {
+    "left": "40 / 38",
+    "right": "28 / 28",
+    "both": "42 / 41"
+   }
+  },
+  {
+   "session": "ANM257636_20150404",
+   "mouse": "ANM257636",
+   "type": "one-sided and bilateral silencing",
+   "score": 56,
+   "fit": 49,
+   "analysable_by_site": {
+    "left": "41 / 38",
+    "right": "31 / 29",
+    "both": "33 / 30"
+   }
+  },
+  {
+   "session": "ANM257637_20141222",
+   "mouse": "ANM257637",
+   "type": "one-sided and bilateral silencing",
+   "score": 54,
+   "fit": 52,
+   "analysable_by_site": {
+    "left": "29 / 29",
+    "right": "40 / 38",
+    "both": "37 / 36"
+   }
+  },
+  {
+   "session": "ANM257637_20141223",
+   "mouse": "ANM257637",
+   "type": "one-sided and bilateral silencing",
+   "score": 39,
+   "fit": 36,
+   "analysable_by_site": {
+    "left": "20 / 18",
+    "right": "21 / 19",
+    "both": "34 / 32"
+   }
+  },
+  {
+   "session": "ANM257637_20141224",
+   "mouse": "ANM257637",
+   "type": "one-sided and bilateral silencing",
+   "score": 60,
+   "fit": 56,
+   "analysable_by_site": {
+    "left": "29 / 29",
+    "right": "20 / 19",
+    "both": "67 / 65"
+   }
+  },
+  {
+   "session": "ANM257772_20141120",
+   "mouse": "ANM257772",
+   "type": "one-sided silencing",
+   "score": 69,
+   "fit": 66,
+   "analysable_by_site": {
+    "left": "135 / 132",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM257772_20141121",
+   "mouse": "ANM257772",
+   "type": "one-sided and bilateral silencing",
+   "score": 71,
+   "fit": 69,
+   "analysable_by_site": {
+    "left": "42 / 42",
+    "right": "53 / 51",
+    "both": "45 / 43"
+   }
+  },
+  {
+   "session": "ANM257772_20141122",
+   "mouse": "ANM257772",
+   "type": "one-sided silencing",
+   "score": 70,
+   "fit": 68,
+   "analysable_by_site": {
+    "left": "138 / 125",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM257772_20141123",
+   "mouse": "ANM257772",
+   "type": "one-sided and bilateral silencing",
+   "score": 74,
+   "fit": 70,
+   "analysable_by_site": {
+    "left": "30 / 29",
+    "right": "44 / 44",
+    "both": "70 / 68"
+   }
+  },
+  {
+   "session": "ANM257772_20141124",
+   "mouse": "ANM257772",
+   "type": "one-sided silencing",
+   "score": 57,
+   "fit": 52,
+   "analysable_by_site": {
+    "left": "109 / 102",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM257772_20141125",
+   "mouse": "ANM257772",
+   "type": "one-sided silencing",
+   "score": 62,
+   "fit": 58,
+   "analysable_by_site": {
+    "left": "120 / 113",
+    "right": "0 / 0",
+    "both": "0 / 0"
+   }
+  },
+  {
+   "session": "ANM258250_20141201",
+   "mouse": "ANM258250",
+   "type": "one-sided and bilateral silencing",
+   "score": 61,
+   "fit": 59,
+   "analysable_by_site": {
+    "left": "39 / 38",
+    "right": "34 / 32",
+    "both": "47 / 42"
+   }
+  },
+  {
+   "session": "ANM258250_20141202",
+   "mouse": "ANM258250",
+   "type": "one-sided and bilateral silencing",
+   "score": 53,
+   "fit": 48,
+   "analysable_by_site": {
+    "left": "40 / 36",
+    "right": "37 / 33",
+    "both": "24 / 21"
+   }
+  },
+  {
+   "session": "ANM258250_20141203",
+   "mouse": "ANM258250",
+   "type": "one-sided and bilateral silencing",
+   "score": 56,
+   "fit": 54,
+   "analysable_by_site": {
+    "left": "31 / 30",
+    "right": "30 / 28",
+    "both": "49 / 45"
+   }
+  },
+  {
+   "session": "ANM258250_20141205",
+   "mouse": "ANM258250",
+   "type": "one-sided and bilateral silencing",
+   "score": 55,
+   "fit": 52,
+   "analysable_by_site": {
+    "left": "35 / 35",
+    "right": "31 / 31",
+    "both": "41 / 39"
+   }
+  },
+  {
+   "session": "ANM263808_20150121",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 56,
+   "fit": 54,
+   "analysable_by_site": {
+    "left": "24 / 18",
+    "right": "31 / 25",
+    "both": "55 / 45"
+   }
+  },
+  {
+   "session": "ANM263808_20150122",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 47,
+   "fit": 43,
+   "analysable_by_site": {
+    "left": "20 / 17",
+    "right": "22 / 19",
+    "both": "48 / 38"
+   }
+  },
+  {
+   "session": "ANM263808_20150123",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 65,
+   "fit": 60,
+   "analysable_by_site": {
+    "left": "33 / 31",
+    "right": "35 / 33",
+    "both": "57 / 52"
+   }
+  },
+  {
+   "session": "ANM263808_20150124",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 61,
+   "fit": 59,
+   "analysable_by_site": {
+    "left": "30 / 30",
+    "right": "33 / 32",
+    "both": "57 / 55"
+   }
+  },
+  {
+   "session": "ANM263808_20150125",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 50,
+   "fit": 45,
+   "analysable_by_site": {
+    "left": "24 / 24",
+    "right": "24 / 23",
+    "both": "47 / 45"
+   }
+  },
+  {
+   "session": "ANM263808_20150126",
+   "mouse": "ANM263808",
+   "type": "one-sided and bilateral silencing",
+   "score": 55,
+   "fit": 50,
+   "analysable_by_site": {
+    "left": "29 / 28",
+    "right": "24 / 22",
+    "both": "52 / 47"
+   }
+  },
+  {
+   "session": "ANM263810_20150121",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 68,
+   "fit": 65,
+   "analysable_by_site": {
+    "left": "38 / 35",
+    "right": "27 / 26",
+    "both": "68 / 64"
+   }
+  },
+  {
+   "session": "ANM263810_20150122",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 61,
+   "fit": 57,
+   "analysable_by_site": {
+    "left": "26 / 24",
+    "right": "31 / 30",
+    "both": "61 / 59"
+   }
+  },
+  {
+   "session": "ANM263810_20150123",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 41,
+   "fit": 36,
+   "analysable_by_site": {
+    "left": "21 / 21",
+    "right": "17 / 16",
+    "both": "39 / 39"
+   }
+  },
+  {
+   "session": "ANM263810_20150124",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 70,
+   "fit": 62,
+   "analysable_by_site": {
+    "left": "35 / 34",
+    "right": "41 / 40",
+    "both": "56 / 55"
+   }
+  },
+  {
+   "session": "ANM263810_20150125",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 68,
+   "fit": 65,
+   "analysable_by_site": {
+    "left": "26 / 26",
+    "right": "41 / 40",
+    "both": "66 / 66"
+   }
+  },
+  {
+   "session": "ANM263810_20150126",
+   "mouse": "ANM263810",
+   "type": "one-sided and bilateral silencing",
+   "score": 54,
+   "fit": 47,
+   "analysable_by_site": {
+    "left": "23 / 22",
+    "right": "24 / 23",
+    "both": "54 / 51"
+   }
+  },
+  {
+   "session": "ANM264411_20141222",
+   "mouse": "ANM264411",
+   "type": "one-sided and bilateral silencing",
+   "score": 66,
+   "fit": 61,
+   "analysable_by_site": {
+    "left": "37 / 37",
+    "right": "30 / 29",
+    "both": "60 / 57"
+   }
+  },
+  {
+   "session": "ANM264411_20141223",
+   "mouse": "ANM264411",
+   "type": "one-sided and bilateral silencing",
+   "score": 48,
+   "fit": 43,
+   "analysable_by_site": {
+    "left": "25 / 23",
+    "right": "11 / 10",
+    "both": "55 / 48"
+   }
+  },
+  {
+   "session": "ANM264411_20141224",
+   "mouse": "ANM264411",
+   "type": "one-sided and bilateral silencing",
+   "score": 77,
+   "fit": 73,
+   "analysable_by_site": {
+    "left": "44 / 44",
+    "right": "32 / 29",
+    "both": "74 / 70"
+   }
+  },
+  {
+   "session": "ANM270337_20150303",
+   "mouse": "ANM270337",
+   "type": "one-sided and bilateral silencing",
+   "score": 73,
+   "fit": 70,
+   "analysable_by_site": {
+    "left": "31 / 30",
+    "right": "45 / 43",
+    "both": "67 / 67"
+   }
+  },
+  {
+   "session": "ANM270337_20150304",
+   "mouse": "ANM270337",
+   "type": "one-sided and bilateral silencing",
+   "score": 54,
+   "fit": 52,
+   "analysable_by_site": {
+    "left": "28 / 28",
+    "right": "24 / 22",
+    "both": "54 / 52"
+   }
+  },
+  {
+   "session": "ANM270337_20150306",
+   "mouse": "ANM270337",
+   "type": "one-sided and bilateral silencing",
+   "score": 70,
+   "fit": 64,
+   "analysable_by_site": {
+    "left": "38 / 34",
+    "right": "46 / 45",
+    "both": "50 / 48"
+   }
+  },
+  {
+   "session": "ANM273657_20150321",
+   "mouse": "ANM273657",
+   "type": "one-sided and bilateral silencing",
+   "score": 66,
+   "fit": 62,
+   "analysable_by_site": {
+    "left": "41 / 38",
+    "right": "42 / 38",
+    "both": "45 / 43"
+   }
+  },
+  {
+   "session": "ANM273657_20150322",
+   "mouse": "ANM273657",
+   "type": "one-sided and bilateral silencing",
+   "score": 65,
+   "fit": 61,
+   "analysable_by_site": {
+    "left": "49 / 45",
+    "right": "31 / 29",
+    "both": "46 / 45"
+   }
+  },
+  {
+   "session": "ANM273657_20150323",
+   "mouse": "ANM273657",
+   "type": "one-sided and bilateral silencing",
+   "score": 50,
+   "fit": 47,
+   "analysable_by_site": {
+    "left": "34 / 33",
+    "right": "24 / 24",
+    "both": "39 / 38"
+   }
+  },
+  {
+   "session": "ANM273657_20150325",
+   "mouse": "ANM273657",
+   "type": "one-sided and bilateral silencing",
+   "score": 59,
+   "fit": 53,
+   "analysable_by_site": {
+    "left": "35 / 33",
+    "right": "29 / 24",
+    "both": "48 / 43"
+   }
+  }
+ ],
+ "other": [
+  {
+   "dataset": "Daie 2021",
+   "usable": true,
+   "animal": "st24",
+   "session": "15",
+   "type": "targeted photostimulation before the delay",
+   "area": "",
+   "behaviour": "read",
+   "exposure": "partly read",
+   "support": {
+    "P1": "share only",
+    "P2": "yes"
+   },
+   "note": "left out by D-265's spec, outcome counts in the scout's table"
+  },
+  {
+   "dataset": "Daie 2021",
+   "usable": true,
+   "animal": "st42",
+   "session": "57",
+   "type": "no photostimulation run",
+   "area": "",
+   "behaviour": "read",
+   "exposure": "partly read",
+   "support": {
+    "P1": "share only",
+    "P2": "yes"
+   },
+   "note": "left out by D-265's spec, outcome counts in the scout's table"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094245_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094249_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094251_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094255_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094257_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094307_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Guo 2017",
+   "usable": true,
+   "animal": "anm00322807",
+   "session": "sub-anm00322807_ses-20170627T094308_ecephys+ogen.nwb",
+   "type": "extracellular with light, thalamic silencing by genotype, VGAT-ChR2-EYFP",
+   "area": "ALM",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "share only",
+    "P2": "moves only"
+   },
+   "note": "electrode metadata only, by range requests (S5, then D-319), no signal"
+  },
+  {
+   "dataset": "Even-Chen 2019, DANDI 000121",
+   "usable": true,
+   "animal": "JenkinsC",
+   "session": "sub-JenkinsC_ses-20151001T150307_behavior+ecephys.nwb",
+   "type": "not named in the listing",
+   "area": "",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "no",
+    "P2": "no"
+   },
+   "note": ""
+  },
+  {
+   "dataset": "Even-Chen 2019, DANDI 000121",
+   "usable": true,
+   "animal": "JenkinsC",
+   "session": "sub-JenkinsC_ses-20151002T143706_behavior+ecephys.nwb",
+   "type": "not named in the listing",
+   "area": "",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "no",
+    "P2": "no"
+   },
+   "note": ""
+  },
+  {
+   "dataset": "Even-Chen 2019, DANDI 000121",
+   "usable": true,
+   "animal": "JenkinsC",
+   "session": "sub-JenkinsC_ses-20160127T110630_behavior+ecephys.nwb",
+   "type": "not named in the listing",
+   "area": "",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "no",
+    "P2": "no"
+   },
+   "note": ""
+  },
+  {
+   "dataset": "Even-Chen 2019, DANDI 000121",
+   "usable": true,
+   "animal": "JenkinsC",
+   "session": "sub-JenkinsC_ses-20160128T160749_behavior+ecephys.nwb",
+   "type": "not named in the listing",
+   "area": "",
+   "behaviour": "unread",
+   "exposure": "clean",
+   "support": {
+    "P1": "no",
+    "P2": "no"
+   },
+   "note": ""
+  }
+ ]
+}

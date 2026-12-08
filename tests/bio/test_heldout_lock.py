@@ -19,6 +19,8 @@ from intention.bio.score import heldout
 
 REPO = Path(__file__).resolve().parents[2]
 HALVES = {3: "fit", 4: "score", 5: "score"}  # the fixture session's perturbed trials
+SCORE = sorted(t for t, h in HALVES.items() if h == "score")
+DECLARED = [5]  # a scoring protocol's declared list, smaller than the score half
 V2_RECORD = (
     "| D-157 | 2026-10-24 | The fixture's lock. Its SHA-256 is `{}`. | Aarushi | fixture |\n"
 )
@@ -88,7 +90,7 @@ def test_listed_outcomes_are_refused(locked: Path, columns: dict[str, Any]) -> N
 def test_the_scoring_function_receives_the_score_half(
     locked: Path, columns: dict[str, Any]
 ) -> None:
-    received = heldout.score_held_out("synthetic", "s1", lambda outcomes: outcomes)
+    received = heldout.score_held_out("synthetic", "s1", SCORE, lambda outcomes: outcomes)
     stored = columns["trials"]
     want = {
         trial: (stored["outcome"][i], stored["lick_side_actual"][i])
@@ -97,6 +99,76 @@ def test_the_scoring_function_receives_the_score_half(
     }
     assert received == want
     assert not set(received) & {t for t, h in HALVES.items() if h == "fit"}
+
+
+def test_scoring_decodes_the_declared_rows_alone(
+    locked: Path, columns: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D-326: rows are selected by the declared list before any outcome field is decoded. The
+    decoders are replaced by recorders, and the test fails if any of them is asked for a row
+    outside the declared list, or if a row outside it comes back."""
+    from intention.bio.data import map2024  # noqa: PLC0415
+
+    stored = columns["trials"]
+    received = heldout.score_held_out("synthetic", "s1", DECLARED, lambda outcomes: outcomes)
+    want = {
+        trial: (stored["outcome"][i], stored["lick_side_actual"][i])
+        for i, trial in enumerate(stored["trial_id"])
+        if trial in DECLARED
+    }
+    assert received == want, "the processed table's outcomes were read beyond the declared rows"
+
+    asked: list[tuple[str, list[int]]] = []
+
+    def recorder(path: str, rows: list[int]) -> dict[int, tuple[str, str]]:
+        asked.append((path, sorted(rows)))
+        return {t: ("correct", "left") for t in rows}
+
+    monkeypatch.setattr(lock, "MAP_DATASETS", ("synthetic",))
+    monkeypatch.setattr(lock, "listed", lambda dataset, session_id: HALVES)
+    monkeypatch.setattr(map2024, "unblinded_outcomes", recorder)
+    received = heldout.score_held_out("synthetic", "s1", DECLARED, lambda outcomes: outcomes)
+    assert asked == [("synthetic/s1.mat", DECLARED)], "a row outside the declared list was decoded"
+    assert sorted(received) == DECLARED
+
+
+def test_a_declared_trial_outside_the_score_half_is_refused(locked: Path) -> None:
+    decoded = []
+    for declared in ([3], [4, 3], [99]):
+        with pytest.raises(lock.LockError):
+            heldout.score_held_out("synthetic", "s1", declared, decoded.append)
+    assert decoded == []
+    assert heldout.score_held_out("synthetic", "s1", [], lambda outcomes: outcomes) == {}
+
+
+def _calls(tree: ast.AST, name: str) -> list[ast.Call]:
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            f = node.func
+            called = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+            if called == name:
+                found.append(node)
+    return found
+
+
+def test_every_scoring_call_passes_a_declared_list() -> None:
+    """D-326, read from the code: every call of ``score_held_out`` in the package and the
+    scripts passes its declared list, the third argument, and ``listed_outcomes`` is called
+    with one too."""
+    arity = {"score_held_out": 4, "listed_outcomes": 3}
+    paths = sorted((REPO / "src").rglob("*.py")) + sorted((REPO / "scripts").rglob("*.py"))
+    seen = 0
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for name, n in arity.items():
+            for call in _calls(tree, name):
+                seen += 1
+                given = len(call.args) + len(call.keywords)
+                named = {k.arg for k in call.keywords}
+                where = f"{path.relative_to(REPO)}:{call.lineno}"
+                assert given == n or "declared" in named, f"{where}: {name} without a declared list"
+    assert seen >= 3
 
 
 def test_a_changed_list_is_refused(locked: Path) -> None:
@@ -124,7 +196,7 @@ def test_v2_listed_outcomes_are_refused(locked_v2: Path, columns: dict[str, Any]
 def test_v2_the_scoring_function_receives_the_score_half(
     locked_v2: Path, columns: dict[str, Any]
 ) -> None:
-    received = heldout.score_held_out("synthetic", "s1", lambda outcomes: outcomes)
+    received = heldout.score_held_out("synthetic", "s1", SCORE, lambda outcomes: outcomes)
     stored = columns["trials"]
     want = {
         trial: (stored["outcome"][i], stored["lick_side_actual"][i])
@@ -151,10 +223,13 @@ def test_a_dataset_blinded_at_load_reads_the_score_half_from_its_raw_file(
 
     monkeypatch.setattr(lock, "BLINDED_AT_LOAD", ("synthetic",))
     monkeypatch.setattr(chen2021, "_unblinded_outcomes", raw)
-    received = heldout.score_held_out("synthetic", "s1", lambda outcomes: outcomes)
-    score = sorted(t for t, h in HALVES.items() if h == "score")
-    assert calls == [("synthetic/s1.mat", score)]
-    assert sorted(received) == score
+    received = heldout.score_held_out("synthetic", "s1", SCORE, lambda outcomes: outcomes)
+    assert calls == [("synthetic/s1.mat", SCORE)]
+    assert sorted(received) == SCORE
+    calls.clear()
+    received = heldout.score_held_out("synthetic", "s1", DECLARED, lambda outcomes: outcomes)
+    assert calls == [("synthetic/s1.mat", DECLARED)], "a row outside the declared list was decoded"
+    assert sorted(received) == DECLARED
 
 
 def test_the_v2_list_file_hash_matches_d157() -> None:
@@ -267,10 +342,13 @@ def test_finkelstein_reads_the_score_half_from_its_raw_file(
     monkeypatch.setattr(lock, "BLINDED_AT_LOAD", ("synthetic",))
     monkeypatch.setattr(finkelstein2021, "_unblinded_outcomes", raw)
     monkeypatch.setattr(chen2021, "_unblinded_outcomes", refused)
-    received = heldout.score_held_out("synthetic", "s1", lambda outcomes: outcomes)
-    score = sorted(t for t, h in HALVES.items() if h == "score")
-    assert calls == [("synthetic/s1.mat", score)]
-    assert sorted(received) == score
+    received = heldout.score_held_out("synthetic", "s1", SCORE, lambda outcomes: outcomes)
+    assert calls == [("synthetic/s1.mat", SCORE)]
+    assert sorted(received) == SCORE
+    calls.clear()
+    received = heldout.score_held_out("synthetic", "s1", DECLARED, lambda outcomes: outcomes)
+    assert calls == [("synthetic/s1.mat", DECLARED)], "a row outside the declared list was decoded"
+    assert sorted(received) == DECLARED
 
 
 def _stub(session_id: str, area: str, kinds: list[tuple[int, str, str, bool]]) -> Any:
