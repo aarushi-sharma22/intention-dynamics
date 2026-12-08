@@ -1,0 +1,179 @@
+"""The fly prediction's code, scripts/bio/fly_prediction.py and fly_prediction_run.py, on twins and
+on the engine: the fit gives back a planted k, the prediction's mean is the engine's own return,
+the test's p is exact, the quantity's sign is right, and no lit trial is read before the freeze or
+computed on at the fit stage (D-326)."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import math
+import sys
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+from intention.bio.data.registry import REPO_ROOT
+from intention.bio.engine.fly import FlyTrial, Light, run_fly
+from intention.bio.engine.ring import wrap
+
+SCRIPTS = REPO_ROOT / "scripts" / "bio"
+
+
+def load(name: str) -> ModuleType:
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def fp() -> ModuleType:
+    return load("fly_prediction")
+
+
+@pytest.fixture(scope="module")
+def tw() -> ModuleType:
+    return load("fly_prediction_twins")
+
+
+@pytest.fixture(scope="module")
+def run() -> ModuleType:
+    return load("fly_prediction_run")
+
+
+def test_engine_var_is_stationary_far_from_the_start(fp: ModuleType) -> None:
+    k, s, r, tau = 0.16, 12.0, 40.0, 2.0
+    far = fp.engine_var(k, s, r, tau, np.array([500.0]))
+    assert far == pytest.approx(s**2 * (1 - math.exp(-k * tau)) / k + 2 * r, rel=1e-9)
+    assert fp.engine_var(0.0, s, r, tau, np.array([3.0])) == pytest.approx(s**2 * tau + 2 * r)
+
+
+def test_fit_gives_back_a_planted_k(fp: ModuleType, tw: ModuleType) -> None:
+    f = {"sigma": 12.0, "R": 40.0, "unreadable": 0.5}
+    held, free = [], []
+    for i in range(12):
+        rng = np.random.default_rng([7, i])
+        held.append(fp.fit_fly([tw.dark_twin(f, 0.1559, 0.0, None, rng) for _ in range(2)], tw.DT))
+        free.append(fp.fit_fly([tw.dark_twin(f, 0.0, 0.0, None, rng) for _ in range(2)], tw.DT))
+    assert 0.08 < float(np.median([x["k"] for x in held])) < 0.3
+    assert float(np.median([x["k"] for x in free])) < 0.05
+    assert float(np.median([x["sigma"] for x in held])) == pytest.approx(12.0, rel=0.2)
+
+
+def test_gain_fit_gives_back_a_planted_gain(fp: ModuleType) -> None:
+    rng = np.random.default_rng(3)
+    h = np.cumsum(rng.normal(0, 5, 2000))
+    b = np.cumsum(rng.normal(0, 3, 2000)) + 0.7 * h
+    assert fp.gain_fit([np.asarray(wrap(b))], [h])["g"] == pytest.approx(0.7, abs=0.05)
+
+
+def test_prediction_mean_is_the_engines_return(fp: ModuleType) -> None:
+    on, off = 1.8, 3.6
+    spec = FlyTrial(
+        "kim2017_two_site_power",
+        9.0,
+        scene=False,
+        lights=(Light("compass", 90.0, on, off, "90-135.8-and-above"),),
+    )
+    o = run_fly(spec, 3000, seed=11)
+    t = o.times
+    land = (t >= off + fp.WAIT_S) & (t < off + fp.WAIT_S + fp.LAND_S)
+    late = (t >= off + fp.READ_FROM_S) & (t < off + fp.READ_TO_S)
+    c = o.anchor[:, land].mean(axis=1)
+    d0 = np.asarray(wrap(o.compass[:, land].mean(axis=1) - c))
+    p = np.asarray(wrap(o.compass[:, late].mean(axis=1) - c))
+    ok = (np.abs(d0) >= fp.PUSH_MIN) & (np.abs(d0) <= fp.PUSH_MAX)
+    measured = float(np.mean(((d0 - p) * np.sign(d0))[ok] / np.abs(d0[ok])))
+    t_gap = (fp.READ_FROM_S + fp.READ_TO_S) / 2 - (fp.WAIT_S + fp.LAND_S / 2)
+    assert measured == pytest.approx(1 - math.exp(-fp.ROW_K * t_gap), abs=0.03)
+
+
+def test_sign_flip_p_is_exact(fp: ModuleType) -> None:
+    assert fp.sign_flip_p([1.0, 1.0, 1.0]) == pytest.approx(1 / 8)
+    assert fp.sign_flip_p([2.0, 1.0, 1.0, 1.0]) == pytest.approx(1 / 16)
+
+
+def test_quantity_is_signed_toward_c(fp: ModuleType) -> None:
+    t = (np.arange(71) + 0.5) * 0.126
+    on, off = 1.8, 3.6
+    for side in (1.0, -1.0):
+        read = np.where(t < on, 0.0, side * 60.0)
+        read = np.where(t >= off + fp.READ_FROM_S, side * 40.0, read)
+        q = fp.trial_quantity(read, t, on, off)
+        assert q["d0"] == pytest.approx(side * 60.0)
+        assert q["y"] == pytest.approx(20.0)
+        assert q["admitted"]
+
+
+class Refuses:
+    """A trial whose signal may not be touched."""
+
+    def __init__(self, duration: float, enabled: int) -> None:
+        self.duration = np.array([duration])
+        self.TP_info = SimpleNamespace(enablePowerBox=np.array([enabled]))
+
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(name)
+        raise AssertionError(f"read {name} of a trial the stage may not read")
+
+
+def test_fit_stage_computes_on_the_dark_trial_only(fp: ModuleType, run: ModuleType) -> None:
+    recs = [Refuses(9.0, 1) for _ in range(60)]
+    recs.insert(0, Refuses(90.0, 0))
+    dark = [i for i, t in enumerate(recs) if fp.is_dark(t)]
+    assert dark == [0]
+    sess = fp.Session("s", recs, 0)
+    rng = np.random.default_rng(0)
+    seen = []
+
+    def volumes(t: Any) -> dict[str, Any]:
+        seen.append(t)
+        img = np.abs(rng.normal(1, 0.3, (708, 16)))
+        img[:, 3] += 2
+        return {
+            "img": img,
+            "t": (np.arange(708) + 0.5) * 0.126,
+            "head": np.zeros(708),
+            "lr": rng.normal(0, 1, 708),
+            "bar": np.zeros(708, dtype=bool),
+            "flying_d273": np.ones(708, dtype=bool),
+            "flying_authors": np.ones(708, dtype=bool),
+        }
+
+    run.dark_of(sess, volumes)
+    assert seen == [recs[0]]
+
+
+def test_lit_trials_refused_before_the_freeze(fp: ModuleType, tmp_path: Path) -> None:
+    rec = tmp_path / "fit.json.gz"
+    rec.write_bytes(b"fit")
+    sess = fp.Session("s", np.array(["dark", "lit1", "lit2"], dtype=object), 0)
+
+    def none() -> str:
+        raise PermissionError("no committed freeze file")
+
+    with pytest.raises(PermissionError):
+        fp.lit_trials(sess, rec, frozen=none)
+    with pytest.raises(PermissionError):
+        fp.lit_trials(sess, rec, frozen=lambda: "0" * 64)
+    good = hashlib.sha256(b"fit").hexdigest()
+    assert [t for _, t in fp.lit_trials(sess, rec, frozen=lambda: good)] == ["lit1", "lit2"]
+
+
+def test_failed_push_reads_back_at_c_after_the_wait(fp: ModuleType, tw: ModuleType) -> None:
+    f = {"sigma": 0.0, "R": 1.0, "unreadable": 0.0}
+    rng = np.random.default_rng(5)
+    trials, t, on, off = tw.lit_twin(f, 0.0, "early", tw.ARMS["failed_a2"], 0.0, bank=None, rng=rng)
+    qs = [fp.trial_quantity(tr["read"], t, on, off) for tr in trials]
+    during = [float(np.nanmean(np.abs(tr["read"][(t >= on) & (t < off)]))) for tr in trials[:30]]
+    assert np.median(during) > 30.0
+    assert max(abs(q["d0"]) for q in qs) < 10.0
