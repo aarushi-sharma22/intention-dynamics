@@ -11,7 +11,9 @@ null's false alarm judged by D-298.
 The twin. Each recording is the order parameter x, the left minus right mean activity scaled so
 that the two held states sit at plus and minus 1, moving in a fixed double well
 V(x) = (kappa / 8)(x^2 - 1)^2 with noise sigma, dx = -V'(x) dt + sigma dW, and read once a volume
-with read error from its recorded neurons. Planted, each recording's switch rate comes from its
+with read error from its recorded neurons. Each Euler step's drift d is tamed to d / (1 + |d|),
+in the bank and the twins alike, so that no walker diverges at the top of the noise range, where
+an untamed step did on the first run. Planted, each recording's switch rate comes from its
 own sigma: its rate is drawn as below and its sigma is the one at which the well gives that rate,
 from a bank simulated in the same well. The read takes the states by hysteresis at plus and minus
 0.5, counts switches over the recording, and reads the spread within states, frames within two
@@ -229,7 +231,8 @@ def simulate(
     acc = {k: np.zeros((2, w)) for k in ("n", "s", "ss")}
     for f in range(int(frames.max())):
         for _ in range(m):
-            x += -half_k * x * (x * x - 1) + s32 * g.standard_normal(w, dtype=np.float32)
+            drift = -half_k * x * (x * x - 1)
+            x += drift / (1 + np.abs(drift)) + s32 * g.standard_normal(w, dtype=np.float32)
         live = f < frames
         xr = x + rsd * g.standard_normal(w, dtype=np.float32)
         to_neg = (state >= 0) & (xr < -THETA)
@@ -372,6 +375,9 @@ def run_config(name: str, over: dict[str, float], draws: int) -> dict[str, Any]:
         sp = got["spread"].reshape(draws, 3 * k)
         res["sw"][:, cols], res["sw1"][:, cols], res["sw2"][:, cols] = np.split(sw, 3, axis=1)
         res["spread"][:, cols] = sp[:, :k]
+    bad = sum(int((~np.isfinite(v)).sum()) for v in res.values())
+    if bad:
+        raise SystemExit(f"{name}: {bad} results are not finite")
     rate_own = res["sw"] / DUR
     gp = rng(name, "perms")
     ip, iw = perm_pooled(gp), perm_within(gp)
@@ -405,6 +411,7 @@ def run_config(name: str, over: dict[str, float], draws: int) -> dict[str, Any]:
             "p95": float(np.percentile(sig, 95)),
         },
         "rates_outside_bank": clipped,
+        "bank_rate_range": [float(rates[rates > 0].min()), float(rates.max())],
         "realism": {
             "median_persistence_s_by_temperature": persist,
             "share_of_fish_pairs_faster_when_warmer": float(up),
