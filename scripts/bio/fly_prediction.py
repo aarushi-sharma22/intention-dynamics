@@ -303,18 +303,24 @@ def sign_flip_p(d: Sequence[float]) -> float:
 
 
 def test(per_fly: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The one test and the condition (the bar's second part, decided at the second reading)."""
+    """Both versions of the one test (D-363), each against free drift by sign flips: the engine
+    with each fly's own k (`test`) and with the landscape row's k (`test_row`). The comparison of
+    the two engines, reported beside and not a condition (D-364), is `condition`."""
     sc = [f for f in per_fly if f.get("scored")]
     if not sc:
         return {"flies": 0}
     d = [f["engine"] - f["free"] for f in sc]
-    p = sign_flip_p(d)
+    d_row = [f["stands"] - f["free"] for f in sc]
+    p, p_row = sign_flip_p(d), sign_flip_p(d_row)
     cond = float(sum(f["engine"] for f in sc)) > float(sum(f["stands"] for f in sc))
     return {
         "flies": len(sc),
         "mean_D": float(np.mean(d)),
         "p": p,
         "test": p <= 0.05,
+        "mean_D_row": float(np.mean(d_row)),
+        "p_row": p_row,
+        "test_row": p_row <= 0.05,
         "condition": cond,
         "test_and_condition": bool(p <= 0.05 and cond),
     }

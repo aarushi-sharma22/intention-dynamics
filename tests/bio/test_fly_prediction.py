@@ -1,7 +1,7 @@
 """The fly prediction's code, scripts/bio/fly_prediction.py and fly_prediction_run.py, on twins and
 on the engine: the fit gives back a planted k, the prediction's mean is the engine's own return,
-the test's p is exact, the quantity's sign is right, and no lit trial is read before the freeze or
-computed on at the fit stage (D-326)."""
+the test's p is exact in both its versions (D-363), the quantity's sign is right, and no lit trial
+is read before the freeze or computed on at the fit stage (D-326)."""
 
 from __future__ import annotations
 
@@ -99,6 +99,25 @@ def test_prediction_mean_is_the_engines_return(fp: ModuleType) -> None:
 def test_sign_flip_p_is_exact(fp: ModuleType) -> None:
     assert fp.sign_flip_p([1.0, 1.0, 1.0]) == pytest.approx(1 / 8)
     assert fp.sign_flip_p([2.0, 1.0, 1.0, 1.0]) == pytest.approx(1 / 16)
+
+
+def test_both_versions_of_the_test(fp: ModuleType) -> None:
+    flies = [
+        {"scored": True, "engine": -5.0, "free": -5.1, "stands": -6.0},
+        {"scored": True, "engine": -4.0, "free": -4.2, "stands": -3.9},
+        {"scored": True, "engine": -3.0, "free": -3.3, "stands": -2.9},
+        {"scored": True, "engine": -6.0, "free": -6.4, "stands": -5.8},
+        {"scored": True, "engine": -2.0, "free": -2.5, "stands": -1.9},
+        {"scored": False, "engine": 0.0, "free": -9.0, "stands": 0.0},
+    ]
+    t = fp.test(flies)
+    assert t["flies"] == 5
+    assert t["p"] == pytest.approx(1 / 32)
+    assert t["test"]
+    assert t["mean_D_row"] == pytest.approx(np.mean([-0.9, 0.3, 0.4, 0.6, 0.6]))
+    assert t["p_row"] == pytest.approx(fp.sign_flip_p([-0.9, 0.3, 0.4, 0.6, 0.6]))
+    assert not t["test_row"]
+    assert t["condition"] is True  # summed scores -20 against -20.5
 
 
 def test_quantity_is_signed_toward_c(fp: ModuleType) -> None:

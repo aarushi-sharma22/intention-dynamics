@@ -29,7 +29,12 @@ The arms:
   averaged over 0.5 s and taken 0.5 s before, M5 v2's form, at g of 0.51 and 1.0 and, after the
   rehearsal, its dark gain (D-359). The heading paths are M5 v2's bank of Kim 2017's read
   visual-environment flies, their volumes taken as 0.126 s. The steering form adds, from the
-  light's end, turning of K sin(c less the bump) with K 1 radian a second, `fly.comparator`.
+  light's end, turning of K sin(c less the bump) with K 1 radian a second, `fly.comparator`,
+- sensitivity: k of 0.75 and 1.5 times the row's at log spread 0.25, for the size of return the
+  test would miss (D-364),
+- each arm again at the shorter wait, prefixed w2 (D-362).
+
+Each dataset records both versions of the one test (D-363) and the comparison beside (D-364).
 
 Writes reports/bio/fly_prediction/twin_{arm}.json.gz.
 
@@ -76,7 +81,8 @@ PULL = 2.0
 TAU = 1.02
 K_STEER = 1.0
 LAG_V = 4
-ARMS: dict[str, dict[str, Any]] = {
+W2 = {"wait": 2.142, "read": (2.85, 3.55)}
+BASE: dict[str, dict[str, Any]] = {
     **{f"full_s{round(s * 100):02d}": {"k": fp.ROW_K, "spread": s} for s in (0.0, 0.25, 0.5)},
     **{f"half_s{round(s * 100):02d}": {"k": fp.ROW_K / 2, "spread": s} for s in (0.0, 0.25, 0.5)},
     "null": {"k": 0.0},
@@ -88,25 +94,26 @@ ARMS: dict[str, dict[str, Any]] = {
     "leak_g100_steer": {"k": 0.0, "g": 1.0, "steer": True},
     "leak_greh": {"k": 0.0, "g": None},
     "leak_greh_steer": {"k": 0.0, "g": None, "steer": True},
-    # The alternative put to her: a wait of two decay times, 17 volumes, with the later read fitted
-    # to a light on frames 201 to 300, so that no session is left out.
-    "w2_null": {"k": 0.0, "wait": 2.142, "read": (2.85, 3.55)},
-    "w2_failed_a2": {"k": 0.0, "push": False, "a": 2.0, "wait": 2.142, "read": (2.85, 3.55)},
-    "w2_full_s50": {"k": fp.ROW_K, "spread": 0.5, "wait": 2.142, "read": (2.85, 3.55)},
 }
-NULLS = (
-    "w2_null",
-    "w2_failed_a2",
-    "null",
-    "failed_a2",
-    "failed_a1",
-    "leak_g051",
-    "leak_g100",
-    "leak_g051_steer",
-    "leak_g100_steer",
-    "leak_greh",
-    "leak_greh_steer",
-)
+SENSITIVITY = {
+    f"k{round(m * 100):03d}_s25": {"k": fp.ROW_K * m, "spread": 0.25} for m in (0.75, 1.5)
+}
+# The arms in the order that seeds them, the first three of the shorter wait kept where they were
+# first run. The shorter wait (D-362) is two decay times, 17 volumes, with the later read fitted to
+# a light on frames 201 to 300, so that no session is left out.
+ARMS: dict[str, dict[str, Any]] = {
+    **BASE,
+    "w2_null": BASE["null"] | W2,
+    "w2_failed_a2": BASE["failed_a2"] | W2,
+    "w2_full_s50": BASE["full_s50"] | W2,
+    **SENSITIVITY,
+    **{
+        f"w2_{a}": v | W2
+        for a, v in (BASE | SENSITIVITY).items()
+        if a not in ("null", "failed_a2", "full_s50")
+    },
+}
+NULLS = tuple(a for a in ARMS if a.removeprefix("w2_").startswith(("null", "failed", "leak")))
 A_LIT = 2.0
 
 
@@ -272,7 +279,7 @@ def summary(results: list[dict[str, Any]]) -> dict[str, Any]:
 
     n = len(results)
     out: dict[str, Any] = {"datasets": n}
-    for key in ("test", "test_and_condition", "condition"):
+    for key in ("test", "test_row", "condition", "test_and_condition"):
         k = sum(1 for r in results if r["test"].get(key))
         out[key] = {"share": k / n, "interval": lt.wilson(k, n)}
         out[key]["verdict_as_null"] = lt.verdict(out[key]["interval"])
