@@ -1,6 +1,6 @@
 # The proposed rule, counted and not run
 
-Written by `scripts/bio/split_inventory.py` from documents and file listings only, for D-313 step 2a as D-317 changed it. No recorded signal was opened.
+Written by `scripts/bio/split_inventory.py` from documents, file listings, the lock build's labels for 000363 and Guo 2017's electrode areas, for D-313 step 2a as D-317 changed it, with D-319's exposure labels. Clean means nothing computed. Counted means only session-level counts of trials and units. Partly read means any signal or outcome analysed. No recorded signal was opened.
 
 Ranges run over every draw the rule allows.
 
@@ -20,7 +20,7 @@ Ranges run over every draw the rule allows.
 
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
-| read, outside the split | 39 | 135 | 67,655 | 0 | 0 |
+| partly read and read in full, outside the split | 39 | 135 | 67,655 | 0 | 0 |
 
 ## Finkelstein 2021
 
@@ -40,7 +40,7 @@ Ranges run over every draw the rule allows.
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
 | measure set, the unread parts of partly read animals | 2 | 2 | 384 | 2 | 2 |
-| read, outside the split | 6 | 58 | 20,255 | 6 | 6 |
+| partly read and read in full, outside the split | 6 | 58 | 20,255 | 6 | 6 |
 
 ## Guo 2017
 
@@ -55,8 +55,8 @@ Ranges run over every draw the rule allows.
 
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
-| prediction set, eligible animals | 9 to 10 | 35 to 73 | not in any listing | 9 to 10, share only | 9 to 10, moves only |
-| measure set, eligible animals | 20 to 21 | 92 to 130 | not in any listing | 9 to 10, share only | 9 to 10, moves only |
+| prediction set, eligible animals | 9 to 10 | 35 to 73 | not in any listing | 7 to 10, share only | 7 to 10, moves only |
+| measure set, eligible animals | 20 to 21 | 92 to 130 | not in any listing | 7 to 10, share only | 7 to 10, moves only |
 | measure set, the unread parts of partly read animals | 1 | 7 | not in any listing | 1 | 1 |
 
 ## Gao 2018
@@ -138,7 +138,15 @@ Ranges run over every draw the rule allows.
 
 ## Kim 2017
 
-| stratum, the animal's session types | eligible animals | goes to |
+| set | animals | sessions | trials | P1 | P2 |
+|---|---|---|---|---|---|
+| declared to M5 or K, outside the split | 20 | 20 | 840 in M5's visual shifting and 10 continuous trials of 600 s in K's behaviour | 0 | 0 |
+| partly read and read in full, outside the split | 54 | 54 | 2,845 | 0 | 34 |
+| counted, waiting on Aarushi's later ruling | 11 | 19 | 1,159 | 0 | 11 |
+
+### Kim 2017, if Aarushi's later ruling admits its counted animals
+
+| stratum, the animal's session types | eligible and counted animals | goes to |
 |---|---|---|
 | dose-response + two sites at once | 8 | half to each set |
 | dose-response | 1 | half to each set |
@@ -146,27 +154,35 @@ Ranges run over every draw the rule allows.
 
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
-| prediction set, eligible animals | 5 to 6 | 9 to 10 | 549 to 610 | 0 | 5 to 6, yes |
-| measure set, eligible animals | 5 to 6 | 9 to 10 | 549 to 610 | 0 | 5 to 6, yes |
+| prediction set, eligible and counted animals | 5 to 6 | 9 to 10 | 549 to 610 | 0 | 5 to 6, yes |
+| measure set, eligible and counted animals | 5 to 6 | 9 to 10 | 549 to 610 | 0 | 5 to 6, yes |
 | declared to M5 or K, outside the split | 20 | 20 | 840 in M5's visual shifting and 10 continuous trials of 600 s in K's behaviour | 0 | 0 |
-| read, outside the split | 54 | 54 | 2,845 | 0 | 34 |
+| partly read and read in full, outside the split | 54 | 54 | 2,845 | 0 | 34 |
 
 ## Kim 2019
 
-| stratum, the animal's session types | eligible animals | goes to |
+| set | animals | sessions | trials | P1 | P2 |
+|---|---|---|---|---|---|
+| declared to M5 or K, outside the split | 20 | 20 | 360, 18 a fly in M5's two OFFSET10 subsets | 0 | 0 |
+| partly read and read in full, outside the split | 104 | 104 | 2,123 | 0 | 0 |
+| counted, waiting on Aarushi's later ruling | 18 | 18 | 244 | 0 | 0 |
+
+### Kim 2019, if Aarushi's later ruling admits its counted animals
+
+| stratum, the animal's session types | eligible and counted animals | goes to |
 |---|---|---|
 | 4 objects with varying elevation over time | 10 | measure set, its animals support no candidate |
 | OFFSET08v3: Inverse mapping | 8 | measure set, its animals support no candidate |
 
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
-| prediction set, eligible animals | 0 | 0 | 0 | 0 | 0 |
-| measure set, eligible animals | 18 | 18 | 244 | 0 | 0 |
+| prediction set, eligible and counted animals | 0 | 0 | 0 | 0 | 0 |
+| measure set, eligible and counted animals | 18 | 18 | 244 | 0 | 0 |
 | declared to M5 or K, outside the split | 20 | 20 | 360, 18 a fly in M5's two OFFSET10 subsets | 0 | 0 |
-| read, outside the split | 104 | 104 | 2,123 | 0 | 0 |
+| partly read and read in full, outside the split | 104 | 104 | 2,123 | 0 | 0 |
 
 ## Mussells Pires 2024
 
 | set | animals | sessions | trials | P1 | P2 |
 |---|---|---|---|---|---|
-| read, outside the split | 50 | 90 | not in any listing | 16 | 16 |
+| partly read and read in full, outside the split | 50 | 90 | not in any listing | 16 | 16 |

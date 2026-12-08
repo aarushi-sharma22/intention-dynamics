@@ -1,14 +1,25 @@
-"""Step 2a of D-313 as D-317 changed it: animals, sessions, read status, needs and rule counts.
+"""Step 2a of D-313 as D-317 changed it, with D-319's labels: animals, sessions, exposure, needs,
+rule counts and the candidates for unseen trials.
 
 Every dataset the repo holds or has scouted is listed by animal and session, with its read status
 for each kind of data, its session types from labels, M5's and K's declared subsets, and which
-animals hold what each of the three candidate predictions needs. The proposed split rule is then
-counted and not run: for each dataset the animals, sessions and trials each set would receive, as
-the range over every draw the rule allows. Step 2b runs the rule only after Aarushi's "split".
+animals hold what each of the three candidate predictions needs. Each session and animal carries
+one of D-319's exposure labels: clean when nothing was computed, counted when only session-level
+counts of trials and units were taken, and partly read when any signal or outcome was analysed. An
+animal takes the highest label of its sessions. Clean animals are eligible for unseen animals.
+Counted animals join only on Aarushi's later ruling, so the proposed rule is counted twice, without
+them and with them. The proposed split rule is counted and not run: for each dataset the animals,
+sessions and trials each set would receive, as the range over every draw the rule allows. Step 2b
+runs the rule only after Aarushi's "split".
+
+The candidates for unseen trials, whole sessions or whole conditions in partly read animals, are
+listed session by session in `unseen_trials.md`. For DANDI 000363 they come from the lock build's
+trial labels and halves alone, since the lock build read no outcome and no spike.
 
 No recorded signal is opened. The sources are the data cards' sessions tables, the held-out lists in
 `prereg/`, the scouts' session tables and inventories, the session names in the processing and
-scoring records, and the DANDI asset listings fetched as metadata on 8 December 2026 and kept under
+scoring records, the lock build's labels for 000363, Guo 2017's electrode areas from
+`guo_areas.py`, and the DANDI asset listings fetched as metadata on 8 December 2026 and kept under
 `reports/bio/prediction_split/listings/`. The read status of each part comes from the ledger rows
 the inventory of 1 December names (`docs/bio/unread_inventory.md`), as the constants below state.
 
@@ -44,6 +55,8 @@ class Session:
     read: dict[str, str]
     note: str = ""
     declared: str = ""
+    area: str = ""
+    exposure: str = ""
 
 
 @dataclass
@@ -52,8 +65,10 @@ class Animal:
     sessions: list[Session] = field(default_factory=list)
     declared: str = ""
     support: dict[str, str] = field(default_factory=dict)
-    status: str = ""
+    exposure: str = ""
+    in_full: bool = False
     eligible: bool = False
+    on_ruling: bool = False
     why: str = ""
 
 
@@ -345,6 +360,10 @@ def guo() -> Dataset:
         "1 of 173 files",
     )
     lst = json.loads((OUT / "listings" / "dandi_000009.json").read_text(encoding="utf-8"))
+    areas = {
+        f["path"]: "/".join(f["areas"])
+        for f in json.loads((OUT / "guo_areas.json").read_text(encoding="utf-8"))["files"]
+    }
     for a in lst["assets"]:
         kind = re.search(r"_([a-z+]+)\.nwb$", a["path"]).group(1)  # type: ignore[union-attr]
         g = a["genotype"]
@@ -359,15 +378,24 @@ def guo() -> Dataset:
         read, note = {"behaviour": "unread", "neural": "unread"}, ""
         if a["path"].startswith("sub-anm00322807/") and "20170627T094303" in a["path"]:
             read, note = {"behaviour": "read", "neural": "read"}, "read in full by the scout, S2"
-        elif a["path"].startswith("sub-anm00313111/") and "20170627T094219" in a["path"]:
-            note = "electrode metadata only, by range requests, S5, no signal"
+        elif a["path"] in areas:
+            note = "electrode metadata only, by range requests (S5, then D-319), no signal"
         ds.add(
             a["subject"],
-            Session(sid, t, 223 if note.startswith("read in full") else None, read, note),
+            Session(
+                sid,
+                t,
+                223 if note.startswith("read in full") else None,
+                read,
+                note,
+                area=areas.get(a["path"], ""),
+            ),
         )
     ds.notes.append(
-        "Which area each extracellular file recorded is in its electrode metadata and not "
-        "in the listing. Trial counts are not in the listing."
+        "The area each extracellular file recorded is its electrode group's brain_region, read "
+        "by range requests under D-319 (`guo_areas.json`). Every such file has a trials table, "
+        "whose length was not read, so no trial count is known. The whole-cell files were not "
+        "opened."
     )
     return ds
 
@@ -612,9 +640,18 @@ UNDISTURBED: dict[str, tuple[str, ...]] = {
 }
 
 
+# The areas that record the held state where a session's area is known, Guo 2017's store: ALM's
+# plan, or the thalamus that holds it with ALM. A session in another area, SNr, records no store.
+STORE_AREAS = ("ALM", "Thalamus")
+
+
 def has(ds: str, a: Animal, table: dict[str, tuple[str, ...]]) -> bool:
     keys = table.get(ds, ())
-    return any(any(k in s.stype for k in keys) for s in a.sessions if "callosotomy" not in s.stype)
+    return any(
+        any(k in s.stype for k in keys)
+        for s in a.sessions
+        if "callosotomy" not in s.stype and (not s.area or s.area in STORE_AREAS)
+    )
 
 
 def needs(d: Dataset, a: Animal) -> dict[str, str]:
@@ -632,13 +669,32 @@ def needs(d: Dataset, a: Animal) -> dict[str, str]:
     return {"P1": p1, "P2": p2}
 
 
-def status(a: Animal) -> str:
-    vals = {v for s in a.sessions for v in s.read.values()}
-    if vals <= {"unread"}:
-        return "unread"
-    if vals == {"read"}:
-        return "read"
-    return "partly read"
+# ---- exposure, D-319's three labels ------------------------------------------------------------
+
+LEVELS = ("clean", "counted", "partly read")
+# What was computed on sessions whose signal and outcomes were never analysed, where it was more
+# than nothing. Each is a session-level count, so the session is counted. The timing items named
+# fall outside D-319's three definitions and are shown to Aarushi with the label.
+COUNTED = {
+    "kim2017": "the scout's sessions table and inventory: trials per session, trials by kind and "
+    "by light setting, ROIs per trial and frames per session, with two timing items outside "
+    "D-319's definitions, the light's frame window and the frame interval",
+    "kim2019": "the scout's inventory: frames, planes, ROIs, trials and the trials' descriptions "
+    "in order, and behaviour samples, with three timing items outside D-319's definitions, the "
+    "duration, the frame interval and the behaviour clock's rate",
+    "map2024": "the lock build: trials per session by instructed side and light site, from the "
+    "trials table's labels and the light events, no outcome and no spike",
+}
+
+
+def session_exposure(d: Dataset, s: Session) -> str:
+    if any(v != "unread" for v in s.read.values()):
+        return "partly read"
+    return "counted" if d.key in COUNTED else "clean"
+
+
+def exposure(a: Animal) -> str:
+    return max((s.exposure for s in a.sessions), key=LEVELS.index)
 
 
 # ---- the proposed rule, counted ----------------------------------------------------------------
@@ -656,15 +712,25 @@ def supports(a: Animal) -> bool:
     return a.support["P1"] != "no" or a.support["P2"] != "no"
 
 
-def propose(d: Dataset) -> dict[str, Any]:
-    elig = [a for a in d.animals.values() if a.eligible]
+def in_pool(a: Animal, admitted: bool) -> bool:
+    """Eligible, or counted and waiting on Aarushi's ruling when that ruling is assumed (D-319)."""
+    return a.eligible or (admitted and a.on_ruling)
+
+
+def propose(d: Dataset, admitted: bool = False) -> dict[str, Any]:
+    elig = [a for a in d.animals.values() if in_pool(a, admitted)]
     strata: dict[str, list[Animal]] = defaultdict(list)
     for a in elig:
         strata[stratum(a)].append(a)
     live = {k: v for k, v in strata.items() if any(supports(a) for a in v)}
     dead = {k: v for k, v in strata.items() if k not in live}
     n_live = sum(len(v) for v in live.values())
-    plan: dict[str, Any] = {"eligible": len(elig), "strata": {}, "divided": False}
+    plan: dict[str, Any] = {
+        "admitted": admitted,
+        "eligible": len(elig),
+        "strata": {},
+        "divided": False,
+    }
     for k, v in dead.items():
         plan["strata"][k] = {
             "animals": len(v),
@@ -692,7 +758,9 @@ def ranges(d: Dataset, plan: dict[str, Any]) -> dict[str, dict[str, tuple[int, i
         "measure": defaultdict(list),
     }
     for k, info in plan["strata"].items():
-        members = [a for a in d.animals.values() if a.eligible and stratum(a) == k]
+        members = [
+            a for a in d.animals.values() if in_pool(a, plan["admitted"]) and stratum(a) == k
+        ]
         ses = sorted(len(listed(a.sessions)) for a in members)
         tri = [sum(s.trials or 0 for s in a.sessions) for a in members]
         known = all(s.trials is not None for a in members for s in a.sessions)
@@ -780,14 +848,19 @@ def build() -> list[Dataset]:
     ]
     for d in dsets:
         for a in d.animals.values():
-            a.status = status(a)
+            for s in a.sessions:
+                s.exposure = session_exposure(d, s)
+            a.exposure = exposure(a)
+            a.in_full = all(v == "read" for s in a.sessions for v in s.read.values())
             a.support = needs(d, a)
-            if a.status != "unread":
-                a.why = a.status
+            if a.exposure == "partly read":
+                a.why = "partly read" + (", read in full" if a.in_full else "")
             elif a.declared:
                 a.why = f"in {a.declared}'s declared subset"
             elif not d.usable:
                 a.why = "not usable, " + (d.notes[0] if d.notes else "")
+            elif a.exposure == "counted":
+                a.on_ruling, a.why = True, "counted, joins only on Aarushi's later ruling (D-319)"
             else:
                 a.eligible, a.why = True, "eligible"
     return dsets
@@ -799,10 +872,40 @@ def fmt_range(r: tuple[int, int] | None) -> str:
     return f"{r[0]:,}" if r[0] == r[1] else f"{r[0]:,} to {r[1]:,}"
 
 
-def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
+def admission(a: Animal) -> str:
+    if a.eligible:
+        return "yes"
+    if a.on_ruling:
+        return "only on Aarushi's later ruling, counted"
+    return "never, " + a.why
+
+
+def rule_table(plan: dict[str, Any], rows: list[dict[str, str]]) -> list[str]:
+    out = []
+    if plan["strata"]:
+        who = "eligible and counted animals" if plan["admitted"] else "eligible animals"
+        out += [f"| stratum, the animal's session types | {who} | goes to |", "|---|---|---|"]
+        out += [f"| {k} | {i['animals']} | {i['to']} |" for k, i in plan["strata"].items()]
+        out.append("")
+    out += ["| set | animals | sessions | trials | P1 | P2 |", "|---|---|---|---|---|---|"]
+    out += [
+        f"| {r['set']} | {r['animals']} | {r['sessions']} | {r['trials']} | {r['P1']} | {r['P2']} |"
+        for r in rows
+    ]
+    out.append("")
+    return out
+
+
+def write(dsets: list[Dataset]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     rec: dict[str, Any] = {
-        "step": "D-313 step 2a as D-317 changed it",
+        "step": "D-313 step 2a as D-317 changed it, with D-319's exposure labels",
+        "labels": {
+            "clean": "nothing computed",
+            "counted": "only session-level counts of trials and units",
+            "partly read": "any signal or outcome analysed",
+        },
+        "counted_by": COUNTED,
         "floor": FLOOR,
         "proposed_seed": SEED,
         "datasets": [],
@@ -811,6 +914,9 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
     for d in dsets:
         plan = propose(d)
         rng = ranges(d, plan) if plan["strata"] else {}
+        ruling = any(a.on_ruling for a in d.animals.values())
+        plan_r = propose(d, admitted=True) if ruling else None
+        rng_r = ranges(d, plan_r) if plan_r and plan_r["strata"] else {}
         ent: dict[str, Any] = {
             "key": d.key,
             "name": d.name,
@@ -822,15 +928,19 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
             "counted_only": d.counted_only,
             "plan": plan,
             "ranges": rng,
+            "plan_if_counted_admitted": plan_r,
+            "ranges_if_counted_admitted": rng_r,
             "animals": [],
         }
         for a in sorted(d.animals.values(), key=lambda x: x.aid):
             ent["animals"].append(
                 {
                     "animal": a.aid,
-                    "status": a.status,
+                    "exposure": a.exposure,
+                    "read_in_full": a.in_full,
                     "declared": a.declared,
                     "eligible": a.eligible,
+                    "on_ruling": a.on_ruling,
                     "why": a.why,
                     "support": a.support,
                     "stratum": stratum(a),
@@ -840,6 +950,8 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
                             "type": s.stype,
                             "trials": s.trials,
                             "read": s.read,
+                            "exposure": s.exposure,
+                            "area": s.area,
                             "note": s.note,
                             "declared": s.declared,
                         }
@@ -864,8 +976,8 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
             animals_md.append("")
         if d.animals:
             animals_md.append(
-                "| animal | sessions | trials | session types | behaviour | neural | status "
-                "| declared | P1 | P2 | may enter the prediction set |\n"
+                "| animal | sessions | trials | session types | behaviour | neural | exposure "
+                "| declared | P1 | P2 | may enter as an unseen animal |\n"
                 "|---|---|---|---|---|---|---|---|---|---|---|"
             )
             for a in sorted(d.animals.values(), key=lambda x: x.aid):
@@ -885,20 +997,20 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
                 typ = "<br>".join(f"{t} ({n})" for t, n in sorted(ts.items()))
                 animals_md.append(
                     f"| {a.aid} | {len(a.sessions)} | {tr} | {typ} | {kd['behaviour']} | "
-                    f"{kd['neural']} | {a.status} | {a.declared or 'no'} | {a.support['P1']} | "
-                    f"{a.support['P2']} | {'yes' if a.eligible else 'never, ' + a.why} |"
+                    f"{kd['neural']} | {a.exposure} | {a.declared or 'no'} | {a.support['P1']} | "
+                    f"{a.support['P2']} | {admission(a)} |"
                 )
             animals_md.append("")
             sessions_md.append(
-                f"## {d.name}\n\n| animal | session | type | trials | behaviour | neural "
-                "| declared | note |\n|---|---|---|---|---|---|---|---|"
+                f"## {d.name}\n\n| animal | session | type | area | trials | behaviour | neural "
+                "| exposure | declared | note |\n|---|---|---|---|---|---|---|---|---|---|"
             )
             for a in sorted(d.animals.values(), key=lambda x: x.aid):
                 for s in a.sessions:
                     sessions_md.append(
-                        f"| {a.aid} | {s.sid} | {s.stype} | "
+                        f"| {a.aid} | {s.sid} | {s.stype} | {s.area} | "
                         f"{'' if s.trials is None else f'{s.trials:,}'} | {s.read['behaviour']} | "
-                        f"{s.read['neural']} | {s.declared or 'no'} | {s.note} |"
+                        f"{s.read['neural']} | {s.exposure} | {s.declared or 'no'} | {s.note} |"
                     )
             sessions_md.append("")
 
@@ -906,26 +1018,18 @@ def write(dsets: list[Dataset]) -> None:  # noqa: PLR0912
         ent["rule_rows"] = rows
         if rows:
             rule_md.append(f"## {d.name}\n")
-            if plan["strata"]:
-                rule_md.append(
-                    "| stratum, the animal's session types | eligible animals | goes to |\n"
-                    "|---|---|---|"
-                )
-                for k, info in plan["strata"].items():
-                    rule_md.append(f"| {k} | {info['animals']} | {info['to']} |")
-                rule_md.append("")
-            rule_md.append(
-                "| set | animals | sessions | trials | P1 | P2 |\n|---|---|---|---|---|---|"
-            )
-            for r in rows:
-                rule_md.append(
-                    f"| {r['set']} | {r['animals']} | {r['sessions']} | {r['trials']} | {r['P1']} "
-                    f"| {r['P2']} |"
-                )
-            rule_md.append("")
+            rule_md += rule_table(plan, rows)
+        if plan_r is not None:
+            rows_r = rule_rows(d, plan_r, rng_r)
+            ent["rule_rows_if_counted_admitted"] = rows_r
+            rule_md.append(f"### {d.name}, if Aarushi's later ruling admits its counted animals\n")
+            rule_md += rule_table(plan_r, rows_r)
     head = (
-        "Written by `scripts/bio/split_inventory.py` from documents and file listings only, for "
-        "D-313 step 2a as D-317 changed it. No recorded signal was opened.\n"
+        "Written by `scripts/bio/split_inventory.py` from documents, file listings, the lock "
+        "build's labels for 000363 and Guo 2017's electrode areas, for D-313 step 2a as D-317 "
+        "changed it, with D-319's exposure labels. Clean means nothing computed. Counted means "
+        "only session-level counts of trials and units. Partly read means any signal or outcome "
+        "analysed. No recorded signal was opened.\n"
     )
     (OUT / "inventory.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     (OUT / "animals.md").write_text(
@@ -973,7 +1077,8 @@ def rule_rows(d: Dataset, plan: dict[str, Any], rng: dict[str, Any]) -> list[dic
             sup = support_counts(d, plan, name)
             rows.append(
                 {
-                    "set": f"{name} set, eligible animals",
+                    "set": f"{name} set, "
+                    + ("eligible and counted animals" if plan["admitted"] else "eligible animals"),
                     "animals": fmt_range(r.get("animals")) if r else "0",
                     "sessions": fmt_range(r.get("sessions")) if r else "0",
                     "trials": fmt_range(r.get("trials")) if r else "0",
@@ -984,11 +1089,12 @@ def rule_rows(d: Dataset, plan: dict[str, Any], rng: dict[str, Any]) -> list[dic
         und = [
             a
             for a in d.animals.values()
-            if a.eligible and plan["strata"][stratum(a)]["to"].startswith("undivided")
+            if in_pool(a, plan["admitted"])
+            and plan["strata"][stratum(a)]["to"].startswith("undivided")
         ]
         if und:
             rows.append(summary_row("undivided, left to Aarushi", und, d))
-    part = [a for a in d.animals.values() if a.status == "partly read"]
+    part = [a for a in d.animals.values() if a.exposure == "partly read" and not a.in_full]
     if part:
         open_s = [s for a in part for s in a.sessions if any(v != "read" for v in s.read.values())]
         r = summary_row("measure set, the unread parts of partly read animals", part, d, open_s)
@@ -1007,9 +1113,12 @@ def rule_rows(d: Dataset, plan: dict[str, Any], rng: dict[str, Any]) -> list[dic
         )
         r["trials"] = DECLARED_TRIALS.get(d.key, r["trials"])
         rows.append(r)
-    rd = [a for a in d.animals.values() if a.status == "read"]
+    rd = [a for a in d.animals.values() if a.exposure == "partly read" and a.in_full]
     if rd:
-        rows.append(summary_row("read, outside the split", rd, d))
+        rows.append(summary_row("partly read and read in full, outside the split", rd, d))
+    wait = [a for a in d.animals.values() if a.on_ruling and not plan["admitted"]]
+    if wait:
+        rows.append(summary_row("counted, waiting on Aarushi's later ruling", wait, d))
     if d.counted_only:
         for c in d.counted_only:
             rows.append(
@@ -1046,7 +1155,9 @@ def support_counts(d: Dataset, plan: dict[str, Any], name: str) -> dict[str, str
     for p in ("P1", "P2"):
         lo = hi = 0
         for k, info in plan["strata"].items():
-            members = [a for a in d.animals.values() if a.eligible and stratum(a) == k]
+            members = [
+                a for a in d.animals.values() if in_pool(a, plan["admitted"]) and stratum(a) == k
+            ]
             yes = sum(1 for a in members if a.support[p] != "no")
             n = len(members)
             if info["to"] == "half to each set":
@@ -1056,17 +1167,261 @@ def support_counts(d: Dataset, plan: dict[str, Any], name: str) -> dict[str, str
             elif info["to"].startswith("measure") and name == "measure":
                 lo += yes
                 hi += yes
-        forms = {a.support[p] for a in d.animals.values() if a.eligible and a.support[p] != "no"}
+        forms = {
+            a.support[p]
+            for a in d.animals.values()
+            if in_pool(a, plan["admitted"]) and a.support[p] != "no"
+        }
         tag = f", {' or '.join(sorted(forms))}" if forms else ""
         out[p] = (f"{lo}" if lo == hi else f"{lo} to {hi}") + tag
     return out
 
 
+# ---- unseen trials, D-319 ----------------------------------------------------------------------
+
+SITES = ("alm_left", "alm_right", "alm_both")
+OPENED = {
+    "early light": "fit half read D-205 to D-211",
+    "late light": "fit half read D-259",
+    "none": "no, trial labels and light events only, in the lock build",
+}
+
+
+def map_unseen() -> tuple[list[dict[str, Any]], list[str]]:
+    """000363's silenced trials by session, half and site, from the lock build's labels and the
+    v3 list's halves alone. The lock build read the trials table's ids, sides and light sites and
+    the light events, and no outcome or spike (D-203)."""
+    with gzip.open(ROOT / "reports/bio/map2024/lock_build.json.gz") as f:
+        files = json.load(f)["files"]
+    halves: dict[str, dict[int, str]] = defaultdict(dict)
+    with (ROOT / "prereg" / "bio_phase1_v3_map_heldout.tsv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            halves[r["session_id"]][int(r["trial_id"])] = r["half"]
+
+    def names(path: str, key: str = "sessions") -> set[str]:
+        # session names only, no other field of the record is used
+        with gzip.open(ROOT / path) as g:
+            d = json.load(g)
+        return {s["session"] if isinstance(s, dict) else s for s in d[key]}
+
+    early = names("reports/bio/map2024/process.json.gz")
+    late = names("reports/bio/map2024/process_late.json.gz")
+    scored = names("reports/bio/d259/runs/score.json.gz", "per_session")
+    rows = []
+    for fl in sorted(files, key=lambda x: x["session"]):
+        sid = fl["session"]
+        c: Counter[tuple[str, str]] = Counter()
+        for t, site in zip(fl["trial_id"], fl["site"], strict=True):
+            c[halves[sid][int(t)], site] += 1
+        proto = "early light" if sid in early else "late light" if sid in late else "none"
+        rows.append(
+            {
+                "session": sid,
+                "mouse": re.match(r"sub-(\d+)_", sid).group(1),  # type: ignore[union-attr]
+                "protocol": proto,
+                "opened": OPENED[proto],
+                "spikes_streamed": proto != "none",
+                "scored_d264": sid in scored,
+                "score_silenced": {s: c["score", s] for s in SITES},
+                "fit_silenced": sum(c["fit", s] for s in SITES),
+                "undisturbed": {h: c[h, "none"] for h in ("fit", "score")},
+            }
+        )
+    md = [
+        "## DANDI 000363",
+        "",
+        "Every mouse here is one of M5's 28 and partly read, and M5's declared subset, the score "
+        "half's undisturbed trials, stays untouched. The candidates are the score half's silenced "
+        "trials. The counts come from the lock build's trial labels and the v3 list's halves "
+        "(`reports/bio/map2024/lock_build.json.gz`, `prereg/bio_phase1_v3_map_heldout.tsv`), "
+        "which hold no outcome and no spike.",
+        "",
+        "They sit in sessions already opened. Each of the 168 processed sessions was streamed for "
+        "its trials table, its light events and its ALM units' spikes on every trial of both "
+        "halves (`intention.bio.data.map2024.read_alm`), and the spikes were stored. The score "
+        "half's outcomes and actual lick sides were written locked, and the outcome and early-lick "
+        "columns were read at the fit half's undisturbed rows alone (loader decision M2). Every "
+        "analysis on record used the fit half: the nuisance tables, the light-off displacement "
+        "(D-206) and the memory targets (D-209). D-264 then scored the score half's silenced "
+        "trials of the 46 late-light sessions its score record names. So the silenced trials "
+        "below were opened as spikes in the processing pass and never analysed, and their "
+        "outcomes were never read.",
+        "",
+    ]
+    tot: Counter[str] = Counter()
+    for r in rows:
+        n = sum(r["score_silenced"].values())
+        key = (
+            "early light" if r["protocol"] == "early light"
+            else "late light, scored by D-264" if r["scored_d264"]
+            else "late light, not scored" if r["protocol"] == "late light"
+            else "no processing record"
+        )  # fmt: skip
+        tot[key + " sessions"] += 1
+        tot[key + " trials"] += n
+    md += ["| sessions | count | score-half silenced trials |", "|---|---|---|"]
+    for key in (
+        "early light",
+        "late light, not scored",
+        "late light, scored by D-264",
+        "no processing record",
+    ):
+        md.append(f"| {key} | {tot[key + ' sessions']} | {tot[key + ' trials']:,} |")
+    md += [
+        "",
+        "The 46 sessions D-264 scored hold 2,708 score-half silenced trials by the lock, and D-264 "
+        "read 2,707 of them, so one is unread there. Which one is not shown here, since only the "
+        "score record's session names are read. The 6 sessions with no processing record hold no "
+        "silenced trial, so they offer no push. Their score halves are M5's, and their fit halves "
+        "hold undisturbed trials only.",
+        "",
+        "| session | mouse | light | opened | spikes streamed | scored by D-264 | score-half "
+        "silenced, left / right / both | fit-half silenced | undisturbed, fit / score |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        ss = r["score_silenced"]
+        md.append(
+            f"| {r['session']} | {r['mouse']} | {r['protocol']} | {r['opened']} | "
+            f"{'yes' if r['spikes_streamed'] else 'no'} | {'yes' if r['scored_d264'] else 'no'} | "
+            f"{ss['alm_left']} / {ss['alm_right']} / {ss['alm_both']} | {r['fit_silenced']} | "
+            f"{r['undisturbed']['fit']} / {r['undisturbed']['score']} |"
+        )
+    md.append("")
+    return rows, md
+
+
+def li_unseen(dsets: list[Dataset]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Li's phase 1 list, by session: the score half's silenced trials, never scored."""
+    li = next(d for d in dsets if d.key == "li2016")
+    halves = lock("bio_phase1_heldout.tsv", "li2016")
+    sil = {r["session"]: r for r in md_table(CARDS / "li2016_silencing_counts.md", "session")}
+    rows: list[dict[str, Any]] = []
+    for a in sorted(li.animals.values(), key=lambda x: x.aid):
+        for s in a.sessions:
+            if "callosotomy" in s.stype or not halves.get(s.sid):
+                continue
+            sc = sil[s.sid]
+            rows.append(
+                {
+                    "session": s.sid,
+                    "mouse": a.aid,
+                    "type": s.stype,
+                    "score": halves[s.sid]["score"],
+                    "fit": halves[s.sid]["fit"],
+                    "analysable_by_site": {k: sc[k] for k in ("left", "right", "both")},
+                }
+            )
+    md = [
+        "## Li 2016",
+        "",
+        "No session or condition of Li's was left unopened. All 91 sessions were converted (D-83), "
+        "and the data card took per session the outcome counts by instructed side over all trials, "
+        "silenced trials included, the trial counts by silencing code, the authors' performing "
+        "flag by code and by site, the units recording each trial, and the laser trace's timing "
+        "and power on every silenced trial. The nearest candidate is the phase 1 list's score "
+        "half: its silenced trials were never scored, no position was decoded on them, and their "
+        "outcomes are known only inside each session's totals. It is listed here for the intact "
+        "mice, outside the callosotomy sessions that D-68 excludes. The site columns are the "
+        "card's silenced trials over both halves, all / analysable, since the list holds no site.",
+        "",
+        "| session | mouse | silencing | score half, silenced trials | fit half | left | right | "
+        "both |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        bs = r["analysable_by_site"]
+        md.append(
+            f"| {r['session']} | {r['mouse']} | {r['type']} | {r['score']} | {r['fit']} | "
+            f"{bs['left']} | {bs['right']} | {bs['both']} |"
+        )
+    md += [
+        "",
+        f"Total: {sum(r['score'] for r in rows):,} score-half silenced trials in {len(rows)} "
+        f"sessions of {len({r['mouse'] for r in rows})} intact mice.",
+        "",
+    ]
+    return rows, md
+
+
+def generic_unseen(dsets: list[Dataset]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Whole sessions whose signal was never opened, in partly read animals, outside the declared
+    subsets. 000363 and Li are listed apart."""
+    rows: list[dict[str, Any]] = []
+    for d in dsets:
+        if d.key in ("map2024", "li2016"):
+            continue
+        for a in sorted(d.animals.values(), key=lambda x: x.aid):
+            if a.exposure != "partly read" or a.in_full:
+                continue
+            for s in a.sessions:
+                if s.read.get("neural") == "unread" and not s.declared:
+                    rows.append(
+                        {
+                            "dataset": d.name,
+                            "usable": d.usable,
+                            "animal": a.aid,
+                            "session": s.sid,
+                            "type": s.stype,
+                            "area": s.area,
+                            "behaviour": s.read["behaviour"],
+                            "exposure": s.exposure,
+                            "support": a.support,
+                            "note": s.note,
+                        }
+                    )
+    md = [
+        "## Whole sessions never opened, in the other datasets",
+        "",
+        "Sessions whose recorded signal was never opened, in animals partly read elsewhere, "
+        "outside M5's and K's declared subsets. The behaviour column shows whether the session's "
+        "outcomes were read or counted, and the exposure column gives the session's own label.",
+        "",
+        "| dataset | animal | session | type | area | behaviour | exposure | animal holds P1 / P2 "
+        "| note |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        md.append(
+            f"| {r['dataset']}{'' if r['usable'] else ', unusable'} | {r['animal']} | "
+            f"{r['session']} | {r['type']} | {r['area']} | {r['behaviour']} | {r['exposure']} | "
+            f"{r['support']['P1']} / {r['support']['P2']} | {r['note']} |"
+        )
+    md += [
+        "",
+        "Inagaki 2019 offers no candidate: every session was converted, and the score half's "
+        "positions were decoded with the fit, since the lock protects outcomes and not positions "
+        "(`docs/bio/unread_inventory.md`). Chen 2021 and Mussells Pires 2024 were read in full. "
+        "Finkelstein 2021 has no licence.",
+        "",
+    ]
+    return rows, md
+
+
+def write_unseen(dsets: list[Dataset]) -> None:
+    m_rows, m_md = map_unseen()
+    l_rows, l_md = li_unseen(dsets)
+    g_rows, g_md = generic_unseen(dsets)
+    rec = {"decisions": ["D-319"], "map2024": m_rows, "li2016": l_rows, "other": g_rows}
+    (OUT / "unseen_trials.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    head = [
+        "# Candidates for unseen trials, D-319",
+        "",
+        "Written by `scripts/bio/split_inventory.py`. Unseen trials are whole sessions or whole "
+        "conditions never opened, in partly read animals, kept apart from unseen animals and "
+        "never pooled with them (D-319). This lists the candidates and opens nothing. M5's and "
+        "K's declared subsets stay untouched.",
+        "",
+    ]
+    (OUT / "unseen_trials.md").write_text("\n".join(head + m_md + l_md + g_md), encoding="utf-8")
+
+
 def main() -> int:
     dsets = build()
     write(dsets)
+    write_unseen(dsets)
     for d in dsets:
-        st = Counter(a.status for a in d.animals.values())
+        st = Counter(a.exposure for a in d.animals.values())
         el = sum(a.eligible for a in d.animals.values())
         print(
             f"{d.name}: {len(d.animals)} animals, "

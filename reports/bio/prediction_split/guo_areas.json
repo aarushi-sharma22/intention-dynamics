@@ -1,0 +1,3167 @@
+{
+ "dandiset": "000009",
+ "version": "0.220126.1903",
+ "decisions": [
+  "D-319"
+ ],
+ "read": "electrode group attributes and the electrodes table's location column only, by HTTP range requests of 16384 B with nothing written to disk, and whether a trials table exists without its length. No units table, signal, event or behaviour array.",
+ "dataset_bytes": 12919706852,
+ "dataset_files": 173,
+ "extracellular_bytes": 214609412,
+ "extracellular_files": 137,
+ "bytes_read": 9764864,
+ "range_requests": 595,
+ "files": [
+  {
+   "path": "sub-anm00229327/sub-anm00229327_ses-20170627T093438_ecephys.nwb",
+   "subject": "anm00229327",
+   "bytes": 1488064,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229327/sub-anm00229327_ses-20170627T093449_ecephys.nwb",
+   "subject": "anm00229327",
+   "bytes": 2083448,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229327/sub-anm00229327_ses-20170627T093445_ecephys.nwb",
+   "subject": "anm00229327",
+   "bytes": 1300312,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00229327/sub-anm00229327_ses-20170627T093452_ecephys.nwb",
+   "subject": "anm00229327",
+   "bytes": 2878172,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229327/sub-anm00229327_ses-20170627T093442_ecephys.nwb",
+   "subject": "anm00229327",
+   "bytes": 1881528,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229329/sub-anm00229329_ses-20170627T093456_ecephys.nwb",
+   "subject": "anm00229329",
+   "bytes": 1171364,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00229329/sub-anm00229329_ses-20170627T093500_ecephys.nwb",
+   "subject": "anm00229329",
+   "bytes": 1917080,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229329/sub-anm00229329_ses-20170627T093506_ecephys.nwb",
+   "subject": "anm00229329",
+   "bytes": 2301924,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00229329/sub-anm00229329_ses-20170627T093510_ecephys.nwb",
+   "subject": "anm00229329",
+   "bytes": 1326896,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00234218/sub-anm00234218_ses-20170627T093521_ecephys+ogen.nwb",
+   "subject": "anm00234218",
+   "bytes": 1498628,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00234218/sub-anm00234218_ses-20170627T093525_ecephys+ogen.nwb",
+   "subject": "anm00234218",
+   "bytes": 1848912,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00234218/sub-anm00234218_ses-20170627T093528_ecephys+ogen.nwb",
+   "subject": "anm00234218",
+   "bytes": 1835432,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00234218/sub-anm00234218_ses-20170627T093532_ecephys+ogen.nwb",
+   "subject": "anm00234218",
+   "bytes": 1491648,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00237800/sub-anm00237800_ses-20170627T093536_ecephys.nwb",
+   "subject": "anm00237800",
+   "bytes": 981336,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00237800/sub-anm00237800_ses-20170627T093538_ecephys.nwb",
+   "subject": "anm00237800",
+   "bytes": 899292,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00237800/sub-anm00237800_ses-20170627T093540_ecephys.nwb",
+   "subject": "anm00237800",
+   "bytes": 449204,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00237800/sub-anm00237800_ses-20170627T093542_ecephys.nwb",
+   "subject": "anm00237800",
+   "bytes": 713576,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00237800/sub-anm00237800_ses-20170627T093548_ecephys.nwb",
+   "subject": "anm00237800",
+   "bytes": 530076,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00239123/sub-anm00239123_ses-20170627T093549_ecephys+ogen.nwb",
+   "subject": "anm00239123",
+   "bytes": 587240,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00239123/sub-anm00239123_ses-20170627T093552_ecephys+ogen.nwb",
+   "subject": "anm00239123",
+   "bytes": 730472,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00239123/sub-anm00239123_ses-20170627T093555_ecephys+ogen.nwb",
+   "subject": "anm00239123",
+   "bytes": 2708556,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093605_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 1188704,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093609_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 2061512,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093613_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 580892,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093614_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 1860520,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093622_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 623372,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093618_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 1132196,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00242747/sub-anm00242747_ses-20170627T093620_ecephys.nwb",
+   "subject": "anm00242747",
+   "bytes": 1582140,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093624_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1468000,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093627_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1364816,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093629_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1449156,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093634_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1480128,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093632_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 822220,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093637_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1033860,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093639_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1445252,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093642_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 2495040,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093646_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 665460,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093648_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 612896,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093653_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 846408,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260487/sub-anm00260487_ses-20170627T093650_ecephys+ogen.nwb",
+   "subject": "anm00260487",
+   "bytes": 1952988,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093655_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 504116,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093657_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 2081292,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093701_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 1832264,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093707_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 1602860,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260488/sub-anm00260488_ses-20170627T093710_ecephys+ogen.nwb",
+   "subject": "anm00260488",
+   "bytes": 2306968,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093714_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 714776,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093716_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 599832,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093718_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 348280,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093725_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 1021392,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093723_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 881376,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093727_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 771792,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260490/sub-anm00260490_ses-20170627T093729_ecephys+ogen.nwb",
+   "subject": "anm00260490",
+   "bytes": 1558588,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260491/sub-anm00260491_ses-20170627T093731_ecephys+ogen.nwb",
+   "subject": "anm00260491",
+   "bytes": 1330028,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260491/sub-anm00260491_ses-20170627T093734_ecephys+ogen.nwb",
+   "subject": "anm00260491",
+   "bytes": 1143360,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00260491/sub-anm00260491_ses-20170627T093744_ecephys+ogen.nwb",
+   "subject": "anm00260491",
+   "bytes": 1428092,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00261334/sub-anm00261334_ses-20170627T093747_ecephys+ogen.nwb",
+   "subject": "anm00261334",
+   "bytes": 3397716,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261334/sub-anm00261334_ses-20170627T093751_ecephys+ogen.nwb",
+   "subject": "anm00261334",
+   "bytes": 1891004,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00261334/sub-anm00261334_ses-20170627T093755_ecephys+ogen.nwb",
+   "subject": "anm00261334",
+   "bytes": 788552,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00261334/sub-anm00261334_ses-20170627T093757_ecephys+ogen.nwb",
+   "subject": "anm00261334",
+   "bytes": 4331244,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00261334/sub-anm00261334_ses-20170627T093801_ecephys+ogen.nwb",
+   "subject": "anm00261334",
+   "bytes": 1418752,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093819_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 3184920,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093811_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 5371368,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093823_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 4922068,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093839_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 2238888,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093829_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 4199816,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093841_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 1152444,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093844_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 988384,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093858_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 708296,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093903_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 4336460,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261335/sub-anm00261335_ses-20170627T093854_ecephys+ogen.nwb",
+   "subject": "anm00261335",
+   "bytes": 3124320,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093926_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 7359732,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093909_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 9006620,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093934_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 3578616,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093946_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 5980688,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00261336/sub-anm00261336_ses-20170627T093938_ecephys+ogen.nwb",
+   "subject": "anm00261336",
+   "bytes": 6561584,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "SNr",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "SNr"
+   ],
+   "electrode_locations": {
+    "brain_region: SNr; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264941/sub-anm00264941_ses-20170627T093958_ecephys+ogen.nwb",
+   "subject": "anm00264941",
+   "bytes": 569408,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094001_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 1010392,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094004_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 492084,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094005_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 478012,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094011_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 438196,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094007_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 2037500,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264942/sub-anm00264942_ses-20170627T094013_ecephys+ogen.nwb",
+   "subject": "anm00264942",
+   "bytes": 1201968,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094019_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 2618792,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094016_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1158684,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094033_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1885592,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094028_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 2540816,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094037_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1872964,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094041_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1695012,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094049_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 861964,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094051_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 595004,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094054_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1526288,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094056_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 1456844,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264943/sub-anm00264943_ses-20170627T094100_ecephys+ogen.nwb",
+   "subject": "anm00264943",
+   "bytes": 773432,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264944/sub-anm00264944_ses-20170627T094102_ecephys+ogen.nwb",
+   "subject": "anm00264944",
+   "bytes": 1865376,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264944/sub-anm00264944_ses-20170627T094106_ecephys+ogen.nwb",
+   "subject": "anm00264944",
+   "bytes": 706032,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264944/sub-anm00264944_ses-20170627T094108_ecephys+ogen.nwb",
+   "subject": "anm00264944",
+   "bytes": 564544,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00264944/sub-anm00264944_ses-20170627T094111_ecephys+ogen.nwb",
+   "subject": "anm00264944",
+   "bytes": 1186272,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00264944/sub-anm00264944_ses-20170627T094119_ecephys+ogen.nwb",
+   "subject": "anm00264944",
+   "bytes": 627336,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094121_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 728372,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094123_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 751436,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094125_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 971908,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094128_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 578312,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094130_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 809320,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00267975/sub-anm00267975_ses-20170627T094132_ecephys+ogen.nwb",
+   "subject": "anm00267975",
+   "bytes": 650616,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00279338/sub-anm00279338_ses-20170627T094133_ecephys+ogen.nwb",
+   "subject": "anm00279338",
+   "bytes": 912840,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00279338/sub-anm00279338_ses-20170627T094137_ecephys+ogen.nwb",
+   "subject": "anm00279338",
+   "bytes": 703756,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00279338/sub-anm00279338_ses-20170627T094139_ecephys+ogen.nwb",
+   "subject": "anm00279338",
+   "bytes": 992552,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00279338/sub-anm00279338_ses-20170627T094145_ecephys+ogen.nwb",
+   "subject": "anm00279338",
+   "bytes": 1223276,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313106/sub-anm00313106_ses-20170627T094151_ecephys+ogen.nwb",
+   "subject": "anm00313106",
+   "bytes": 1043484,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313106/sub-anm00313106_ses-20170627T094148_ecephys+ogen.nwb",
+   "subject": "anm00313106",
+   "bytes": 1384568,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313106/sub-anm00313106_ses-20170627T094153_ecephys+ogen.nwb",
+   "subject": "anm00313106",
+   "bytes": 1250844,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313106/sub-anm00313106_ses-20170627T094159_ecephys+ogen.nwb",
+   "subject": "anm00313106",
+   "bytes": 839388,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313106/sub-anm00313106_ses-20170627T094204_ecephys+ogen.nwb",
+   "subject": "anm00313106",
+   "bytes": 862212,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094206_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 943432,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094208_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 871252,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094213_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 1101920,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094216_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 1492608,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 4,
+   "bytes_read": 65536
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094219_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 1985708,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00313111/sub-anm00313111_ses-20170627T094224_ecephys+ogen.nwb",
+   "subject": "anm00313111",
+   "bytes": 989260,
+   "groups": [
+    {
+     "group": "ADunit: 32",
+     "location": "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "Thalamus",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "Thalamus"
+   ],
+   "electrode_locations": {
+    "brain_region: Thalamus; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 32
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322805/sub-anm00322805_ses-20170627T094226_ecephys+ogen.nwb",
+   "subject": "anm00322805",
+   "bytes": 800596,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322805/sub-anm00322805_ses-20170627T094232_ecephys+ogen.nwb",
+   "subject": "anm00322805",
+   "bytes": 943920,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322805/sub-anm00322805_ses-20170627T094238_ecephys+ogen.nwb",
+   "subject": "anm00322805",
+   "bytes": 1016932,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322805/sub-anm00322805_ses-20170627T094229_ecephys+ogen.nwb",
+   "subject": "anm00322805",
+   "bytes": 1187444,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094245_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1198708,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322805/sub-anm00322805_ses-20170627T094241_ecephys+ogen.nwb",
+   "subject": "anm00322805",
+   "bytes": 570932,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094249_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1015244,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094251_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1497172,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094255_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 609008,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094303_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1579772,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094257_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1450084,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094307_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 714608,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00323634/sub-anm00323634_ses-20170627T094311_ecephys+ogen.nwb",
+   "subject": "anm00323634",
+   "bytes": 586644,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00322807/sub-anm00322807_ses-20170627T094308_ecephys+ogen.nwb",
+   "subject": "anm00322807",
+   "bytes": 1154924,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 6,
+   "bytes_read": 98304
+  },
+  {
+   "path": "sub-anm00323634/sub-anm00323634_ses-20170627T094314_ecephys+ogen.nwb",
+   "subject": "anm00323634",
+   "bytes": 459732,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00323634/sub-anm00323634_ses-20170627T094316_ecephys+ogen.nwb",
+   "subject": "anm00323634",
+   "bytes": 585012,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 5,
+   "bytes_read": 81920
+  },
+  {
+   "path": "sub-anm00323634/sub-anm00323634_ses-20170627T094318_ecephys+ogen.nwb",
+   "subject": "anm00323634",
+   "bytes": 1065336,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 6,
+   "bytes_read": 98304
+  },
+  {
+   "path": "sub-anm00323634/sub-anm00323634_ses-20170627T094322_ecephys+ogen.nwb",
+   "subject": "anm00323634",
+   "bytes": 968560,
+   "groups": [
+    {
+     "group": "ADunit: 64",
+     "location": "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00",
+     "description": "N/A",
+     "brain_region": "ALM",
+     "hemisphere": "left"
+    }
+   ],
+   "areas": [
+    "ALM"
+   ],
+   "electrode_locations": {
+    "brain_region: ALM; brain_subregion: N/A; cortical_layer: N/A; hemisphere: left; coordinate_ref: bregma; coordinate_ap: 2.50; coordinate_ml: -1.50; coordinate_dv: 0.00": 64
+   },
+   "trials_table": true,
+   "range_requests": 6,
+   "bytes_read": 98304
+  }
+ ]
+}

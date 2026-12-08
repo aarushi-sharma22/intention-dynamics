@@ -5,6 +5,9 @@ documents only. No recorded signal was opened, no split was run and no list was 
 section 5 is a proposal. Step 2b runs it only after Aarushi writes "split", with the seed named in a
 decision first.
 
+Her rulings on this report are D-319. The records below were rebuilt with D-319's exposure labels,
+and `docs/bio/2026-12-08_d319_exposure_unseen_twins.md` reports what D-319 asked for.
+
 The records are written by `scripts/bio/split_inventory.py`:
 
 - `reports/bio/prediction_split/animals.md`, every animal of every dataset with its sessions, trials,
