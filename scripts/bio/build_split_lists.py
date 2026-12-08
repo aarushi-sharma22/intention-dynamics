@@ -1,4 +1,5 @@
-"""D-313's step 2b as D-320 and D-321 set it: the lists, built by rule with no draw, and hashed.
+"""D-313's step 2b as D-320, D-321, D-324 and D-325 set it: the lists, built by rule with no draw,
+and hashed.
 
 No draw is run and every group goes whole to one list (D-320). The groups and their exposure come
 from `split_inventory.py`'s build, which reads committed records only. The 000363 reserve's trials
@@ -6,24 +7,27 @@ come from the lock build's labels and the v3 list's halves
 (`reports/bio/map2024/lock_build.json.gz`, `prereg/bio_phase1_v3_map_heldout.tsv`), which hold no
 outcome and no spike. No data file is opened.
 
-The lists, each a TSV under prereg/ with one row a session, or a trial in the 000363 reserve:
+The lists, TSVs under prereg/ with one row a session, or a trial in the 000363 reserve:
 
 - `bio_split_prediction.tsv`, unseen-animal prediction: Kim 2017's 11 counted flies, admitted
   whole under D-319's share rule (D-320), with the counts seen disclosed on every row.
 - `bio_split_prediction_reserve.tsv`: Guo 2017's 17 clean mice that support a candidate, held
   whole (D-320).
-- `bio_split_trials_reserve.tsv`, unseen trials (D-321): 000363's score-half silenced trials that
-  no analysis read, labelled stored, never analysed, one row a trial with its light site (their
-  spikes were streamed and stored in the processing pass and their outcomes locked and never
-  read, stated here so the file stays under the 1,024 KB limit), Guo
-  anm00322807's seven sessions never opened, and Daie 2021's st24 and st42 with their counted
-  outcomes disclosed.
+- The unseen-trials reserve (D-321), in three files: `bio_split_trials_reserve.tsv`, Guo
+  anm00322807's seven sessions never opened and Daie 2021's st24 and st42 with their counted
+  outcomes disclosed, and `bio_split_trials_reserve_map_early.tsv` and
+  `bio_split_trials_reserve_map_late.tsv`, 000363's score-half silenced trials outside D-264's
+  scoring by the session's light protocol, one row a trial with its light site. Each 000363 row
+  carries the reserve's label, outcomes never tallied, labels and counts used in bookkeeping
+  (D-325). With the label on every row one file would pass the 1,024 KB limit, so the trials are
+  split by protocol. SC043's 107 are marked for D-259, and the one trial D-264's filter left out
+  stays unnamed. The reserve's record is `prereg/bio_split_trials_reserve.md`.
 - `bio_split_measure.tsv`, the measure set: Li 2016 whole (D-320), the unread parts of the other
-  partly read animals outside M5's and K's subsets and the reserves (step 2a's point 3), every
-  group that supports no candidate whole (D-319), Kim 2019's 18 counted flies among them, and Gao
-  2018 whole and undivided, named by group since no listing names its animals.
+  partly read animals outside M5's and K's subsets and the reserves (step 2a's point 3), and every
+  group that supports no candidate whole (D-319), Kim 2019's 18 counted flies among them.
 - `bio_split_outside.tsv`, outside the split: M5's and K's declared subsets, untouched, the parts
-  already read, and the animals read in full.
+  already read, the animals read in full, and Gao 2018, whose animals are not listed and whose
+  data sit behind an account, its assignment waiting for Aarushi's word (D-324).
 
 Each file's SHA-256, its counts, the checks and the commit built at are written to
 `reports/bio/prediction_split/lists.md`, in backticks, which the secret scan reads as text, as the
@@ -53,15 +57,20 @@ ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "prereg"
 OUT = ROOT / "reports" / "bio" / "prediction_split"
 COLUMNS = ("list", "dataset", "animal", "session", "part", "trial_id", "site", "exposure", "note")
-FILES = {
-    "prediction": "bio_split_prediction.tsv",
-    "prediction reserve": "bio_split_prediction_reserve.tsv",
-    "unseen-trials reserve": "bio_split_trials_reserve.tsv",
-    "measure": "bio_split_measure.tsv",
-    "outside": "bio_split_outside.tsv",
-}
+LISTS = ("prediction", "prediction reserve", "unseen-trials reserve", "measure", "outside")
+#: each file: its list, and for the reserve's three files the part of it, by dataset and protocol
+FILES = (
+    ("prediction", "", "bio_split_prediction.tsv"),
+    ("prediction reserve", "", "bio_split_prediction_reserve.tsv"),
+    ("unseen-trials reserve", "sessions", "bio_split_trials_reserve.tsv"),
+    ("unseen-trials reserve", "early", "bio_split_trials_reserve_map_early.tsv"),
+    ("unseen-trials reserve", "late", "bio_split_trials_reserve_map_late.tsv"),
+    ("measure", "", "bio_split_measure.tsv"),
+    ("outside", "", "bio_split_outside.tsv"),
+)
 WHOLE = "whole session"
-STORED = "stored, never analysed"
+#: the unseen-trials reserve's label (D-325, replacing D-321's "stored, never analysed")
+LABEL = "outcomes never tallied, labels and counts used in bookkeeping"
 #: the one score-half silenced trial of D-264's sessions that its filter left out: the lock build
 #: holds 15 at right ALM in this session and D-264's record counts 14, and no record names it
 UNNAMED = ("sub-456772_ses-20191119T115109", "alm_right")
@@ -72,7 +81,11 @@ KIM2017_SEEN = (
 )
 DAIE_SEEN = "outcome counts in the scout's table, disclosed (D-321)"
 #: D-259's registered control predicts a wrong share on these trials, weighted by their counts
-SC043_NOTE = ". Weights D-259's SC043 control prediction, never scored"
+SC043_NOTE = ". Marked for D-259, for no other protocol until D-259 is scored or withdrawn (D-325)"
+GAO_NOTE = (
+    "outside the split: its animals are not listed and the data sit behind an account. Its "
+    "assignment waits for Aarushi's word (D-324)"
+)
 
 Row = dict[str, str]
 
@@ -124,11 +137,10 @@ def map_reserve(d: si.Dataset) -> list[Row]:
                     sid,
                     "one score-half silenced trial at right ALM left out by D-264's filter",
                     "partly read",
-                    f"{STORED}. Its outcome was decoded in memory by D-264's scoring path and "
-                    "not tallied. Its id is in no record, and naming it needs the session's "
-                    "processed trials table, left for Aarushi",
+                    f"{LABEL}. Its outcome was decoded in memory by D-264's scoring path, never "
+                    "tallied or written. Its id is not known, and it stays unnamed (D-325)",
                 )
-                r["trial_id"], r["site"] = "unnamed", UNNAMED[1]
+                r["trial_id"], r["site"], r["protocol"] = "unnamed", UNNAMED[1], "late"
                 out.append(r)
             continue
         if sid not in early and sid not in late:
@@ -144,9 +156,10 @@ def map_reserve(d: si.Dataset) -> list[Row]:
                 sid,
                 "score-half silenced trial",
                 "partly read",
-                STORED + (SC043_NOTE if sid in control else ""),
+                LABEL + (SC043_NOTE if sid in control else ""),
             )
             r["trial_id"], r["site"] = str(int(t)), site
+            r["protocol"] = "early" if sid in early else "late"
             out.append(r)
     return out
 
@@ -157,14 +170,13 @@ def place(d: si.Dataset) -> list[Row]:  # noqa: PLR0912  # one branch per ruling
     for c in d.counted_only:  # Gao 2018: groups whose animals no listing names
         rows.append(
             row(
-                "measure",
+                "outside",
                 d,
                 "not named in any listing",
                 f"{c['sessions']} sessions",
                 f"{c['part']}, {c['animals']} animals, whole and undivided",
                 "not labelled, no animal named",
-                "goes whole to the measure set, since no animal of it can be eligible (2a's points "
-                "2 and 3, D-319, D-320)",
+                GAO_NOTE,
             )
         )
     for a in sorted(d.animals.values(), key=lambda x: x.aid):
@@ -348,23 +360,31 @@ def checks(dsets: list[si.Dataset], rows: list[Row]) -> dict[str, Any]:
     return out
 
 
+def part_of(r: Row) -> str:
+    """The reserve file a reserve row goes to: 000363's trials by protocol, the rest by session."""
+    if r["list"] != "unseen-trials reserve":
+        return ""
+    return r.get("protocol") or "sessions"
+
+
 def main() -> int:
     dsets = si.build()
     rows = [r for d in dsets for r in place(d)]
     ok = checks(dsets, rows)
     record: dict[str, Any] = {
-        "decisions": ["D-313", "D-317", "D-319", "D-320", "D-321"],
+        "decisions": ["D-313", "D-317", "D-319", "D-320", "D-321", "D-324", "D-325"],
         "draw": "none, every group whole to one list (D-320). The seed 20261208 is kept",
         "commit": git_commit(ROOT),
         "checks": ok,
         "lists": {},
     }
     table: dict[str, Counter[str]] = defaultdict(Counter)
-    for lst, name in FILES.items():
-        mine = [r for r in rows if r["list"] == lst]
+    for lst, part, name in FILES:
+        mine = [r for r in rows if r["list"] == lst and part_of(r) == part]
         sha = write_tsv(PREREG / name, mine)
         animals = {(r["dataset"], r["animal"]) for r in mine}
-        record["lists"][lst] = {
+        record["lists"][name] = {
+            "list": lst,
             "file": f"prereg/{name}",
             "sha256": sha,
             "rows": len(mine),
@@ -373,10 +393,14 @@ def main() -> int:
             "trials_listed": sum(1 for r in mine if r["trial_id"]),
             "by_dataset": dict(Counter(r["dataset"] for r in mine)),
         }
-        for d, _ in animals:
+    for lst in LISTS:
+        for d, _ in {(r["dataset"], r["animal"]) for r in rows if r["list"] == lst}:
             table[d][lst] += 1
+    placed = sum(v["rows"] for v in record["lists"].values())
+    if placed != len(rows):
+        raise SystemExit(f"{len(rows) - placed} rows went to no file")
     md = [
-        "# Step 2b's lists, built by rule with no draw (D-320, D-321)",
+        "# Step 2b's lists, built by rule with no draw (D-320, D-321, D-324, D-325)",
         "",
         f"Written by `scripts/bio/build_split_lists.py` at `{record['commit']}` from committed "
         "records only, under " + ", ".join(record["decisions"]) + ". Draw: " + record["draw"] + ".",
@@ -386,11 +410,11 @@ def main() -> int:
         "Animals by dataset and list. An animal can sit in more than one list when its parts "
         "differ, as the rows of each list show.",
         "",
-        "| dataset | " + " | ".join(FILES) + " |",
-        "|---|" + "---|" * len(FILES),
+        "| dataset | " + " | ".join(LISTS) + " |",
+        "|---|" + "---|" * len(LISTS),
     ]
     md += [
-        f"| {d} | " + " | ".join(str(table[d][lst] or "") for lst in FILES) + " |"
+        f"| {d} | " + " | ".join(str(table[d][lst] or "") for lst in LISTS) + " |"
         for d in sorted(table)
     ]
     md += [
@@ -399,13 +423,13 @@ def main() -> int:
         "|---|---|---|---|---|---|---|",
     ]
     md += [
-        f"| {lst} | `{v['file']}` | {v['rows']} | {v['animals']} | {v['sessions']} | "
+        f"| {v['list']} | `{v['file']}` | {v['rows']} | {v['animals']} | {v['sessions']} | "
         f"{v['trials_listed']} | `{v['sha256']}` |"
-        for lst, v in record["lists"].items()
+        for v in record["lists"].values()
     ]
     (OUT / "lists.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    for lst, v in record["lists"].items():
-        print(lst, v["rows"], v["animals"], v["sha256"])
+    for name, v in record["lists"].items():
+        print(name, v["rows"], v["animals"], (PREREG / name).stat().st_size, v["sha256"])
     print(ok)
     return 0
 

@@ -162,3 +162,27 @@ at the primary lag read against the calibrated threshold with the raw interval's
 beside it, is written as a grade A row by the rows script when its protocol is scored. The mouse's
 E curve and kurtosis are written as descriptive, side by side, and carry no grade A row. The tag
 `prereg-bio-measure-m5-v1` goes on the commit that merges this protocol, and D-293 records it.
+
+## Disclosure, 8 December 2026 (D-326)
+
+Added after the tag and before any scoring. D-264's scoring path decoded in memory the outcomes of
+10,235 trials of M5's 000363 subset, the score half's undisturbed trials of the 46 sessions D-264
+scored, out of the subset's 38,035. None was tallied or written, and no record holds them. M5's
+declared subset stands (D-326). M5 itself reads no outcome of the subset, as its datasets table
+states.
+
+How this was established, with no data file opened. The code D-264 ran, at commit
+e42b10747041ec3866e9f47d5b4d49f00772b18f, was read. `scripts/bio/d259_score.py` called
+`heldout.score_held_out`, which called `lock.listed_outcomes`, which passed every score-half trial
+id of a session to `map2024.unblinded_outcomes`, which decoded the instructed side, outcome and
+early lick at those rows. The count then tallied only the prediction's own trials, 2,707. The rows
+were then counted from committed records: the 46 sessions named in
+`reports/bio/d259/runs/score.json.gz`, each one's score half in
+`prereg/bio_phase1_v3_map_heldout.tsv`, and each trial's light site in
+`reports/bio/map2024/lock_build.json.gz`. Those sessions hold 12,943 score-half rows, 10,235
+undisturbed and 2,708 silenced, and all 46 are among M5's 173.
+
+From D-326 on, scoring code selects rows by its declared list before it decodes any outcome field.
+`lock.listed_outcomes` and `heldout.score_held_out` take the declared list, refuse a trial outside
+the score half, and decode those rows alone. `tests/bio/test_heldout_lock.py` fails when a decoder
+is asked for a row outside the declared list or a call passes no list.

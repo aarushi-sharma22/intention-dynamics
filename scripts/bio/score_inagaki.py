@@ -9,6 +9,9 @@ calls ``score_held_out`` once per scored session, the one call that reads outcom
 switching outcome and the score half's bimodality. Funnelling and the recovery endpoint on the
 score half read positions only. The record goes to reports/bio/inagaki_fit/runs/score.json.gz.
 
+When this ran for D-131, ``score_held_out`` took no list and returned every score-half trial of
+each session. The call now passes the scored trials, as D-326 requires.
+
     caffeinate -i uv run python scripts/bio/score_inagaki.py
 """
 
@@ -79,7 +82,7 @@ def main() -> int:
                 "endpoints": scoring.endpoints_against_undisturbed(fit, half, outcomes),
             }
 
-        found = score_held_out(analysis_set.DATASET, sid, score)
+        found = score_held_out(analysis_set.DATASET, sid, half.trial_ids.tolist(), score)
         sessions.append({
             "session": sid,
             "path": scores,
