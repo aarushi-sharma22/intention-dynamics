@@ -279,9 +279,10 @@ under other protocols than the declared ones, borrowed and labelled so.
 ## v1's twins at the readers' layout (D-344)
 
 `scripts/bio/m5_twins_layout.py` runs v1's `m5_twins.run` unchanged, every value v1's but the
-stretch's length, 38 and then 39 volumes in place of 40, the longest lag one less. Run at RERUN on
+stretch's length, 38 and then 39 volumes in place of 40, the longest lag one less. Run at 3dcd79a on
 a clean tree, 1,000 datasets a regime, its records `reports/bio/m5_v2/twins_layout_m1_38.json.gz`
-and `twins_layout_m1_39.json.gz`, written gzipped as the other v2 records are (D-353).
+and `twins_layout_m1_39.json.gz`, written gzipped as the other v2 records are (D-353). Every number
+in them equals the first run's at a6ab184, whose plain records were not committed.
 
 | M1 at the primary lag | v1, 40 volumes | 38 volumes | 39 volumes |
 |---|---|---|---|
