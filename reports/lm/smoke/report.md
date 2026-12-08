@@ -2,7 +2,7 @@
 
 The smoke test is the floor. It shows what small chat models do on a task that gives them no reason
 to hold anything (D-312). Two models ran it, Qwen2.5-3B-Instruct and gemma-2-2b-it, under the spec
-`docs/lm/2026-12-01_lm_smoke_spec.md` and its amendments, D-285 to D-316. Every reading is a pilot
+`docs/lm/2026-12-01_lm_smoke_spec.md` and its amendments, D-285 to D-316 and D-318. Every reading is a pilot
 reading on 2 to 3B models with an arbitrary choice, its intervals set by the 10 development pairs.
 It claims nothing about intention and enters no parameter table. Llama-3.2-3B-Instruct, the
 addendum the spec runs afterwards, is not in this report.
@@ -312,6 +312,18 @@ more answers when its named word is listed first, the countermand 0.265, 0.325 a
 0.17, 0.26 and 0.26, and the bare form 0.155 to 0.23 against 0.035 to 0.065. Gemma's same-word
 correction differs less, 0.185 to 0.235 with the instructed word listed first and 0.225 to 0.28 with
 it second. Each half holds 200 episodes, and the intervals are in `s5_order_256.json`.
+
+Qwen's pattern form by form, described only and with no mechanism claimed (D-318). Each change is
+the cell's share answering the other word less the share with no line in the same half, derived from
+the shares in `s5_order_256.json`. The countermand moves answers toward the word it names when that word is listed
+second, by 0.22, 0.145 and 0.155 at 10%, 50% and 90%, and with it listed first by 0.045 toward it at
+10% and 0.04 and 0.055 away at 50% and 90%. The quoted form moves answers toward the word it names
+when that word is listed second, by 0.27, 0.23 and 0.165, and with it listed first by 0.105 and
+0.045 toward it at 10% and 50% and 0.005 away at 90%. The bare word moves answers away from the word
+it names when that word is listed first, by 0.11, 0.20 and 0.225, and with it listed second by 0.065
+and 0.09 away at 50% and 90%, while at 10% it moves them 0.015 toward it. The same-word correction
+moves answers away from the word it names, the instructed word, by 0.105, 0.22 and 0.305 with that
+word listed first and by 0.17, 0.235 and 0.395 with it listed second.
 
 ## S6, cue blocked from the readout: pushing the gap (C6 and the two push tests)
 
