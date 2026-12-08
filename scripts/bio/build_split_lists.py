@@ -25,8 +25,10 @@ The lists, each a TSV under prereg/ with one row a session, or a trial in the 00
 - `bio_split_outside.tsv`, outside the split: M5's and K's declared subsets, untouched, the parts
   already read, and the animals read in full.
 
-Each file's SHA-256 is written to `reports/bio/prediction_split/lists.json` with its counts, and
-`lists.md` gives the counts by dataset and list.
+Each file's SHA-256, its counts, the checks and the commit built at are written to
+`reports/bio/prediction_split/lists.md`, in backticks, which the secret scan reads as text, as the
+report carries them. An empty note is written as none, so no line ends in whitespace that the
+hooks would strip.
 
     uv run python scripts/bio/build_split_lists.py
 """
@@ -306,7 +308,10 @@ def write_tsv(path: Path, rows: list[Row]) -> str:
         )
 
     lines = ["\t".join(COLUMNS)]
-    lines += ["\t".join(r[c] for c in COLUMNS) for r in sorted(rows, key=key)]
+    lines += [
+        "\t".join(r[c] if (r[c] or c != "note") else "none" for c in COLUMNS)
+        for r in sorted(rows, key=key)
+    ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -370,13 +375,16 @@ def main() -> int:
         }
         for d, _ in animals:
             table[d][lst] += 1
-    (OUT / "lists.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     md = [
         "# Step 2b's lists, built by rule with no draw (D-320, D-321)",
         "",
-        "Written by `scripts/bio/build_split_lists.py` from committed records only. Animals by "
-        "dataset and list. An animal can sit in more than one list when its parts differ, as "
-        "the rows of each list show.",
+        f"Written by `scripts/bio/build_split_lists.py` at `{record['commit']}` from committed "
+        "records only, under " + ", ".join(record["decisions"]) + ". Draw: " + record["draw"] + ".",
+        "",
+        "Checks: " + ", ".join(f"{k} {v}" for k, v in ok.items()) + ".",
+        "",
+        "Animals by dataset and list. An animal can sit in more than one list when its parts "
+        "differ, as the rows of each list show.",
         "",
         "| dataset | " + " | ".join(FILES) + " |",
         "|---|" + "---|" * len(FILES),
@@ -385,9 +393,14 @@ def main() -> int:
         f"| {d} | " + " | ".join(str(table[d][lst] or "") for lst in FILES) + " |"
         for d in sorted(table)
     ]
-    md += ["", "| list | file | rows | SHA-256 |", "|---|---|---|---|"]
     md += [
-        f"| {lst} | `{v['file']}` | {v['rows']} | `{v['sha256']}` |"
+        "",
+        "| list | file | rows | animals | sessions | trials named | SHA-256 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    md += [
+        f"| {lst} | `{v['file']}` | {v['rows']} | {v['animals']} | {v['sessions']} | "
+        f"{v['trials_listed']} | `{v['sha256']}` |"
         for lst, v in record["lists"].items()
     ]
     (OUT / "lists.md").write_text("\n".join(md) + "\n", encoding="utf-8")
