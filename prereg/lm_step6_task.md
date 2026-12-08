@@ -17,6 +17,4 @@ noisy while its switch rate moved, and the test fired in 23.2% of twin draws wit
 A change of the clock alone moves the lifetime and the settling time together, so a lifetime in
 units of the settling time does not move with it.
 
-How a fire on the clock change is judged is stated in the protocol before its twin runs. The
-reading proposed here waits on Aarushi's word: the twin with the clock changed alone is judged as a
-null, by D-298, and fires in at most 5% of its draws.
+The twin with the clock changed alone is judged as a null under D-298 and D-300 (D-341).

@@ -2,9 +2,11 @@
 
 Opened on 8 December 2026 under D-336 to carry the clarification of the lifetime relation into step
 5. Step 5 has not started. It is a scout of what the bio data can predict, then the engine v2
-contest after M5 is scored (D-313), under the limits for the next engine in D-334, with the
-decision rule of D-337 for the goal's resting place. Its scout and protocol are written into this
-record, and the note below stays in it.
+contest after M5 is scored (D-313), under the limits for the next engine in D-334. M5 decides only
+the compass offset's part, by D-337's rule, and the next engine carries neither drift nor jumps for
+the goal's resting place (D-339). The use of 000363's 173 score-half sessions that M5 no longer reads
+waits for her ruling in this step (D-340). Its scout and protocol are written into this record, and
+the note below stays in it.
 
 ## The lifetime relation, clarified (D-336)
 
@@ -17,6 +19,4 @@ noisy while its switch rate moved, and the test fired in 23.2% of twin draws wit
 A change of the clock alone moves the lifetime and the settling time together, so a lifetime in
 units of the settling time does not move with it.
 
-How a fire on the clock change is judged is stated in the protocol before its twin runs. The
-reading proposed here waits on Aarushi's word: the twin with the clock changed alone is judged as a
-null, by D-298, and fires in at most 5% of its draws.
+The twin with the clock changed alone is judged as a null under D-298 and D-300 (D-341).
