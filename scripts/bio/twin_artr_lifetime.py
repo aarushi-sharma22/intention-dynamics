@@ -46,7 +46,8 @@ recording's own:
   temperature, so the temperature still sets both the spread and the rate.
 
 Each check is 1,000 planted and 1,000 null draws. Writes
-reports/bio/prediction_split/artr_lifetime_twin.json.
+reports/bio/prediction_split/artr_lifetime_twin.json.gz, compressed as the repo's run records are,
+since the secret scan reads a full commit hash in plain JSON as a secret.
 
     caffeinate -i env -u VIRTUAL_ENV uv run python scripts/bio/twin_artr_lifetime.py [--draws N]
 """
@@ -54,6 +55,7 @@ reports/bio/prediction_split/artr_lifetime_twin.json.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -71,7 +73,7 @@ import numpy.typing as npt
 from intention.bio.data.format import git_commit
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "reports" / "bio" / "prediction_split" / "artr_lifetime_twin.json"
+OUT = ROOT / "reports" / "bio" / "prediction_split" / "artr_lifetime_twin.json.gz"
 Arr = npt.NDArray[np.float64]
 
 SOURCE = "Wolf et al. 2023, eLife 12:e79541, CC BY 4.0"
@@ -459,7 +461,8 @@ def main() -> int:
         print(f"  realism {got['realism']} seconds {got['seconds']}", flush=True)
     record["seconds"] = round(time.time() - started, 1)
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    with gzip.open(a.out, "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, indent=1) + "\n")
     return 0
 
 
