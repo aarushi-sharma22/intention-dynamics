@@ -35,12 +35,13 @@ permutations within each temperature. Each check is 1,000 planted and 1,000 null
 recordings of 13 fish as Appendix 2 table 1 lays them out. D-327's seven sensitivity settings were
 run at f = 0.5.
 
-One change of method from D-327, so that c cannot reach the read of noise through the simulation.
-Every walker takes the same Euler step in the well's own time, kappa dt = 0.2, the step of D-327's
-bank, and is read once a volume, a volume being c kappa / (0.2 times its volume rate) of its steps
-by a running count. A walker whose volume is shorter than one step is read more than once on that
-step, each read with its own read error. The walk was checked to give the same output, value for
-value, as a direct version of it on 3,000 test walkers before the run.
+One change of method from D-327, so that c cannot reach the read of noise through the size of the
+simulation's step. Every walker takes the same Euler step in the well's own time, kappa dt = 0.2,
+the step of D-327's bank, and is read once a volume, a volume being c kappa / (0.2 times its volume
+rate) of its steps by a running count. A walker whose volume is shorter than one step is read more
+than once on that step, each read with its own read error. The walk was checked to give the same
+output, value for value, as the script's first and slower version of it on 3,000 test walkers before
+the run.
 
 ## 2. The rule, fixed before the run
 
