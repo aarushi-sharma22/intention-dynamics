@@ -13,7 +13,9 @@ The lists, each a TSV under prereg/ with one row a session, or a trial in the 00
 - `bio_split_prediction_reserve.tsv`: Guo 2017's 17 clean mice that support a candidate, held
   whole (D-320).
 - `bio_split_trials_reserve.tsv`, unseen trials (D-321): 000363's score-half silenced trials that
-  no analysis read, labelled stored, never analysed, one row a trial with its light site, Guo
+  no analysis read, labelled stored, never analysed, one row a trial with its light site (their
+  spikes were streamed and stored in the processing pass and their outcomes locked and never
+  read, stated here so the file stays under the 1,024 KB limit), Guo
   anm00322807's seven sessions never opened, and Daie 2021's st24 and st42 with their counted
   outcomes disclosed.
 - `bio_split_measure.tsv`, the measure set: Li 2016 whole (D-320), the unread parts of the other
@@ -135,8 +137,7 @@ def map_reserve(d: si.Dataset) -> list[Row]:
                 sid,
                 "score-half silenced trial",
                 "partly read",
-                f"{STORED}. Spikes streamed and stored in the processing pass, outcome locked "
-                "and never read",
+                STORED,
             )
             r["trial_id"], r["site"] = str(int(t)), site
             out.append(r)
