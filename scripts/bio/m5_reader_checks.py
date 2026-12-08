@@ -18,6 +18,11 @@ Kim 2019:
   holds OFFSET12's flies,
 - the same gain, on OFFSET04's natural-scene trials before its first training.
 
+Beside the gain, on the same lit stretches, the scene's own motion and the offset's change at M5's
+primary lag, 10 volumes for Kim 2017 and 18 for Kim 2019: the variance of each change and its
+kurtosis, pooled over a fly's stretches. These are descriptions of read flies, and neither enters a
+pass rule.
+
 Writes reports/bio/m5_v2/reader_checks.json.gz.
 
     python -I scripts/bio/m5_reader_checks.py KIM2017_PROCESSED_DIR KIM2019_PLASTICITY_PUB
@@ -47,6 +52,7 @@ OUT = REPO / "reports" / "bio" / "m5_v2"
 VE_ZIP = "01._visual_environments.zip"
 VE_DIR = "01. visual environments"
 LAG_VOL, MOVE, DELAYS, SMOOTH_S = 16, (15.0, 150.0), (0.0, 0.5), 0.5
+PRIMARY = {"kim2017": 10, "kim2019": 18}
 OFFSET04 = "OFFSET04: Optogenetic bump shift with a natural scene"
 
 
@@ -68,6 +74,35 @@ def changes(p: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     db = k17.wrap(b[LAG_VOL:] - b[:-LAG_VOL])
     m = np.isfinite(dp) & np.isfinite(db) & (np.abs(db) > MOVE[0]) & (np.abs(db) < MOVE[1])
     return np.asarray(dp[m]), np.asarray(db[m])
+
+
+def at_lag(series: list[np.ndarray], lag: int) -> dict[str, Any]:
+    """The variance and kurtosis of a ring state's change at one lag, pooled over stretches."""
+    d = [k17.wrap(x[lag:] - x[:-lag]) for x in series if x.size > lag]
+    c = np.concatenate(d) if d else np.array([])
+    c = c[np.isfinite(c)]
+    if c.size < 3:
+        return {"pairs": int(c.size)}
+    m = c - c.mean()
+    return {
+        "pairs": int(c.size),
+        "variance": float(m.var()),
+        "kurtosis": float((m**4).mean() / m.var() ** 2),
+    }
+
+
+def k17_motion(r: Any, key: str) -> dict[str, Any]:
+    """The bar's change and the offset's change at the primary lag over the last 5 s of each bar
+    trial."""
+    vol = rd.k17_volumes(r, key)
+    bars, offs = [], []
+    for t in np.atleast_1d(r.bar_trials):
+        tr = rd.k17_trial(vol, t, rd.bar_deg(np.asarray(t.Xpos, dtype=float).ravel() - 1))
+        m = tr["t0"] >= tr["tt"][-1] - rd.K17_STRETCH_S
+        bars.append(np.where(np.isfinite(tr["offset"][m]), tr["bar"][m], np.nan))
+        offs.append(tr["offset"][m])
+    lag = PRIMARY["kim2017"]
+    return {"bar": at_lag(bars, lag), "offset": at_lag(offs, lag)}
 
 
 def k17_gain(r: Any, key: str, kind: str) -> dict[str, Any]:
@@ -112,6 +147,7 @@ def kim2017(root: Path) -> dict[str, Any]:
                 "unreadable": float(np.mean(np.isnan(np.concatenate(env["stretches"]))))
             }
         row["gain_bar_trials"] = k17_gain(r, s, "bar_trials")
+        row["motion_bar_trials_at_primary_lag"] = k17_motion(r, s)
         out[s] = row
         print("kim2017", s, round(row["read_noise_max_abs_diff"], 9),
               round(row["held_bar_trials"]["rayleigh_p"], 5),
@@ -167,7 +203,18 @@ def k19_gain(root: Path) -> dict[str, Any]:
                 dps.append(dp)
                 dbs.append(db)
             res[f"scene {d} s before"] = fit_gain(np.concatenate(dps), np.concatenate(dbs))
-        out[row["session"]] = {"trials": [k + 1 for k in trials], "gain": res}
+        scs, offs = [], []
+        for k in trials:
+            m = (vol["trial"] == k) & (vol["t"] >= s["ts"][k] + rd.K19_FROM_S)
+            ok = vol["ok"][m]
+            scs.append(np.where(ok, vol["scene"][m], np.nan))
+            offs.append(np.where(ok, vol["offset"][m], np.nan))
+        lag = PRIMARY["kim2019"]
+        out[row["session"]] = {
+            "trials": [k + 1 for k in trials],
+            "gain": res,
+            "motion_at_primary_lag": {"scene": at_lag(scs, lag), "offset": at_lag(offs, lag)},
+        }
         print("kim2019 gain", row["session"], round(res["scene 0.5 s before"]["orthogonal"], 2),
               flush=True)  # fmt: skip
     return out
