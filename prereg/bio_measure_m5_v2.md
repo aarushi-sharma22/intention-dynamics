@@ -135,7 +135,9 @@ In the complex scene, 9 of the 10 flies reach it.
 Kim 2019, v1's check that the authors' deposited per-trial offsets are reproduced, keeps the scout's
 rule of 1 degree. It runs on the deposits that exist, `OFFSET04_data.mat` and `OFFSET07_data.mat`
 (D-274) and `OFFSET10_data.mat`, OFFSET12's flies, above. All three passed, and the check is run
-again when M5 is scored. v1's check of Kim 2019's trial structure stands as the reader's stop.
+again when M5 is scored. This reproduction check does not cover the OFFSET10 files themselves,
+which have no deposited offsets, and only the reader's stops check them (D-346). v1's check of Kim
+2019's trial structure stands as the reader's stop.
 
 000363's check went with the mouse part, so Kim 2017's was the only check that needed a rule.
 
