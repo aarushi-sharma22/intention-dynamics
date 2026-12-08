@@ -7,14 +7,15 @@ regimes, 1,000 datasets a regime, the seed rule and the primary lag rule. The lo
 stretch's length less 1, as v1's 39 was for 40. M3's stretches are 1,165 or 1,166 volumes against
 v1's 1,166, so M3 is not rerun.
 
-Writes reports/bio/m5_v2/twins_layout_m1_38.json and twins_layout_m1_39.json, each with the
-commit and whether the tree was clean.
+Writes reports/bio/m5_v2/twins_layout_m1_38.json.gz and twins_layout_m1_39.json.gz, each with the
+commit and whether the tree was clean, gzipped as the other v2 records are (D-353).
 
     python -I scripts/bio/m5_twins_layout.py 38|39 [DATASETS]
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import subprocess
 import sys
@@ -48,7 +49,9 @@ def main(argv: list[str]) -> int:
     res |= {"commit": commit, "tree_clean": not dirty, "seconds": round(time.time() - t0, 1)}
     OUT.mkdir(parents=True, exist_ok=True)
     tail = "" if datasets >= 1000 else "_trial"
-    (OUT / f"twins_layout_{name}{tail}.json").write_text(json.dumps(res, indent=1) + "\n")
+    (OUT / f"twins_layout_{name}{tail}.json.gz").write_bytes(
+        gzip.compress((json.dumps(res, indent=1) + "\n").encode(), 9, mtime=0)
+    )
     print("done in", res["seconds"], "s")
     return 0
 

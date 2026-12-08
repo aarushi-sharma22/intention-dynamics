@@ -138,8 +138,8 @@ quantity: no pair crosses a jump and no stretch's level is set beside another's,
 the jumps does not enter it. A fly that follows closely may also shift differently at its jumps, and
 the rule cannot exclude that link through the fly.
 
-Under D-342 and the leak twin below, M5 is not scored on M1, so this rule runs only if M5 comes to
-be scored on Kim 2017 by another path, option 2 among them, which waits on her word.
+The rule is accepted for the record (D-352). M5 is not scored (D-348), and whether the rule serves
+as M1's instrument check is decided in M1's protocol.
 
 Kim 2019, v1's check that the authors' deposited per-trial offsets are reproduced, keeps the scout's
 rule of 1 degree. It runs on the deposits that exist, `OFFSET04_data.mat` and `OFFSET07_data.mat`
@@ -279,9 +279,9 @@ under other protocols than the declared ones, borrowed and labelled so.
 ## v1's twins at the readers' layout (D-344)
 
 `scripts/bio/m5_twins_layout.py` runs v1's `m5_twins.run` unchanged, every value v1's but the
-stretch's length, 38 and then 39 volumes in place of 40, the longest lag one less. Run at a6ab184 on
-a clean tree, 1,000 datasets a regime, its records `reports/bio/m5_v2/twins_layout_m1_38.json` and
-`twins_layout_m1_39.json`.
+stretch's length, 38 and then 39 volumes in place of 40, the longest lag one less. Run at RERUN on
+a clean tree, 1,000 datasets a regime, its records `reports/bio/m5_v2/twins_layout_m1_38.json.gz`
+and `twins_layout_m1_39.json.gz`, written gzipped as the other v2 records are (D-353).
 
 | M1 at the primary lag | v1, 40 volumes | 38 volumes | 39 volumes |
 |---|---|---|---|
@@ -303,11 +303,21 @@ D-298, so v1's threshold stands and the shift is reported. Drift's detection rat
 78.1% from 80.7%, and it is reported, as v1 reports it, not a pass condition. M3's stretches are
 1,165 or 1,166 volumes against v1's 1,166, so M3 is not rerun.
 
-## Scoring
+## Scoring: M5 is closed for the fly (D-348)
 
-As v1, on M1 and M3's two conditions, with the readers above and the decision rule of D-337 for the
-compass offset as D-343 reads it. Under D-342 and the leak twin, M5 is not scored on any of the
-three datasets as v1 reads them, and their flies stay unopened. Any other path, option 2 among them,
-waits on her word. Were a dataset scored, its script would open only the files of the rows marked
-M5's declared in `prereg/bio_split_outside.tsv`, selected by that list before any file is read
-(D-326), would be committed before the tag, and would run only on Aarushi's "score".
+Her second reading, at 5b2bfa7, accepted the leak twin and closed M5 for the fly. M5 is not scored
+on any dataset: not on Kim 2017 visual shifting, not on OFFSET10's Janelia scenes and not on its
+scenes that are not reliable. Option 2 is not started, and no scoring script is written.
+
+Under D-337 as D-343 reads it, no dataset's reading demands either part, so the next engine carries
+neither drift nor jumps for the compass.
+
+M5 is reported as registered and not scored. The reason is the leak: the share of the scene's motion
+that the bump does not follow alone fires v1's readings at every dataset's size, so no reading of
+M5 could tell the fly's turning from the map's change. The leak is recorded as a method finding in
+the trap ledger, `docs/bio/traps.md`, as T-K01.
+
+The rows declared for M5 in `prereg/bio_split_outside.tsv` are no longer M5's. M1 is measured on
+Kim 2017 visual shifting and M3 on the two OFFSET10 groups, under their own protocols, and those
+rows stay unopened until each protocol is scored (D-349). Each of M1's, M3's and M4's protocols
+runs a leak twin as a null before it is tagged (D-351).
