@@ -69,6 +69,8 @@ KIM2017_SEEN = (
     "(D-320). No signal used by any earlier result, checked before hashing"
 )
 DAIE_SEEN = "outcome counts in the scout's table, disclosed (D-321)"
+#: D-259's registered control predicts a wrong share on these trials, weighted by their counts
+SC043_NOTE = ". Weights D-259's SC043 control prediction, never scored"
 
 Row = dict[str, str]
 
@@ -106,6 +108,8 @@ def map_reserve(d: si.Dataset) -> list[Row]:
     early = names("reports/bio/map2024/process.json.gz")
     late = names("reports/bio/map2024/process_late.json.gz")
     scored = names("reports/bio/d259/runs/score.json.gz", "per_session")
+    with gzip.open(ROOT / "reports/bio/d259/runs/gate.json.gz") as g:
+        control = {x["session"] for x in json.load(g)["sessions"] if x.get("group") == "SC043"}
     mouse = {s.sid: a.aid for a in d.animals.values() for s in a.sessions}
     out = []
     for sid in sorted(files):
@@ -118,7 +122,8 @@ def map_reserve(d: si.Dataset) -> list[Row]:
                     sid,
                     "one score-half silenced trial at right ALM left out by D-264's filter",
                     "partly read",
-                    f"{STORED}. Its id is in no record, and naming it needs the session's "
+                    f"{STORED}. Its outcome was decoded in memory by D-264's scoring path and "
+                    "not tallied. Its id is in no record, and naming it needs the session's "
                     "processed trials table, left for Aarushi",
                 )
                 r["trial_id"], r["site"] = "unnamed", UNNAMED[1]
@@ -137,7 +142,7 @@ def map_reserve(d: si.Dataset) -> list[Row]:
                 sid,
                 "score-half silenced trial",
                 "partly read",
-                STORED,
+                STORED + (SC043_NOTE if sid in control else ""),
             )
             r["trial_id"], r["site"] = str(int(t)), site
             out.append(r)

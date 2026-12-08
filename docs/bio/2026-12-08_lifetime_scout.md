@@ -122,3 +122,25 @@ Zebrafish.
 
 Searched without a find: deposits of FC2, PFL3 or hΔB goal imaging beyond the known sets, on DANDI,
 Zenodo, Dryad or figshare, and rodent head-direction drift in long darkness beyond row 11.
+
+## The three asked about under D-323
+
+Documents only, no dataset joins. Read from the papers' full texts (eLife's API for Wolf 2023 and
+Ji 2021, PMC for Basnak 2025) and the archives' metadata. I checked the GIN zip's byte count, the
+quotes behind the ARTR's lifetime and recording length, and DANDI 000289's bytes by protocol, and
+all match. Download times are derived at 50 MB/s. The machine has 17 GB free.
+
+| | zebrafish ARTR, Wolf 2023 | fly EPG goal walks, Basnak 2025 | worm roaming and dwelling, Ji 2021 |
+|---|---|---|---|
+| state held | which side of the ARTR dominates, setting the turn direction | the EPG bump, the fly's heading. The goal shows only as how steadily the fly holds a heading | roaming or dwelling, with NSM active through dwelling |
+| goal or behavioural | behavioural, a turn-direction bias the paper calls the putative orientational state | a goal in the paper's words, but never decoded, measured or timed, and the imaged cells carry heading | behavioural, a persistent behavioural state |
+| animals | 13 fish, 32 recordings at 5 temperatures, every recording with spontaneous switches | 60 closed-loop flies and 7 open-loop in the paper. None has timed goal changes | 17 wild-type animals imaged with the state, plus 46 mutants |
+| hold length | 1,106 to 1,812 s a recording, 1,392 s on average | sessions of 20 to 60 min. The longest stretch with nothing imposed is a 15 to 20 min settling period | not stated in the text |
+| lifetime | about 10 s in the text, and 1.7 to 10 s from the behavioural flip rate of 0.1 to 0.6 a second across 18 to 33 degrees (derived) | not found, since the paper never times the goal | not stated as a number. Dwelling and NSM bouts last many minutes, values only in figures |
+| lifetimes a recording (derived) | about 110 to 180 at 10 s, and about 120 at 18 degrees to 720 at 33 degrees from the flip rate, which mixes a behavioural rate with neural recordings | not derivable | not derivable |
+| cost to fetch | one zip of 273,404,807 B, about 5 s, no account | 761,176,077,983 B, about 4.2 h. By protocol: cue shifts 202,466,117,487 B, contrast 130,142,245,368 B, gain 121,418,748,600 B, cue combination 295,565,440,280 B. Any one is larger than the free disk. No account | one .mat of 83,614,034 B, about 2 s. A scripted download needs a Dryad token, so an account. A browser download was not tried |
+| what blocks use | the README does not say whether the zip holds spikes, fluorescence or the two sides' signals, and the behaviour is not deposited | no goal variable is deposited, the files are mostly raw imaging, and the lifetime the relation needs is never measured | the README could not be read, so the file's contents and genotypes are unconfirmed, and its deposit date, 14 September 2020, comes before the paper's final version |
+
+Read against the lifetime gap, only the ARTR set records a held state whose spontaneous changes can
+be timed over holds of many lifetimes. It is a behavioural state, not a goal. The fly set is the
+only goal set, but its goal is never timed. The worm's dwell times appear only in figures.

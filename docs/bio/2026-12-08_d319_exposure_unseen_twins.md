@@ -125,10 +125,15 @@ sit in sessions already opened. Each of the 168 processed sessions was streamed 
 table, light events and the ALM units' spikes on every trial of both halves
 (`intention.bio.data.map2024.read_alm`), and the spikes were stored. The score half's outcomes and
 actual lick sides were written locked, and the outcome columns were read only at the fit half's
-undisturbed rows (loader decision M2). Every analysis on record used the fit half: the nuisance
-tables, D-206's light-off displacement and D-209's memory targets. So these trials were opened as
-spikes in the processing pass, never analysed, and their outcomes never read. Whether that meets
-"never opened" is hers to rule. The six sessions with no processing record are whole sessions never
+undisturbed rows (loader decision M2). Whether that meets "never opened" is hers to rule.
+
+Corrected on 8 December 2026 after the audit D-321 asked for. This section first said that every
+analysis on record used the fit half and that these trials' outcomes were never read. Both were
+wrong. No position was decoded and no outcome tallied on them, but the toy v3 twins' silenced
+counts took both halves, D-259's SC043 control is weighted by 107 of these trials, and D-264's
+scoring path decoded in memory the outcome of every score-half row of its 46 sessions, one of
+these trials among them, and tallied only its 2,707. The step 2b report
+(`docs/bio/2026-12-08_d320_split_lists.md`, section 3) lists every quantity that included them. The six sessions with no processing record are whole sessions never
 opened, but they hold no silenced trial, their score halves are M5's, and their fit halves hold
 undisturbed trials only, so they offer no push.
 
