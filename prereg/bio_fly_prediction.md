@@ -7,10 +7,12 @@ The protocol's final text, written under D-333 with D-347 and D-351, her first r
 December (D-367), by which no further reading of hers was waited for overnight and every remaining
 choice was made by the rules those rows fix, and her morning reading of 9 December (D-368), which
 added the decay time's source, the decay mismatch nulls, the miss template's line on the row's k
-and the record of the own-k version's 79.0%. The code and its tests are committed, the twins and
-the nulls are run at both waits, the rehearsal and the dark holding are run, the decay mismatch
-nulls are run and fail at the chosen wait (the twin table and note 7), and none of the 11 flies'
-signals has been opened. Their trial counts and session layout were seen when they were admitted
+and the record of the own-k version's 79.0%, and her rulings on the decay mismatch report (D-369),
+of which item one, the rehearsal flies by their decay time, is done and item two, the twin arms,
+waits for the Mac to be on mains. The code and its tests are committed, the twins and the nulls
+are run at both waits, the rehearsal is run at both waits and the dark holding is run, the decay
+mismatch nulls are run and fail at the chosen wait (the twin table and note 7), and none of the 11
+flies' signals has been opened. Their trial counts and session layout were seen when they were admitted
 (D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249, and the
 flies are opened only on her "score".
 
@@ -523,6 +525,70 @@ What it did show: the code runs end to end on real files of this family, the che
 behave as the protocol says, and the return in the first design's window is about half the row's on
 these flies, a size the twins at half strength cover.
 
+### The rehearsal flies by their decay time (D-369)
+
+On her ruling after the decay mismatch report, the rehearsal was run again at the chosen wait
+(`rehearsal_chosen.json.gz`, d9e8801, the same flies, fits and checks, only the windows changed)
+and joined per fly with the decay record and the run at the longer wait by
+`scripts/bio/fly_prediction_rehearsal_by_decay.py`, record `rehearsal_by_decay.json.gz`.
+Exploratory and in-sample for the row's k. The measured return is the mean over a fly's admitted
+trials of the movement toward c over the push, taken from the trials for every fly with an
+admitted trial, whether or not its dark fit held. D is the row's-k engine's score less free
+drift's, for flies with 10 admitted trials and a dark fit. The flies are ordered by decay time.
+
+| fly | protocol | decay s | k dark | admitted chosen, longer | return chosen | return longer | D row chosen | D row longer |
+|---|---|---|---|---|---|---|---|---|
+| 20160815d | two-site power | 0.67 |  | 1, 1 | 2.302 | 1.104 |  |  |
+| 20160822e | two-site power | 0.72 | 0.000 | 11, 10 | 0.219 | 0.355 | 0.070 | -2.339 |
+| 20160815c | two-site power | 0.80 |  | 15, 15 | 0.188 | 0.848 |  |  |
+| 20160816b | two-site power | 0.85 |  | 1, 1 | 0.261 | -0.842 |  |  |
+| 20160822d | two-site power | 0.88 |  | 55, 55 | 0.172 | 0.147 |  |  |
+| 20160815b | two-site power | 0.90 |  | 9, 9 | 0.175 | 0.185 |  |  |
+| 20160822c2 | two-site power | 0.93 | 0.000 | 8, 8 | 0.157 | 0.024 |  |  |
+| 20160816c | two-site power | 0.94 | 2.000 | 11, 4 | 0.263 | 0.071 | -0.025 |  |
+| 20160815a | two-site power | 0.96 | 0.000 | 42, 40 | 0.013 | -0.031 | -0.019 | -0.541 |
+| 20160713b | three-site power | 0.96 | 0.086 | 8, 7 | 0.018 | 0.308 |  |  |
+| 20160713d | three-site power | 1.02 | 0.163 | 56, 41 | 0.008 | 0.131 | -0.047 | -0.074 |
+| 20160713a | three-site power | 1.05 | 0.000 | 29, 29 | 0.002 | 0.185 | -0.186 | 0.211 |
+| 20160715c | three-site power | 1.06 | 0.000 | 38, 41 | 0.121 | -0.027 | 0.040 | -0.075 |
+| 20160712c | three-site power | 1.13 | 0.000 | 29, 24 | -0.021 | 0.075 | -0.368 | -2.388 |
+| 20160715b | three-site power | 1.15 | 0.865 | 37, 24 | 0.009 | -0.039 | -0.130 | -0.401 |
+| 20160713c | three-site power | 1.18 | 0.008 | 17, 21 | -0.051 | -0.218 | -0.217 | -0.706 |
+| 20160712b | three-site power | 1.27 | 0.089 | 46, 43 | 0.087 | 0.461 | 0.050 | 0.032 |
+| 20160715a | three-site power | 1.35 | 0.000 | 36, 34 | 0.040 | -0.153 | 0.033 | -0.232 |
+| 20160713e | three-site power | 1.64 | 0.000 | 22, 25 | -0.029 | 0.022 | -0.090 | -0.449 |
+| 20160822a | two-site power | 1.66 | 0.103 | 28, 27 | 0.117 | 0.658 | -0.526 | 1.224 |
+| 20160816a | two-site power | 1.88 |  | 5, 3 | 0.340 | 0.469 |  |  |
+
+Across flies with 10 admitted trials or more, the protocol's scoring rule, the intervals from
+2,000 resamples of flies:
+
+| wait | flies | rank correlation, decay time against return | median return over flies | median over trials | the row's return over T | row's-k test against free drift |
+|---|---|---|---|---|---|---|
+| chosen, T 0.81 s | 15 | -0.55 (-0.85 to 0.08) | 0.040 (0.002 to 0.121) | 0.036 over 504 trials | 0.118 | 13 flies, mean D -0.11, p 0.98, no |
+| longer, T 1.45 s | 14 | -0.27 (-0.86 to 0.40) | 0.103 (-0.031 to 0.296) | 0.112 over 462 trials | 0.202 | 12 flies, mean D -0.48, p 0.93, no |
+
+The return against laser power, in the thirds D-273 set (two-site power at settings 6 and 8,
+three-site power at 7.8 and 10), the median over admitted trials with the trial count:
+
+| wait | two-site power, low, middle, high | three-site power, low, middle, high |
+|---|---|---|
+| chosen | 0.076 (38), 0.058 (60), 0.110 (88) | 0.067 (105), -0.028 (73), 0.010 (140) |
+| longer | 0.420 (35), 0.012 (39), 0.178 (99) | 0.083 (96), -0.018 (69), 0.066 (124) |
+
+Reading. At the chosen wait the measured return is about a third of the row's: 0.040 over flies
+and 0.036 over trials against 0.118, the interval over flies reaching 0.121 at its top. At the
+longer wait it is about half: 0.103 and 0.112 against 0.202. The row's-k engine does not beat
+free drift on these flies at either wait. The rank correlation between a fly's decay time and its
+return is negative at both waits, the flies with the slower decay giving the smaller return, with
+intervals that reach past 0, so a slower decay reading as a larger return, the mismatch twins'
+mechanism, is not what these flies show. The return does not rise with laser power in either
+protocol. The 6 flies without a dark fit are in the return columns and not in D. These flies are
+not the 11 and differ from them in layout (above), and the row's k was fitted on figure 5's share
+decay, which these flies' lit trials fed, so the comparison is in-sample for the row and
+exploratory. Under item four of D-369, the measured return in the chosen window is well below the
+row's, and the row's remeasurement on the read flies is hers to rule on before the 11 are opened.
+
 ## Dark holding on flies already read (D-365)
 
 Exploratory. `scripts/bio/fly_prediction_dark_holding.py`, run at a2cd330 with a clean tree,
@@ -612,11 +678,18 @@ committed only after her "figures seen" (D-37).
 
 ## Order from here
 
-1. Her ruling on the decay mismatch (note 7), and any design change it brings, run on twins
-   before the tag.
-2. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
+1. Item two of D-369, when the Mac is on mains: the longer wait against the 1.5 and 2 times decay
+   arms, and a new admission rule at each wait, a trial admitted only when the light's
+   fluorescence at the pre-push place in the landing window has fallen below a set share of its
+   pre-light level, the share proposed from twins, every null and the power at full strength run
+   on it, with what the rule could bias stated. Then D-369's rule for choosing: a design is
+   eligible only when every null passes, both mismatch arms included, and the registered version
+   reaches 80% at full strength, one needing no fit on lit trials before the freeze preferred,
+   and no fly prediction registered as a test when none is eligible.
+2. Her ruling under item four of D-369 on measuring the row again on the read flies.
+3. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
    D-row recording it.
-3. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
+4. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
    and 5 with their twins. Under a miss, fly row 1 is flagged as the miss template says (D-368).
 
 ## Notes for her, made by rule and open to her reversal
@@ -649,4 +722,11 @@ her mind. Each stands as written unless she says otherwise.
    read, with the fly's wait set from it, or the light's residual carried into every model's
    prediction so that its decay is not scored as a return. Until one is ruled, the protocol's
    nulls hold for flies whose decay is near 1.02 s, which 3 of the 21 measured flies were not.
+   She ruled on 9 December (D-369): the longer wait and a new admission rule on the light's fall
+   at the pre-push place go to twins, with a fixed rule for choosing among designs, and the row's
+   k is not changed by me.
+8. The rehearsal flies by their decay time (D-369, item one): the measured return at the chosen
+   wait is about a third of the row's, 0.04 against 0.118, and the row's-k engine does not beat
+   free drift on them at either wait. In-sample for the row and exploratory. Her item four names
+   this case, and the row's remeasurement on the read flies is hers to rule on.
    D-367 records why.
