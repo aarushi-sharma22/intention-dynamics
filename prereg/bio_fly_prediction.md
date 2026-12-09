@@ -3,18 +3,19 @@
 ## Status
 
 The protocol's final text, written under D-333 with D-347 and D-351, her first reading at ab0b1aa
-(D-356 to D-361), her rulings on the interim twins (D-362 to D-366), her ruling of late 8
-December (D-367), by which no further reading of hers was waited for overnight and every remaining
-choice was made by the rules those rows fix, and her morning reading of 9 December (D-368), which
-added the decay time's source, the decay mismatch nulls, the miss template's line on the row's k
-and the record of the own-k version's 79.0%, and her rulings on the decay mismatch report (D-369),
-of which item one, the rehearsal flies by their decay time, is done and item two, the twin arms,
-waits for the Mac to be on mains. The code and its tests are committed, the twins and the nulls
-are run at both waits, the rehearsal is run at both waits and the dark holding is run, the decay
-mismatch nulls are run and fail at the chosen wait (the twin table and note 7), and none of the 11
-flies' signals has been opened. Their trial counts and session layout were seen when they were
-admitted (D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249,
-and the flies are opened only on her "score".
+(D-356 to D-361), her rulings on the interim twins (D-362 to D-366), her ruling of late 8 December
+(D-367), by which no further reading of hers was waited for overnight and every remaining choice was
+made by the rules those rows fix, and her morning reading of 9 December (D-368), which added the
+decay time's source, the decay mismatch nulls, the miss template's line on the row's k and the
+record of the own-k version's 79.0%, and her rulings on the decay mismatch report (D-369), of which
+item one, the rehearsal flies by their decay time, is done, and item two's code, wedge read and
+share sweep are done, its 1,000-dataset arms waiting for the Mac to be on mains. The code and its
+tests are committed, the twins and the nulls are run at both waits, the rehearsal is run at both
+waits and the dark holding is run, the decay mismatch nulls are run and fail at the chosen wait (the
+twin table and note 7), and none of the 11 flies' signals has been opened. Their trial counts and
+session layout were seen when they were admitted (D-320). The protocol is tagged
+`prereg-bio-fly-prediction-v1` on her word to merge #249, and the flies are opened only on her
+"score".
 
 The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
 the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
@@ -467,6 +468,91 @@ The twins' scored flies are a median of 11 at the chosen wait with 37 to 45 admi
 and 9 to 10 with 23 to 31 at the longer. The fitted k over the full-strength twins is a median of
 0.136 (5% to 95%: 0 to 0.37) against the planted 0.156.
 
+## The admission rule on the light's fall at the pre-push place (D-369, item two)
+
+Her ruling after the decay mismatch asks for a new admission rule at each wait, its share proposed
+from twins, every null and the power at full strength run on it, and what it could bias stated.
+This section holds the rule, the twin read it needs, the sweep that proposes the share and the
+biases. The 1,000-dataset runs of every arm on it, and of the longer wait against the mismatch,
+wait for the Mac to be on mains and go into the twin table above when done. The share is a
+proposal until then, and the design is chosen by D-369's rule, not here.
+
+The rule. A trial is admitted only when the fluorescence at the pre-push place in the landing
+window has fallen below a set share of its pre-light level. The pre-push place is c, the wedge of
+the 16 whose centre is nearest c. Its fluorescence is that wedge's raw value less the volume's
+minimum over the 16, as the authors' phase takes the wedges. The pre-light level is its mean over
+the second before the light, the landing level its mean over the landing window, and the fall is
+the second over the first (`fly_prediction.wedge_fall`). The trial is admitted when the fall is
+below the share, with the other conditions unchanged (`trial_quantity` with `img` and
+`fall_share`). The rule reads the trial's own wedges and fits nothing, so it needs no fit on lit
+trials before the freeze, which D-369's rule for choosing prefers. The idea: a push that moved the
+bump empties the pre-push place, a failed push leaves it full, and the light's fluorescence at the
+site, whatever its decay, does not fill the pre-push place 30 degrees or more away.
+
+The twin read. The vector read above has no wedges, so the rule's arms read the ring at the wedge
+level: each volume's 16 wedges are the bump's von Mises curve `exp(kappa (cos(angle less bump)
+less 1))` of height 1, the light's of height a(t) at the site, and Gaussian wedge noise, and the
+phase is the authors' population vector of those wedges (`scout_kim2017_step4.pva`), unreadable at
+random at the fly's share as before. kappa is 1.779, the median over D-273's 21 read power flies
+before their first light (`fly_prediction_bump_profile.py`, `bump_profile.json.gz`, range 1.32 to
+2.55, a half width of 52 degrees), exploratory and on flies already read. The wedge noise is set
+per fly so that a still bump's phase has the fly's read error R. The noise this gives, 0.11 of the
+bump's height at an R of 26, sits in the read flies' own range, 0.08 to 0.17 with a median of
+0.12, measured beside kappa. Run without the rule, the wedge read gives back the vector read's
+numbers at 200 datasets: the failed push at twice the decay 58.0% and 92.0% at the chosen wait
+against 51.7% and 91.9%, the power at full strength 77.0% and 100.0% against 79.0% and 100.0%. At
+the longer wait the same arm gives 3.0% (1.4 to 6.4) and 0.5% (0.1 to 2.8), a pass, which the
+1,000-dataset run is to confirm.
+
+The sweep, 200-dataset trial runs, seed as the arm's, records
+`twin_{arm}_share{share}_trial.json.gz` at b910835. The chosen wait:
+
+| share | failed push at 2 times decay, own and row | power at full strength, own and row | admitted a fly, turned away by the rule | flies scored | free drift, own and row |
+|---|---|---|---|---|---|
+| 0.3 | 0.0%, 0.0% | 1.0%, 2.0% | 5, 34 | 2 | |
+| 0.4 | 0.0%, 0.0% | 61.5%, 84.5% | 10, 29 | 6 | |
+| 0.5 | 0.0%, 0.0% | 79.5%, 100.0% | 15, 23 | 9 | |
+| 0.6 | 0.0%, 0.0% | 79.0%, 100.0% | 20, 18 | 10 | 0.0%, 0.0% |
+| 0.7 | 0.0%, 0.0% | 78.0%, 100.0% | 25, 13 | 10 | 0.0%, 0.0% |
+| 0.8 | 0.5%, 0.5% | 75.5%, 100.0% | 29, 9 | 11 | 0.0%, 0.0% |
+| none, wedge read | 58.0%, 92.0% | 77.0%, 100.0% | 38.5, 0 | 11 | |
+
+The longer wait: the failed push at 2 times decay 0.0% at every share from 0.3 to 0.8, the power at
+full strength 0.0%, 0.0%, 44.5%, 98.0%, 100.0% for the row's k at 0.3 to 0.7 with 2 to 16 trials
+admitted a fly and 0 to 9 flies scored, free drift 0.0% at 0.6 to 0.8. The bump has given back
+about 40% of the push by that landing, so the pre-push place has filled again and the rule turns
+away more there.
+
+The proposal: a share of 0.7. It is the largest share at which the failed push at twice the decay
+admits almost nothing, a median of 4 trials a fly and 1 fly scored at the chosen wait, with 0.0%
+false alarms at both waits (0.0% as well for the failed push at the assumed decay, 7 trials a fly
+admitted). At 0.8 the trials that slip through carry the mimicry whole, their measured return
+0.114 against the row's 0.118, 3 flies scored, and the false alarm is no longer 0. A larger share
+admits more real pushes, 25 a fly against 20 at 0.6, and selects less on noise, and the power at
+full strength is the same from 0.5 to 0.8. A failed push's fall sits near 1 with a spread from the
+wedge noise of about 0.1 over the landing window's four volumes, so 0.7 is about three spreads
+below it. The share and this reasoning were fixed before any 1,000-dataset arm was run.
+
+What the rule could bias. First, the admitted pushes are larger: the fall for a push of d degrees
+is near `exp(kappa (cos d less 1))` plus the noise floor, about 0.8 at 30 degrees and 0.55 at 60,
+so the rule turns away most pushes below about 45 degrees and the admitted band is in effect 45
+to 150 degrees rather than 30 to 150. The engine predicts each trial from its own push, so the test
+is not biased by this, and the return as a share of the push is the same quantity, but it is
+measured on larger pushes and the admitted trials fall from 38 to 25 a fly. Second, regression to
+the mean in the amplitude: selecting trials whose wedge at c is low in the landing window selects
+volumes where that wedge's noise happened low, which also pushes the population vector away from
+c, so the landing reads farther from c than the bump is, and at the later read the wedge's noise
+has regressed, the vector reads nearer c, and a movement toward c appears that the bump did not
+make. The wedge twin holds this, since one noise feeds both the fall and the phase, and the free
+drift null under the rule gives 0.0% at shares 0.6 to 0.8 at both waits with a measured return of
+-0.009, so at the read flies' noise the bias is below what 200 datasets detect. The 1,000-dataset
+null and the leak arms are the check at the chosen share. Third, flies with a dim or wide bump
+have a noisier fall and lose more trials, and the failed-push arms show the rule leaving 0 to 1
+fly scored where nothing moved, which is the rule working. Fourth, if the light's fluorescence
+spreads to the wedge at c, as the twin's light curve does for a site 30 to 45 degrees away, the
+fall rises and the trial is turned away, which errs toward fewer admissions and not toward a
+false return. The light's spread on the real ring is not known from the twins.
+
 ## The rehearsal (D-358)
 
 Run at a2cd330 with a clean tree, `scripts/bio/fly_prediction_rehearsal.py`, record
@@ -678,14 +764,14 @@ committed only after her "figures seen" (D-37).
 
 ## Order from here
 
-1. Item two of D-369, when the Mac is on mains: the longer wait against the 1.5 and 2 times decay
-   arms, and a new admission rule at each wait, a trial admitted only when the light's
-   fluorescence at the pre-push place in the landing window has fallen below a set share of its
-   pre-light level, the share proposed from twins, every null and the power at full strength run
-   on it, with what the rule could bias stated. Then D-369's rule for choosing: a design is
-   eligible only when every null passes, both mismatch arms included, and the registered version
-   reaches 80% at full strength, one needing no fit on lit trials before the freeze preferred,
-   and no fly prediction registered as a test when none is eligible.
+1. Item two of D-369, when the Mac is on mains, the code and the share being ready (the admission
+   rule section): 1,000 datasets of the longer wait against the 1.5 and 2 times decay arms, of the
+   wedge read without the rule, and of every null and the power at full strength under the rule at
+   the share 0.7, at both waits, 40 arms, about two hours three at a time. Then D-369's rule for
+   choosing: a design is eligible only when every null passes, both mismatch arms included, and
+   the registered version reaches 80% at full strength, one needing no fit on lit trials before
+   the freeze preferred, and no fly prediction registered as a test when none is eligible. The
+   chosen design's admission goes into the run stage before the tag, with a test.
 2. Her ruling under item four of D-369 on measuring the row again on the read flies.
 3. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
    D-row recording it.

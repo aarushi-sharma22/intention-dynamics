@@ -135,10 +135,11 @@ ARMS: dict[str, dict[str, Any]] = {
 # D-369. The decay mismatch at the longer wait, then the wedge read without the rule and with it,
 # at both waits, every block appended so that every earlier arm keeps its seed. KAPPA is the bump's
 # von Mises concentration, the median over D-273's read power flies (bump_profile.json.gz, half
-# width 52 degrees). FALL_SHARE is the rule's share, proposed from the sweep (the protocol says
-# how). The sweep runs set it from the command line.
+# width 52 degrees). FALL_SHARE is the rule's share, 0.7, proposed from the sweep of 200-dataset
+# trial runs at 0.3 to 0.8 (twin_*_share*_trial.json.gz, the protocol says how). A share=0.40
+# token on the command line overrides it for such a sweep.
 KAPPA = 1.779
-FALL_SHARE = 0.5
+FALL_SHARE = 0.7
 ANG = np.asarray(s4.ANG_DEG, dtype=float)
 MISMATCH = {
     "failed_a2_tau150": BASE["failed_a2"] | {"tau": round(1.5 * TAU, 3)},
