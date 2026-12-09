@@ -11,7 +11,7 @@ version's D, the row's-k engine's score less free drift's, where the fly was sco
 trials or more). Across flies: the Spearman rank correlation between decay time and measured
 return at each wait, its interval from 2,000 resamples of flies, the median measured return over
 flies with 10 admitted trials or more, the protocol's scoring rule, with its interval against the
-row's 1 - exp(-kT), the pooled median over every admitted trial, the return
+row's 1-exp(-kT), the pooled median over every admitted trial, the return
 against laser power in thirds as each rehearsal record gives it, and the row's-k test at each wait.
 
 Writes reports/bio/fly_prediction/rehearsal_by_decay.json.gz and prints the table.

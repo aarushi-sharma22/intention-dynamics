@@ -12,9 +12,9 @@ of which item one, the rehearsal flies by their decay time, is done and item two
 waits for the Mac to be on mains. The code and its tests are committed, the twins and the nulls
 are run at both waits, the rehearsal is run at both waits and the dark holding is run, the decay
 mismatch nulls are run and fail at the chosen wait (the twin table and note 7), and none of the 11
-flies' signals has been opened. Their trial counts and session layout were seen when they were admitted
-(D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249, and the
-flies are opened only on her "score".
+flies' signals has been opened. Their trial counts and session layout were seen when they were
+admitted (D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249,
+and the flies are opened only on her "score".
 
 The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
 the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
