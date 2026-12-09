@@ -10,8 +10,9 @@ commit that freezes it.
 
 score: refused unless freeze.txt is committed and matches the fit record. Each lit trial is read
 with the frozen floor and gain, a trial with the bar shown after the light's onset is left out and
-counted, and the quantity, the scores, the test and the condition follow, with no flight screen as
-the landscape row was fitted and, beside, the flying trials only by D-273's screen (D-359).
+counted, and the quantity at the wait D-362 chose (`fly_prediction.CHOSEN_WAIT_S`, `CHOSEN_READ_S`),
+the scores and both versions of the test (D-363) follow, with no flight screen as the landscape
+row was fitted and, beside, the flying trials only by D-273's screen (D-359).
 
     python -I scripts/bio/fly_prediction_run.py fit|score KIM2017_DIR
 """
@@ -40,6 +41,11 @@ LIST = REPO / "prereg" / "bio_split_prediction.tsv"
 INVENTORY = REPO / "reports" / "bio" / "kim2017_scout" / "inventory.json"
 FIT = fp.OUT / "fit.json.gz"
 SCORE = fp.OUT / "score.json.gz"
+WINDOW = {
+    "wait_s": fp.CHOSEN_WAIT_S,
+    "read_from": fp.CHOSEN_READ_S[0],
+    "read_to": fp.CHOSEN_READ_S[1],
+}
 
 
 def listed() -> dict[str, list[str]]:
@@ -133,8 +139,8 @@ def score_stage(root: Path) -> dict[str, Any]:
                 bar_after = bool(v["bar"][v["t"] >= on].any())
                 phase, _ = fp.phase_of(v["img"], floor)
                 rc = fp.corrected(phase, v["head"], f["g"], float(v["head"][0]))
-                q = fp.trial_quantity(rc, v["t"], on, off)
-                span = (v["t"] >= on - fp.PRE_S) & (v["t"] < off + fp.READ_TO_S)
+                q = fp.trial_quantity(rc, v["t"], on, off, **WINDOW)
+                span = (v["t"] >= on - fp.PRE_S) & (v["t"] < off + fp.CHOSEN_READ_S[1])
                 flying = bool(v["flying_d273"][span].all())
                 rows.append(
                     {

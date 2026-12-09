@@ -5,10 +5,11 @@ condition.
 
 The read is the bump's phase by D-273's population vector (`scout_kim2017_step4.pva`), readable
 where its amplitude is at or above the floor, the floor taken on the dark trial alone. The heading
-is the dark pattern's position, Xpos, in degrees by M5 v2's `bar_deg`, unwrapped. The turning gain
-g is the least-squares slope of the bump's change on the heading's change over 4-volume steps in
-the dark trials, and every read used is the phase less g times the heading's change since the
-trial's start.
+is the dark pattern's position, Xpos, in degrees by M5 v2's `bar_deg`, unwrapped, and the heading
+the bump could follow is taken in M5 v2's form, averaged over 0.5 s and taken 0.5 s before
+(`lagged`, D-342). The turning gain g is the least-squares slope of the bump's change on that lagged
+heading's change over 4-volume steps in the dark trials, and every read used is the phase less g
+times the lagged heading's change since the trial's start.
 
 The fit, per fly on its dark trials: sigma and R by the multi-lag line on lags 1 to 8 volumes over
 every pair of readable volumes, and k by least squares of the pooled variance at lags 1 to 80
@@ -16,11 +17,13 @@ against the engine's own form for a bump that starts at its place c at the trial
 engine's anchor), sigma and R held. A lit trial is read only after the fit record's SHA-256 is in a
 committed freeze file.
 
-The quantity, per lit trial: c in the last 1 s before the light, L in a 0.5 s window that starts
-WAIT_S after the light's end, once the light's fluorescence has decayed (D-356), P from 4.35 s to
-5.35 s after the light's end, d0 = L less c, and y = the change from L to P signed positive toward
-c, over T = 1.45 s. A trial is admitted when |d0| is 30 to 150 degrees and each window has a
-readable volume.
+The quantity, per lit trial: c in the last 1 s before the light, L in a 0.5 s window that starts a
+wait after the light's end, once the light's fluorescence has decayed (D-356), P in a later window,
+d0 = L less c, and y = the change from L to P signed positive toward c, over T from the landing
+window's centre to the later window's. A trial is admitted when |d0| is 30 to 150 degrees and each
+window has a readable volume. The first design waited three decay times (WAIT_S, READ_FROM_S,
+READ_TO_S); D-362 chose the shorter wait of two decay times on the twins (CHOSEN_WAIT_S,
+CHOSEN_READ_S), which the run on the 11 flies uses.
 """
 
 from __future__ import annotations
@@ -64,6 +67,12 @@ PRE_S, LAND_S = 1.0, 0.5
 # 200. A light on frames 201 to 300 leaves 3.55 s, so its trial has no later read and is left out.
 WAIT_S = 3.15
 READ_FROM_S, READ_TO_S = 4.35, 5.35
+# The wait D-362 chose on the twins: two decay times, 17 whole volumes, 2.142 s, with the later read
+# from 2.85 s to 3.55 s after the light's end, which a light on frames 201 to 300 leaves room for
+# (its trial's last volume ends 8.946 s in), so every session is scored. Every null passed at this
+# wait under D-298 and D-300 (twin_w2_*.json.gz). T is 0.808 s.
+CHOSEN_WAIT_S = 2.142
+CHOSEN_READ_S = (2.85, 3.55)
 PUSH_MIN, PUSH_MAX = 30.0, 150.0
 MIN_TRIALS = 10
 LOOP_R = 0.5

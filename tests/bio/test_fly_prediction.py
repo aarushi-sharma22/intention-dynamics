@@ -109,6 +109,19 @@ def test_sign_flip_p_is_exact(fp: ModuleType) -> None:
     assert fp.sign_flip_p([2.0, 1.0, 1.0, 1.0]) == pytest.approx(1 / 16)
 
 
+def test_run_uses_the_chosen_wait(fp: ModuleType, tw: ModuleType, run: ModuleType) -> None:
+    """The run on the 11 flies reads at the wait D-362 chose, the one the w2 twin arms were run at,
+    and a light on frames 201 to 300 leaves room for its later read in a 71-volume trial."""
+    assert run.WINDOW == {"wait_s": 2.142, "read_from": 2.85, "read_to": 3.55}
+    assert tw.ARMS["w2_null"]["wait"] == fp.CHOSEN_WAIT_S
+    assert tuple(tw.ARMS["w2_null"]["read"]) == fp.CHOSEN_READ_S
+    t = (np.arange(71) + 0.5) * 0.126
+    read = np.where(t < 3.6, 0.0, 60.0)
+    q = fp.trial_quantity(read, t, 3.6, 5.4, **run.WINDOW)
+    assert q["n_p"] > 0 and q["admitted"]
+    assert q["T"] == pytest.approx(0.808)
+
+
 def test_both_versions_of_the_test(fp: ModuleType) -> None:
     flies = [
         {"scored": True, "engine": -5.0, "free": -5.1, "stands": -6.0},
