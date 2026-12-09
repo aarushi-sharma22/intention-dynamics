@@ -217,3 +217,22 @@ def test_failed_push_reads_back_at_c_after_the_wait(fp: ModuleType, tw: ModuleTy
     during = [float(np.nanmean(np.abs(tr["read"][(t >= on) & (t < off)]))) for tr in trials[:30]]
     assert np.median(during) > 30.0
     assert max(abs(q["d0"]) for q in qs) < 10.0
+
+
+def test_decay_mismatch_arms_leave_more_light(fp: ModuleType, tw: ModuleType) -> None:
+    """The decay mismatch arms (D-368) plant the light's fluorescence with a decay time 1.5 and 2
+    times the protocol's, at the chosen wait, and come after every earlier arm so no seed moves."""
+    arms = list(tw.ARMS)
+    assert arms[-2:] == ["w2_failed_a2_tau150", "w2_failed_a2_tau200"]
+    assert tw.ARMS["w2_failed_a2_tau150"]["tau"] == pytest.approx(1.5 * tw.TAU, abs=1e-3)
+    assert tw.ARMS["w2_failed_a2_tau200"]["tau"] == pytest.approx(2.0 * tw.TAU, abs=1e-3)
+    assert tw.ARMS["w2_failed_a2_tau200"]["wait"] == fp.CHOSEN_WAIT_S
+    assert "tau" not in tw.ARMS["w2_failed_a2"]
+    f = {"sigma": 0.0, "R": 1e-6, "unreadable": 0.0}
+    left = []
+    for name in ("w2_failed_a2", "w2_failed_a2_tau200"):
+        rng = np.random.default_rng(7)
+        trials, t, _on, off = tw.lit_twin(f, 0.0, "early", tw.ARMS[name], 0.0, bank=None, rng=rng)
+        j = int(np.argmin(np.abs(t - (off + fp.CHOSEN_WAIT_S))))
+        left.append(np.median([abs(tr["read"][j]) for tr in trials[:30]]))
+    assert left[1] > 2 * left[0]

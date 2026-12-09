@@ -24,7 +24,9 @@ The arms:
   standard normal, s the log spread 0, 0.25 or 0.5 (D-359), the same k in the dark and after the
   push,
 - null: k of 0, pushes that move the bump, free drift (D-298, D-300),
-- failed: k of 0, no pull, the light's fluorescence only, at A_LIT 2 and 1 (D-356),
+- failed: k of 0, no pull, the light's fluorescence only, at A_LIT 2 and 1 (D-356), and at the
+  chosen wait again with the true decay time 1.5 and 2 times the protocol's TAU, the read's
+  correction and windows unchanged (D-368),
 - leak: the null with the read bump following the heading, the held path plus g times the heading
   averaged over 0.5 s and taken 0.5 s before, M5 v2's form, at g of 0.51 and 1.0 and, after the
   rehearsal, its dark gain (D-359). The heading paths are M5 v2's bank of Kim 2017's read
@@ -112,6 +114,10 @@ ARMS: dict[str, dict[str, Any]] = {
         for a, v in (BASE | SENSITIVITY).items()
         if a not in ("null", "failed_a2", "full_s50")
     },
+    # The decay mismatch (D-368): the failed push at the chosen wait with the true decay time 1.5
+    # and 2 times the TAU the protocol assumes, appended so that every earlier arm keeps its seed.
+    "w2_failed_a2_tau150": BASE["failed_a2"] | W2 | {"tau": round(1.5 * TAU, 3)},
+    "w2_failed_a2_tau200": BASE["failed_a2"] | W2 | {"tau": round(2.0 * TAU, 3)},
 }
 NULLS = tuple(a for a in ARMS if a.removeprefix("w2_").startswith(("null", "failed", "leak")))
 A_LIT = 2.0
@@ -212,6 +218,7 @@ def lit_twin(
     h = heads(bank, n, LIT_VOL, rng)
     steer = bool(arm.get("steer"))
     a_lit = float(arm.get("a", A_LIT))
+    tau = float(arm.get("tau", TAU))
     push = bool(arm.get("push", True))
     z, c = np.zeros(n), np.zeros(n)
     hs = h.copy()
@@ -235,7 +242,7 @@ def lit_twin(
             turn = K_STEER * math.degrees(1.0) * np.sin(np.deg2rad(c - seen)) * DT
             hs[:, j + 1 :] += turn[:, None]
     bump = path + g * lag_smooth(hs)
-    a = np.where(t < on, 0.0, np.where(t < off, a_lit, a_lit * np.exp(-(t - off) / TAU)))
+    a = np.where(t < on, 0.0, np.where(t < off, a_lit, a_lit * np.exp(-(t - off) / tau)))
     read = read_of(bump, site[:, None], a[None, :], f["R"], f["unreadable"], rng=rng)
     return [{"read": read[i], "head": hs[i]} for i in range(n)], t, on, off
 
@@ -330,7 +337,8 @@ def main(argv: list[str]) -> int:
         | {
             "g_used": g_leak,
             "a_lit": arm.get("a", A_LIT),
-            "tau_s": TAU,
+            "tau_s": arm.get("tau", TAU),
+            "tau_protocol_s": TAU,
             "pull_per_s": PULL,
             "wait_s": arm.get("wait", fp.WAIT_S),
             "read_s": list(arm.get("read", (fp.READ_FROM_S, fp.READ_TO_S))),
