@@ -3,20 +3,25 @@
 ## Status
 
 The protocol's final text, written under D-333 with D-347 and D-351, her first reading at ab0b1aa
-(D-356 to D-361), her rulings on the interim twins (D-362 to D-366) and her ruling of late 8
-December (D-367), by which no further reading of hers was waited for and every remaining choice was
-made by the rules those rows fix. The code and its tests are committed, the twins and the nulls are
-run at both waits, the rehearsal and the dark holding are run, and none of the 11 flies' signals has
-been opened. Their trial counts and session layout were seen when they were admitted (D-320). The
-protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249, and the flies are
-opened only on her "score".
+(D-356 to D-361), her rulings on the interim twins (D-362 to D-366), her ruling of late 8
+December (D-367), by which no further reading of hers was waited for overnight and every remaining
+choice was made by the rules those rows fix, and her morning reading of 9 December (D-368), which
+added the decay time's source, the decay mismatch nulls, the miss template's line on the row's k
+and the record of the own-k version's 79.0%. The code and its tests are committed, the twins and
+the nulls are run at both waits, the rehearsal and the dark holding are run, the decay mismatch
+nulls are run and fail at the chosen wait (the twin table and note 7), and none of the 11 flies'
+signals has been opened. Their trial counts and session layout were seen when they were admitted
+(D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249, and the
+flies are opened only on her "score".
 
 The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
 the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
 `fly_prediction_twins.py`, `fly_prediction_decay.py`, `fly_prediction_rehearsal.py`,
 `fly_prediction_dark_holding.py` and `tests/bio/test_fly_prediction.py`. The twins, the rehearsal
 and the dark holding were run at a2cd330 with a clean tree. The commit after it, 07f5b64, set the
-run stage's window to the wait D-362 chose and changed nothing the twins ran.
+run stage's window to the wait D-362 chose and changed nothing the twins ran. The decay mismatch
+arms were run at 36531b8 with a clean tree, which added those two arms to the twins and changed
+nothing else they run.
 
 ## The checks D-333 asks for before a draft
 
@@ -159,8 +164,10 @@ than no holding does. Each fly's own dark k is read and reported beside, with th
 score against free drift and the two engines' summed scores against each other, described only and
 not a condition (D-364).
 
-The first choice fell one point short at spread 0, 79.0% with an interval of 76.4 to 81.4. That is
-a borderline D-363 settles by its point, and it is noted for her below.
+The first choice, the own-k version, missed the 80% bar by one point at spread 0, 79.0%, with an
+interval of 76.4 to 81.4 that spans 80%. D-363's order, fixed in advance of the twins, chooses by
+the point estimate and names the row's k when the first choice does not reach 80%, and it was
+applied as written (D-368). It is noted for her below.
 
 This protocol is the one use of these 11 flies, and it stands as the next engine's fly test
 (D-360). Under D-348 the next engine adds nothing to the compass, so the compass tested here is the
@@ -245,12 +252,19 @@ The lit trials are opened only after the freeze. A trial's light runs from the t
   end,
 - y, the movement toward c, the change from L to P, wrapped, signed positive toward c.
 
-The landing is read after the light (D-356). The light's fluorescence at the lit site decays with a
-time constant of 1.02 s, the median over D-273's 21 read power flies, 0.67 s to 1.88 s across them
-(`scripts/bio/fly_prediction_decay.py`, record `reports/bio/fly_prediction/decay.json.gz`,
-labelled exploratory). It is the fly's mean fluorescence at the lit ROI from the light's last
-volume to 3 s after, fitted as a plateau plus an exponential, so it holds the indicator's decay and
-any movement of the bump off the site.
+The landing is read after the light (D-356). The decay time the protocol assumes, 1.02 s, is the
+decay of the light's fluorescence at the lit site as `scripts/bio/fly_prediction_decay.py`
+measured it on D-273's 21 read power flies, read again under D-356 and D-358, record
+`reports/bio/fly_prediction/decay.json.gz` at 5103846, labelled exploratory. Per light, the lit ROI
+is the one with the largest mean on the stimulation lines during the light, as the authors' code
+picks its lit ROIs, and its image-line fluorescence, raw counts as D-273 reads them, is taken from
+the light's last volume to 3 s after its end. Per fly those curves are averaged at each volume and
+fitted by least squares as a plateau plus an exponential, b + a exp(-t/tau), t from the light's
+end, tau bounded to 0.02 s to 5 s. The protocol's 1.02 s is the median of the 21 flies' tau, which
+run from 0.67 s to 1.88 s, 3 of them above 1.5 s. The curve holds the indicator's own decay and any
+movement of the bump off the site, so it is not the indicator's decay alone, and it is measured on
+other flies than the 11, whose own decay is not read before the freeze. How much the test leans on
+this number is checked in the decay mismatch arms of the twin table (D-368).
 
 The wait (D-362). The first design waited three decay times, 25 whole volumes, 3.15 s, after which
 5% of the light's excess is left, with the later read from 4.35 s to 5.35 s after the light's end,
@@ -259,14 +273,27 @@ s after its end, too little for that wait and read, so those trials had no later
 out the two-sites sessions of 20160614a, 20160614b, 20160614d, 20160614e, 20160614f and 20160615b
 and all of 20160614f's lit trials, 10 flies scored at most. D-362 ruled that the shorter wait, two
 decay times, is taken only when its failed-push twin and every other null pass under D-298 and
-D-300. They all pass (the twin table below), so the protocol reads the landing from 2.14 s to 2.64
+D-300. Every null run for that choice passes (the twin table below), so the protocol reads the
+landing from 2.14 s to 2.64
 s after the light's end, two decay times being 17 whole volumes, 2.142 s, after which 12% of the
 light's excess is left, and the later read from 2.85 s to 3.55 s after the end, which a light on
 frames 201 to 300 leaves room for, its trial's last volume ending 8.946 s in. Every session is
 scored. The failed-push null at this wait, the light's fluorescence alone with no movement of the
 bump, gives 3.2% and 2.6% false alarms at its two sizes with the own-k engine and 0.0% and 0.3%
-with the row's, all conservative, so the 12% left of the light does not read as a return. The
-longer wait's twins are reported beside at every arm.
+with the row's, all conservative, so the 12% left of the light does not read as a return when the
+decay is the 1.02 s measured. The longer wait's twins are reported beside at every arm.
+
+The decay mismatch (D-368). The failed-push null above plants the light's decay at the 1.02 s the
+protocol assumes. Run again at the chosen wait with the true decay 1.5 times longer, 1.53 s, and 2
+times longer, 2.04 s, it fails under D-298 for both test versions: 26.0% and 22.4% false alarms at
+1.53 s, the own-k engine and the row's, and 51.7% and 91.9% at 2.04 s. The light's fluorescence
+left at the landing is then 25% and 35% of its lit value, and its decay over T reads as a return
+of 0.095 and 0.14 of the push against the row's 0.118. So the shorter wait's passing nulls hold
+when each fly's decay is near the measured 1.02 s and not when it is 1.5 times longer, a value 3 of
+the 21 measured flies exceed. The longer wait was not run against the mismatch. The choice of wait
+stands as D-362's rule made it on the nulls run before it, and is not changed here without her
+word. What follows from this for the wait, the quantity or the fit stage is set out in the notes
+for her at the end.
 
 A trial is admitted when |d0| is 30 to 150 degrees, the basin's width, and each of the three
 windows has a readable volume. Every light setting is used, both protocols pooled. The time from
@@ -309,6 +336,9 @@ one, in this order: the engine with each fly's own k when its power reaches 80% 
 under the wait D-362 chooses, else the engine with the landscape row's k and each fly's own sigma
 and R when that version reaches 80%, else no fly prediction is registered as a test (D-319). The
 twin table below gives both versions at both waits, and the claim section says which was chosen.
+The own-k version reached 79.0% at the chosen wait, one point under the bar, with an interval of
+76.4 to 81.4 that spans it, and the order was applied as written, so the row's k is the registered
+engine (D-368).
 
 Reported beside the test, described only and not a condition (D-364): the other engine's score
 against free drift by the same statistic, and the two engines against each other, the sum over
@@ -316,7 +346,8 @@ flies of each's score, with the per-fly k read from darkness against the row's 0
 
 ## The twin check, the nulls, the leak twin and the sensitivity (D-359, D-362, D-364)
 
-Run under the protocol's own code at a2cd330, 1,000 datasets an arm, seed 20261210, each arm's
+Run under the protocol's own code at a2cd330, the two decay mismatch arms at 36531b8, 1,000
+datasets an arm, seed 20261210, each arm's
 record `reports/bio/fly_prediction/twin_{arm}.json.gz`. A dataset is 11 twin flies in the seen
 layout above. Each twin fly takes the sigma, R and unreadable share of one of D-273's 13 read power
 flies with their own sigma (`reports/bio/kim2017_scout/step4_flies.json`), drawn without
@@ -347,7 +378,10 @@ The arms, each run at the longer wait and at the shorter (D-362):
   v2's Kim 2017 median), 1.0 (`fly.compass.turning`) and -0.014 (the rehearsal's dark gain,
   D-359). The heading paths are M5 v2's bank of Kim 2017's read visual-environment flies, their
   volumes taken as 0.126 s. The steering form adds, from the light's end, turning of K sin(c less
-  the bump) with K 1 radian a second (`fly.comparator`), which moves the bump through g toward c.
+  the bump) with K 1 radian a second (`fly.comparator`), which moves the bump through g toward c,
+- the decay mismatch (D-368): the failed push at size 2, at the chosen wait only, with the true
+  decay time 1.53 s and 2.04 s, 1.5 and 2 times the 1.02 s the protocol assumes, the read, the
+  windows and the scoring unchanged. Run after the wait was chosen, on her ruling of 9 December.
 
 Each dataset records both versions of the test, the engine with each fly's own k and with the
 row's k, each against free drift, and the comparison of the two engines. A null fails when the
@@ -390,6 +424,8 @@ below 5%, and passes otherwise (D-298, D-300).
 | 2 decay times | leak_g051_steer | 1.3% (0.8 to 2.2) | 0.0% (0.0 to 0.4) | 95.5% | conservative, conservative | 11, 45 |
 | 2 decay times | leak_g100_steer | 2.3% (1.5 to 3.4) | 0.0% (0.0 to 0.4) | 93.6% | conservative, conservative | 11, 46 |
 | 2 decay times | leak_greh_steer | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.7% | conservative, conservative | 11, 44 |
+| 2 decay times | failed_a2_tau150 | 26.0% (23.4 to 28.8) | 22.4% (19.9 to 25.1) | 16.0% | fails, fails | 10, 20 |
+| 2 decay times | failed_a2_tau200 | 51.7% (48.6 to 54.8) | 91.9% (90.0 to 93.4) | 0.8% | fails, fails | 10, 23 |
 
 Reading the table. The test's power at full strength, the row's k with the fly's own sigma and R
 against free drift, is 100.0%, 100.0% and 99.5% at the chosen wait over the three spreads, and the
@@ -400,7 +436,8 @@ over the spreads, so returns below about 0.07 of the push are missed more often 
 times the row's k, which is near the dark k the visual-environment flies gave (below), both
 versions pass, 100.0% and 92.5%.
 
-Every null passes at both waits, all conservative: free drift 0.0%, the failed push 3.2% and 2.6%
+Every null run before the wait was chosen passes at both waits, all conservative: free drift 0.0%,
+the failed push 3.2% and 2.6%
 at the chosen wait (0.6% at the longer), the leak at g 0.51, 1.0 and the rehearsal's -0.014 from
 0.0% to 0.1%, and the steering leak 1.3%, 2.3% and 0.0% at the chosen wait (0.2%, 0.1% and 0.2% at
 the longer). The row's version gives 0.0% to 0.3% on every null. Before the correction's form was
@@ -408,6 +445,15 @@ changed, the steering leak failed at both waits (own k 18.4% and 34.8% at g 0.51
 34.6% and 84.7%, the latter being a read bump carried to c by the fly's steering while nothing held
 it), and those records were replaced by the runs at a2cd330 above. The null twin's regression to
 the mean is inside every null, as D-359 asked.
+
+The decay mismatch arms, run after the choice on her ruling of 9 December (D-368) at 36531b8 with
+a clean tree, fail. With the true decay 1.5 times the protocol's, the failed push gives 26.0%
+false alarms with the own-k engine and 22.4% with the row's, and with it 2 times the protocol's,
+51.7% and 91.9%, every interval's upper end above 10%. The fitted dark k in these arms is 0, as in
+the failed push at 1.02 s, so the own-k engine's false alarms come from the read and not from the
+fit, and the row's engine, which predicts a return of 0.118 whatever the fit says, is the more
+exposed. The measured return in these arms, 0.095 and 0.14 of the push, brackets the row's 0.118.
+These are the only nulls in the table that fail, and they fail at the wait the protocol chose.
 
 The own-k engine beats the row's k in summed scores in 0.3% to 1.9% of full-strength datasets at
 log spreads 0 and 0.25, and 15.0% at 0.5, because a k fitted on 90 s of darkness is noisier than
@@ -550,8 +596,13 @@ R did not beat free drift (mean gain X, p Y). The return measured over 0.81 s wa
 (interval X to Y) against the row's 0.12. The twins give the size of return the test would have
 missed: it found the row's return of 0.12 in 100% of datasets, a return of 0.09 (0.75 of the row's
 k) in 98%, and a return of 0.06 (half the row's k) in 29% to 45%, so a return below about 0.07 of
-the push over 0.81 s would have been missed more often than found. Beside it, described only: each
-fly's own dark k and the own-k engine's result. The result stands as a miss, joins the misses
+the push over 0.81 s would have been missed more often than found. The row's k, 0.1559 per s, was
+fitted on D-273's figure 5, the decay of the mean share at the lit site from the light's end, a
+stretch this protocol leaves out of its read as carrying the light's own fluorescence. A miss is
+therefore also consistent with the row's k reflecting that fluorescence's decay rather than a
+return of the bump, and in that case fly row 1 of `docs/bio/engine_predictions.md`, which
+reproduces figure 5's decay, is flagged and reported as such (D-368). Beside it, described only:
+each fly's own dark k and the own-k engine's result. The result stands as a miss, joins the misses
 table, and the flies are not used again (D-334, D-360).
 
 Each carries the per-fly table (scored trials, sigma, R, k, g, the flying shares, each model's
@@ -561,19 +612,22 @@ committed only after her "figures seen" (D-37).
 
 ## Order from here
 
-1. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
+1. Her ruling on the decay mismatch (note 7), and any design change it brings, run on twins
+   before the tag.
+2. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
    D-row recording it.
-2. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
-   and 5 with their twins.
+3. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
+   and 5 with their twins. Under a miss, fly row 1 is flagged as the miss template says (D-368).
 
 ## Notes for her, made by rule and open to her reversal
 
 These are the places where a rule of hers decided something close, or where a finding may change
 her mind. Each stands as written unless she says otherwise.
 
-1. The own-k test fell one point short of 80% at the chosen wait (79.0%, interval 76.4 to 81.4),
-   so D-363 registers the row's k. If she would rather test each fly's own k at that power, the
-   code records both versions in the same run and the templates are written for either.
+1. The own-k version missed the 80% bar by one point at the chosen wait (79.0%, interval 76.4 to
+   81.4, spanning 80%), and D-363's order, fixed in advance, was applied as written, so the row's
+   k is registered (D-368). If she would rather test each fly's own k at that power, the code
+   records both versions in the same run and the templates are written for either.
 2. The chosen wait leaves 12% of the light's fluorescence at the landing, against 5% at the longer
    wait. The failed-push null passes, conservative, so the protocol takes it by D-362.
 3. The correction's form was changed on twins after the steering leak failed. It is M5 v2's form,
@@ -584,4 +638,15 @@ her mind. Each stands as written unless she says otherwise.
 5. The rehearsal could not test the dark fit, since no read powerbox fly has a dark trial. The fit
    stage's readers were run on a control session of the same file family instead.
 6. The 11 flies are opened only on her "score", and #249 is merged only on her word, under L-04.
+7. The decay mismatch nulls she asked for (D-368) fail at the chosen wait: 26% and 22% false
+   alarms with the true decay 1.5 times the assumed 1.02 s, own k and the row's, and 52% and 92%
+   at 2 times it. D-362's rule took the shorter wait on nulls that all passed, and these two were
+   run after that choice. The choice is not changed here. Three ways are open to her, each a design
+   change that waits on her word: the longer wait run against the same mismatch, which leaves 13%
+   and 21% of the light at its landing against the shorter wait's 25% and 35%, so it may pass the
+   1.5 times arm and is unlikely to pass the 2 times arm, or each fly's own decay read in the fit
+   stage from the fluorescence at its lit ROI, which is the light's signal and not the bump's
+   read, with the fly's wait set from it, or the light's residual carried into every model's
+   prediction so that its decay is not scored as a return. Until one is ruled, the protocol's
+   nulls hold for flies whose decay is near 1.02 s, which 3 of the 21 measured flies were not.
    D-367 records why.
