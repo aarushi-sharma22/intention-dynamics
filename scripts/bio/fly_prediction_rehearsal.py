@@ -241,12 +241,12 @@ def summarise(flies: dict[str, Any], window: dict[str, float]) -> dict[str, Any]
     per = [{"fly": k} | f["scores"] for k, f in flies.items()]
     perf = [{"fly": k} | f["scores_flying_only_d273"] for k, f in flies.items()]
     rows = [r for f in flies.values() for r in f["trials"] if r["admitted"] and not r["bar_after"]]
-    later = np.array([[np.nan if x is None else x for x in r["return_later"]] for r in rows])
+    lat = np.array([[np.nan if x is None else x for x in r["return_later"]] for r in rows])
     by_t = (
         {
             f"{lo:.2f}-{hi:.2f}": {
-                "trials": int(np.isfinite(later[:, i]).sum()),
-                "return_median": float(np.nanmedian(later[:, i])),
+                "trials": int(np.isfinite(lat[:, i]).sum()),
+                "return_median": float(np.nanmedian(lat[:, i])),
             }
             for i, (lo, hi) in enumerate(later(window))
         }
