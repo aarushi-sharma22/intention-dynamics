@@ -80,7 +80,7 @@ LAYOUT = {
 PULL = 2.0
 TAU = 1.02
 K_STEER = 1.0
-LAG_V = 4
+LAG_V = fp.LAG_V
 W2 = {"wait": 2.142, "read": (2.85, 3.55)}
 BASE: dict[str, dict[str, Any]] = {
     **{f"full_s{round(s * 100):02d}": {"k": fp.ROW_K, "spread": s} for s in (0.0, 0.25, 0.5)},

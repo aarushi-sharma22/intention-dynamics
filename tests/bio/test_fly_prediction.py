@@ -68,11 +68,19 @@ def test_fit_gives_back_a_planted_k(fp: ModuleType, tw: ModuleType) -> None:
     assert float(np.median([x["sigma"] for x in held])) == pytest.approx(12.0, rel=0.2)
 
 
-def test_gain_fit_gives_back_a_planted_gain(fp: ModuleType) -> None:
+def test_gain_fit_gives_back_a_planted_gain_in_m5_v2s_form(fp: ModuleType, tw: ModuleType) -> None:
+    """The leak the twins plant, g times the heading averaged over 0.5 s and taken 0.5 s before, is
+    read back as g and removed by the correction. The instantaneous form reads it low."""
     rng = np.random.default_rng(3)
     h = np.cumsum(rng.normal(0, 5, 2000))
-    b = np.cumsum(rng.normal(0, 3, 2000)) + 0.7 * h
+    leak = 0.7 * tw.lag_smooth(h[None])[0]
+    b = np.cumsum(rng.normal(0, 3, 2000)) + leak
     assert fp.gain_fit([np.asarray(wrap(b))], [h])["g"] == pytest.approx(0.7, abs=0.05)
+    rc = fp.corrected(np.asarray(wrap(b)), h, 0.7, float(h[0]))
+    assert np.std(np.asarray(wrap(rc - (b - leak) - 0.7 * h[0]))) < 1e-9
+    x = h[4:] - h[:-4]
+    y = np.asarray(wrap(b[4:] - b[:-4]))
+    assert float(np.sum(x * y) / np.sum(x * x)) < 0.6
 
 
 def test_prediction_mean_is_the_engines_return(fp: ModuleType) -> None:

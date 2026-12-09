@@ -54,6 +54,7 @@ LINE_LAGS = np.arange(1, 9)
 K_LAGS = np.arange(1, 81)
 K_MAX = 2.0
 GAIN_STEP = 4
+LAG_V = 4
 DARK_MIN_S = 80.0
 PRE_S, LAND_S = 1.0, 0.5
 # The wait after the light's end before the landing is read: three decay times of the lit site's
@@ -154,13 +155,25 @@ def k_fit(reads: Sequence[Arr], dt: float, sigma: float, r: float) -> dict[str, 
     return {"k": k, "lags": len(obs), "observed": obs}
 
 
+def lagged(head: Arr) -> Arr:
+    """M5 v2's form of the heading the bump follows: averaged over 0.5 s (LAG_V volumes) and taken
+    0.5 s before, the first value held before the stretch's start (D-342, D-347)."""
+    h = np.asarray(head, dtype=float)
+    pad = np.concatenate([np.repeat(h[:1], 2 * LAG_V), h])
+    c = np.concatenate([[0.0], np.cumsum(pad)])
+    avg = (c[LAG_V:] - c[:-LAG_V]) / LAG_V
+    return np.asarray(avg[LAG_V : LAG_V + h.size])
+
+
 def gain_fit(bumps: Sequence[Arr], heads: Sequence[Arr]) -> dict[str, float]:
-    """The least-squares slope of the bump's change on the heading's change over 4-volume steps."""
+    """The least-squares slope of the bump's change on the lagged heading's change over 4-volume
+    steps."""
     db, dh = [], []
     for b, h in zip(bumps, heads, strict=True):
         if b.size <= GAIN_STEP:
             continue
-        x = h[GAIN_STEP:] - h[:-GAIN_STEP]
+        hl = lagged(h)
+        x = hl[GAIN_STEP:] - hl[:-GAIN_STEP]
         y = wrap(b[GAIN_STEP:] - b[:-GAIN_STEP])
         m = np.isfinite(x) & np.isfinite(y)
         db.append(y[m])
@@ -174,8 +187,8 @@ def gain_fit(bumps: Sequence[Arr], heads: Sequence[Arr]) -> dict[str, float]:
 
 
 def corrected(phase: Arr, head: Arr, g: float, h0: float) -> Arr:
-    """The read less g times the heading's change since h0."""
-    return np.asarray(wrap(phase - g * (head - h0)))
+    """The read less g times the lagged heading's change since h0, the heading at the start."""
+    return np.asarray(wrap(phase - g * (lagged(head) - h0)))
 
 
 def fit_fly(dark: Sequence[dict[str, Arr]], dt: float) -> dict[str, Any]:
