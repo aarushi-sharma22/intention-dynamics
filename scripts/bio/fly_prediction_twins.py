@@ -34,7 +34,19 @@ The arms:
   light's end, turning of K sin(c less the bump) with K 1 radian a second, `fly.comparator`,
 - sensitivity: k of 0.75 and 1.5 times the row's at log spread 0.25, for the size of return the
   test would miss (D-364),
-- each arm again at the shorter wait, prefixed w2 (D-362).
+- each arm again at the shorter wait, prefixed w2 (D-362),
+- the decay mismatch at the longer wait, failed_a2_tau150 and failed_a2_tau200 (D-369),
+- the admission rule (D-369), prefixed fall and w2_fall: every null, the failed push at 1, 1.5 and
+  2 times decay included, and the power at full strength, with a trial admitted only when the
+  fluorescence at the pre-push place in the landing window has fallen below FALL_SHARE of its
+  pre-light level (`fp.wedge_fall`). These arms read the ring at the wedge level: each volume's
+  16 wedges are exp(KAPPA (cos(angle less bump) less 1)) for the bump, a(t) times the same curve
+  at the site for the light, and Gaussian wedge noise whose size is set per fly so that the dark
+  phase's read error is the fly's R, and the phase is the authors' population vector of those
+  wedges (`scout_kim2017_step4.pva`). KAPPA is the median over D-273's read power flies
+  (`fly_prediction_bump_profile.py`, bump_profile.json.gz). The other arms keep the vector read
+  above, so the rule's arms are compared with each other and with their no-rule twins under the
+  wedge read, named in the record.
 
 Each dataset records both versions of the one test (D-363) and the comparison beside (D-364).
 
@@ -59,6 +71,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_prediction as fp
+import scout_kim2017_step4 as s4
 
 REPO = fp.REPO
 OUT = fp.OUT
@@ -119,7 +132,41 @@ ARMS: dict[str, dict[str, Any]] = {
     "w2_failed_a2_tau150": BASE["failed_a2"] | W2 | {"tau": round(1.5 * TAU, 3)},
     "w2_failed_a2_tau200": BASE["failed_a2"] | W2 | {"tau": round(2.0 * TAU, 3)},
 }
-NULLS = tuple(a for a in ARMS if a.removeprefix("w2_").startswith(("null", "failed", "leak")))
+# D-369. The decay mismatch at the longer wait, then the wedge read without the rule and with it,
+# at both waits, every block appended so that every earlier arm keeps its seed. KAPPA is the bump's
+# von Mises concentration, the median over D-273's read power flies (bump_profile.json.gz, half
+# width 52 degrees). FALL_SHARE is the rule's share, proposed from the sweep (the protocol says
+# how). The sweep runs set it from the command line.
+KAPPA = 1.779
+FALL_SHARE = 0.5
+ANG = np.asarray(s4.ANG_DEG, dtype=float)
+MISMATCH = {
+    "failed_a2_tau150": BASE["failed_a2"] | {"tau": round(1.5 * TAU, 3)},
+    "failed_a2_tau200": BASE["failed_a2"] | {"tau": round(2.0 * TAU, 3)},
+}
+RULED = {
+    **{a: BASE[a] for a in ("null", "failed_a2", "failed_a1")},
+    **MISMATCH,
+    **{a: BASE[a] for a in BASE if a.startswith("leak")},
+    **{a: BASE[a] for a in ("full_s00", "full_s25", "full_s50")},
+}
+WEDGE_ONLY = ("null", "failed_a2", "failed_a2_tau150", "failed_a2_tau200", "full_s00")
+ARMS.update(MISMATCH)
+ARMS.update({f"wedge_{a}": RULED[a] | {"wedges": True} for a in WEDGE_ONLY})
+ARMS.update({f"w2_wedge_{a}": RULED[a] | W2 | {"wedges": True} for a in WEDGE_ONLY})
+ARMS.update({f"fall_{a}": v | {"wedges": True, "share": FALL_SHARE} for a, v in RULED.items()})
+ARMS.update(
+    {f"w2_fall_{a}": v | W2 | {"wedges": True, "share": FALL_SHARE} for a, v in RULED.items()}
+)
+
+
+def base_name(arm: str) -> str:
+    for p in ("w2_", "wedge_", "fall_"):
+        arm = arm.removeprefix(p)
+    return arm
+
+
+NULLS = tuple(a for a in ARMS if base_name(a).startswith(("null", "failed", "leak")))
 A_LIT = 2.0
 
 
@@ -176,6 +223,54 @@ def read_of(
     return np.asarray(out)
 
 
+def wedge_read(
+    bump: np.ndarray,
+    site: np.ndarray | None,
+    a: np.ndarray,
+    s: float,
+    u: float,
+    *,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The ring at the wedge level (D-369): the bump's von Mises curve of height 1, the light's of
+    height a(t) at the site, Gaussian wedge noise of size s, and the authors' population vector
+    of the 16 wedges as the phase. Returns the phase, unreadable at random at share u, and the
+    wedge image, trials by volumes by 16."""
+    img = np.exp(KAPPA * (np.cos(np.deg2rad(ANG - bump[..., None])) - 1))
+    if site is not None:
+        img = img + a[..., None] * np.exp(KAPPA * (np.cos(np.deg2rad(ANG - site[..., None])) - 1))
+    img = img + s * rng.standard_normal(img.shape)
+    flat = img.reshape(-1, 16)
+    phase = s4.pva(flat)[0].reshape(img.shape[:-1])
+    phase[rng.random(phase.shape) < u] = np.nan
+    return np.asarray(phase), img
+
+
+_NOISE: dict[float, float] = {}
+
+
+def wedge_noise(r: float) -> float:
+    """The wedge noise s at which a still bump's phase has read error R, by bisection on 4,000
+    volumes with a fixed seed, so that the wedge read matches the fly's R as the vector read did."""
+    key = round(float(r), 4)
+    if key not in _NOISE:
+        target = math.sqrt(max(r, 1e-6))
+        rng = np.random.default_rng([SEED, 7, int(key * 10000)])
+        noise = rng.standard_normal((4000, 16))
+        base = np.exp(KAPPA * (np.cos(np.deg2rad(ANG)) - 1))
+
+        def sd_at(s: float) -> float:
+            ph = s4.pva(base[None, :] + s * noise)[0]
+            return float(np.sqrt(np.mean(np.asarray(fp.wrap(ph)) ** 2)))
+
+        lo, hi = 1e-4, 5.0
+        for _ in range(40):
+            mid = math.sqrt(lo * hi)
+            lo, hi = (lo, mid) if sd_at(mid) > target else (mid, hi)
+        _NOISE[key] = math.sqrt(lo * hi)
+    return _NOISE[key]
+
+
 def heads(
     bank: list[tuple[np.ndarray, np.ndarray]] | None, rows: int, n: int, rng: np.random.Generator
 ) -> np.ndarray:
@@ -187,7 +282,13 @@ def heads(
 
 
 def dark_twin(
-    f: dict[str, float], k: float, g: float, bank: Any, rng: np.random.Generator
+    f: dict[str, float],
+    k: float,
+    g: float,
+    bank: Any,
+    rng: np.random.Generator,
+    *,
+    wedges: bool = False,
 ) -> dict[str, np.ndarray]:
     h = heads(bank, 1, DARK_VOL, rng)[0]
     z = np.zeros(1)
@@ -196,6 +297,11 @@ def dark_twin(
         z = ou_step(z, np.zeros(1), np.full(1, k), f["sigma"], rng)
         path[j] = z[0]
     bump = path + g * lag_smooth(h[None])[0]
+    if wedges:
+        phase, _ = wedge_read(
+            bump, None, np.zeros(1), wedge_noise(f["R"]), f["unreadable"], rng=rng
+        )
+        return {"phase": phase, "head": h}
     return {"phase": read_of(bump, None, np.zeros(1), f["R"], f["unreadable"], rng=rng), "head": h}
 
 
@@ -243,6 +349,17 @@ def lit_twin(
             hs[:, j + 1 :] += turn[:, None]
     bump = path + g * lag_smooth(hs)
     a = np.where(t < on, 0.0, np.where(t < off, a_lit, a_lit * np.exp(-(t - off) / tau)))
+    if arm.get("wedges"):
+        a2 = np.broadcast_to(a[None, :], bump.shape)
+        read, img = wedge_read(
+            bump,
+            np.broadcast_to(site[:, None], bump.shape),
+            a2,
+            wedge_noise(f["R"]),
+            f["unreadable"],
+            rng=rng,
+        )
+        return [{"read": read[i], "head": hs[i], "img": img[i]} for i in range(n)], t, on, off
     read = read_of(bump, site[:, None], a[None, :], f["R"], f["unreadable"], rng=rng)
     return [{"read": read[i], "head": hs[i]} for i in range(n)], t, on, off
 
@@ -259,24 +376,44 @@ def dataset(
     for i, (_name, sessions) in enumerate(LAYOUT.items()):
         f = src[pick[i]]
         k = arm["k"] * math.exp(arm.get("spread", 0.0) * rng.standard_normal())
-        dark = [dark_twin(f, k, g_leak, bank, rng) for _ in sessions]
+        wedges = bool(arm.get("wedges"))
+        dark = [dark_twin(f, k, g_leak, bank, rng, wedges=wedges) for _ in sessions]
         fit = fp.fit_fly(dark, DT)
         qs = []
         for kind in sessions:
             trials, t, on, off = lit_twin(f, k, kind, arm, g_leak, bank=bank, rng=rng)
             for tr in trials:
                 rc = fp.corrected(tr["read"], tr["head"], fit["g"], float(tr["head"][0]))
-                win = {}
+                win: dict[str, Any] = {}
                 if "wait" in arm:
                     win = {
                         "wait_s": arm["wait"],
                         "read_from": arm["read"][0],
                         "read_to": arm["read"][1],
                     }
+                if arm.get("share") is not None:
+                    win |= {"img": tr["img"], "fall_share": arm["share"]}
                 qs.append(fp.trial_quantity(rc, t, on, off, **win))
         sc = fp.fly_scores(fit, qs)
+        # trials the rule alone turned away: in the push band with a later read, fall at or above
+        # the share
+        turned = sum(
+            1
+            for q in qs
+            if math.isfinite(q["y"])
+            and fp.PUSH_MIN <= abs(q["d0"]) <= fp.PUSH_MAX
+            and not q["admitted"]
+        )
         flies.append(
-            {"k_true": k, "k": fit["k"], "g": fit["g"], "sigma": fit["sigma"], "R": fit["R"]} | sc
+            {
+                "k_true": k,
+                "k": fit["k"],
+                "g": fit["g"],
+                "sigma": fit["sigma"],
+                "R": fit["R"],
+                "turned_away_by_rule": turned,
+            }
+            | sc
         )
     return {"flies": flies, "test": fp.test(flies)}
 
@@ -293,6 +430,7 @@ def summary(results: list[dict[str, Any]]) -> dict[str, Any]:
     fl = [f for r in results for f in r["flies"]]
     out["flies_scored_median"] = float(np.median([r["test"].get("flies", 0) for r in results]))
     out["admitted_median"] = float(np.median([f.get("admitted", 0) for f in fl]))
+    out["turned_away_by_rule_median"] = float(np.median([f["turned_away_by_rule"] for f in fl]))
     out["k_fit_median_q05_q95"] = np.nanpercentile([f["k"] for f in fl], [50, 5, 95]).tolist()
     out["g_fit_median_q05_q95"] = np.nanpercentile([f["g"] for f in fl], [50, 5, 95]).tolist()
     meas = [f["return_measured"] for f in fl if "return_measured" in f]
@@ -302,8 +440,15 @@ def summary(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     warnings.filterwarnings("ignore")
+    # an optional share=0.40 token overrides the rule's share, for the sweep that proposes it
+    share_arg = [a for a in argv if a.startswith("share=")]
+    argv = [a for a in argv if not a.startswith("share=")]
     name = argv[1]
-    arm = ARMS[name]
+    arm = dict(ARMS[name])
+    if share_arg:
+        if arm.get("share") is None:
+            raise SystemExit(f"{name} has no admission rule to set a share on")
+        arm["share"] = float(share_arg[0].split("=", 1)[1])
     n_data = int(argv[2]) if len(argv) > 2 else 1000
     bank = None
     g_leak = 0.0
@@ -352,6 +497,8 @@ def main(argv: list[str]) -> int:
     }
     OUT.mkdir(parents=True, exist_ok=True)
     tail = "" if n_data >= 1000 else "_trial"
+    if share_arg:
+        tail = f"_share{round(arm['share'] * 100):03d}{tail}"
     (OUT / f"twin_{name}{tail}.json.gz").write_bytes(
         gzip.compress((json.dumps(res, indent=1, default=float) + "\n").encode(), 9, mtime=0)
     )

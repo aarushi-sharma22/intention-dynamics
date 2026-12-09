@@ -223,7 +223,9 @@ def test_decay_mismatch_arms_leave_more_light(fp: ModuleType, tw: ModuleType) ->
     """The decay mismatch arms (D-368) plant the light's fluorescence with a decay time 1.5 and 2
     times the protocol's, at the chosen wait, and come after every earlier arm so no seed moves."""
     arms = list(tw.ARMS)
-    assert arms[-2:] == ["w2_failed_a2_tau150", "w2_failed_a2_tau200"]
+    assert arms[34:36] == ["w2_failed_a2_tau150", "w2_failed_a2_tau200"]
+    assert arms[36:38] == ["failed_a2_tau150", "failed_a2_tau200"]
+    assert all(a.startswith(("wedge_", "w2_wedge_", "fall_", "w2_fall_")) for a in arms[38:])
     assert tw.ARMS["w2_failed_a2_tau150"]["tau"] == pytest.approx(1.5 * tw.TAU, abs=1e-3)
     assert tw.ARMS["w2_failed_a2_tau200"]["tau"] == pytest.approx(2.0 * tw.TAU, abs=1e-3)
     assert tw.ARMS["w2_failed_a2_tau200"]["wait"] == fp.CHOSEN_WAIT_S
@@ -236,3 +238,44 @@ def test_decay_mismatch_arms_leave_more_light(fp: ModuleType, tw: ModuleType) ->
         j = int(np.argmin(np.abs(t - (off + fp.CHOSEN_WAIT_S))))
         left.append(np.median([abs(tr["read"][j]) for tr in trials[:30]]))
     assert left[1] > 2 * left[0]
+
+
+def test_wedge_read_gives_back_the_bump_at_the_flys_r(fp: ModuleType, tw: ModuleType) -> None:
+    """The wedge-level read (D-369) recovers a planted bump through the authors' population
+    vector, and its noise, set per fly from R, gives a dark read error near the square root of R."""
+    rng = np.random.default_rng(3)
+    bump = np.full((4, 500), 40.0)
+    phase, img = tw.wedge_read(bump, None, np.zeros((4, 500)), 1e-4, 0.0, rng=rng)
+    assert img.shape == (4, 500, 16)
+    assert np.nanmax(np.abs(np.asarray(fp.wrap(phase - 40.0)))) < 1.0
+    for r in (9.0, 64.0):
+        phase, _ = tw.wedge_read(bump, None, np.zeros((4, 500)), tw.wedge_noise(r), 0.0, rng=rng)
+        sd = float(np.sqrt(np.mean(np.asarray(fp.wrap(phase - 40.0)) ** 2)))
+        assert sd == pytest.approx(math.sqrt(r), rel=0.15)
+
+
+def test_admission_rule_turns_away_a_push_that_did_not_move_the_bump(
+    fp: ModuleType, tw: ModuleType
+) -> None:
+    """D-369's rule: the fluorescence at the pre-push place falls when the push moved the bump and
+    stays when it did not, so a failed push is turned away and a real one admitted."""
+    t = (np.arange(71) + 0.5) * 0.126
+    on, off = 1.8, 3.6
+    rng = np.random.default_rng(11)
+    moved = np.where(t >= on, 90.0, 0.0)
+    stayed = np.zeros(71)
+    for bump, expect_low in ((moved, True), (stayed, False)):
+        _, img = tw.wedge_read(bump[None, :], None, np.zeros((1, 71)), 0.02, 0.0, rng=rng)
+        fall = fp.wedge_fall(img[0], t, 0.0, on_s=on, off_s=off, wait_s=fp.CHOSEN_WAIT_S)
+        assert (fall < 0.3) is expect_low
+    read = np.where(t >= on, 90.0, 0.0)
+    _, img = tw.wedge_read(stayed[None, :], None, np.zeros((1, 71)), 0.02, 0.0, rng=rng)
+    q = fp.trial_quantity(read, t, on, off, wait_s=2.142, read_from=2.85, read_to=3.55)
+    assert q["admitted"]
+    q = fp.trial_quantity(
+        read, t, on, off, wait_s=2.142, read_from=2.85, read_to=3.55, img=img[0], fall_share=0.5
+    )
+    assert not q["admitted"] and q["fall"] > 0.8
+    assert tw.ARMS["w2_fall_null"]["share"] == tw.FALL_SHARE
+    assert tw.ARMS["w2_wedge_null"].get("share") is None
+    assert "w2_fall_failed_a2_tau200" in tw.NULLS and "w2_fall_full_s00" not in tw.NULLS

@@ -22,7 +22,7 @@ wait after the light's end, once the light's fluorescence has decayed (D-356), P
 d0 = L less c, and y = the change from L to P signed positive toward c, over T from the landing
 window's centre to the later window's. A trial is admitted when |d0| is 30 to 150 degrees and each
 window has a readable volume. The first design waited three decay times (WAIT_S, READ_FROM_S,
-READ_TO_S); D-362 chose the shorter wait of two decay times on the twins (CHOSEN_WAIT_S,
+READ_TO_S). D-362 chose the shorter wait of two decay times on the twins (CHOSEN_WAIT_S,
 CHOSEN_READ_S), which the run on the 11 flies uses.
 """
 
@@ -231,6 +231,22 @@ def window_mean(read: Arr, t: Arr, lo: float, hi: float) -> tuple[float, int]:
     return (cmean(read[m]), int(m.sum())) if m.any() else (float("nan"), 0)
 
 
+def wedge_fall(img: Arr, t: Arr, c: float, *, on_s: float, off_s: float, wait_s: float) -> float:
+    """D-369's admission rule's number: the fluorescence at the pre-push place c, the wedge whose
+    centre is nearest c, each volume's value less that volume's minimum over the 16 wedges as the
+    authors' phase takes them, averaged over the landing window and divided by the same average
+    over the second before the light. 1 means the fluorescence at c has not fallen, 0 that it has
+    gone. nan when either window has no volume or the pre-light level is not positive."""
+    i = int(np.argmin(np.abs(np.asarray(wrap(np.asarray(s4.ANG_DEG, dtype=float) - c)))))
+    x = np.asarray(img, dtype=float)
+    f = x[:, i] - x.min(axis=1)
+    pre = (t >= on_s - PRE_S) & (t < on_s) & np.isfinite(f)
+    land = (t >= off_s + wait_s) & (t < off_s + wait_s + LAND_S) & np.isfinite(f)
+    if not pre.any() or not land.any() or not f[pre].mean() > 0:
+        return float("nan")
+    return float(f[land].mean() / f[pre].mean())
+
+
 def trial_quantity(
     read: Arr,
     t: Arr,
@@ -240,15 +256,24 @@ def trial_quantity(
     wait_s: float = WAIT_S,
     read_from: float = READ_FROM_S,
     read_to: float = READ_TO_S,
+    img: Arr | None = None,
+    fall_share: float | None = None,
 ) -> dict[str, Any]:
     """c, the landing, the push, the later read and y on one lit trial's corrected read, its
-    volumes' times ``t`` in the trial's clock."""
+    volumes' times ``t`` in the trial's clock. With ``img`` (volumes by 16 wedges) and
+    ``fall_share`` given, D-369's admission rule applies as well: the trial is admitted only when
+    the fluorescence at c in the landing window has fallen below that share of its pre-light
+    level (``wedge_fall``)."""
     c, n_c = window_mean(read, t, on_s - PRE_S, on_s)
     land, n_l = window_mean(read, t, off_s + wait_s, off_s + wait_s + LAND_S)
     p, n_p = window_mean(read, t, off_s + read_from, off_s + read_to)
     d0 = float(wrap(land - c)) if n_c and n_l else float("nan")
     y = float(-np.sign(d0) * wrap(p - land)) if n_p and math.isfinite(d0) else float("nan")
     ok = bool(math.isfinite(y) and PUSH_MIN <= abs(d0) <= PUSH_MAX)
+    fall = float("nan")
+    if img is not None and fall_share is not None and n_c:
+        fall = wedge_fall(img, t, c, on_s=on_s, off_s=off_s, wait_s=wait_s)
+        ok = bool(ok and math.isfinite(fall) and fall < fall_share)
     t_gap = (read_from + read_to) / 2 - (wait_s + LAND_S / 2)
     return {
         "c": c,
@@ -260,6 +285,7 @@ def trial_quantity(
         "n_l": n_l,
         "n_p": n_p,
         "T": t_gap,
+        "fall": fall,
         "admitted": ok,
     }
 

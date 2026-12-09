@@ -5,7 +5,7 @@ Exploratory, on flies already read (D-358). No file of the 11 unseen flies is op
 Per fly, on the volumes before the first light with a readable phase: each volume's raw wedge
 values less the volume's minimum, as the authors' phase takes them, aligned so that the phase's
 wedge is at 0 and divided by the volume's peak, then averaged over volumes. The profile's width is
-the concentration kappa of the von Mises curve exp(kappa (cos d - 1)) fitted by least squares to
+the concentration kappa of the von Mises curve exp(kappa (cos d less 1)) fitted by least squares to
 the mean profile. The wedge noise is the standard deviation of a wedge's value about its 5-volume
 moving mean, over wedges 90 degrees or more from the phase, divided by the mean peak, so it is in
 units of the bump's height. The twin plants the median kappa and calibrates its noise per fly from
