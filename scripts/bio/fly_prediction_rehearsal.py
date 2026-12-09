@@ -19,9 +19,10 @@ files force it, and each departure is written into the record:
 The interval on each fly's k is the 2.5% and 97.5% points of k refitted on 200 parametric draws
 of the engine at the fly's fitted numbers, on the stretch's own length and readable volumes.
 
-Writes reports/bio/fly_prediction/rehearsal.json.gz.
+Writes reports/bio/fly_prediction/rehearsal.json.gz at the longer wait, the first design's, and
+rehearsal_chosen.json.gz when run with `chosen`, the wait D-362 chose, for D-369's per-fly table.
 
-    python -I scripts/bio/fly_prediction_rehearsal.py KIM2017_DIR
+    python -I scripts/bio/fly_prediction_rehearsal.py KIM2017_DIR [OUT] [longer|chosen]
 """
 
 from __future__ import annotations
@@ -48,9 +49,20 @@ REPO = fp.REPO
 PROTOCOLS = ("two-site power", "three-site power")
 BOOT = 200
 SEED = 20261211
-LATER = [
-    (fp.WAIT_S + fp.LAND_S + 0.5 * i, fp.WAIT_S + fp.LAND_S + 0.5 * (i + 1)) for i in range(12)
-]
+WINDOWS: dict[str, dict[str, float]] = {
+    "longer": {"wait_s": fp.WAIT_S, "read_from": fp.READ_FROM_S, "read_to": fp.READ_TO_S},
+    "chosen": {
+        "wait_s": fp.CHOSEN_WAIT_S,
+        "read_from": fp.CHOSEN_READ_S[0],
+        "read_to": fp.CHOSEN_READ_S[1],
+    },
+}
+
+
+def later(window: dict[str, float]) -> list[tuple[float, float]]:
+    """Twelve half-second windows after the landing's, for the return against time."""
+    end = window["wait_s"] + fp.LAND_S
+    return [(end + 0.5 * i, end + 0.5 * (i + 1)) for i in range(12)]
 
 
 def frames_of(recs: Any, nf: int) -> dict[str, np.ndarray]:
@@ -128,7 +140,9 @@ def boot_k(fit: dict[str, Any], ok: np.ndarray, dt: float, rng: np.random.Genera
     return np.nanpercentile(ks, [2.5, 97.5]).tolist()
 
 
-def fly(sess: dict[str, Any], name: str, rng: np.random.Generator) -> dict[str, Any]:
+def fly(
+    sess: dict[str, Any], name: str, rng: np.random.Generator, window: dict[str, float]
+) -> dict[str, Any]:
     v = sess
     dt = float(np.median(np.diff(v["t"])))
     first = v["lights"][0]["s1"]
@@ -173,13 +187,13 @@ def fly(sess: dict[str, Any], name: str, rng: np.random.Generator) -> dict[str, 
     for j, li in enumerate(v["lights"]):
         on, off = ons[j], float(v["t_frame"][li["e"] - 1])
         bar_after = bool(v["bar"][(v["t"] >= on) & v["has_beh"]].any())
-        q = fp.trial_quantity(phase, v["t"], on, off)
+        q = fp.trial_quantity(phase, v["t"], on, off, **window)
         during, n_d = fp.window_mean(phase, v["t"], off - fp.LAND_S, off)
-        later = []
-        for lo, hi in LATER:
+        later_returns = []
+        for lo, hi in later(window):
             p, n_p = fp.window_mean(phase, v["t"], off + lo, off + hi)
             ok = n_p and q["admitted"] and off + hi <= ons[j + 1]
-            later.append(
+            later_returns.append(
                 float(-np.sign(q["d0"]) * fp.wrap(p - q["land"]) / abs(q["d0"])) if ok else None
             )
         span = (v["t"] >= on - fp.PRE_S) & (v["t"] < off) & v["has_beh"]
@@ -195,7 +209,7 @@ def fly(sess: dict[str, Any], name: str, rng: np.random.Generator) -> dict[str, 
                 "flying": flying,
                 "landing_during": during,
                 "n_during": n_d,
-                "return_later": later,
+                "return_later": later_returns,
             }
             | q
         )
@@ -223,7 +237,7 @@ def fly(sess: dict[str, Any], name: str, rng: np.random.Generator) -> dict[str, 
     }
 
 
-def summarise(flies: dict[str, Any]) -> dict[str, Any]:
+def summarise(flies: dict[str, Any], window: dict[str, float]) -> dict[str, Any]:
     per = [{"fly": k} | f["scores"] for k, f in flies.items()]
     perf = [{"fly": k} | f["scores_flying_only_d273"] for k, f in flies.items()]
     rows = [r for f in flies.values() for r in f["trials"] if r["admitted"] and not r["bar_after"]]
@@ -234,7 +248,7 @@ def summarise(flies: dict[str, Any]) -> dict[str, Any]:
                 "trials": int(np.isfinite(later[:, i]).sum()),
                 "return_median": float(np.nanmedian(later[:, i])),
             }
-            for i, (lo, hi) in enumerate(LATER)
+            for i, (lo, hi) in enumerate(later(window))
         }
         if rows
         else {}
@@ -293,6 +307,8 @@ def summarise(flies: dict[str, Any]) -> dict[str, Any]:
 def main(argv: list[str]) -> int:
     warnings.filterwarnings("ignore")
     root = Path(argv[1])
+    which = argv[3] if len(argv) > 3 else "longer"
+    window = WINDOWS[which]
     inv = json.loads((REPO / "reports/bio/kim2017_scout/inventory.json").read_text())
     git = ["git", "-C", str(REPO)]
     commit = subprocess.run(
@@ -318,7 +334,7 @@ def main(argv: list[str]) -> int:
             if n.split("/")[-1] == s["file"] and not n.split("/")[-1].startswith("._")
         )
         key = f"{s['protocol']}|{s['session']}"
-        flies[key] = fly(session(z, m), s["session"], rng)
+        flies[key] = fly(session(z, m), s["session"], rng, window)
         f = flies[key]
         print(
             key,
@@ -333,14 +349,16 @@ def main(argv: list[str]) -> int:
         "label": "exploratory, in-sample for the landscape row's k, D-273's read power flies, "
         "D-358",
         "departures": __doc__.split("\n\n")[1:4],
-        "summary": summarise(flies),
+        "summary": summarise(flies, window),
+        "window": {"name": which} | window,
         "flies": flies,
         "commit": commit,
         "tree_clean": not dirty,
         "seconds": round(time.time() - t0, 1),
     }
     fp.OUT.mkdir(parents=True, exist_ok=True)
-    out = Path(argv[2]) if len(argv) > 2 else fp.OUT / "rehearsal.json.gz"
+    default = "rehearsal.json.gz" if which == "longer" else f"rehearsal_{which}.json.gz"
+    out = Path(argv[2]) if len(argv) > 2 and argv[2] != "-" else fp.OUT / default
     out.write_bytes(
         gzip.compress((json.dumps(res, indent=1, default=float) + "\n").encode(), 9, mtime=0)
     )
