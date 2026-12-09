@@ -1,15 +1,26 @@
-# Bio fly prediction on Kim 2017's 11 unseen flies, draft
+# Bio fly prediction on Kim 2017's 11 unseen flies
 
 ## Status
 
-Draft for Aarushi's first reading, written under D-333 with D-347 and D-351, in the order D-354
-set. None of the 11 flies' signals has been opened. Their trial counts and session layout were
-seen when they were admitted (D-320), and this draft states what was seen. No twin has been run
-under this protocol: the twin check, the null and the leak twin run after the first reading and
-before the tag. The protocol goes for two readings, is tagged only on her approval, and the flies
-are opened only on her "score".
+The protocol's final text, written under D-333 with D-347 and D-351, her first reading at ab0b1aa
+(D-356 to D-361), her rulings on the interim twins (D-362 to D-366) and her ruling of late 8
+December (D-367), by which no further reading of hers was waited for and every remaining choice was
+made by the rules those rows fix. The code and its tests are committed, the twins and the nulls are
+run at both waits, the rehearsal and the dark holding are run, and none of the 11 flies' signals has
+been opened. Their trial counts and session layout were seen when they were admitted (D-320). The
+protocol is tagged `prereg-bio-fly-prediction-v1` on her word to merge #249, and the flies are
+opened only on her "score".
+
+The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
+the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
+`fly_prediction_twins.py`, `fly_prediction_decay.py`, `fly_prediction_rehearsal.py`,
+`fly_prediction_dark_holding.py` and `tests/bio/test_fly_prediction.py`. The twins, the rehearsal
+and the dark holding were run at a2cd330 with a clean tree. The commit after it, 07f5b64, set the
+run stage's window to the wait D-362 chose and changed nothing the twins ran.
 
 ## The checks D-333 asks for before a draft
+
+Both were accepted at her first reading (D-356).
 
 ### The engine parts the prediction uses
 
@@ -18,20 +29,17 @@ fly v1.1), in open loop with no scene, as the Kim 2017 presets run it. The parts
 
 - The compass landscape, `fly.compass.landscape`, a basin at the place c, the pull `-k d` for a
   distance d from c below w and none beyond, with k 0.1559 per s and w 150 degrees, grade B. The
-  engine sets c to the compass's place at each compass light's onset, the pre-push place. The row
-  was fitted on D-273's figure 5, the decay of the mean share at the lit site after the light. Fly
-  row 1, which reproduces that decay, is an exploratory reading and was never a registered test, so
-  it is not a miss.
+  row was fitted on D-273's figure 5, the decay of the mean share at the lit site after the light.
+  Fly row 1, which reproduces that decay, is an exploratory reading and was never a registered
+  test, so it is not a miss.
 - The compass's sigma, `fly.compass.sigma.*`, grade B, here read per fly.
 - The read, `fly.read.*`, the read error R and the unreadable share, grade B, here read per fly.
 
 The parts it does not use are the compass light rows, the goal ring, whose fly row 4 missed, the
 gate, the comparator K, grade E, and the scene's pull. The light rows are not needed because the
-quantity starts at light off and is read from where the light left the bump, so the missing light
-rows for these two protocols do not enter.
-The turning gain `fly.compass.turning`, grade E, acts only through the heading, which is still in
-open loop with no course, and the protocol removes the fly's turning from the read instead of
-modelling it (below). No part the prediction uses missed before, so the work did not stop here.
+quantity starts after the light and is read from where the light left the bump. The turning gain
+`fly.compass.turning`, grade E, acts only through the heading, which is still in open loop with no
+course, and the protocol removes the fly's turning from the read instead of modelling it.
 
 ### What Kim 2017 reports for these two conditions
 
@@ -57,13 +65,40 @@ locally):
   shifting sessions, not these flies.
 - In darkness: "the bump's movement was, on average, uncorrelated to the animal's turning movements
   in darkness" and the heading representation "is largely uncoupled from updating by self-motion
-  cues during tethered flight". Fig. S2E, in closed loop with a bar, reports that the flies turned
-  when the bump was shifted.
+  cues during tethered flight". "Although the location of the activity bump eventually drifted in
+  some flies". Fig. S2E, in closed loop with a bar, reports that the flies turned when the bump was
+  shifted.
 
 So the paper reports, for these flies, fluorescence during the light against power and the
 competition of two lit sites. It reports no position of the bump after the light, and no per-fly
-number from darkness. The quantity below, each fly's movement after the light predicted from its
-own dark trial, cannot be worked out from the paper, so the work did not stop here either.
+number from darkness. The quantity below cannot be worked out from the paper.
+
+## What the dark trial measures (D-357)
+
+In the engine the basin's place c is the compass's place at the trial's start, the anchor, and
+again at each compass light's onset, and it moves only with the turning, at the turning gain
+(`run_fly`: the anchor starts at the compass's start and is reset at each compass light's onset).
+In a dark trial with no light, in open loop with no course, nothing moves c, so the basin holds the
+bump near the place it started from. An engine run of 90 s on the two-site power rows with no light
+gives the bump's spread about its start place as 21.7 degrees at 10 s and 21.3 degrees at 90 s,
+the basin's own sigma over the root of 2k, 21.8 degrees, where free drift would reach 115 degrees.
+So the engine has a basin without a light, and the work did not stop. Nothing in the engine fixes
+c by anatomy, by a scene or by a memory: it is the bump's place when the trial began, carried
+along by the fly's turning, a convention of the engine.
+
+A k fitted to the dark trial's changes is then the engine's own k. In the engine, a bump that starts
+at its place and moves by the basin's equation gives its changes over tau s, from a time t0 after
+the start, the mean square `(1-exp(-k tau))^2 sigma^2 (1-exp(-2k t0))/(2k) + sigma^2 (1-exp(-2k
+tau))/(2k)`, and 2R more on the read. The fit uses that form, averaged over the pairs' start
+times, so the first seconds after the trial's start, when the bump has not yet spread, are read as
+the engine reads them. A test checks that the form becomes the stationary one far from the start.
+
+Two things the engine fixes by convention and the fly need not share. The place at the trial's
+start is set by the engine, not by anatomy, so the fit takes the bump's first place in the dark
+trial as c. And the engine holds that place for all 90 s, while the paper says the bump
+"eventually drifted in some flies". A fly whose dark bump drifts gives k near 0, and the engine
+with that fly's numbers then predicts no return after its pushes, so such a fly counts against the
+claim, as it should. The dark holding section below reads this on flies already read.
 
 ## The flies and what was seen of them
 
@@ -96,219 +131,457 @@ setting, ROIs per trial and frames per session, with the light's frame window an
 interval, seen before admission (D-320). No signal used by any earlier result, checked before
 hashing." These flies' trial counts were seen, and the result will say so.
 
+The authors' code for these two protocols, read as documents only
+(`codes/da_MutualInhibition_optogenetics07_CMPT2W_2w.m`, `_cal.m` and `da_MIO07_2w.m`, `da_MIO07.m`
+in the deposit's code zip), gives the files' layout: each trial carries its own ROIs and behaviour,
+the light's frames in `TP_info.powerBoxStartFrame` and `powerBoxEndFrame`, and two light entries in
+`TP_info.powerBox`, the reference and the varied site, each with its power. The authors analyse
+trials 5 on, and their dose-response code drops a trial when LWB goes above 2 anywhere in it, their
+flight screen. This protocol uses every lit trial. The fit stage's readers were run on a control
+session of the same zip and file family that D-273 had read (20160716f): every field the stage
+needs is there, and the light window, the powers, the two checks and the floor come out.
+
 ## The claim
 
-The engine predicts each fly's movement after a push from that fly's undisturbed behaviour. Each
-fly's numbers, sigma, R and the basin's k, are read from its dark trials alone. The same basin that
-holds the bump in darkness pulls it back toward its pre-push place after the light, at the rate the
-dark trials give. The claim is tested against free drift with no holding, which must be beaten, and
-set beside the engine as it stands, with its rows' numbers for every fly.
+The engine predicts each fly's movement after a push from the basin that holds its bump in
+darkness. Each fly's sigma and R are read from its dark trial alone, and so is its own k. The same
+basin that holds the bump in darkness pulls it back toward its pre-push place after the light. The
+claim is tested against free drift with no holding, which must be beaten.
+
+The registered engine, by D-363's order, is the second choice: the engine with the landscape row's
+k, 0.1559 per s, and each fly's own sigma and R, against free drift. The first choice, the engine
+with each fly's own k, reached 79.0% at full strength under the chosen wait at log spread 0 (76.4
+to 81.4), 77.3% and 76.6% at spreads 0.25 and 0.5, under the 80% bar at every spread, and 76.6%,
+74.5% and 69.9% at the longer wait. The row's k reached 100.0%, 100.0% and 99.5% under the chosen
+wait and 99.9%, 99.9% and 94.6% at the longer. So the claim tested is that the basin the landscape
+row fitted on other flies, with this fly's own noise, predicts this fly's return from a push better
+than no holding does. Each fly's own dark k is read and reported beside, with the own-k engine's
+score against free drift and the two engines' summed scores against each other, described only and
+not a condition (D-364).
+
+The first choice fell one point short at spread 0, 79.0% with an interval of 76.4 to 81.4. That is
+a borderline D-363 settles by its point, and it is noted for her below.
+
+This protocol is the one use of these 11 flies, and it stands as the next engine's fly test
+(D-360). Under D-348 the next engine adds nothing to the compass, so the compass tested here is the
+next engine's.
 
 ## The read, and how the fly's turning is kept out (D-347)
 
-The read is the bump's phase from the 16 ROIs by D-273's reader for the powerbox sessions
-(`scripts/bio/scout_kim2017_step4.py`), its population vector, with a volume readable when the
-bump's amplitude is above that reader's floor. It is not an offset to a scene.
+The read is the bump's phase from the 16 ROIs by D-273's population vector
+(`scripts/bio/scout_kim2017_step4.py`), with a volume readable when the vector's amplitude is at or
+above the floor, D-273's floor rule taken on the dark trial's volumes alone, where D-273 took it on
+the whole session. It is not an offset to a scene.
 
 M5 v2 found that the bump follows a visible scene at a gain below 1 (D-342), so an offset to the
 scene carries the fly's turning. Three things keep turning out of this read.
 
 1. No visible scene in any stretch the prediction uses. The dark trial is meant to have none, and
-   in the lit trials the methods remove the bar at the light's onset, so from the light's onset to
-   the trial's end the fly would be in darkness. Both are checked (below). The pre-light place c may
-   be read with the bar shown, and it enters only as the place the bump started from.
+   in the lit trials the methods remove the bar at the light's onset. Both are checked (below). The
+   pre-light place c may be read with the bar shown, and it enters only as the place the bump
+   started from.
 2. Self-motion. The paper finds the bump uncoupled from turning in tethered flight, but the
-   protocol does not rely on that. In the visual-environment protocol the methods put the dark
-   pattern under closed loop, the wing beat difference moving its position Xpos. If the powerbox
-   sessions do the same (checked below), Xpos is the fly's heading in degrees by M5 v2's reader's
-   `bar_deg`. Per fly, the turning gain g is the least-squares slope of the bump's change on the
-   heading's change over 4-volume steps in its dark trials, both read on the same volumes. Every
-   read the prediction uses is then the bump's phase less g times the heading's change since the
-   light's onset in a lit trial, or since the trial's start in a dark trial. The raw phase is
+   protocol does not rely on that. Xpos, the dark pattern's position, is moved by the wing beat
+   difference in closed loop (checked below), so Xpos is the fly's heading in degrees by M5 v2's
+   reader's `bar_deg`, unwrapped. The heading the bump could follow is taken in M5 v2's form, the
+   heading averaged over 0.5 s and taken 0.5 s before (D-342, `fly_prediction.lagged`). Per fly,
+   the turning gain g is the least-squares slope of the bump's change on that lagged heading's
+   change over 4-volume steps in its dark trials. Every read the prediction uses is the bump's
+   phase less g times the lagged heading's change since the trial's start. The raw phase is
    reported beside.
-3. The leak twin, a null under D-298 and D-300 (below), plants a bump that follows the heading,
-   with and without the fly steering the bump back, and the protocol is tagged only when the
-   corrected read passes it.
+3. The leak twin, a null under D-298 and D-300 (below), plants a bump that follows the heading in
+   that form, with and without the fly steering the bump back, and the protocol is tagged only
+   when the corrected read passes it.
+
+The form in item 2 was changed once, before the tag and on twins alone. The first draft subtracted
+g times the heading itself, with g fitted on the heading itself, and the leak twin's steering form
+then failed as a null at both waits: the fitted g came out low against the lagged leak, and what
+was left of the leak followed the fly's steering back toward c and read as a return. With the
+lagged form the fitted g reads back the planted g (a test plants it), and the steering form passes
+(the twin table below). On the flies already read the dark gain is near 0 in either form, a median
+of -0.014 in the rehearsal and 0.006 in size in the dark holding, so on real flies the correction
+is small, and the form matters only to the null.
 
 Two instrument checks on the fit stage, each stopping the work with a report before any lit trial
-is opened when it fails in any session. In each dark trial the panel's y position, which D-273's
-reader takes as the stimulus, shows no bar. In each dark trial the change of Xpos over a volume
-correlates with L_R's mean over that volume at 0.5 or more, the closed loop. When the lit trials
-are opened, a lit trial whose panel shows the bar after the light's onset is left out and counted.
+is opened when it fails in any session. In each dark trial no volume shows the bar, the bar being
+shown when the panel's y position is above 1.5, D-273's rule. In each dark trial the change of the
+heading over a volume correlates with L_R's mean over that volume at 0.5 or more in size, the closed
+loop. When the lit trials are opened, a lit trial that shows the bar after the light's onset is
+left out and counted.
 
 ## The fit stage
 
-On "score", the fit code selects the dark trial of each listed session by its duration and volume
-count, fields already counted, and computes nothing on the lit trials (D-326, a test fails if it
-does). A session file holds every trial's ROI series in one array, so loading it reads the lit
-trials' frames into memory with the dark trial's. The code slices the dark trial's frames by its
-record's frame indices before any computation, and the record says so, as D-331 had it said for
-Inagaki's and Li's files. Per fly, pooled over its one or two dark
-trials, on the corrected read:
+On "score", the fit code selects the dark trial of each listed session by its duration and its
+light flag, fields counted at admission, and computes nothing on the lit trials (D-326, a test
+fails if it does). A session file holds every trial, so loading it reads the lit trials into memory
+with the dark trial, and the record says so, as D-331 had it said for Inagaki's and Li's files. Per
+fly, pooled over its one or two dark trials, on the corrected read:
 
-- sigma and R by the multi-lag line on lags 1 to 8 volumes, D-273's rule and the rule of the
-  engine's sigma rows, R the line's intercept over 2. D-273 read the power protocols' sigma and R
-  on the stretches after each light, which are push stretches here, so this protocol reads them on
-  the dark trial instead, by the same line,
+- sigma and R by the multi-lag line on lags 1 to 8 volumes over every pair of readable volumes,
+  the rule of the engine's sigma rows, R the line's intercept over 2. D-273 read the power
+  protocols' sigma and R on the stretches after each light, which are push stretches here, so this
+  protocol reads them on the dark trial,
 - the unreadable share,
-- k, the least-squares fit of `V(tau) = sigma^2 (1-exp(-k tau))/k + 2R` to the increments'
-  variance at lags 1 to 80 volumes (to 10 s), sigma and R held at the line's values, k bounded to
-  0 to 2 per s,
-- g, as above, and the flying share, the share of volumes that pass D-273's flight screen (a
-  volume is not flying when LWB is below 2 and Freq below 1).
+- k, by least squares of the mean square change at lags 1 to 80 volumes (to 10 s) against the
+  engine's form above, sigma and R held at the line's values, k bounded to 0 to 2 per s,
+- g, as above, and the flying shares by D-273's screen and the authors'.
 
 Every number is written to `reports/bio/fly_prediction/fit.json.gz` with the commit, the tree's
-state and each session file's SHA-256. The record's SHA-256 is committed and logged in a D-row
-before any lit trial is read, and the scoring code refuses to read a lit trial unless that hash is
-in a committed file.
+state, the checks and each session file's SHA-256. The record's SHA-256 is written to
+`reports/bio/fly_prediction/freeze.txt`, which is committed and logged in a D-row before any lit
+trial is read, and the scoring code refuses to read a lit trial unless the record matches a
+committed freeze file.
 
 ## The quantity and the predictions
 
-The lit trials are opened only after the freeze. A trial's light windows are taken from its own
-record's window fields, `stm_1st_tw_idx` and `stm_2nd_tw_idx`, as D-273's reader takes them. In
-each lit trial, on the corrected read:
+The lit trials are opened only after the freeze. A trial's light runs from the time of its
+`powerBoxStartFrame` to that of its `powerBoxEndFrame`. In each lit trial, on the corrected read:
 
-- c, the circular mean of the readable volumes in the last 1 s before the first window's onset,
-- L, the landing, the circular mean of the readable volumes in the last window's last 0.5 s,
+- c, the circular mean of the readable volumes in the last 1 s before the light,
+- L, the landing, the circular mean of the readable volumes from 2.14 s to 2.64 s after
+  the light's end,
 - the push, d0 = L less c, wrapped,
-- P, the circular mean of the readable volumes from 2.5 s to 3.5 s after the last window's end,
+- P, the circular mean of the readable volumes from 2.85 s to 3.55 s after the light's
+  end,
 - y, the movement toward c, the change from L to P, wrapped, signed positive toward c.
 
-A trial is admitted when the push's size is 30 to 150 degrees, the basin's width, and each of the
-three windows has a readable volume. Every light setting is used, both protocols pooled. The time
-from the landing's window to the read's is T = 3.25 s. Each model predicts y as Gaussian with mean
-`mu` and variance `v`:
+The landing is read after the light (D-356). The light's fluorescence at the lit site decays with a
+time constant of 1.02 s, the median over D-273's 21 read power flies, 0.67 s to 1.88 s across them
+(`scripts/bio/fly_prediction_decay.py`, record `reports/bio/fly_prediction/decay.json.gz`,
+labelled exploratory). It is the fly's mean fluorescence at the lit ROI from the light's last
+volume to 3 s after, fitted as a plateau plus an exponential, so it holds the indicator's decay and
+any movement of the bump off the site.
 
-- the engine with the fly's own numbers: `mu = |d0| (1-exp(-kT))`,
-  `v = sigma^2 (1-exp(-2kT))/(2k) + R/n_L + R/n_P`, n_L and n_P the readable volumes in the
-  landing's and the read's windows,
-- free drift with no holding, the same fly's sigma and R: `mu = 0`, `v = sigma^2 T + R/n_L + R/n_P`,
-- the engine as it stands: k 0.1559 per s and w 150 degrees from its row, sigma 12.15 degrees a
-  root second borrowed from `fly.compass.sigma.kim2017_two_site_power`, the nearest powerbox
-  protocol's row, and the fly's own R, since R belongs to the instrument and not to the engine.
+The wait (D-362). The first design waited three decay times, 25 whole volumes, 3.15 s, after which
+5% of the light's excess is left, with the later read from 4.35 s to 5.35 s after the light's end,
+where a 9 s trial ends for a light on frames 101 to 200. A light on frames 201 to 300 leaves 3.55
+s after its end, too little for that wait and read, so those trials had no later read, which took
+out the two-sites sessions of 20160614a, 20160614b, 20160614d, 20160614e, 20160614f and 20160615b
+and all of 20160614f's lit trials, 10 flies scored at most. D-362 ruled that the shorter wait, two
+decay times, is taken only when its failed-push twin and every other null pass under D-298 and
+D-300. They all pass (the twin table below), so the protocol reads the landing from 2.14 s to 2.64
+s after the light's end, two decay times being 17 whole volumes, 2.142 s, after which 12% of the
+light's excess is left, and the later read from 2.85 s to 3.55 s after the end, which a light on
+frames 201 to 300 leaves room for, its trial's last volume ending 8.946 s in. Every session is
+scored. The failed-push null at this wait, the light's fluorescence alone with no movement of the
+bump, gives 3.2% and 2.6% false alarms at its two sizes with the own-k engine and 0.0% and 0.3%
+with the row's, all conservative, so the 12% left of the light does not read as a return. The
+longer wait's twins are reported beside at every arm.
 
-The number reported for each fly beside its score is the mean of y over |d0|, the share of the
-push given back by 3.25 s, against the engine's `1-exp(-kT)`.
+A trial is admitted when |d0| is 30 to 150 degrees, the basin's width, and each of the three
+windows has a readable volume. Every light setting is used, both protocols pooled. The time from
+the landing's window to the read's is T = 0.81 s. Each model predicts y as Gaussian with mean `mu`
+and variance `v`, with `e = exp(-kT)`:
 
-## The scoring rule and the bar for a hit
+- the engine with the fly's own k, sigma and R: `mu = |d0| (1-e)` and
+  `v = sigma^2 (1-e^2)/(2k) + e^2 R/n_L + R/n_P + (1-e)^2 R/n_c`, n_c, n_L and n_P the readable
+  volumes in the three windows,
+- the engine with the landscape row's k, 0.1559 per s, and the fly's own sigma and R (D-359): the
+  same form,
+- free drift with no holding, the same fly's sigma and R: `mu = 0` and
+  `v = sigma^2 T + R/n_L + R/n_P`.
+
+A test checks that the engine's own runs, a light on the two-site power rows and the protocol's
+windows, give back the mean return `1-exp(-kT)` the first model predicts.
+
+The number reported for each fly beside its score is the mean of y over |d0|, the share of the push
+given back over T, against each engine's `1-e`.
+
+## Flight (D-359)
+
+The landscape row was fitted with no flight screen: `scripts/bio/engine_fly_rows.py` selects D-273's
+lights by their landing class alone, and D-273 counted the wing channels' flight screen without
+selecting on it. So the registered result uses every trial whatever the fly's flight. Beside it,
+the same scores and test on the trials in which the fly flies from 1 s before the light to the end
+of the later read by D-273's screen (a volume is not flying when LWB is below 2 and Freq below 1).
+The flying shares by D-273's screen and by the authors' (flying when LWB is above 2) are reported
+per fly.
+
+## The scoring rule, the one test and the bar for a hit (D-363, D-364)
 
 Per fly, each model's score is the mean over admitted trials of the log of its Gaussian density at
 the observed y. A fly with fewer than 10 admitted trials is left out and named.
 
-The one test: per fly, D is the engine's score less free drift's. The statistic is the mean of D
-over flies, and its p value is the share of the 2,048 sign flips of the 11 flies' D at or above
-it, one-sided (fewer flies, fewer flips, every flip used).
+The one test: per fly, D is the registered engine's score less free drift's. The statistic is the
+mean of D over flies, and its p value is the share of every sign flip of the flies' D at or above
+it, one-sided. A hit is p at or below 0.05 (D-364). D-363 fixes which engine is the registered
+one, in this order: the engine with each fly's own k when its power reaches 80% at full strength
+under the wait D-362 chooses, else the engine with the landscape row's k and each fly's own sigma
+and R when that version reaches 80%, else no fly prediction is registered as a test (D-319). The
+twin table below gives both versions at both waits, and the claim section says which was chosen.
 
-A hit needs both:
+Reported beside the test, described only and not a condition (D-364): the other engine's score
+against free drift by the same statistic, and the two engines against each other, the sum over
+flies of each's score, with the per-fly k read from darkness against the row's 0.1559.
 
-1. the test at p of 0.05 or less, the engine beating free drift, and
-2. the engine's scores summed over flies above the engine as it stands, a condition, not a second
-   test, since the claim is that each fly's own dark trials predict its push.
+## The twin check, the nulls, the leak twin and the sensitivity (D-359, D-362, D-364)
 
-A result with the first and not the second is reported as the engine's holding beating free drift
-while the flies' own numbers add nothing over the rows, which is a miss of the claim. The smallest
-number of scored flies at which a result is read is fixed at the second reading from the twin
-check, and a smaller number is reported as not testable.
+Run under the protocol's own code at a2cd330, 1,000 datasets an arm, seed 20261210, each arm's
+record `reports/bio/fly_prediction/twin_{arm}.json.gz`. A dataset is 11 twin flies in the seen
+layout above. Each twin fly takes the sigma, R and unreadable share of one of D-273's 13 read power
+flies with their own sigma (`reports/bio/kim2017_scout/step4_flies.json`), drawn without
+replacement.
 
-## The twin check, the null and the leak twin
+The bump moves by the engine's equation, exactly over each volume: the basin at c with rate k, c
+the bump's place at the trial's start and at the light's onset, and during a light that pushes, a
+pull toward the lit site at 2 per s. Half of each session's lit trials have the site 30 to 150
+degrees from the bump at the light's onset, with a random sign, and half below 30 degrees. So
+every arm holds trials near the 30 degree boundary, read with error at the landing, and the
+regression to the mean that admitting on the landing brings sits inside every null (D-359).
 
-Run after the first reading and before the tag, with the final code, 1,000 datasets each, seed
-20261210, each run's record under `reports/bio/fly_prediction/`. A dataset is 11 twin flies in the
-seen layout above: their sessions, 60 lit trials of 71 volumes with their light frames, one dark
-trial of 708 volumes a session, 0.126 s a volume. Each twin fly takes the sigma and R of one of
-D-273's 13 two-site and three-site power flies (`reports/bio/kim2017_scout/step4_flies.json`), as
-D-319's twins did, and its dataset's unreadable share. Half of each session's lit trials are given a
-push of 30 to 150 degrees, drawn evenly with a random sign, and the rest a push below 30 degrees.
+The read is a population vector, the angle of `exp(i bump) + a(t) exp(i site) + noise`, the noise's
+two parts Gaussian with the root of R in radians. a(t) is the light's fluorescence at the lit site:
+2 during the light, labelled, and `2 exp(-t/1.02)` after its end. A volume is unreadable at random
+at the fly's share.
 
-- Full strength: each fly's k drawn log-normal, median 0.1559 per s, the row, and log spread 0.5,
-  the same k in its dark trials and after its pushes.
-- Half strength: each fly's k halved, in its dark trials and after its pushes.
-- The null: k of 0 everywhere, free drift. Its false alarm is judged under D-298, with D-300's
-  recalibration at 1,000 draws when its interval's upper end is 9% to 11%.
-- The leak twin (D-347, D-351): the null with the bump following the heading, the read bump being
-  the held path plus g times the heading averaged over 0.5 s and taken 0.5 s before, M5 v2's form
-  (`scripts/bio/m5_leak_twin.py`), at g of 0.51, the Kim 2017 median M5 v2 read, and 1.0, the
-  engine's turning convention. The heading paths are the closed-loop scene paths of Kim 2017's read
-  visual-environment flies, M5 v2's bank. A second form adds steering back: after the light's end
-  the twin fly turns at K sin(c less the bump), K 1.0 radian a second from `fly.comparator`, which
-  moves the bump through g toward c. Each form is read through the protocol's corrected read, with
-  g fitted on the twin's own dark trials, and judged under D-298 as a null. The raw read's false
-  alarm is reported beside.
+The arms, each run at the longer wait and at the shorter (D-362):
 
-The bars: power for the hit, both parts, at least 80% at full and at half strength, and every null
-passing D-298. The share of datasets meeting the condition alone is reported, and so is the result
-with no spread in k, where the flies' own numbers cannot beat the rows. When a bar is not reached
-the protocol is not loosened: it is reported as not testable at 11 flies and no fly prediction is
-registered as a test (D-319's share rule). The run's time is estimated first if it exceeds 5
-minutes.
+- full and half: each fly's k drawn as the row's 0.1559 per s, or half of it, times `exp(s z)`, z
+  standard normal, s the log spread 0, 0.25 or 0.5 (D-359), the same k in the dark and after the
+  push. Half strength is sensitivity, not a bar (D-364),
+- the sensitivity: k of 0.75 and 1.5 times the row's at log spread 0.25, for the miss template,
+- the null: k of 0, pushes that move the bump, free drift,
+- the failed push (D-356): k of 0, no pull, the light's fluorescence alone, its size 2 and 1,
+- the leak (D-347, D-351): the null with the read bump following the heading, the held path plus g
+  times the heading averaged over 0.5 s and taken 0.5 s before, M5 v2's form, at g of 0.51 (M5
+  v2's Kim 2017 median), 1.0 (`fly.compass.turning`) and -0.014 (the rehearsal's dark gain,
+  D-359). The heading paths are M5 v2's bank of Kim 2017's read visual-environment flies, their
+  volumes taken as 0.126 s. The steering form adds, from the light's end, turning of K sin(c less
+  the bump) with K 1 radian a second (`fly.comparator`), which moves the bump through g toward c.
+
+Each dataset records both versions of the test, the engine with each fly's own k and with the
+row's k, each against free drift, and the comparison of the two engines. A null fails when the
+upper end of its false alarm interval is above 10%, is conservative when the interval lies wholly
+below 5%, and passes otherwise (D-298, D-300).
+
+| wait | arm | own k against free drift | row's k against free drift | own k above row's k | as a null, own and row | flies scored and admitted a fly, medians |
+|---|---|---|---|---|---|---|
+| 3 decay times | full_s00 | 76.6% (73.9 to 79.1) | 99.9% (99.4 to 100.0) | 0.5% |  | 10, 25 |
+| 3 decay times | full_s25 | 74.5% (71.7 to 77.1) | 99.9% (99.4 to 100.0) | 2.1% |  | 10, 24 |
+| 3 decay times | full_s50 | 69.9% (67.0 to 72.7) | 94.6% (93.0 to 95.8) | 12.5% |  | 9, 23 |
+| 3 decay times | k150_s25 | 91.6% (89.7 to 93.2) | 100.0% (99.6 to 100.0) | 19.9% |  | 9, 20 |
+| 3 decay times | k075_s25 | 52.6% (49.5 to 55.7) | 91.7% (89.8 to 93.3) | 3.3% |  | 10, 27 |
+| 3 decay times | half_s00 | 23.8% (21.3 to 26.5) | 21.0% (18.6 to 23.6) | 27.4% |  | 10, 29 |
+| 3 decay times | half_s25 | 23.2% (20.7 to 25.9) | 19.8% (17.4 to 22.4) | 30.0% |  | 10, 29 |
+| 3 decay times | half_s50 | 29.0% (26.3 to 31.9) | 14.7% (12.6 to 17.0) | 43.6% |  | 10, 28 |
+| 3 decay times | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 94.8% | conservative, conservative | 10, 31 |
+| 3 decay times | failed_a2 | 0.6% (0.3 to 1.3) | 0.0% (0.0 to 0.4) | 98.4% | conservative, conservative | 8, 16 |
+| 3 decay times | failed_a1 | 0.6% (0.3 to 1.3) | 0.0% (0.0 to 0.4) | 99.1% | conservative, conservative | 8, 16 |
+| 3 decay times | leak_g051 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.2% | conservative, conservative | 10, 31 |
+| 3 decay times | leak_g100 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.3% | conservative, conservative | 10, 31 |
+| 3 decay times | leak_greh | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.3% | conservative, conservative | 10, 31 |
+| 3 decay times | leak_g051_steer | 0.2% (0.1 to 0.7) | 0.0% (0.0 to 0.4) | 94.3% | conservative, conservative | 10, 31 |
+| 3 decay times | leak_g100_steer | 0.1% (0.0 to 0.6) | 0.0% (0.0 to 0.4) | 95.0% | conservative, conservative | 10, 31 |
+| 3 decay times | leak_greh_steer | 0.2% (0.1 to 0.7) | 0.0% (0.0 to 0.4) | 96.1% | conservative, conservative | 10, 31 |
+| 2 decay times | full_s00 | 79.0% (76.4 to 81.4) | 100.0% (99.6 to 100.0) | 0.3% |  | 11, 39 |
+| 2 decay times | full_s25 | 77.3% (74.6 to 79.8) | 100.0% (99.6 to 100.0) | 1.9% |  | 11, 38 |
+| 2 decay times | full_s50 | 76.6% (73.9 to 79.1) | 99.5% (98.8 to 99.8) | 15.0% |  | 11, 37 |
+| 2 decay times | k150_s25 | 92.5% (90.7 to 94.0) | 100.0% (99.6 to 100.0) | 28.7% |  | 11, 34 |
+| 2 decay times | k075_s25 | 60.6% (57.5 to 63.6) | 98.4% (97.4 to 99.0) | 1.4% |  | 11, 41 |
+| 2 decay times | half_s00 | 30.1% (27.3 to 33.0) | 45.3% (42.2 to 48.4) | 17.7% |  | 11, 43 |
+| 2 decay times | half_s25 | 31.9% (29.1 to 34.9) | 38.9% (35.9 to 42.0) | 19.9% |  | 11, 42 |
+| 2 decay times | half_s50 | 31.8% (29.0 to 34.8) | 29.4% (26.7 to 32.3) | 29.0% |  | 11, 43 |
+| 2 decay times | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 94.1% | conservative, conservative | 11, 44 |
+| 2 decay times | failed_a2 | 3.2% (2.3 to 4.5) | 0.0% (0.0 to 0.4) | 85.9% | conservative, conservative | 9, 19 |
+| 2 decay times | failed_a1 | 2.6% (1.8 to 3.8) | 0.3% (0.1 to 0.9) | 89.3% | conservative, conservative | 9, 20 |
+| 2 decay times | leak_g051 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 97.2% | conservative, conservative | 11, 45 |
+| 2 decay times | leak_g100 | 0.1% (0.0 to 0.6) | 0.0% (0.0 to 0.4) | 96.3% | conservative, conservative | 11, 45 |
+| 2 decay times | leak_greh | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.2% | conservative, conservative | 11, 45 |
+| 2 decay times | leak_g051_steer | 1.3% (0.8 to 2.2) | 0.0% (0.0 to 0.4) | 95.5% | conservative, conservative | 11, 45 |
+| 2 decay times | leak_g100_steer | 2.3% (1.5 to 3.4) | 0.0% (0.0 to 0.4) | 93.6% | conservative, conservative | 11, 46 |
+| 2 decay times | leak_greh_steer | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.7% | conservative, conservative | 11, 44 |
+
+Reading the table. The test's power at full strength, the row's k with the fly's own sigma and R
+against free drift, is 100.0%, 100.0% and 99.5% at the chosen wait over the three spreads, and the
+own-k version's is 79.0%, 77.3% and 76.6%, which fixed D-363's choice. The sensitivity (D-364): at
+the chosen wait the row's version finds a k of 0.75 times the row's, a return of 0.09 of the push
+over T, in 98.4% of datasets, and half the row's k, a return of 0.06, in 45.3%, 38.9% and 29.4%
+over the spreads, so returns below about 0.07 of the push are missed more often than found. At 1.5
+times the row's k, which is near the dark k the visual-environment flies gave (below), both
+versions pass, 100.0% and 92.5%.
+
+Every null passes at both waits, all conservative: free drift 0.0%, the failed push 3.2% and 2.6%
+at the chosen wait (0.6% at the longer), the leak at g 0.51, 1.0 and the rehearsal's -0.014 from
+0.0% to 0.1%, and the steering leak 1.3%, 2.3% and 0.0% at the chosen wait (0.2%, 0.1% and 0.2% at
+the longer). The row's version gives 0.0% to 0.3% on every null. Before the correction's form was
+changed, the steering leak failed at both waits (own k 18.4% and 34.8% at g 0.51, the row's k
+34.6% and 84.7%, the latter being a read bump carried to c by the fly's steering while nothing held
+it), and those records were replaced by the runs at a2cd330 above. The null twin's regression to
+the mean is inside every null, as D-359 asked.
+
+The own-k engine beats the row's k in summed scores in 0.3% to 1.9% of full-strength datasets at
+log spreads 0 and 0.25, and 15.0% at 0.5, because a k fitted on 90 s of darkness is noisier than
+the row's k when the row's k is right. That comparison is reported beside the test and is not a
+condition (D-364). In the failed-push and leak nulls the fitted k is near 0 and the comparison
+favours the own-k engine, as it should when nothing holds.
+
+The twins' scored flies are a median of 11 at the chosen wait with 37 to 45 admitted trials a fly,
+and 9 to 10 with 23 to 31 at the longer. The fitted k over the full-strength twins is a median of
+0.136 (5% to 95%: 0 to 0.37) against the planted 0.156.
+
+## The rehearsal (D-358)
+
+Run at a2cd330 with a clean tree, `scripts/bio/fly_prediction_rehearsal.py`, record
+`reports/bio/fly_prediction/rehearsal.json.gz`, on D-273's 21 read two-site and three-site power
+flies, exploratory and in-sample for the landscape row's k, under her word to read them again. None
+of the 11 flies was opened.
+
+No read powerbox fly has the 11 flies' layout, so the whole protocol could not be run on any of
+them. The two-site and three-site power sessions are each one continuous recording of about an
+hour with no dark trial, the first light 11 s to 37 s in, and their behaviour channels are kept only
+inside each light's record, from about 1.5 s before its first window to about 3.6 s after its end.
+Each light has two windows, of about 3.9 s and 3.2 s, and the next light starts 6.2 s or more after
+a light's end. The bump shifting sessions are trials of 6.5 s with no dark trial, too short for the
+protocol's wait and later read, and the control sessions have no push. So the rehearsal departs
+from the protocol where these files force it:
+
+- the dark trial's place is taken by the imaging before the first light, read from the recording's
+  start, where sigma, R and k are fitted,
+- g, the closed-loop check and the bar check are read on each record's 1.5 s before its light,
+- the lit trials are read on the raw phase, g reported and not applied, since the heading is not
+  kept at the later read,
+- a light runs from its first window's onset to its second window's end.
+
+The layout: 21 flies, 15 to 122 lights a fly, the stand-in for the dark trial 8 to 33 s long with
+26% to 95% of its volumes unreadable. Both instrument checks pass on every fly: no bar in any
+volume before a light, and the heading's change against L_R at r of -0.50 to -0.99. The flying
+share by D-273's screen is 0.49 to 1.00 a fly (median 0.96), by the authors' 0.43 to 1.00.
+
+The dark fit on 8 to 33 s: seven flies cannot be fitted (sigma undefined on their stand-in), and on
+the other 14 k is 0 in eight, 0.01 to 0.16 in four, and 0.87 and 2.0 (the bound) in two, every
+interval running from about 0 to 0.5 or more. The dark turning gain g, in the lagged form, is a
+median of -0.014 (range -0.34 to 0.07). So the stand-in cannot test the dark fit, which is what the
+11 flies' 90 s trial is for, and the dark holding section below takes that question to flies with
+dark trials.
+
+The lit trials, 1,449 in all, 462 admitted. The landing read during the light against after it, 900
+trials with both: the push is a median of 60 degrees during the light and 42 degrees after it, a
+median ratio of 0.87, and 66% of trials sit in 30 to 150 degrees during the light against 54% after.
+So about a seventh of the read push during the light is the light's own fluorescence, as D-356 held.
+The return of the admitted trials against time after the light's end, median share of the push given
+back relative to the landing, with the trials that have a later window before the next light: 0.02
+at 3.65 to 4.15 s (406 trials), 0.05 at 4.15 to 4.65, 0.11 at 4.65 to 5.15, 0.17 at 5.15 to 5.65
+(410), 0.19 at 5.65 to 6.15, 0.23 at 6.15 to 6.65 (400), then 0.15 to 0.25 on the fewer trials left
+before the next light (76 to 240). The first design's window, 4.35 to 5.35 s, lands on about 0.11,
+against the landscape row's 0.20 there, and the chosen window, 2.85 to 3.55 s, has no comparable
+point on these flies, since their landing is read 2.14 s after their light's end and this curve is
+read relative to the first design's landing. Against laser power, the median return: two-site low
+0.42 (35 trials), middle 0.01 (39), high 0.18 (99), three-site low 0.08 (96), middle -0.02 (69),
+high 0.07 (124).
+
+The test, read at the first design's window since these files' lights were timed for it, with each
+fitted fly's own numbers: 12 flies scored, mean D -0.65, p 0.69. With the row's k, mean D -0.48, p
+0.93. On flying trials only, 10 flies, p 0.88 and p 0.99. Neither version passes here, and the
+rehearsal cannot say whether the protocol's dark fit would, since the stand-in has no dark trial.
+What it did show: the code runs end to end on real files of this family, the checks and the landing
+behave as the protocol says, and the return in the first design's window is about half the row's on
+these flies, a size the twins at half strength cover.
+
+## Dark holding on flies already read (D-365)
+
+Exploratory. `scripts/bio/fly_prediction_dark_holding.py`, run at a2cd330 with a clean tree,
+record `reports/bio/fly_prediction/dark_holding.json.gz`. The read power flies have no dark trial.
+Two sets of flies already read do: Kim 2017's 10 visual-environment flies, whose 10 dark trials of
+15 s each D-273 read for its read noise, and Kim 2019's 54 CsChrimson-experiment flies, whose dark
+trials of 10 s or more D-274 read for the same. Kim 2019's partial-mapping dark trials, about 3 s,
+and Kim 2017's bump-shifting and control trials, 6.5 s, are too short. Nothing on the measure,
+prediction, M5 or K lists was opened, and none of the 11 flies.
+
+Each dark trial is read from its start, the engine's anchor, as the protocol reads the 11 flies'
+dark trial, with the heading at each volume. Per fly, the protocol's own fit, g, sigma, R and k
+pooled over its dark trials, and k's interval, the 2.5% and 97.5% points of k refitted on 200 draws
+of the engine at the fly's fitted numbers on its own trials' lengths and readable volumes. Beside
+it, the root mean square distance of the corrected read from its place in the trial's first 0.5 s,
+at 2, 5, 10 and 14 s, against free drift's root of `sigma^2 t + 2R` and the fitted engine's.
+
+Kim 2017, 10 flies, the same line and rig as the 11 flies, read a month after them: every fly is
+fitted, k a median of 0.23 per s (quartiles 0.17 to 0.37, range 0.04 to 0.54), 8 of 10 intervals
+above 0 and 8 of 10 holding the landscape row's 0.16. The read spreads from its start to a median
+of 14 degrees at 2 s and 19 degrees at 14 s, against free drift's 19 and 50 and the fitted engine's
+14 and 17. One fly in ten spreads past free drift at 14 s. The dark turning gain g is a median of
+0.005 in size (range -0.031 to 0.010), and k on the raw read, g not applied, is a median of 0.23.
+Their dark trials have a median unreadable share of 0.17 and a median R of 0.4 square degrees.
+
+Kim 2019, 54 flies in six groups, 53 fitted: k a median of 0 (quartiles 0 to 0.03), 36 fitted at
+exactly 0, 4 intervals above 0. The read spreads to a median of 36 degrees at 2 s and 77 degrees at
+14 s, past free drift's 20 and 47 in 46 of 53 flies and 43 of 52. So in these flies the bump is not
+held in darkness, and it moves further over seconds than its own volume-to-volume sigma gives, which
+is directed movement, not a basin. Their dark trials are read worse, a median unreadable share of
+0.53 and R of 26 square degrees, but the intervals' upper ends, 0.14 to 0.6, hold the row's k in 49
+of 53 flies, so the reading could have found a k of the row's size and did not. The one group of Kim
+2019 in the 11 flies' line, the experimental group ss96x3, has 6 of 8 at k 0.
+
+So the bump is held in darkness in Kim 2017's flies at about the rate the landscape row gives, and
+the holding is not a property of every compass preparation. The 11 flies are Kim 2017's. Their dark
+k, a median of 0.23, is above the landscape row's 0.16 the registered test uses, and each of the 11
+flies' own k is reported beside the test.
 
 ## Rows 1 and 5, measured after the freeze
 
 Registered as measurements on the same flies, with no pass rule and no hit or miss, taken only after
-the prediction's freeze and from the same opened files. Each gets its precision target and twins at
-the second reading.
+the prediction's freeze and from the same opened files. Each gets its precision target and twins
+after her ruling on their quantities.
 
-- Row 1, resting places, on the two-sites sessions: each site's angle from its ROI index in the
-  trial's record, `roi_ind_1st_stm` and `roi_ind_2nd_stm`, placed on the ring as D-273's reader
-  places a light's site, and each trial's landing's distance from each site, in degrees. The
-  quantity per fly is the share of landings within 30 degrees of either site, the median over
-  flies with an interval from resampling flies.
+- Row 1, resting places, on the two-sites sessions: each site's ROI as the authors' code finds it,
+  the largest mean on the stimulation lines during the light, placed on the ring as D-273's reader
+  places a light's site, and each trial's landing's distance from each site, in degrees, the landing
+  read after the light as above. The quantity per fly is the share of landings within 30 degrees of
+  either site, the median over flies with an interval from resampling flies.
 - Row 5, the direct push, on the dose-response sessions: per fly, the fluorescence at the lit ROI
-  during the light against the laser power, and the power at half the fly's largest response, in
-  mW, the median over flies with an interval from resampling flies. It needs each trial's power from
-  the files, as D-273's reader takes it from `powerBox_stm_pwr_2nd`. If the files do not give it,
-  row 5 is reported as not measurable on these files, and no power is inferred from the trials'
-  order.
+  during the light against the laser power of the varied entry, `TP_info.powerBox(2).powers` as the
+  authors' code reads it, and the power at half the fly's largest response, in mW, the median over
+  flies with an interval from resampling flies. If the files do not give each trial's power, row 5
+  is reported as not measurable on these files, and no power is inferred from the trials' order.
 
 ## Report templates, written before scoring
 
-A hit. On Kim 2017's 11 unseen flies, of which N were scored, the engine with each fly's sigma, R
-and holding read from its dark trials predicted the bump's movement in the 3.25 s after a push
-better than free drift, the mean per-fly log score gain X (sign-flip p Y over Z flips), and better
-than the engine's rows, summed scores X against Y. The dark trials gave k a median of X per s (range
-X to Y), a return of X of the push at 3.25 s, against X measured (interval X to Y over flies). The
-fly's turning moved the bump with a median g of X in darkness, removed from the read, and the leak
-twin passed as a null before the tag (X%, interval X to Y). These flies' trial counts were seen at
-admission.
+A hit. On Kim 2017's 11 unseen flies, of which N were scored, the engine with the landscape row's
+basin, k 0.1559 per s, and each fly's own sigma and R read from its dark trial, predicted the
+bump's movement in the 0.81 s after the landing better than free drift, the mean per-fly log score
+gain X (sign-flip p Y over Z flips). The return measured over 0.81 s was X of the push (interval X
+to Y over flies) against the row's 0.12. Beside it, described only: each fly's own dark k, a
+median of X per s (range X to Y), the engine with those k against free drift (mean gain X, p Y),
+and the two engines' summed scores, X against Y. The fly's turning moved the bump with a median g
+of X in darkness, removed from the read, and the failed-push null and the leak twin passed before
+the tag. These flies' trial counts were seen at admission.
 
-A miss. On the same flies, the engine with each fly's own numbers did not beat free drift (p X), or
-beat free drift but not the engine's rows (summed scores X against Y). The return measured at 3.25 s
-was X of the push (interval X to Y) against X predicted. The result stands as a miss, joins the
-misses table, and the flies are not used again (D-334).
+A miss. On the same flies, the engine with the landscape row's basin and each fly's own sigma and
+R did not beat free drift (mean gain X, p Y). The return measured over 0.81 s was X of the push
+(interval X to Y) against the row's 0.12. The twins give the size of return the test would have
+missed: it found the row's return of 0.12 in 100% of datasets, a return of 0.09 (0.75 of the row's
+k) in 98%, and a return of 0.06 (half the row's k) in 29% to 45%, so a return below about 0.07 of
+the push over 0.81 s would have been missed more often than found. Beside it, described only: each
+fly's own dark k and the own-k engine's result. The result stands as a miss, joins the misses
+table, and the flies are not used again (D-334, D-360).
 
-Both carry the per-fly table (scored trials, sigma, R, k, g, the flying share, each model's score,
-the predicted and measured return) and two figures, the predicted against the measured return per
-fly and the per-fly D against its sign-flip null, committed only after her "figures seen" (D-37).
+Each carries the per-fly table (scored trials, sigma, R, k, g, the flying shares, each model's
+score, the predicted and measured return), the flying-only result beside, and two figures, the
+predicted against the measured return per fly and the per-fly D against its sign-flip null,
+committed only after her "figures seen" (D-37).
 
 ## Order from here
 
-1. Her first reading of this draft.
-2. The fit, twin and scoring code with its tests, then the twin check, the null and the leak twin,
-   reported with their records.
-3. Her second reading, the tag `prereg-bio-fly-prediction-v1` on her approval, a D-row recording it.
-4. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
-   and 5.
+1. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
+   D-row recording it.
+2. On her "score": the fit stage, the freeze logged, then the lit trials, the score, then rows 1
+   and 5 with their twins.
 
-## Open choices for the first reading
+## Notes for her, made by rule and open to her reversal
 
-1. The quantity. Proposed: the movement toward the pre-push place at 3.25 s, scored by each model's
-   log density. The alternative is D-319's provisional quantity, the share of lights after which the
-   bump moved more than 30 degrees within 5 s. That quantity is predicted by free drift itself, so
-   it cannot show the holding beating free drift, and its twin reached the bars only as free drift's
-   own prediction.
-2. The engine as it stands. Proposed: the landscape row with the two-site power sigma row borrowed
-   and the fly's own R. The alternative is each fly's own sigma with the row's k, which tests k
-   alone.
-3. The hit's second part, the engine beating its rows, set as a condition and not a test, to keep
-   one test. Its power depends on the spread of k across flies, which the twin plants at a log
-   spread of 0.5 with no source. The twin reports it at no spread too.
-4. Flight state. Proposed: no trial left out by flight, the flying share reported per fly. The
-   paper's dose-response used non-flying trials only. The alternative is flying volumes only, by
-   D-273's flight screen, in both the fit and the score.
-5. D-334. It counts the 11 flies among the unseen data used once. Under D-348 the next engine adds
-   nothing to the compass, so the compass this protocol tests is also the next engine's, and this
-   protocol would be the flies' one use. Whether it stands as the next engine's fly test under
-   D-334 is for her.
-6. The leak twin's gains, 0.51 and 1.0, come from M5 v2's closed-loop read with a bar and from the
-   engine's convention, not from darkness. A dark gain read from D-273's read flies would reread
-   files an earlier step has read, so it is not proposed without her word.
+These are the places where a rule of hers decided something close, or where a finding may change
+her mind. Each stands as written unless she says otherwise.
+
+1. The own-k test fell one point short of 80% at the chosen wait (79.0%, interval 76.4 to 81.4),
+   so D-363 registers the row's k. If she would rather test each fly's own k at that power, the
+   code records both versions in the same run and the templates are written for either.
+2. The chosen wait leaves 12% of the light's fluorescence at the landing, against 5% at the longer
+   wait. The failed-push null passes, conservative, so the protocol takes it by D-362.
+3. The correction's form was changed on twins after the steering leak failed. It is M5 v2's form,
+   not a new one, and the dark gain on real flies is near 0 in either form.
+4. The dark holding finding: Kim 2017's flies hold in darkness and Kim 2019's do not. It is
+   exploratory and on flies already read, and it bears on the next engine's compass more than on
+   this protocol.
+5. The rehearsal could not test the dark fit, since no read powerbox fly has a dark trial. The fit
+   stage's readers were run on a control session of the same file family instead.
+6. The 11 flies are opened only on her "score", and #249 is merged only on her word, under L-04.
+   D-367 records why.
