@@ -9,13 +9,13 @@ made by the rules those rows fix, and her morning reading of 9 December (D-368),
 decay time's source, the decay mismatch nulls, the miss template's line on the row's k and the
 record of the own-k version's 79.0%, and her rulings on the decay mismatch report (D-369), of which
 item one, the rehearsal flies by their decay time, is done, and item two's code, wedge read and
-share sweep are done, its 1,000-dataset arms waiting for the Mac to be on mains. The code and its
-tests are committed, the twins and the nulls are run at both waits, the rehearsal is run at both
-waits and the dark holding is run, the decay mismatch nulls are run and fail at the chosen wait (the
-twin table and note 7), and none of the 11 flies' signals has been opened. Their trial counts and
-session layout were seen when they were admitted (D-320). The protocol is tagged
-`prereg-bio-fly-prediction-v1` on her word to merge #249, and the flies are opened only on her
-"score".
+share sweep are done, the share 0.7 accepted and the order among eligible designs fixed (D-370), its
+1,000-dataset arms waiting for the Mac to be on mains. The code and its tests are committed, the
+twins and the nulls are run at both waits, the rehearsal is run at both waits and the dark holding
+is run, the decay mismatch nulls are run and fail at the chosen wait (the twin table and note 7),
+and none of the 11 flies' signals has been opened. Their trial counts and session layout were seen
+when they were admitted (D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word
+to merge #249, and the flies are opened only on her "score".
 
 The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
 the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
@@ -474,8 +474,9 @@ Her ruling after the decay mismatch asks for a new admission rule at each wait, 
 from twins, every null and the power at full strength run on it, and what it could bias stated.
 This section holds the rule, the twin read it needs, the sweep that proposes the share and the
 biases. The 1,000-dataset runs of every arm on it, and of the longer wait against the mismatch,
-wait for the Mac to be on mains and go into the twin table above when done. The share is a
-proposal until then, and the design is chosen by D-369's rule, not here.
+wait for the Mac to be on mains and go into the twin table above when done. The share, proposed
+here from the sweep, was accepted by D-370 before those arms ran, and the design is chosen by
+D-369's rule with D-370's order, not here.
 
 The rule. A trial is admitted only when the fluorescence at the pre-push place in the landing
 window has fallen below a set share of its pre-light level. The pre-push place is c, the wedge of
@@ -531,7 +532,8 @@ admitted). At 0.8 the trials that slip through carry the mimicry whole, their me
 admits more real pushes, 25 a fly against 20 at 0.6, and selects less on noise, and the power at
 full strength is the same from 0.5 to 0.8. A failed push's fall sits near 1 with a spread from the
 wedge noise of about 0.1 over the landing window's four volumes, so 0.7 is about three spreads
-below it. The share and this reasoning were fixed before any 1,000-dataset arm was run.
+below it. The share and this reasoning were fixed before any 1,000-dataset arm was run, and she
+accepted the share on 9 December (D-370).
 
 What the rule could bias. First, the admitted pushes are larger: the fall for a push of d degrees
 is near `exp(kappa (cos d less 1))` plus the noise floor, about 0.8 at 30 degrees and 0.55 at 60,
@@ -770,8 +772,11 @@ committed only after her "figures seen" (D-37).
    the share 0.7, at both waits, 40 arms, about two hours three at a time. Then D-369's rule for
    choosing: a design is eligible only when every null passes, both mismatch arms included, and
    the registered version reaches 80% at full strength, one needing no fit on lit trials before
-   the freeze preferred, and no fly prediction registered as a test when none is eligible. The
-   chosen design's admission goes into the run stage before the tag, with a test.
+   the freeze preferred, and no fly prediction registered as a test when none is eligible. Among
+   eligible designs D-370 fixes the order: the admission rule at the chosen wait, then the
+   admission rule at the longer wait, then the longer wait alone, because the admission rule does
+   not depend on knowing the decay time. The chosen design's admission goes into the run stage
+   before the tag, with a test, and the work stops there (D-370).
 2. Her ruling under item four of D-369 on measuring the row again on the read flies.
 3. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
    D-row recording it.
