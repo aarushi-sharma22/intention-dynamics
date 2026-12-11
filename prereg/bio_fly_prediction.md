@@ -10,12 +10,14 @@ decay time's source, the decay mismatch nulls, the miss template's line on the r
 record of the own-k version's 79.0%, and her rulings on the decay mismatch report (D-369), of which
 item one, the rehearsal flies by their decay time, is done, and item two's code, wedge read and
 share sweep are done, the share 0.7 accepted and the order among eligible designs fixed (D-370), its
-1,000-dataset arms waiting for the Mac to be on mains. The code and its tests are committed, the
-twins and the nulls are run at both waits, the rehearsal is run at both waits and the dark holding
-is run, the decay mismatch nulls are run and fail at the chosen wait (the twin table and note 7),
-and none of the 11 flies' signals has been opened. Their trial counts and session layout were seen
-when they were admitted (D-320). The protocol is tagged `prereg-bio-fly-prediction-v1` on her word
-to merge #249, and the flies are opened only on her "score".
+40 arms run and the design chosen by D-369's rule with D-370's order, the admission rule at the
+chosen wait with the row's k against free drift registered (the choice section). The code and its
+tests are committed, the twins and the nulls are run at both waits, the rehearsal is run at both
+waits and the dark holding is run, the decay mismatch nulls are run and fail at the chosen wait (the
+twin table and note 7), and none of the 11 flies' signals has been opened. Their trial counts and
+session layout were seen when they were admitted (D-320). The protocol is tagged
+`prereg-bio-fly-prediction-v1` on her word to merge #249, and the flies are opened only on her
+"score".
 
 The code: `scripts/bio/fly_prediction.py` (the read, the fit, the quantity, the models, the scores,
 the test and the freeze guard), `fly_prediction_run.py` (the two stages on the 11 flies),
@@ -157,20 +159,23 @@ basin that holds the bump in darkness pulls it back toward its pre-push place af
 claim is tested against free drift with no holding, which must be beaten.
 
 The registered engine, by D-363's order, is the second choice: the engine with the landscape row's
-k, 0.1559 per s, and each fly's own sigma and R, against free drift. The first choice, the engine
-with each fly's own k, reached 79.0% at full strength under the chosen wait at log spread 0 (76.4
-to 81.4), 77.3% and 76.6% at spreads 0.25 and 0.5, under the 80% bar at every spread, and 76.6%,
-74.5% and 69.9% at the longer wait. The row's k reached 100.0%, 100.0% and 99.5% under the chosen
-wait and 99.9%, 99.9% and 94.6% at the longer. So the claim tested is that the basin the landscape
-row fitted on other flies, with this fly's own noise, predicts this fly's return from a push better
-than no holding does. Each fly's own dark k is read and reported beside, with the own-k engine's
-score against free drift and the two engines' summed scores against each other, described only and
-not a condition (D-364).
+k, 0.1559 per s, and each fly's own sigma and R, against free drift. Under the design finally
+chosen, the admission rule at the chosen wait (D-369, D-370, the choice section), the first choice,
+the engine with each fly's own k, reaches 74.5% at full strength at log spread 0 (71.7 to 77.1),
+75.5% and 69.5% at spreads 0.25 and 0.5, under the 80% bar at every spread, and the row's k reaches
+100.0%, 99.9% and 97.7%. Before the rule, at the chosen wait alone, the own-k version reached 79.0%
+(76.4 to 81.4), 77.3% and 76.6%, and the row's 100.0%, 100.0% and 99.5%, and at the longer wait
+76.6%, 74.5% and 69.9% against 99.9%, 99.9% and 94.6%. So the claim tested is that the basin the
+landscape row fitted on other flies, with this fly's own noise, predicts this fly's return from a
+push better than no holding does. Each fly's own dark k is read and reported beside, with the own-k
+engine's score against free drift and the two engines' summed scores against each other, described
+only and not a condition (D-364).
 
 The first choice, the own-k version, missed the 80% bar by one point at spread 0, 79.0%, with an
 interval of 76.4 to 81.4 that spans 80%. D-363's order, fixed in advance of the twins, chooses by
 the point estimate and names the row's k when the first choice does not reach 80%, and it was
-applied as written (D-368). It is noted for her below.
+applied as written (D-368). Under the design finally chosen the own-k version reaches 74.5%, so
+the order gives the same registered version. It is noted for her below.
 
 This protocol is the one use of these 11 flies, and it stands as the next engine's fly test
 (D-360). Under D-348 the next engine adds nothing to the compass, so the compass tested here is the
@@ -298,8 +303,10 @@ stands as D-362's rule made it on the nulls run before it, and is not changed he
 word. What follows from this for the wait, the quantity or the fit stage is set out in the notes
 for her at the end.
 
-A trial is admitted when |d0| is 30 to 150 degrees, the basin's width, and each of the three
-windows has a readable volume. Every light setting is used, both protocols pooled. The time from
+A trial is admitted when |d0| is 30 to 150 degrees, the basin's width, each of the three windows has
+a readable volume, and, under D-369's rule at the share D-370 accepted, the fluorescence at the
+pre-push place in the landing window has fallen below 0.7 of its pre-light level (the admission rule
+and the choice sections below). Every light setting is used, both protocols pooled. The time from
 the landing's window to the read's is T = 0.81 s. Each model predicts y as Gaussian with mean `mu`
 and variance `v`, with `e = exp(-kT)`:
 
@@ -341,7 +348,9 @@ and R when that version reaches 80%, else no fly prediction is registered as a t
 twin table below gives both versions at both waits, and the claim section says which was chosen.
 The own-k version reached 79.0% at the chosen wait, one point under the bar, with an interval of
 76.4 to 81.4 that spans it, and the order was applied as written, so the row's k is the registered
-engine (D-368).
+engine (D-368). Under the design finally chosen, the admission rule at the chosen wait, the own-k
+version reaches 74.5% (71.7 to 77.1) and the row's k 100.0%, so the registered engine stands (the
+choice section).
 
 Reported beside the test, described only and not a condition (D-364): the other engine's score
 against free drift by the same statistic, and the two engines against each other, the sum over
@@ -432,12 +441,13 @@ below 5%, and passes otherwise (D-298, D-300).
 
 Reading the table. The test's power at full strength, the row's k with the fly's own sigma and R
 against free drift, is 100.0%, 100.0% and 99.5% at the chosen wait over the three spreads, and the
-own-k version's is 79.0%, 77.3% and 76.6%, which fixed D-363's choice. The sensitivity (D-364): at
-the chosen wait the row's version finds a k of 0.75 times the row's, a return of 0.09 of the push
-over T, in 98.4% of datasets, and half the row's k, a return of 0.06, in 45.3%, 38.9% and 29.4%
-over the spreads, so returns below about 0.07 of the push are missed more often than found. At 1.5
-times the row's k, which is near the dark k the visual-environment flies gave (below), both
-versions pass, 100.0% and 92.5%.
+own-k version's is 79.0%, 77.3% and 76.6%, which fixed D-363's choice. The sensitivity (D-364)
+before the admission rule, kept as history, the numbers under the rule being in the choice section:
+at the chosen wait the row's version finds a k of 0.75 times the row's, a return of 0.09 of the push
+over T, in 98.4% of datasets, and half the row's k, a return of 0.06, in 45.3%, 38.9% and 29.4% over
+the spreads, so returns below about 0.07 of the push are missed more often than found. At 1.5 times
+the row's k, which is near the dark k the visual-environment flies gave (below), both versions pass,
+100.0% and 92.5%.
 
 Every null run before the wait was chosen passes at both waits, all conservative: free drift 0.0%,
 the failed push 3.2% and 2.6%
@@ -471,12 +481,11 @@ and 9 to 10 with 23 to 31 at the longer. The fitted k over the full-strength twi
 ## The admission rule on the light's fall at the pre-push place (D-369, item two)
 
 Her ruling after the decay mismatch asks for a new admission rule at each wait, its share proposed
-from twins, every null and the power at full strength run on it, and what it could bias stated.
-This section holds the rule, the twin read it needs, the sweep that proposes the share and the
-biases. The 1,000-dataset runs of every arm on it, and of the longer wait against the mismatch,
-wait for the Mac to be on mains and go into the twin table above when done. The share, proposed
-here from the sweep, was accepted by D-370 before those arms ran, and the design is chosen by
-D-369's rule with D-370's order, not here.
+from twins, every null and the power at full strength run on it, and what it could bias stated. This
+section holds the rule, the twin read it needs, the sweep that proposes the share and the biases.
+The 1,000-dataset runs of every arm on it, and of the longer wait against the mismatch, are in the
+choice section below. The share, proposed here from the sweep, was accepted by D-370 before those
+arms ran, and the design is chosen by D-369's rule with D-370's order, not here.
 
 The rule. A trial is admitted only when the fluorescence at the pre-push place in the landing
 window has fallen below a set share of its pre-light level. The pre-push place is c, the wedge of
@@ -554,6 +563,108 @@ fly scored where nothing moved, which is the rule working. Fourth, if the light'
 spreads to the wedge at c, as the twin's light curve does for a site 30 to 45 degrees away, the
 fall rises and the trial is turned away, which errs toward fewer admissions and not toward a
 false return. The light's spread on the real ring is not known from the twins.
+
+## The choice among designs (D-369, D-370)
+
+The 40 arms of item two were run at 1,000 datasets each at 3c04b6d with a clean tree, 36 of them
+on 9 December and the last 4 wedge baselines on 11 December, after the Mac slept through the
+night of the 9th with two batches open. Each arm's record is `twin_{arm}.json.gz`. The table
+gives both versions of the test and the comparison, the verdict as a null under D-298 and D-300,
+and the medians of flies scored, trials admitted a fly and trials the rule alone turned away.
+
+| wait | read | arm | own k against free drift | row's k against free drift | own k above row's k | as a null, own and row | flies, admitted, turned away |
+|---|---|---|---|---|---|---|---|
+| 3 decay times | vector read | failed_a2_tau150 | 0.3% (0.1 to 0.9) | 0.0% (0.0 to 0.4) | 99.4% | conservative, conservative | 8, 15, 0 |
+| 3 decay times | vector read | failed_a2_tau200 | 2.8% (1.9 to 4.0) | 0.2% (0.1 to 0.7) | 86.9% | conservative, conservative | 8, 16, 0 |
+| 3 decay times | wedge read | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 93.6% | conservative, conservative | 10, 31, 0 |
+| 3 decay times | wedge read | failed_a2 | 0.6% (0.3 to 1.3) | 0.0% (0.0 to 0.4) | 98.7% | conservative, conservative | 8, 16, 0 |
+| 3 decay times | wedge read | failed_a2_tau150 | 0.4% (0.2 to 1.0) | 0.0% (0.0 to 0.4) | 98.8% | conservative, conservative | 8, 15, 0 |
+| 3 decay times | wedge read | failed_a2_tau200 | 3.6% (2.6 to 4.9) | 0.1% (0.0 to 0.6) | 87.5% | conservative, conservative | 8, 16, 0 |
+| 3 decay times | wedge read | full_s00 | 73.6% (70.8 to 76.2) | 100.0% (99.6 to 100.0) | 0.5% |  | 10, 25, 0 |
+| 2 decay times | wedge read | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 94.5% | conservative, conservative | 11, 45, 0 |
+| 2 decay times | wedge read | failed_a2 | 2.2% (1.5 to 3.3) | 0.5% (0.2 to 1.2) | 85.5% | conservative, conservative | 9, 19, 0 |
+| 2 decay times | wedge read | failed_a2_tau150 | 21.3% (18.9 to 23.9) | 20.3% (17.9 to 22.9) | 18.1% | fails, fails | 10, 20, 0 |
+| 2 decay times | wedge read | failed_a2_tau200 | 54.2% (51.1 to 57.3) | 91.9% (90.0 to 93.4) | 0.4% | fails, fails | 10, 24, 0 |
+| 2 decay times | wedge read | full_s00 | 77.9% (75.2 to 80.4) | 100.0% (99.6 to 100.0) | 0.1% |  | 11, 39, 0 |
+| 3 decay times | wedge read, rule 0.7 | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 94.7% | conservative, conservative | 10, 24, 7 |
+| 3 decay times | wedge read, rule 0.7 | failed_a2 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 99.4% | conservative, conservative | 4, 7, 8 |
+| 3 decay times | wedge read, rule 0.7 | failed_a1 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 99.3% | conservative, conservative | 5, 8, 8 |
+| 3 decay times | wedge read, rule 0.7 | failed_a2_tau150 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 98.4% | conservative, conservative | 3, 6, 9 |
+| 3 decay times | wedge read, rule 0.7 | failed_a2_tau200 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 94.6% | conservative, conservative | 2, 4, 11 |
+| 3 decay times | wedge read, rule 0.7 | leak_g051 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.3% | conservative, conservative | 10, 23, 8 |
+| 3 decay times | wedge read, rule 0.7 | leak_g100 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.2% | conservative, conservative | 10, 21, 9 |
+| 3 decay times | wedge read, rule 0.7 | leak_g051_steer | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.7% | conservative, conservative | 7, 12, 19 |
+| 3 decay times | wedge read, rule 0.7 | leak_g100_steer | 0.2% (0.1 to 0.7) | 0.0% (0.0 to 0.4) | 96.4% | conservative, conservative | 9, 17, 14 |
+| 3 decay times | wedge read, rule 0.7 | leak_greh | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.8% | conservative, conservative | 10, 24, 7 |
+| 3 decay times | wedge read, rule 0.7 | leak_greh_steer | 0.1% (0.0 to 0.6) | 0.0% (0.0 to 0.4) | 96.1% | conservative, conservative | 10, 24, 7 |
+| 3 decay times | wedge read, rule 0.7 | full_s00 | 72.9% (70.1 to 75.6) | 99.8% (99.3 to 99.9) | 0.7% |  | 9, 16, 9 |
+| 3 decay times | wedge read, rule 0.7 | full_s25 | 66.1% (63.1 to 69.0) | 98.3% (97.3 to 98.9) | 2.8% |  | 8, 16, 8 |
+| 3 decay times | wedge read, rule 0.7 | full_s50 | 55.2% (52.1 to 58.3) | 79.0% (76.4 to 81.4) | 11.9% |  | 8, 15, 8 |
+| 2 decay times | wedge read, rule 0.7 | null | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 95.5% | conservative, conservative | 11, 32, 12 |
+| 2 decay times | wedge read, rule 0.7 | failed_a2 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 99.1% | conservative, conservative | 4, 7, 12 |
+| 2 decay times | wedge read, rule 0.7 | failed_a1 | 0.1% (0.0 to 0.6) | 0.0% (0.0 to 0.4) | 98.4% | conservative, conservative | 5, 8, 11 |
+| 2 decay times | wedge read, rule 0.7 | failed_a2_tau150 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 89.4% | conservative, conservative | 2, 5, 15 |
+| 2 decay times | wedge read, rule 0.7 | failed_a2_tau200 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 62.7% | conservative, conservative | 1, 4, 20 |
+| 2 decay times | wedge read, rule 0.7 | leak_g051 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 97.0% | conservative, conservative | 11, 31, 14 |
+| 2 decay times | wedge read, rule 0.7 | leak_g100 | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.7% | conservative, conservative | 11, 29, 16 |
+| 2 decay times | wedge read, rule 0.7 | leak_g051_steer | 0.3% (0.1 to 0.9) | 0.0% (0.0 to 0.4) | 95.5% | conservative, conservative | 10, 20, 25 |
+| 2 decay times | wedge read, rule 0.7 | leak_g100_steer | 0.7% (0.3 to 1.4) | 0.0% (0.0 to 0.4) | 94.9% | conservative, conservative | 10, 22, 23 |
+| 2 decay times | wedge read, rule 0.7 | leak_greh | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 96.2% | conservative, conservative | 11, 31, 12 |
+| 2 decay times | wedge read, rule 0.7 | leak_greh_steer | 0.0% (0.0 to 0.4) | 0.0% (0.0 to 0.4) | 97.0% | conservative, conservative | 11, 32, 12 |
+| 2 decay times | wedge read, rule 0.7 | full_s00 | 74.5% (71.7 to 77.1) | 100.0% (99.6 to 100.0) | 0.3% |  | 10, 25, 14 |
+| 2 decay times | wedge read, rule 0.7 | full_s25 | 75.5% (72.7 to 78.1) | 99.9% (99.4 to 100.0) | 2.5% |  | 10, 24, 14 |
+| 2 decay times | wedge read, rule 0.7 | full_s50 | 69.5% (66.6 to 72.3) | 97.7% (96.6 to 98.5) | 13.8% |  | 10, 23, 14 |
+
+Eligibility under D-369, a design being eligible only when every null passes, both mismatch arms
+included, and the registered version reaches 80% at full strength:
+
+- The chosen wait alone, the design the protocol held before: not eligible. The failed push at
+  1.5 and 2 times the decay fails there (26.0% and 51.7% own k, 22.4% and 91.9% the row's, the
+  twin table above).
+- The admission rule at the chosen wait: eligible. Every null is conservative, the largest 0.7%
+  (the steering leak at g 1.0, own k) and 0.0% for the row's k on all eleven. At full strength the
+  row's k reaches 100.0%, 99.9% and 97.7% over the three spreads, and the own-k version 74.5%,
+  75.5% and 69.5%, under the bar, so by D-363's order the registered version is the row's k with
+  each fly's own sigma and R against free drift, and the own-k version is reported beside.
+- The admission rule at the longer wait: eligible. Every null conservative, the largest 0.2%. The
+  row's k reaches 99.8%, 98.3% and 79.0%, the own-k version 72.9%, 66.1% and 55.2%.
+- The longer wait alone, the vector read: eligible. The two mismatch arms pass, 0.3% and 2.8% (1.9
+  to 4.0) for own k, 0.0% and 0.2% for the row's, conservative, beside its earlier nulls which all
+  passed, and the row's k reaches 99.9% at full strength (the twin table above).
+
+The choice, by D-370's order among eligible designs: the admission rule at the chosen wait. The
+protocol therefore reads the landing from 2.14 s to 2.64 s after the light's end and the later
+read from 2.85 s to 3.55 s, as D-362 chose, and admits a trial only when its push is 30 to 150
+degrees, each window has a readable volume, and the fluorescence at the pre-push place in the
+landing window has fallen below 0.7 of its pre-light level. The registered test is the row's k
+against free drift, power 100.0% at full strength and no spread, the own-k version beside at
+74.5%. Under this design the twins score a median of 10 of the 11 flies with 25 admitted trials a
+fly, against 11 and 39 without the rule, and the rule turns away a median of 14 trials a fly.
+
+The wedge read without the rule, run as the baseline, gives back the vector read's numbers at 1,000
+datasets: at the chosen wait the failed push at 1.5 and 2 times decay 21.3% and 54.2% (own k) and
+20.3% and 91.9% (the row's) against 26.0%, 51.7%, 22.4% and 91.9%, and full strength 77.9% and
+100.0% against 79.0% and 100.0%. At the longer wait the wedge read gives the failed push at 1.5 and
+2 times decay 0.4% and 3.6% (own k) and 0.0% and 0.1% (the row's), beside the vector read's 0.3% and
+2.8%, 0.0% and 0.2%, and full strength 73.6% and 100.0% against 76.6% and 99.9%.
+
+The sensitivity under the chosen design (D-364), run after the choice so that the miss template
+speaks of the design in force: the row's version finds a k of 0.75 times the row's, a return of 0.09
+of the push over T, in 95.8% (94.4 to 96.9) of datasets, against 98.4% without the rule, and half
+the row's k, a return of 0.06, in 26.0%, 23.9% and 20.5% over the three spreads, against 45.3%,
+38.9% and 29.4% without it. The own-k version finds 0.75 of the row's k in 54.7% and half of it in
+25.6%, 26.4% and 29.6%. At 1.5 times the row's k both versions pass, 100.0% and 90.4%, against
+100.0% and 92.5% without the rule. The rule turns away the trials whose bump sat still, which under
+a small k are many of the ones a weak return would have been read from, so a return below about 0.07
+of the push over T is now missed more often than found. The miss template below carries these
+numbers. The records are `twin_w2_fall_half_s00.json.gz`, `_s25`, `_s50`,
+`twin_w2_fall_k075_s25.json.gz` and `twin_w2_fall_k150_s25.json.gz`.
+
+What the rule costs and what it buys, as the arms show it. Costs: 14 of 39 trials a fly turned
+away, one fly in eleven falling under 10 admitted trials, and the own-k version's power down from
+79.0% to 74.5%. Buys: a failed push, at any decay time the twins planted, no longer reads as a
+return, 0.0% at 1, 1.5 and 2 times the assumed decay against 3.2%, 26.0% and 51.7% without the
+rule, and the free drift and leak nulls stay where they were.
 
 ## The rehearsal (D-358)
 
@@ -745,19 +856,20 @@ and the two engines' summed scores, X against Y. The fly's turning moved the bum
 of X in darkness, removed from the read, and the failed-push null and the leak twin passed before
 the tag. These flies' trial counts were seen at admission.
 
-A miss. On the same flies, the engine with the landscape row's basin and each fly's own sigma and
-R did not beat free drift (mean gain X, p Y). The return measured over 0.81 s was X of the push
+A miss. On the same flies, the engine with the landscape row's basin and each fly's own sigma and R
+did not beat free drift (mean gain X, p Y). The return measured over 0.81 s was X of the push
 (interval X to Y) against the row's 0.12. The twins give the size of return the test would have
 missed: it found the row's return of 0.12 in 100% of datasets, a return of 0.09 (0.75 of the row's
-k) in 98%, and a return of 0.06 (half the row's k) in 29% to 45%, so a return below about 0.07 of
-the push over 0.81 s would have been missed more often than found. The row's k, 0.1559 per s, was
-fitted on D-273's figure 5, the decay of the mean share at the lit site from the light's end, a
-stretch this protocol leaves out of its read as carrying the light's own fluorescence. A miss is
-therefore also consistent with the row's k reflecting that fluorescence's decay rather than a
-return of the bump, and in that case fly row 1 of `docs/bio/engine_predictions.md`, which
-reproduces figure 5's decay, is flagged and reported as such (D-368). Beside it, described only:
-each fly's own dark k and the own-k engine's result. The result stands as a miss, joins the misses
-table, and the flies are not used again (D-334, D-360).
+k) in 96%, and a return of 0.06 (half the row's k) in 20% to 26%, so a return below about 0.07 of
+the push over 0.81 s would have been missed more often than found (the sensitivity under the
+admission rule, in the choice section). The row's k, 0.1559 per s, was fitted on D-273's
+figure 5, the decay of the mean share at the lit site from the light's end, a stretch this protocol
+leaves out of its read as carrying the light's own fluorescence. A miss is therefore also consistent
+with the row's k reflecting that fluorescence's decay rather than a return of the bump, and in that
+case fly row 1 of `docs/bio/engine_predictions.md`, which reproduces figure 5's decay, is flagged
+and reported as such (D-368). Beside it, described only: each fly's own dark k and the own-k
+engine's result. The result stands as a miss, joins the misses table, and the flies are not used
+again (D-334, D-360).
 
 Each carries the per-fly table (scored trials, sigma, R, k, g, the flying shares, each model's
 score, the predicted and measured return), the flying-only result beside, and two figures, the
@@ -766,17 +878,9 @@ committed only after her "figures seen" (D-37).
 
 ## Order from here
 
-1. Item two of D-369, when the Mac is on mains, the code and the share being ready (the admission
-   rule section): 1,000 datasets of the longer wait against the 1.5 and 2 times decay arms, of the
-   wedge read without the rule, and of every null and the power at full strength under the rule at
-   the share 0.7, at both waits, 40 arms, about two hours three at a time. Then D-369's rule for
-   choosing: a design is eligible only when every null passes, both mismatch arms included, and
-   the registered version reaches 80% at full strength, one needing no fit on lit trials before
-   the freeze preferred, and no fly prediction registered as a test when none is eligible. Among
-   eligible designs D-370 fixes the order: the admission rule at the chosen wait, then the
-   admission rule at the longer wait, then the longer wait alone, because the admission rule does
-   not depend on knowing the decay time. The chosen design's admission goes into the run stage
-   before the tag, with a test, and the work stops there (D-370).
+1. Done on 11 December (the choice section): the 40 arms at 1,000 datasets, the choice by D-369's
+   rule with D-370's order, the admission rule at the chosen wait, the run stage's admission with
+   its test, and the sensitivity under the chosen design. The work stops here, as D-370 says.
 2. Her ruling under item four of D-369 on measuring the row again on the read flies.
 3. Her word on #249 under L-04, then the tag `prereg-bio-fly-prediction-v1` on the merge commit, a
    D-row recording it.
@@ -820,4 +924,8 @@ her mind. Each stands as written unless she says otherwise.
    wait is about a third of the row's, 0.04 against 0.118, and the row's-k engine does not beat
    free drift on them at either wait. In-sample for the row and exploratory. Her item four names
    this case, and the row's remeasurement on the read flies is hers to rule on.
-   D-367 records why.
+9. The choice among designs (D-369, D-370): the admission rule at the chosen wait was first in
+   her order and eligible, so it is the design, and the longer wait with the rule and the longer
+   wait alone were eligible behind it. The own-k version reaches 74.5% under it, farther from the
+   bar than the 79.0% without the rule, so the row's k stays registered by D-363. The sensitivity
+   under the chosen design is in the choice section.
