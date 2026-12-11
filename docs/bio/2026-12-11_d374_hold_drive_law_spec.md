@@ -25,6 +25,33 @@ Lasting through filler is not the same as holding against a conflicting input, s
 case and has to be measured. Second, two states per species give only an ordering. A relation needs
 more points, which come from more brain areas and from early against late in the delay.
 
+## A correction to the role (D-379)
+
+In animals the law is supported, by held data in the fly and by published results in the mouse
+and the monkey. It is tested in language models. The reason is that no held dataset gives two
+states with both numbers (phase 1, `reports/bio/hold_drive_law/phase1.md`). D-374's text stands
+in the ledger, and this paragraph is its correction.
+
+## Four conditions of the law (D-380)
+
+Each is taken from published animal work. Citations: to be supplied by Aarushi.
+
+1. Both numbers are measured in the waiting period, after the original input has ended. A sensory
+   state drives the action while the input is being read and stops driving afterwards.
+2. The goal state is named per task from the task's design. It is not tied to one brain area or
+   one layer.
+3. Drive is measured with a removal that cannot be repaired from another store, or it is reported
+   as a lower bound.
+4. Hold and drive for one state are measured in the same task. Numbers from different tasks are
+   not paired.
+
+## Her rulings on the phase 1 table (D-378)
+
+A direct push on recorded neurons does not stand in for a conflicting input. The mouse relation
+across datasets is admissible only as a described synthesis, labelled cross-dataset, never a
+registered test. Finkelstein 2021's data are not used without a licence. pfc-3's spreadsheet is
+treated as counted.
+
 ## The two numbers, one recipe for every system (D-376)
 
 Both are measured in the waiting period only, on the same state and the same epoch.
@@ -86,8 +113,8 @@ false results from behaviour and experiment layout. One looks at the statistics 
 law could pass or fail for a trivial reason. Their lists are merged with the seed list below into
 one threat table, and the check is named for each threat.
 
-The seed threats, in her words, except that threat 8's "robust" is written as "hard to move"
-under D-57:
+The seed threats, in her words, except that threat 8's fifth word, one D-57 bans, is written as
+"hard to move":
 
 1. The follow share is a ratio of two noisy changes. Small denominators inflate it.
 2. The conflicting input is weaker or stronger than the original input, so the ratio is not like
