@@ -31,8 +31,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_dark_holding as dh
+import fly_dark_holding_controls as ctrl
 import fly_prediction as fp
-import fly_prediction_dark_holding as dhold
 import fly_prediction_run as run
 
 REPO = fp.REPO
@@ -94,6 +94,9 @@ def flies_of_the_11(root: Path) -> dict[str, dict[str, Any]]:
             m = run.member(z, s)
             sess = fp.open_session(z, m, s)
             d = run.dark_of(sess)
+            v = fp.volumes_of(sess.records[sess.dark_index])
+            d = d | {"flying": np.asarray(v["flying_d273"], dtype=bool)}
+            d["phase"], _, d["floor"] = dh.phase_of(v["img"], s)  # this protocol's read
             darks.append(d)
             per[s] = {
                 k: d[k] for k in ("dt", "floor", "checks", "flying_d273", "flying_authors")
@@ -115,7 +118,7 @@ def flies_of_the_control(root: Path) -> dict[str, dict[str, Any]]:
     z = zipfile.ZipFile(root / "01._visual_environments.zip")
     out = {}
     for s in sorted(x["session"] for x in inv["sessions"] if x["protocol"] == VE):
-        r = dhold.k17_fly(z, s)
+        r = ctrl.ve_fly(z, s)
         out[s] = {
             "darks": r["darks"],
             "dt": float(r["dt"]),
@@ -124,18 +127,22 @@ def flies_of_the_control(root: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def trials_of(f: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the test module sees of a fly: each dark trial's phase, heading, flying volumes and
+    volume time, and nothing else."""
+    return [{k: d[k] for k in ("phase", "head", "flying", "dt")} for d in f["darks"]]
+
+
 def fit_stage(flies: dict[str, dict[str, Any]], out: Path) -> dict[str, Any]:
     res: dict[str, Any] = {"flies": {}}
+    shown = ("g", "sigma", "R", "sigma_engine", "R_engine", "unreadable", "flying")
     for name, f in flies.items():
-        fit = dh.fit_short([{"phase": d["phase"], "head": d["head"]} for d in f["darks"]], f["dt"])
-        res["flies"][name] = (
-            {"sessions": f["sessions"]}
-            | {k: v for k, v in fit.items() if k != "line_variances"}
-            | {"line_variances": fit["line_variances"]}
-        )
-        print(name, {k: round(fit[k], 3) for k in ("g", "sigma", "R", "unreadable")}, flush=True)
+        fit = dh.fit_short(trials_of(f), f["dt"])
+        res["flies"][name] = {"sessions": f["sessions"]} | fit
+        print(name, {k: round(fit[k], 3) for k in shown}, flush=True)
     res |= git_state() | {
         "k_held": dh.K_HELD,
+        "design": dh.design(),
         "disclosure": "each session file loaded whole, only the dark trial's volumes computed on",
     }
     write(out / "fit.json.gz", res)
@@ -152,17 +159,14 @@ def score_stage(flies: dict[str, dict[str, Any]], out: Path) -> dict[str, Any]:
         fit = json.load(fh)
     per = {}
     for name, f in flies.items():
-        darks = [{"phase": d["phase"], "head": d["head"]} for d in f["darks"]]
+        darks = trials_of(f)
         sc = dh.score_fly(darks, f["dt"], fit=fit["flies"][name])
-        own = fp.k_fit(
-            [
-                fp.corrected(d["phase"], d["head"], sc["fit"]["g"], float(d["head"][0]))
-                for d in darks
-            ],
-            f["dt"],
-            sc["fit"]["sigma"],
-            sc["fit"]["R"],
-        )
+        reads = [
+            fp.corrected(dh.masked(d), d["head"], sc["fit"]["g"], float(d["head"][0]))
+            for d in darks
+        ]
+        line = fp.line_fit(reads, f["dt"])  # D-365's own rule for the exploratory k
+        own = fp.k_fit(reads, f["dt"], line["sigma"], line["R"])
         sc["own_k_exploratory"] = own["k"]
         per[name] = sc
         print(
@@ -181,6 +185,7 @@ def score_stage(flies: dict[str, dict[str, Any]], out: Path) -> dict[str, Any]:
         "per_fly": per,
         "frozen_fit_sha256": frozen,
         "k_held": dh.K_HELD,
+        "design": dh.design(),
     } | git_state()
     write(out / "score.json.gz", res)
     print(json.dumps(t, default=float))

@@ -30,19 +30,101 @@ def test_block_variance_matches_the_simulated_engine() -> None:
     ys = []
     for _ in range(400):
         z = ou(k, sigma, 708, dt, rng) + math.sqrt(r) * rng.standard_normal(708)
-        y, _ = dh.blocks(z, lag)
-        ys.append(y[2:])  # late blocks, where the start term has saturated
+        y, t0 = dh.blocks(z, lag)
+        ys.append(y[t0 >= 80])  # late pairs, where the start term has saturated
     v = float(np.mean(np.concatenate(ys) ** 2))
     pred = float(dh.block_var(k, sigma, r, lag * dt, np.array([50.0]))[0])
     assert abs(v - pred) / pred < 0.08
 
 
-def test_blocks_do_not_overlap_and_skip_unreadable_ends() -> None:
+def test_pairs_skip_unreadable_ends_and_blocks_do_not_overlap(monkeypatch) -> None:
     r = np.arange(100, dtype=float)
     r[16] = np.nan
     y, t0 = dh.blocks(r, 16)
-    assert list(t0) == [32.0, 48.0, 64.0, 80.0]  # the first two blocks touch the nan at 16
+    assert y.size == 82 and 0.0 not in t0 and 16.0 not in t0  # every pair but the two at 16
     assert np.allclose(y, 16.0)
+    monkeypatch.setattr(dh, "PAIRS", "blocks")
+    y, t0 = dh.blocks(r, 16)
+    assert list(t0) == [32.0, 48.0, 64.0, 80.0]  # the first two blocks touch the nan at 16
+
+
+def test_flight_rule_needs_both_ends_and_half_the_interior_flying() -> None:
+    r = np.arange(60, dtype=float)
+    ok = np.ones(60, dtype=bool)
+    ok[25:28] = False  # a 3-volume rest
+    _, t0 = dh.blocks(r, 10, ok)
+    assert 15.0 not in t0 and 25.0 not in t0  # an end at rest
+    assert 20.0 in t0 and 19.0 in t0  # 6 of 9 interior volumes flying
+    ok[25:30] = False  # a 5-volume rest
+    _, t0 = dh.blocks(r, 10, ok)
+    assert 20.0 not in t0 and 21.0 not in t0  # 4 of 9 interior volumes flying
+    assert 14.0 in t0 and 30.0 in t0
+    _, t_all = dh.blocks(r, 10, np.ones(60, dtype=bool))
+    assert t_all.size == 50
+
+
+def test_raw_floor_drops_dim_volumes_pinned_by_a_static_spike(monkeypatch) -> None:
+    rng = np.random.default_rng(7)
+    n = 400
+    truth = np.cumsum(rng.standard_normal(n) * 8.0)  # a wandering bump
+    height = np.where(np.arange(n) % 2 == 0, 2.0, 0.1)  # bright and dim volumes alternate
+    img = height[:, None] * np.exp(tw.KAPPA * (np.cos(np.deg2rad(tw.ANG - truth[:, None])) - 1))
+    img[:, 3] += 0.6  # a static spike at one wedge
+    img = img + 0.02 * rng.standard_normal(img.shape)
+    ph, _, _ = dh.phase_of(img, "test")
+    dim = np.arange(n) % 2 == 1
+    assert np.mean(np.isnan(ph[dim])) > 0.9 and np.mean(np.isnan(ph[~dim])) < 0.1
+    monkeypatch.setattr(dh, "RAW_FLOOR_SHARE", 0.0)
+    ph0, _, _ = dh.phase_of(img, "test")
+    pinned = np.abs(fp.wrap(ph0[dim] - tw.ANG[3]))
+    assert np.nanmean(np.isfinite(ph0[dim])) > 0.3 and np.nanmedian(pinned) < 30.0
+
+
+def test_a_lag_longer_than_every_trial_is_not_read() -> None:
+    rng = np.random.default_rng(9)
+    darks = []
+    for _ in range(10):
+        z = ou(0.229, 12.0, 119, 0.126, rng)  # the positive control's 15 s trials
+        darks.append(
+            {
+                "phase": z + rng.standard_normal(119),
+                "head": np.zeros(119),
+                "dt": 0.126,
+                "flying": np.ones(119, dtype=bool),
+            }
+        )
+    sc = dh.score_fly(darks, 0.126)
+    assert sc["lags"]["20"]["not_read"] and sc["lags"]["30"]["not_read"]
+    assert sc["lags"]["10"]["blocks"] > 20 and sc["scored"] and "D" in sc
+
+
+def test_engine_form_fit_recovers_sigma_and_r_under_the_engine() -> None:
+    rng = np.random.default_rng(13)
+    sigma, r, dt, k = 12.0, 30.0, 0.126, 0.229
+    reads = [
+        ou(k, sigma, 3000, dt, rng) + math.sqrt(r) * rng.standard_normal(3000) for _ in range(8)
+    ]
+    eng = dh.engine_form_fit(reads, [dt] * 8, k)
+    assert abs(eng["sigma"] - sigma) / sigma < 0.12
+    assert abs(eng["R"] - r) < 15.0
+    line = dh.line_fit(reads, [dt] * 8)
+    assert line["sigma"] < 0.8 * sigma  # the line under-reads sigma under the engine (T32)
+
+
+def test_line_fit_recovers_sigma_and_r_from_a_white_random_walk() -> None:
+    rng = np.random.default_rng(11)
+    sigma, r, dt = 12.0, 30.0, 0.126
+    reads = [
+        fp.wrap(
+            np.cumsum(rng.standard_normal(2000) * sigma * math.sqrt(dt))
+            + math.sqrt(r) * rng.standard_normal(2000)
+        )
+        for _ in range(8)
+    ]
+    line = dh.line_fit([np.asarray(x) for x in reads], [dt] * 8)
+    assert abs(line["sigma"] - sigma) / sigma < 0.1
+    assert abs(line["R"] - r) < 15.0
+    assert math.isclose(line["lags_s"][0], 1.008) and len(line["lags_s"]) == 9
 
 
 def test_wrapped_density_integrates_to_one() -> None:

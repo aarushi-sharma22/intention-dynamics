@@ -2,20 +2,27 @@
 
 ## Status
 
-Draft for the threat audit (D-372, phase 1), written 11 December 2026 under D-371 with the 11
-flies unopened. The test's code is not yet written. The reader code it will use is the fly
-prediction protocol's (`scripts/bio/fly_prediction.py`), which read the 21 power flies and the 10
-visual-environment flies and has not touched the 11. Where this draft fixes a number, the number
-is named and the reason given. Where the threat audit or the batch changes the design, the change
-is written beside the threat it answers, in one round (D-372, phase 3).
+Written 11 December 2026 under D-371 with the 11 flies unopened, through D-372's phases: the
+threat audit (phase 1), the batch (phase 2, records in `reports/bio/fly_dark_holding/phase2/`),
+and the one round of fixes with its rerun (phase 3, records in `reports/bio/fly_dark_holding/`).
+The test's code is `scripts/bio/fly_dark_holding.py`, its twins, controls and run stage beside it.
+The reader code is the fly prediction protocol's (`scripts/bio/fly_prediction.py`), which read the
+21 power flies and the 10 visual-environment flies and has not touched the 11. Where this text
+fixes a number, the number is named and the reason given. Every change the batch called for is
+written in the section on the one round of fixes, beside the threat it answers.
 
 ## The claim (D-371)
 
-On the dark trials of the 11 unseen Kim 2017 flies, the engine holding the bump at the k read on
-Kim 2017's 10 visual-environment flies (D-365), with each fly's own read noise and drift noise
-from its short lags, predicts the bump's changes over 2 to 10 s better than free drift with the
-same noise and no holding. Free drift is the engine with k of 0. The lit trials are not read and
-stay unopened as a reserve. One prediction, one test, hit or miss.
+On the dark trials of the 11 unseen Kim 2017 flies, the engine holding the bump at the k read on Kim
+2017's 10 visual-environment flies (D-365), with each fly's own read noise and drift noise from its
+short lags, predicts the bump's changes over 10 to 30 s better than free drift with its own read
+noise and drift noise from the same short lags and no holding. Free drift is the engine with k of 0.
+Each model's noise is fitted under its own form on the same lags (phase 3, T32). The lit trials are
+not read and stay unopened as a reserve. One prediction, one test, hit or miss. The lags were 2 to
+10 s in the draft and moved in phase 3 (T33, T32, T10, below). What the test reads is whether the
+changes are bounded as the engine at this k predicts. It does not read that the bound is a fixed
+place: a bump held at the same rate to a centre that itself wanders satisfies the claim as worded
+(T10), so a hit is read as holding at about the engine's rate and not as an anchor.
 
 The engine's k is 0.229 per s, the median over the 10 visual-environment flies' fitted k
 (`reports/bio/fly_prediction/dark_holding.json.gz`, D-365), their quartiles 0.170 and 0.369, 8 of
@@ -39,15 +46,24 @@ and the dark trials' volumes are opened only on her "score".
 
 ## The read
 
-Each dark trial is read as the fly prediction protocol reads it. The 16 ROIs' even-line or odd-line
-series, whichever the light does not use, averaged over the frames of each volume
-(`fly_prediction.volumes_of`). The phase is the authors' population vector over the 16 wedges at
-the code's angles, each volume less its minimum over the wedges and over its sum
-(`scout_kim2017_step4.pva`), on the per-trial dF over F. A volume whose vector length is under the
-amplitude floor is unreadable, the floor set per session by D-273's rule on the dark trial's own
-amplitudes (`fly_prediction.dark_floor`). The heading is the panel's x position, unwrapped, and the
-closed loop is checked on each dark trial by the correlation of the heading's change with L_R at
-0.5 or more in size. A dark trial that shows the bar is left out and counted.
+Each dark trial is read as the fly prediction protocol reads it, with the two changes of phase 3
+(T5 and T2). The 16 ROIs' even-line or odd-line series, whichever the light does not use, one
+value a volume, the volume's closing frame of the deposit's running maximum, on raw F with no dF
+over F (`fly_prediction.volumes_of`, the read as the code does it, T24). The phase is the authors'
+population vector over the 16 wedges at the code's angles (`scout_kim2017_step4.pva`). A volume is
+unreadable when its normalised vector length is under the amplitude floor, set per trial by D-273's
+rule on the trial's own permuted amplitudes, or when its raw vector length (each volume less its
+median over the wedges, summed at the code's angles) is under 0.3 of the trial's 90th percentile of
+raw vector length (`fly_dark_holding.phase_of`, RAW_FLOOR_SHARE and RAW_FLOOR_PCT). The second
+floor is phase 3's answer to T5: a dim volume whose concentration comes from a static pattern
+across the wedges passes the first floor and is pinned at the pattern's angle, and the second drops
+it. Taking each wedge less its 10th percentile over the trial was tried first and withdrawn, see
+the fixes. The flying volumes are D-273's screen on the wing channels, a volume at rest when its
+mean LWB is under 2 and its mean Freq under 1. A resting volume is unreadable for the fit, and a
+change enters the test only when both its ends are flying and at least half of the volumes between
+them are (the flight rule, FLIGHT_RULE, T2). The heading is the panel's x position, unwrapped, and
+the closed loop is checked on each dark trial by the correlation of the heading's change with L_R
+at 0.5 or more in size. A dark trial that shows the bar is left out and counted.
 
 The fly's turning is taken out as the fly prediction protocol takes it out (D-342, D-347): g, the
 slope of the bump's change on the lagged heading's change over 4-volume steps, fitted per fly on
@@ -56,22 +72,44 @@ the trial's start. On the 10 visual-environment flies g was within 0.03 of 0 in 
 
 ## The fit on short lags, frozen
 
-Per fly, pooled over its dark trials, on the corrected read: the mean square wrapped change at lags
-1 to 8 volumes, 0.126 to 1.0 s, over every pair of readable volumes, fitted by a line in the lag.
-sigma, the drift noise in degrees a root second, is the root of the slope over the volume's
-duration. R, the read error in square degrees, is the intercept over 2, floored at 0
-(`fly_prediction.line_fit`). These are the engine's sigma and R rows' rule. Every fitted number, g,
-sigma, R, the unreadable share and the volume count, is written to
+Per fly, pooled over its dark trials, on the corrected read with the resting volumes unreadable:
+the mean square wrapped change at lags 1.0 to 3.0 s in steps of 0.25 s (FIT_LAGS_S, each trial's
+lag in volumes rounded from its own volume time), over every pair of readable volumes. Each model
+fits its own sigma and R to these nine numbers under its own form. Free drift's is a line in the
+lag in seconds: sigma, the drift noise in degrees a root second, is the root of the slope, and R,
+the read error in square degrees, is the intercept over 2, floored at 0
+(`fly_dark_holding.line_fit`,
+the keys sigma and R). The engine's is its own variance form at k 0.229: the mean square at each lag
+regressed on the engine's variance per unit sigma squared, averaged over that lag's pairs with their
+own start times, the intercept 2R (`fly_dark_holding.engine_form_fit`, the keys sigma_engine and
+R_engine). The draft fitted one line on lags 1 to 8 volumes, 0.126 to 1.0 s, the engine's sigma and
+R rows' rule, and gave both models the same sigma and R. The move to 1 to 3 s is phase 3's answer
+to T4, T18 and T28: a read error whose correlation time is under a second then sits in R and not in
+sigma, and free drift's prediction at the test lags is an extrapolation of 3- to 30-fold in the lag
+rather than 10- to 240-fold. Each model's own form is the answer to T32: a line over 1 to 3 s reads
+about 0.64 of sigma when the engine is true and made the engine under-predict its own flies, which
+the dev check and the positive control showed (the fixes, item 4). Every fitted number, g, both
+sigmas and both Rs, the unreadable share, the flying share and the volume count, is written to
 `reports/bio/fly_dark_holding/fit.json.gz` with the commit, and the file's SHA-256 is logged in a
 D-row before the test is run. The test reads the frozen file and nothing else from the fit.
 
 ## The test
 
-For each fly, each dark trial, and each test lag L of 16, 40 and 79 volumes (2.0, 5.0 and 10.0 s),
-the trial is cut into blocks of L volumes from its first volume. A block gives one change, the
-wrapped difference of the corrected read at the block's end and its start, when both are readable.
-Blocks do not overlap within a lag. A change at one lag shares its stretch with changes at the other
-lags, which is stated and does not enter the test, since the test uses one number a fly.
+For each fly, each dark trial, and each test lag of 10, 20 and 30 s (TEST_LAGS_S, in volumes
+rounded from the trial's own volume time, 79, 159 and 238 at 0.126 s), every pair of volumes the
+lag apart gives one change, the wrapped difference of the corrected read at its two ends, when
+both ends are readable and flying and at least half the volumes between them are flying (PAIRS
+"all" with the flight rule). The draft cut non-overlapping blocks at 2, 5 and 10 s, and in phase 2
+the test then ran in 8% of datasets at the power flies' instrument (T31). The 2 s lag lies inside
+the fit's range and is dropped (T33). At k 0.229 the engine's variance has saturated by 10 s, so
+10, 20 and 30 s are the lags where a bounded and a growing spread differ most, and the longest
+spread a 90 s trial reads three times over enters the score (T10). The 5 s lag is dropped too: the
+line on 1 to 3 s under-reads sigma when the engine is true (T32), and at 5 s that under-reading
+favours free drift even then, so the lag cost power without adding a check (the dev check at 100
+datasets, derived: power at k 0.229 was 70% at lags 5, 10 and 20 s and 92% at 10, 20 and 30 s at
+the power flies' instrument, with every false-hit null at 0% under both). Pairs at one lag overlap,
+and share their stretch with the other lags, which does not enter the test, since the test uses
+one number a fly.
 
 Each model gives a change its wrapped normal density with mean 0 and its variance. For a block
 starting t0 s after the trial's start and lasting tau s, the engine's variance is
@@ -82,13 +120,17 @@ the fly prediction protocol's form for a bump that started at its place at the t
 (`fly_prediction.engine_var`, here per block and not averaged). Free drift's variance is sigma^2 tau
 plus 2R, the same form at k of 0. The wrapped normal sums the normal density over the change plus
 360 m degrees for m from -5 to 5. A fly's score under a model is the mean log density over its
-blocks at the three lags. D is the engine's score less free drift's.
+pairs at the three lags. D is the engine's score less free drift's.
 
-A fly is scored when its sigma is finite and above 0 and it has 20 or more blocks. The test is the
-exact sign-flip test on the mean of D over the scored flies, one-sided for a positive mean: p is the
-share of the 2^n sign patterns whose mean is at least the observed. The prediction hits when p is
-0.05 or less. With fewer than 6 scored flies the test is not run and the result says so. That is
-the one test. Each fly's D, score, blocks and fitted numbers are in the per-fly table.
+A lag longer than every one of a fly's trials is not read and is listed so, which is how the
+positive control's 15 s trials are scored at 10 s alone (T26). A fly is scored when both models'
+sigma are finite and above 0 and it has 20 or more pairs at each lag read. The test is the exact
+sign-flip test on the mean of D over the scored flies, one-sided
+for a positive mean: p is the share of the 2^n sign patterns whose mean is at least the observed,
+every pattern up to 16 flies and 200,000 sampled patterns above that (the Kim 2019 control has 54
+flies). The prediction hits when p is 0.05 or less. With fewer than 6 scored flies the test is not
+run and the result says so. That is the one test. Each fly's D, score, pairs at each lag and
+fitted numbers are in the per-fly table.
 
 Reported beside, not conditions: each fly's own k by the fly prediction protocol's fit on lags 1
 to 80 (`fly_prediction.k_fit`), its root mean square change at each lag against both models', and
@@ -142,8 +184,8 @@ the batch (phase 2) and, after the one round of fixes, from the rerun (phase 3).
 | T1 | The 90 s trial may show a closed-loop bar. Its pattern `brt zro bar_01_88` is also the zip-12 behaviour sessions' pattern, which the paper's figure S2E shows with a bar, and the no-bar check (Ypos above 1.5) was derived on `brt one bar`. A bar tethers the bump and confines the heading, a basin with no attractor. | false hit | twins null_bar (pull 1.0 toward the bar's place, fixating heading with saccades) and null_bar_dim (pull 0.3, g 0.5). Document check: `result.Pats` and Ypos of a zip-12 behaviour session, on no protected list, which the session's tooling refused to open without her word. | Phase 2: null_bar 0.0% (0.0 to 0.4) conservative, ran in 87 of 1000, when run 0.0% (0.0 to 4.2) of 87. null_bar_dim 0.0% (0.0 to 0.4) conservative, ran in 82 of 1000, when run 0.0% (0.0 to 4.5) of 82. | passes |
 | T2 | The fly rests for part or all of the trial. A resting fly's bump sits still for no attractor reason, and the draft has no flight rule, while the authors' dose-response analysis kept non-flying points. | false hit | twins null_rest_all (sigma 2 throughout), null_rest_bouts (flight 20 s, rest 10 s), null_rest_long (30 s and 40 s), null_rest_first10, null_rest_wedge (rest halves the height). Control: the positive-control flies' flying shares by both screens, reported. | Phase 2: null_rest_all 0.2% (0.1 to 0.7) conservative, ran in 13 of 1000, when run 15.4% (4.3 to 42.2) of 13. null_rest_bouts 0.0% (0.0 to 0.4) conservative, ran in 79 of 1000, when run 0.0% (0.0 to 4.6) of 79. null_rest_first10 0.1% (0.0 to 0.6) conservative, ran in 71 of 1000, when run 1.4% (0.2 to 7.6) of 71. null_rest_long 0.2% (0.1 to 0.7) conservative, ran in 66 of 1000, when run 3.0% (0.8 to 10.4) of 66. null_rest_wedge 0.0% (0.0 to 0.4) conservative, ran in 3 of 1000, when run 0.0% (0.0 to 56.1) of 3. | passes |
 | T3 | The fly's turning reaches the bump through a confined heading, or the coupling's lag differs from M5 v2's form so the fitted g is low and a bounded residual remains. | false hit | twins null_turning_fix (g 1.0, fixating heading), null_turning_lag (g 0.3 at a one-volume lag with no averaging), null_turning_rotate (g 1.0, steady rotation with saccades). | Phase 2: null_turning_fix 0.0% (0.0 to 0.4) conservative, ran in 76 of 1000, when run 0.0% (0.0 to 4.8) of 76. null_turning_lag 0.0% (0.0 to 0.4) conservative, ran in 86 of 1000, when run 0.0% (0.0 to 4.3) of 86. null_turning_rotate 0.0% (0.0 to 0.4) conservative, ran in 86 of 1000, when run 0.0% (0.0 to 4.3) of 86. | passes |
-| T4 | The read error is not white: a mean-reverting component with a correlation time of 0.1 to 2 s rises over lags 1 to 8 and is booked as sigma, so free drift over-predicts the long lags and the engine lands nearer. The seed's indicator smoothing is the other half (T15). | false hit | twins null_colour_t02, null_colour_t05, null_colour_t10 (OU read error, variance 100 or 400, time 0.25, 0.5 or 1.0 s), null_excursions (brief 60 degree excursions at 0.2 a second). Control: the mean square at lags 1 to 24 against the line on the positive-control flies (`lag_curve_positive` in controls.json.gz). | Phase 2: null_colour_t02 1.0% (0.5 to 1.8) conservative, ran in 86 of 1000, when run 11.6% (6.4 to 20.1) of 86. null_colour_t05 1.1% (0.6 to 2.0) conservative, ran in 81 of 1000, when run 13.6% (7.8 to 22.7) of 81. null_colour_t10 3.7% (2.7 to 5.1) passes, ran in 82 of 1000, when run 45.1% (34.8 to 55.9) of 82. null_excursions 6.9% (5.5 to 8.6) passes, ran in 78 of 1000, when run 88.5% (79.5 to 93.8) of 78. | passes |
-| T5 | A static uneven baseline or gain pattern across the 16 wedges on raw F pulls the read phase toward a fixed angle and pins it when the bump is dim, and the amplitude floor passes the pinned volumes because it tests concentration, not motion. | false hit | twins null_baseline (a first-harmonic baseline of 0.3 of the peak plus one wedge at 0.5), null_gains (gains spread 0.3), with the floor applied by D-273's rule to the twin's image. | Phase 2: null_baseline 14.6% (12.5 to 16.9) fails, ran in 184 of 1000, when run 79.3% (72.9 to 84.6) of 184. null_gains 0.0% (0.0 to 0.4) conservative, ran in 6 of 1000, when run 0.0% (0.0 to 39.0) of 6. | fails |
+| T4 | The read error is not white: a mean-reverting component with a correlation time of 0.1 to 2 s rises over lags 1 to 8 and is booked as sigma, so free drift over-predicts the long lags and the engine lands nearer. The seed's indicator smoothing is the other half (T15). | false hit | twins null_colour_t02, null_colour_t05, null_colour_t10 (OU read error, variance 100 or 400, time 0.25, 0.5 or 1.0 s), null_excursions (brief 60 degree excursions at 0.2 a second). Control: the mean square at lags 1 to 24 against the line on the positive-control flies (`lag_curve_positive` in controls.json.gz). Phase 3: the fit on lags 1 to 3 s, each model under its own form, and twins power_k229_colour, power_k229_colour_ve. | Phase 2: null_colour_t02 1.0% (0.5 to 1.8) conservative, ran in 86 of 1000, when run 11.6% (6.4 to 20.1) of 86. null_colour_t05 1.1% (0.6 to 2.0) conservative, ran in 81 of 1000, when run 13.6% (7.8 to 22.7) of 81. null_colour_t10 3.7% (2.7 to 5.1) passes, ran in 82 of 1000, when run 45.1% (34.8 to 55.9) of 82. null_excursions 6.9% (5.5 to 8.6) passes, ran in 78 of 1000, when run 88.5% (79.5 to 93.8) of 78. | passes |
+| T5 | A static uneven baseline or gain pattern across the 16 wedges on raw F pulls the read phase toward a fixed angle and pins it when the bump is dim, and the amplitude floor passes the pinned volumes because it tests concentration, not motion. | false hit | twins null_baseline (a first-harmonic baseline of 0.3 of the peak plus one wedge at 0.5), null_gains (gains spread 0.3), with the floor applied by D-273's rule to the twin's image. Phase 3: the raw floor, and twin null_baseline_half at half the planted size. | Phase 2: null_baseline 14.6% (12.5 to 16.9) fails, ran in 184 of 1000, when run 79.3% (72.9 to 84.6) of 184. null_gains 0.0% (0.0 to 0.4) conservative, ran in 6 of 1000, when run 0.0% (0.0 to 39.0) of 6. | fails |
 | T6 | Unreadability depends on the state: volumes far from the start place, or moving fast, fall under the floor, so the scored blocks come from the sitting state. | false hit | twins null_floor_state (faint beyond 60 degrees from the start) and null_speed_faint (faint above 60 degrees a second). | Phase 2: null_floor_state 0.0% (0.0 to 0.4) conservative, ran in 0 of 1000, when run never ran. null_speed_faint 0.0% (0.0 to 0.4) conservative, ran in 7 of 1000, when run 0.0% (0.0 to 35.4) of 7. | passes |
 | T7 | Bleaching and a read error that rises along the 90 s mimic the engine's time-since-start term. | false hit | twin null_bleach (height falling with time 300 s, noise rising threefold). | Phase 2: null_bleach 0.0% (0.0 to 0.4) conservative, ran in 0 of 1000, when run never ran. | passes |
 | T8 | Light-evoked fluorescence left by the preceding lit trial pins the read near the lit wedge in the first seconds and sets a biased start place, where the engine predicts the smallest changes. | false hit | twins null_afterglow_t10 and null_afterglow_t20 (a static peak of height 2 decaying with 1.02 or 2.04 s). Exposure: the dark trial's index and the preceding trial's light, from non-neural fields, reported on "score". | Phase 2: null_afterglow_t10 0.0% (0.0 to 0.4) conservative, ran in 11 of 1000, when run 0.0% (0.0 to 25.9) of 11. null_afterglow_t20 0.0% (0.0 to 0.4) conservative, ran in 29 of 1000, when run 0.0% (0.0 to 11.7) of 29. | passes |
@@ -164,13 +206,13 @@ the batch (phase 2) and, after the one round of fixes, from the rerun (phase 3).
 | T23 | Session 20160614c has 6 frames a volume, 0.108 s, 826 volumes in its long trial. The draft fixed 0.126 s and lags in volumes. | correctness | the code takes each trial's own dt and cuts blocks by seconds. The twins' layout carries one such trial. |  |  |
 | T24 | The text misdescribed the read: the code takes each volume's closing frame of the deposit's running maximum, on raw F, with no per-wedge normalisation. | exposure | the final text states the read as the code does it. |  |  |
 | T25 | `volumes_of` refuses a trial whose odd and even line flags agree, and the draft has no fallback. | exposure | the fallback, the even lines, written before any fly is opened. |  |  |
-| T26 | The positive control is weak and in-sample: 15 s trials cut from the start, every 10 s block at the engine's easiest prediction, k fitted on these flies, the lags those of the exploratory report. | control | labelled in-sample for k. Its result is a consistency check, not a defence against T1 to T5. |  |  |
+| T26 | The positive control is weak and in-sample: 15 s trials cut from the start, every 10 s block at the engine's easiest prediction, k fitted on these flies, the lags those of the exploratory report. | control | labelled in-sample for k. Its result is a consistency check, not a defence against T1 to T5. Phase 3: scored at the 10 s lag by the lag rule. Twins at its shape: power_k229_ve_short, power_k229_colour_ve_short, null_ve_short, null_colour_t05_ve_short, null_two_timescale_ve_short. |  |  |
 | T27 | The negative control is selected by the same reader's k and may be quiet by absence (unreadable 0.11 to 0.88). | control | the test on every fitted Kim 2019 fly beside the not-held set. |  |  |
 | T28 | The shuffle control keeps every change's size, so a resting or tethered dataset stays bounded after shuffling, and it destroys colour, so it cannot detect T4. | control | a second shuffle in runs of 8 volumes, which keeps colour below 1 s and removes holding beyond. |  |  |
 | T29 | k differs widely between flies (0.04 to 0.54 on the visual-environment flies). | false miss | twin power_spread (each twin fly's k drawn from the 10 fitted values). | Phase 2: power_spread 3.5% (2.5 to 4.8), ran in 86 of 1000, when run 40.7% (30.9 to 51.3) of 86. |  |
 | T30 | The fixed k makes the test one of k above about 0.13, so power at half the D-365 k is near the false alarm rate. | false miss, claim | twins power_k050, power_k100, power_k115, power_k150, power_k200, power_k500, for the size of holding the test would miss. | Phase 2: power_k050 0.0% (0.0 to 0.4), ran in 93 of 1000, when run 0.0% (0.0 to 4.0) of 93. power_k100 0.4% (0.2 to 1.0), ran in 74 of 1000, when run 5.4% (2.1 to 13.1) of 74. power_k115 0.8% (0.4 to 1.6), ran in 78 of 1000, when run 10.3% (5.3 to 19.0) of 78. power_k150 0.8% (0.4 to 1.6), ran in 82 of 1000, when run 9.8% (5.0 to 18.1) of 82. power_k200 2.1% (1.4 to 3.2), ran in 87 of 1000, when run 24.1% (16.4 to 34.1) of 87. power_k500 6.0% (4.7 to 7.6), ran in 76 of 1000, when run 78.9% (68.5 to 86.6) of 76. |  |
-| T31 | 90 s is too short for a k this small in a fly with large read error, and with 70% unreadable few blocks have both ends readable, so flies go unscored and the test may not run. | false miss | every arm reports flies scored and blocks a fly. power_bigR at R 300. | Phase 2: power_bigR 0.8% (0.4 to 1.6), ran in 57 of 1000, when run 14.0% (7.3 to 25.3) of 57. |  |
-| T32 | The line's sigma and R are biased against the engine when the engine is true (a concave short-lag curve), a handicap. | false miss | the fitted sigma and R medians in the power arms against the planted values. |  |  |
+| T31 | 90 s is too short for a k this small in a fly with large read error, and with 70% unreadable few blocks have both ends readable, so flies go unscored and the test may not run. | false miss | every arm reports flies scored and blocks a fly. power_bigR at R 300. Phase 3: every pair at the lag, and power_k229_wedge_ve. | Phase 2: power_bigR 0.8% (0.4 to 1.6), ran in 57 of 1000, when run 14.0% (7.3 to 25.3) of 57. |  |
+| T32 | The line's sigma and R are biased against the engine when the engine is true (a concave short-lag curve), a handicap. | false miss | the fitted sigma and R medians in the power arms against the planted values. Phase 3: each model's own fit, the engine's sigma and R medians (sigma_engine) in the power arms. |  |  |
 | T33 | The 2 s blocks dominate the per-fly mean where the models differ least. | false miss | the power arms. A change of scoring, if the batch calls for it, in phase 3. |  |  |
 | T34 | The anchor's place is untested, and the engine tested is the basin form with k 0.229, not the engine's row at 0.1559. | claim | document: stated in the claim. The test at 0.1559 reported beside. |  |  |
 | T35 | Kim 2017 may already report dark holding in a form that gives the answer away. | claim | argument from documents: the scout holds the abstract's "held in darkness" and "eventually drifted in some flies", no rate, variance or k. The direction is known from Seelig and Jayaraman 2015 and D-365, and what is at risk is whether k is above about 0.13. |  |  |
@@ -197,6 +239,71 @@ read by the arm's instrument, then the protocol's fit and test exactly as on the
 - The dress rehearsal: the whole scoring path end to end on the positive-control flies' files, so
   that every field and every stop is exercised on real files of the same family.
 
+## The one round of fixes (D-372, phase 3)
+
+The batch at 4c047b3 (its records in `reports/bio/fly_dark_holding/phase2/`, its results in the
+threat table's phase 2 entries) called for these changes. They were made at once, on twins and
+read flies only, and the whole batch was rerun once on the changed design. Each is a switch at the
+top of `fly_dark_holding.py` whose phase 2 value is written beside it, so either design can be
+rerun.
+
+1. T31 and T33, feasibility and the lags. At the power flies' instrument (unreadable share 0.70, R
+   about 100) the draft's non-overlapping blocks left a median of 3 flies scored and the test ran
+   in 8% of datasets, so power at k 0.229 was 2.3%. Every pair at the lag now counts (PAIRS "all")
+   and a fly is scored at 20 pairs at each lag. The lags move to 10, 20 and 30 s (TEST_LAGS_S), the
+   reasons in the test's section.
+2. T2, the flight rule. Resting volumes are unreadable for the fit, and a change enters the test
+   only when both ends and half its interior are flying (FLIGHT_RULE, FLIGHT_INTERIOR 0.5), the
+   flying volumes by D-273's screen on the wing channels. The twins carry each trial's rest state.
+   The Kim 2019 negative control has no wing channel of that form read, so every volume counts as
+   flying there, stated in its record.
+3. T4, T18 and T28, the read error's colour. The baseline twin aside, the phase 2 failures were a
+   read error correlated below a second (null_colour_t05_ve 28.7%, the 8-volume block shuffle
+   19.5%, and when the test ran, null_excursions 88.5%, null_two_timescale 66.7%, null_colour_t10
+   45.1%). The fit moves to lags 1 to 3 s (FIT_LAGS_S), so that colour sits in R. Twins holding at
+   k 0.229 with that colour (power_k229_colour and its _ve form) are added so power is measured on
+   a read error like the flies' own.
+4. T32, each model's own fit. With one line on 1 to 3 s for both models, sigma under the engine is
+   read at about 0.64 of its value, and in the dev check the engine then under-predicted its own
+   flies' spread: power at k 0.229 was 70% at lags 5, 10 and 20 s and 92% at 10, 20 and 30 s, and
+   the positive control did not hit (mean D -0.20, p 0.95, derived, 10 flies). Each model now fits
+   its own sigma and R on the same nine lags under its own form (`engine_form_fit` for the
+   engine). In the dev check at 100 datasets this gave power 99% at the power instrument and 100%
+   at the visual-environment one, with every mechanism null at 0%.
+5. T5, the static pattern. null_baseline failed at both instruments (14.6% and 54.6%). Taking
+   each wedge less its 10th percentile over the trial was tried first: the baseline twins passed,
+   and on the positive control's flies the unreadable share rose to 0.30 to 0.52 from 0.01 to
+   0.24, sigma doubled and R rose into the hundreds, because a held bump sits at its home wedges
+   for most of a trial and the percentile takes the bump itself. It is withdrawn (STATIC_REMOVED
+   False, kept as a switch). In its place a second floor on the raw vector length drops the dim
+   volumes a static pattern pins (RAW_FLOOR_SHARE 0.3 of the trial's 90th percentile). The size of
+   the static pattern on the read flies cannot be bounded below the planted size from their own
+   trials, since the same percentile includes the bump, so the twin stays at the planted size and
+   a twin at half that size (null_baseline_half) is added. In the dev check the planted size gave
+   8% (4 to 15) with the second floor and 4% (2 to 10) without it at lags 10, 20 and 30 s.
+6. T10, what a hit means. The centre-walk twins (null_centre_walk3 32.0% and null_centre_walk6
+   16.7% when the test ran) hold the bump at k 0.229 to a wandering centre. The engine at that k
+   predicts their changes better than free drift, so they satisfy D-371's claim as worded and are
+   not false hits against it. The claim's section now states what the test reads and what it does
+   not, the hit template carries it, and the 20 and 30 s lags are added. Their rows stay in the
+   table with their numbers. This reading of T10 is a judgement made here and is flagged for her.
+7. T36, the k a colour artefact alone produces. The table named this check in phase 1 and no code
+   ran it in phase 2. The controls now fit k by D-365's rule on 200 twin flies of the positive
+   control's shape with no holding and a coloured read error, beside 200 holding at 0.229 with a
+   white one.
+8. T26, the positive control. It is read by this protocol's read, both floors and the flight rule
+   from the trials' wing channels, where phase 2 read it as D-365 did. Its dark trials are 15 s,
+   so of the three lags only 10 s is read on it, by the lag rule in the test's section. Twins at
+   its shape, 10 flies with 10 trials of 15 s at the visual-environment instrument, are added
+   (the arms ending _short) so its power under this design is measured beside it.
+9. T31, feasibility at the harsh read. A wedge-read power arm at the visual-environment
+   instrument (power_k229_wedge_ve) is added beside power_k229_wedge.
+
+Unchanged: k 0.229, the wrapped normal score, the sign-flip test and its 0.05, the 6-fly floor,
+D-273's floor rule, the turning correction. No change was made for a threat the batch did not
+raise. The dev checks named above ran at 100 datasets an arm on the twins only, to set the
+switches before the one rerun. Their numbers are derived and the rerun's numbers replace them.
+
 ## The verdict rule (D-372, phase 3)
 
 One round of fixes on twins and read flies only, each written beside the threat it answers, then
@@ -212,7 +319,9 @@ A hit. On the dark trials of the 11 unseen flies, the engine holding the bump at
 with each fly's own sigma and R beat free drift, mean D X, p Y, N of 11 flies scored. The per-fly
 table gives each fly's D. The twins under this design hit at the planted k 0.229 in X% of datasets
 and at half of it in Y%, and every planted false hit stayed under its bar, so a hit is read as
-holding of at least about the size the twins find. The flies' own k, exploratory, has median X.
+holding of at least about the size the twins find. It is read as the bump's changes over 10 to
+30 s being bounded at about the engine's rate, not as a fixed anchor (T10). The flies' own k,
+exploratory, has median X.
 
 A miss. On the dark trials of the 11 unseen flies, the engine holding the bump at k 0.229 per s
 did not beat free drift, mean D X, p Y, N of 11 flies scored. The twins under this design found

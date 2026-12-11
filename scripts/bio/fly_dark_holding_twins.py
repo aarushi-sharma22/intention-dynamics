@@ -35,7 +35,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_dark_holding as dh
 import fly_prediction as fp
 import fly_prediction_twins as tw
-import scout_kim2017_step4 as s4
 
 REPO = fp.REPO
 OUT = dh.OUT
@@ -45,6 +44,8 @@ ODD = (0.108, 826)  # session 20160614c
 LAYOUT: list[list[tuple[float, int]]] = (
     [[(DT, VOL), (DT, VOL)]] * 7 + [[ODD, (DT, VOL)]] + [[(DT, VOL)]] * 3
 )
+CONTROL_LAYOUT: list[list[tuple[float, int]]] = [[(DT, 119)] * 10 for _ in range(10)]
+# the positive control's shape: 10 flies, 10 dark trials of 15 s each (the arms ending _short)
 KAPPA = tw.KAPPA
 ANG = tw.ANG
 K_HELD = dh.K_HELD
@@ -63,6 +64,7 @@ NULL_ARMS: dict[str, dict[str, Any]] = {
     "null_colour_t02": {"colour_v": 100.0, "colour_s": 0.25},
     "null_excursions": {"excursion_rate": 0.2, "excursion_deg": 60.0, "excursion_vol": 4},
     "null_baseline": {"wedges": True, "baseline": 0.3, "baseline_wedge": 0.5},
+    "null_baseline_half": {"wedges": True, "baseline": 0.15, "baseline_wedge": 0.25},
     "null_gains": {"wedges": True, "gain_spread": 0.3},
     "null_floor_state": {"wedges": True, "far_faint_deg": 60.0},
     "null_speed_faint": {"wedges": True, "fast_faint_dps": 60.0},
@@ -98,6 +100,20 @@ NULL_ARMS: dict[str, dict[str, Any]] = {
     "null_ve": {"source": "ve"},
     "null_baseline_ve": {"source": "ve", "wedges": True, "baseline": 0.3, "baseline_wedge": 0.5},
     "null_colour_t05_ve": {"source": "ve", "colour_v": 100.0, "colour_s": 0.5},
+    "null_ve_short": {"source": "ve", "layout": "control"},
+    "null_colour_t05_ve_short": {
+        "source": "ve",
+        "layout": "control",
+        "colour_v": 100.0,
+        "colour_s": 0.5,
+    },
+    "null_two_timescale_ve_short": {
+        "source": "ve",
+        "layout": "control",
+        "fast_v": 100.0,
+        "fast_k": 2.0,
+        "sigma_fixed": 7.5,
+    },
     "null_rest_bouts_ve": {
         "source": "ve",
         "rest": "bouts",
@@ -108,6 +124,17 @@ NULL_ARMS: dict[str, dict[str, Any]] = {
 }
 POWER_ARMS: dict[str, dict[str, Any]] = {
     "power_k229": {"k": K_HELD},
+    "power_k229_wedge_ve": {"source": "ve", "wedges": True, "k": K_HELD},
+    "power_k229_colour": {"k": K_HELD, "colour_v": 100.0, "colour_s": 0.5},
+    "power_k229_colour_ve": {"source": "ve", "k": K_HELD, "colour_v": 100.0, "colour_s": 0.5},
+    "power_k229_ve_short": {"source": "ve", "layout": "control", "k": K_HELD},
+    "power_k229_colour_ve_short": {
+        "source": "ve",
+        "layout": "control",
+        "k": K_HELD,
+        "colour_v": 100.0,
+        "colour_s": 0.5,
+    },
     "power_k115": {"k": K_HELD / 2},
     "power_k050": {"k": 0.05},
     "power_k100": {"k": 0.10},
@@ -218,11 +245,13 @@ def path(  # noqa: PLR0912
     *,
     h: np.ndarray,
     rng: np.random.Generator,
+    rest: np.ndarray | None = None,
 ) -> np.ndarray:
     """The bump's true place over the trial, from 0 at the start, by the arm's rule."""
     k = float(arm.get("k_fly", arm["k"]))
     sigma = float(arm.get("sigma_fixed", f["sigma"])) * float(arm.get("sigma_x", 1.0))
-    rest = rest_state(arm, n, dt, rng)
+    if rest is None:
+        rest = rest_state(arm, n, dt, rng)
     sig = np.where(rest, arm.get("rest_sigma", sigma), sigma)
     if "t_dof" in arm:
         nu = arm["t_dof"]
@@ -349,18 +378,17 @@ def wedge_read(
     if "r_ramp" in arm:
         s = noise * np.sqrt(np.linspace(1.0, arm["r_ramp"], n))
     img = img + s[:, None] * rng.standard_normal(img.shape)
-    floor = s4.floor_of(img, rng)
-    ph, amp = s4.pva(img)
-    return np.where((amp >= floor) & np.isfinite(ph), ph, np.nan)
+    return dh.phase_of(img, f"twin{rng.integers(0, 1 << 30)}")[0]
 
 
 def dataset(
     arm: dict[str, Any], src: list[dict[str, float]], rng: np.random.Generator
 ) -> dict[str, Any]:
     per: dict[str, Any] = {}
-    picks = rng.integers(0, len(src), len(LAYOUT))
-    drifting = set(rng.choice(len(LAYOUT), arm.get("drift_flies", 0), replace=False).tolist())
-    for i, (pick, trials) in enumerate(zip(picks, LAYOUT, strict=True)):
+    layout = CONTROL_LAYOUT if arm.get("layout") == "control" else LAYOUT
+    picks = rng.integers(0, len(src), len(layout))
+    drifting = set(rng.choice(len(layout), arm.get("drift_flies", 0), replace=False).tolist())
+    for i, (pick, trials) in enumerate(zip(picks, layout, strict=True)):
         f = dict(src[pick])
         if "R_fixed" in arm:
             f["R"] = arm["R_fixed"]
@@ -372,13 +400,14 @@ def dataset(
         darks = []
         for dt, n in trials:
             hd = heading(a, n, dt, rng)
-            z = path(a, f, n, dt, h=hd, rng=rng)
+            rest = rest_state(a, n, dt, rng)
+            z = path(a, f, n, dt, h=hd, rng=rng, rest=rest)
             bump = bump_of(a, z, hd)
             if a.get("wedges"):
-                phase = wedge_read(a, bump, f, dt, rest=rest_state(a, n, dt, rng), rng=rng)
+                phase = wedge_read(a, bump, f, dt, rest=rest, rng=rng)
             else:
                 phase = vector_read(a, bump, f, dt, rng)
-            darks.append({"phase": phase, "head": hd, "dt": dt})
+            darks.append({"phase": phase, "head": hd, "dt": dt, "flying": ~rest})
         per[f"fly{i}"] = dh.score_fly(darks, float(np.median([d["dt"] for d in darks])))
     t = dh.test(per)
     return {
@@ -388,6 +417,8 @@ def dataset(
         "unreadable": float(np.median([p["fit"]["unreadable"] for p in per.values()])),
         "sigma_fit": float(np.nanmedian([p["fit"]["sigma"] for p in per.values()])),
         "R_fit": float(np.nanmedian([p["fit"]["R"] for p in per.values()])),
+        "sigma_engine_fit": float(np.nanmedian([p["fit"]["sigma_engine"] for p in per.values()])),
+        "R_engine_fit": float(np.nanmedian([p["fit"]["R_engine"] for p in per.values()])),
     }
 
 
@@ -425,6 +456,8 @@ def summary(name: str, res: list[dict[str, Any]]) -> dict[str, Any]:
         "unreadable_median": float(np.median([r["unreadable"] for r in res])),
         "sigma_fit_median": float(np.nanmedian([r["sigma_fit"] for r in res])),
         "R_fit_median": float(np.nanmedian([r["R_fit"] for r in res])),
+        "sigma_engine_fit_median": float(np.nanmedian([r["sigma_engine_fit"] for r in res])),
+        "R_engine_fit_median": float(np.nanmedian([r["R_engine_fit"] for r in res])),
         "mean_D_median": float(np.median([r["test"]["mean_D"] for r in ran])) if ran else None,
     }
     if name in NULLS:
@@ -456,8 +489,12 @@ def run_arm(name: str, n: int) -> dict[str, Any]:
         | {
             "k_held": K_HELD,
             "source": arm.get("source", "power"),
-            "layout": [[list(t) for t in fly] for fly in LAYOUT],
+            "layout": [
+                [list(t) for t in fly]
+                for fly in (CONTROL_LAYOUT if arm.get("layout") == "control" else LAYOUT)
+            ],
         },
+        "design": dh.design(),
         "null": name in NULLS,
         "summary": summary(name, res),
         "tests": [r["test"] for r in res],

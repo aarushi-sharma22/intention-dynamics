@@ -17,6 +17,7 @@ from typing import Any
 
 import fly_prediction as fp
 import numpy as np
+import scout_kim2017_step4 as s4
 
 REPO = fp.REPO
 OUT = REPO / "reports" / "bio" / "fly_dark_holding"
@@ -27,21 +28,153 @@ Arr = np.ndarray
 # reports/bio/fly_prediction/dark_holding.json.gz, summary.kim2017.k_median 0.2289). A derived
 # number from flies already read, fixed before any of the 11 is opened (D-371).
 K_HELD = 0.229
-TEST_LAGS_S = (2.0, 5.0, 10.0)  # 16, 40 and 79 volumes at 0.126 s a volume
-MIN_BLOCKS = 20
+# The design's switches. Phase 2 ran the draft: the test at lags 2, 5 and 10 s on non-overlapping
+# blocks, no flight rule, the raw read, the line on lags 1 to 8 volumes, a fly scored at 20 blocks
+# in all. Phase 3 set them once, each beside the threat it answers in the protocol's threat table.
+TEST_LAGS_S = (10.0, 20.0, 30.0)  # T33, T10, T32: 2 and 5 s dropped, 20 and 30 s added
+PAIRS = "all"  # T31: every pair at the lag with both ends readable. "blocks": non-overlapping
+MIN_BLOCKS = 20  # T31: pairs at each test lag for a fly to be scored
 MIN_FLIES = 6
 WRAPS = 5
 P_HIT = 0.05
+FLIGHT_RULE = True  # T2: a change admitted only when both ends and half its interior are flying
+FLIGHT_INTERIOR = 0.5
+STATIC_REMOVED = False  # T5, tried and withdrawn: each wedge less its STATIC_PCT percentile
+STATIC_PCT = 10.0
+RAW_FLOOR_SHARE = 0.3  # T5: a volume is unreadable when its raw vector length is under this share
+RAW_FLOOR_PCT = 90.0  # of the trial's RAW_FLOOR_PCT percentile of raw vector length
+FIT_LAGS_S = tuple(1.0 + 0.25 * i for i in range(9))  # T4, T18, T28: the line on lags 1 to 3 s
 
 
-def blocks(read: Arr, lag: int) -> tuple[Arr, Arr]:
-    """Non-overlapping blocks of ``lag`` volumes from the stretch's first volume: each block's
-    wrapped change where both ends are readable, and the block's start index."""
+DESIGN_KEYS = (
+    "K_HELD",
+    "TEST_LAGS_S",
+    "PAIRS",
+    "MIN_BLOCKS",
+    "MIN_FLIES",
+    "FLIGHT_RULE",
+    "FLIGHT_INTERIOR",
+    "STATIC_REMOVED",
+    "STATIC_PCT",
+    "RAW_FLOOR_SHARE",
+    "RAW_FLOOR_PCT",
+    "FIT_LAGS_S",
+)
+
+
+def design() -> dict[str, Any]:
+    """The design's switches as set, written into every record."""
+    g = globals()
+    return {k: list(g[k]) if isinstance(g[k], tuple) else g[k] for k in DESIGN_KEYS}
+
+
+def blocks(read: Arr, lag: int, ok: Arr | None = None) -> tuple[Arr, Arr]:
+    """The changes over ``lag`` volumes: every pair (PAIRS "all") or non-overlapping blocks from
+    the stretch's first volume (PAIRS "blocks"), each where both ends are readable, with its start
+    index. Under the flight rule ``ok`` marks the flying volumes and a change is admitted only
+    when both ends are flying and at least FLIGHT_INTERIOR of its interior is."""
     r = np.asarray(read, dtype=float)
-    starts = np.arange(0, r.size - lag, lag)
+    if r.size <= lag:
+        return np.array([]), np.array([])
+    starts = np.arange(0, r.size - lag) if PAIRS == "all" else np.arange(0, r.size - lag, lag)
     y = np.asarray(fp.wrap(r[starts + lag] - r[starts]))
     m = np.isfinite(y)
+    if FLIGHT_RULE and ok is not None:
+        f = np.asarray(ok, dtype=float)
+        c = np.concatenate([[0.0], np.cumsum(f)])
+        interior = (c[starts + lag] - c[starts + 1]) / max(lag - 1, 1)
+        m = m & (f[starts] > 0) & (f[starts + lag] > 0) & (interior >= FLIGHT_INTERIOR)
     return y[m], starts[m].astype(float)
+
+
+def flying_mask(d: dict[str, Any]) -> Arr | None:
+    """The trial's flying volumes under the flight rule, or None when the rule is off."""
+    if not FLIGHT_RULE:
+        return None
+    if "flying" not in d:
+        raise KeyError("the flight rule needs each trial's flying volumes")
+    return np.asarray(d["flying"], dtype=bool)
+
+
+def masked(d: dict[str, Any]) -> Arr:
+    """The trial's phase with its resting volumes unreadable under the flight rule."""
+    ph = np.asarray(d["phase"], dtype=float)
+    ok = flying_mask(d)
+    return ph if ok is None else np.where(ok, ph, np.nan)
+
+
+def line_fit(reads: list[Arr], dts: list[float]) -> dict[str, Any]:
+    """sigma (degrees a root second) and R (square degrees) by the line of the pooled mean square
+    change against lag in seconds over FIT_LAGS_S, each trial's lag in volumes rounded from its
+    own dt, every pair with both ends readable."""
+    taus, var = [], []
+    for lag_s in FIT_LAGS_S:
+        ys, ts = [], []
+        for r, dt in zip(reads, dts, strict=True):
+            lag = max(1, round(lag_s / dt))
+            y, _ = fp.lag_pairs([np.asarray(r, dtype=float)], lag)
+            ys.append(y)
+            ts.append(np.full(y.size, lag * dt))
+        y = np.concatenate(ys)
+        if y.size < 2:
+            return {"sigma": float("nan"), "R": float("nan"), "variances": var, "lags_s": taus}
+        var.append(float(np.mean(y**2)))
+        taus.append(float(np.mean(np.concatenate(ts))))
+    slope, icpt = np.polyfit(np.asarray(taus), np.asarray(var), 1)
+    return {
+        "sigma": float(math.sqrt(slope)) if slope > 0 else float("nan"),
+        "R": float(max(icpt / 2, 0.0)),
+        "variances": var,
+        "lags_s": taus,
+    }
+
+
+def engine_form_fit(reads: list[Arr], dts: list[float], k: float) -> dict[str, Any]:
+    """sigma and R under the engine's own form at k, on the same lags and pairs as `line_fit`:
+    the pooled mean square change at each lag regressed on the engine's variance per unit sigma
+    squared, averaged over the lag's pairs with their own start times, the intercept 2R."""
+    basis, var = [], []
+    for lag_s in FIT_LAGS_S:
+        ys, bs = [], []
+        for r, dt in zip(reads, dts, strict=True):
+            lag = max(1, round(lag_s / dt))
+            y, t0 = fp.lag_pairs([np.asarray(r, dtype=float)], lag)
+            ys.append(y)
+            bs.append(block_var(k, 1.0, 0.0, lag * dt, t0 * dt))
+        y = np.concatenate(ys)
+        if y.size < 2:
+            return {"sigma": float("nan"), "R": float("nan"), "variances": var, "basis": basis}
+        var.append(float(np.mean(y**2)))
+        basis.append(float(np.mean(np.concatenate(bs))))
+    slope, icpt = np.polyfit(np.asarray(basis), np.asarray(var), 1)
+    return {
+        "sigma": float(math.sqrt(slope)) if slope > 0 else float("nan"),
+        "R": float(max(icpt / 2, 0.0)),
+        "variances": var,
+        "basis": basis,
+    }
+
+
+def phase_of(img: Arr, key: str) -> tuple[Arr, Arr, float]:
+    """The phase of a dark trial's wedge image as the run stage reads it: the raw F of each
+    volume's closing frame, the authors' population vector, the amplitude floor by D-273's rule on
+    the trial's own permuted amplitudes, and under RAW_FLOOR_SHARE a second floor on the raw vector
+    length (each volume less its median over the wedges, summed at the code's angles): a volume is
+    unreadable when that length is under RAW_FLOOR_SHARE of the trial's RAW_FLOOR_PCT percentile,
+    so that a dim volume whose concentration comes from a static pattern across the wedges is not
+    read (T5). STATIC_REMOVED, each wedge less its STATIC_PCT percentile over the trial, was tried
+    and withdrawn: it takes the held bump itself at its home wedges."""
+    x = np.asarray(img, dtype=float)
+    if STATIC_REMOVED:
+        x = x - np.nanpercentile(x, STATIC_PCT, axis=0, keepdims=True)
+    floor = float(s4.floor_of(x, np.random.default_rng(s4.seed(fp.FLOOR_SEED, key))))
+    ph, amp = s4.pva(x)
+    ok = (amp >= floor) & np.isfinite(ph)
+    if RAW_FLOOR_SHARE > 0:
+        xc = x - np.median(x, axis=1, keepdims=True)
+        raw = np.abs((xc * np.exp(1j * s4.ANG)).sum(axis=1))
+        ok &= raw >= RAW_FLOOR_SHARE * np.nanpercentile(raw, RAW_FLOOR_PCT)
+    return np.where(ok, ph, np.nan), amp, floor
 
 
 def block_var(k: float, sigma: float, r: float, tau: Arr | float, t0: Arr) -> Arr:
@@ -66,21 +199,37 @@ def wrapped_log_density(y: Arr, v: Arr) -> Arr:
 
 
 def fit_short(darks: list[dict[str, Any]], dt: float) -> dict[str, Any]:
-    """The fit on short lags only: g by the fly prediction protocol's gain fit, sigma and R by its
-    line on lags 1 to 8 volumes of the corrected read. No k is fitted here (D-371: the engine's k
-    is K_HELD, and each fly's own k is exploratory, fitted beside by `fly_prediction.k_fit`)."""
-    gain = fp.gain_fit([d["phase"] for d in darks], [d["head"] for d in darks])
+    """The fit on short lags only: g by the fly prediction protocol's gain fit, then on lags
+    FIT_LAGS_S of the corrected read, the resting volumes unreadable under the flight rule, each
+    model's own sigma and R under its own form: free drift's by the line (`line_fit`, the keys
+    sigma and R), the engine's by its variance form at K_HELD (`engine_form_fit`, the keys
+    sigma_engine and R_engine). No k is fitted here (D-371: the engine's k is K_HELD, and each
+    fly's own k is exploratory, fitted beside by D-365's rule)."""
+    phases = [masked(d) for d in darks]
+    gain = fp.gain_fit(phases, [d["head"] for d in darks])
     g = gain["g"] if math.isfinite(gain["g"]) else 0.0
-    reads = [fp.corrected(d["phase"], d["head"], g, float(d["head"][0])) for d in darks]
-    line = fp.line_fit(reads, dt)
+    reads = [
+        fp.corrected(ph, d["head"], g, float(d["head"][0]))
+        for ph, d in zip(phases, darks, strict=True)
+    ]
+    dts = [float(d.get("dt", dt)) for d in darks]
+    line = line_fit(reads, dts)
+    eng = engine_form_fit(reads, dts, K_HELD)
     allr = np.concatenate([d["phase"] for d in darks])
     return {
         "g": g,
         "gain_pairs": gain["pairs"],
         "sigma": line["sigma"],
         "R": line["R"],
+        "sigma_engine": eng["sigma"],
+        "R_engine": eng["R"],
         "line_variances": line["variances"],
+        "line_lags_s": line["lags_s"],
+        "engine_basis": eng["basis"],
         "unreadable": float(np.mean(~np.isfinite(allr))),
+        "flying": float(np.mean(np.concatenate([d["flying"] for d in darks])))
+        if FLIGHT_RULE
+        else None,
         "volumes": int(allr.size),
         "dt": dt,
     }
@@ -97,21 +246,27 @@ def score_fly(
     ``head``. The fit on short lags is `fit_short` unless a frozen one is given."""
     if fit is None:
         fit = fit_short(darks, dt)
-    out: dict[str, Any] = {"fit": {k: v for k, v in fit.items() if k != "line_variances"}}
-    ok = all(math.isfinite(fit[x]) for x in ("sigma", "R")) and fit["sigma"] > 0
-    reads = [fp.corrected(d["phase"], d["head"], fit["g"], float(d["head"][0])) for d in darks]
+    skip = ("line_variances", "line_lags_s", "engine_basis")
+    out: dict[str, Any] = {"fit": {k: v for k, v in fit.items() if k not in skip}}
+    pars = ("sigma", "R", "sigma_engine", "R_engine")
+    ok = all(math.isfinite(fit[x]) for x in pars) and fit["sigma"] > 0 and fit["sigma_engine"] > 0
+    reads = [fp.corrected(masked(d), d["head"], fit["g"], float(d["head"][0])) for d in darks]
+    oks = [flying_mask(d) for d in darks]
     le, lf, per_lag = [], [], {}
     dts = [float(d.get("dt", dt)) for d in darks]
     for lag_s in TEST_LAGS_S:
+        key = f"{lag_s:g}"
+        if not any(r.size > round(lag_s / dti) for r, dti in zip(reads, dts, strict=True)):
+            per_lag[key] = {"tau_s": lag_s, "blocks": 0, "not_read": "longer than every trial"}
+            continue
         ys, t0s, taus = [], [], []
-        for r, dti in zip(reads, dts, strict=True):
+        for r, dti, fl in zip(reads, dts, oks, strict=True):
             lag = max(1, round(lag_s / dti))
-            y, t0 = blocks(r, lag)
+            y, t0 = blocks(r, lag, fl)
             ys.append(y)
             t0s.append(t0 * dti)
             taus.append(np.full(y.size, lag * dti))
         y, t0, tau = np.concatenate(ys), np.concatenate(t0s), np.concatenate(taus)
-        key = f"{lag_s:g}"
         per_lag[key] = {
             "tau_s": lag_s,
             "blocks": int(y.size),
@@ -119,7 +274,7 @@ def score_fly(
         }
         if not ok or not y.size:
             continue
-        ve = block_var(k_held, fit["sigma"], fit["R"], tau, t0)
+        ve = block_var(k_held, fit["sigma_engine"], fit["R_engine"], tau, t0)
         vf = block_var(0.0, fit["sigma"], fit["R"], tau, t0)
         per_lag[key] |= {
             "rms_engine": float(np.sqrt(np.mean(ve))),
@@ -128,7 +283,9 @@ def score_fly(
         le.append(wrapped_log_density(y, ve))
         lf.append(wrapped_log_density(y, vf))
     n = sum(v["blocks"] for v in per_lag.values())
-    out |= {"lags": per_lag, "blocks": n, "scored": bool(ok and n >= MIN_BLOCKS)}
+    read = [v for v in per_lag.values() if "not_read" not in v]
+    enough = bool(read) and all(v["blocks"] >= MIN_BLOCKS for v in read)
+    out |= {"lags": per_lag, "blocks": n, "scored": bool(ok and enough)}
     if ok and le:
         e, f = np.concatenate(le), np.concatenate(lf)
         out |= {"engine": float(e.mean()), "free": float(f.mean()), "D": float(e.mean() - f.mean())}
@@ -195,10 +352,10 @@ def shuffled_in_time(
 
 def lag_curve(darks: list[dict[str, Any]], dt: float, lags: int = 24) -> dict[str, Any]:
     """The mean square change of the corrected read at lags 1 to ``lags`` volumes against the
-    line fitted on lags 1 to 8: the fingerprint of a read error that is not white is a curve that
+    line fitted on FIT_LAGS_S: the fingerprint of a read error that is not white is a curve that
     rises over the short lags and flattens below the line by 1 to 3 s."""
     fit = fit_short(darks, dt)
-    reads = [fp.corrected(d["phase"], d["head"], fit["g"], float(d["head"][0])) for d in darks]
+    reads = [fp.corrected(masked(d), d["head"], fit["g"], float(d["head"][0])) for d in darks]
     ms = []
     for lag in range(1, lags + 1):
         y, _ = fp.lag_pairs(reads, lag)
