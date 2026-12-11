@@ -64,13 +64,18 @@ def test_span_drops_a_unit_that_stops_and_trims_no_trial_for_a_steady_one() -> N
     assert ok.all()
 
 
-def test_plain_halves_split_within_side_and_are_seeded() -> None:
+def test_plain_halves_split_within_side_whatever_the_outcome_and_drop_a_bad_delay() -> None:
     s = fake_session()
+    s.trials["outcome"][:4] = "no_response"
+    s.trials["t_delay_start"][5] = s.trials["t_go"][5] - 2.3
+    mask, dropped = mh.plain_mask(s)
+    assert dropped == 1 and mask.sum() == 39
     h = mh.plain_halves(s)
-    assert sorted(h) == list(range(40))
+    assert sorted(h) == [t for t in range(40) if t != 5]
+    assert all(t in h for t in range(4))
     for side in ("left", "right"):
         ids = [t for t in h if s.trials["lick_side_instructed"][t] == side]
-        assert sum(h[t] == "axis" for t in ids) == 10
+        assert abs(sum(h[t] == "axis" for t in ids) - len(ids) / 2) <= 0.5
     assert h == mh.plain_halves(s)
 
 
@@ -87,26 +92,81 @@ def test_ratio_of_means_with_a_joint_bootstrap() -> None:
     assert mixed["sessions"] == 1
 
 
-def test_admission_needs_both_inputs_to_have_moved_the_state() -> None:
+def test_cluster_weights_keep_every_session_of_a_drawn_mouse() -> None:
     rng = np.random.default_rng(0)
-    real = {f"s{k}": 1.0 + 0.1 * k for k in range(8)}
-    sham = {f"s{k}": 0.0 for k in range(8)}
-    good = mh.admission(real, sham, {"interval": [0.5, 1.5]}, rng)
-    assert good["admitted"] and good["denominator_above_0"]
-    dead = mh.admission(real, sham, {"interval": [-0.5, 1.5]}, rng)
-    assert not dead["admitted"]
-    same = mh.admission(real, real, {"interval": [0.5, 1.5]}, rng)
-    assert not same["admitted"]
+    keys = [f"s{k}" for k in range(6)]
+    clusters = {k: f"m{i // 2}" for i, k in enumerate(keys)}
+    w = mh.weights(keys, clusters, rng)
+    assert w.shape == (mh.RESAMPLES, 6)
+    assert np.array_equal(w[:, 0], w[:, 1]) and np.array_equal(w[:, 4], w[:, 5])
+    assert np.allclose(w.sum(axis=1), 6)
+    plain = mh.weights(keys, None, rng)
+    assert np.allclose(plain.sum(axis=1), 6)
+    few = mh.ratio_boot(dict.fromkeys(keys, 1.0), dict.fromkeys(keys, 2.0), rng, clusters)
+    assert "not_measurable" in few and few["mice"] == 3
 
 
-def test_ratio_difference_resamples_each_group() -> None:
+def test_permutation_null_keeps_the_group_sizes_and_centres_on_0() -> None:
+    rng = np.random.default_rng(0)
+    dis = np.full(12, 1.0)
+    plain = np.zeros(30)
+    null = mh.permutation_null(dis, plain, rng)
+    assert len(null) == mh.PERMUTATIONS
+    assert abs(float(np.mean(null))) < 0.15 and max(null) < 1.0
+    floor = mh.null_floor({"a": null, "b": null}, {"a": 2.0, "b": 2.0})
+    assert 0 < floor["floor"] < 0.5 and floor["permutations"] == mh.PERMUTATIONS
+
+
+def test_admission_needs_the_three_conditions() -> None:
+    follow = {"mean": 0.7, "interval": [0.5, 0.9]}
+    den = {"interval": [0.5, 1.5]}
+    pre = {"interval": [-0.2, 0.2]}
+    floor = {"floor": 0.1}
+    good = mh.admission(follow, den, pre, floor)
+    assert good["admitted"]
+    assert not mh.admission(follow, {"interval": [-0.5, 1.5]}, pre, floor)["admitted"]
+    assert not mh.admission(follow, den, {"interval": [0.1, 0.5]}, floor)["admitted"]
+    assert not mh.admission(follow, den, pre, {"floor": 0.8})["admitted"]
+    assert not mh.admission(follow | {"not_measurable": "x"}, den, pre, floor)["admitted"]
+
+
+def test_ratio_difference_and_the_paired_form() -> None:
     rng = np.random.default_rng(0)
     a = ({f"a{k}": 3.0 for k in range(6)}, {f"a{k}": 4.0 for k in range(6)})
     b = ({f"b{k}": 1.0 for k in range(6)}, {f"b{k}": 4.0 for k in range(6)})
     out = mh.ratio_difference(a, b, rng)
     assert abs(out["difference"] - 0.5) < 1e-9 and out["above_0"]
+    keys = [f"s{k}" for k in range(6)]
+    paired = mh.paired_ratio_difference(
+        dict.fromkeys(keys, 3.0), dict.fromkeys(keys, 1.0), dict.fromkeys(keys, 4.0), rng
+    )
+    assert abs(paired["difference"] - 0.5) < 1e-9 and paired["above_0"]
 
 
-def test_design_lists_every_key() -> None:
+def test_plan_reading_needs_errors_sorted_above_one_half() -> None:
+    rng = np.random.default_rng(0)
+    rows = [
+        {
+            "session": f"s{k}",
+            "state": {
+                "plan": {"errors_sorted": 8, "errors": 10, "correct_sorted": 18, "correct": 20}
+            },
+        }
+        for k in range(6)
+    ]
+    out = mh.plan_reading(rows, "state", rng)
+    assert out["reads_plan"] and abs(out["errors_on_lick_side"]["mean"] - 0.8) < 1e-9
+    for r in rows:
+        r["state"]["plan"]["errors_sorted"] = 5
+    assert not mh.plan_reading(rows, "state", rng)["reads_plan"]
+
+
+def test_override_changes_a_design_constant_and_the_design_shows_it() -> None:
+    before = mh.SD_FLOOR_HZ
+    try:
+        changed = mh.override(["SD_FLOOR_HZ=0.5"])
+        assert changed == {"SD_FLOOR_HZ": 0.5} and mh.design()["SD_FLOOR_HZ"] == 0.5
+    finally:
+        mh.SD_FLOOR_HZ = before
     d = mh.design()
-    assert set(d) == set(mh.DESIGN_KEYS) and d["MIN_UNITS"] == 5 and d["READ_TO_S"] == 0.8
+    assert set(d) == set(mh.DESIGN_KEYS) and d["MIN_UNITS"] == 5 and d["TEST_ONSET"] == "late"
