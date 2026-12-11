@@ -170,22 +170,54 @@ degrees, a band of 22° to 62°.
 
 ## The threat table
 
-Filled by the three reviewers of D-381, merged with D-377's ten seed threats. Each threat names
-its check: a planted twin, a control on the read data, or an argument from documents with the
-source named.
+Merged from D-377's ten seed threats and the three fresh reviewers' audits of D-381
+(`reports/bio/fly_hold_drive/threat_audit/statistics.md`, S1 to S25,
+`instrument_and_imaging.md`, I1 to I22, and `behaviour_and_layout.md`, B1 to B20). Each row
+names its check: a planted twin (`scripts/bio/fly_hold_drive_twins.py`, 1,000 datasets an arm,
+D-298 and D-300 for the nulls, 80% for the power arms), a control on the read data
+(`scripts/bio/fly_hold_drive_controls.py`), or an argument from documents with the source named.
+The result column is filled from the batch, before the one round of fixes, and the fix column
+after it.
 
-| id | threat | check | result |
-|---|---|---|---|
-| T1 | the follow share is a ratio of two noisy changes, small denominators inflate it | | |
-| T2 | the conflicting input is weaker or stronger than the original input | | |
-| T3 | the reading axis was chosen on the same trials | | |
-| T4 | the bump follows the scene with a lag, a read taken too early understates following, and light-evoked fluorescence and its decay can pass for a moved bump | | |
-| T5 | silencing spreads beyond the target or is repaired from another store | | |
-| T6 | behaviour sits at ceiling or at chance, squeezing the drive share | | |
-| T7 | states were picked after seeing which ones fit | | |
-| T8 | the law holds trivially when behaviour itself is hard to move | | |
-| T9 | a state that lasts without being used would hold and not drive | | |
-| T10 | numbers read off published figures carry digitising error and unknown exclusions | | |
+| id | threat | from | check | result before the fixes | fix |
+|---|---|---|---|---|---|
+| T1 | the follow share and the heading share are ratios of noisy changes, small denominators and 2-frame windows inflate them (seed 1) | S14, S22, I6 | control: MIN_FRAMES at 2, 3, 4 with the per-fly spread. The drive read as a ratio of sums and as the share of lights whose heading landed within the band of the site, each with its sham, beside the mean of ratios. R by amplitude quartile. Took counts with the band capped at 45°. twin_drive_power | | |
+| T2 | the conflicting input is weaker or stronger than the original, and for the goal no original input of matched strength exists (seed 2) | S1, S2, I19, B17, B18 | control: both denominators for both states in one table, GAIN_MIN scanned 0.05 to 0.5, the gain at lags 0.6, 1, 1.4, 2 and 3 s. twin_idle. Document: D-275's date against the protocol's | | |
+| T3 | the halves are the two light sites, so every fitted quantity comes from site A and every drive number from site B (seed 3) | S seed 3, B5, I13 | control: each half's site composition, the drive numbers with the halves swapped and split by light pairs, the decay curve per site. Document: the floor and F0 are computed on the whole recording | | |
+| T4 | the bump follows with a lag, a read taken too early understates following, light fluorescence and its decay pass for a moved bump (seed 4) | S16, I2, I8, I15, I17, B11 | control: the excess curve on the 85 control lights, the first-frame amplitude ratio on all landings and on the readable ones, the EPG curve's slope over its last three bins. twin_settle_lag, twin_return_fast, twin_light_only | | |
+| T5 | the light writes a wide bump across 4 to 7 columns, and a repaired push cannot be told from a wall (seed 5) | S20, I4, B10 | twin_wide_bump. control: the natural bump's width in unlit FC2 flies. Document: the lower bound | | |
+| T6 | behaviour at ceiling or chance, with spontaneous goal changes at the rate of the lights (seed 6) | S24, S13, B6 | control: the heading's 25 s change on unlit recordings at random onsets. twin_drive_power with and without goal changes | | |
+| T7 | states and design parameters picked after the result was known (seed 7) | S21, B seed 7 | document: D-266, D-267, D-275, D-282 and D-287 all precede D-374. The status line says the fly is a rehearsal of the recipe | | |
+| T8 | the law holds trivially: the goal is by definition the state that ignores the bar, the compass by anatomy the one that follows it (seed 8) | S1, S3, S5, B18 | twin_idle, the admission test of T11, the bar-as-state control of T13 | | |
+| T9 | a state that lasts without being used would hold and not drive, and this deposit cannot show one (seed 9) | S4, S20, B3, I18, I21 | control: a readable random axis with its floor from a second column order, the follow share in and out of menotaxis bouts, histograms of inter-light phases in CsChrimson against control flies | | |
+| T10 | numbers from published figures (seed 10) | B13 | document: the 166° is the goal's label, not a number in the test. The per-fly heading share is listed | | |
+| T11 | no admission test: the goal's hold share cannot be told from the hold share of a state nothing moved | S3 | control: per fly the real follow less the sham follow, bootstrap over flies, a state admitted only when that interval lies above 0, for every state. twin_nothing_moves, a null | | |
+| T12 | the negative controls cannot fail: the random axis is unreadable by construction and the shuffled labels hold by construction | S4, I18, B15 | control: the readable random axis of T9, and a random site per light for the drive read | | |
+| T13 | the positive control is the law's own prediction | S5 | control: the bar position read as a state through the hold pipeline (its follow must be 1), the heading read as the state through the drive pipeline (its share must be 1). twin_full_follow | | |
+| T14 | the ordering rests on a 0.02 gap between two bootstrap intervals, with no ordering rule written and likely under 80% power | S6, S7, S8, S9 | control: 10,000 resamples at 20 seeds, the difference interval over flies, readable jumps per fly and the numbers with flies under 4 jumps dropped. twin_order, power and null arms at 9 and 15, 15 and 15, 30 and 30 flies | | |
+| T15 | the estimator is fragile, mean of fly means against the median and the fit against the measure half | S10 | control: four estimators on each half with the ordering under each | | |
+| T16 | EPG is read on the population vector, not the Fourier phase D-267 made primary, and the wedge interleave is the scout's own | S11, I1, I10, B4 | control: the EPG rows on the Fourier phase beside the vector, the circular correlation of the two reads per recording | | |
+| T17 | readability selects jumps and landings by the state's amplitude, against movement and against a took landing | S12, I4, I5, B19 | control: the follow by pre-jump amplitude tercile and by readable frame count, the exclusion counts by reason. twin_faint_when_moving, a null. twin_amp_range | | |
+| T18 | the chance rescaling is unstable, carries no uncertainty, and lets a negative chance inflate the number | S13 | control: a joint bootstrap over flies for the numerator and the chance, chance clipped at 0, not measurable above 0.8 | | |
+| T19 | the took count is 0 by readability, and the took rule was never shown to detect a push that took | S15, I16 | twin_took_power, power at 80% for at least 10 took lights | | |
+| T20 | the light sham sits in the previous light's return period at the other site, the jump sham is one fixed shift | S17, S25, B7 | control: chance at sham placements 35, 45 and 55 s and in the 62 s before the first light, the heading's relaxation after each light, the jump sham at ten shifts. twin_relax, a null for chance | | |
+| T21 | the took subset and the chance subset are selected by different rules | S18 | control: chance on sham windows that pass the landing's readability rule | | |
+| T22 | the hold share can exceed 1 and then sits highest | S19 | document: hold clipped to [0, 1] on the plot, the raw follow reported, a state placed only when admitted under T11 | | |
+| T23 | the drive axis has one point, a lower bound, read under the replacing input | S20, B9 | document: the law section states that the fly tests the ordering on hold alone and that the under-light number is the drive of clamped activity, never the law's drive share | | |
+| T24 | the two states sit in different flies, lines and preparations, with two indicators pooled | S23, I9, B16 | control: the FC2 hold by indicator group, the consistency table | | |
+| T25 | bleaching of the lit columns pushes the landing off the site | I3, B11 | control: the tdTomato channel in the lit columns before against after each light by light index. twin_bleach | | |
+| T26 | the floor in stimulated recordings is raised by the after-light frames | I14 | control: the floor recomputed on frames at least 10 s after each light, the readable and landing counts again | | |
+| T27 | a bright column pins a weak bump | I11 | control: the histogram of readable FC2 phases per recording, the tdTomato vector's follow share. twin_pinned | | |
+| T28 | the fly's own turning in the open loop moves the compass | I7, B1 | control: the yaw over the read window against the EPG displacement, the follow on jumps with yaw under 15°. twin_turning | | |
+| T29 | jumps that put the bar behind the fly | I20, B2 | control: the follow by the authors' bar-in-front class | | |
+| T30 | brain motion locked to the jump | I12 | control: the tdTomato vector's follow share on the same jumps | | |
+| T31 | the imaging laser drives the middle columns in CsChrimson flies between lights | I21 | control: the histogram of T9 and the per-column mean dF/F0 between lights in both lines | | |
+| T32 | the goal changes inside the 20 s pre-light window | B6, S24 | control: the circular spread of the pre-light phases, the share of lights whose first and last 5 s differ by over 41°, the numbers with a 5 s pre window. twin_goal_step | | |
+| T33 | regression to the mean under the classing | B8 | control: the classed against unclassed sham heading share. twin_random_walk | | |
+| T34 | the phase-to-bar offset is not a constant for FC2 | B12 | control: the offset's frame count and spread per recording, the between-site form with A against B sham windows | | |
+| T35 | walking selection under the light | B14 | control: the walking share under the light against the sham window in both lines, the heading share by walking tercile | | |
+| T36 | the response changes with the light index | B20 | control: the heading share by light index on both halves | | |
+| T37 | the under-light frames' provenance and the frame time convention are unknown | I15, I22 | document: the code record's reader, held as text and never run | | |
 
 ## The verdict rule (D-377)
 
