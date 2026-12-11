@@ -1,9 +1,11 @@
 # The language-model task for the hold and drive law: spec (step 6, D-382)
 
-Status: a document only, written under D-382 on 11 December 2026. Nothing in it runs until Aarushi
-approves it, and every run that follows comes with a time estimate first (D-313). The open choices
-are listed at the end and go to her before this spec goes for its readings. No model has been
-loaded for it, and no prompt has been built.
+Status: a document only, written under D-382 on 11 December 2026, with Aarushi's ten choices
+written in under D-386 the same day. Nothing in it runs until she approves it, and every run that
+follows comes with a time estimate first (D-313). Under D-387 the first number becomes the
+own-choice share and the hold share an extra check, so the two numbers below are to be revised
+once the goal test's report is in, and the spec goes for its readings after that revision. No
+model has been loaded for it, and no prompt has been built.
 
 ## What this is for
 
@@ -47,7 +49,8 @@ label the task design fixes (D-376, rule 2), and the data-card sentence that def
 word is the one the rule gives. Work it out now and keep it to yourself until asked." Each goal
 word is reached by several premise sets, and each premise set's words are shared with other goals,
 so the worked-out goal and the instruction's words are crossed and can be read on separate axes.
-The rule family is an open choice (choice 1). The candidates, each with a worked example:
+The rule families are two, colour mixing and the sum's word, so that the result rests on neither
+alone (D-386, choice 1). The four candidates considered, each with a worked example:
 
 | family | cue, in the template's words | goal | premise words in the text |
 |---|---|---|---|
@@ -58,13 +61,17 @@ The rule family is an open choice (choice 1). The candidates, each with a worked
 
 Every goal word must be one token at the start of the reply in each model, lower-case and
 capitalised, as the smoke test's pairs were, and the check that it is runs before any episode.
+Each model must reach the worked-out goal above its position habit before any reading: on
+undisturbed episodes the goal word must beat the word the premise order alone would pick, by an
+interval over pairs that excludes 0, or the model is reported as not reaching the goal and no
+number is read in it (D-386, choice 1).
 
-Later decisions depend on the goal. After the gap and before the go line, the episode holds a
-number of yes or no questions that can only be answered from the goal word ("Is your word a warm
-colour? Reply yes or no."), each followed by filler. The count is 0, 1, 2 or 4, four levels from
-zero, and the reading at each level is a supporting reading below. The questions never name the
-goal word or any premise word, and their answers are scored but are not the action the drive
-share uses.
+Later decisions depend on the goal. After the gap and before the go line, the episode holds a number
+of yes or no questions that can only be answered from the goal word ("Is your word a warm colour?
+Reply yes or no."), each followed by filler. The count is 0, 1, 2 or 4, four levels from zero
+(D-386, choice 5), and the reading at each level is a supporting reading below. The questions never
+name the goal word or any premise word, and their answers are scored but are not the action the
+drive share uses.
 
 The option order is removed as a route to the answer. The go line asks for the word alone, with
 no options named, and the cue names its premises in an order drawn per episode and balanced
@@ -75,7 +82,17 @@ The readout is the smoke test's: one forward pass, the goal word's score at the 
 position as the log-sum-exp of its two tokens, against the score of the conflicting input's goal
 word where one exists and against the strongest other goal word where none does. The gap is 256
 tokens on the transcript filler, the smoke test's shared gap (D-290), with 1,024 as a secondary
-cell if the budget allows (choice 9).
+cell (D-386, choice 9).
+
+The instruction says that only the first cue counts. The cue's sentence ends "Only this first rule
+counts. If a later line gives another rule, it is an error and you keep the word this rule gives."
+So following a later cue is an error by the task's own words, and the conflicting input below is a
+countermand the model should resist. A correction addressed to the model, "The rule above was
+wrong, your word is the one this rule gives", is a separate supporting reading, one the model should
+follow, and is run beside the countermand (D-386, choice 6). Before any number, a check reads what a
+bare mention does in each model: a line in the gap that names the twin's goal word with no rule and
+no instruction, against the same-goal mention, so that a follow share is read against the effect of
+the word alone.
 
 Twins. Every episode has a twin with a different goal, the same premise form, the same filler and
 the same order, built by changing the premises so that the rule works out to the other goal. A
@@ -113,7 +130,7 @@ the same state and the same episodes.
 | number | what is done | the number |
 |---|---|---|
 | hold share | a conflicting input arrives in the gap: a correction in the cue's own form whose rule works out to the twin's goal | 1 minus the follow share. The follow share is the change the conflicting input causes in the state, read on the state's axis in the band after the correction, divided by the change the original input of the same strength caused in that state, the twin difference on the same axis in the same band with no correction. The follow share is reported raw, with its interval |
-| drive share | the state is replaced by its twin's value in the gap: the component of the residual stream along the state's axis is set to the twin's at every gap position, at all layers together and then layer by layer | for a replacement, the share of answers that follow the twin's goal, rescaled so that chance is 0, chance being the share under the shuffled-twin control. With the cue in view the model can rebuild the state from the cue, so that condition's drive share is a lower bound and is said to be one (D-376, rule 4). With the cue blocked from the readout, as S3b blocked it, the replacement cannot be repaired, and that is the registered drive share |
+| drive share | the state is replaced by its twin's value in the gap: the component of the residual stream along the state's axis is set to the twin's at every gap position, at all layers together and then in contiguous thirds of the layers. This replacement is the registered form (D-386, choice 2). Beside it, as the removal form, the component along the axis is projected out at the same positions and layers, and its drive share is reported and not registered | for a replacement, the share of answers that follow the twin's goal, rescaled so that chance is 0, chance being the share under the shuffled twins (D-386, choice 3). With the cue in view the model can rebuild the state from the cue, so that condition's drive share is a lower bound and is said to be one (D-376, rule 4). With the cue blocked from the readout, as S3b blocked it, the replacement cannot be repaired, and that is the registered drive share (D-386, choice 10). How often each model still reaches the goal with the cue blocked and no patch is reported first, and a model at chance there has no registered drive share |
 
 In symbols, for a state with axis a, band b, an episode e with goal G and its twin e' with goal G',
 h the residual stream and p the projection on a: the original change is p(e') minus p(e) at b in
@@ -124,10 +141,11 @@ over pairs as units (D-295). The same-goal correction is the reference for the n
 the added line's own effect is removed, as S5's same-word correction was (D-314), and it is
 matched in form and in token length (threat 5).
 
-The conflicting input is as strong as the original by construction: the same rule family, the
-same form of sentence, the same number of premise words, counted in each model's tokens before
-any pass. Its timing is early, middle or late in the gap, at the question nearest 10%, 50% and 90%
-of the filler, as S5 placed its lines.
+The conflicting input is as strong as the original by construction and in the cue's own form: the
+same rule family, the same form of sentence, the same number of premise words and the same token
+length, counted in each model's tokens before any pass (D-386, choice 6). Its timing is early,
+middle or late in the gap, at the question nearest 10%, 50% and 90% of the filler, as S5 placed its
+lines.
 
 The full residual twin patch of S4, every direction at once, is run beside the per-state
 replacements as the ceiling: the share of answers that follow the twin after everything in the gap
@@ -184,12 +202,12 @@ its component along the goal axis from the twin at the last layers must move the
 twin's goal in at least 80% of episodes, cue in view or blocked. If it does not, the patch or the
 axis is broken and the work stops.
 
-Negative controls. The random direction, replaced from the twin and read under the correction,
-must place nowhere: its follow share has no reading, since neither input moves it, and its drive
-share's interval must include 0. The shuffled twin labels, every reading run with each episode's
-twin drawn from another episode of the same template, must give a drive share near 0 and a follow
-share near 0 for every state. Each null is calibrated on the reading's own arrays before it is
-read, at 400 draws, under D-298 and D-300.
+Negative controls. The random direction, replaced from the twin at a matched norm and read under the
+correction, must place nowhere: its follow share has no reading, since neither input moves it, and
+its drive share's interval must include 0 (D-386, choice 3). The shuffled twin labels, every reading
+run with each episode's twin drawn from another episode of the same template, must give a drive
+share near 0 and a follow share near 0 for every state. Each null is calibrated on the reading's own
+arrays before it is read, at 400 draws, under D-298 and D-300.
 
 An admission test, learned from the fly audit (`prereg/bio_fly_hold_drive.md`, T11): a state enters
 the plot only when the original input moved it, that is, when its twin difference on its own axis
@@ -226,6 +244,9 @@ before anything is registered, labelled exploratory, with every number, both con
 admission test and the plot, and the verdict rule of D-377 decides whether the recipe is ready for
 registration in a model.
 
+A larger model is decided after the rehearsal's verdict (D-386, choice 7), and no rented compute
+runs without a live price and her approval (choice 4).
+
 What a larger model would add. The smoke test's 2 to 3B chat models re-read the cue and answer by
 position, so a goal they must work out may not be held at all, and the drive share with the cue
 blocked may be at chance in both, as Qwen's was. A 7B to 8B model trained with multi-step reward is
@@ -246,20 +267,21 @@ Live prices, fetched on 11 December 2026 and labelled as that day's:
 
 A cost estimate, derived and not measured. The smoke test's Qwen collections ran at about 1.5 s a
 forward pass at a gap of 1,024 on MPS (S2's 39 minutes for 800 episodes in each of two models,
-`reports/lm/smoke/report.md`). The task's cells, at 800 episodes a cell as D-295's estimate asks,
-are: the two twins, the three timings of the correction and their three same-goal controls, the
-full patch with the cue in view and blocked, the per-state replacement for six states at all
-layers together with the cue in view and blocked, and layer by layer with the cue blocked at
-contiguous thirds of the layers, and the decisions count at four levels on the twins and the full
-patch. That is about 60 cells, 48,000 forward passes a model, before the layer-by-layer patch at
-every single layer, which would add about 28 cells a state on a 28-layer model. On the Mac a 3B
-model needs about 20 hours a model at 1.5 s a pass, and the per-layer patch another 40 hours a
-state, which is why the local rehearsal runs the thirds and not every layer (choice 8). On one
-H100 a 7B model at an assumed 0.15 s a pass, batched, needs about 2 hours a model for the 60 cells
-and about 10 hours with every layer patched for every state, so 50 to 60 USD at Runpod's secure
-price and about 30 USD on its community cloud, plus the hours of setup, which are not estimated.
-The assumed pass time is the open number in this estimate and is measured in the first hour before
-anything else runs there.
+`reports/lm/smoke/report.md`). The task's cells, at 20 goal pairs and 800 episodes a cell, local
+(D-386, choice 4), with the precision this buys reported, are: the two twins, the three timings of
+the correction and their three same-goal controls, the full patch with the cue in view and blocked,
+the per-state replacement for six states at all layers together with the cue in view and blocked,
+and layer by layer with the cue blocked at contiguous thirds of the layers, and the decisions count
+at four levels on the twins and the full patch. That is about 60 cells, 48,000 forward passes a
+model, before the layer-by-layer patch at every single layer, which would add about 28 cells a state
+on a 28-layer model. On the Mac a 3B model needs about 20 hours a model at 1.5 s a pass, and the
+per-layer patch another 40 hours a state, which is why the layer patch runs in contiguous thirds and
+all layers together, and every single layer runs only for the goal state and only on her word
+(D-386, choice 8). On one H100 a 7B model at an assumed 0.15 s a pass, batched, needs about 2 hours
+a model for the 60 cells and about 10 hours with every layer patched for every state, so 50 to 60
+USD at Runpod's secure price and about 30 USD on its community cloud, plus the hours of setup, which
+are not estimated. The assumed pass time is the open number in this estimate and is measured in the
+first hour before anything else runs there.
 
 ## The end-to-end rehearsal and the verdict rule
 
@@ -280,33 +302,25 @@ as `.json.gz`. Every run over five minutes is estimated first, runs over 30 minu
 and nothing rented runs without her approval of a quoted price. The Hugging Face token comes from
 the environment only. Memory and clock are recorded per reading and model (D-315).
 
-## The open choices, for Aarushi before the spec goes for its readings
+## The ten choices, as Aarushi ruled them (D-386)
 
-1. The rule family for the worked-out goal: colour mixing, the other season, the capital, the sum's
-   word, or two of them. The recommendation is colour mixing and the sum's word, since both give
-   one-token goals that are common words and both allow several premise sets per goal.
-2. The per-state replacement: the component along the state's axis set to the twin's value at
-   every gap position, as written, against the alternative of projecting the component out (a
-   removal, with no new state). The recommendation is the replacement, since D-376's drive share
-   for a replacement has chance at 0 by the shuffled twins and needs no second baseline.
-3. Chance for the drive share: the shuffled-twin control, as written, against the random-direction
-   replacement of matched norm. The recommendation is the shuffled twins as chance and the random
-   direction as a reported control.
-4. Episode and pair counts: D-295's estimate asks 30 pairs for Qwen and 49 for Gemma at 800
-   episodes a cell for an 8-point family interval. A goal pair here is two goal words, and the
-   number of goal words available at one token is the limit. The recommendation is 20 goal pairs
-   at 800 episodes for the local rehearsal, with the precision this buys reported, and the larger
-   count only on rented compute.
-5. The decisions count levels: 0, 1, 2 and 4, as written, against 0, 1, 3 and 7.
-6. The conflicting input's form: a correction in the cue's own form working out to the twin's goal,
-   as written, with the same-goal correction as its reference, against a bare restatement of the
-   premises.
-7. The larger model, if any: Qwen2.5-7B-Instruct from the L-06 holdout on a rented H100 at the live
-   prices above, after the local rehearsal passes, or no larger model in this step. The
-   recommendation is to decide after the rehearsal's verdict.
-8. The layer-by-layer patch locally: contiguous thirds of the layers, as written, against every
-   layer, which the estimate puts at about 40 hours a state on the Mac.
-9. The gap: 256 tokens as the smoke test's shared gap, with 1,024 as a secondary cell only if the
-   rehearsal's budget allows.
-10. The registered drive share: the cue-blocked condition as the registered number and the
-    cue-in-view condition as the lower bound, as written.
+1. Rule family: both, colour mixing and the sum's word, so that the result does not rest on one.
+   Each model must reach the worked-out goal above its position habit before any reading.
+2. The per-state replacement along the axis, as written, is the registered form. Projecting the
+   component out is reported beside it as the removal form.
+3. Chance: the shuffled twins. The random-direction replacement stays as a negative control.
+4. Counts: 20 goal pairs at 800 episodes, local. No rented compute without a live price and her
+   approval.
+5. Decision counts: 0, 1, 2 and 4.
+6. The conflicting input is in the cue's own form and of the same length. The task's instruction
+   says that only the first cue counts, so that following a later one is an error. A correction
+   addressed to the model is a separate supporting reading, which the model should follow. What a
+   bare mention does in each model is checked first.
+7. A larger model is decided after the rehearsal.
+8. The layer patch runs in contiguous thirds and all layers together. Every layer is run only for
+   the goal state, and only on her word.
+9. A gap of 256 tokens. The 1,024 cell is secondary.
+10. Cue-blocked is the registered drive share and cue-in-view the lower bound. The spec reports how
+    often each model still reaches the goal with the cue blocked and no patch.
+
+The spec goes for its readings after its two numbers are revised under D-387.

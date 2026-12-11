@@ -277,10 +277,10 @@ would in any case have reproduced the anatomy and the paper.
 ## What this pairs with
 
 The mouse has no drive share on these states, nothing being removed in this deposit. The report
-pairs this hold share with Part 1b's drive share only as a described cross-dataset synthesis,
-never a test, and says plainly how the two tasks differ. The within-species alternative, an ALM
-drive share from the silencing datasets the inventory lists, has not been computed under the
-recipe and shares no session, mouse or task with this one.
+pairs this hold share with the mouse drive share of `prereg/bio_mouse_drive.md` (D-385), read on
+ALM in Inagaki 2019 and DANDI 000363, only as a described cross-dataset synthesis, never a test,
+and says plainly how the tasks differ. Under D-387 this hold share stands as a finding and becomes
+an extra check beside the own-choice share.
 
 ## The order
 

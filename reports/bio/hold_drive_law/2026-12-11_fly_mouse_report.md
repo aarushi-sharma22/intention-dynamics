@@ -1,6 +1,6 @@
 # The hold and drive law on read data: the fly and the mouse
 
-Written 11 December 2026 under D-374 to D-384. This report is meant to be read on its own,
+Written 11 December 2026 under D-374 to D-387. This report is meant to be read on its own,
 without the repository. Every number in it is reproduced by the scripts named at the end.
 
 ## 1. The law and its two numbers
@@ -29,7 +29,7 @@ A recipe is ready only when every threat the audit raised is checked or excluded
 behave, and the intervals order the states. A system that fails this is reported as not
 measurable, with the reason.
 
-## 2. The fly (Part 1b)
+## 2. The fly (D-381)
 
 ### 2.1 The data and the states
 
@@ -238,7 +238,34 @@ halving. The hold share is not measurable in the mouse by this recipe at this si
 reason that the intervals over 5 to 6 mice are wider than any difference the states show. The
 threat table is the finding.
 
-## 4. How the two tasks differ
+## 4. The mouse drive share (Part 1b), exploratory
+
+Under D-385 the mouse's drive share is read from behaviour alone, on silenced outcomes already read
+through the lock: the fall in goal-matching licks under silencing in the delay, as a share of how
+far control performance stood above chance, correct over correct and incorrect, chance 0.5. Both
+ALM silenced gives the drive share and one ALM a lower bound. Nothing in the reserve was opened.
+
+Late in the delay, DANDI 000363, the 46 sessions of 15 mice whose late-light score half D-264 read
+once, counts taken from that record: control 0.820 correct, both ALM silenced 0.723, drive share
+0.303 (0.168 to 0.444 over sessions, 0.189 to 0.458 over mice). Left ALM alone 0.197 (0.083 to
+0.329) and right ALM alone 0.140 (0.031 to 0.255), both lower bounds.
+
+Early in the delay, Inagaki 2019, the 503 score-half trials of 19 sessions and 7 mice that D-131
+read, read a second time through the lock's scoring path for their correctness, disclosed in
+`prereg/bio_mouse_drive.md`: control 0.788, both ALM at 0.3 mW 0.702, drive share 0.299 (0.182 to
+0.413), at 0.2 mW 0.196 (-0.043 to 0.504), pooled 0.264 (0.168 to 0.387). The cost falls on
+left-instructed trials, 0.543 (0.230 to 0.867), and not on right-instructed ones, -0.037 (-0.264
+to 0.205). Early less late across the two deposits is -0.039 (-0.215 to 0.141), described and not
+a test.
+
+So removing both ALM during the wait costs about three tenths of the mouse's margin over chance,
+early in one task and late in another, with intervals that exclude 0. Chen 2021's and Li 2016's
+silenced outcomes are closed and give no number. The registered test on the reserve is drafted with
+its twin power check in `prereg/bio_mouse_drive.md`: the 000363 bilateral cells can find a drive
+share of 0.2 or more and tell early from late by 0.3, the Inagaki reserve finds 0.3 and nothing
+smaller.
+
+## 5. How the two tasks differ
 
 The fly's conflicting input is a change in the world the animal sees and keeps seeing. The bar
 jumps and stays jumped, the compass must decide whether to follow it, and the fly can act
@@ -256,23 +283,22 @@ anatomy predicts, and no drive share. The mouse gives a hold share that the anat
 predict and the data do not show at this size, and no drive share in this deposit, because
 nothing is removed in it.
 
-## 5. The described cross-dataset synthesis
+## 6. The described cross-dataset synthesis
 
 Under D-383 the mouse's hold share may be set beside a drive share only as a described synthesis,
 never as a test.
 
-The fly's drive share is not measurable (section 2.3), so there is nothing to set the mouse's
-hold share beside from Part 1b. Within the mouse, the inventory (phase 1) lists ALM drive shares
-as computable from other deposits with bilateral ALM photoinhibition: Inagaki 2019 and Chen 2021
-in the early delay, DANDI 000363 early and late, with the unilateral conditions as lower bounds.
-None of these has been computed under the recipe, and none shares a session, a mouse or a task
-with Finkelstein 2021. A synthesis would say: in the mouse's ALM the choice signal follows a
-same-strength distractor almost fully, early and late, while in other mice on a related task
-ALM's bilateral removal costs a share of the goal-matching licks that has not yet been read. That
-sentence would pair a hold share read on one set of mice with a drive share read on another, and
-could not test the law, since the law asks whether one state both holds and drives.
+The pairing is now within the mouse. In Finkelstein's task the ALM choice signal follows a
+same-strength distractor almost fully, early and late, so its hold share is near 0 with intervals
+too wide to order it against vS1 (section 3). In Inagaki's and 000363's tasks, removing both ALM in
+the delay costs about three tenths of the margin over chance, early and late (section 4). Read as
+one sentence: the mouse's ALM drives the lick and does not hold against a second copy of the
+instruction. The sentence pairs a hold share from 9 mice in one task with a drive share from 7 and
+15 mice in two others, none sharing a session, mouse or task, so it describes and cannot test the
+law. Under D-387 the hold share is no longer the first number, and the pairing that phase 3 will
+make is the own-choice share with the drive share on the same ALM recordings.
 
-## 6. Two open monkey datasets (Part 1d), documents and metadata only
+## 7. Two open monkey datasets (Part 1d), documents and metadata only
 
 Nothing was downloaded. The full note is in the repository.
 
@@ -290,17 +316,22 @@ direct on the recorded neurons and D-378 does not admit it as a conflicting inpu
 is removed, so neither number can be read. The archive also exceeds the project's 5 GB limit
 without approval.
 
-## 7. What was not done
+## 8. What was not done
 
-The fly's 11 reserved flies and the mouse's score half stay unopened. The mouse numbers come
-from the fit half and are exploratory. No figure is committed until Aarushi has seen it. The
-language model task (Part 2) is a specification only, with ten open choices for her.
+The fly's 11 reserved flies and the unseen-trials reserve stay unopened. The mouse hold numbers
+come from the fit half, the mouse drive numbers from silenced trials read once before, and both are
+exploratory. No figure is committed until Aarushi has seen it. The language model task (Part 2) is
+a specification only, with her ten choices written in and its two numbers to be revised under
+D-387 before it goes for its readings. The goal test's phase 1 inventory is at
+`reports/bio/hold_drive_law/phase1_v2.md`.
 
-## 8. Where the numbers come from
+## 9. Where the numbers come from
 
 Fly protocol `prereg/bio_fly_hold_drive.md`, numbers `scripts/bio/fly_hold_drive.py`, twins
 `scripts/bio/fly_hold_drive_twins.py`, controls `scripts/bio/fly_hold_drive_controls.py`,
 records under `reports/bio/fly_hold_drive/`. Mouse protocol `prereg/bio_mouse_hold.md`, numbers
 `scripts/bio/mouse_hold.py`, twins `scripts/bio/mouse_hold_twins.py`, records under
-`reports/bio/mouse_hold/`. Monkey note `reports/bio/hold_drive_law/monkey_open_datasets.md`.
-Decisions D-374 to D-384 in `docs/decisions.md`.
+`reports/bio/mouse_hold/`. Mouse drive share `prereg/bio_mouse_drive.md`, numbers
+`scripts/bio/mouse_drive.py`, twins `scripts/bio/mouse_drive_twins.py`, records under
+`reports/bio/mouse_drive/`. Monkey note `reports/bio/hold_drive_law/monkey_open_datasets.md`.
+Decisions D-374 to D-387 in `docs/decisions.md`.

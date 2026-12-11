@@ -1,0 +1,118 @@
+"""The mouse drive share from behaviour, Part 1b (D-385): its arithmetic, its resampling and
+its refusal to decode when a declared list differs from D-131's record. No data file is read."""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts" / "bio"
+sys.path.insert(0, str(SCRIPTS))
+spec = importlib.util.spec_from_file_location("mouse_drive", SCRIPTS / "mouse_drive.py")
+assert spec is not None and spec.loader is not None
+md = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(md)
+
+
+def counts(correct: int, incorrect: int, no_response: int = 0, early_lick: int = 0) -> Any:
+    return {
+        "correct": correct,
+        "incorrect": incorrect,
+        "no_response": no_response,
+        "early_lick": early_lick,
+    }
+
+
+def session(name: str, mouse: str, c: tuple[int, int], s: tuple[int, int]) -> dict[str, Any]:
+    return {
+        "session": name,
+        "mouse": mouse,
+        "control": {"left": counts(*c), "right": counts(*c)},
+        "silenced": {"left": counts(*s), "right": counts(*s)},
+    }
+
+
+def test_share_and_drive_arithmetic() -> None:
+    assert md.share(counts(80, 20)) == pytest.approx(0.8)
+    assert md.share(counts(80, 20, no_response=100), responded=False) == pytest.approx(0.4)
+    assert md.share(counts(0, 0)) is None
+    # control 0.8, silenced 0.65: the fall 0.15 over 0.3 above chance
+    assert md.drive(0.8, 0.65) == pytest.approx(0.5)
+    assert md.drive(0.8, 0.8) == pytest.approx(0.0)
+    assert md.drive(0.5, 0.4) is None
+    assert md.drive(None, 0.4) is None
+
+
+def test_point_pools_sessions_and_sides() -> None:
+    sessions = [session("a", "m1", (80, 20), (65, 35)), session("b", "m2", (80, 20), (65, 35))]
+    assert md.point(sessions) == pytest.approx(0.5)
+    assert md.point(sessions, ("left",)) == pytest.approx(0.5)
+
+
+def test_interval_covers_a_planted_drive_share() -> None:
+    rng = np.random.default_rng(3)
+    sessions = []
+    for i in range(20):
+        c = int(rng.binomial(100, 0.8))
+        s = int(rng.binomial(60, 0.65))
+        sessions.append(session(f"s{i}", f"m{i % 5}", (c, 100 - c), (s, 60 - s)))
+    lo, hi = md.interval(sessions, "sessions", 1)
+    assert lo < 0.5 < hi
+    lo_m, hi_m = md.interval(sessions, "mice", 1)
+    assert lo_m < 0.5 < hi_m
+    assert md.interval(sessions, "sessions", 1) == md.interval(sessions, "sessions", 1)
+
+
+def test_resample_over_mice_keeps_whole_mice() -> None:
+    sessions = [session(f"s{i}", f"m{i // 2}", (80, 20), (65, 35)) for i in range(6)]
+    drawn = md.resample(sessions, "mice", np.random.default_rng(0))
+    by_mouse: dict[str, int] = {}
+    for s in drawn:
+        by_mouse[s["mouse"]] = by_mouse.get(s["mouse"], 0) + 1
+    assert all(n % 2 == 0 for n in by_mouse.values())
+
+
+def test_difference_of_two_groups() -> None:
+    a = [session(f"a{i}", "m1", (80, 20), (65, 35)) for i in range(10)]
+    b = [session(f"b{i}", "m2", (80, 20), (74, 26)) for i in range(10)]
+    got = md.difference(a, b, 5)
+    assert got["point"] == pytest.approx(0.3)
+    assert got["interval"][0] <= got["point"] + 1e-9
+    assert got["interval"][1] >= got["point"] - 1e-9
+
+
+def test_summarise_reports_every_row() -> None:
+    sessions = [session(f"s{i}", f"m{i % 3}", (80, 20, 10, 5), (65, 35, 20, 5)) for i in range(9)]
+    got = md.summarise("t", sessions, "drive share")
+    assert got["sessions"] == 9 and got["mice"] == 3
+    assert got["drive"] == pytest.approx(0.5)
+    assert set(got["by_side"]) == {"left", "right"}
+    assert got["no_response_counted"]["drive"] is not None
+    assert got["early_lick_share"]["control"] == pytest.approx(5 / 115)
+
+
+def test_a_declared_list_of_another_size_is_refused_before_any_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = SimpleNamespace(
+        sidecar=SimpleNamespace(session_id="x"), trials={"trial_id": np.arange(5)}
+    )
+    aset = SimpleNamespace(rows={"score half": SimpleNamespace(size=4)})
+    monkeypatch.setattr(md.analysis_set, "build", lambda _s: aset)
+    with pytest.raises(md.DeclaredMismatchError):
+        md.inagaki_declared(session, 5)
+
+
+def test_counter_writes_counts_and_nothing_per_trial() -> None:
+    labels = {1: (0.2, "left"), 2: (0.2, "left"), 3: (0.3, "right")}
+    count = md.counter(labels)
+    got = count({1: ("correct", "left"), 2: ("incorrect", "right"), 3: ("no_response", "")})
+    assert got["0.2"]["left"] == counts(1, 1)
+    assert got["0.3"]["right"] == counts(0, 0, no_response=1)
+    assert "1" not in str(got.keys())
