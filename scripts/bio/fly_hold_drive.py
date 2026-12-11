@@ -25,7 +25,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import matplotlib
 import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scout_mussellspires2024 as inv
@@ -598,7 +602,61 @@ def write(path: Path, obj: Any) -> None:
     )
 
 
+def figure(summary_path: Path, png: Path) -> None:
+    """The law's plot for the fly: the hold share across, the drive share up, every state
+    marked, the labelled goal named, intervals as bars, unreadable states in the margin."""
+    s = json.loads(summary_path.read_text())
+    fig, ax = plt.subplots(figsize=(7.5, 5.5))
+    pts = []
+    for name, label in (("FC2", "FC2 goal bump (the labelled goal)"), ("EPG", "EPG compass bump")):
+        st = s["states"][name]["state"]
+        h, hi = st["hold"]["mean"], st["hold"]["interval"]
+        d = s["drive"]["state"]["drive_share"] if name == "FC2" else None
+        if d is not None and np.isfinite(d["mean"]):
+            y, yi = d["mean"], d["interval"]
+        else:
+            y, yi = -0.15, [-0.15, -0.15]
+        pts.append((name, label, h, hi, y, yi, d is not None and np.isfinite(d["mean"])))
+    for name, label, h, hi, y, yi, has in pts:
+        ax.errorbar(
+            [h], [y], xerr=[[h - hi[0]], [hi[1] - h]], yerr=[[y - yi[0]], [yi[1] - y]],
+            fmt="o", ms=9, capsize=4, color="#1f5f8b" if name == "FC2" else "#b5651d",
+        )  # fmt: skip
+        why = (
+            "no light on the compass in the deposit"
+            if name == "EPG"
+            else "drive share not readable"
+        )
+        note = label if has else f"{label},\n{why}"
+        dy = 14 if name == "FC2" else -30
+        ax.annotate(
+            note, (h, y), xytext=(0, dy), textcoords="offset points", fontsize=8.5, ha="center"
+        )
+    ra = s["states"]["FC2"]["random"]
+    ax.annotate(
+        f"random axis: {ra['readable']} of {ra['jumps']} jumps readable, placed nowhere",
+        (0.02, 0.95), xycoords="axes fraction", fontsize=9, color="gray",
+    )  # fmt: skip
+    ax.axhline(0, color="gray", lw=0.8, ls=":")
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(-0.4, 1.05)
+    ax.set_xlabel("hold share, 1 minus the follow share under a 90° bar jump", fontsize=9)
+    ax.set_ylabel("drive share under light on the goal cells, lower bound, chance at 0", fontsize=9)
+    ax.set_title(
+        "Mussells Pires 2024, read data, exploratory\nbelow the dotted line: no reading",
+        fontsize=10,
+    )
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(png, dpi=150)
+    plt.close(fig)
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[0] == "figure":
+        figure(Path(argv[1]), Path(argv[2]))
+        return 0
     if len(argv) < 2 or argv[0] != "numbers":
         print(__doc__)
         return 2
