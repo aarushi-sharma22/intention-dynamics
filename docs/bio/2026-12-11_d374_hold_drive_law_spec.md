@@ -86,7 +86,8 @@ false results from behaviour and experiment layout. One looks at the statistics 
 law could pass or fail for a trivial reason. Their lists are merged with the seed list below into
 one threat table, and the check is named for each threat.
 
-The seed threats, in her words, except that threat 8's "robust" is written as "hard to move" under D-57:
+The seed threats, in her words, except that threat 8's "robust" is written as "hard to move"
+under D-57:
 
 1. The follow share is a ratio of two noisy changes. Small denominators inflate it.
 2. The conflicting input is weaker or stronger than the original input, so the ratio is not like
