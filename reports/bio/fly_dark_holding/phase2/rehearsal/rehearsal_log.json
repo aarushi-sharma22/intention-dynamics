@@ -1,0 +1,6 @@
+{
+ "files": 10,
+ "refusal_without_freeze": "refused: no committed freeze file, so the test is not run",
+ "refusal_with_uncommitted_freeze": "refused: no committed freeze file, so the test is not run",
+ "note": "the score stage ran only after the freeze was committed, see score.json.gz"
+}
