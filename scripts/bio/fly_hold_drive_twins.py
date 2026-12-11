@@ -158,9 +158,11 @@ def jump_recording(
     ta = np.arange(0.0, total, ABF_DT)
     onsets = JUMP_FIRST_S + JUMP_PERIOD_S * np.arange(10) + rng.uniform(0, JUMP_DT, 10)
     signs = rng.choice([-1.0, 1.0], 10)
-    # the fly's heading relative to its goal, as the bar shows it on the behaviour channel: a
-    # wander about 0 with the jump added in open loop
-    bar_abf = ou(rng, ta.size, ABF_DT, HEADING_SD, HEADING_TAU_S)
+    # the bar on the behaviour channel: the fly's heading relative to its goal, a wander about a
+    # per-recording centre drawn over the whole circle, as the flies' goals are, with the jump
+    # added in open loop. The bar lands behind the fly (over BAR_FRONT_DEG) on about a quarter of
+    # the jumps, as the deposit's flies show.
+    bar_abf = rng.uniform(-180, 180) + ou(rng, ta.size, ABF_DT, HEADING_SD, HEADING_TAU_S)
     stim = np.zeros(ta.size)
     jump = np.zeros(n)
     turn = np.zeros(n)
@@ -222,7 +224,8 @@ def hold_dataset(
     sham = hd.hold_numbers(recs, "state", st["settle_s"], rng, sham=True)
     adm = admission(real, sham, rng)
     return {
-        "settle_s": st["settle_s"], "readable": real["readable"], "jumps": real["jumps"],
+        "settle_s": st["settle_s"], "settled": st["settled"], "readable": real["readable"],
+        "jumps": real["jumps"],
         "follow": hd.drop(real["follow"]), "sham_follow": hd.drop(sham["follow"]),
         "hold": real["hold"], "admission": adm, "per_fly_follow": real["follow"].get("per_fly", {}),
     }  # fmt: skip
@@ -421,7 +424,7 @@ def drive_dataset(rng: np.random.Generator, **kw: Any) -> dict[str, Any]:
         "readable_share": float(np.mean([r["readable_share"] for r in recs])),
         "lights": real["lights"], "classed": real["classed"],
         "landing_readable": real["landing_readable"], "took": real["took"],
-        "took_with_action": real["took_with_action"],
+        "took_with_action": real["took_with_action"], "push": real["push"],
         "landing_vs_site_median": float(np.median([abs(x["landing_vs_site"]) for x in landing]))
         if landing else None,
         "amp_in_pre_range_share": float(np.mean([x["amp_in_pre_range"] for x in landing]))
@@ -560,7 +563,7 @@ def judge(  # noqa: PLR0912, PLR0915
             hit = sum(x["follow"]["interval"][0] <= 1.0 <= x["follow"]["interval"][1] for x in out)
             j["interval_covers_1"] = rate(hit, n)
             j["verdict"] = "pass" if hit / n >= POWER_MIN else "fail"
-        elif name in ("nothing_moves", "idle_constant", "idle_lowpass"):
+        elif name in ("nothing_moves", "idle_constant"):
             hit = sum(x["admission"]["admitted"] and x["hold"]["mean"] > 0.8 for x in out)
             j["false_hit"] = rate(hit, n)
             j["verdict"] = "pass" if j["false_hit"]["interval"][1] <= FALSE_HIT_MAX else "fail"
@@ -568,11 +571,20 @@ def judge(  # noqa: PLR0912, PLR0915
             j["follow_at_least_0.8"] = rate(sum(x["follow"]["mean"] >= 0.8 for x in out), n)
             j["verdict"] = "pass" if j["follow_at_least_0.8"]["share"] >= POWER_MIN else "fail"
         elif spec["share"] == 0:
-            j["verdict"] = "reported"
+            j["verdict"] = "reported"  # idle_lowpass is a planted 6% echo, read as one
         else:
             hit = sum(x["follow"]["mean"] >= 0.9 * spec["share"] for x in out)
             j["read_at_least_0.9_of_planted"] = rate(hit, n)
-            j["verdict"] = "pass" if hit / n >= POWER_MIN else "fail"
+            j["flagged_not_settled"] = rate(sum(not x["settled"] for x in out), n)
+            if name.startswith("settle_lag"):
+                # a slow state reads low, and passes only when the recipe says so
+                ok = sum(
+                    x["follow"]["mean"] >= 0.9 * spec["share"] or not x["settled"] for x in out
+                )
+                j["read_or_flagged"] = rate(ok, n)
+                j["verdict"] = "pass" if ok / n >= POWER_MIN else "fail"
+            else:
+                j["verdict"] = "pass" if hit / n >= POWER_MIN else "fail"
     elif spec["kind"] == "order":
         d = sum(x["ordering"]["difference_rule"] for x in out)
         o = sum(x["ordering"]["overlap_rule"] for x in out)
@@ -602,6 +614,11 @@ def judge(  # noqa: PLR0912, PLR0915
         j["amp_in_pre_range_mean"] = float(np.mean(aip)) if aip else None
         lvs = [x["landing_vs_site_median"] for x in out if x["landing_vs_site_median"] is not None]
         j["landing_vs_site_median"] = float(np.median(lvs)) if lvs else None
+        j["push_admitted"] = rate(sum(x["push"]["admitted"] for x in out), n)
+        j["took_share_mean"] = float(np.nanmean([x["push"]["took_share"] for x in out]))
+        j["rotated_took_share_mean"] = float(
+            np.nanmean([x["push"]["rotated_took_share"] for x in out])
+        )
         drv = [x["drive_share"] for x in out]
         above = sum(1 for x in drv if np.isfinite(x["interval"][0]) and x["interval"][0] > 0)
         j["drive_interval_above_0"] = rate(above, n)
@@ -623,20 +640,12 @@ def judge(  # noqa: PLR0912, PLR0915
                 c[1] += tot
         j["took_by_n_pre"] = {key: rate(v[0], v[1]) for key, v in by.items()}
         if name == "took_power":
-            j["verdict"] = "pass" if j["took_at_least_10"]["share"] >= POWER_MIN else "fail"
+            j["verdict"] = "pass" if j["push_admitted"]["share"] >= POWER_MIN else "fail"
         elif name in ("light_only", "relax", "random_walk"):
+            # no push was planted: the push admission is the null under test
             if name == "light_only":
                 j["false_took"] = rate(int(took.sum()), int(np.sum(lr)))
-                up = j["false_took"]["interval"][1]
-                j["verdict"] = (
-                    "no reading" if up is None else "pass" if up <= FALSE_HIT_MAX else "fail"
-                )
-            else:
-                j["verdict"] = (
-                    "pass"
-                    if j["chance_interval_above_0"]["interval"][1] <= FALSE_HIT_MAX
-                    else "fail"
-                )
+            j["verdict"] = "pass" if j["push_admitted"]["interval"][1] <= FALSE_HIT_MAX else "fail"
         elif name.startswith("drive_power"):
             if spec["heading_share"] == 0:
                 j["verdict"] = (

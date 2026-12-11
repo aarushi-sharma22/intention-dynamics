@@ -54,16 +54,17 @@ def synthetic(
     }
 
 
-def jump_recording(share: float, sign: int = 1, n_jumps: int = 4) -> dict[str, Any]:
-    """A bar that jumps 90° for 2 s every 60 s, a state moving ``share`` of it after 0.6 s."""
-    total_s = 60.0 * (n_jumps + 1)
+def jump_recording(share: float, sign: int = 1, n_jumps: int = 8) -> dict[str, Any]:
+    """A bar that jumps 90° for 2 s every 122 s, as the deposit's do, a state moving ``share``
+    of it after 0.6 s."""
+    total_s = 122.0 * (n_jumps + 1)
     ta = np.arange(0, total_s, ABF_S)
     bar = np.zeros(ta.size)
     stimid = np.full(ta.size, 3.3)
     t = np.arange(0, total_s, FRAME_S)
     phase = np.zeros(t.size)
     for k in range(n_jumps):
-        on = 60.0 * (k + 1)
+        on = 122.0 * (k + 1)
         m = (ta >= on) & (ta < on + 1.99)
         bar[m] = 90.0 * sign
         stimid[m] = 10.0 if sign > 0 else 6.7
@@ -75,15 +76,16 @@ def jump_recording(share: float, sign: int = 1, n_jumps: int = 4) -> dict[str, A
 def test_follow_share_reads_a_planted_share_on_the_measure_half() -> None:
     r = jump_recording(0.7)
     js = hd.jumps(r)
-    assert [j["half"] for j in js] == ["fit", "measure", "fit", "measure"]
-    assert all(j["bar_moved"] > hd.BAR_JUMP_MIN_DEG for j in js)
+    assert [j["half"] for j in js[:4]] == ["fit", "measure", "fit", "measure"]
+    assert all(j["bar_moved"] > hd.BAR_JUMP_MIN_DEG and j["bar_in_front"] for j in js)
     row = hd.follow_of(r, js[1], "state", settle_s=0.8)
     assert row["readable"]
     assert abs(row["follow"] - 0.7) < 0.02
     rng = np.random.default_rng(0)
     out = hd.hold_numbers([r], "state", 0.8, rng, sham=False)
-    assert out["readable"] == 2
+    assert out["readable"] == 4  # the measure half of 8 jumps, the fly's minimum
     assert abs(out["hold"]["mean"] - 0.3) < 0.02
+    assert out["flies_dropped_under_min_jumps"] == []
 
 
 def test_a_jump_whose_bar_did_not_move_is_not_readable() -> None:
@@ -91,6 +93,24 @@ def test_a_jump_whose_bar_did_not_move_is_not_readable() -> None:
     r["abf_xstim"][:] = 0.0
     js = hd.jumps(r)
     assert not hd.follow_of(r, js[1], "state", settle_s=0.8)["readable"]
+
+
+def test_a_jump_that_puts_the_bar_behind_the_fly_is_not_readable() -> None:
+    r = jump_recording(0.7)
+    r["abf_xstim"][:] = np.where(r["abf_xstim"] != 0, 170.0, 80.0)  # moved 90°, lands behind
+    js = hd.jumps(r)
+    assert js[1]["bar_moved"] > hd.BAR_JUMP_MIN_DEG and not js[1]["bar_in_front"]
+    assert not hd.follow_of(r, js[1], "state", settle_s=0.8)["readable"]
+
+
+def test_a_fly_under_the_minimum_jumps_is_dropped_and_few_flies_give_no_interval() -> None:
+    r = jump_recording(0.7, n_jumps=4)  # 2 measure jumps, under MIN_JUMPS_PER_FLY
+    rng = np.random.default_rng(0)
+    out = hd.hold_numbers([r], "state", 0.8, rng, sham=False)
+    assert out["flies_dropped_under_min_jumps"] == ["1"]
+    assert "not_measurable" in out["follow"]
+    one = hd.boot_mean({"1": 0.5, "2": 0.6}, rng)
+    assert "not_measurable" in one and np.isnan(one["interval"][0])
 
 
 def test_settle_time_is_the_first_bin_at_ninety_percent_of_the_end() -> None:
@@ -106,9 +126,12 @@ def test_shuffled_labels_read_no_following() -> None:
     r = jump_recording(0.7)
     rng = np.random.default_rng(0)
     out = hd.hold_numbers([r], "state", 0.8, rng, sham=True)
-    assert out["readable"] == 2
+    assert out["readable"] == 4 * len(hd.SHAM_SHIFTS_S)  # every shift clear of a real jump
+    assert out["flies_dropped_under_min_jumps"] == []
     assert abs(out["follow"]["mean"]) < 0.02
-    assert all(j["onset"] < 0 or j["sham"] for j in hd.sham_jumps(r))
+    assert all(j["sham"] and j["shift_s"] in hd.SHAM_SHIFTS_S for j in hd.sham_jumps(r))
+    adm = hd.admission(hd.hold_numbers([r], "state", 0.8, rng, sham=False), out, rng)
+    assert adm["flies"] == 1 and not adm["admitted"]  # one fly is under MIN_FLIES
 
 
 def test_closed_loop_gain_recovers_a_planted_gain() -> None:
@@ -148,7 +171,7 @@ def light_recording(landing_at_site: bool, heading_follows: bool) -> dict[str, A
     if heading_follows:
         bar_abf[(ta >= 65) & (ta < 90)] = 120.0
     if landing_at_site:
-        phase[e : e + 10] = 120.0
+        phase[e : e + 15] = 120.0
     r = synthetic(
         phase,
         bar_abf,
@@ -174,13 +197,84 @@ def test_drive_reads_a_took_light_whose_heading_followed() -> None:
     assert abs(sham["heading_share"]) < 0.05
 
 
-def test_rescale_puts_chance_at_zero() -> None:
+def test_displacement_is_wrapped_about_half_the_jump() -> None:
+    assert abs(hd.signed_displacement(200.0, 1) - 200.0) < 1e-9  # not -160
+    assert abs(hd.signed_displacement(-100.0, 1) + 100.0) < 1e-9
+    assert abs(hd.signed_displacement(-200.0, -1) - 200.0) < 1e-9
+    assert abs(hd.signed_displacement(30.0, -1) + 30.0) < 1e-9
+    r = jump_recording(2.2)  # a 198° displacement reads 2.2, not -1.8
+    row = hd.follow_of(r, hd.jumps(r)[1], "state", settle_s=0.8)
+    assert abs(row["follow"] - 2.2) < 0.02
+
+
+def test_settle_flags_a_state_still_moving_at_the_end() -> None:
+    bins = np.arange(0.0, hd.JUMP_S, hd.BIN_S)
+    fast = [list(90.0 * (1 - np.exp(-bins / 0.3))) for _ in range(6)]
+    slow = [list(90.0 * (1 - np.exp(-bins / 1.0))) for _ in range(6)]
+    flat = [list(np.zeros(bins.size) + 1.0) for _ in range(6)]
+    assert hd.settle_time(fast)["settled"]
+    st = hd.settle_time(slow)
+    assert not st["settled"] and st["last_rise_deg"] > 0.1 * st["final_deg"]
+    assert hd.settle_time(flat)["settled"]  # moved under SETTLE_MIN_DEG, not judged
+
+
+def test_push_admission_compares_the_site_with_rotated_sites() -> None:
+    rng = np.random.default_rng(0)
+    rows = [{"fly": f, "landing_vs_site": 0.0, "took": True} for f in "12345" for _ in range(4)]
+    rotated = [
+        {"fly": f, "landing_vs_site": 90.0, "took": False} for f in "12345" for _ in range(8)
+    ]
+    out = hd.push_admission(rows, rotated, rng)
+    assert out["admitted"] and out["took_share"] == 1.0 and out["rotated_took_share"] == 0.0
+    chance = [
+        {"fly": f, "landing_vs_site": 0.0, "took": k % 4 == 0} for f in "12345" for k in range(8)
+    ]
+    same = hd.push_admission(chance, chance, rng)
+    assert not same["admitted"] and abs(same["difference"]["mean"]) < 1e-9
+    one = hd.push_admission(rows[:4], rotated[:8], rng)
+    assert not one["admitted"] and one["flies"] == 1
+
+
+def test_rescale_puts_chance_at_zero_and_clips_it() -> None:
     out = hd.rescale({"mean": 0.6, "interval": [0.4, 0.8]}, 0.2)
     assert abs(out["mean"] - 0.5) < 1e-9
     assert abs(out["interval"][0] - 0.25) < 1e-9
+    below = hd.rescale({"mean": 0.6, "interval": [0.4, 0.8]}, -0.3)
+    assert below["chance"] == 0.0 and abs(below["mean"] - 0.6) < 1e-9
+    high = hd.rescale({"mean": 0.6, "interval": [0.4, 0.8]}, 0.9)
+    assert "not_measurable" in high
+    few = hd.rescale({"mean": 0.6, "interval": [0.4, 0.8], "not_measurable": "under 10"}, 0.2)
+    assert "not_measurable" in few
+    joint = hd.rescale(
+        {
+            "mean": 0.6,
+            "interval": [0.4, 0.8],
+            "per_fly": {"1": 0.5, "2": 0.6, "3": 0.7, "4": 0.55, "5": 0.65},
+        },
+        0.2,
+        {"per_fly": {"1": 0.1, "2": 0.2, "3": 0.3, "4": 0.15, "5": 0.25}},
+    )
+    assert joint["joint_bootstrap_flies"] == 5 and joint["interval"][0] <= joint["mean"]
+
+
+def test_ordering_is_the_difference_interval_over_flies() -> None:
+    goal = {
+        "follow": {"per_fly": {"1": 0.1, "2": 0.15, "3": 0.12, "4": 0.1, "5": 0.11}},
+        "hold": {"interval": [0.8, 0.9]},
+    }
+    compass = {
+        "follow": {"per_fly": {"1": 0.5, "2": 0.6, "3": 0.55, "4": 0.5, "5": 0.52}},
+        "hold": {"interval": [0.4, 0.5]},
+    }
+    out = hd.ordering(goal, compass, "test")
+    assert out["ordered"] and out["interval"][0] > 0 and out["hold_intervals_disjoint"]
+    assert "not_measurable" in hd.ordering(
+        {"follow": {"per_fly": {"1": 0.1}}, "hold": {}}, compass, "t"
+    )
 
 
 def test_design_lists_every_key() -> None:
     d = hd.design()
-    assert d["JUMP_DEG"] == 90.0 and d["LAND_FRAMES"] == 3
+    assert d["JUMP_DEG"] == 90.0 and d["LAND_S"] == 2.0 and d["MIN_TOOK"] == 10
+    assert d["SHAM_SITE_DEG"] == [90.0, -90.0] or d["SHAM_SITE_DEG"] == (90.0, -90.0)
     assert set(d) == set(hd.DESIGN_KEYS)

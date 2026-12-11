@@ -1,0 +1,747 @@
+{
+ "design": {
+  "JUMP_DEG": 90.0,
+  "PRE_S": 1.0,
+  "JUMP_S": 2.0,
+  "SETTLE_SHARE": 0.9,
+  "SETTLE_LAST_S": 0.4,
+  "SETTLE_MIN_DEG": 9.0,
+  "READ_S": 0.8,
+  "BIN_S": 0.2,
+  "MIN_FRAMES": 2,
+  "BAR_JUMP_MIN_DEG": 60.0,
+  "BAR_FRONT_DEG": 135.0,
+  "MIN_JUMPS_PER_FLY": 4,
+  "MIN_FLIES": 5,
+  "SHAM_SHIFTS_S": [
+   20.0,
+   30.0,
+   40.0,
+   50.0,
+   60.0
+  ],
+  "SHAM_CLEAR_S": 12.0,
+  "ORDER_RESAMPLES": 10000,
+  "GAIN_LAG_S": 1.0,
+  "GAIN_BAR_MIN_DEG": 20.0,
+  "GAIN_BAR_MAX_DEG": 120.0,
+  "LIGHT_PRE_S": 20.0,
+  "PRE_SPREAD_MAX_DEG": 45.0,
+  "DECAY_TOL": 0.1,
+  "LAND_S": 2.0,
+  "APART_DEG": 45.0,
+  "MIN_TOOK": 10,
+  "SHAM_SITE_DEG": [
+   90.0,
+   -90.0
+  ],
+  "ACTION_SKIP_S": 5.0,
+  "ACTION_MIN_S": 5.0,
+  "WALK_MIN": 1.0,
+  "SHAM_BEFORE_S": 35.0,
+  "RESAMPLES": 1000,
+  "SEED": 20261211
+ },
+ "states": {
+  "EPG": {
+   "flies": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "recordings": 16,
+   "state": {
+    "settle_s": 1.0,
+    "settled": true,
+    "settle_last_rise_deg": -3.7500154036694084,
+    "settle_median_by_bin": [
+     7.852682835785032,
+     27.471840367400702,
+     27.66234290955134,
+     42.98670528491756,
+     56.275520656075855,
+     64.65395665789157,
+     69.61052977325033,
+     72.7255497881717,
+     61.669862108579636,
+     73.16618664550356
+    ],
+    "closed_loop_gain": {
+     "mean": 0.7151888806349936,
+     "interval": [
+      0.6212859256122046,
+      0.8270652774464485
+     ],
+     "flies": 9
+    },
+    "jumps": 80,
+    "readable": 44,
+    "follow": {
+     "mean": 0.7522178949250758,
+     "interval": [
+      0.4656321130201135,
+      1.0045044536767715
+     ],
+     "flies": 7
+    },
+    "hold": {
+     "mean": 0.24778210507492415,
+     "interval": [
+      -0.004504453676771547,
+      0.5343678869798865
+     ]
+    },
+    "shuffled_follow": {
+     "mean": -0.011872330685189142,
+     "interval": [
+      -0.04136677422521145,
+      0.016214657571534893
+     ],
+     "flies": 9
+    },
+    "shuffled_hold": {
+     "mean": 1.0118723306851891,
+     "interval": [
+      0.9837853424284652,
+      1.0413667742252115
+     ]
+    },
+    "admission": {
+     "mean": 0.7665530397470203,
+     "interval": [
+      0.48883210493591656,
+      1.0191462737357455
+     ],
+     "flies": 7,
+     "admitted": true
+    },
+    "follow_against_closed_loop_gain": {
+     "reported_not_tested": true,
+     "mean": 1.0517751537988194,
+     "interval": [
+      0.6510617343584725,
+      1.4045303008415115
+     ],
+     "denominator_deg": 64.36699925714943
+    },
+    "flies_dropped_under_min_jumps": [
+     "1",
+     "9"
+    ]
+   },
+   "random": {
+    "settle_s": 0.4,
+    "settled": true,
+    "settle_last_rise_deg": -10.09024206106966,
+    "settle_median_by_bin": [
+     -9.710283794756009,
+     -8.201512086841035,
+     17.86264768387005,
+     27.331308637234883,
+     4.287394219814473,
+     9.777267635925227,
+     13.794572727018277,
+     12.965545491373618,
+     -2.352712426186187,
+     8.932346522438763
+    ],
+    "closed_loop_gain": {
+     "mean": -0.033310046943142456,
+     "interval": [
+      -0.10700343924939387,
+      0.011569145262646435
+     ],
+     "flies": 6
+    },
+    "jumps": 80,
+    "readable": 1,
+    "follow": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 5 flies"
+    },
+    "hold": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ]
+    },
+    "shuffled_follow": {
+     "mean": 0.02609510018988187,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 3,
+     "not_measurable": "under 5 flies"
+    },
+    "shuffled_hold": {
+     "mean": 0.9739048998101181,
+     "interval": [
+      NaN,
+      NaN
+     ]
+    },
+    "admission": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "admitted": false
+    },
+    "follow_against_closed_loop_gain": {
+     "reported_not_tested": true
+    },
+    "flies_dropped_under_min_jumps": [
+     "6"
+    ]
+   }
+  },
+  "FC2": {
+   "flies": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+   ],
+   "recordings": 27,
+   "state": {
+    "settle_s": 0.8,
+    "settled": true,
+    "settle_last_rise_deg": -0.30750695200831046,
+    "settle_median_by_bin": [
+     0.263272059879057,
+     3.1007682820279854,
+     0.8233792074536552,
+     3.7144925614505837,
+     7.26376706954197,
+     -1.0767427060680888,
+     6.263534359559401,
+     7.835088903174494,
+     6.408478223663678,
+     7.075131135053596
+    ],
+    "closed_loop_gain": {
+     "mean": 0.1125787051278742,
+     "interval": [
+      0.0931738138295822,
+      0.13188999383393932
+     ],
+     "flies": 15
+    },
+    "jumps": 135,
+    "readable": 54,
+    "follow": {
+     "mean": 0.19077291637684002,
+     "interval": [
+      0.10024445790793389,
+      0.2862038601897139
+     ],
+     "flies": 8
+    },
+    "hold": {
+     "mean": 0.80922708362316,
+     "interval": [
+      0.7137961398102861,
+      0.8997555420920661
+     ]
+    },
+    "shuffled_follow": {
+     "mean": -0.007108998389102156,
+     "interval": [
+      -0.06668403094736892,
+      0.03325259248825751
+     ],
+     "flies": 15
+    },
+    "shuffled_hold": {
+     "mean": 1.0071089983891022,
+     "interval": [
+      0.9667474075117425,
+      1.0666840309473689
+     ]
+    },
+    "admission": {
+     "mean": 0.16905989559294665,
+     "interval": [
+      0.0841922012474943,
+      0.25896851745927235
+     ],
+     "flies": 8,
+     "admitted": true
+    },
+    "follow_against_closed_loop_gain": {
+     "reported_not_tested": true,
+     "mean": 1.6945737309746791,
+     "interval": [
+      0.8904388960067513,
+      2.542255747786626
+     ],
+     "denominator_deg": 10.132083461508678
+    },
+    "flies_dropped_under_min_jumps": [
+     "3",
+     "6",
+     "7",
+     "8",
+     "11",
+     "12",
+     "15"
+    ]
+   },
+   "random": {
+    "settle_s": 1.6,
+    "settled": true,
+    "settle_last_rise_deg": 4.613484409677099,
+    "settle_median_by_bin": [
+     6.173519050849336,
+     4.490135615760366,
+     -26.30621464600094,
+     -20.183709851259522,
+     -9.243174154755195,
+     -9.946320048019487,
+     -14.263002913279266,
+     -32.16441406948772,
+     -8.109483995980455,
+     -29.090964167432332
+    ],
+    "closed_loop_gain": {
+     "mean": 0.027622743773100308,
+     "interval": [
+      -0.00268239945760104,
+      0.05986941855581544
+     ],
+     "flies": 7
+    },
+    "jumps": 135,
+    "readable": 0,
+    "follow": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 5 flies"
+    },
+    "hold": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ]
+    },
+    "shuffled_follow": {
+     "mean": -0.0873011038924554,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 1,
+     "not_measurable": "under 5 flies"
+    },
+    "shuffled_hold": {
+     "mean": 1.0873011038924554,
+     "interval": [
+      NaN,
+      NaN
+     ]
+    },
+    "admission": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "admitted": false
+    },
+    "follow_against_closed_loop_gain": {
+     "reported_not_tested": true
+    },
+    "flies_dropped_under_min_jumps": []
+   }
+  }
+ },
+ "drive": {
+  "decay_frames": 2,
+  "decay_median_by_frame": [
+   0.7263715873921014,
+   0.201257899319649,
+   -0.0629160391860469,
+   -0.003983763547674484,
+   -0.22110278466181935,
+   -0.2025255338314583,
+   -0.21494528725629333,
+   -0.21265282733567406,
+   -0.268134334190797,
+   -0.24558968474477874,
+   -0.1602712262391003,
+   -0.24587523507503764,
+   -0.19633457892104433,
+   -0.23996086199353167,
+   -0.14745399750884816,
+   -0.06576256696253346,
+   -0.11133959982859988,
+   -0.13333160588507478,
+   -0.05529988454764381,
+   -0.013487140986119993
+  ],
+  "state": {
+   "chr": {
+    "axis": "state",
+    "sham": false,
+    "decay_frames": 2,
+    "lights": 120,
+    "classed": 62,
+    "landing_readable": 17,
+    "took": 0,
+    "took_with_action": 0,
+    "push": {
+     "took_share": 0.0,
+     "rotated_took_share": 0.07142857142857142,
+     "landings": 17,
+     "rotated_landings": 28,
+     "difference": {
+      "mean": -0.08333333333333333,
+      "interval": [
+       -0.19444444444444445,
+       0.0
+      ],
+      "flies": 9
+     },
+     "flies": 9,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": 0.28388251348132515,
+     "interval": [
+      -0.018681116953897195,
+      0.5718069870422193
+     ],
+     "flies": 15
+    }
+   },
+   "chr_sham": {
+    "axis": "state",
+    "sham": true,
+    "decay_frames": 2,
+    "lights": 120,
+    "classed": 63,
+    "landing_readable": 22,
+    "took": 1,
+    "took_with_action": 1,
+    "push": {
+     "took_share": 0.045454545454545456,
+     "rotated_took_share": 0.03125,
+     "landings": 22,
+     "rotated_landings": 32,
+     "difference": {
+      "mean": 0.06818181818181818,
+      "interval": [
+       -0.06818181818181818,
+       0.2727272727272727
+      ],
+      "flies": 11
+     },
+     "flies": 11,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": 0.4416737093242625,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 1,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": -0.00342859149620104,
+     "interval": [
+      -0.23827474259430692,
+      0.3049598336743864
+     ],
+     "flies": 15
+    }
+   },
+   "control": {
+    "axis": "state",
+    "sham": false,
+    "decay_frames": 2,
+    "lights": 68,
+    "classed": 33,
+    "landing_readable": 27,
+    "took": 2,
+    "took_with_action": 2,
+    "push": {
+     "took_share": 0.07407407407407407,
+     "rotated_took_share": 0.06,
+     "landings": 27,
+     "rotated_landings": 50,
+     "difference": {
+      "mean": 0.00972222222222222,
+      "interval": [
+       -0.08472222222222223,
+       0.12225694444444439
+      ],
+      "flies": 10
+     },
+     "flies": 10,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": 0.04599120195476833,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 2,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": -0.2167283422157754,
+     "interval": [
+      -0.4773050375816941,
+      0.005861913449687498
+     ],
+     "flies": 9
+    }
+   },
+   "drive_share": {
+    "mean": NaN,
+    "interval": [
+     NaN,
+     NaN
+    ],
+    "chance": 0.0,
+    "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites",
+    "lower_bound": true
+   },
+   "drive_share_chance_from_controls": {
+    "mean": NaN,
+    "interval": [
+     NaN,
+     NaN
+    ],
+    "chance": 0.0,
+    "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+   },
+   "clamped_heading_share_classed": {
+    "mean": 0.28388251348132515,
+    "chance": 0.0,
+    "interval": [
+     -0.1403257990201387,
+     0.5393339478062144
+    ],
+    "joint_bootstrap_flies": 14,
+    "described_only": "the drive of clamped activity under the light, not the law's"
+   }
+  },
+  "random": {
+   "chr": {
+    "axis": "random",
+    "sham": false,
+    "decay_frames": 2,
+    "lights": 120,
+    "classed": 29,
+    "landing_readable": 4,
+    "took": 0,
+    "took_with_action": 0,
+    "push": {
+     "took_share": 0.0,
+     "rotated_took_share": 0.125,
+     "landings": 4,
+     "rotated_landings": 8,
+     "difference": {
+      "mean": 0.0,
+      "interval": [
+       NaN,
+       NaN
+      ],
+      "flies": 4,
+      "not_measurable": "under 5 flies"
+     },
+     "flies": 4,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": 0.5360481600678151,
+     "interval": [
+      0.4060981186671985,
+      0.6709585294287433
+     ],
+     "flies": 11
+    }
+   },
+   "chr_sham": {
+    "axis": "random",
+    "sham": true,
+    "decay_frames": 2,
+    "lights": 120,
+    "classed": 35,
+    "landing_readable": 4,
+    "took": 0,
+    "took_with_action": 0,
+    "push": {
+     "took_share": 0.0,
+     "rotated_took_share": 0.2222222222222222,
+     "landings": 4,
+     "rotated_landings": 9,
+     "difference": {
+      "mean": -0.16666666666666666,
+      "interval": [
+       NaN,
+       NaN
+      ],
+      "flies": 3,
+      "not_measurable": "under 5 flies"
+     },
+     "flies": 3,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": -0.11894901103548677,
+     "interval": [
+      -0.4137083870409802,
+      0.16927787432659547
+     ],
+     "flies": 9
+    }
+   },
+   "control": {
+    "axis": "random",
+    "sham": false,
+    "decay_frames": 2,
+    "lights": 68,
+    "classed": 20,
+    "landing_readable": 2,
+    "took": 0,
+    "took_with_action": 0,
+    "push": {
+     "took_share": 0.0,
+     "rotated_took_share": 0.0,
+     "landings": 2,
+     "rotated_landings": 2,
+     "difference": {
+      "mean": 0.0,
+      "interval": [
+       NaN,
+       NaN
+      ],
+      "flies": 2,
+      "not_measurable": "under 5 flies"
+     },
+     "flies": 2,
+     "admitted": false
+    },
+    "heading_share_took": {
+     "mean": NaN,
+     "interval": [
+      NaN,
+      NaN
+     ],
+     "flies": 0,
+     "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+    },
+    "heading_share_classed": {
+     "mean": 0.04754250022753527,
+     "interval": [
+      -0.454328791141175,
+      0.6511889125030136
+     ],
+     "flies": 7
+    }
+   },
+   "drive_share": {
+    "mean": NaN,
+    "interval": [
+     NaN,
+     NaN
+    ],
+    "chance": 0.0,
+    "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites",
+    "lower_bound": true
+   },
+   "drive_share_chance_from_controls": {
+    "mean": NaN,
+    "interval": [
+     NaN,
+     NaN
+    ],
+    "chance": 0.04754250022753527,
+    "not_measurable": "under 10 took lights with an action read, the push did not take above the rotated sites"
+   },
+   "clamped_heading_share_classed": {
+    "mean": 0.5360481600678151,
+    "chance": 0.0,
+    "interval": [
+     0.35653419216941995,
+     0.7284298002575408
+    ],
+    "joint_bootstrap_flies": 9,
+    "described_only": "the drive of clamped activity under the light, not the law's"
+   }
+  }
+ },
+ "ordering_on_hold": {
+  "difference": 0.5614449785482358,
+  "interval": [
+   0.26793983620568773,
+   0.8260687396737837
+  ],
+  "ordered": true,
+  "hold_intervals_disjoint": true
+ }
+}
