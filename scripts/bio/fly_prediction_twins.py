@@ -139,7 +139,7 @@ ARMS: dict[str, dict[str, Any]] = {
 # trial runs at 0.3 to 0.8 (twin_*_share*_trial.json.gz, the protocol says how). A share=0.40
 # token on the command line overrides it for such a sweep.
 KAPPA = 1.779
-FALL_SHARE = 0.7
+FALL_SHARE = fp.FALL_SHARE
 ANG = np.asarray(s4.ANG_DEG, dtype=float)
 MISMATCH = {
     "failed_a2_tau150": BASE["failed_a2"] | {"tau": round(1.5 * TAU, 3)},
@@ -158,6 +158,18 @@ ARMS.update({f"w2_wedge_{a}": RULED[a] | W2 | {"wedges": True} for a in WEDGE_ON
 ARMS.update({f"fall_{a}": v | {"wedges": True, "share": FALL_SHARE} for a, v in RULED.items()})
 ARMS.update(
     {f"w2_fall_{a}": v | W2 | {"wedges": True, "share": FALL_SHARE} for a, v in RULED.items()}
+)
+# The sensitivity under the chosen design (D-364, D-370), run after the choice and appended last so
+# that no earlier arm's seed moves: half strength at the three spreads, 0.75 and 1.5 times the
+# row's k, under the rule at the chosen wait.
+ARMS.update(
+    {
+        f"w2_fall_{a}": v | W2 | {"wedges": True, "share": FALL_SHARE}
+        for a, v in {
+            **{k: BASE[k] for k in ("half_s00", "half_s25", "half_s50")},
+            **SENSITIVITY,
+        }.items()
+    }
 )
 
 

@@ -113,6 +113,8 @@ def test_run_uses_the_chosen_wait(fp: ModuleType, tw: ModuleType, run: ModuleTyp
     """The run on the 11 flies reads at the wait D-362 chose, the one the w2 twin arms were run at,
     and a light on frames 201 to 300 leaves room for its later read in a 71-volume trial."""
     assert run.WINDOW == {"wait_s": 2.142, "read_from": 2.85, "read_to": 3.55}
+    assert run.ADMISSION == {"fall_share": 0.7}
+    assert fp.FALL_SHARE == 0.7 and tw.FALL_SHARE == fp.FALL_SHARE
     assert tw.ARMS["w2_null"]["wait"] == fp.CHOSEN_WAIT_S
     assert tuple(tw.ARMS["w2_null"]["read"]) == fp.CHOSEN_READ_S
     t = (np.arange(71) + 0.5) * 0.126
@@ -120,6 +122,11 @@ def test_run_uses_the_chosen_wait(fp: ModuleType, tw: ModuleType, run: ModuleTyp
     q = fp.trial_quantity(read, t, 3.6, 5.4, **run.WINDOW)
     assert q["n_p"] > 0 and q["admitted"]
     assert q["T"] == pytest.approx(0.808)
+    # the run's call form turns away a trial whose pre-push place stayed full (D-369)
+    rng = np.random.default_rng(5)
+    _, img = tw.wedge_read(np.zeros((1, 71)), None, np.zeros((1, 71)), 0.02, 0.0, rng=rng)
+    q = fp.trial_quantity(read, t, 3.6, 5.4, **run.WINDOW, img=img[0], **run.ADMISSION)
+    assert not q["admitted"] and q["fall"] > 0.8
 
 
 def test_both_versions_of_the_test(fp: ModuleType) -> None:
@@ -226,6 +233,13 @@ def test_decay_mismatch_arms_leave_more_light(fp: ModuleType, tw: ModuleType) ->
     assert arms[34:36] == ["w2_failed_a2_tau150", "w2_failed_a2_tau200"]
     assert arms[36:38] == ["failed_a2_tau150", "failed_a2_tau200"]
     assert all(a.startswith(("wedge_", "w2_wedge_", "fall_", "w2_fall_")) for a in arms[38:])
+    assert arms[76:] == [
+        "w2_fall_half_s00",
+        "w2_fall_half_s25",
+        "w2_fall_half_s50",
+        "w2_fall_k075_s25",
+        "w2_fall_k150_s25",
+    ]
     assert tw.ARMS["w2_failed_a2_tau150"]["tau"] == pytest.approx(1.5 * tw.TAU, abs=1e-3)
     assert tw.ARMS["w2_failed_a2_tau200"]["tau"] == pytest.approx(2.0 * tw.TAU, abs=1e-3)
     assert tw.ARMS["w2_failed_a2_tau200"]["wait"] == fp.CHOSEN_WAIT_S

@@ -11,6 +11,8 @@ commit that freezes it.
 score: refused unless freeze.txt is committed and matches the fit record. Each lit trial is read
 with the frozen floor and gain, a trial with the bar shown after the light's onset is left out and
 counted, and the quantity at the wait D-362 chose (`fly_prediction.CHOSEN_WAIT_S`, `CHOSEN_READ_S`),
+a trial admitted under D-369's rule at the share D-370 accepted (`fly_prediction.FALL_SHARE`: the
+fluorescence at the pre-push place in the landing window below 0.7 of its pre-light level),
 the scores and both versions of the test (D-363) follow, with no flight screen as the landscape
 row was fitted and, beside, the flying trials only by D-273's screen (D-359).
 
@@ -46,6 +48,8 @@ WINDOW = {
     "read_from": fp.CHOSEN_READ_S[0],
     "read_to": fp.CHOSEN_READ_S[1],
 }
+# D-369's admission rule at D-370's share, chosen by the 40 arms (the protocol's choice section).
+ADMISSION: dict[str, Any] = {"fall_share": fp.FALL_SHARE}
 
 
 def listed() -> dict[str, list[str]]:
@@ -139,7 +143,7 @@ def score_stage(root: Path) -> dict[str, Any]:
                 bar_after = bool(v["bar"][v["t"] >= on].any())
                 phase, _ = fp.phase_of(v["img"], floor)
                 rc = fp.corrected(phase, v["head"], f["g"], float(v["head"][0]))
-                q = fp.trial_quantity(rc, v["t"], on, off, **WINDOW)
+                q = fp.trial_quantity(rc, v["t"], on, off, **WINDOW, img=v["img"], **ADMISSION)
                 span = (v["t"] >= on - fp.PRE_S) & (v["t"] < off + fp.CHOSEN_READ_S[1])
                 flying = bool(v["flying_d273"][span].all())
                 rows.append(

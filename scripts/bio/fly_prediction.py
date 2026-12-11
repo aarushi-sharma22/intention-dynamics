@@ -73,6 +73,11 @@ READ_FROM_S, READ_TO_S = 4.35, 5.35
 # wait under D-298 and D-300 (twin_w2_*.json.gz). T is 0.808 s.
 CHOSEN_WAIT_S = 2.142
 CHOSEN_READ_S = (2.85, 3.55)
+# D-369's admission rule at the share D-370 accepted: a lit trial is admitted only when the
+# fluorescence at the pre-push place in the landing window has fallen below this share of its
+# pre-light level (wedge_fall). Proposed from the share sweep (twin_*_share*_trial.json.gz) and
+# chosen under D-369's rule by the 40 arms at 3c04b6d (the protocol's choice section).
+FALL_SHARE = 0.7
 PUSH_MIN, PUSH_MAX = 30.0, 150.0
 MIN_TRIALS = 10
 LOOP_R = 0.5
