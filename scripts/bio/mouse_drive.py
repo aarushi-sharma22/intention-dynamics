@@ -16,13 +16,23 @@ analysis set's score half, as D-131 declared it, and its count is checked agains
 before any outcome is decoded. The outcomes then pass through ``score_held_out``, the lock's
 scoring path, to a function that writes counts by power, instructed side and outcome and nothing
 per trial. This is a second read of trials D-131 read once, disclosed in the protocol. Control
-performance is those sessions' undisturbed trials, open under the lock.
+performance is those sessions' undisturbed trials, open under the lock. Inagaki's light was 0.2 or
+0.3 mW against 1.5 mW a spot in Li 2016 and Chen 2021, and the paper's methods could not be read,
+so its share is labelled a lower bound under rule 4 (D-388, 7a).
+
+The goal-matching share is the mean over the two instructed sides of each side's correct over
+correct and incorrect, no-response and early-lick trials set aside, the no-response rate reported
+as its own line, and the interval over mice is primary (D-388, 7b and 7c).
 
 Not used: Chen 2021, whose silenced outcomes were never decoded (D-165 read positions only), Li
 2016, never scored and whole in the measure set (D-320), and every fit half's silenced outcomes,
 which section 5 of the lock closes. Every number here is exploratory (D-385).
 
     uv run python scripts/bio/mouse_drive.py numbers [OUT] [PROCESSED_ROOT]
+    uv run python scripts/bio/mouse_drive.py summary [OUT]
+
+``summary`` recomputes every number from the per-session counts kept in OUT's record and opens no
+data file.
 """
 
 from __future__ import annotations
@@ -93,12 +103,17 @@ def pooled(sessions: list[dict[str, Any]], key: str, sides: tuple[str, ...] = SI
     return out
 
 
-def point(
-    sessions: list[dict[str, Any]], sides: tuple[str, ...] = SIDES, responded: bool = True
-) -> float | None:
-    c = share(pooled(sessions, "control", sides), responded)
-    s = share(pooled(sessions, "silenced", sides), responded)
-    return drive(c, s)
+def side_mean(sessions: list[dict[str, Any]], key: str, sides: tuple[str, ...]) -> float | None:
+    """The goal-matching share as the mean over the instructed sides of each side's pooled share
+    (D-388, 7c), or one side's share when one side is asked for."""
+    shares = [share(pooled(sessions, key, (side,))) for side in sides]
+    if any(x is None for x in shares):
+        return None
+    return float(np.mean([x for x in shares if x is not None]))
+
+
+def point(sessions: list[dict[str, Any]], sides: tuple[str, ...] = SIDES) -> float | None:
+    return drive(side_mean(sessions, "control", sides), side_mean(sessions, "silenced", sides))
 
 
 def resample(
@@ -113,44 +128,82 @@ def resample(
     return [s for i in drawn for s in sessions if s["mouse"] == mice[int(i)]]
 
 
-def interval(
-    sessions: list[dict[str, Any]],
-    by: str,
-    seed: int,
-    sides: tuple[str, ...] = SIDES,
-    responded: bool = True,
-) -> tuple[float, float] | None:
+def draws_of(
+    sessions: list[dict[str, Any]], by: str, seed: int, sides: tuple[str, ...] = SIDES
+) -> tuple[list[float], int]:
+    """RESAMPLES drive shares and the count dropped because the control share fell to chance
+    (statistics review S22)."""
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(RESAMPLES):
-        d = point(resample(sessions, by, rng), sides, responded)
+        d = point(resample(sessions, by, rng), sides)
         if d is not None:
             draws.append(d)
+    return draws, RESAMPLES - len(draws)
+
+
+def interval(
+    sessions: list[dict[str, Any]], by: str, seed: int, sides: tuple[str, ...] = SIDES
+) -> tuple[float, float] | None:
+    draws, _ = draws_of(sessions, by, seed, sides)
     if len(draws) < RESAMPLES * 0.9:
         return None
     lo, hi = np.percentile(draws, [2.5, 97.5])
     return float(lo), float(hi)
 
 
-def difference(a: list[dict[str, Any]], b: list[dict[str, Any]], seed: int) -> dict[str, Any]:
-    """``a`` less ``b`` in drive share, each resampled over its own sessions."""
+def t_interval(
+    sessions: list[dict[str, Any]], seed: int, sides: tuple[str, ...] = SIDES
+) -> tuple[float, float] | None:
+    """The interval over mice on Student's t: the point plus or minus t on mice less one degrees
+    of freedom times the spread of the draws over mice, scaled up by the root of mice over mice
+    less one. Reported beside the percentile interval, which covered 0.84 to 0.93 in the 1,000
+    twins of D-388 (7c), as a proposal for her ruling. Same draws and seed as ``interval``."""
+    from scipy import stats  # noqa: PLC0415
+
+    draws, _ = draws_of(sessions, "mice", seed, sides)
+    centre = point(sessions, sides)
+    mice = len({s["mouse"] for s in sessions})
+    if centre is None or len(draws) < RESAMPLES * 0.9 or mice < 2:
+        return None
+    half = (
+        float(stats.t.ppf(0.975, mice - 1))
+        * float(np.std(draws, ddof=1))
+        * float(np.sqrt(mice / (mice - 1)))
+    )
+    return centre - half, centre + half
+
+
+def difference(
+    a: list[dict[str, Any]], b: list[dict[str, Any]], seed: int, by: str = "mice"
+) -> dict[str, Any]:
+    """``a`` less ``b`` in drive share, each resampled over its own mice (D-388, 7c), or over its
+    own sessions."""
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(RESAMPLES):
-        x, y = point(resample(a, "sessions", rng)), point(resample(b, "sessions", rng))
+        x, y = point(resample(a, by, rng)), point(resample(b, by, rng))
         if x is not None and y is not None:
             draws.append(x - y)
     pa, pb = point(a), point(b)
-    out: dict[str, Any] = {"point": None if pa is None or pb is None else pa - pb}
+    out: dict[str, Any] = {"point": None if pa is None or pb is None else pa - pb, "by": by}
+    out["dropped"] = RESAMPLES - len(draws)
     if len(draws) >= RESAMPLES * 0.9:
         lo, hi = np.percentile(draws, [2.5, 97.5])
         out["interval"] = [float(lo), float(hi)]
     return out
 
 
+def no_response_rate(counts: Counts) -> float | None:
+    """The no-response trials over every trial that reached the go cue (D-388, 7b)."""
+    den = counts["correct"] + counts["incorrect"] + counts["no_response"]
+    return counts["no_response"] / den if den else None
+
+
 def summarise(name: str, sessions: list[dict[str, Any]], reading: str) -> dict[str, Any]:
-    """One group's drive share with its intervals over sessions and over mice, per instructed
-    side, and the no-response sensitivity row."""
+    """One group's drive share, the goal-matching share being the mean of the two instructed
+    sides, with the interval over mice primary and over sessions beside, each side's own number,
+    and the no-response rate as its own line (D-388, 7b and 7c)."""
     control, silenced = pooled(sessions, "control"), pooled(sessions, "silenced")
     rows: dict[str, Any] = {
         "reading": reading,
@@ -158,19 +211,17 @@ def summarise(name: str, sessions: list[dict[str, Any]], reading: str) -> dict[s
         "mice": len({s["mouse"] for s in sessions}),
         "control": control,
         "silenced": silenced,
-        "control_share": share(control),
-        "silenced_share": share(silenced),
+        "control_share": side_mean(sessions, "control", SIDES),
+        "silenced_share": side_mean(sessions, "silenced", SIDES),
         "drive": point(sessions),
-        "over_sessions": interval(sessions, "sessions", hd.seed("mouse_drive", name, "s")),
         "over_mice": interval(sessions, "mice", hd.seed("mouse_drive", name, "m")),
+        "over_mice_t": t_interval(sessions, hd.seed("mouse_drive", name, "m")),
+        "over_sessions": interval(sessions, "sessions", hd.seed("mouse_drive", name, "s")),
+        "over_mice_dropped": draws_of(sessions, "mice", hd.seed("mouse_drive", name, "m"))[1],
         "by_side": {},
-        "no_response_counted": {
-            "control_share": share(control, False),
-            "silenced_share": share(silenced, False),
-            "drive": point(sessions, responded=False),
-            "over_sessions": interval(
-                sessions, "sessions", hd.seed("mouse_drive", name, "nr"), responded=False
-            ),
+        "no_response_rate": {
+            "control": no_response_rate(control),
+            "silenced": no_response_rate(silenced),
         },
         "early_lick_share": {
             "control": control["early_lick"] / max(1, sum(control.values())),
@@ -183,9 +234,8 @@ def summarise(name: str, sessions: list[dict[str, Any]], reading: str) -> dict[s
             "control_share": share(c),
             "silenced_share": share(s),
             "drive": point(sessions, (side,)),
-            "over_sessions": interval(
-                sessions, "sessions", hd.seed("mouse_drive", name, side), (side,)
-            ),
+            "over_mice": interval(sessions, "mice", hd.seed("mouse_drive", name, side), (side,)),
+            "over_mice_t": t_interval(sessions, hd.seed("mouse_drive", name, side), (side,)),
         }
     return rows
 
@@ -327,15 +377,21 @@ def inagaki_early(root: Path = PROCESSED_ROOT) -> dict[str, list[dict[str, Any]]
 
 
 def run(root: Path = PROCESSED_ROOT) -> dict[str, Any]:
-    late = map_late(root)
-    early = inagaki_early(root)
+    return assemble(map_late(root), inagaki_early(root))
+
+
+def assemble(
+    late: dict[str, list[dict[str, Any]]], early: dict[str, list[dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every number from the per-session counts, so the record can be summarised again without
+    decoding any outcome (the ``summary`` command)."""
     results: dict[str, Any] = {
         "late": {
             site: summarise(f"map_late_{site}", late[site], reading)
             for site, reading in MAP_SITES.items()
         },
         "early": {
-            name: summarise(f"inagaki_early_{name}", sessions, "drive share")
+            name: summarise(f"inagaki_early_{name}", sessions, "lower bound")
             for name, sessions in early.items()
         },
         "early_less_late": difference(
@@ -367,15 +423,15 @@ def summary(results: dict[str, Any]) -> dict[str, Any]:
                     "control_share",
                     "silenced_share",
                     "drive",
-                    "over_sessions",
                     "over_mice",
+                    "over_mice_t",
+                    "over_sessions",
+                    "no_response_rate",
+                    "over_mice_dropped",
                 )
             }
-            out[f"{epoch}_{name}"]["no_response_counted"] = results[epoch][name][
-                "no_response_counted"
-            ]["drive"]
             out[f"{epoch}_{name}"]["by_side"] = {
-                s: (v["drive"], v["over_sessions"]) for s, v in r["by_side"].items()
+                s: (v["drive"], v["over_mice"], v["over_mice_t"]) for s, v in r["by_side"].items()
             }
     out["early_less_late"] = results["early_less_late"]
     return out
@@ -397,21 +453,27 @@ def print_summary(s: dict[str, Any]) -> None:
         print(
             f"{name}: {r['reading']}, {r['sessions']} sessions, {r['mice']} mice,"
             f" control {fmt_share(r['control_share'])}, silenced {fmt_share(r['silenced_share'])},"
-            f" drive {fmt_share(r['drive'])} over sessions {fmt_interval(r['over_sessions'])}"
-            f" over mice {fmt_interval(r['over_mice'])},"
-            f" no-response counted {fmt_share(r['no_response_counted'])}"
+            f" drive {fmt_share(r['drive'])} over mice {fmt_interval(r['over_mice'])}"
+            f" t {fmt_interval(r['over_mice_t'])}"
+            f" over sessions {fmt_interval(r['over_sessions'])},"
+            f" no-response rate control {fmt_share(r['no_response_rate']['control'])}"
+            f" silenced {fmt_share(r['no_response_rate']['silenced'])}"
         )
-        for side, (d, iv) in r["by_side"].items():
-            print(f"    {side}: {fmt_share(d)} {fmt_interval(iv)}")
+        for side, (d, iv, ivt) in r["by_side"].items():
+            print(f"    {side}: {fmt_share(d)} {fmt_interval(iv)} t {fmt_interval(ivt)}")
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] != "numbers":
+    if not argv or argv[0] not in ("numbers", "summary"):
         print(__doc__)
         return 1
     out = Path(argv[1]) if len(argv) > 1 else OUT
-    root = Path(argv[2]) if len(argv) > 2 else PROCESSED_ROOT
-    results = run(root)
+    if argv[0] == "summary":
+        with gzip.open(out / "numbers.json.gz", "rt", encoding="utf-8") as fh:
+            kept = json.load(fh)["sessions"]
+        results = assemble(kept["late"], kept["early"])
+    else:
+        results = run(Path(argv[2]) if len(argv) > 2 else PROCESSED_ROOT)
     s = summary(results)
     hd.write(out / "numbers.json.gz", results)
     out.mkdir(parents=True, exist_ok=True)

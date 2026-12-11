@@ -265,6 +265,16 @@ its twin power check in `prereg/bio_mouse_drive.md`: the 000363 bilateral cells 
 share of 0.2 or more and tell early from late by 0.3, the Inagaki reserve finds 0.3 and nothing
 smaller.
 
+Update under D-388, item 7, the same day. The numbers above are kept as first reported. The
+goal-matching share is now the mean of the two instructed sides, the interval over mice is
+primary, the no-response rate is its own line and the row that counted a no-response as a miss is
+removed. Late both ALM in 000363 reads 0.302 (0.189 to 0.453 over mice by percentile, 0.147 to
+0.456 by the t interval proposed from the twins), near the paper's own 0.35 for that protocol.
+Inagaki's light was 0.2 or 0.3 mW against Li's and Chen's 1.5 mW a spot, so its 0.256 is now a
+lower bound, and Li 2016 published two sided early removal at 58.0% and 51.4% correct, a drive
+share of 0.76 to 0.96 on Chen's control. The strength of each removal, the predictions for the
+reserve and Chen's closed cells, and 1,000 twins on every cell are in `prereg/bio_mouse_drive.md`.
+
 ## 5. How the two tasks differ
 
 The fly's conflicting input is a change in the world the animal sees and keeps seeing. The bar

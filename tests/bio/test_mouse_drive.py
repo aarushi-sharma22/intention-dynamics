@@ -40,7 +40,7 @@ def session(name: str, mouse: str, c: tuple[int, int], s: tuple[int, int]) -> di
 
 def test_share_and_drive_arithmetic() -> None:
     assert md.share(counts(80, 20)) == pytest.approx(0.8)
-    assert md.share(counts(80, 20, no_response=100), responded=False) == pytest.approx(0.4)
+    assert md.no_response_rate(counts(80, 20, no_response=100)) == pytest.approx(0.5)
     assert md.share(counts(0, 0)) is None
     # control 0.8, silenced 0.65: the fall 0.15 over 0.3 above chance
     assert md.drive(0.8, 0.65) == pytest.approx(0.5)
@@ -49,10 +49,19 @@ def test_share_and_drive_arithmetic() -> None:
     assert md.drive(None, 0.4) is None
 
 
-def test_point_pools_sessions_and_sides() -> None:
+def test_point_pools_sessions_and_averages_sides() -> None:
     sessions = [session("a", "m1", (80, 20), (65, 35)), session("b", "m2", (80, 20), (65, 35))]
     assert md.point(sessions) == pytest.approx(0.5)
     assert md.point(sessions, ("left",)) == pytest.approx(0.5)
+    # one side untouched, the other at chance: the mean of the sides gives half the fall
+    lop = {
+        "session": "c",
+        "mouse": "m3",
+        "control": {"left": counts(80, 20), "right": counts(80, 20)},
+        "silenced": {"left": counts(50, 50), "right": counts(80, 20)},
+    }
+    assert md.point([lop]) == pytest.approx(0.5)
+    assert md.point([lop], ("left",)) == pytest.approx(1.0)
 
 
 def test_interval_covers_a_planted_drive_share() -> None:
@@ -93,8 +102,21 @@ def test_summarise_reports_every_row() -> None:
     assert got["sessions"] == 9 and got["mice"] == 3
     assert got["drive"] == pytest.approx(0.5)
     assert set(got["by_side"]) == {"left", "right"}
-    assert got["no_response_counted"]["drive"] is not None
+    assert got["no_response_rate"]["control"] == pytest.approx(10 / 110)
     assert got["early_lick_share"]["control"] == pytest.approx(5 / 115)
+
+
+def test_t_interval_is_centred_on_the_point_and_wider_with_few_mice() -> None:
+    rng = np.random.default_rng(3)
+    sessions = [
+        session(f"s{i}", f"m{i % 4}", (80, 20), (int(rng.integers(55, 75)), 35)) for i in range(12)
+    ]
+    lo, hi = md.t_interval(sessions, 7)
+    centre = md.point(sessions)
+    assert (lo + hi) / 2 == pytest.approx(centre)
+    plo, phi = md.interval(sessions, "mice", 7)
+    assert hi - lo >= phi - plo
+    assert md.t_interval(sessions[:1], 7) is None
 
 
 def test_a_declared_list_of_another_size_is_refused_before_any_read(
