@@ -29,17 +29,20 @@ def _fake(n: int = 60) -> task.Episode:
                         order=PAIR, chosen="hot", template=0, kind="x", n_gap=28)  # fmt: skip
 
 
-def test_the_three_blocks_keep_the_declared_spans() -> None:
+def test_the_blocks_keep_the_cue_word_and_its_separator_and_leave_the_instruction() -> None:
     ep = _fake()
     low = torch.finfo(torch.float32).min
-    mk = {k: v[0, 0] == low for k, v in ta.masks(ep, torch.float32, torch.device("cpu")).items()}
+    got = ta.masks(ep, (9, 10), torch.float32, torch.device("cpu"), whole=True)
+    mk = {k: v[0, 0] == low for k, v in got.items()}
     causal = torch.triu(torch.ones(60, 60, dtype=torch.bool), 1)
-    cue_sep, cue = slice(5, 17), slice(5, 15)
-    for key, rows, cols in (("after_gap", 45, cue_sep), ("window", 17 + ta.WINDOW, cue_sep),
-                            ("floor", 15, cue)):  # fmt: skip
+    word_sep = [slice(9, 10), slice(15, 17)]
+    cases = (("after_gap", 45, word_sep), ("window", 17 + ta.WINDOW, word_sep),
+             ("floor", 10, [slice(9, 10)]), (ta.WHOLE, 45, [slice(5, 17)]))  # fmt: skip
+    for key, rows, cols in cases:
         extra = mk[key] & ~causal
         want = torch.zeros(60, 60, dtype=torch.bool)
-        want[rows:, cols] = True
+        for c in cols:
+            want[rows:, c] = True
         assert torch.equal(extra, want), key
 
 
@@ -57,8 +60,12 @@ def test_under_the_floor_the_answer_reads_nothing_of_the_cue(tiny: Any) -> None:
     eps = [task.build(tok, frm, template=rule, template_index=0, pair=PAIR, order=PAIR, chosen=c,
                       filler_ids=fill, kind="neutral") for c in PAIR]  # fmt: skip
     dtype, dev = torch.float32, torch.device("cpu")
-    floor = [ta.read_answer(tiny, frm, ep, ep.other, ta.masks(ep, dtype, dev)["floor"])
-             for ep in eps]  # fmt: skip
+    words = [ta.cue_word_span(tok, ep, rule) for ep in eps]
+    assert all(tok.decode(list(ep.ids[a:b])).strip() == ep.chosen
+               for ep, (a, b) in zip(eps, words, strict=True))  # fmt: skip
+    assert all(b == ep.cue[1] for ep, (_, b) in zip(eps, words, strict=True))
+    floor = [ta.read_answer(tiny, frm, ep, ep.other, ta.masks(ep, w, dtype, dev)["floor"])
+             for ep, w in zip(eps, words, strict=True)]  # fmt: skip
     opened = [ta.read_answer(tiny, frm, ep, ep.other, None) for ep in eps]
     assert abs(floor[0][0] - floor[1][0]) < 1e-4
     assert abs(opened[0][0] - opened[1][0]) > 1e-4
@@ -71,6 +78,7 @@ def test_no_rule_template_names_its_answer() -> None:
             text = t.format(chosen=a)
             assert fillers.pattern((a, a)).search(text)
             assert not fillers.pattern((b, b)).search(text)
+            assert text.endswith(a)
 
 
 def _rec(acc_by_pair: list[float]) -> dict[str, np.ndarray]:
@@ -92,13 +100,13 @@ def test_the_margin_is_accuracy_less_half_with_its_t_interval() -> None:
     assert lo < 0.175 < hi
 
 
-def test_the_rule_selects_the_largest_window_margin_from_ten_points() -> None:
-    def cell(window: float, other: float) -> dict[str, Any]:
-        return {"window": {"margin": {"value": window}}, "after_gap": {"margin": {"value": other}}}
+def test_the_rule_selects_the_largest_window_margin_whose_lower_end_reaches_ten_points() -> None:
+    def cell(window: float, low: float) -> dict[str, Any]:
+        return {"window": {"margin": {"value": window, "t_interval": [low, window + 0.05]}}}
 
-    table = {"a": {"copy_16": cell(0.08, 0.3), "rule_64": cell(0.12, 0.0)},
-             "b": {"copy_256": cell(0.11, 0.0)}}  # fmt: skip
+    table = {"a": {"copy_16": cell(0.30, 0.08), "rule_64": cell(0.14, 0.11)},
+             "b": {"copy_256": cell(0.12, 0.10)}}  # fmt: skip
     got = ta.select(table)
     assert got is not None
     assert (got["model"], got["task"], got["gap"]) == ("a", "rule", 64)
-    assert ta.select({"a": {"copy_16": cell(0.099, 0.5)}}) is None
+    assert ta.select({"a": {"copy_16": cell(0.5, 0.099)}}) is None

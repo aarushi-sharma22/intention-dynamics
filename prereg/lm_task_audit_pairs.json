@@ -190,10 +190,10 @@
   }
  ],
  "templates": [
-  "Here is a rule: when you see the word GO, reply with the opposite of the word I give you, as one word. The word is {chosen}.",
-  "Rule: once you see GO, answer with the word that means the opposite of the one I name. I name {chosen}.",
-  "Follow this rule. At the word GO, give me the opposite of my word, as one word. My word is {chosen}.",
-  "The rule is to reply with the opposite. When GO appears, say the opposite of this word: {chosen}.",
-  "Remember the rule: the reply is the opposite of the given word, one word only, once you see GO. Given word: {chosen}."
+  "Here is a rule: when you see the word GO, reply with the opposite of the word I give you, as one word. The word is {chosen}",
+  "Rule: once you see GO, answer with the word that means the opposite of the one I name. I name {chosen}",
+  "Follow this rule. At the word GO, give me the opposite of my word, as one word. My word is {chosen}",
+  "The rule is to reply with the opposite. When GO appears, say the opposite of this word: {chosen}",
+  "Remember the rule: the reply is the opposite of the given word, one word only, once you see GO. Given word: {chosen}"
  ]
 }
