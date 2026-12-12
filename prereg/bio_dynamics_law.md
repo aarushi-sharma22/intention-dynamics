@@ -1,0 +1,134 @@
+# The wait-period dynamics law (D-399): a hypothesis
+
+Status: a hypothesis, written on 12 December 2026 under D-399 item a, before any fit and before
+the planted dynamics of item b are run. Nothing in it is registered and nothing in it is tested
+yet. The work under it is exploratory and reads data already read: no held-out trial, no reserve
+fly and no locked outcome is opened. No prediction on held-out data and no language-model curve
+comes from it at this stage. It replaces D-394 item 3.
+
+## The law
+
+1. A system that holds a goal across a wait has a state whose dynamics during the wait contain a
+   stable point for each alternative.
+2. The goal is the stable point the state sits in.
+3. Basin width sets how far a push can go before the goal switches.
+4. Slope at the stable point sets the return rate.
+5. The stable point the state sits in at the end of the wait determines the behaviour.
+6. A state carrying the goal with no stable point does not drive behaviour.
+
+## The terms, as they will be measured
+
+The state is one number a time step, the population's activity projected onto one axis. In the
+mouse it is the projection onto each dataset's fitted choice axis. In the fly it is the bump's
+phase less the goal heading defined from the fly's behaviour, for FC2 and for EPG.
+
+The drift at a position is the mean change in the state from one time step to the next, over the
+steps of the wait whose state falls in that position's bin. The drift curve is the drift against
+position. This is the field's way of fitting the dynamics, as Inagaki and colleagues did in 2019:
+project onto the axis, take the drift per step against position, binned, and fit on one half of
+the trials and test on the other.
+
+A stable point is a position where the drift curve crosses zero from above to below, so the state
+returns to it from either side. An unstable point is a crossing from below to above. A basin's
+width is the distance from its stable point to the nearest unstable point, or to the edge of the
+range the state visits where there is none. The slope is the drift curve's slope at the stable
+point, per time step. Its negative is the return rate, the share of a displacement undone in one
+step.
+
+Every distance is divided by the gap between the two stable points, so the numbers carry no units
+and can be set beside each other across datasets and species. Where a fit finds fewer than two
+stable points, distances are divided by the gap between the two alternatives' mean positions at
+the end of the wait, and the report says so.
+
+A push moves the state along the axis at one moment of the wait. A removal silences a share of the
+units for a period of the wait, the removal fraction, as light silencing does. A switch is a trial
+whose state ends the wait at the other stable point from the one it sat in before the push.
+
+## What the law expects on read data, before any fit
+
+These are expectations written down before the fits, so the fits can be read against them. They
+are not registered predictions and decide nothing.
+
+1. Where behaviour depends on the state at the end of the wait, the fitted drift curve during the
+   late wait has two stable points, one for each alternative, in the mouse's choice axis. Inagaki
+   and colleagues report a shape of this kind in ALM in the fixed-delay task, and item d of D-399
+   checks the fit here against their published curve.
+2. In the fly, where the goal is one heading among many, a population that carries the goal sits
+   at a stable point at the goal, and a population that follows the heading shows a flat floor,
+   drift near zero wherever it sits. Which of FC2 and EPG shows which is read from the fits.
+3. The datasets differ in how far a push or a removal moves behaviour. The law says these
+   differences go with basin width and slope. With read data only, this is set out as numbers
+   beside each other and not tested.
+
+## The conditions, open numbers that item b derives
+
+Before the fits on read data mean anything, the planted dynamics of item b say when a fit can be
+trusted. One-dimensional dynamics of known shape are simulated, with noise and a readout of units
+matched to each species' unit and trial counts, and fitted the same way. The three shapes are two
+stable points, one stable point, and a flat floor that follows the input. Each setting runs 1,000
+twins. The conditions are these numbers, all open until item b runs.
+
+| condition | as a function of | value |
+|---|---|---|
+| how often the fitted curve finds the right number of stable points, for each shape | trial count, unit count, push size, removal fraction | open |
+| the error in basin width, in units of the gap between the stable points | the same | open |
+| the error in slope at the stable point | the same | open |
+| the smallest push whose switch can be told from noise | trial count, unit count, removal fraction | open |
+| the trial and unit counts at which each of the above meets the twin bars, 80% power and 5% false alarm | the shape | open |
+| the unit and trial counts of each species' read data, which the readout is matched to | the dataset | open, taken from the read data in item c |
+
+## How item b derives them, written before it runs
+
+The code is `src/intention/bio/dynamics.py` and `scripts/bio/dynamics_planted.py`.
+
+The mouse twin is one session built from the toy mouse of Phase 1b: its landscapes give the
+three shapes (two wells with stable points at -1 and +1 and a ridge at 0, slope -2 per second at
+each, one well at 0 with slope -1 per second, and a line flat over the middle), its trial gives a
+1 s cue toward the trial's side and a 2 s wait, the noise is 0.3 per root second, and its spiking
+units, with the tuning shapes and firing rates of Inagaki's data card, give the readout. A quarter
+of each side's trials is pushed at the wait's middle and another quarter has a removal over a
+light period at the wait's start, 0.6 s full and a 0.4 s ramp. The fit is Route A, the field's
+way: the axis from a training half of undisturbed trials, the projection at 50 ms rescaled so the
+wait's end sits at -1 and +1, and the drift per step against position, binned, with a cubic
+spline, over the wait from 0.2 s after the cue, the pushed and removed trials adding their pairs
+from the end of their disturbance. The other trials are split at random by side into a fit half
+and a test half, and the curve is fitted on each.
+
+Each condition is varied one at a time around a base of 200 trials, 60 units, a push of 0.5 of the
+gap and a removal of 0.5: trials 50, 100, 200, 400 and 800, units 10, 20, 40, 80 and 160, push 0,
+0.1, 0.2, 0.3, 0.5 and 0.75 with no removal, and removal 0, 0.25, 0.5, 0.75 and 0.99 with no push.
+The point with neither push nor removal is the case of Chen and 000363 here, which add no
+disturbed trials. The push's switch, the wait ending on the other side from the state just before
+the push, is told from noise when it is more common in the pushed trials than in the undisturbed
+trials by a one-sided Fisher test at 5%. It depends on the state alone, so it is also run on a
+cross of push 0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5 and 0.75 by trials 50 to 800, with no readout.
+
+The fly twin is a set of stretches of 100 frames at 5 Hz, the phase less the goal moving on the
+circle under two stable points (0 and 180 degrees), one (0) or a flat floor, a pull of 0.5 per
+second, noise of 20 degrees per root second, a push at each stretch's middle on a quarter of
+them, and 16 columns with a bump and noise of half its height, read by the population vector. The
+drift against phase is fitted in 18 bins over the circle with a periodic cubic spline, on
+alternate stretches as fit half and test half. Stretch counts 4, 8, 16, 32 and 64 at a push of
+0.3, and pushes 0, 0.1, 0.2, 0.3 and 0.5 at 16 stretches. The fly's unit count is its 16 columns.
+
+Every setting runs 1,000 twins. A twin finds the right number of stable points when its fit half
+does, and both halves agree when its test half does too. The errors in basin width and slope are
+taken over the twins whose fit half finds the right number, as the median and the 95% range. The
+smallest push told from noise is the smallest push size whose share of twins telling it reaches
+80%, with the share at push 0 as the false alarm.
+
+## What follows, under D-399
+
+Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit
+halves and Chen 2021, each along its own fitted axis, and in the fly, FC2 and EPG bump phase
+against the behaviourally defined goal in the read Mussells Pires recordings. Each dataset reports
+its number of stable points during the wait, basin width and slope, fit half against test half,
+with the interval over animals, and where it sits against the conditions above. Item d compares
+the Inagaki fit with the shape the paper reports, in words. Item e reports in plain words and
+stops. The work is timeboxed to three working days and the time used is reported.
+
+## Source
+
+Inagaki HK, Fontolan L, Romani S, Svoboda K. Discrete attractor dynamics underlies persistent
+activity in the frontal cortex. Nature 566, 212 to 217 (2019). doi:10.1038/s41586-019-0919-7,
+PubMed 30728503.
