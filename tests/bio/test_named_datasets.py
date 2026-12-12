@@ -200,7 +200,6 @@ def test_a_miss_in_an_unpowered_cell_is_not_informative() -> None:
     assert ms.verdict("map_late_both", cell(False, False)) == "miss, not informative"
     assert ms.verdict("chen_early_standard_both", cell(False, True)) == "miss"
     assert ms.verdict("map_early_left", cell(True, None, "lower bound")) == "read for its ordering"
-    assert ms.verdict("sham_SC043_late_both", cell(True, None, "sham")) == "described"
 
 
 def test_the_rival_reading_is_registered_only_when_both_chances_pass_at_the_larger_spread() -> None:

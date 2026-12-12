@@ -45,6 +45,18 @@ reading is a registered test, since both its chances pass 80% at 0.388 (item 5).
 share is closed as a sorting tool, so no state here is labelled by kind (item 6). The protocol is
 frozen at the tag `prereg-bio-mouse-drive-v1`.
 
+Superseded and retagged on 12 December 2026 under D-397, before any outcome was decoded. v1, at
+the tag `prereg-bio-mouse-drive-v1`, which stays in place, was superseded for three reasons. First,
+Chen's raw reader decoded every trial of a session in memory and kept the declared ones, which
+D-326 rules out, and now decodes the declared trials alone, with a test that the trials decoded
+equal the trials declared, session by session, and that fails on any extra. Second, this protocol
+did not quote section 3 of the reserve's record, which D-321 and D-325 require of any protocol that
+uses the reserve, and now quotes it in full. Third, the sham cells held SC043's 107 score-half light
+trials, which the reserve's record marks for D-259, so the sham is removed and those trials stay
+with D-259, D-389 item 8 and D-390 item 2 superseded for this protocol. No other cell, prediction,
+interval, twin or reading changes. The dry run and the rehearsal were run again, and the protocol
+is frozen at the tag `prereg-bio-mouse-drive-v2`.
+
 ## The number
 
 The drive share of D-376, from behaviour only: the fall in goal-matching licks under silencing in
@@ -144,6 +156,53 @@ and that read is disclosed in `docs/bio/2026-12-08_d319_exposure_unseen_twins.md
 silenced trial and gave no drive number. Every fit half's silenced outcomes are closed by section 5
 of the lock. The unseen-trials reserve (D-321, D-325) is closed.
 
+## The reserve's record, section 3, quoted in full (D-397 item 2)
+
+Section 3 of `prereg/bio_split_trials_reserve.md`, quoted in full, as D-321 and D-325 require of
+any protocol that uses the reserve:
+
+> ### 3. What was computed that included 000363's reserve trials
+>
+> The audit of 8 December 2026 read the code and the committed records and opened no data file.
+> Files and lines are in `src/intention/bio/data/` and `scripts/bio/`.
+>
+> 1. Labels, events and the split. Every reserve trial's light detection and site label
+>    (`map2024.py`, lines 106 to 157), each session's early or late protocol from the median time
+>    from every light event to the next go cue (228 to 244), the lock's split by instructed side and
+>    site with its halves and the SHA-256 in D-204 (`lock.py`, 200 to 219 and 289 to 301), and each
+>    trial's epoch and light timing in the processing pass (`map2024.py`, 408 to 428 and 495 to
+>    539).
+> 2. Spikes, stored and counted. Every reserve trial's ALM spikes were assigned to it and stored
+>    (`read_alm`, 443 to 492), and each session's spike totals went into the spike estimates (247 to
+>    300). The units recording each trial come from each unit's first and last trial with a spike
+>    over all trials (`format.py`, 429 to 447), recomputed on every read. Through those spans the
+>    reserve reaches the 40-unit filter and every fit-half decode, the nuisance tables and D-205,
+>    D-206, D-209, D-210, D-258, D-259 and D-261, at the edges of units' spans only. Whether any
+>    reserve trial set a span's end cannot be told without the spikes.
+> 3. Counts. The nuisance tables' silenced trials removed per session. The data card's sessions,
+>    sizes, raw-field and light tables and its figures d1 and d2, the early 2,892 in the card's own
+>    tables and all 6,742 in the sections built from the lock build. The split inventory's counts
+>    (D-317, D-319). D-291's counts by half and site in `docs/bio/unread_inventory.md`, for which no
+>    committed script was found.
+> 4. The toy v3 twins. `scripts/bio/run_toy_v3_map.py` (lines 85 to 90) counts silenced trials by
+>    site with no test of the half. Up to 1,375 score-half silenced trials of 22 early model-based
+>    sessions therefore set the twins' silenced trial numbers in `toy_v3_map_twins.json.gz`, which
+>    every later toy stage from D-206 to D-211 used. How many passed the filter is not recorded.
+> 5. D-259's SC043 control. Its predicted wrong share, 18.4% (12.8% to 26.4%), is weighted by the
+>    counts of SC043's 107 score-half light trials by site and side
+>    (`scripts/bio/d259_prediction.py`, 300 to 327), and all 107 are in the reserve. The control's
+>    check set that prediction against SC043's fit-half undisturbed rate, 17.7%, and never read
+>    these trials' outcomes.
+> 6. D-264's scoring path. `scripts/bio/d259_score.py` read outcomes through `lock.listed_outcomes`,
+>    which then decoded the instructed side, outcome and early lick of every score-half row of a
+>    session (`map2024.unblinded_outcomes`, 618 to 637). That was 12,943 rows in its 46 sessions,
+>    and its count tallied the 2,707 it scored. One reserve trial, in
+>    sub-456772_ses-20191119T115109, had its outcome decoded in memory, never tallied or written.
+>    Since D-326 the lock decodes a protocol's declared rows alone.
+> 7. Checks only. `format.check` runs on every write and read and only passes or fails.
+>
+> No outcome of a reserve trial was tallied or written, and no position was decoded on one.
+
 ## The results, exploratory
 
 | epoch, dataset, silencing | label | sessions | mice | control share | silenced share | drive share | over mice, percentile | over mice, t, registered | over sessions | no response, control | no response, silenced |
@@ -214,10 +273,10 @@ come from the bookkeeping (`reports/bio/prediction_split/unseen_trials.json`), t
 the open label fields, through `scripts/bio/mouse_drive_cells.py`, the one source of both the twins'
 sizes and the score stage's declared trials. Two 000363 mice that are not VGAT-ChR2-EYFP leave every
 cell (instrument review I11): SC045 with GtACR1 and SC013 with Sst-Cre and Ai32. SC043, with no
-opsin, forms a described sham cell (D-389 item 8): one mouse, described and not a test. It is
-described beside the test with its drive share and its interval over sessions, it is not a gate and
-it has no pass or fail. If its drive share is above any lower-bound cell's, the report flags that as
-a caveat (D-390 item 2). Chen's four tasks fall into two mappings, the standard task with the
+opsin, leaves every cell too. Its late sessions formed the sham cells of D-389 item 8, which held
+its 107 score-half light trials that the reserve's record marks for D-259 (section 4), so D-397
+removed them before any outcome was decoded, D-389 item 8 and D-390 item 2 superseded for this
+protocol. Chen's four tasks fall into two mappings, the standard task with the
 reversed tactile task, which keeps the standard mapping (D-162), and the fully reversed task with
 the reversed contingency task. Chen's cells hold their score half alone: the lock's one exempt
 function decodes score-half trials and refuses any other, and Chen's fit half is closed as well,
@@ -236,8 +295,8 @@ for the reason that the drive share is read from licks alone, and the rule serve
 readings. The reserve's sessions are, almost entirely, the ones recorded with few units. With the
 rule, Inagaki's 624 unread trials fall to none, 000363's 3,410 late-light trials to 164 and its
 2,479 early-light trials to 1,300, while Chen's 11,428 lose 2. Without it, the rule removes 74 of
-000363's 2,553 early-light trials for their timing, none of its 3,410 late-light trials or of the
-sham's 326, 32 of Inagaki's 840 trials in the condition beside the 184 that D-131 read, and 1,159 of
+000363's 2,553 early-light trials for their timing, none of its 3,410 late-light trials, 32 of
+Inagaki's 840 trials in the condition beside the 184 that D-131 read, and 1,159 of
 Chen's 12,587. The dry run's record holds each count.
 
 For each cell, the mice it shares with a read drive cell (D-264's late score half and D-131's
@@ -261,9 +320,6 @@ instructed side and one of the four outcomes.
 | Chen, reversed mappings, both ALM | full removal | 55 | 15 | 1,648 | 16,116 | 0 | 15 |
 | Chen, reversed mappings, left ALM | lower bound | 55 | 15 | 1,674 | 16,116 | 0 | 15 |
 | Chen, reversed mappings, right ALM | lower bound | 55 | 15 | 1,699 | 16,116 | 0 | 15 |
-| SC043 sham, late, both ALM lit | sham | 6 | 1 | 106 | 1,180 | 0 | 1 |
-| SC043 sham, late, left ALM lit | sham | 6 | 1 | 101 | 1,180 | 0 | 1 |
-| SC043 sham, late, right ALM lit | sham | 6 | 1 | 119 | 1,180 | 0 | 1 |
 
 The control trials for 000363 are the fit half's undisturbed trials, already open, so the score
 half's undisturbed trials, M5's declared subset, stay untouched. Chen's control trials are its
@@ -287,7 +343,6 @@ half of the same cell was read here.
 | Inagaki 0.3 mW and 0.2 mW | 0.30 and 0.20, lower bounds | the read numbers above | not blind: the other half was read, and Extended Data Fig. 7b plots performance against power |
 | 000363 late, one ALM | below the late both ALM cell | rule 4, lower bounds | not blind: the scored half was read by site |
 | 000363 early, one ALM | below the early both ALM cell | rule 4, lower bounds | blind |
-| SC043 sham, late, each site | 0 | no opsin, so the light removes nothing | blind: never read |
 
 The readings (threat review R3, R5 to R7, R9, R10 and R12). Each cell's counted readings and their
 rules:
@@ -300,7 +355,6 @@ rules:
 | Chen one sided cells | above 0, covers 0.20, and the ordering below its two sided cell | as above, and a violation when the paired interval of the two sided less the one sided lies wholly below 0. Not blind |
 | 000363 one sided cells | the ordering below its two sided cell | a violation as above |
 | Inagaki 0.2 and 0.3 mW | above 0, and covers its prediction | as above. Not blind. Inagaki has no full-removal cell, so it has no ordering |
-| SC043 sham cells | described, no pass or fail | flagged as a caveat when its share is above any lower-bound cell's (D-390 item 2) |
 
 The registered reading of a cell is one way (R10): its interval wholly above 0. An interval wholly
 below 0, where the light would improve the mouse, is flagged apart and is not a hit. Covering a
@@ -500,11 +554,8 @@ sided cells have a number, so the share found wholly below is read at the predic
 Every ordering's false alarm passes, from 0.017 to 0.045 with upper ends at most 0.060, and Chen's
 are found below at the predictions' gap of 0.65 in 0.947 to 1.000 of twins.
 
-The sham arms, SC043 at a planted 0 with no spread. With one mouse there is no interval over mice.
-The interval over sessions lies wholly above 0 in 0.063 (both ALM lit), 0.055 (left) and 0.057
-(right) of twins, and excludes 0 either way in 0.158, 0.139 and 0.142. The sham is described and
-has no pass or fail (D-390 item 2). How often its share would by chance sit above a lower-bound
-cell's, the caveat of D-390 item 2, is not computed (threat review R11).
+The sham arms, SC043 at a planted 0 with no spread, were run with the rest and stay in the twins'
+record. D-397 removed the sham cells, so these arms read nothing here.
 
 The differences, the first cell planted at 0.3 plus the gap and the second at 0.3, on the t
 interval, found meaning an interval that excludes 0, at no spread and at both spreads:
@@ -544,7 +595,7 @@ the lock's one exempt function, `heldout.score_held_out`, counts them by cell, i
 outcome, and reads every registered reading above from those counts and the open control counts.
 It keeps counts per session and nothing per trial. It decodes only when all of these hold (threat
 review R2 and I1 to I6): the token `--on-her-word score` is given after her "score", all three
-datasets are named, no score record exists yet, the tag `prereg-bio-mouse-drive-v1` exists, the
+datasets are named, no score record exists yet, the tag `prereg-bio-mouse-drive-v2` exists, the
 script runs from this repository, every repository module the score path imports and every file
 and record it reads is in the tag and unchanged since, nothing untracked sits in the repository,
 and every check the dry run makes passes on the cells it is about to decode. The score record
@@ -560,14 +611,14 @@ them cleanly. The described line reads 000363's late both-ALM cell again on its 
 alone, as every cell is read, with no pass or fail. Chen's raw files must
 sit under `data/raw/chen2021` where it runs.
 
-The dry run, last run on 12 December 2026 after D-391's additions, built every cell through
+The dry run, last run on 12 December 2026 under D-397, built every cell through
 `scripts/bio/mouse_drive_cells.py` and decoded nothing. Its record is
 `reports/bio/mouse_drive/score_stage/dry_run.json`.
 
 | check | result |
 |---|---|
-| the cells against the twins' record, session by session | all 17 equal |
-| 000363's sessions against the bookkeeping | 113 of 113 |
+| the cells against the twins' record, session by session | all 14 equal |
+| 000363's sessions against the bookkeeping | 107 of 107 |
 | declared trials that are not silenced | 0 |
 | declared Inagaki trials that D-131 read | 0 |
 | Chen's raw files against the manifest, each session file and its metadata file | 270 of 270 |
@@ -579,7 +630,6 @@ By group, before and after the trial rule, and with the units rule's count besid
 |---|---|---|---|---|---|
 | 000363 early light | 2,553 | 0 | 74 | 2,479 | 1,179 |
 | 000363 late light, not scored | 3,410 | 0 | 0 | 3,410 | 3,246 |
-| 000363 sham | 326 | 0 | 0 | 326 | 219 |
 | Inagaki | 840 | 184 | 32 | 624 | 624 |
 | Chen | 12,587 | 0 | 1,159 | 11,428 | 2 |
 
@@ -595,7 +645,6 @@ sessions:
 |---|---|---|---|---|---|
 | 000363 early light | 22, 7 | 0.810 (0.772 to 0.849) | 19, 7 | 0.843 (0.810 to 0.876) | -0.033 (-0.082 to 0.017) |
 | 000363 late light, not scored | 3, 2 | 0.824 (0.704 to 0.943) | 63, 16 | 0.831 (0.803 to 0.859) | -0.007 (-0.103 to 0.089) |
-| 000363 sham | 2, 1 | 0.847 (0.413 to 1.281) | 4, 1 | 0.913 (0.831 to 0.995) | -0.066 (-0.234 to 0.101) |
 | Inagaki | 5, 2 | 0.789 (0.751 to 0.827) | 15, 5 | 0.900 (0.854 to 0.945) | -0.111 (-0.164 to -0.058) |
 | Chen | 135, 39 | 0.813 (0.799 to 0.827) | 0, 0 | none | none |
 
@@ -608,11 +657,11 @@ things equal narrows its interval. Inagaki's cells are lower bounds and unpowere
 way. Its 5 sessions with a median of 40 units or more hold no declared silenced trial that records
 40 units: the median counts every trial of the session. The described line will read 000363's late
 both-ALM cell on 3 sessions of 2 mice, 58 silenced trials.
-The rehearsal, last run on 12 December 2026, 230 s, ran the same path end to end on read trials
+The rehearsal, last run on 12 December 2026, 160 s, ran the same path end to end on read trials
 only: D-264's late score half in 000363 at D-264's own rows, and D-131's Inagaki score half at
 D-131's own rows, decoded again through the same exempt function. Chen's silenced outcomes have
-never been read, so Chen's path is rehearsed by the dry run alone. It ran three times, the last
-after D-391's additions, with the same result for every earlier number. Its record is
+never been read, so Chen's path is rehearsed by the dry run alone. It ran four times, the last
+under D-397, with the same result for every earlier number. Its record is
 `reports/bio/mouse_drive/score_stage/rehearsal.json`.
 
 | check | what it asks | result |
@@ -625,17 +674,16 @@ after D-391's additions, with the same result for every earlier number. Its reco
 | refusal without the token | the score stage refuses | refused |
 | refusal with one dataset | the score stage refuses | refused |
 | refusal before the tag | the score stage refuses while the frozen check fails | the tag does not exist yet, so the check fails and the stage would refuse |
-| verdicts (D-391 item 4) | each cell with an above-0 reading gets hit, miss, or miss not informative | Inagaki 0.2 mW miss, not informative, every other such cell a hit, the one sided late cells read for their ordering, the sham described |
+| verdicts (D-391 item 4) | each cell with an above-0 reading gets hit, miss, or miss not informative | Inagaki 0.2 mW miss, not informative, every other such cell a hit, the one sided late cells read for their ordering |
 | rival flag (D-391 item 5) | the chances and the registered flag come from the twins' record | 0.836 and 0.814 at 0.388, registered |
 | described 40-unit line (D-391 item 2) | it reads the late two sided cell on its 40-unit sessions | run on a negative-control draw, not on read silenced trials: 0.039 (-0.052 to 0.129), 45 sessions of 15 mice, since every D-264 session records 40 units |
 
 The readings ran on stand-ins. 000363's early two sided cell was played by the read Inagaki 0.3 mW
 cell, which runs the rival reading (it covered rival B only) and the early less late difference
-(-0.013, -0.195 to 0.170, covering 0 and so the gap of rival B). The sham was played by one
-mouse's sessions of a negative-control draw, SC038's, which ran the one-mouse path: -0.088 over
-sessions (-0.252 to 0.118), and no caveat. The orderings ran on the read late cells on the paired
-interval over their 15 mice: both ALM less left ALM 0.108 (-0.119 to 0.334) and both less right
-0.160 (-0.067 to 0.387), neither a violation. These are checks of the path, not results.
+(-0.013, -0.195 to 0.170, covering 0 and so the gap of rival B). The orderings ran on the read late
+cells on the paired interval over their 15 mice: both ALM less left ALM 0.108 (-0.119 to 0.334) and
+both less right 0.160 (-0.067 to 0.387), neither a violation. These are checks of the path, not
+results.
 
 ## Settled by D-389, D-390 and D-391
 
@@ -644,14 +692,14 @@ twins and before any reserve outcome (item 2). The predictions of 0.85 for Chen 
 Chen one sided and 0.30 for 000363 late two sided are accepted, and 000363 early two sided has two
 rivals (item 3). Each ordering difference has a t interval and its own twins, and 000363's early
 less late difference becomes a registered reading once it passes them (item 4). Inagaki's strength
-is a lower bound confirmed as a partial removal (item 5). SC043 is a described sham, one mouse and
-not a test, opened only at "score" (item 8).
+is a lower bound confirmed as a partial removal (item 5). SC043 was a described sham, one mouse and
+not a test (item 8), superseded for this protocol by D-397, which removed the sham.
 
 Settled by D-390: every cell's power is stated at both spreads, and a cell is powered only when it
-passes at 0.388 (item 1). The sham is described beside the test with its drive share and interval,
-has no pass or fail, and is flagged as a caveat when above any lower-bound cell (item 2). The test
-is on held-out trials, never held-out animals (item 6). The check item 5 asked for finds that the
-sessions close the Inagaki gap (above).
+passes at 0.388 (item 1). The sham was to be described beside the test with no pass or fail, and
+flagged as a caveat when above any lower-bound cell (item 2), superseded for this protocol by D-397.
+The test is on held-out trials, never held-out animals (item 6). The check item 5 asked for finds
+that the sessions close the Inagaki gap (above).
 
 Settled by D-391, before the tag: Chen's fit half stays closed and Chen's cells hold the held-out
 half alone (item 1). The rule on units recording stays left out, chosen after the twins' first run
@@ -677,4 +725,5 @@ inagaki2019 chen2021`, records under `reports/bio/mouse_drive/twins/`.
 and the datasets, the score stage with all three and `--on-her-word score` at the end, records
 under `reports/bio/mouse_drive/score_stage/`. The three reviewers' threats and what was done for
 each are in `reports/bio/mouse_drive/threat_audit/2026-12-12_threats.md`. Tests
-`tests/bio/test_mouse_drive.py` and `tests/bio/test_named_datasets.py`.
+`tests/bio/test_mouse_drive.py` and `tests/bio/test_named_datasets.py`, and for Chen's reader
+`tests/bio/test_chen_declared_rows.py` (D-397 item 1).

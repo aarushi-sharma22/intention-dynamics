@@ -28,19 +28,11 @@ mr = _load()
 
 
 def _cell(name: str, verdict: str, iv: list[float] | None, powered: bool | None) -> dict[str, Any]:
-    reading = (
-        "sham"
-        if name.startswith("sham_")
-        else (
-            "full removal"
-            if name.endswith("_both") and not name.startswith("inagaki")
-            else "lower bound"
-        )
-    )
+    full = name.endswith("_both") and not name.startswith("inagaki")
     return {
-        "reading": reading, "sessions": 10, "mice": 1 if reading == "sham" else 5,
+        "reading": "full removal" if full else "lower bound", "sessions": 10, "mice": 5,
         "control_share": 0.8, "silenced_share": 0.7, "drive": 0.33,
-        "over_mice_t": None if reading == "sham" else iv, "over_sessions": [0.1, 0.5],
+        "over_mice_t": iv, "over_sessions": [0.1, 0.5],
         "no_response_rate": {"control": 0.1, "silenced": 0.12},
         "predictions": {"0.3": True}, "powered": powered, "verdict": verdict,
         "below_zero": False,
@@ -64,9 +56,6 @@ def _record() -> dict[str, Any]:
     }
     cells = {n: _cell(n, *verdicts.get(n, ("read for its ordering", [0.0, 0.2], None)))
              for n in mr.NAMES}  # fmt: skip
-    for n, c in cells.items():
-        if n.startswith("sham_"):
-            c["verdict"] = "described"
     group = {"40 units or more": {"sessions": 3, "mice": 2, "share": 0.8,
                                   "interval_t": [0.7, 0.9]},
              "fewer than 40": {"sessions": 0, "mice": 0, "share": None},
@@ -82,7 +71,6 @@ def _record() -> dict[str, Any]:
             "differences": {k: {"point": 0.2, "interval_t": [0.0, 0.4],
                                 "twins_pass": {"spread 0.388": False}}
                             for k in mr.DIFFERENCES},
-            "caveats": [],
         },
         "units_check": {"Chen": group},
         "described_40_units": None,
@@ -135,8 +123,26 @@ def test_every_cell_carries_its_three_labels(report: str) -> None:
     assert "| full removal | not blind | not powered |" in late
     chen = next(x for x in rows if x.startswith("| Chen, standard mapping, both ALM |"))
     assert "| full removal | blind | powered |" in chen
-    sham = next(x for x in rows if x.startswith("| SC043 sham, late, both ALM lit | sham |"))
-    assert "| blind | described |" in sham
+    assert not any("SC043" in x for x in rows)
+
+
+def test_the_report_says_the_sham_was_removed_before_any_decode_and_why(report: str) -> None:
+    """D-397 item 3."""
+    flat = " ".join(report.split())
+    assert "The sham was removed before any outcome was decoded (D-397 item 3)." in flat
+    assert "107 of SC043's score-half light trials" in flat
+    assert "marks for D-259" in flat
+    assert "D-389 item 8 and D-390 item 2 are superseded for this protocol" in flat
+
+
+def test_the_report_names_v2_and_why_v1_was_superseded(report: str) -> None:
+    """D-397 item 4."""
+    flat = " ".join(report.split())
+    assert "tagged `prereg-bio-mouse-drive-v2`" in flat
+    assert "v1, at the tag `prereg-bio-mouse-drive-v1`, was superseded before any outcome" in flat
+    for reason in ("decodes the declared trials alone", "section 3 of the reserve's record",
+                   "107 trials marked for D-259"):  # fmt: skip
+        assert reason in flat
 
 
 def test_the_derived_chance_is_labelled_and_uses_the_twins(report: str) -> None:

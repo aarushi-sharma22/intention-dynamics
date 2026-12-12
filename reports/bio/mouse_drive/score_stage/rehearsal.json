@@ -35,7 +35,7 @@
   "sessions_equal": 174,
   "sessions_differing": []
  },
- "roles": "map_early_both is played by the read Inagaki 0.3 mW cell, to run the rival and difference readings, and the sham by one mouse's sessions of a negative-control draw (SC038), to run the one-mouse path",
+ "roles": "map_early_both is played by the read Inagaki 0.3 mW cell, to run the rival and difference readings",
  "readings": {
   "cells": {
    "inagaki_early_0.2": {
@@ -490,71 +490,6 @@
     "predictions": {},
     "powered": null,
     "verdict": "read for its ordering"
-   },
-   "sham_SC043_late_both": {
-    "reading": "sham",
-    "sessions": 7,
-    "mice": 1,
-    "control": {
-     "correct": 799,
-     "incorrect": 136,
-     "no_response": 103,
-     "early_lick": 87
-    },
-    "silenced": {
-     "correct": 95,
-     "incorrect": 13,
-     "no_response": 9,
-     "early_lick": 15
-    },
-    "control_share": 0.8554201160289421,
-    "silenced_share": 0.8867461430575035,
-    "drive": -0.08813802487760869,
-    "over_mice": [
-     -0.08813802487760869,
-     -0.08813802487760869
-    ],
-    "over_mice_t": null,
-    "over_sessions": [
-     -0.25229607925391706,
-     0.1179018086987137
-    ],
-    "over_mice_dropped": 0,
-    "by_side": {
-     "left": {
-      "control_share": 0.8620689655172413,
-      "silenced_share": 0.9347826086956522,
-      "drive": -0.20082815734989679,
-      "over_mice": [
-       -0.20082815734989679,
-       -0.20082815734989679
-      ],
-      "over_mice_t": null
-     },
-     "right": {
-      "control_share": 0.8487712665406427,
-      "silenced_share": 0.8387096774193549,
-      "drive": 0.028848675583529933,
-      "over_mice": [
-       0.028848675583529933,
-       0.028848675583529933
-      ],
-      "over_mice_t": null
-     }
-    },
-    "no_response_rate": {
-     "control": 0.09922928709055877,
-     "silenced": 0.07692307692307693
-    },
-    "early_lick_share": {
-     "control": 0.07733333333333334,
-     "silenced": 0.11363636363636363
-    },
-    "above_zero": null,
-    "below_zero": null,
-    "predictions": {},
-    "powered": null,
-    "verdict": "described"
    }
   },
   "orderings": {
@@ -635,7 +570,6 @@
     }
    }
   },
-  "caveats": [],
   "rivals": "B only",
   "rival_chances": {
    "weighted": {
@@ -739,7 +673,7 @@
  "refusals": {
   "without the token": "refused: the reserve is opened only on her word: pass --on-her-word score",
   "with one dataset": "refused: this run reads every dataset D-388 item 3, D-389 item 10 named, so name all of them: map2024, inagaki2019, chen2021. Missing: inagaki2019, chen2021",
-  "frozen check now": "the tag prereg-bio-mouse-drive-v1 does not exist"
+  "frozen check now": "the tag prereg-bio-mouse-drive-v2 does not exist"
  },
- "seconds": 229.5
+ "seconds": 159.8
 }

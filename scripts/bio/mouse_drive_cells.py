@@ -14,8 +14,8 @@ median units and whether it is a 40-unit session, for D-391 item 2's check and d
   delay within tolerance, and the light within 0.05 s of its median onset and time on. The late
   cells use D-259's late light. The early cells use the early light's medians, taken as D-259 took
   the late light's: over the early-light sessions' fit-half silenced trials with a go cue and the
-  standard delay. Two mice that are not VGAT-ChR2-EYFP leave every cell, and SC043, with no opsin,
-  forms the sham cells.
+  standard delay. Two mice that are not VGAT-ChR2-EYFP leave every cell, and so does SC043, with
+  no opsin, whose sham cells D-397 removed: they held SC043's 107 trials marked for D-259.
 - Inagaki 2019: D-131's analysis-set rules (``analysis_set.build``) less decision 5: E1 to E4, an
   early lick, no light off, and the 2 s delay. Both ALM at 0.2 or 0.3 mW with the fixed task's
   half-delay light, less the trials D-131 read.
@@ -79,6 +79,8 @@ def _bookkeeping() -> list[dict[str, Any]]:
         epoch = {"early light": "early", "late light": "late"}.get(r["protocol"])
         if epoch is None or (epoch == "late" and r["scored_d264"]) or r["mouse"] in mdt.NOT_VGAT:
             continue
+        if r["mouse"] in mdt.SHAM:  # the sham cells, removed under D-397
+            continue
         out.append(r | {"epoch": epoch})
     return out
 
@@ -96,7 +98,7 @@ def early_light(root: Path) -> dict[str, float]:
     took the late light's (``map_late_d259.light_events``). Label fields only."""
     onsets, on_for = [], []
     for r in _bookkeeping():
-        if r["epoch"] != "early" or r["mouse"] in mdt.SHAM:
+        if r["epoch"] != "early":
             continue
         s = fmt.read_session(root / "map2024" / f"{r['session']}.npz")
         t = s.trials
@@ -140,7 +142,6 @@ def map_entries(root: Path, light: dict[str, dict[str, float]]) -> list[Entry]:
     against the bookkeeping."""
     out = []
     for r in _bookkeeping():
-        prefix = "sham_SC043" if r["mouse"] in mdt.SHAM else "map"
         session = fmt.read_session(root / "map2024" / f"{r['session']}.npz")
         t = session.trials
         site = np.asarray(t["perturbation_site"])
@@ -148,12 +149,12 @@ def map_entries(root: Path, light: dict[str, dict[str, float]]) -> list[Entry]:
         before = np.asarray(t["perturbed"], dtype=bool) & (_halves("map2024", session) == "score")
         before &= alm
         rows = np.flatnonzero(before & map_rule(session, light[r["epoch"]]))
-        labels = _labels(session, rows, [f"{prefix}_{r['epoch']}_{x[4:]}" for x in site[rows]])
+        labels = _labels(session, rows, [f"map_{r['epoch']}_{x[4:]}" for x in site[rows]])
         unruled = {x: int((before & (site == x)).sum()) for x in ALM}
         want = {k: int(v) for k, v in r["score_silenced"].items() if k in unruled}
         out.append({
             "dataset": "map2024", "session": r["session"], "mouse": r["mouse"], "labels": labels,
-            "group": f"000363 {'sham' if prefix == 'sham_SC043' else r['epoch']}",
+            "group": f"000363 {r['epoch']}",
             "unruled": unruled, "bookkeeping": want, "matches_bookkeeping": unruled == want,
             "removed_by_rule": int(before.sum()) - len(labels),
             "few_units": int(few_units(session)[rows].sum()),

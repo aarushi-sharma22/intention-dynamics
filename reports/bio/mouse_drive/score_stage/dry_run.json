@@ -88,21 +88,6 @@
    "trials": 1067,
    "sessions": 59,
    "mice": 15
-  },
-  "sham_SC043_late_both": {
-   "trials": 106,
-   "sessions": 6,
-   "mice": 1
-  },
-  "sham_SC043_late_left": {
-   "trials": 101,
-   "sessions": 6,
-   "mice": 1
-  },
-  "sham_SC043_late_right": {
-   "trials": 119,
-   "sessions": 6,
-   "mice": 1
   }
  },
  "by_group": {
@@ -119,13 +104,6 @@
    "removed_by_rule": 0,
    "kept": 3410,
    "kept_with_few_units": 3246
-  },
-  "000363 sham": {
-   "before": 326,
-   "removed_as_read": 0,
-   "removed_by_rule": 0,
-   "kept": 326,
-   "kept_with_few_units": 219
   },
   "Inagaki": {
    "before": 840,
@@ -207,35 +185,6 @@
     ]
    }
   },
-  "000363 sham": {
-   "40 units or more": {
-    "sessions": 2,
-    "mice": 1,
-    "responded": 306,
-    "share": 0.8469256259204713,
-    "interval_t": [
-     0.4133508237184694,
-     1.2805004281224732
-    ]
-   },
-   "fewer than 40": {
-    "sessions": 4,
-    "mice": 1,
-    "responded": 623,
-    "share": 0.9131371327727603,
-    "interval_t": [
-     0.8311577365974068,
-     0.9951165289481139
-    ]
-   },
-   "40 or more less fewer": {
-    "point": -0.06621150685228905,
-    "interval_t": [
-     -0.23351877067499902,
-     0.10109575697042092
-    ]
-   }
-  },
   "Chen": {
    "40 units or more": {
     "sessions": 135,
@@ -291,14 +240,14 @@
   "cells_match_twins": true,
   "cells_differing": [],
   "map_sessions_matching_bookkeeping": [
-   113,
-   113
+   107,
+   107
   ],
   "declared_not_silenced": 0,
   "declared_read_by_d131": 0,
   "chen_raw_files_verified": 270,
   "pass": true
  },
- "frozen_check_now": "the tag prereg-bio-mouse-drive-v1 does not exist",
+ "frozen_check_now": "the tag prereg-bio-mouse-drive-v2 does not exist",
  "decoded": 0
 }

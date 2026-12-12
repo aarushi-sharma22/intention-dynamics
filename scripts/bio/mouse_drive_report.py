@@ -27,7 +27,7 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 TWINS = REPO / "reports" / "bio" / "mouse_drive" / "twins" / "numbers.json.gz"
-TAG = "prereg-bio-mouse-drive-v1"
+TAG = "prereg-bio-mouse-drive-v2"
 WIDTH = 100
 
 #: The four two sided cells whose reading above 0 is primary, and the early cell's rival reading.
@@ -52,9 +52,6 @@ NAMES = {
     "chen_early_reversed_both": "Chen, reversed mappings, both ALM",
     "chen_early_reversed_left": "Chen, reversed mappings, left ALM",
     "chen_early_reversed_right": "Chen, reversed mappings, right ALM",
-    "sham_SC043_late_both": "SC043 sham, late, both ALM lit",
-    "sham_SC043_late_left": "SC043 sham, late, left ALM lit",
-    "sham_SC043_late_right": "SC043 sham, late, right ALM lit",
 }
 #: The protocol's predictions table: a prediction is not blind when the paper reports the cell or
 #: the other half of the same cell was read here.
@@ -73,9 +70,6 @@ BLIND = {
     "chen_early_reversed_both": True,
     "chen_early_reversed_left": False,
     "chen_early_reversed_right": False,
-    "sham_SC043_late_both": True,
-    "sham_SC043_late_left": True,
-    "sham_SC043_late_right": True,
 }
 DIFFERENCES = {
     "map_early_both_less_map_late_both": "000363 early less 000363 late, both ALM",
@@ -89,7 +83,25 @@ RIVALS = {
     "neither": "neither rival",
     "no interval": "no interval, so neither rival",
 }
-#: D-392 item 2: the two flaws in the frozen text, noted here with no retag.
+#: D-397 item 3: the sham, removed before any outcome was decoded, and why.
+SHAM_REMOVED = (
+    "The sham was removed before any outcome was decoded (D-397 item 3). Its cells, SC043's"
+    " late-light trials, held all 107 of SC043's score-half light trials that the reserve's record"
+    " marks for D-259 (section 4), which no other protocol may use until D-259 is scored or"
+    " withdrawn by a logged decision. Those 107 trials stay with D-259, and D-389 item 8 and D-390"
+    " item 2 are superseded for this protocol."
+)
+#: D-397 item 4: why v1 was superseded, before any outcome was decoded.
+SUPERSEDED = (
+    "The protocol is frozen at the tag `prereg-bio-mouse-drive-v2` (D-397). v1, at the tag"
+    " `prereg-bio-mouse-drive-v1`, was superseded before any outcome was decoded, for three"
+    " reasons: Chen's raw reader decoded every trial of a session in memory and kept the declared"
+    " ones, and now decodes the declared trials alone, the protocol did not quote section 3 of the"
+    " reserve's record in full, and the sham cells held SC043's 107 trials marked for D-259. No"
+    " other cell, prediction, interval, twin or reading changed."
+)
+#: D-392 item 2: the two flaws in v1's frozen text, which v2 keeps, since D-397 limits v2's diff
+#: to its own items.
 FLAWS = (
     "The dry run's table in the protocol gives the frozen check as failing, since the tag did not"
     " exist yet, and the rehearsal's table says the same of its refusal before the tag. Both were"
@@ -220,8 +232,6 @@ def false_alarms(twins: dict[str, Any]) -> dict[str, list[float]]:
 
 
 def powered(name: str, r: dict[str, Any]) -> str:
-    if r["reading"] == "sham":
-        return "described"
     if r.get("powered") is None:
         return "no number to power"
     return "powered" if r["powered"] else "not powered"
@@ -423,30 +433,8 @@ def _orderings(rd: dict[str, Any]) -> list[str]:
     return [*lines, ""]
 
 
-def _sham(rd: dict[str, Any]) -> list[str]:
-    lines = [
-        "## Described lines (D-392 item 4d)",
-        "",
-        "The sham, SC043, one mouse:",
-        "",
-        "| cell | sessions | control share | silenced share | drive share |"
-        " interval over sessions |",
-        "|---|---|---|---|---|---|",
-    ]
-    for name, r in rd["cells"].items():
-        if r["reading"] == "sham":
-            lines.append(
-                f"| {NAMES.get(name, name)} | {r['sessions']} | {num(r['control_share'])} |"
-                f" {num(r['silenced_share'])} | {num(r['drive'])} | {span(r['over_sessions'])} |"
-            )
-    caveats = rd.get("caveats") or []
-    flagged = " ".join(c + "." for c in caveats) if caveats else "none flagged."
-    return [
-        *lines,
-        "",
-        para("The caveat of D-390 item 2, the sham's share above a lower-bound cell's: " + flagged),
-        "",
-    ]
+def _described() -> list[str]:
+    return ["## Described lines (D-392 item 4d)", "", para(SHAM_REMOVED), ""]
 
 
 def _units(rec: dict[str, Any]) -> list[str]:
@@ -511,9 +499,12 @@ def _frozen(notes: list[dict[str, Any]]) -> list[str]:
     return [
         "## The frozen text (D-392 item 2)",
         "",
+        para(SUPERSEDED),
+        "",
         para(
-            "The tag stands, with no retag. Two flaws in the frozen text are noted here, as D-392"
-            " item 2 rules, and a third found after it beside them."
+            "Two flaws in v1's frozen text are noted here, as D-392 item 2 rules, and a third found"
+            " after it beside them. v2 keeps all three, since D-397 limits its diff from v1 to its"
+            " own items."
         ),
         "",
         *(item(i, flaw) for i, flaw in enumerate((*FLAWS, third), 1)),
@@ -528,7 +519,7 @@ def render(rec: dict[str, Any], twins: dict[str, Any], notes: list[dict[str, Any
         _cells(rd),
         _derived(twins),
         _orderings(rd),
-        _sham(rd),
+        _described(),
         _units(rec),
         _differences(rd),
         _frozen(notes),

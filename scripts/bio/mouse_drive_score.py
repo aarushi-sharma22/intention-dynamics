@@ -26,8 +26,9 @@ against the manifest, and decodes nothing.
 The rehearsal runs the decoding and the readings on read trials only (D-389 item 10): D-264's late
 score half in 000363 at D-264's own rows, and D-131's Inagaki score half at D-131's own rows,
 decoded again through the same exempt function and checked count for count against the kept
-records, then the positive and negative controls, a one-mouse sham, and the refusals. The reserve's
-selection runs in the dry run, not here, and Chen's raw-file decode runs nowhere before "score".
+records, then the positive and negative controls and the refusals. The reserve's selection runs
+in the dry run, not here, and Chen's raw-file decode runs nowhere before "score". The sham cells
+of D-389 item 8 were removed under D-397 before any outcome was decoded.
 
     uv run python scripts/bio/mouse_drive_score.py dry-run OUT PROCESSED_ROOT DATASET [DATASET ...]
     uv run python scripts/bio/mouse_drive_score.py rehearse OUT PROCESSED_ROOT DATASET [DATASET ...]
@@ -65,7 +66,7 @@ from intention.bio.score import heldout
 NAMED = ("map2024", "inagaki2019", "chen2021")
 RULING = "D-388 item 3, D-389 item 10"
 TOKEN = ("--on-her-word", "score")
-TAG = "prereg-bio-mouse-drive-v1"
+TAG = "prereg-bio-mouse-drive-v2"
 #: Frozen at the tag besides every repository module the score path has imported: the protocol,
 #: the packages the lock and the loaders live in, and every record the path reads (threat review
 #: R2 and I1).
@@ -97,9 +98,7 @@ Cell = list[dict[str, Any]]
 
 def reading_of(name: str) -> str:
     """The protocol's label: full removal for the two sided cells of 000363 and Chen, a lower
-    bound for one sided cells and every Inagaki cell, a sham for SC043."""
-    if name.startswith("sham_"):
-        return "sham"
+    bound for one sided cells and every Inagaki cell."""
     if name.startswith("inagaki") or not name.endswith("_both"):
         return "lower bound"
     return "full removal"
@@ -108,7 +107,7 @@ def reading_of(name: str) -> str:
 def full_of(name: str) -> str | None:
     """The full-removal cell a lower-bound cell is ordered below: same dataset, epoch, mapping."""
     for site in ("_left", "_right"):
-        if name.endswith(site) and not name.startswith("sham_"):
+        if name.endswith(site):
             return name[: -len(site)] + "_both"
     return None
 
@@ -259,10 +258,7 @@ def twins_status() -> dict[str, Any]:
 def verdict(name: str, r: dict[str, Any]) -> str:
     """D-391 item 4, for each cell whose counted readings include an interval above 0: a hit when
     its interval lies wholly above 0, a miss when it does not and the twins powered the cell, and
-    a miss that is not informative when they did not. Other cells are read for their ordering or
-    described."""
-    if r["reading"] == "sham":
-        return "described"
+    a miss that is not informative when they did not. Other cells are read for their ordering."""
     if name not in mdt.PREDICTION:
         return "read for its ordering"
     if r["above_zero"] is None:
@@ -279,10 +275,10 @@ def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> di
     prediction, and whether the twins found the cell powered. 000363's early two sided cell:
     which rival the interval covers. Each one sided cell against its two sided cell on the paired
     interval: a violation when the interval of the two sided less the one sided lies wholly below
-    0. The three differences with their twins' pass. The sham with the caveat of D-390 item 2."""
+    0. The three differences with their twins' pass."""
     status = status or {}
     power = status.get("power_table", {})
-    out: dict[str, Any] = {"cells": {}, "orderings": {}, "differences": {}, "caveats": []}
+    out: dict[str, Any] = {"cells": {}, "orderings": {}, "differences": {}}
     for name, sessions in sorted(cells.items()):
         r = md.summarise(name, sessions, reading_of(name))
         iv = r["over_mice_t"]
@@ -328,17 +324,6 @@ def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> di
             diff["covers_gap"] = {"0.55 (rival A)": covers(iv, mdt.RIVAL_GAP),
                                   "0 (rival B)": covers(iv, 0.0)}  # fmt: skip
         out["differences"][pair] = diff
-    lower = {n: r["drive"] for n, r in out["cells"].items()
-             if r["reading"] == "lower bound" and r["drive"] is not None}  # fmt: skip
-    for name, r in out["cells"].items():
-        if r["reading"] != "sham" or r["drive"] is None:
-            continue
-        above = sorted(n for n, v in lower.items() if r["drive"] > v)
-        if above:
-            out["caveats"].append(
-                f"{name}: the sham's drive share {r['drive']:.3f} is above the lower-bound"
-                f" cells {', '.join(above)} (D-390 item 2)"
-            )
     return out
 
 
@@ -503,11 +488,12 @@ def frozen() -> tuple[bool, str, dict[str, Any]]:
 
 
 def twins_sizes() -> dict[str, dict[str, int]]:
-    """Each cell's per-session declared counts as the twins' record keeps them."""
+    """Each cell's per-session declared counts as the twins' record keeps them, less the sham
+    cells, which the record keeps and D-397 removed from the test."""
     with gzip.open(TWINS_RECORD, "rt", encoding="utf-8") as fh:
         sessions = json.load(fh)["sessions"]
     return {cell: {r["session"]: int(r["silenced"]) for r in rows}
-            for cell, rows in sessions.items()}  # fmt: skip
+            for cell, rows in sessions.items() if not cell.startswith("sham_")}  # fmt: skip
 
 
 def checks(root: Path, entries: list[dict[str, Any]]) -> dict[str, Any]:
@@ -643,7 +629,7 @@ def dry_run(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
 
 def rehearse(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
     """The decoding and the readings on read trials, checked against the kept records, then the
-    controls, a one-mouse sham, and the refusals (D-389 item 10)."""
+    controls and the refusals (D-389 item 10)."""
     clock = time.time()
     with gzip.open(md.OUT / "numbers.json.gz", "rt", encoding="utf-8") as fh:
         kept = json.load(fh)["sessions"]
@@ -671,15 +657,12 @@ def rehearse(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
     # the readings, with read cells standing in for the reserve cells they share a shape with
     roles = dict(cells)
     roles["map_early_both"] = cells["inagaki_early_0.3"]  # stand-in: exercises rivals and gap
+    # the draw keeps v1's seed name, so the described 40-unit line's rehearsal stays the same
     rng = np.random.default_rng(hd.seed("mouse_drive_score", "sham role"))
     neg = negative(cells["map_late_both"], rng)
-    mice = sorted({s["mouse"] for s in neg})
-    one = max(mice, key=lambda m: sum(s["mouse"] == m for s in neg))
-    roles["sham_SC043_late_both"] = [s for s in neg if s["mouse"] == one]
     log["roles"] = (
         "map_early_both is played by the read Inagaki 0.3 mW cell, to run the rival and"
-        " difference readings, and the sham by one mouse's sessions of a negative-control draw"
-        f" ({one}), to run the one-mouse path"
+        " difference readings"
     )
     status = twins_status()
     first, second = readings(roles, status), readings(roles, status)

@@ -13,9 +13,10 @@ item 2), each mouse's draw re-centred so the silenced share's bounds do not move
 (statistics review S4). The rival arm plants 000363's early two sided cell at each of its two rival
 predictions, at both spreads, and counts which the registered interval covers (D-389 item 3b). The
 lower orderings twin each one sided cell with its two sided cell on shared sessions and control
-trials, read on the paired interval (statistics review S2). SC043's light trials form a described
-sham cell (D-389 item 8). For each cell, the mice it shares with a read drive cell and with the
-own-choice read are counted from the kept records (D-389 item 3e). No outcome is read.
+trials, read on the paired interval (statistics review S2). SC043's light trials formed a described
+sham cell (D-389 item 8), whose arms the record keeps and which D-397 removed. For each cell, the
+mice it shares with a read drive cell and with the own-choice read are counted from the kept
+records (D-389 item 3e). No outcome is read.
 
     uv run python scripts/bio/mouse_drive_twins.py run OUT PROCESSED_ROOT DATASET [DATASET ...]
 
@@ -45,8 +46,8 @@ from intention.bio.data.registry import REPO_ROOT
 UNSEEN = REPO_ROOT / "reports" / "bio" / "prediction_split" / "unseen_trials.json"
 #: 000363's mice that are not VGAT-ChR2-EYFP, by the Cell paper's Table 1 as the data card and
 #: `reports/bio/map2024_nuisance_late.md` give it. They leave the drive cells (instrument review
-#: I11). SC043, with no opsin, forms a described sham cell instead, opened only at "score"
-#: (D-389 item 8).
+#: I11). SC043, with no opsin, formed a described sham cell (D-389 item 8), removed from the
+#: drive test's cells under D-397, since it held SC043's 107 trials marked for D-259.
 NOT_VGAT = {
     "479149": "SC045, GtACR1",
     "441666": "SC013, Sst-Cre x Ai32",
