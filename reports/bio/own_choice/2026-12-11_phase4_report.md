@@ -3,6 +3,13 @@
 Written 11 December 2026 under D-387 and D-388. Every number here is exploratory and comes from
 data already read. The test stops here until her next ruling.
 
+Marked 12 December 2026 under D-391 item 6: the own-choice share is closed as a sorting tool, since
+a planted copy is called at most 40% of the time after the fixes of D-389 item 9. There is no
+registered own-choice test, the shares stay as described exploratory results, and no animal state
+is labelled copy or goal in use. The sentences below that gave a state a kind now say only where
+its two numbers sit against the lines. The kinds of planted twins are kept, since a twin is not an
+animal state.
+
 ## 1. What was asked
 
 The claim sorts each recorded state of a brain into one of three kinds by two numbers.
@@ -217,13 +224,13 @@ The same recipe on states built from the bar alone, in the same FC2 flies:
 | the bar smoothed over 10 s | 0.960 | 0.962 |
 | the bar smoothed over 30 s | 1.045 | 1.172 |
 
-EPG reads as an input follower, as its role as the compass predicts. FC2 is the fly's positive
-control and it is undecided. Its whole share, 0.468, equals that of the bar 0.3 s late, 0.493. Its
-held share, 0.607, is above any short lag, but sits with a memory of the heading over 2 s or more,
-and a 10 s memory reads near 1 because the goal itself is defined as the heading over the 10 s
-before. On undisturbed moments the recipe cannot separate a goal from a slow memory of where the
-fly was heading. The bar-jump moments, which D-381 read, are the stronger fly evidence and were not
-repeated here.
+EPG's share sits near 0, on the input's side, as its role as the compass predicts. FC2 is the fly's
+positive control and it is undecided. Its whole share, 0.468, equals that of the bar 0.3 s late,
+0.493. Its held share, 0.607, is above any short lag, but sits with a memory of the heading over 2 s
+or more, and a 10 s memory reads near 1 because the goal itself is defined as the heading over the
+10 s before. On undisturbed moments the recipe cannot separate a goal from a slow memory of where
+the fly was heading. The bar-jump moments, which D-381 read, are the stronger fly evidence and were
+not repeated here.
 
 ## 9. The drive share after D-388's fixes
 
@@ -295,22 +302,23 @@ The kinds, with the drive share planted at its reserve sizes:
 Part one, a goal in use in every system. In the mouse, ALM late in the delay in 000363 is high on
 both numbers on the same epoch: the left hemisphere's own-choice share in the late-light sessions,
 0.619 (0.511 to 0.727), and the drive share of removing both ALM late in the delay, 0.302 (0.147 to
-0.456 by the t interval). So it is a goal in use at the thresholds of 0.5 and 0.1. Three things
-weaken that. The right hemisphere is undecided. At 0.6 and 0.4 the left is undecided too. And the
-mean rate of the same units reads 0.605 there, undecided, so the share is not shown to come from
-more than a rate shift. In Inagaki, ALM is high on both, 0.722 and a lower bound of 0.256, but the
-removal is early in the delay and the read is at its end, so the pair is marked mismatched. In the
-fly, part one cannot be read: FC2 is undecided and has no drive share. So part one holds, weakly,
-in one mouse deposit and is not tested in the fly.
+0.456 by the t interval). So both numbers sit above the lines of 0.5 and 0.1. Three things weaken
+that. The right hemisphere is undecided. At 0.6 and 0.4 the left is undecided too. And the mean rate
+of the same units reads 0.605 there, undecided, so the share is not shown to come from more than a
+rate shift. In Inagaki, ALM is high on both, 0.722 and a lower bound of 0.256, but the removal is
+early in the delay and the read is at its end, so the pair is marked mismatched. In the fly, part
+one cannot be read: FC2 is undecided and has no drive share. So the pattern part one asks for
+appears, weakly, in one mouse deposit and is not tested in the fly. Under D-391 item 6 it labels no
+state.
 
 Part two, the goal in use is the task's goal. ALM at the end of the delay is the named goal state in
 every mouse task here. The one other state with a share, Finkelstein's vS1, is undecided, late
-rising, and has no drive share. So no other state is a goal in use, and part two is not broken. With
-one other state, and that one undecided, it is not much tested either.
+rising, and has no drive share. So no other state is high on both numbers. With one other state, and
+that one undecided, it is not much tested either.
 
-Part three, copies only where another store exists. No state was called a copy. The only full
-removal on read data, 000363's both ALM late, gives a high drive share, and the twins call a
-planted copy only 63% of the time. Part three is not tested.
+Part three, copies only where another store exists. No state was high on own choice and low on
+drive. The only full removal on read data, 000363's both ALM late, gives a high drive share, and the
+twins call a planted copy only 63% of the time. Part three is not tested.
 
 ## 12. What a registered test on held-out trials could show
 

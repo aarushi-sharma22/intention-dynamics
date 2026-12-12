@@ -111,7 +111,8 @@
     "predictions": {
      "0.2": true
     },
-    "powered": false
+    "powered": false,
+    "verdict": "miss, not informative"
    },
    "inagaki_early_0.3": {
     "reading": "lower bound",
@@ -186,7 +187,8 @@
     "predictions": {
      "0.3": true
     },
-    "powered": false
+    "powered": false,
+    "verdict": "hit"
    },
    "map_early_both": {
     "reading": "full removal",
@@ -262,7 +264,8 @@
      "0.85": false,
      "0.3": true
     },
-    "powered": false
+    "powered": false,
+    "verdict": "hit"
    },
    "map_late_both": {
     "reading": "full removal",
@@ -337,7 +340,8 @@
     "predictions": {
      "0.3": true
     },
-    "powered": false
+    "powered": false,
+    "verdict": "hit"
    },
    "map_late_left": {
     "reading": "lower bound",
@@ -410,7 +414,8 @@
     "above_zero": true,
     "below_zero": false,
     "predictions": {},
-    "powered": null
+    "powered": null,
+    "verdict": "read for its ordering"
    },
    "map_late_right": {
     "reading": "lower bound",
@@ -483,7 +488,8 @@
     "above_zero": false,
     "below_zero": false,
     "predictions": {},
-    "powered": null
+    "powered": null,
+    "verdict": "read for its ordering"
    },
    "sham_SC043_late_both": {
     "reading": "sham",
@@ -547,7 +553,8 @@
     "above_zero": null,
     "below_zero": null,
     "predictions": {},
-    "powered": null
+    "powered": null,
+    "verdict": "described"
    }
   },
   "orderings": {
@@ -629,7 +636,19 @@
    }
   },
   "caveats": [],
-  "rivals": "B only"
+  "rivals": "B only",
+  "rival_chances": {
+   "weighted": {
+    "A": 0.94,
+    "B": 0.956
+   },
+   "unweighted": {
+    "A": 0.836,
+    "B": 0.814
+   },
+   "registered": true
+  },
+  "rivals_registered": true
  },
  "deterministic": true,
  "positive_control": {
@@ -648,6 +667,25 @@
     0.4320804205041887
    ],
    "above_zero": true
+  }
+ },
+ "described_40_units_on_a_negative_draw": {
+  "sessions": 45,
+  "mice": 15,
+  "control_share": 0.8213157784724456,
+  "silenced_share": 0.8088068181818182,
+  "drive": 0.03893042647981922,
+  "over_mice_t": [
+   -0.051629830069745704,
+   0.12949068302938416
+  ],
+  "over_sessions": [
+   -0.04726209181458664,
+   0.13391059941903158
+  ],
+  "no_response_rate": {
+   "control": 0.14166771792607544,
+   "silenced": 0.13997477931904162
   }
  },
  "negative_control": {
@@ -703,5 +741,5 @@
   "with one dataset": "refused: this run reads every dataset D-388 item 3, D-389 item 10 named, so name all of them: map2024, inagaki2019, chen2021. Missing: inagaki2019, chen2021",
   "frozen check now": "the tag prereg-bio-mouse-drive-v1 does not exist"
  },
- "seconds": 200.8
+ "seconds": 229.5
 }

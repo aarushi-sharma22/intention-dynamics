@@ -74,7 +74,7 @@ downloaded.
 | trial outcomes in the file | not recorded. The README describes `population_structure.mat` as mean firing rates by area, neuron, condition and task period, with conditions grouped as control, delay-opto and test-opto by cue direction. No single trials, no spike times, no behavioural outcome per trial |
 | disagreeing trials | none exist in the deposit, so no own-choice share for any of the four areas |
 | drive share | a lower bound for LPFC-p in the delay from the paper's behaviour only, which the preprint reports as no fall in performance under delay silencing. Not a registered number, since it comes from a figure (D-375) |
-| what it gives the claim | the published middle row of the table, a copy: prefrontal cortex carries the remembered direction and its delay silencing does not cost performance. Described, not measured here |
+| what it gives the claim | a published pattern: prefrontal cortex carries the remembered direction and its delay silencing does not cost performance. Described, not measured here, and labelled as no kind (D-391 item 6) |
 
 ## One table: system, state, own-choice share, drive share, extra check, read status, animals
 
@@ -93,8 +93,8 @@ downloaded.
 
 ## What this means for the phases that follow
 
-Phase 3 can compute both numbers, exploratory, for the mouse's ALM in 000363 and Inagaki and for
-the fly's FC2, and the own-choice share alone for Finkelstein's three states, Chen's two
-hemispheres and the fly's EPG. Two reads would need her word before they happen: Chen's silenced
-outcomes under the v2 lock, and 000363's non-ALM units from the stream. The monkey deposit gives
-the claim its published copy and no measured number, and is not opened until she has read this.
+Phase 3 can compute both numbers, exploratory, for the mouse's ALM in 000363 and Inagaki and for the
+fly's FC2, and the own-choice share alone for Finkelstein's three states, Chen's two hemispheres and
+the fly's EPG. Two reads would need her word before they happen: Chen's silenced outcomes under the
+v2 lock, and 000363's non-ALM units from the stream. The monkey deposit gives the claim a published
+pattern and no measured number, and is not opened until she has read this.

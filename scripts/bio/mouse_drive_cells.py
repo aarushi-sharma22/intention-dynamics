@@ -4,10 +4,11 @@ the read cell its prediction came from on the behaviour and the light (threat re
 December 2026, I7, I8 and R8). It is the one source of the twins' sizes (``mouse_drive_twins``)
 and of the score stage's declared trials (``mouse_drive_score``). Nothing here decodes an outcome.
 
-The read cells' rule that at least 40 units record (decision 5) is left out. It serves the neural
-readings and says nothing of a lick, and with it the reserve all but empties: the unread late-light
-000363 sessions and the unread Inagaki sessions are the ones recorded with few units. Each entry
-counts the trials that rule would also remove, so the choice can be seen and ruled on.
+The read cells' rule that at least 40 units record (decision 5) is left out, as D-391 item 2
+rules: the drive share is read from licks alone. With the rule the reserve all but empties, since
+the unread late-light 000363 sessions and the unread Inagaki sessions are the ones recorded with
+few units. Each entry counts the trials that rule would also remove, and carries the session's
+median units and whether it is a 40-unit session, for D-391 item 2's check and described line.
 
 - 000363: D-264's rule (``d259_prediction._late_rows``) less decision 5: a go cue, the standard
   delay within tolerance, and the light within 0.05 s of its median onset and time on. The late
@@ -127,6 +128,13 @@ def few_units(session: fmt.Session) -> np.ndarray:
     return np.asarray(session.trials["units_recording"] < reading.MIN_UNITS)
 
 
+def forty(session: fmt.Session) -> dict[str, Any]:
+    """D-391 item 2: a 40-unit session is one whose median trial records at least 40 units. The
+    sessions are nearly all or none on units, so the median splits them cleanly. A label field."""
+    med = float(np.median(np.asarray(session.trials["units_recording"], dtype=float)))
+    return {"units_median": med, "forty": bool(med >= reading.MIN_UNITS)}
+
+
 def map_entries(root: Path, light: dict[str, dict[str, float]]) -> list[Entry]:
     """The 000363 reserve by D-264's rule, each session's declared count before the rule set
     against the bookkeeping."""
@@ -150,7 +158,7 @@ def map_entries(root: Path, light: dict[str, dict[str, float]]) -> list[Entry]:
             "removed_by_rule": int(before.sum()) - len(labels),
             "few_units": int(few_units(session)[rows].sum()),
             "control": md.undisturbed_by_side(session, fit_only=True),
-        })  # fmt: skip
+        } | forty(session))  # fmt: skip
     return out
 
 
@@ -210,7 +218,7 @@ def inagaki_entries(root: Path) -> list[Entry]:
             "removed_by_rule": int((before & ~was_read & ~rule).sum()),
             "few_units": int(few_units(session)[rows].sum()),
             "control": md.undisturbed_by_side(session, fit_only=False),
-        })  # fmt: skip
+        } | forty(session))  # fmt: skip
     return out
 
 
@@ -257,7 +265,7 @@ def chen_entries(root: Path) -> tuple[list[Entry], list[str]]:
             "fit_half_closed": int((alm & (half == "fit")).sum()),
             "few_units": int(few_units(session)[rows].sum()),
             "control": md.undisturbed_by_side(session, fit_only=False),
-        })  # fmt: skip
+        } | forty(session))  # fmt: skip
     return out, skipped
 
 

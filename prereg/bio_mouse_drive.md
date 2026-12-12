@@ -1,4 +1,4 @@
-# The mouse drive share from behaviour alone (Part 1b, D-385, fixed under D-388 to D-390)
+# The mouse drive share from behaviour alone (Part 1b, D-385, fixed under D-388 to D-391)
 
 Status: exploratory. First run on 11 December 2026 under D-385 on silenced outcomes already read
 through the lock, then fixed and summarised again the same day under D-388 item 7. The fixes are
@@ -33,8 +33,17 @@ read cells' trial rules on the behaviour and the light, less the rule on units r
 orderings are read on a paired interval and twinned, the twins are re-centred at the silenced
 share's bounds and run the rivals at both spreads, the readings are one way, and the score stage
 checks everything the dry run checks before it decodes, wants all three datasets, runs once, and
-freezes every file it imports or reads. Not tagged: three choices wait on her (the section "Open,
-for her" below).
+freezes every file it imports or reads.
+
+Settled and tagged on 12 December 2026 under D-391, with no reserve outcome decoded. Chen's fit
+half stays closed (item 1). The rule on units recording stays left out, since the drive share is
+read from licks alone, with one check of the control share against the units recorded and a
+described line on 000363's 40-unit late sessions (item 2). The spread of 0.388 governs the
+difference, so 000363's early less late difference is reported and not registered (item 3).
+Unpowered cells are scored, and a miss in one is reported as not informative (item 4). The rival
+reading is a registered test, since both its chances pass 80% at 0.388 (item 5). The own-choice
+share is closed as a sorting tool, so no state here is labelled by kind (item 6). The protocol is
+frozen at the tag `prereg-bio-mouse-drive-v1`.
 
 ## The number
 
@@ -169,15 +178,14 @@ to 0.183. One ALM does not raise it, and Inagaki's light early in the delay does
 registered share sets those trials aside, so a mouse that stops responding under silencing is not
 counted as losing its goal, and the rise is reported beside the share.
 
-Reading. Removing both ALM late in the delay costs 0.30 of the mouse's margin over chance, near
-the paper's own 0.35 for the same protocol in more sessions. The interval over mice excludes 0
-under either interval. Inagaki's early two sided light costs 0.26, but at 0.2 to 0.3 mW a spot,
-where the paper reports median activity at 20 to 60% of baseline, a partial removal by the authors'
-own description, and so it is a lower bound. Li's published early two
-sided removal costs 0.76 to 0.96 on Chen's control, so the early number here says little about
-full early removal. By D-387's kinds, ALM late in the delay is not an input follower on the drive
-share. Whether it is a copy or a goal in use waits on its own-choice share, read in phase 3 and 4
-of the goal test (`reports/bio/own_choice/2026-12-11_phase4_report.md`).
+Reading. Removing both ALM late in the delay costs 0.30 of the mouse's margin over chance, near the
+paper's own 0.35 for the same protocol in more sessions. The interval over mice excludes 0 under
+either interval. Inagaki's early two sided light costs 0.26, but at 0.2 to 0.3 mW a spot, where the
+paper reports median activity at 20 to 60% of baseline, a partial removal by the authors' own
+description, and so it is a lower bound. Li's published early two sided removal costs 0.76 to 0.96
+on Chen's control, so the early number here says little about full early removal. D-387 paired this
+number with an own-choice share to sort states into kinds. D-391 item 6 closed that sorting, so this
+protocol labels no state by kind.
 
 ## The spread between mice, from the read cells (D-389 item 2)
 
@@ -200,21 +208,20 @@ spread times a standard normal, and keeps it in all its sessions.
 
 ## The registered test on held-out trials
 
-It is a test on held-out trials, never on held-out animals: every reserve mouse also has trials in
-a read (D-390 item 6). Nothing below runs before her "score". The reserve's cells and their counts
+It is a test on held-out trials, never on held-out animals: every reserve mouse also has trials in a
+read (D-390 item 6). Nothing below runs before her "score". The reserve's cells and their counts
 come from the bookkeeping (`reports/bio/prediction_split/unseen_trials.json`), the lock's halves and
 the open label fields, through `scripts/bio/mouse_drive_cells.py`, the one source of both the twins'
 sizes and the score stage's declared trials. Two 000363 mice that are not VGAT-ChR2-EYFP leave every
 cell (instrument review I11): SC045 with GtACR1 and SC013 with Sst-Cre and Ai32. SC043, with no
 opsin, forms a described sham cell (D-389 item 8): one mouse, described and not a test. It is
-described beside the test with its drive share and its interval over sessions, it is not a gate
-and it has no pass or fail. If its drive share is above any lower-bound cell's, the report flags
-that as a caveat (D-390 item 2). Chen's four tasks fall into two mappings, the standard task with
-the reversed tactile task, which keeps the standard mapping (D-162), and the fully reversed task
-with the reversed contingency task. Chen's cells hold their score half alone: the lock's one exempt
+described beside the test with its drive share and its interval over sessions, it is not a gate and
+it has no pass or fail. If its drive share is above any lower-bound cell's, the report flags that as
+a caveat (D-390 item 2). Chen's four tasks fall into two mappings, the standard task with the
+reversed tactile task, which keeps the standard mapping (D-162), and the fully reversed task with
+the reversed contingency task. Chen's cells hold their score half alone: the lock's one exempt
 function decodes score-half trials and refuses any other, and Chen's fit half is closed as well,
-since no fit ever read a silenced outcome of Chen's. Opening the fit half would need a new exempt
-path and her ruling.
+since no fit ever read a silenced outcome of Chen's. D-391 item 1 keeps the fit half closed.
 
 The trial rule (threat review I7, I8 and R8). Each cell keeps the trial rules of the read cell its
 prediction came from, on the behaviour and the light. For 000363, D-264's rule: a go cue, the
@@ -224,13 +231,14 @@ over the early-light sessions' fit-half silenced trials (onset at the delay's st
 from 2,596 trials). For Inagaki, D-131's rules: E1 to E4, no early lick, a light that ends, and the
 2 s delay, less the trials D-131 read. For Chen, D-137's rules CE5 to CE8, the 1.7 s delay, a known
 instructed side and a go cue. The read cells' rule that at least 40 units record (decision 5) is
-left out. It serves the neural readings and says nothing of a lick, and the reserve's sessions are,
-almost entirely, the ones recorded with few units. With it, Inagaki's 624 unread trials fall to
-none, 000363's 3,410 late-light trials to 164 and its 2,479 early-light trials to 1,300, while
-Chen's 11,428 lose 2. Leaving it out is a choice that waits on her (open item 2 below). Without it,
-the rule removes 74 of 000363's 2,553 early-light trials for their timing, none of its 3,410
-late-light trials or of the sham's 326, 32 of Inagaki's 840 trials in the condition beside the 184
-that D-131 read, and 1,159 of Chen's 12,587. The dry run's record holds each count.
+left out (D-391 item 2). It was left out after the twins' first run and before any held-out outcome,
+for the reason that the drive share is read from licks alone, and the rule serves the neural
+readings. The reserve's sessions are, almost entirely, the ones recorded with few units. With the
+rule, Inagaki's 624 unread trials fall to none, 000363's 3,410 late-light trials to 164 and its
+2,479 early-light trials to 1,300, while Chen's 11,428 lose 2. Without it, the rule removes 74 of
+000363's 2,553 early-light trials for their timing, none of its 3,410 late-light trials or of the
+sham's 326, 32 of Inagaki's 840 trials in the condition beside the 184 that D-131 read, and 1,159 of
+Chen's 12,587. The dry run's record holds each count.
 
 For each cell, the mice it shares with a read drive cell (D-264's late score half and D-131's
 Inagaki score half) and with the own-choice read of phases 3 and 4, which read the undisturbed
@@ -298,34 +306,43 @@ The registered reading of a cell is one way (R10): its interval wholly above 0. 
 below 0, where the light would improve the mouse, is flagged apart and is not a hit. Covering a
 prediction is a consistency check, not a test (R5): a wide interval covers more, so the twins'
 coverage at the prediction, which gives how often a true prediction is missed, is reported beside
-each, and covering a prediction that is not blind is never counted as support. Each reading
-carries its cell's powered flag from the twins (R7). An interval above 0 in a cell that is not
-powered still counts, since every cell's false alarm holds at every spread (below). A miss in a cell
-that is not powered says nothing about the size of the share.
+each, and covering a prediction that is not blind is never counted as support. Each reading carries
+its cell's powered flag from the twins (R7). Unpowered cells are still scored (D-391 item 4). Each
+cell with an above-0 reading gets one verdict: a hit when its interval lies wholly above 0, a miss
+when it does not and the twins powered the cell, and a miss that is not informative when they did
+not. A hit in an unpowered cell counts, since every cell's false alarm holds at every spread
+(below). A miss that is not informative says nothing about the size of the share. At 0.388 the twins
+power only Chen's two two sided cells, so a miss anywhere else is reported as not informative.
 
-The rivals (R6). For 000363's early two sided cell the interval covers rival A alone, rival B
-alone, both, or neither. Both means the cell cannot tell them apart. Neither means the share is
-outside both. This cell reading governs the rivals. The early less late difference is reported
-beside it, and its covering 0 counts for rival B only when the difference passes its twins.
+The rivals (R6, D-391 item 5). For 000363's early two sided cell the interval covers rival A
+alone, rival B alone, both, or neither. Both means the cell cannot tell them apart. Neither means
+the share is outside both. This cell reading governs the rivals. The chance that the interval
+covers the true rival and not the other, from the twins planted at each rival, is 0.940 under A and
+0.956 under B at the spread of 0.168, and 0.836 under A and 0.814 under B at 0.388 (the twin check
+below). Both chances pass 80% at 0.388, so the rival reading is a registered test. Each chance is
+1,000 twins: the Wilson interval of 0.814 is 0.789 to 0.837, so B's passes on its point, as every
+power bar here is read. The early less late difference is reported beside the cell with its
+interval and counts for neither rival (D-391 item 3).
 
 The primary readings (R9) are the two sided cells' readings above 0 and the rival reading, five in
-all. Every other reading is secondary and descriptive. No correction for the number of readings is
-made, and each is read at its own 95%. The responded-only share is the registered share, and the
-no-response rate is reported beside it for control and silenced trials. It is descriptive and voids
-no reading (R12, D-388 7b).
+all, the rival reading registered under D-391 item 5. Every other reading is secondary and
+descriptive. No correction for the number of readings is made, and each is read at its own 95%. The
+responded-only share is the registered share, and the no-response rate is reported beside it for
+control and silenced trials. It is descriptive and voids no reading (R12, D-388 7b).
 
-The differences (D-389 item 4). Three ordering differences are reported, each the first cell less
-the second with its own t interval and its own 1,000 twins: 000363 early both ALM less 000363 late
-both ALM, Chen standard both ALM less 000363 late both ALM, and Inagaki 0.3 mW less 000363 late
-both ALM. D-389 item 4 makes the first a registered reading once it passes its twins, its null
-gap's false alarm upper end at or below 10% and its power at the rivals' gap of 0.55 at or above
-80%. It names no spread for this, and D-390 item 1 rules that a cell counts as powered only when it
-passes at 0.388. This protocol reads that rule into the difference too, the stricter reading (threat
-review R1 and S1, and open item 3 below). 000363's early less late passes with no spread and at
-0.168 and fails at 0.388, power 0.737, so under this reading it is reported and is not a registered
-reading. For it, rival A predicts a gap of 0.55 and rival B a gap of 0. The other two are reported
-with their twins' results and D-389 registers neither: Chen standard less 000363 late passes at
-0.388, power 0.949, and Inagaki less 000363 late fails there, power 0.521.
+The differences (D-389 item 4, D-391 item 3). Three ordering differences are reported, each the
+first cell less the second with its own t interval and its own 1,000 twins: 000363 early both ALM
+less 000363 late both ALM, Chen standard both ALM less 000363 late both ALM, and Inagaki 0.3 mW
+less 000363 late both ALM. D-389 item 4 makes the first a registered reading once it passes its
+twins, its null gap's false alarm upper end at or below 10% and its power at the rivals' gap of
+0.55 at or above 80%, and D-391 item 3 rules that the spread of 0.388 applies. 000363's early less
+late passes with no spread and at 0.168 and fails at 0.388, power 0.737, so it is reported with
+its interval and is not a registered reading. For it, rival A predicts a gap of 0.55 and rival B a
+gap of 0. The other two are reported with their twins' results and are not registered readings
+either: Chen standard less 000363 late passes at 0.388, power 0.949, and Inagaki less 000363 late
+fails there, power 0.521. The twins draw one mouse's early and late shares independently, with no
+shared mouse effect: each cell's twin gives each of its own mice its own draw, and no 000363 mouse
+sits in both the early and the late cell.
 
 ## The twin check, 1,000 twins an arm
 
@@ -432,7 +449,9 @@ The rivals, 000363's early two sided cell planted at each rival (threat review S
 | 0.388 | rival B, 0.30 | 0.009 | 0.814 | 0.130 | 0.047 | 0.69 |
 
 At 0.388 the interval is wider than the 0.55 between the rivals in about one twin in eight, and
-then covers both. It names the wrong rival alone about 1% of the time.
+then covers both. It names the wrong rival alone about 1% of the time. The chance of covering the
+true rival alone is 0.836 (0.812 to 0.858) under A and 0.814 (0.789 to 0.837) under B at 0.388,
+both at or above 80%, so the rival reading is a registered test (D-391 item 5).
 
 The orderings, each one sided cell against its two sided cell on the paired interval (threat review
 S2). A violation is the paired interval of the two sided less the one sided wholly below 0, and its
@@ -502,10 +521,10 @@ interval, found meaning an interval that excludes 0, at no spread and at both sp
 | Inagaki 0.3 mW less 000363 late, both ALM | 0.168 | 0.056 (0.072) | 0.156 | 0.476 | 0.872 | 0.937 to 0.953 | yes |
 | Inagaki 0.3 mW less 000363 late, both ALM | 0.388 | 0.069 (0.086) | 0.116 | 0.218 | 0.521 | 0.931 to 0.939 | no |
 
-Under the rule this protocol now reads (above), 000363's early less late difference, the one D-389
-item 4 would register, fails at 0.388 and is reported and not registered. Chen standard less
-000363 late passes at 0.388 and Inagaki less 000363 late does not. D-389 registers neither, so
-both are reported.
+Under D-391 item 3 the spread of 0.388 applies. 000363's early less late difference, the one
+D-389 item 4 would register, fails there and is reported with its interval, not registered. Chen
+standard less 000363 late passes at 0.388 and Inagaki less 000363 late does not. D-389 registers
+neither, so both are reported.
 
 What the twins leave out (threat review S8 to S10). The control share varies by session and not by
 mouse, and is held at or above 0.55, so no twin mouse stands near chance, where the share is least
@@ -529,11 +548,21 @@ datasets are named, no score record exists yet, the tag `prereg-bio-mouse-drive-
 script runs from this repository, every repository module the score path imports and every file
 and record it reads is in the tag and unchanged since, nothing untracked sits in the repository,
 and every check the dry run makes passes on the cells it is about to decode. The score record
-holds the tag's commit, the checks and the frozen files beside the readings. Chen's raw files must
+holds the tag's commit, the checks and the frozen files beside the readings. Each cell's reading
+carries its verdict under D-391 item 4, hit, miss, or miss not informative, and the rival reading
+carries its chances and its registered flag under item 5, both taken from the twins' record. Beside
+the readings the score record holds D-391 item 2's two additions. The units check sets the control
+share in 40-unit sessions against the sessions with fewer, in each group, from open control
+outcomes alone, each with a t interval over sessions and the difference with a Welch t interval
+over sessions, since a mouse can have sessions on both sides. A 40-unit session is one whose median
+trial records at least 40 units. The sessions are nearly all or none on units, so the median splits
+them cleanly. The described line reads 000363's late both-ALM cell again on its 40-unit sessions
+alone, as every cell is read, with no pass or fail. Chen's raw files must
 sit under `data/raw/chen2021` where it runs.
 
-The dry run, 12 December 2026, 280 s, built every cell through `scripts/bio/mouse_drive_cells.py`
-and decoded nothing. Its record is `reports/bio/mouse_drive/score_stage/dry_run.json`.
+The dry run, last run on 12 December 2026 after D-391's additions, built every cell through
+`scripts/bio/mouse_drive_cells.py` and decoded nothing. Its record is
+`reports/bio/mouse_drive/score_stage/dry_run.json`.
 
 | check | result |
 |---|---|
@@ -559,11 +588,31 @@ copy refused Chen's raw files, which were only in the main checkout. The check n
 session file with its metadata file, the pair the decode verifies, the working copy links the raw
 folder as it links the processed one, and the second pass verified all 270.
 
-The rehearsal, 12 December 2026, 201 s, ran the same path end to end on read trials only:
-D-264's late score half in 000363 at D-264's own rows, and D-131's Inagaki score half at D-131's
-own rows, decoded again through the same exempt function. Chen's silenced outcomes have never
-been read, so Chen's path is rehearsed by the dry run alone. It ran twice, before and after the
-last change to the score script, with the same results. Its record is
+The units check of D-391 item 2, from open control outcomes, the share with its t interval over
+sessions:
+
+| group | 40 units or more: sessions, mice | control share | fewer than 40: sessions, mice | control share | 40 or more less fewer |
+|---|---|---|---|---|---|
+| 000363 early light | 22, 7 | 0.810 (0.772 to 0.849) | 19, 7 | 0.843 (0.810 to 0.876) | -0.033 (-0.082 to 0.017) |
+| 000363 late light, not scored | 3, 2 | 0.824 (0.704 to 0.943) | 63, 16 | 0.831 (0.803 to 0.859) | -0.007 (-0.103 to 0.089) |
+| 000363 sham | 2, 1 | 0.847 (0.413 to 1.281) | 4, 1 | 0.913 (0.831 to 0.995) | -0.066 (-0.234 to 0.101) |
+| Inagaki | 5, 2 | 0.789 (0.751 to 0.827) | 15, 5 | 0.900 (0.854 to 0.945) | -0.111 (-0.164 to -0.058) |
+| Chen | 135, 39 | 0.813 (0.799 to 0.827) | 0, 0 | none | none |
+
+In 000363 the control share does not differ with the units recorded, and Chen's reserve has no
+session with fewer than 40. In Inagaki it does: the sessions with fewer units, which hold the
+reserve, stand at 0.900 against 0.789 in the 40-unit sessions, and the difference's interval
+excludes 0. The twins took Inagaki's control share as 0.79 from the read sessions, which are
+40-unit sessions, so Inagaki's reserve stands further above chance than its twins did, which other
+things equal narrows its interval. Inagaki's cells are lower bounds and unpowered at 0.388 either
+way. Its 5 sessions with a median of 40 units or more hold no declared silenced trial that records
+40 units: the median counts every trial of the session. The described line will read 000363's late
+both-ALM cell on 3 sessions of 2 mice, 58 silenced trials.
+The rehearsal, last run on 12 December 2026, 230 s, ran the same path end to end on read trials
+only: D-264's late score half in 000363 at D-264's own rows, and D-131's Inagaki score half at
+D-131's own rows, decoded again through the same exempt function. Chen's silenced outcomes have
+never been read, so Chen's path is rehearsed by the dry run alone. It ran three times, the last
+after D-391's additions, with the same result for every earlier number. Its record is
 `reports/bio/mouse_drive/score_stage/rehearsal.json`.
 
 | check | what it asks | result |
@@ -576,6 +625,9 @@ last change to the score script, with the same results. Its record is
 | refusal without the token | the score stage refuses | refused |
 | refusal with one dataset | the score stage refuses | refused |
 | refusal before the tag | the score stage refuses while the frozen check fails | the tag does not exist yet, so the check fails and the stage would refuse |
+| verdicts (D-391 item 4) | each cell with an above-0 reading gets hit, miss, or miss not informative | Inagaki 0.2 mW miss, not informative, every other such cell a hit, the one sided late cells read for their ordering, the sham described |
+| rival flag (D-391 item 5) | the chances and the registered flag come from the twins' record | 0.836 and 0.814 at 0.388, registered |
+| described 40-unit line (D-391 item 2) | it reads the late two sided cell on its 40-unit sessions | run on a negative-control draw, not on read silenced trials: 0.039 (-0.052 to 0.129), 45 sessions of 15 mice, since every D-264 session records 40 units |
 
 The readings ran on stand-ins. 000363's early two sided cell was played by the read Inagaki 0.3 mW
 cell, which runs the rival reading (it covered rival B only) and the early less late difference
@@ -585,7 +637,7 @@ sessions (-0.252 to 0.118), and no caveat. The orderings ran on the read late ce
 interval over their 15 mice: both ALM less left ALM 0.108 (-0.119 to 0.334) and both less right
 0.160 (-0.067 to 0.387), neither a violation. These are checks of the path, not results.
 
-## Settled by D-389 and D-390, and open
+## Settled by D-389, D-390 and D-391
 
 Settled by D-389: the t interval over mice is the registered interval, the rule changing after the
 twins and before any reserve outcome (item 2). The predictions of 0.85 for Chen two sided, 0.20 for
@@ -601,21 +653,15 @@ has no pass or fail, and is flagged as a caveat when above any lower-bound cell 
 is on held-out trials, never held-out animals (item 6). The check item 5 asked for finds that the
 sessions close the Inagaki gap (above).
 
-Open, for her. The protocol is not tagged while these wait.
-
-1. Chen's fit half. The lock decodes only Chen's score half, so the cells hold it alone, 11,428
-   trials after the rule, with 12,003 more in the closed fit half. Both Chen two sided cells are
-   powered at 0.388 on the score half alone, and the one sided cells are not. Opening the fit
-   half's silenced outcomes at score would need a new exempt path in the lock, which is hers to
-   rule on. Nothing here does it.
-2. The units rule. The reserve's cells keep the read cells' rules on the behaviour and the light
-   and leave out the rule that at least 40 units record (decision 5), since with it Inagaki's
-   reserve is empty and 000363's late reserve falls to 164 trials. This is a drafting choice made
-   after the twins' first run and before any reserve outcome, and it is hers to keep or reverse.
-3. The differences' spread. D-389 item 4 names no spread for the difference it registers, and this
-   protocol reads D-390 item 1's 0.388 into it, so 000363's early less late difference, which
-   passes at 0.168 and not at 0.388, is reported and not registered. If she rules the weighted
-   spread governs it, it becomes a registered reading and the protocol changes in that one place.
+Settled by D-391, before the tag: Chen's fit half stays closed and Chen's cells hold the held-out
+half alone (item 1). The rule on units recording stays left out, chosen after the twins' first run
+and before any held-out outcome, since the drive share is read from licks alone, with the units
+check and the described 40-unit line of the score stage (item 2). The spread of 0.388 applies to
+the difference, and 000363's early less late difference is reported with its interval, not
+registered (item 3). Unpowered cells are scored, a hit is an interval wholly above 0, and a miss in
+an unpowered cell is reported as not informative (item 4). The rival reading is a registered test,
+both its chances passing 80% at 0.388 (item 5). No state is labelled by kind (item 6). Nothing is
+left open in this protocol. Nothing is scored before her word "score".
 
 ## Code and records
 

@@ -8,6 +8,12 @@ The thresholds below were fixed before any own-choice number, but after the driv
 mouse hold's sorting shares were known (threat rows I13 and S12). The results are in
 `reports/bio/own_choice/2026-12-11_phase4_report.md`.
 
+Closed as a sorting tool on 12 December 2026 under D-391 item 6, since a planted copy is called at
+most 40% of the time after the fixes of D-389 item 9. There is no registered own-choice test. The
+own-choice shares stay as described exploratory results, and no animal state is labelled copy or
+goal in use. The kinds and the claim's three parts below are kept as they were written, as the
+design that was tested and closed, not as labels for any state.
+
 ## The claim and what breaks each part
 
 Each recorded state falls into one of three kinds by its two numbers. An input follower fades

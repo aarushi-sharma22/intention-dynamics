@@ -186,3 +186,67 @@ def test_the_drive_readings_are_one_way_and_count_what_they_cannot_place() -> No
                               3: ("locked", "locked")})  # fmt: skip
     assert got["cells"]["map_early_both"]["left"]["correct"] == 1
     assert sum(got["other"].values()) == 2
+
+
+def test_a_miss_in_an_unpowered_cell_is_not_informative() -> None:
+    """D-391 item 4: unpowered cells are scored, a hit is an interval wholly above 0, and a miss in
+    a cell the twins did not power is reported as not informative."""
+    ms = load("mouse_drive_score")
+
+    def cell(above: bool | None, powered: bool | None, reading: str = "full removal") -> dict:
+        return {"reading": reading, "above_zero": above, "powered": powered}
+
+    assert ms.verdict("map_late_both", cell(True, False)) == "hit"
+    assert ms.verdict("map_late_both", cell(False, False)) == "miss, not informative"
+    assert ms.verdict("chen_early_standard_both", cell(False, True)) == "miss"
+    assert ms.verdict("map_early_left", cell(True, None, "lower bound")) == "read for its ordering"
+    assert ms.verdict("sham_SC043_late_both", cell(True, None, "sham")) == "described"
+
+
+def test_the_rival_reading_is_registered_only_when_both_chances_pass_at_the_larger_spread() -> None:
+    """D-391 item 5: the chance of covering the true rival and not the other, under each rival,
+    must reach 80% at the unweighted spread for the rival reading to be registered."""
+    ms = load("mouse_drive_score")
+    spread = {"weighted": 0.168, "unweighted": 0.388}
+
+    def arm(planted: float, between: float, a: float, b: float) -> dict:
+        return {"planted": planted, "between": between,
+                "rivals": {"covers A only": a, "covers B only": b}}  # fmt: skip
+
+    arms = [arm(0.85, 0.168, 0.94, 0.0), arm(0.30, 0.168, 0.0, 0.956),
+            arm(0.85, 0.388, 0.836, 0.01), arm(0.30, 0.388, 0.009, 0.814)]  # fmt: skip
+    got = ms.rival_chances(arms, spread)
+    assert got["unweighted"] == {"A": 0.836, "B": 0.814}
+    assert got["registered"] is True
+    arms[3] = arm(0.30, 0.388, 0.009, 0.79)
+    assert ms.rival_chances(arms, spread)["registered"] is False
+
+
+def test_the_units_check_splits_sessions_by_their_units_and_handles_an_empty_side() -> None:
+    """D-391 item 2: the control share in 40-unit sessions against the rest, with an empty side
+    reported as empty, and the described line read on the 40-unit sessions alone."""
+    ms = load("mouse_drive_score")
+
+    def counts(correct: int, incorrect: int) -> dict:
+        return {"correct": correct, "incorrect": incorrect, "no_response": 0, "early_lick": 0}
+
+    def entry(i: int, forty: bool, group: str) -> dict:
+        side = counts(80 + i, 20)
+        return {"group": group, "forty": forty, "mouse": f"m{i % 3}", "session": f"s{i}",
+                "control": {"left": side, "right": side}}  # fmt: skip
+
+    entries = [entry(i, i % 2 == 0, "000363 late") for i in range(8)]
+    entries += [entry(i, False, "Inagaki") for i in range(4)]
+    got = ms.units_check(entries)
+    late = got["000363 late"]
+    assert late["40 units or more"]["sessions"] == 4
+    assert late["fewer than 40"]["sessions"] == 4
+    assert late["40 or more less fewer"]["interval_t"] is not None
+    assert got["Inagaki"]["40 units or more"]["share"] is None
+    assert got["Inagaki"]["40 or more less fewer"] is None
+    silenced = {"left": counts(60, 40), "right": counts(60, 40)}
+    rows = [{"session": e["session"], "mouse": e["mouse"], "control": e["control"],
+             "silenced": silenced, "forty": e["forty"]} for e in entries[:8]]  # fmt: skip
+    line = ms.described_forty({"map_late_both": rows})
+    assert line is not None and line["sessions"] == 4
+    assert ms.described_forty({"map_late_both": [r | {"forty": False} for r in rows]}) is None

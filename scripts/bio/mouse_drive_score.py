@@ -3,7 +3,12 @@ read data (`prereg/bio_mouse_drive.md`, D-385, D-388, D-389, D-390, and the thre
 December 2026).
 
 It is a test on held-out trials, never on held-out animals: every reserve mouse also has trials in
-a read (D-390 item 6).
+a read (D-390 item 6). D-391 sets what each reading counts as: a cell's hit is its interval wholly
+above 0, and a miss in a cell its twins did not power is reported as not informative (item 4). The
+rival reading is registered only when the twins at the spread of 0.388 cover the true rival alone
+at least 80% of the time under each rival (item 5). The control share is set against the units
+recorded, and 000363's late two sided cell is read again on its 40-unit sessions alone as a
+described line (item 2).
 
 The cells come from ``mouse_drive_cells``, the one source the twins were sized on. The score stage
 decodes the reserve's silenced outcomes through the lock's one exempt function,
@@ -82,6 +87,8 @@ OUT = REPO_ROOT / "reports" / "bio" / "mouse_drive" / "score_stage"
 TWINS_RECORD = mdt.OUT / "numbers.json.gz"
 NEGATIVE_DRAWS = 200
 FALSE_ALARM_UPPER = 0.10
+RIVAL_BAR = 0.80
+DESCRIBED_FORTY = "map_late_both"
 Cell = list[dict[str, Any]]
 
 
@@ -125,7 +132,7 @@ def map_read(root: Path) -> list[dict[str, Any]]:
         out.append({
             "dataset": "map2024", "session": sid, "mouse": session.sidecar.subject_id,
             "labels": labels, "control": md.undisturbed_by_side(session, fit_only=True),
-        })  # fmt: skip
+        } | mc.forty(session))  # fmt: skip
     return out
 
 
@@ -146,7 +153,7 @@ def inagaki_read(root: Path) -> list[dict[str, Any]]:
             out.append({
                 "dataset": "inagaki2019", "session": sid, "mouse": session.sidecar.subject_id,
                 "labels": labels, "control": md.undisturbed_by_side(session, fit_only=False),
-            })  # fmt: skip
+            } | mc.forty(session))  # fmt: skip
     return out
 
 
@@ -187,7 +194,7 @@ def cells_of(entries: list[dict[str, Any]], counts: list[dict[str, Any]]) -> dic
         for name, silenced in c["cells"].items():
             clean = {s: {k: int(silenced[s].get(k, 0)) for k in md.KINDS} for s in md.SIDES}
             row = {"session": e["session"], "mouse": e["mouse"], "control": e["control"],
-                   "silenced": clean}  # fmt: skip
+                   "silenced": clean, "forty": e.get("forty")}  # fmt: skip
             cells.setdefault(name, []).append(row)
     return cells
 
@@ -222,12 +229,47 @@ def covers(iv: Any, v: float) -> bool | None:
     return None if iv is None else bool(iv[0] <= v <= iv[1])
 
 
+def rival_chances(arms: list[dict[str, Any]], spread: dict[str, float]) -> dict[str, Any]:
+    """D-391 item 5: under each rival and at each spread, the share of twins whose interval covers
+    the true rival and not the other, and whether the rival reading is registered: both chances
+    at the unweighted spread at or above 80%."""
+    names = {round(v, 6): k for k, v in mdt.RIVALS.items()}
+    out: dict[str, Any] = {}
+    for a in arms:
+        key = "unweighted" if np.isclose(a["between"], spread["unweighted"]) else "weighted"
+        rival = names[round(a["planted"], 6)]
+        out.setdefault(key, {})[rival] = a["rivals"][f"covers {rival} only"]
+    at = out.get("unweighted", {})
+    out["registered"] = len(at) == len(mdt.RIVALS) and all(v >= RIVAL_BAR for v in at.values())
+    return out
+
+
 def twins_status() -> dict[str, Any]:
-    """From the twins' record: each cell's power table row with its powered flag, and each
-    difference's pass at each spread, to stand beside the readings (threat review R7)."""
+    """From the twins' record: each cell's power table row with its powered flag, each
+    difference's pass at each spread, and the rivals' chances (threat review R7, D-391 item 5)."""
     with gzip.open(TWINS_RECORD, "rt", encoding="utf-8") as fh:
         rec = json.load(fh)
-    return {"power_table": rec["power_table"], "differences_pass": rec["differences_pass"]}
+    return {
+        "power_table": rec["power_table"],
+        "differences_pass": rec["differences_pass"],
+        "rivals": rival_chances(rec["rivals"], rec["spread"]),
+    }
+
+
+def verdict(name: str, r: dict[str, Any]) -> str:
+    """D-391 item 4, for each cell whose counted readings include an interval above 0: a hit when
+    its interval lies wholly above 0, a miss when it does not and the twins powered the cell, and
+    a miss that is not informative when they did not. Other cells are read for their ordering or
+    described."""
+    if r["reading"] == "sham":
+        return "described"
+    if name not in mdt.PREDICTION:
+        return "read for its ordering"
+    if r["above_zero"] is None:
+        return "no interval"
+    if r["above_zero"]:
+        return "hit"
+    return "miss" if r["powered"] else "miss, not informative"
 
 
 def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -248,6 +290,7 @@ def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> di
         r["below_zero"] = None if iv is None else bool(iv[1] < 0)
         r["predictions"] = {f"{v:g}": covers(iv, v) for v in mdt.PREDICTION.get(name, ())}
         r["powered"] = power.get(name, {}).get("powered")
+        r["verdict"] = verdict(name, r)
         out["cells"][name] = r
     early = out["cells"].get("map_early_both")
     if early is not None:
@@ -258,6 +301,9 @@ def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> di
             else "neither" if not any(hit.values())
             else f"{next(k for k, v in hit.items() if v)} only"
         )  # fmt: skip
+        chances = status.get("rivals", {})
+        out["rival_chances"] = chances
+        out["rivals_registered"] = chances.get("registered")
     for name in sorted(cells):
         full = full_of(name)
         if full is None or full not in cells:
@@ -294,6 +340,76 @@ def readings(cells: dict[str, Cell], status: dict[str, Any] | None = None) -> di
                 f" cells {', '.join(above)} (D-390 item 2)"
             )
     return out
+
+
+# --- the units, D-391 item 2 -------------------------------------------------------------------
+
+
+def control_share(sessions: list[dict[str, Any]], seed: int) -> dict[str, Any]:
+    """The control share of a group of sessions, the mean of the two sides' responded shares,
+    with a t interval over sessions from RESAMPLES session draws."""
+    from scipy import stats  # noqa: PLC0415
+
+    if not sessions:
+        return {"sessions": 0, "mice": 0, "responded": 0, "share": None, "interval_t": None,
+                "_draws": np.zeros(0)}  # fmt: skip
+    centre = md.side_mean(sessions, "control", md.SIDES)
+    rng = np.random.default_rng(seed)
+    draws = [md.side_mean(md.resample(sessions, "sessions", rng), "control", md.SIDES)
+             for _ in range(md.RESAMPLES)]  # fmt: skip
+    kept = np.array([d for d in draws if d is not None], dtype=float)
+    n = len(sessions)
+    out: dict[str, Any] = {
+        "sessions": n, "mice": len({s["mouse"] for s in sessions}),
+        "responded": sum(s["control"][x]["correct"] + s["control"][x]["incorrect"]
+                         for s in sessions for x in md.SIDES),
+        "share": centre, "interval_t": None,
+    }  # fmt: skip
+    if centre is not None and n >= 2 and kept.size >= 2:
+        half = float(stats.t.ppf(0.975, n - 1)) * float(np.std(kept, ddof=1))
+        half *= float(np.sqrt(n / (n - 1)))
+        out["interval_t"] = [centre - half, centre + half]
+    out["_draws"] = kept
+    return out
+
+
+def units_check(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-391 item 2's check, from open control outcomes alone: in each group of the reserve, the
+    control share in 40-unit sessions against the sessions with fewer, each with its t interval
+    over sessions, and the difference with a Welch t interval over sessions. A mouse can have
+    sessions in both, so the unit is the session."""
+    out: dict[str, Any] = {}
+    for group in sorted({e["group"] for e in entries}):
+        rows = [e for e in entries if e["group"] == group]
+        part = {}
+        for flag, key in ((True, "40 units or more"), (False, "fewer than 40")):
+            sessions = [e for e in rows if e["forty"] is flag]
+            part[key] = control_share(sessions, hd.seed("mouse_drive_score", "units", group, key))
+        a, b = part["40 units or more"], part["fewer than 40"]
+        diff = None
+        if (
+            a["share"] is not None
+            and b["share"] is not None
+            and min(a["sessions"], b["sessions"]) >= 2
+        ):
+            centre = a["share"] - b["share"]
+            diff = {"point": centre, "interval_t": md.difference_t(
+                centre, a["_draws"], b["_draws"], a["sessions"], b["sessions"])}  # fmt: skip
+        for x in part.values():
+            x.pop("_draws")
+        out[group] = part | {"40 or more less fewer": diff}
+    return out
+
+
+def described_forty(cells: dict[str, Cell]) -> dict[str, Any] | None:
+    """D-391 item 2's described line: 000363's late two sided cell on its 40-unit sessions
+    alone, read as every cell is, with no pass or fail."""
+    rows = [s for s in cells.get(DESCRIBED_FORTY, []) if s.get("forty")]
+    if not rows:
+        return None
+    r = md.summarise(f"{DESCRIBED_FORTY}_forty", rows, "described")
+    return {k: r[k] for k in ("sessions", "mice", "control_share", "silenced_share", "drive",
+                              "over_mice_t", "over_sessions", "no_response_rate")}  # fmt: skip
 
 
 # --- the negative control -------------------------------------------------------------------------
@@ -473,6 +589,8 @@ def score_stage(out: Path, root: Path, names: tuple[str, ...], token: tuple[str,
         "stage": "score", "frozen": why, "frozen_info": info, "datasets": list(names),
         "rule": rule, "checks": pre, "tally": tally(entries, counts), "per_session": per_session,
         "readings": readings(cells_of(entries, counts), twins_status()),
+        "units_check": units_check(entries),
+        "described_40_units": described_forty(cells_of(entries, counts)),
         "seconds": round(time.time() - clock, 1),
     }  # fmt: skip
     hd.write(target, res)
@@ -505,6 +623,16 @@ def dry_run(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
         d["kept"] += len(e["labels"])
         d["kept_with_few_units"] += e["few_units"]
     out["by_group"] = by
+    late = [
+        e
+        for e in entries
+        if e["forty"] and any(c == DESCRIBED_FORTY for c, _ in e["labels"].values())
+    ]
+    out["described_40_units_cell"] = {
+        "cell": DESCRIBED_FORTY, "sessions": len(late), "mice": len({e["mouse"] for e in late}),
+        "trials": sum(c == DESCRIBED_FORTY for e in late for c, _ in e["labels"].values()),
+    }  # fmt: skip
+    out["units_check"] = units_check(entries)
     chen = [e for e in entries if e["dataset"] == "chen2021"]
     out["chen_fit_half_closed"] = sum(e["fit_half_closed"] for e in chen)
     out["checks"] = checks(root, entries)
@@ -563,6 +691,7 @@ def rehearse(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
                "above_zero": first["cells"][name]["above_zero"]}
         for name in ("map_late_both", "inagaki_early_0.3") if name in first["cells"]
     }  # fmt: skip
+    log["described_40_units_on_a_negative_draw"] = described_forty({DESCRIBED_FORTY: neg})
     log["negative_control"] = {name: negative_run(cells[name], name)
                                for name in ("map_late_both", "inagaki_early_0.3")
                                if name in cells}  # fmt: skip

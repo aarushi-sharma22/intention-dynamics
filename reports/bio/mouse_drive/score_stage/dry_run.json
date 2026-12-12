@@ -142,6 +142,150 @@
    "kept_with_few_units": 2
   }
  },
+ "described_40_units_cell": {
+  "cell": "map_late_both",
+  "sessions": 3,
+  "mice": 2,
+  "trials": 58
+ },
+ "units_check": {
+  "000363 early": {
+   "40 units or more": {
+    "sessions": 22,
+    "mice": 7,
+    "responded": 4416,
+    "share": 0.8102580181603265,
+    "interval_t": [
+     0.7715789650055411,
+     0.8489370713151119
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 19,
+    "mice": 7,
+    "responded": 3312,
+    "share": 0.8430390942086079,
+    "interval_t": [
+     0.809762092595295,
+     0.8763160958219208
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.0327810760482814,
+    "interval_t": [
+     -0.08220556891702835,
+     0.016643416820465558
+    ]
+   }
+  },
+  "000363 late": {
+   "40 units or more": {
+    "sessions": 3,
+    "mice": 2,
+    "responded": 278,
+    "share": 0.823837691988377,
+    "interval_t": [
+     0.7042509351842987,
+     0.9434244487924552
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 63,
+    "mice": 16,
+    "responded": 9649,
+    "share": 0.8308143062961907,
+    "interval_t": [
+     0.8025282768170486,
+     0.8591003357753327
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.006976614307813711,
+    "interval_t": [
+     -0.1033792425045963,
+     0.08942601388896888
+    ]
+   }
+  },
+  "000363 sham": {
+   "40 units or more": {
+    "sessions": 2,
+    "mice": 1,
+    "responded": 306,
+    "share": 0.8469256259204713,
+    "interval_t": [
+     0.4133508237184694,
+     1.2805004281224732
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 4,
+    "mice": 1,
+    "responded": 623,
+    "share": 0.9131371327727603,
+    "interval_t": [
+     0.8311577365974068,
+     0.9951165289481139
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.06621150685228905,
+    "interval_t": [
+     -0.23351877067499902,
+     0.10109575697042092
+    ]
+   }
+  },
+  "Chen": {
+   "40 units or more": {
+    "sessions": 135,
+    "mice": 39,
+    "responded": 33303,
+    "share": 0.8129456484802704,
+    "interval_t": [
+     0.7990502459687385,
+     0.8268410509918023
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 0,
+    "mice": 0,
+    "responded": 0,
+    "share": null,
+    "interval_t": null
+   },
+   "40 or more less fewer": null
+  },
+  "Inagaki": {
+   "40 units or more": {
+    "sessions": 5,
+    "mice": 2,
+    "responded": 1217,
+    "share": 0.7889945688886486,
+    "interval_t": [
+     0.751058625871437,
+     0.8269305119058602
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 15,
+    "mice": 5,
+    "responded": 4325,
+    "share": 0.8996398103250806,
+    "interval_t": [
+     0.8544544866003227,
+     0.9448251340498384
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.11064524143643195,
+    "interval_t": [
+     -0.16351981142414312,
+     -0.05777067144872079
+    ]
+   }
+  }
+ },
  "chen_fit_half_closed": 12003,
  "checks": {
   "cells_match_twins": true,
