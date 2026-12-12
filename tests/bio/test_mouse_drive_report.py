@@ -183,23 +183,13 @@ def test_the_exposure_section_carries_ch2_and_the_layout(report: str) -> None:
     assert "How trialTypeMat is stored in Chen's raw files was not recorded." in bare
 
 
-def test_the_proposal_is_last_post_hoc_untested_and_drawn_from_the_record(report: str) -> None:
-    head, _, tail = report.partition("## A proposal, post hoc (D-400 item 3)")
-    assert tail, "the proposal section is missing"
-    assert "## " not in tail, "the proposal must be the last section"
-    assert (
-        "apart from the last section, a proposal recorded post hoc under D-400 item 3"
-        in " ".join(head.split())
-    )
-    flat = " ".join(tail.split())
-    assert "It is a proposal, post hoc," in flat
-    assert "no test is run on it" in flat
-    drive = {n: mr.num(c["drive"]) for n, c in _record()["readings"]["cells"].items()}
-    assert f"000363 early, both ALM at {drive['map_early_both']}." in flat
-    assert f"Chen's both ALM cells at {drive['chen_early_standard_both']} under" in flat
-    assert f"and {drive['chen_early_reversed_both']} under the reversed ones" in flat
-    assert f"also lasts 0.5 s and reads {drive['map_late_both']}," in flat
-    assert "not from three separate laboratories" in flat
+def test_the_exposure_section_says_the_early_light_condition_is_unknown(report: str) -> None:
+    section = report.partition("## Exposure (D-398)")[2].partition("\n## ")[0]
+    flat = " ".join(section.split())
+    assert "3. 000363's early light: the paper describes no early-delay light" in flat
+    assert "2026-12-12_d400_early_light_and_li_durations.md" in flat
+    assert "is not read further until the condition is known" in flat
+    assert "proposal" not in report.lower()
 
 
 def test_the_report_keeps_the_writing_rule(report: str) -> None:

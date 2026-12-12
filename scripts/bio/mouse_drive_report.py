@@ -110,6 +110,13 @@ CH2_EXPOSURE = (
     " into the processed files, writing or tallying no silenced outcome, and it does not run at"
     " score."
 )
+#: D-401 item 3: 000363's early light, in one line, from the D-400 note.
+EARLY_LIGHT_EXPOSURE = (
+    "000363's early light: the paper describes no early-delay light, and the early-light sessions"
+    " may belong to another experiment, for the four reasons in"
+    " `docs/bio/2026-12-12_d400_early_light_and_li_durations.md` (D-401 item 3). The cell's"
+    " verdict stands as recorded and is not read further until the condition is known."
+)
 #: D-392 item 2: the two flaws in v1's frozen text, which v2 keeps, since D-397 limits v2's diff
 #: to its own items.
 FLAWS = (
@@ -119,28 +126,6 @@ FLAWS = (
     " run is given above.",
     "A blank line is missing before the protocol's paragraph on the rehearsal, so in a rendered"
     " view that paragraph joins the one on the units check.",
-)
-#: D-400 item 3: the duration pattern, recorded after the score as a proposal, post hoc, untested.
-PROPOSAL_HEAD = (
-    "Recorded under D-400 item 3, after the readings above were committed. It is a proposal, post"
-    " hoc, drawn from three datasets after their numbers were seen, and no test is run on it."
-)
-#: What the record holds beside the proposal. Each line is a fact from a committed record.
-PROPOSAL_EARLY = (
-    "The 000363 early light's 0.5 s and 5.5 mW are constants that the ingest code writes for every"
-    " light trial, and its start at the delay's start is a label the code sets by recording rig and"
-    " protocol type. One session's spikes show the light early (D-400 item 2,"
-    " `docs/bio/2026-12-12_d400_early_light_and_li_durations.md`)."
-)
-PROPOSAL_LI = (
-    "Li's 0.76 and 0.96 differ by the number of spots a hemisphere, not by the light's length, and"
-    " Li's files hold lights of 0.5 s and 0.8 s by the laser trace, none of 1.3 s (the Li 2016 data"
-    " card, section 3)."
-)
-PROPOSAL_AUTHORS = (
-    "All three papers list Li and Druckmann among their authors, and Li 2016 and the 000363 paper"
-    " list Svoboda too, so the three datasets come from overlapping groups, not from three separate"
-    " laboratories."
 )
 #: Found after D-392 and noted beside them: the text and the code differ on untracked files.
 UNTRACKED_FLAW = (
@@ -311,8 +296,7 @@ def _head(rec: dict[str, Any], notes: list[dict[str, Any]]) -> list[str]:
             "Written for Aarushi under D-392 item 4, to be read without the repository. It sets"
             " out the readings of the registered drive test of `prereg/bio_mouse_drive.md`,"
             f" tagged `{TAG}`, as the score stage computed them. No sentence here interprets a"
-            " result beyond those readings, apart from the last section, a proposal recorded post"
-            " hoc under D-400 item 3. Every number comes from the score record,"
+            " result beyond those readings. Every number comes from the score record,"
             " `reports/bio/mouse_drive/score_stage/score.json.gz`, or from the twins' record"
             " where it says so."
         ),
@@ -506,6 +490,7 @@ def _exposure(layout: dict[str, Any] | None) -> list[str]:
         "",
         item(1, CH2_EXPOSURE),
         item(2, layout_line(layout)),
+        item(3, EARLY_LIGHT_EXPOSURE),
         "",
     ]
 
@@ -584,45 +569,6 @@ def _frozen(notes: list[dict[str, Any]]) -> list[str]:
     ]
 
 
-def _proposal(rd: dict[str, Any]) -> list[str]:
-    """D-400 item 3: the duration pattern in the report's own readings, post hoc, with no test."""
-    cells = rd["cells"]
-
-    def d(name: str) -> str:
-        return num(cells[name]["drive"]) if name in cells else "not in the record"
-
-    pattern = (
-        "The proposal: the drive share grows with the length of the light from the delay's start."
-        f" 0.5 s of light reads near 0, {NAMES['map_early_both']} at {d('map_early_both')}. 0.8 s"
-        f" reads near 0.5, Chen's both ALM cells at {d('chen_early_standard_both')} under the"
-        f" standard mapping and {d('chen_early_reversed_both')} under the reversed ones. Li 2016's"
-        " 0.8 to 1.3 s reads 0.76 to 0.96 by its published numbers on Chen's control (the"
-        " protocol's section on the strength of removal)."
-    )
-    beside = (
-        PROPOSAL_EARLY,
-        f"The 000363 late light also lasts 0.5 s and reads {d('map_late_both')}, so the pattern is"
-        " for light from the delay's start alone.",
-        "Inagaki's light from the delay's start, 0.6 s with a 0.4 s ramp at 0.2 and 0.3 mW a spot,"
-        f" a partial removal by the authors' description, reads {d('inagaki_early_0.2')} and"
-        f" {d('inagaki_early_0.3')}, and is left out of the pattern.",
-        PROPOSAL_LI,
-        PROPOSAL_AUTHORS,
-    )
-    return [
-        "",
-        "## A proposal, post hoc (D-400 item 3)",
-        "",
-        para(PROPOSAL_HEAD),
-        "",
-        para(pattern),
-        "",
-        para("What the record holds beside it, each from a committed record:"),
-        "",
-        *(item(i, text) for i, text in enumerate(beside, 1)),
-    ]
-
-
 def render(
     rec: dict[str, Any],
     twins: dict[str, Any],
@@ -641,7 +587,6 @@ def render(
         _differences(rd),
         _exposure(layout),
         _frozen(notes),
-        _proposal(rd),
     ]
     return "\n".join(line for part in parts for line in part) + "\n"
 

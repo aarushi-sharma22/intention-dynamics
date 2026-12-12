@@ -2,10 +2,9 @@
 
 Written for Aarushi under D-392 item 4, to be read without the repository. It sets out the readings
 of the registered drive test of `prereg/bio_mouse_drive.md`, tagged `prereg-bio-mouse-drive-v2`, as
-the score stage computed them. No sentence here interprets a result beyond those readings, apart
-from the last section, a proposal recorded post hoc under D-400 item 3. Every number comes from the
-score record, `reports/bio/mouse_drive/score_stage/score.json.gz`, or from the twins' record where
-it says so.
+the score stage computed them. No sentence here interprets a result beyond those readings. Every
+number comes from the score record, `reports/bio/mouse_drive/score_stage/score.json.gz`, or from the
+twins' record where it says so.
 
 ## When it ran, and what else was running (D-392 item 3)
 
@@ -135,6 +134,10 @@ quote of section 3 of the reserve's record.
    trial of the session, and the compression is gzip in 135. In each layout the library may read raw
    bytes beside the declared columns into its own buffer, and none of them is decoded (D-397, D-398
    item 1).
+3. 000363's early light: the paper describes no early-delay light, and the early-light sessions may
+   belong to another experiment, for the four reasons in
+   `docs/bio/2026-12-12_d400_early_light_and_li_durations.md` (D-401 item 3). The cell's verdict
+   stands as recorded and is not read further until the condition is known.
 
 ## The frozen text (D-392 item 2)
 
@@ -157,32 +160,3 @@ beside them. v2 keeps all three, since D-397 limits its diff from v1 to its own 
 3. The protocol says the stage decodes only when nothing untracked sits in the repository. The code
    checks for untracked files among the frozen files alone. At this run nothing untracked sat in the
    repository.
-
-## A proposal, post hoc (D-400 item 3)
-
-Recorded under D-400 item 3, after the readings above were committed. It is a proposal, post hoc,
-drawn from three datasets after their numbers were seen, and no test is run on it.
-
-The proposal: the drive share grows with the length of the light from the delay's start. 0.5 s of
-light reads near 0, 000363 early, both ALM at 0.045. 0.8 s reads near 0.5, Chen's both ALM cells at
-0.503 under the standard mapping and 0.442 under the reversed ones. Li 2016's 0.8 to 1.3 s reads
-0.76 to 0.96 by its published numbers on Chen's control (the protocol's section on the strength of
-removal).
-
-What the record holds beside it, each from a committed record:
-
-1. The 000363 early light's 0.5 s and 5.5 mW are constants that the ingest code writes for every
-   light trial, and its start at the delay's start is a label the code sets by recording rig and
-   protocol type. One session's spikes show the light early (D-400 item 2,
-   `docs/bio/2026-12-12_d400_early_light_and_li_durations.md`).
-2. The 000363 late light also lasts 0.5 s and reads 0.269, so the pattern is for light from the
-   delay's start alone.
-3. Inagaki's light from the delay's start, 0.6 s with a 0.4 s ramp at 0.2 and 0.3 mW a spot, a
-   partial removal by the authors' description, reads 0.124 and 0.117, and is left out of the
-   pattern.
-4. Li's 0.76 and 0.96 differ by the number of spots a hemisphere, not by the light's length, and
-   Li's files hold lights of 0.5 s and 0.8 s by the laser trace, none of 1.3 s (the Li 2016 data
-   card, section 3).
-5. All three papers list Li and Druckmann among their authors, and Li 2016 and the 000363 paper list
-   Svoboda too, so the three datasets come from overlapping groups, not from three separate
-   laboratories.

@@ -1,11 +1,11 @@
 # The language-model task for the hold and drive law: spec (step 6, D-382)
 
-Status: a document only, written under D-382 on 11 December 2026, with Aarushi's ten choices
-written in under D-386 the same day, and revised to its final numbers under D-394 item 2 on 12
-December 2026. No model runs on it until she rules on it, and every run that follows comes with a
-time estimate first (D-313). The existence test of D-395 (`prereg/lm_existence.md`) is a separate
-protocol, whose runs she let go ahead once this spec was written. No model has been loaded for
-this spec, and no prompt has been built.
+Status: a document only, written under D-382 on 11 December 2026, with Aarushi's ten choices written
+in under D-386 the same day, and revised to its final numbers under D-394 item 2 on 12 December
+2026, with D-401 item 5 written in the same day. No model runs on it until she rules on it, and
+every run that follows comes with a time estimate first (D-313). The existence test of D-395
+(`prereg/lm_existence.md`) is a separate protocol, whose runs she let go ahead once this spec was
+written. No model has been loaded for this spec, and no prompt has been built.
 
 ## The four conditions, for a model (D-380, D-394)
 
@@ -143,12 +143,12 @@ state and the same episodes.
 
 | number | what is done | the number |
 |---|---|---|
-| one, the follow share | a conflicting input arrives in the gap, in the cue's own form, whose rule works out to the twin's goal, under the task's rule that only the first cue counts. The registered setting has the cue blocked: every position from the conflicting input's first token onwards is blocked from attending to the cue by the smoke test's additive mask (S3), so the state after the input cannot be rebuilt by reading the cue again. The reference episodes, with no conflicting input or with a same-goal one, carry the same block from the same position | the change the conflicting input causes in the state, read on the state's axis in the band after the input, divided by the change the original input of the same strength caused in that state, the twin difference on the same axis in the same band under the same block. Reported raw, with its interval. With the cue in view the state can read the cue again, so that follow share is a lower bound and is said to be one |
+| one, the follow share | a conflicting input arrives in the gap, in the cue's own form, whose rule works out to the twin's goal, under the task's rule that only the first cue counts. The registered setting has the cue blocked (D-401 item 5): the blocked span is the cue and the separator after it, ending at the start of the gap, and every position from the conflicting input's first token onwards is blocked from attending to it by the smoke test's additive mask (S3), so the state after the input cannot be rebuilt by reading the cue again. That the block starts at the conflicting input, with the span ending at the gap's start, is my reading of item 5, to be confirmed. Blocking every gap position would leave nothing in the gap to carry the goal, as S3 at k of 0 left both twins the same. The reference episodes, with no conflicting input or with a same-goal one, carry the same block from the same position | the change the conflicting input causes in the state, read on the state's axis in the band after the input, divided by the change the original input of the same strength caused in that state, the twin difference on the same axis in the same band under the same block. Reported raw, with its interval. With the cue in view the state can read the cue again, so that follow share is a lower bound and is said to be one |
 | two, the drive share | the state is replaced by its twin's value in the gap: the component of the residual stream along the state's fitted axis is set to the twin's at every gap position, at all layers together and then in contiguous thirds of the layers, with the cue blocked from the go line and the answer as S3b blocked it. This replacement is registered (D-386, choice 2). Beside it the projection, the component along the axis projected out at the same positions and layers, is reported and not registered | the fall in cue-matching answers as a share of the margin above chance: c0 less c1, over c0 less k. c0 is the share of episodes whose answer is the cue's goal word against the twin's goal word with nothing replaced, c1 the same share with the state replaced, and k is chance, from the shuffled twins: the cue-matching share when each episode's unreplaced answer is scored against the goal pair of a twin drawn from another pair of the same template. With the cue in view the drive share is a lower bound. How often each model still reaches the goal with the cue blocked and nothing replaced is reported first, and a model at chance there has no drive share |
 
 Under replacement the answer can follow the twin's goal past chance, so c1 can fall below k and the
-drive share can pass 1. It is reported raw, and a share above 1 reads as answers following the
-replaced value.
+drive share can pass 1. It is reported raw, with the note that behaviour fell below chance
+(D-401 item 5).
 
 Beside number one, and not registered: the own-choice share on the model's undisturbed mistakes
 (D-387, D-394). On undisturbed episodes with the cue blocked from the readout whose answer is the
@@ -198,7 +198,7 @@ reason, the lower bound with the cue in view is reported, and the law is not tes
 The kinds are predictions, not labels. Each state's kind is written here before any number, and a
 reading either bears out the prediction or does not. No state is relabelled from its numbers.
 
-The call rule, proposed here for her ruling, on the registered numbers with the cue blocked:
+The call rule, provisional (D-401 item 5), on the registered numbers with the cue blocked:
 
 - an input follower: the follow share's interval lies wholly above 0.5.
 - a copy: the follow share's interval lies wholly below 0.5 and the drive share's interval wholly
@@ -390,3 +390,7 @@ projection beside it and chance from the shuffled twins. Both come from one task
 256, which drops choice 9's 1,024 cell. The three kinds are predictions, checked by planted states
 at the task's counts. The four conditions stand at the top. No model runs on this spec until she
 rules on it.
+
+D-401 item 5 settled the spec further: both rule families and the gap of 256 stand, the cue block's
+span is the cue and its separator, a drive share above 1 is reported raw with the note that
+behaviour fell below chance, the kind thresholds are provisional and the kinds are predictions.
