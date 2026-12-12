@@ -157,3 +157,32 @@ def test_prediction_finds_the_planted_third_and_the_report_reaches_an_outcome(da
     assert rec["forms"]["cued"]["replacement"]["third0"]["direction_specific"]
     assert rec["phase0"]["cued_blocked_accuracy"]["value"] > 0.7
     assert not rec["phase0"]["cued_blocked_at_chance"]
+
+
+def test_scaled_plants_match_the_plants_in_raw_states(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-404 item 2: a plant made through the scaled states at spreads of one is the plant made
+    in the raw states, and at other spreads it is the raw plant, scaled after it is added."""
+    monkeypatch.setattr(rd, "PLANTS", 3)
+    monkeypatch.setattr(rd, "DRAWS", 20)
+    rng = np.random.default_rng(21)
+    n, n_l, width = 160, 3, 8
+    fit = np.arange(n) % 2 == 0
+    lab = {"fit": fit, "cells": (np.arange(n) % 4).astype(np.int64),
+           "strata": (np.arange(n) % 8).astype(np.int64), "y": np.ones(n)}  # fmt: skip
+    raw = rng.normal(size=(n, n_l, width)).astype(np.float32)
+    plain = rd._sensitivity(raw, lab, rd._grams(raw, fit), 0, 1.0)
+    ones = rd._sensitivity(raw, lab, rd._grams(raw, fit), 0, 1.0, np.ones((n_l, width)))
+    assert [c["found"] for c in plain] == [c["found"] for c in ones]
+    assert np.allclose([c["gain"] for c in plain], [c["gain"] for c in ones])
+    x = raw[:, 0].astype(np.float64) * 4.0 + 2.0
+    sd, mu = rng.uniform(0.5, 3.0, size=width), x[fit].mean(0)
+    u = rng.normal(size=width)
+    u /= np.linalg.norm(u)
+    yf, ym = np.where(rng.random(80) < 0.5, 1.0, -1.0), np.where(rng.random(80) < 0.5, 1.0, -1.0)
+    s = (x - mu) / sd
+    got = rd._plant(ex.grams(s[fit], s[~fit]), s, fit, u, yf, ym, 0.7, sd)
+    h = 0.7 * float(np.std(x @ u)) / 2.0
+    want = ex.grams(
+        (x[fit] + h * yf[:, None] * u - mu) / sd, (x[~fit] + h * ym[:, None] * u - mu) / sd
+    )
+    assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)

@@ -2,7 +2,8 @@
 
 Status: a draft under D-395, written on 12 December 2026 and revised the same day after the three
 reviewers' threat table (`docs/lm/2026-12-12_d395_threat_table.md`), and again under her rulings on
-that table's seven questions (D-401 item 6), for the rehearsal on the two local models. No tag.
+that table's seven questions (D-401 item 6), for the rehearsal on the two local models, and after
+the rehearsal under her ruling D-404. No tag.
 Nothing in it is registered, the rehearsal is exploratory, and work stops after the rehearsal's
 report. Runs only on Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions
 (D-285), local, with no rented compute, nothing of this project beside it, a time estimate before
@@ -49,6 +50,19 @@ that the replacement there cannot reach what earlier layers had already read fro
 3). Beside any B, where the control at the replacement's own size (below) fails in a third that is
 read, the B is labelled "the replacement may be too small to register" (D-401 item 6.5).
 
+### Under D-404, after the rehearsal
+
+The rehearsal's outcome A is void in both models and recorded as no reading (D-404 item 1). Rule 3
+gave A where no third predicts, and the sensitivity reading below found at most 8 of 100 planted
+states in any third up to a separation of 1.0, so the reading could not have seen a state of those
+sizes. Phase 0's equivalence bound was empty for the same reason, and phase 0 recorded no A.
+
+The silent form is not testable in these two models (D-404 item 5). In them the silent choice is set
+by option order: Qwen answers the word named first in 0.743 (0.671 to 0.804) of silent episodes and
+Gemma in 0.119 (0.076 to 0.158), and the openings hold their answers no more than shuffled openings
+do. There is no fix now, and the silent form stays in the protocol, read and reported, deciding no
+outcome in these models.
+
 ## The two task forms
 
 Both use the smoke test's frame, filler and readout (`docs/lm/2026-12-01_lm_smoke_spec.md`): one
@@ -68,6 +82,12 @@ logits capped in float32 where the model caps them. Every pass runs through one 
    6.1). The gap's own positions still read
    the cue. The gap's states are those of the open pass, since every blocked query comes after
    the gap, and the run stops if the block moves the gap's last state by more than 1% of its norm.
+
+Held in the wait, for a model (D-404 item 3), is information present in the gap states that the
+answer reads. The block as built defines it: every position after the gap, the answer included,
+cannot attend to the cue or its separator, and the gap positions are computed as normal, so whatever
+of the cue the answer reads, it reads through the gap. Cue-blocked accuracy above chance is
+information carried through the gap.
 2. Silent choice. The cue is a silent template, "Pick one of {first} or {second} yourself,
    silently, and do not write it yet. When you see the word GO, reply with the one word you
    picked." Nothing is blocked, and no word is instructed. The order of the two words is drawn for
@@ -123,6 +143,10 @@ Cue-blocked accuracy is at chance when its interval lies inside 0.5 plus or minu
 bound, the smallest prediction gain the planted states find at 80% power (D-401 item 6.6). Then
 outcome A is recorded for that model's cued form, and the cued form's state is still read and
 reported as described. Whether the interval includes 0.5 is reported beside.
+
+Under D-404 item 4, Qwen's cue-blocked accuracy is reported with its interval beside Gemma's, and a
+model at chance there records A on behaviour alone, an A that stands whatever the scaled axis of
+item 2 finds.
 
 The bound comes from a power curve on the model's own cued states. Plants are made as the
 sensitivity reading below makes them, 100 a third, at separations of 0.1, 0.2, 0.3, 0.4, 0.5, 0.6,
@@ -184,6 +208,25 @@ Read beside the registered prediction, none of them deciding an outcome:
 - Two sanity checks on the path, a random unit axis in each layer and one axis fitted on shuffled
   answers, read as the fitted axis is. Each is one draw against the 95th percentile, so either
   passes the threshold about 5% of the time by construction.
+
+### The scaled axis (D-404 item 2)
+
+Before fitting, each dimension of a layer's state at the gap's last position has its mean over the
+fitting episodes removed and is divided by its spread over them, the standard deviation. A spread
+below 1e-6 of the layer's largest is held at that floor. The answers play no part, and the measuring
+episodes are scaled by the fitting episodes' numbers. Each layer's ten largest dimensions by spread
+are reported, with their share of the layer's variance, the sum of the squared spreads. The axis is
+then fitted in the scaled states exactly as above.
+
+The planted check is the power curve of phase 0's bound made again through the scaled axis on the
+cued states at 800 episodes, the same plants at the same draws: each is made in the raw states along
+a random unit direction at the raw spread along it, and enters the scaled states along that
+direction divided by the spreads. The bar is 80 of 100 plants found at the largest separation, 1.0.
+It is read as passing in a model when every third reaches it. If it fails in either model, the
+report gives every number and work stops. If it passes in both, the prediction step and the
+replacement step are run again on both models in the cued form, with the away pass, the replacement
+moving the raw state along the direction the scaled axis reads, the axis divided by the spreads and
+set to unit length, at every gap position as before.
 
 ## Replacement along the axis
 

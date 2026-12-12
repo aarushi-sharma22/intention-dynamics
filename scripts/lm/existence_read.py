@@ -3,6 +3,7 @@
 
     uv run python scripts/lm/existence_read.py predict MODEL   # before the replacement
     uv run python scripts/lm/existence_read.py report MODEL    # after the replacement and control
+    uv run python scripts/lm/existence_read.py scaled-check MODEL  # D-404 item 2, before any rerun
 """
 
 from __future__ import annotations
@@ -41,6 +42,9 @@ KEPT_FLOOR = 0.9
 #: A silent A is reported as not testable by the null where more than this share of measuring
 #: episodes sit in strata holding one answer.
 ONE_ANSWER_LIMIT = 0.5
+#: D-404 item 2: with the states scaled, the planted check passes in a model when every third
+#: finds at least this many of its PLANTS plants at the largest separation of BOUND_DPRIMES.
+CHECK_BAR = 80
 
 
 def _rng(*key: int) -> np.random.Generator:
@@ -107,12 +111,16 @@ def _leave_one_pair_out(res: dict[str, Any], pairs: np.ndarray) -> dict[str, Any
             "every_pair_left_out_still_predicts": all(m > 0 for m in margins)}  # fmt: skip
 
 
-def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],
-                 key: int, dprime: float = PLANT_DPRIME) -> list[dict[str, Any]]:  # fmt: skip
+def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],  # noqa: PLR0917
+                 key: int, dprime: float = PLANT_DPRIME,
+                 spread: np.ndarray | None = None) -> list[dict[str, Any]]:  # fmt: skip
     """How often the reading finds a state planted in the real states: random answers, and
     ``dprime`` of the states' spread along one random unit direction added in every layer of a
     third, through the Gram matrices. With each third's found count, the mean of the planted
-    third's observed share less 0.5, the prediction gain."""
+    third's observed share less 0.5, the prediction gain. With ``spread`` (layers x width), the
+    states and Gram matrices are the scaled ones of D-404 item 2: the plant is made in the raw
+    states as before, along u at the raw spread along u, and enters the scaled states along u
+    divided by the spread, the same draws as without it."""
     f = lab["fit"]
     parts = ex.thirds(states.shape[1])
     out = []
@@ -123,13 +131,11 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
             yf = np.where(r.random(int(f.sum())) < 0.5, 1.0, -1.0)
             ym = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
             raw = r.standard_normal(states.shape[2])
-            u = raw / np.linalg.norm(raw)
+            u = np.asarray(raw / np.linalg.norm(raw), dtype=np.float64)
             new = list(gs)
             for la in part:
-                xu = states[f, la].astype(np.float64) @ u
-                mu = states[~f, la].astype(np.float64) @ u
-                spread = float(np.std(np.concatenate([xu, mu])))
-                new[la] = ex.planted(gs[la], xu, mu, yf, ym, dprime * spread)
+                new[la] = _plant(gs[la], states[:, la], f, u, yf, ym, dprime,
+                                 None if spread is None else spread[la])  # fmt: skip
             got = ex.predict(new, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
                              lab["strata"][~f], r, DRAWS)  # fmt: skip
             found += int(got["predicts"][t])
@@ -138,6 +144,19 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
         out.append({"third": t, "dprime": dprime, "found": found, "plants": PLANTS,
                     "rate": found / PLANTS, "interval": [lo, hi], "gain": gain})  # fmt: skip
     return out
+
+
+def _plant(g: ex.Grams, layer: np.ndarray, f: np.ndarray, u: np.ndarray,  # noqa: PLR0917
+           yf: np.ndarray, ym: np.ndarray, dprime: float,
+           spread: np.ndarray | None = None) -> ex.Grams:  # fmt: skip
+    """One layer's Gram matrices after the plant: ``dprime`` of the raw states' spread along the
+    unit direction u, times half each episode's answer, added along u. With ``spread``, ``layer``
+    and ``g`` are the scaled states', and the plant enters them along u divided by the spread."""
+    x = layer.astype(np.float64)
+    v = np.asarray(u if spread is None else u / spread, dtype=np.float64)
+    # the raw projection on u, less a constant, from the states as given
+    sd = float(np.std(x @ (u if spread is None else spread * u)))
+    return ex.planted(g, x[f] @ v, x[~f] @ v, yf, ym, dprime * sd, float(np.dot(v, v)))
 
 
 def _bound(curve: list[list[dict[str, Any]]]) -> dict[str, Any]:
@@ -533,7 +552,42 @@ def report(name: str) -> int:
     return 0
 
 
+def scaled_check(name: str) -> int:
+    """D-404 item 2: the cued states scaled dimension by dimension, the power curve's plants made
+    again through the scaled axis at the same draws, and the bar, with each layer's ten largest
+    dimensions by spread and their share of the total variance. Reads no outcome."""
+    t0 = time.time()
+    d = run.DATA / name
+    meta = run._meta(d)
+    form = "cued"
+    lab = run.labels(meta, form)
+    states, _, spread = ex.scale_states(np.load(d / f"{form}_states.npy", mmap_mode="r"),
+                                        lab["fit"])  # fmt: skip
+    gs = _grams(states, lab["fit"])
+    key = run.FORMS.index(form)
+    curve = []
+    for dp in BOUND_DPRIMES:
+        curve.append(_sensitivity(states, lab, gs, key, dp, spread))
+        print(name, "d'", dp, [c["found"] for c in curve[-1]], round(time.time() - t0), "s",
+              flush=True)  # fmt: skip
+    by_third = [c["found"] >= CHECK_BAR for c in curve[-1]]
+    rec = {"decision": "D-404 item 2", "model": name, "form": form,
+           "episodes": len(lab["y"]), "fitting_episodes": int(lab["fit"].sum()),
+           "bar": {"dprime": BOUND_DPRIMES[-1], "found_at_least": CHECK_BAR, "plants": PLANTS},
+           "passes_by_third": by_third, "passes": all(by_third), "power_curve": curve,
+           "equivalence_bound": _bound(curve), "largest_spreads": ex.largest_spreads(spread),
+           "seconds": round(time.time() - t0, 1)}  # fmt: skip
+    text = json.dumps(rec, indent=1, default=float) + "\n"
+    (d / "scaled_check.json").write_text(text, encoding="utf-8")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"scaled_check_{name}.json").write_text(text, encoding="utf-8")
+    print(name, "passes" if rec["passes"] else "fails", by_third, flush=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "scaled-check" and argv[2] in run.MODELS:
+        return scaled_check(argv[2])
     if len(argv) == 3 and argv[1] in ("predict", "report") and argv[2] in run.MODELS:
         return (predict if argv[1] == "predict" else report)(argv[2])
     print(__doc__, flush=True)

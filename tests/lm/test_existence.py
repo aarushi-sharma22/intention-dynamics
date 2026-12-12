@@ -94,6 +94,30 @@ def test_the_planted_grams_equal_the_grams_of_the_planted_states() -> None:
     assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)
 
 
+def test_a_plant_along_a_direction_of_any_length_matches_the_planted_states() -> None:
+    rng = np.random.default_rng(15)
+    x, m = rng.normal(size=(30, 12)), rng.normal(size=(20, 12))
+    yf = np.where(rng.random(30) < 0.5, 1.0, -1.0)
+    ym = np.where(rng.random(20) < 0.5, 1.0, -1.0)
+    v = rng.normal(size=12) * 3.0
+    got = ex.planted(ex.grams(x, m), x @ v, m @ v, yf, ym, 0.8, float(v @ v))
+    want = ex.grams(x + 0.4 * yf[:, None] * v, m + 0.4 * ym[:, None] * v)
+    assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)
+
+
+def test_scaling_uses_the_fitting_episodes_and_reports_the_largest_spreads() -> None:
+    rng = np.random.default_rng(16)
+    s = rng.normal(size=(40, 2, 6)) * np.array([1.0, 1.0, 1.0, 1.0, 1.0, 50.0]) + 7.0
+    fit = np.arange(40) < 25
+    out, mean, spread = ex.scale_states(s, fit)
+    assert np.allclose(out[fit].mean(0), 0.0, atol=1e-5)
+    assert np.allclose(out[fit].std(0), 1.0, atol=1e-4)
+    assert np.allclose(out[~fit], (s[~fit] - mean) / spread, atol=1e-4)
+    top = ex.largest_spreads(spread, k=1)
+    assert top[0]["dims"] == [5] and top[1]["dims"] == [5]
+    assert top[0]["share_of_variance"] > 0.99
+
+
 def test_hits_score_each_episode_as_accuracy_does() -> None:
     rng = np.random.default_rng(6)
     r, y = rng.normal(size=(40, 7)), np.where(rng.random(40) < 0.5, 1.0, -1.0)

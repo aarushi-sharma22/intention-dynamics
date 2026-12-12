@@ -214,22 +214,59 @@ def pair_mean(values: Array, pairs: Sequence[str] | np.ndarray) -> float:
 
 
 def planted(g: Grams, fit_u: Array, meas_u: Array, y_fit: Array, y_meas: Array,  # noqa: PLR0917
-            size: float) -> Grams:  # fmt: skip
-    """The Gram matrices after ``size / 2`` times each episode's answer is added along a unit
-    direction u, given the episodes' projections on u: X' = X + h y_f u.T and M' = M + h y_m u.T,
-    so X' X'.T = X X.T + h (Xu y_f.T + y_f (Xu).T) + h^2 y_f y_f.T, and M' X'.T likewise."""
+            size: float, norm2: float = 1.0) -> Grams:  # fmt: skip
+    """The Gram matrices after ``size / 2`` times each episode's answer is added along a direction
+    u, given the episodes' projections on u and its squared norm ``norm2``, 1 for a unit direction:
+    X' = X + h y_f u.T and M' = M + h y_m u.T, so X' X'.T = X X.T + h (Xu y_f.T + y_f (Xu).T)
+    + h^2 |u|^2 y_f y_f.T, and M' X'.T likewise."""
     h = size / 2.0
     fit = (
         g.fit
         + h * (np.outer(fit_u, y_fit) + np.outer(y_fit, fit_u))
-        + h * h * np.outer(y_fit, y_fit)
+        + h * h * norm2 * np.outer(y_fit, y_fit)
     )
     meas = (
         g.meas
         + h * (np.outer(meas_u, y_fit) + np.outer(y_meas, fit_u))
-        + h * h * np.outer(y_meas, y_fit)
+        + h * h * norm2 * np.outer(y_meas, y_fit)
     )
     return Grams(fit, meas)
+
+
+#: A dimension whose spread is below this share of its layer's largest spread is scaled as if its
+#: spread were that share, so a dimension that barely varies is not blown up (D-404 item 2).
+SPREAD_FLOOR = 1e-6
+
+
+def scale_states(states: npt.NDArray[Any], fit: npt.NDArray[np.bool_]) -> tuple[
+        npt.NDArray[np.float32], Array, Array]:  # fmt: skip
+    """D-404 item 2: each layer's states (episodes x layers x width) with every dimension's mean
+    over the fitting episodes removed and divided by its spread over them, with the means and
+    spreads (layers x width). The answers play no part, and the measuring episodes are scaled by
+    the fitting episodes' numbers, so nothing of the measuring side enters the fit."""
+    n_e, n_l, width = states.shape
+    out = np.empty((n_e, n_l, width), dtype=np.float32)
+    mean, spread = np.empty((n_l, width)), np.empty((n_l, width))
+    for la in range(n_l):
+        x = np.asarray(states[:, la], dtype=np.float64)
+        mu, sd = x[fit].mean(0), x[fit].std(0)
+        sd = np.maximum(sd, SPREAD_FLOOR * sd.max())
+        out[:, la] = ((x - mu) / sd).astype(np.float32)
+        mean[la], spread[la] = mu, sd
+    return out, mean, spread
+
+
+def largest_spreads(spread: Array, k: int = 10) -> list[dict[str, Any]]:
+    """For each layer, the ``k`` dimensions of largest spread, largest first, and their share of
+    the layer's total variance, the sum of the squared spreads."""
+    out = []
+    for la, sd in enumerate(spread):
+        top = np.argsort(sd)[::-1][:k]
+        var = sd.astype(np.float64) ** 2
+        out.append({"layer": la, "dims": [int(i) for i in top],
+                    "spreads": [float(sd[i]) for i in top],
+                    "share_of_variance": float(var[top].sum() / var.sum())})  # fmt: skip
+    return out
 
 
 def opening_predict(gs: Sequence[Grams], y_fit: Array, y_meas: Array,  # noqa: PLR0917

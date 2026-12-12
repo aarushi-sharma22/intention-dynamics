@@ -69,10 +69,10 @@ Intervals are 95% over the 20 pairs as units.
 
 Both models follow the instruction with the cue open. With the cue and its separator blocked, Qwen's
 interval sits just above 0.5 and Gemma's sits 5 to 8 points above it. The block leaves the gap's own
-states unchanged in both models, the largest relative move 0, so what lifts Gemma above chance
-reaches the answer through the gap positions. With the cue blocked, the models almost never put
-either pair word on top, 0.000 in Qwen and 0.006 in Gemma, so the blocked answer is the sign of a
-small difference between two unlikely words.
+states unchanged in both models, the largest relative move 0, so what lifts Gemma above chance is
+carried through the gap (D-404 item 3). With the cue blocked, the models almost never put either
+pair word on top, 0.000 in Qwen and 0.006 in Gemma, so the blocked answer is the sign of a small
+difference between two unlikely words.
 
 In the silent form neither model's openings hold their answers more than shuffled openings do. Qwen
 mostly answers the word named first, and Gemma mostly the word named second, so position fixes most
@@ -129,5 +129,5 @@ The pipeline runs end to end on both models inside the time estimated, every cal
 the positive control passes. Three things would limit a real run as registered. The prediction
 reading cannot find plants of separation up to 1.0, so phase 0 has no bound and an A carries little
 weight. The silent form's null cannot test these strata, since position and opening fix most silent
-answers. In Gemma the block leaves the blocked answers 6.5 points above chance. These are reported
+answers. In Gemma 6.5 points of the blocked answers are carried through the gap. These are reported
 for her ruling. Nothing in the protocol or the code has changed.
