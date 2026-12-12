@@ -59,6 +59,10 @@ MIN_ANSWERS = 3
 GAP_MATCH_REL = 1e-2
 #: The measuring episodes on which a pass with no edit is checked against phase 0's answers.
 IDENTITY = 20
+#: The supporting replacement at every layer (D-401 item 6.3) runs on these models only.
+LOCAL_MODELS = MODELS
+#: The index that names the replacement at every layer in place of a third.
+ALL = 3
 
 
 def _canon(obj: Any) -> str:
@@ -397,7 +401,11 @@ def _identity(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str,  # 
 
 
 def _replace_third(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str,  # noqa: PLR0917
-                   t: int, layers: list[int], d: Path, meta: dict[str, Any]) -> None:  # fmt: skip
+                   t: int, layers: list[int], d: Path, meta: dict[str, Any],
+                   four: bool = True) -> None:  # fmt: skip
+    """The replacement in ``layers`` for each measuring episode. ``t`` names a third, or ALL for
+    the supporting reading at every layer, which runs the fitted and shuffled passes only and
+    leaves the away and random rows empty."""
     lab = labels(meta, form)
     f = lab["fit"]
     meas = np.flatnonzero(~f)
@@ -406,7 +414,7 @@ def _replace_third(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str
     y_f, c_f, s_f = lab["y"][f], lab["cells"][f], lab["strata"][f]
     axes_np = np.load(d / f"{form}_axes.npy")
     ax = {la: torch.as_tensor(axes_np[la]) for la in layers}
-    key = f"{form}_replace_third{t}"
+    key = f"{form}_replace_third{t}" if t != ALL else f"{form}_replace_all"
     diffs = _mm(d / f"{key}.npy", (4, len(meas)))
     kept = _mm(d / f"{key}_kept.npy", (4, len(meas), len(layers)))
     size = _mm(d / f"{key}_size.npy", (len(meas),))
@@ -428,12 +436,17 @@ def _replace_third(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str
             mask = _mask(m, ep, form)
             fit_p = xp.run_pass(m, frm, ep, mask, _setting(ax, tg))
             shf_p = xp.run_pass(m, frm, ep, mask, _setting(ax, tg_s))
-            amt = {la: torch.as_tensor(fit_p.asked[la]) for la in layers}
-            away: dict[int, xp.Edit] = {la: ("add", ax[la], -amt[la]) for la in layers}
-            r = _unit(rng, width)
-            rand: dict[int, xp.Edit] = {la: ("add", r, amt[la]) for la in layers}
-            passes = (fit_p, shf_p, xp.run_pass(m, frm, ep, mask, away),
-                      xp.run_pass(m, frm, ep, mask, rand))  # fmt: skip
+            passes = [fit_p, shf_p]
+            if four:
+                amt = {la: torch.as_tensor(fit_p.asked[la]) for la in layers}
+                away: dict[int, xp.Edit] = {la: ("add", ax[la], -amt[la]) for la in layers}
+                r = _unit(rng, width)
+                rand: dict[int, xp.Edit] = {la: ("add", r, amt[la]) for la in layers}
+                passes += [xp.run_pass(m, frm, ep, mask, away),
+                           xp.run_pass(m, frm, ep, mask, rand)]  # fmt: skip
+            else:
+                diffs[2:, k] = np.nan
+                kept[2:, k] = np.nan
             for c, p in enumerate(passes):
                 diffs[c, k] = p.diff
                 kept[c, k] = [p.kept[la] for la in layers]
@@ -472,53 +485,83 @@ def replace(name: str) -> int:
             if ok:
                 _replace_third(m, frm, eps[form], form, t, parts[t], d, meta)
                 print(name, form, "third", t, round(time.time() - t0), "s", flush=True)
+        if any(pred[form]["predicts"]) and name in LOCAL_MODELS:  # D-401 item 6.3
+            _replace_third(m, frm, eps[form], form, ALL, list(range(meta["layers"])), d, meta,
+                           four=False)  # fmt: skip
+            print(name, form, "every layer", round(time.time() - t0), "s", flush=True)
     meta["replace_seconds"] = round(time.time() - t0, 1)
     _save_meta(d, meta)
     _free(m)
     return 0
 
 
-def control(name: str) -> int:
-    """The positive control: the unembedding difference of the word the episode did not answer
-    less the word it did, unit length, added once, at every gap position of the last third's
-    first layer, at PLANT_SHARE of the mean residual norm at the gap's last position in that
-    layer, beside a random unit direction drawn for the episode at the same size. Read on the
-    measuring episodes under the form's own condition."""
-    t0 = time.time()
-    d = _dir(name)
-    meta = _meta(d)
-    m, frm, eps = _setup(name)
-    n_l, width = meta["layers"], meta["width"]
-    layer = ex.thirds(n_l)[2][0]
+def _control_passes(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str,  # noqa: PLR0917
+                    lab: dict[str, np.ndarray], key: str, layer: int, sizes: np.ndarray,
+                    d: Path, meta: dict[str, Any]) -> None:  # fmt: skip
+    """For each measuring episode, the unembedding difference of the word it did not answer less
+    the word it answered, unit length, added once at every gap position of ``layer`` at the
+    episode's size, and a random unit direction drawn for the episode at the same size. An episode
+    whose size is not finite is left empty."""
+    fi = FORMS.index(form)
     w_u = m.lm_head.weight
-    for fi, form in enumerate(FORMS):
-        lab = labels(meta, form)
-        states = np.load(d / f"{form}_states.npy", mmap_mode="r")
-        size = PLANT_SHARE * float(np.linalg.norm(np.asarray(states[:, layer]), axis=1).mean())
-        meas = np.flatnonzero(~lab["fit"])
-        key = f"{form}_control"
-        out = _mm(d / f"{key}.npy", (2, len(meas)))
-        done = int(meta.get(f"{key}_done", 0))
-        for k in range(done, len(meas)):
-            i = int(meas[k])
-            ep = eps[form][i]["ep"]
+    meas = np.flatnonzero(~lab["fit"])
+    out = _mm(d / f"{key}.npy", (2, len(meas)))
+    for k in range(int(meta.get(f"{key}_done", 0)), len(meas)):
+        i = int(meas[k])
+        ep = eps[i]["ep"]
+        if not np.isfinite(sizes[k]):
+            out[:, k] = np.nan
+        else:
             first = lab["y"][i] > 0
             target, own = (ep.pair[1], ep.pair[0]) if first else (ep.pair[0], ep.pair[1])
             rows = w_u[[frm.words[target][0], frm.words[own][0]]].detach().float().cpu()
             u = rows[0] - rows[1]
             u = u / u.norm()
-            r = _unit(np.random.default_rng([SEED, 11, fi, k]), width)
-            amount = torch.full((GAP,), size)
+            r = _unit(np.random.default_rng([SEED, 11, fi, layer, k]), u.shape[0])
+            amount = torch.full((GAP,), float(sizes[k]))
             for c, v in enumerate((u, r)):
                 p = xp.run_pass(m, frm, ep, _mask(m, ep, form), {layer: ("add", v, amount)})
                 out[c, k] = p.diff
-            if k % 20 == 19 or k == len(meas) - 1:
-                out.flush()
-                meta[f"{key}_done"] = k + 1
-                meta[f"{key}_size"] = size
-                meta["control_layer"] = layer
-                _save_meta(d, meta)
+        if k % 20 == 19 or k == len(meas) - 1:
+            out.flush()
+            meta[f"{key}_done"] = k + 1
+            _save_meta(d, meta)
+
+
+def control(name: str) -> int:
+    """The positive control: the unembedding difference of the word the episode did not answer
+    less the word it did, unit length, added once, at every gap position of the last third's
+    first layer, at PLANT_SHARE of the mean residual norm at the gap's last position in that
+    layer, beside a random unit direction drawn for the episode at the same size. Then, for each
+    third replaced (D-401 item 6.5), the same added once at the third's first layer at the size of
+    the episode's own fitted replacement, the root mean square of its asked move. Read on the
+    measuring episodes under the form's own condition."""
+    t0 = time.time()
+    d = _dir(name)
+    meta = _meta(d)
+    pred = json.loads((d / "predict.json").read_text(encoding="utf-8"))
+    m, frm, eps = _setup(name)
+    n_l = meta["layers"]
+    parts = ex.thirds(n_l)
+    layer = parts[2][0]
+    for form in FORMS:
+        lab = labels(meta, form)
+        states = np.load(d / f"{form}_states.npy", mmap_mode="r")
+        size = PLANT_SHARE * float(np.linalg.norm(np.asarray(states[:, layer]), axis=1).mean())
+        n_meas = int((~lab["fit"]).sum())
+        meta[f"{form}_control_size"] = size
+        meta["control_layer"] = layer
+        _control_passes(m, frm, eps[form], form, lab, f"{form}_control", layer,
+                        np.full(n_meas, size), d, meta)  # fmt: skip
         print(name, form, "control", round(time.time() - t0), "s", flush=True)
+        for t, ok in enumerate(pred[form]["predicts"]):
+            key = f"{form}_replace_third{t}"
+            if not ok or int(meta.get(f"{key}_done", 0)) != n_meas:
+                continue
+            sizes = np.load(d / f"{key}_size.npy")
+            _control_passes(m, frm, eps[form], form, lab, f"{form}_control_third{t}",
+                            parts[t][0], sizes, d, meta)  # fmt: skip
+            print(name, form, "control at third", t, round(time.time() - t0), "s", flush=True)
     meta["control_seconds"] = round(time.time() - t0, 1)
     _save_meta(d, meta)
     _free(m)

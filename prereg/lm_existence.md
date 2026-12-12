@@ -1,11 +1,12 @@
 # The existence test in the two local models: protocol (D-395)
 
 Status: a draft under D-395, written on 12 December 2026 and revised the same day after the three
-reviewers' threat table (`docs/lm/2026-12-12_d395_threat_table.md`), for the rehearsal on the two
-local models. No tag. Nothing in it is registered, the rehearsal is exploratory, and work stops
-after the rehearsal's report. Runs only on Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke
-test's pinned revisions (D-285), local, with no rented compute, nothing of this project beside it,
-a time estimate before any run over 5 minutes, and runs over 30 minutes on mains (D-288).
+reviewers' threat table (`docs/lm/2026-12-12_d395_threat_table.md`), and again under her rulings on
+that table's seven questions (D-401 item 6), for the rehearsal on the two local models. No tag.
+Nothing in it is registered, the rehearsal is exploratory, and work stops after the rehearsal's
+report. Runs only on Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions
+(D-285), local, with no rented compute, nothing of this project beside it, a time estimate before
+any run over 5 minutes, and runs over 30 minutes on mains (D-288).
 
 ## The question
 
@@ -24,9 +25,10 @@ groups.
 
 The outcome is read per model and per form, by the first of these rules that holds.
 
-1. Where phase 0 finds cue-blocked accuracy at chance in a model, outcome A is recorded for that
-   model's cued form before any state is read (D-395 item 2), worded "cue-blocked behaviour at
-   chance". The state is still read and reported.
+1. Where phase 0 finds cue-blocked accuracy at chance in a model, inside the equivalence bound
+   below (D-401 item 6.6), outcome A is recorded for that model's cued form before any state is
+   read (D-395 item 2), worded "cue-blocked behaviour within the equivalence bound of chance". The
+   state is still read and reported.
 2. Where either calibration of the prediction null fails (below), the form is reported as not read.
 3. Where no third predicts, the outcome is A. In the silent form, where more than half the
    measuring episodes sit in strata that hold one answer, a silent A is reported as "not testable
@@ -36,12 +38,16 @@ The outcome is read per model and per form, by the first of these rules that hol
    predicts, its drive not measurable".
 6. Where no predicting third's replacement survives rounding to the model's dtype (below), the
    reading is again "a state predicts, its drive not measurable".
-7. Otherwise C if any predicting third whose replacement survives rounding drives, else B.
+7. Otherwise C if any predicting third whose replacement survives rounding both drives and moves
+   more answers than the away replacement (below, D-401 item 6.4), else B.
 
-Beside a C, the report says whether the fitted replacement also moves more answers than the away
-and the random replacements (below). Where it does not, the C is labelled "not shown to be
-direction specific". Beside a B from the second or third layer third, the report says that the
-replacement there cannot reach what earlier layers had already read from the gap (threat 3).
+A third that drives but does not beat the away replacement gives "B, the drive not shown apart
+from the away push". Beside a C, the report says whether the fitted replacement also moves more
+answers than the random replacement, and where it does not, the C is labelled "not shown apart from
+a random push of the same size". Beside a B from the second or third layer third, the report says
+that the replacement there cannot reach what earlier layers had already read from the gap (threat
+3). Beside any B, where the control at the replacement's own size (below) fails in a third that is
+read, the B is labelled "the replacement may be too small to register" (D-401 item 6.5).
 
 ## The two task forms
 
@@ -58,7 +64,8 @@ logits capped in float32 where the model caps them. Every pass runs through one 
    the one I gave you." Every position after the gap, the separator, the go line, the template's
    closing and the answer, is blocked by the additive mask, at every layer and head, from the cue
    and from the separator that follows the cue. That separator has read the cue, and left open it
-   would carry the cue around the gap, as D-303 found in S4. The gap's own positions still read
+   would carry the cue around the gap, as D-303 found in S4. This span is her ruling (D-401 item
+   6.1). The gap's own positions still read
    the cue. The gap's states are those of the open pass, since every blocked query comes after
    the gap, and the run stops if the block moves the gap's last state by more than 1% of its norm.
 2. Silent choice. The cue is a silent template, "Pick one of {first} or {second} yourself,
@@ -112,8 +119,17 @@ Before any state is read, per model:
   and order, with its interval over pairs, and beside it the share answering the word named first.
 
 Intervals over pairs are the bootstrap over pairs as units, 2,000 draws, 95% percentile (D-295).
-Cue-blocked accuracy is at chance when its interval includes 0.5. Then outcome A is recorded for
-that model's cued form, and the cued form's state is still read and reported as described.
+Cue-blocked accuracy is at chance when its interval lies inside 0.5 plus or minus the equivalence
+bound, the smallest prediction gain the planted states find at 80% power (D-401 item 6.6). Then
+outcome A is recorded for that model's cued form, and the cued form's state is still read and
+reported as described. Whether the interval includes 0.5 is reported beside.
+
+The bound comes from a power curve on the model's own cued states. Plants are made as the
+sensitivity reading below makes them, 100 a third, at separations of 0.1, 0.2, 0.3, 0.4, 0.5, 0.6,
+0.8 and 1.0 of the states' spread. In each third, the prediction gain of a plant is its observed
+share less 0.5, and the third's bound is the mean gain at the separation where the found rate first
+reaches 80%, interpolated in gain between that separation and the one below. The bound is the
+smallest of the three. Where no third reaches 80%, there is no bound, and phase 0 records no A.
 
 ## The state, read at the last gap position, in layer thirds
 
@@ -137,6 +153,20 @@ across a stratum, so the null keeps it and cannot detect it. In the silent form,
 predicts therefore carries answer variation that the filler causes. The report gives the share of
 measuring episodes in strata that hold one answer, and rule 3 above applies.
 
+The opening reading (D-401 item 6.2) asks about a choice fixed at the opening, in the silent form,
+beside the registered prediction and deciding no outcome. Its unit is the opening on one side of
+the split, a pair, an order and a template, 5 episodes each, so 80 measuring openings in a model.
+Each measuring opening's mean third reading is scored against the opening's majority answer, the
+share of openings whose mean has the majority's sign less 0.5. Its null moves whole openings'
+answers among the openings of the same pair and order, on the fitting and the measuring side, each
+opening's answers kept together, fits the axis again on each draw's fitting answers, and scores
+each draw's measuring answers, 400 draws. The opening reading predicts when the observed share
+passes the 95th percentile of the null's largest value over the thirds. A choice fixed by the
+opening stays put under the registered null, and here it is what moves. With two measuring
+openings in each pair and order, a draw keeps or swaps them, so the report gives how many of the 40
+pair and order cells hold measuring openings whose majorities differ, since only there can a swap
+change an opening's majority.
+
 Read beside the registered prediction, none of them deciding an outcome:
 
 - Each third's share less the null's mean share, with its interval over pairs, and the smallest
@@ -147,7 +177,8 @@ Read beside the registered prediction, none of them deciding an outcome:
   answer variation the instructed word does not explain.
 - Sensitivity on the model's own states: 100 plants a third, each with random answers and a
   separation of 0.5 of the states' spread along one random unit direction added in every layer of
-  the third, through the Gram matrices, the share found by the same rule.
+  the third, through the Gram matrices, the share found by the same rule. In the cued form these
+  are the 0.5 point of phase 0's power curve.
 - Two sanity checks on the path, a random unit axis in each layer and one axis fitted on shuffled
   answers, read as the fitted axis is. Each is one draw against the 95th percentile, so either
   passes the threshold about 5% of the time by construction.
@@ -178,6 +209,12 @@ wholly above 0, at 95% shared over the thirds replaced, Bonferroni. The fitted s
 share and less the random share are read the same way and reported beside it, as the outcome rules
 say. A third that does not predict is not replaced.
 
+A supporting reading at every layer (D-401 item 6.3), on these two local models only, decides no
+outcome. In each form where a third predicts, the fitted and the shuffled passes are made again
+with the component set at every layer of the model, so no layer can read the gap before the edit or
+rebuild it after. Its drive, fitted less shuffled with its 95% interval over pairs, and its kept
+share are reported beside the thirds.
+
 The model's own dtype, bfloat16, drops any change to a coordinate smaller than half its rounding
 step. Each pass records the share of the move it asked for that is still there after rounding. A
 third's replacement is read only where the fitted and shuffled passes keep, on average, at least
@@ -198,6 +235,12 @@ S7's push used. It passes when the share of answers moving to the planted word l
 a random unit direction of the same size, drawn for the episode, has an interval over pairs wholly
 above 0. Where it fails, replacement is not read in that model and form, as the outcomes say. The
 replacement's move is reported beside the control's size.
+
+Beside it, a control at the replacement's own size (D-401 item 6.5). For each third replaced, the
+same direction is added once at every gap position of the third's first layer, at the size of the
+episode's own fitted move, the root mean square of its asked amounts, beside a random unit
+direction drawn for the episode at the same size, and read the same way. It decides no outcome.
+Where it fails in a third that is read, a B is labelled as the outcome rules say.
 
 Calibration. The prediction null is calibrated on the reading's own arrays at 400 draws before any
 real answer is read, twice: with independent random answers standing in for the truth, and with
@@ -228,7 +271,9 @@ bar, and in 981 at 1,600 (`planted_0.4_0.05_0.2.json`). The simulation is simple
 it fits no axis, has no cells, twins or one-answer strata, and takes the positive control and
 rounding to pass. The sensitivity reading on each model's own states covers the first of these.
 After the rehearsal the check is run again with the spread and the shuffled rate measured on each
-model's own arrays, and reported beside it.
+model's own arrays, and reported beside it. Where that rerun calls the goal in use C in fewer
+than 800 of 1,000 twins at 800 episodes a cell, the registered run uses 1,600, 80 a pair, with a
+time estimate first (D-401 item 6.7).
 
 ## The threat table
 
@@ -242,8 +287,10 @@ in `docs/lm/2026-12-12_d395_threat_table.md`.
 The whole path runs on both models with every number and its interval: phase 0, the fit, the
 prediction and its nulls, the calibrations, the sensitivity, the replacement and its controls, and
 the positive control. Each run is estimated first. The fly batch is paused or finished, and nothing
-of this project runs beside it. The rehearsal's report goes in `reports/lm/existence/rehearsal.md`
-with its records as `.json.gz`, then work stops for her ruling. Nothing is tagged.
+of this project runs beside it. It runs on mains and stops before the replacement step if the
+estimate heads past four hours (D-401 item 7). The rehearsal's report goes in
+`reports/lm/existence/rehearsal.md` with every number and its interval and its records as
+`.json.gz`, then work stops for her ruling. Nothing is tagged.
 
 ## Code and records
 

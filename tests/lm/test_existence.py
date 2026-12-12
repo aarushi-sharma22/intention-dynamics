@@ -109,3 +109,46 @@ def test_no_declared_pair_shares_a_word_with_a_held_out_pair() -> None:
     words = [w for p in declared["pairs"] for w in p]
     assert len(words) == len(set(words)) == 40
     assert not set(words) & held_words
+
+
+def test_moving_whole_blocks_keeps_each_block_s_answers_together() -> None:
+    rng = np.random.default_rng(7)
+    cells = np.repeat(np.arange(4), 10).astype(np.int64)
+    blocks = np.repeat(np.arange(8), 5).astype(np.int64)
+    y = np.where(rng.random(40) < 0.5, 1.0, -1.0)
+    out = ex.shuffle_blocks(y, cells, blocks, rng, 50)
+    for d in range(50):
+        for c in range(4):
+            got = sorted(tuple(out[blocks == b, d]) for b in np.unique(blocks[cells == c]))
+            want = sorted(tuple(y[blocks == b]) for b in np.unique(blocks[cells == c]))
+            assert got == want
+
+
+def test_the_opening_reading_finds_a_choice_fixed_by_the_opening_and_not_noise() -> None:
+    """Every opening fixes its episodes' answer, and its state carries the opening's answer, which
+    the registered null within opening cannot see. Pure noise is not found."""
+    rng = np.random.default_rng(8)
+    width, per, n_cells = 24, 5, 40
+    direction = rng.normal(size=width)
+    direction /= np.linalg.norm(direction)
+
+    def side(signal: float, offset: int) -> tuple[np.ndarray, ...]:
+        cells = np.repeat(np.arange(n_cells), 2 * per).astype(np.int64)
+        blocks = (cells * 10 + offset + np.tile(np.repeat([0, 1], per), n_cells)).astype(np.int64)
+        y_open = np.where(rng.random(n_cells * 2) < 0.5, 1.0, -1.0)
+        y = np.repeat(y_open, per)
+        x = rng.normal(size=(len(y), width)) + signal * y[:, None] * direction
+        return x, y, cells, blocks
+
+    found = []
+    for signal in (0.8, 0.0):
+        xf, yf, cf, bf = side(signal, 0)
+        xm, ym, cm, bm = side(signal, 2)
+        gs = [ex.grams(xf, xm)] * 3
+        out = ex.opening_predict(gs, yf, ym, cf, cm, bf, bm, np.random.default_rng(9), 200)
+        found.append(out["predicts"])
+        assert out["blocks"] == n_cells * 2 and out["blocks_with_a_tie"] == 0
+        within = ex.predict(gs, yf, ym, cf, cm, bf, bm, np.random.default_rng(9), 200)
+        assert not any(within["predicts"])  # one answer an opening: the registered null is blind
+    assert all(found[0])
+    assert not any(found[1])

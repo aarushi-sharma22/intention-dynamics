@@ -75,3 +75,22 @@ The reviewers are named I (instrument), T (task and layout) and S (statistics).
 5. A second positive control at the replacement's own size (threat 8).
 6. An equivalence bound for phase 0's A (threat 12).
 7. 1,600 episodes a cell if the rehearsal's shuffled rate is high (threat 14).
+
+## Her rulings on the seven (D-401 item 6), and what was built
+
+1. Yes. The block span stays the cue and its separator.
+2. Yes, as a supporting reading. The opening reading, defined in one paragraph in the protocol's
+   section on the state: openings as units, scored against each opening's majority answer, with
+   whole openings' answers moved among the openings of the same pair and order on both sides.
+   `intention.lm.existence.opening_predict`, tested on planted openings and on noise.
+3. Allowed on the local models only, as a supporting reading. The fitted and shuffled passes at
+   every layer, in each form where a third predicts, read beside the thirds.
+4. Yes. A C now needs the fitted replacement to beat the away replacement as well as the shuffled
+   one. A drive that does not is a labelled B.
+5. Yes. A control at each replaced third's first layer, at each episode's own fitted move, beside a
+   random direction of the same size. Where it fails in a third that is read, a B is labelled.
+6. The bound is the smallest prediction gain found at 80% power. It comes from a power curve of
+   plants in each model's own cued states, at eight separations, 100 plants a third at each, the
+   smallest over the thirds. Phase 0's A needs the cue-blocked interval inside 0.5 plus or minus it.
+7. Allowed. Where the planted check rerun at the measured rates falls below 80% for the goal in
+   use at 800 episodes a cell, the registered run uses 1,600, with a time estimate first.

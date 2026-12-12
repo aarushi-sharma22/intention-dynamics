@@ -30,6 +30,11 @@ SEED = 20261212
 #: random direction in every layer of the third, with random answers.
 PLANTS = 100
 PLANT_DPRIME = 0.5
+#: Phase 0's equivalence bound (D-401 item 6.6): plants at each of these separations in the cued
+#: states, PLANTS of them a third, and the bound is the smallest prediction gain found in at least
+#: POWER of a third's plants.
+BOUND_DPRIMES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0)
+POWER = 0.8
 #: A third's replacement is read only where the fitted and shuffled passes keep at least this
 #: share of the move they ask for, on average, after rounding to the model's dtype.
 KEPT_FLOOR = 0.9
@@ -103,17 +108,18 @@ def _leave_one_pair_out(res: dict[str, Any], pairs: np.ndarray) -> dict[str, Any
 
 
 def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],
-                 key: int) -> list[dict[str, Any]]:  # fmt: skip
+                 key: int, dprime: float = PLANT_DPRIME) -> list[dict[str, Any]]:  # fmt: skip
     """How often the reading finds a state planted in the real states: random answers, and
-    PLANT_DPRIME of the states' spread along one random unit direction added in every layer of a
-    third, through the Gram matrices."""
+    ``dprime`` of the states' spread along one random unit direction added in every layer of a
+    third, through the Gram matrices. With each third's found count, the mean of the planted
+    third's observed share less 0.5, the prediction gain."""
     f = lab["fit"]
     parts = ex.thirds(states.shape[1])
     out = []
     for t, part in enumerate(parts):
-        found = 0
+        found, gain = 0, 0.0
         for j in range(PLANTS):
-            r = _rng(key, 6, t, j)
+            r = _rng(key, 6, t, j, round(dprime * 1000))
             yf = np.where(r.random(int(f.sum())) < 0.5, 1.0, -1.0)
             ym = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
             raw = r.standard_normal(states.shape[2])
@@ -123,14 +129,38 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
                 xu = states[f, la].astype(np.float64) @ u
                 mu = states[~f, la].astype(np.float64) @ u
                 spread = float(np.std(np.concatenate([xu, mu])))
-                new[la] = ex.planted(gs[la], xu, mu, yf, ym, PLANT_DPRIME * spread)
+                new[la] = ex.planted(gs[la], xu, mu, yf, ym, dprime * spread)
             got = ex.predict(new, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
                              lab["strata"][~f], r, DRAWS)  # fmt: skip
             found += int(got["predicts"][t])
+            gain += float(got["observed"][t]) / PLANTS
         lo, hi = decode.clopper_pearson(found, PLANTS)
-        out.append({"third": t, "found": found, "plants": PLANTS, "rate": found / PLANTS,
-                    "interval": [lo, hi]})  # fmt: skip
+        out.append({"third": t, "dprime": dprime, "found": found, "plants": PLANTS,
+                    "rate": found / PLANTS, "interval": [lo, hi], "gain": gain})  # fmt: skip
     return out
+
+
+def _bound(curve: list[list[dict[str, Any]]]) -> dict[str, Any]:
+    """Phase 0's equivalence bound from the power curve (separations x thirds): in each third,
+    the gain at which the found rate first reaches POWER, interpolated in gain between the two
+    separations around it, and the smallest of those over the thirds. A third whose rate never
+    reaches POWER gives no gain, and with none the bound is None."""
+    per: list[float | None] = []
+    for t in range(len(curve[0])):
+        rows = [c[t] for c in curve]
+        val = None
+        for i, row in enumerate(rows):
+            if row["rate"] >= POWER:
+                if i == 0:
+                    val = row["gain"]
+                else:
+                    a = rows[i - 1]
+                    frac = (POWER - a["rate"]) / (row["rate"] - a["rate"])
+                    val = a["gain"] + frac * (row["gain"] - a["gain"])
+                break
+        per.append(val)
+    found = [v for v in per if v is not None]
+    return {"by_third": per, "bound": min(found) if found else None, "power": POWER}
 
 
 def _calibrate(gs: list[ex.Grams], lab: dict[str, np.ndarray], key: int,
@@ -191,7 +221,18 @@ def predict_form(states: np.ndarray, lab: dict[str, np.ndarray], key: int,
     )
     out["calibration"] = _calibrate(gs, lab, key, "random")
     out["calibration_shuffled_truth"] = _calibrate(gs, lab, key, "shuffled")
-    out["sensitivity"] = _sensitivity(states, lab, gs, key)
+    if form == "cued":  # D-401 item 6.6, the power curve for phase 0's bound
+        curve = [_sensitivity(states, lab, gs, key, dp) for dp in BOUND_DPRIMES]
+        out["power_curve"] = curve
+        out["equivalence_bound"] = _bound(curve)
+        out["sensitivity"] = curve[BOUND_DPRIMES.index(PLANT_DPRIME)]
+    else:
+        out["sensitivity"] = _sensitivity(states, lab, gs, key)
+        # D-401 item 6.2, the opening reading: each opening's mean reading against its majority
+        # answer, with whole openings' answers moved among the openings of the same pair and order
+        out["opening"] = ex.opening_predict(gs, lab["y"][f], lab["y"][~f], lab["cells"][f],
+                                            lab["cells"][~f], lab["strata"][f], lab["strata"][~f],
+                                            _rng(key, 10), DRAWS)  # fmt: skip
     out["fit_answers"] = {"first": int((lab["y"][f] > 0).sum()),
                           "second": int((lab["y"][f] < 0).sum())}  # fmt: skip
     return out
@@ -227,7 +268,10 @@ def _share(x: np.ndarray, pairs: np.ndarray, key: tuple[int, ...],
     return out
 
 
-def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
+def phase0(meta: dict[str, Any], d: Path, bound: float | None) -> dict[str, Any]:
+    """Phase 0's behaviour. The cued form's A needs the cue-blocked accuracy's interval inside 0.5
+    plus or minus ``bound``, the smallest prediction gain the planted states find at 80% power
+    (D-401 item 6.6). Whether the interval holds 0.5 is reported beside."""
     out: dict[str, Any] = {}
     tb = meta["cued_table"]
     diffs, top = np.load(d / "cued_diffs.npy"), np.load(d / "cued_top.npy")
@@ -238,7 +282,10 @@ def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
         out[f"cued_{cond}_accuracy"] = _share(correct, pairs, (20, c))
         out[f"cued_{cond}_top_in_pair"] = float(top[c].mean())
     lo, hi = out["cued_blocked_accuracy"]["interval"]
-    out["cued_blocked_at_chance"] = bool(lo <= 0.5 <= hi)
+    out["cued_blocked_holds_chance"] = bool(lo <= 0.5 <= hi)
+    out["equivalence_bound"] = bound
+    out["cued_blocked_at_chance"] = bool(bound is not None and 0.5 - bound <= lo
+                                         and hi <= 0.5 + bound)  # fmt: skip
     out["cued_gap_match_max_rel"] = meta.get("cued_gap_match_max_rel")
     tb = meta["silent_table"]
     sd, st = np.load(d / "silent_diffs.npy")[0], np.load(d / "silent_top.npy")[0]
@@ -338,49 +385,100 @@ def replacement(meta: dict[str, Any], d: Path, form: str, pred: dict[str, Any]) 
         res["drives"] = bool(lo > 0)
         lows = [res[k][f"interval_{level:.4f}"][0] if level != 0.95 else res[k]["interval"][0]
                 for k in ("fitted_less_away", "fitted_less_random")]  # fmt: skip
+        res["away_specific"] = bool(lows[0] > 0)  # joins the rule for C, D-401 item 6.4
+        res["random_specific"] = bool(lows[1] > 0)
         res["direction_specific"] = bool(min(lows) > 0)
         pers = _persistence(np.load(d / f"{key}_after.npy")[keep], base_proj[keep],
                             np.load(d / f"{key}_target_last.npy")[keep])  # fmt: skip
         res["persistence"] = {"by_layer": pers, "third_last_layer": pers[parts[t][-1]],
                               "model_last_layer": pers[-1]}  # fmt: skip
         out[f"third{t}"] = res
+    out["every_layer"] = _every_layer(meta, d, form, pairs, len(idx)) if tested else None
     return out
 
 
-def positive(meta: dict[str, Any], d: Path, form: str) -> dict[str, Any] | None:
-    p = d / f"{form}_control.npy"
+def _every_layer(meta: dict[str, Any], d: Path, form: str, pairs: np.ndarray,
+                 n_meas: int) -> dict[str, Any] | None:  # fmt: skip
+    """The supporting replacement at every layer (D-401 item 6.3): fitted less shuffled, read
+    beside the thirds and deciding nothing."""
+    key = f"{form}_replace_all"
+    if int(meta.get(f"{key}_done", 0)) != n_meas:
+        return {"not_run": True}
+    lab = run.labels(meta, form)
+    base = np.load(d / f"{form}_diffs.npy")[1 if form == "cued" else 0][~lab["fit"]]
+    r = np.load(d / f"{key}.npy")[:2]
+    kept = np.load(d / f"{key}_kept.npy")[:2]
+    keep = ~np.isnan(r).any(0)
+    fitted, shuffled = ((np.sign(r[c]) != np.sign(base)).astype(float)[keep] for c in range(2))
+    pk = pairs[keep]
+    res: dict[str, Any] = {
+        "episodes": int(keep.sum()),
+        "fitted_changed": _share(fitted, pk, (50,)),
+        "shuffled_changed": _share(shuffled, pk, (51,)),
+        "drive": _share(fitted - shuffled, pk, (52,)),
+        "kept_share": {"fitted": float(np.nanmean(kept[0][keep])),
+                       "shuffled": float(np.nanmean(kept[1][keep]))},
+        "move_rms": float(np.load(d / f"{key}_size.npy")[keep].mean()),
+    }  # fmt: skip
+    res["kept_ok"] = bool(min(res["kept_share"].values()) >= KEPT_FLOOR)
+    res["drives"] = bool(res["drive"]["interval"][0] > 0)
+    return res
+
+
+def _control_read(meta: dict[str, Any], d: Path, form: str, key: str,
+                  seed: int) -> dict[str, Any] | None:  # fmt: skip
+    p = d / f"{key}.npy"
     lab = run.labels(meta, form)
     meas = ~lab["fit"]
-    if not p.exists() or int(meta.get(f"{form}_control_done", 0)) != int(meas.sum()):
+    if not p.exists() or int(meta.get(f"{key}_done", 0)) != int(meas.sum()):
         return None
     base = np.load(d / f"{form}_diffs.npy")[1 if form == "cued" else 0][meas]
     r = np.load(p)
-    moved = [(np.sign(r[c]) != np.sign(base)).astype(float) for c in range(2)]
-    pairs = lab["pairs"][meas]
-    res: dict[str, Any] = {"planted_moved": _share(moved[0], pairs, (40,)),
-                           "random_moved": _share(moved[1], pairs, (41,)),
-                           "planted_less_random": _share(moved[0] - moved[1], pairs, (42,)),
-                           "size": meta.get(f"{form}_control_size"),
-                           "layer": meta.get("control_layer")}  # fmt: skip
+    keep = ~np.isnan(r).any(0)
+    moved = [(np.sign(r[c]) != np.sign(base)).astype(float)[keep] for c in range(2)]
+    pairs = lab["pairs"][meas][keep]
+    res: dict[str, Any] = {"episodes": int(keep.sum()),
+                           "planted_moved": _share(moved[0], pairs, (seed,)),
+                           "random_moved": _share(moved[1], pairs, (seed + 1,)),
+                           "planted_less_random": _share(moved[0] - moved[1], pairs,
+                                                         (seed + 2,))}  # fmt: skip
     res["passes"] = bool(res["planted_less_random"]["interval"][0] > 0)
+    return res
+
+
+def positive(meta: dict[str, Any], d: Path, form: str,
+             tested: list[int]) -> dict[str, Any] | None:  # fmt: skip
+    """The positive control, and beside it the control at each replaced third's own size (D-401
+    item 6.5), added once at the third's first layer."""
+    res = _control_read(meta, d, form, f"{form}_control", 40)
+    if res is None:
+        return None
+    res["size"] = meta.get(f"{form}_control_size")
+    res["layer"] = meta.get("control_layer")
+    parts = ex.thirds(meta["layers"])
+    res["at_replacement_size"] = {
+        f"third{t}": (_control_read(meta, d, form, f"{form}_control_third{t}", 43 + 3 * t)
+                      or {"not_run": True}) | {"layer": parts[t][0]}
+        for t in tested
+    }  # fmt: skip
     return res
 
 
 def outcome(form: str, p0: dict[str, Any], pred: dict[str, Any], rep: dict[str, Any],
             pos: dict[str, Any] | None) -> str:  # fmt: skip
     """The outcome, the first rule that holds deciding it."""
-    thirds = [v for k, v in rep.items() if k.removeprefix("third").isdigit()]
-    read = [v for v in thirds if v.get("kept_ok")]
+    thirds = {k: v for k, v in rep.items() if k.removeprefix("third").isdigit()}
+    read = {k: v for k, v in thirds.items() if v.get("kept_ok")}
     none = not any(pred["predicts"])
     calibrated = pred["calibration"]["passes"] and pred["calibration_shuffled_truth"]["passes"]
     rules = (
         (form == "cued" and p0["cued_blocked_at_chance"],
-         "A, recorded by phase 0: cue-blocked behaviour at chance"),
+         "A, recorded by phase 0: cue-blocked behaviour within the equivalence bound of chance"),
         (not calibrated, "not read: the prediction null fails its calibration"),
         (none and form == "silent" and pred["one_answer_share"] > ONE_ANSWER_LIMIT,
          "A, not testable by this null: most strata hold one answer"),
         (none, "A"),
-        (any(v.get("not_run") for v in thirds),
+        (any(v.get("not_run") for v in thirds.values()),
          "not complete: a predicting third's replacement has not finished"),
         (pos is None or not pos["passes"],
          "a state predicts, its drive not measurable: the positive control fails"),
@@ -390,25 +488,37 @@ def outcome(form: str, p0: dict[str, Any], pred: dict[str, Any], rep: dict[str, 
     for holds, text in rules:
         if holds:
             return text
-    driving = [v for v in read if v["drives"]]
+    driving = {k: v for k, v in read.items() if v["drives"]}
+    specific = [v for v in driving.values() if v["away_specific"]]
+    if specific:
+        if any(v["random_specific"] for v in specific):
+            return "C"
+        return "C, not shown apart from a random push of the same size"
     if driving:
-        specific = any(v["direction_specific"] for v in driving)
-        return "C" if specific else "C, not shown to be direction specific"
-    later = all(k != "third0" for k, v in rep.items() if v in read)
-    return "B, from a later third: earlier layers may have read the gap" if later else "B"
+        text = "B, the drive not shown apart from the away push"
+    elif "third0" not in read:
+        text = "B, from a later third: earlier layers may have read the gap"
+    else:
+        text = "B"
+    sized = pos["at_replacement_size"] if pos else {}
+    small = [k for k in read if not sized.get(k, {}).get("passes", False)]
+    if small:
+        text += (", and the control at the replacement's own size fails in " + ", ".join(small)
+                 + ": the replacement may be too small to register")  # fmt: skip
+    return text
 
 
 def report(name: str) -> int:
     d = run.DATA / name
     meta = run._meta(d)
     pred = json.loads((d / "predict.json").read_text(encoding="utf-8"))
-    p0 = phase0(meta, d)
+    p0 = phase0(meta, d, pred["cued"]["equivalence_bound"]["bound"])
     rec: dict[str, Any] = {"model": name, "protocol": "prereg/lm_existence.md",
                            "decision": "D-395", "label": "rehearsal, exploratory, no tag",
                            "phase0": p0, "forms": {}}  # fmt: skip
     for form in run.FORMS:
         rep = replacement(meta, d, form, pred[form])
-        pos = positive(meta, d, form)
+        pos = positive(meta, d, form, rep["thirds_tested"])
         rec["forms"][form] = {"predict": pred[form], "replacement": rep,
                               "positive_control": pos,
                               "outcome": outcome(form, p0, pred[form], rep, pos)}  # fmt: skip

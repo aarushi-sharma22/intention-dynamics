@@ -122,6 +122,35 @@ def shuffle_within(y: Array, strata: Ints, rng: np.random.Generator, draws: int)
     return out
 
 
+def shuffle_blocks(y: Array, cells: Ints, blocks: Ints, rng: np.random.Generator,
+                   draws: int) -> Array:  # fmt: skip
+    """``draws`` copies of ``y`` with whole blocks' answers moved among the blocks of the same cell
+    (episodes x draws). The blocks of a cell must hold equal numbers of episodes, and a block's
+    answers keep their order within it."""
+    out = np.repeat(y.reshape(-1, 1), draws, axis=1).astype(float)
+    for c in np.unique(cells):
+        ids = np.unique(blocks[cells == c])
+        rows = [np.flatnonzero((cells == c) & (blocks == b)) for b in ids]
+        if len({len(r) for r in rows}) != 1:
+            raise ValueError(f"the blocks of cell {c} differ in size")
+        for d in range(draws):
+            perm = rng.permutation(len(rows))
+            for j, src in enumerate(perm):
+                out[rows[j], d] = y[rows[src]]
+    return out
+
+
+def block_means(x: Array, blocks: Ints) -> tuple[Array, Ints]:
+    """The mean of ``x`` (episodes first) over each block, blocks in sorted order, and the ids."""
+    ids, inv = np.unique(blocks, return_inverse=True)
+    one = np.zeros((len(ids), len(blocks)))
+    one[inv, np.arange(len(blocks))] = 1.0
+    one /= one.sum(1, keepdims=True)
+    flat = x.reshape(len(blocks), -1)
+    means: Array = (one @ flat).reshape(len(ids), *x.shape[1:])
+    return means, ids
+
+
 def thirds(n_layers: int) -> list[list[int]]:
     """Contiguous thirds of the layers, the first ones longer when the count does not divide."""
     return [list(map(int, part)) for part in np.array_split(np.arange(n_layers), 3)]
@@ -201,3 +230,34 @@ def planted(g: Grams, fit_u: Array, meas_u: Array, y_fit: Array, y_meas: Array, 
         + h * h * np.outer(y_meas, y_fit)
     )
     return Grams(fit, meas)
+
+
+def opening_predict(gs: Sequence[Grams], y_fit: Array, y_meas: Array,  # noqa: PLR0917
+                    fit_cells: Ints, meas_cells: Ints, fit_blocks: Ints, meas_blocks: Ints,
+                    rng: np.random.Generator, draws: int = 400) -> dict[str, Any]:  # fmt: skip
+    """The opening-level reading: each block's mean reading against its majority answer, the
+    share of blocks whose mean has the majority's sign less 0.5, against a null that moves whole
+    blocks' answers among the blocks of the same cell on both sides, refitting the axis each draw,
+    the 95th percentile of its largest value over the thirds."""
+    parts = thirds(len(gs))
+    w = weights(y_fit, fit_cells)
+    reads = third_readings(gs, w, y_fit, fit_cells, meas_cells, parts)[:, :, 0]  # thirds x eps
+    r_blk, _ = block_means(reads.T, meas_blocks)  # blocks x thirds
+    y_blk, _ = block_means(y_meas, meas_blocks)
+    obs = accuracy(r_blk, np.sign(y_blk))
+    yf = shuffle_blocks(y_fit, fit_cells, fit_blocks, rng, draws)
+    ym = shuffle_blocks(y_meas, meas_cells, meas_blocks, rng, draws)
+    rd = third_readings(gs, weights(yf, fit_cells), yf, fit_cells, meas_cells, parts)
+    ym_blk, _ = block_means(ym, meas_blocks)  # blocks x draws
+    null = np.stack([accuracy(block_means(rd[t], meas_blocks)[0], np.sign(ym_blk))
+                     for t in range(len(parts))])  # fmt: skip
+    threshold = float(np.quantile(null.max(0), 0.95))
+    _, first = np.unique(meas_blocks, return_index=True)
+    blk_cells = meas_cells[first]
+    differ = sum(1 for c in np.unique(blk_cells) if len(set(np.sign(y_blk[blk_cells == c]))) > 1)
+    return {"observed": np.atleast_1d(obs).tolist(), "threshold": threshold,
+            "predicts": [bool(o > threshold) for o in np.atleast_1d(obs)],
+            "null_mean": null.mean(1).tolist(), "blocks": len(y_blk),
+            "blocks_with_a_tie": int((y_blk == 0).sum()),
+            "cells": len(np.unique(blk_cells)), "cells_whose_openings_differ": differ,
+            "draws": draws}  # fmt: skip

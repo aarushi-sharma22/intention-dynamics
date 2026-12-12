@@ -53,6 +53,7 @@ def data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(run, "DATA", tmp_path)
     monkeypatch.setattr(rd, "DRAWS", 40)
     monkeypatch.setattr(rd, "PLANTS", 3)
+    monkeypatch.setattr(rd, "BOUND_DPRIMES", (0.5, 2.0))
     monkeypatch.setattr(rd, "OUT", tmp_path / "out")
     d = tmp_path / "synthetic"
     d.mkdir()
@@ -83,6 +84,43 @@ def data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return d
 
 
+def _write_replacement_arrays(data: Path, meta: dict[str, Any], pred: dict[str, Any]) -> None:
+    # the replacement and control arrays for every predicting third: in the cued form the fitted
+    # pass moves every answer and the others none, so it reads C. In the silent form the away pass
+    # moves them too and the control at the replacement's size moves none, so it reads a labelled B
+    rng = np.random.default_rng(1)
+    for form in run.FORMS:
+        lab = run.labels(meta, form)
+        n_meas = int((~lab["fit"]).sum())
+        base = np.load(data / f"{form}_diffs.npy")[1 if form == "cued" else 0][~lab["fit"]]
+        away = base if form == "cued" else -base
+        for t, ok in enumerate(pred[form]["predicts"]):
+            if not ok:
+                continue
+            key = f"{form}_replace_third{t}"
+            diffs = np.stack([-base, base, away, base])
+            diffs[:, 0] = np.nan  # one episode with too few of the other answer
+            np.save(data / f"{key}.npy", diffs)
+            n_layers = len(ex.thirds(N_L)[t])
+            np.save(data / f"{key}_kept.npy", np.ones((4, n_meas, n_layers)))
+            np.save(data / f"{key}_size.npy", np.ones(n_meas))
+            np.save(data / f"{key}_after.npy", rng.normal(size=(n_meas, N_L)))
+            np.save(data / f"{key}_target_last.npy", rng.normal(size=(n_meas, N_L)))
+            meta[f"{key}_done"] = n_meas
+            sized = np.stack([-base if form == "cued" else base, base])
+            sized[:, 0] = np.nan
+            np.save(data / f"{form}_control_third{t}.npy", sized)
+            meta[f"{form}_control_third{t}_done"] = n_meas
+        key = f"{form}_replace_all"
+        every = np.stack([-base, base, base * np.nan, base * np.nan])
+        np.save(data / f"{key}.npy", every)
+        np.save(data / f"{key}_kept.npy", np.ones((4, n_meas, N_L)))
+        np.save(data / f"{key}_size.npy", np.ones(n_meas))
+        meta[f"{key}_done"] = n_meas
+        np.save(data / f"{form}_control.npy", np.stack([-base, base]))
+        meta[f"{form}_control_done"], meta[f"{form}_control_size"] = n_meas, 1.0
+
+
 def test_prediction_finds_the_planted_third_and_the_report_reaches_an_outcome(data: Path) -> None:
     meta = run._meta(data)
     pred = {}
@@ -92,41 +130,30 @@ def test_prediction_finds_the_planted_third_and_the_report_reaches_an_outcome(da
     assert pred["cued"]["predicts"][0] and pred["silent"]["predicts"][0]
     assert {"twin_swap_null", "instructed_word_null"} <= set(pred["cued"])
     assert len(pred["cued"]["sensitivity"]) == 3
+    assert len(pred["cued"]["power_curve"]) == 2 and "bound" in pred["cued"]["equivalence_bound"]
+    assert pred["silent"]["opening"]["blocks"] == PAIRS * 2 * 2
     assert "every_pair_left_out_still_predicts" in pred["cued"]["leave_one_pair_out"]
     for form in run.FORMS:  # 40 draws are too few for the 10% bar, so the path is tested here
         for which in ("calibration", "calibration_shuffled_truth"):
             assert pred[form][which]["draws"] == 40 and pred[form][which]["false_alarms"] <= 6
             pred[form][which]["passes"] = True
     (data / "predict.json").write_text(json.dumps(pred, default=float), encoding="utf-8")
-    # the replacement and control arrays for every predicting third: the fitted pass moves
-    # every answer and the others none, so each form reads C
-    rng = np.random.default_rng(1)
-    for form in run.FORMS:
-        lab = run.labels(meta, form)
-        n_meas = int((~lab["fit"]).sum())
-        base = np.load(data / f"{form}_diffs.npy")[1 if form == "cued" else 0][~lab["fit"]]
-        for t, ok in enumerate(pred[form]["predicts"]):
-            if not ok:
-                continue
-            key = f"{form}_replace_third{t}"
-            diffs = np.stack([-base, base, base, base])
-            diffs[:, 0] = np.nan  # one episode with too few of the other answer
-            np.save(data / f"{key}.npy", diffs)
-            n_layers = len(ex.thirds(N_L)[t])
-            np.save(data / f"{key}_kept.npy", np.ones((4, n_meas, n_layers)))
-            np.save(data / f"{key}_size.npy", np.ones(n_meas))
-            np.save(data / f"{key}_after.npy", rng.normal(size=(n_meas, N_L)))
-            np.save(data / f"{key}_target_last.npy", rng.normal(size=(n_meas, N_L)))
-            meta[f"{key}_done"] = n_meas
-        np.save(data / f"{form}_control.npy", np.stack([-base, base]))
-        meta[f"{form}_control_done"], meta[f"{form}_control_size"] = n_meas, 1.0
+    _write_replacement_arrays(data, meta, pred)
     (data / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     assert rd.report("synthetic") == 0
     with gzip.open(rd.OUT / "rehearsal_synthetic.json.gz", "rt", encoding="utf-8") as fh:
         rec = json.load(fh)
+    assert rec["forms"]["cued"]["outcome"] == "C", rec["forms"]["cued"]["outcome"]
+    silent = rec["forms"]["silent"]["outcome"]
+    assert silent.startswith("B, the drive not shown apart from the away push"), silent
+    assert "own size fails in third0" in silent
     for form in run.FORMS:
-        assert rec["forms"][form]["outcome"] == "C", rec["forms"][form]["outcome"]
-        third0 = rec["forms"][form]["replacement"]["third0"]
-        assert third0["dropped_too_few_of_the_other_answer"] == 1
-        assert third0["direction_specific"] and third0["kept_ok"]
+        rep = rec["forms"][form]["replacement"]
+        assert rep["third0"]["dropped_too_few_of_the_other_answer"] == 1
+        assert rep["third0"]["kept_ok"] and rep["third0"]["drives"]
+        assert rep["every_layer"]["drives"] and rep["every_layer"]["episodes"] == 400
+        sized = rec["forms"][form]["positive_control"]["at_replacement_size"]["third0"]
+        assert sized["episodes"] == 399 and sized["passes"] == (form == "cued")
+    assert rec["forms"]["cued"]["replacement"]["third0"]["direction_specific"]
     assert rec["phase0"]["cued_blocked_accuracy"]["value"] > 0.7
+    assert not rec["phase0"]["cued_blocked_at_chance"]
