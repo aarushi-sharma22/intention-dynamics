@@ -242,8 +242,9 @@ every number is reported, with no third attempt in this round. The fallback work
 not the scaled ones, since in the scaled states every dimension's spread is one and none would be
 removed.
 
-The order on mains (D-405 item 4): the scaled check, the fallback if it is needed, then D-399's
-planted run, then every number with its interval and a stop.
+The order on mains (D-405 item 4, D-406 item 4): the scaled check, the fallback if it is needed, the
+margin twins of D-406 item 2, D-399's planted run, then D-399's read-data fits without waiting for
+her word, with every number and its interval reported after each stage and a stop after the fits.
 
 ## Replacement along the axis
 
@@ -280,6 +281,15 @@ and the twins are the planted-state check's simulated arrays at the model's own 
 rate and pair spread, with a planted goal in use whose drive is 0.3 of the margin, 1,000 of them.
 Where fewer than 800 find the drive, its interval over pairs wholly above 0, the drive is called not
 informative.
+
+She confirmed this reading (D-406 item 1). A drive share is readable only where the margin carried
+through the gap is large enough for 0.3 of it to be found at 80% power, at least 800 of 1,000 twins
+calling C (D-406 item 2). No replacement has run, so no shuffled rate has been measured, and the
+twins use the registered shuffled rate of 0.05 with pair spread 0.05 and d' spread 0.2, the lowest
+rate registered, where power is highest, since a higher rate only widens the drive's interval. Each
+model's margin, its twins and whether it meets the condition are reported, with the smallest margin
+that meets it over a grid of drives, from `scripts/lm/existence_planted.py margin`
+(`reports/lm/existence/margin.json`).
 
 A supporting reading at every layer (D-401 item 6.3), on these two local models only, decides no
 outcome. In each form where a third predicts, the fitted and the shuffled passes are made again

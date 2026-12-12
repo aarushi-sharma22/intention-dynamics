@@ -14,6 +14,13 @@ pairs wholly above 0, at 95% shared over the thirds replaced (Bonferroni). The p
 taken to pass and the replacement to survive rounding.
 
     uv run python scripts/lm/existence_planted.py [SHUFFLED_RATE RATE_SPREAD DPRIME_SPREAD]
+    uv run python scripts/lm/existence_planted.py margin   # D-406 item 2
+
+The margin check (D-405 item 2, D-406 item 2) asks whether 0.3 of each model's phase 0 margin, the
+cue-blocked accuracy less 0.5, can be found as a drive at 80% power: twins of a planted goal in use
+whose drive is that share at 800 episodes a cell, and over a grid of drives the smallest margin
+whose 0.3 is found. No replacement has run, so the twins use the registered shuffled rate of 0.05,
+the lowest registered, where power is highest.
 """
 
 from __future__ import annotations
@@ -24,6 +31,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import existence as run
+import existence_read as rd
+
+from intention.lm import decode
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "lm" / "existence"
@@ -36,6 +49,9 @@ NULL = 400
 BOOT = 2000
 BAR = 0.80
 COUNTS = (800, 1600, 3200, 6400)
+#: D-405 item 2: a drive share is found where 0.3 of the model's margin is found as a drive.
+MARGIN_SHARE = 0.3
+MARGIN_GRID = (0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12)
 
 
 def one_twin(rng: np.random.Generator,  # noqa: PLR0917
@@ -88,7 +104,44 @@ def check(kind: str,  # noqa: PLR0917
             "passes": right >= BAR}  # fmt: skip
 
 
+def _found(drive: float, rng: np.random.Generator) -> dict[str, Any]:
+    """How many of TWINS twins of a goal in use with this drive, at 800 episodes a cell and the
+    registered rates, are called C, with its interval."""
+    calls = [one_twin(rng, 800 // 2 // PAIRS, drive, 0.05, 0.05, 0.2) for _ in range(TWINS)]
+    found = calls.count("C")
+    lo, hi = decode.clopper_pearson(found, TWINS)
+    return {"drive": drive, "found": found, "twins": TWINS, "interval": [lo, hi],
+            "calls": {k: calls.count(k) for k in "ABC"}, "meets": found >= BAR * TWINS}  # fmt: skip
+
+
+def margin() -> int:
+    """D-406 item 2: each model's margin carried through the gap, whether 0.3 of it is found as a
+    drive at 80% power, and the smallest margin over a grid of drives for which it is."""
+    rng = np.random.default_rng([SEED, 14])
+    rec: dict[str, Any] = {"decision": "D-406 item 2", "share_of_margin": MARGIN_SHARE,
+                           "episodes_a_cell": 800, "shuffled_rate": 0.05, "rate_spread": 0.05,
+                           "dprime": DPRIME, "dprime_spread": 0.2, "bar": BAR, "models": {},
+                           "grid": []}  # fmt: skip
+    for name in run.MODELS:
+        d = run.DATA / name
+        p0 = rd.phase0(run._meta(d), d, None)
+        m = p0["carried_through_the_gap"]
+        row = _found(MARGIN_SHARE * m["value"], rng)
+        rec["models"][name] = {"margin": m, **row, "readable": row["meets"]}
+        print(name, round(m["value"], 4), row["found"], flush=True)
+    for drive in MARGIN_GRID:
+        rec["grid"].append({"margin": drive / MARGIN_SHARE, **_found(drive, rng)})
+        print("drive", drive, rec["grid"][-1]["found"], flush=True)
+    first = next((g["margin"] for g in rec["grid"] if g["meets"]), None)
+    rec["smallest_margin_on_the_grid_that_meets_it"] = first
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "margin.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["margin"]:
+        return margin()
     rate, rate_spread, dprime_spread = (
         (float(a) for a in argv[1:4]) if len(argv) == 4 else (0.05, 0.05, 0.2)
     )
