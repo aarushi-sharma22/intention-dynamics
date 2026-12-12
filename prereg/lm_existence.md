@@ -130,6 +130,8 @@ sensitivity reading below makes them, 100 a third, at separations of 0.1, 0.2, 0
 share less 0.5, and the third's bound is the mean gain at the separation where the found rate first
 reaches 80%, interpolated in gain between that separation and the one below. The bound is the
 smallest of the three. Where no third reaches 80%, there is no bound, and phase 0 records no A.
+That the twins of item 6.6 are these plants in the model's own states, and not the simulated
+arrays of the planted-state check, is her confirmed reading (D-402).
 
 ## The state, read at the last gap position, in layer thirds
 
