@@ -18,7 +18,7 @@ JSON files keep only what the page shows and are rewritten, with a new date, onl
 that content changes. The page carries no build time and is not rewritten when the new
 build is identical to the file on disk.
 
-    uv run python scripts/bio/build_progress_page.py --refresh-recordings
+    uv run python scripts/bio/build_progress_page.py --refresh-recordings --only DATASET [...]
     uv run python scripts/bio/build_progress_page.py --project snapshot
 """
 
@@ -37,6 +37,9 @@ from typing import Any
 
 import numpy as np
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 
 from intention.bio.data import chen2021, inagaki2019, li2016
 from intention.bio.data.format import read_session
@@ -305,11 +308,12 @@ def _summarise(name: str) -> dict[str, Any] | None:
     }
 
 
-def refresh_recordings(only: list[str] | None = None) -> None:
-    """Summarise every dataset, or with ``only`` those named, keeping the others' summaries
-    from the file on disk."""
-    datasets = {name: _summarise(name) for name in (only or DATASETS)}
-    if only:
+def refresh_recordings(only: list[str]) -> None:
+    """Summarise the datasets named, keeping the others' summaries from the file on disk. A
+    refresh names its datasets and fails on any outside the page's table (D-389 item 1)."""
+    only = list(nd.check(only, DATASETS, "the page's dataset table"))
+    datasets = {name: _summarise(name) for name in only}
+    if RECORDINGS.is_file():
         old = json.loads(need(RECORDINGS))["datasets"]
         datasets = {
             name: datasets[name] if name in datasets else old.get(name) for name in DATASETS
@@ -661,7 +665,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT / "index.html")
     args = ap.parse_args(argv)
     if args.refresh_recordings:
-        refresh_recordings(args.only)
+        refresh_recordings(args.only or [])
     if args.project != "snapshot":
         try:
             refresh_project(args.repo, args.project_owner, args.project_number)

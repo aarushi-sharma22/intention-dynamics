@@ -11,7 +11,10 @@ linear blur subtraction, no landscape, and no silenced trial's outcome is read.
 
 Writes reports/bio/nuisance_table.md and reports/bio/runs/nuisance_table.json.gz.
 
-    caffeinate -i uv run python scripts/bio/build_nuisance_table.py
+    caffeinate -i uv run python scripts/bio/build_nuisance_table.py chen2021 inagaki2019
+
+The run names the datasets it reads, both of those D-134 named, and refuses any other (D-389
+item 1).
 """
 
 from __future__ import annotations
@@ -24,6 +27,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 
 from intention.bio.data import chen2021
 from intention.bio.data.format import git_commit, read_session
@@ -96,9 +102,14 @@ def _fmt(v: Any) -> str:
     return f"{v:.3g}" if isinstance(v, float) else str(v)
 
 
-def main() -> int:
+NAMED = ("chen2021", "inagaki2019")
+RULING = "D-134"
+
+
+def main(argv: list[str]) -> int:
+    names = nd.check_all(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
-    jobs = [(d, str(p)) for d in ("chen2021", "inagaki2019")
+    jobs = [(d, str(p)) for d in names
             for p in sorted((PROCESSED_ROOT / d).glob("*.npz"))]  # fmt: skip
     with ProcessPoolExecutor(max_workers=3) as pool:
         records = list(pool.map(one, jobs))
@@ -170,4 +181,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

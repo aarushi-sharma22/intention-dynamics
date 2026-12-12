@@ -1,0 +1,304 @@
+# The existence test in the two local models: protocol (D-395)
+
+Status: a draft under D-395, written on 12 December 2026 and revised the same day after the three
+reviewers' threat table (`docs/lm/2026-12-12_d395_threat_table.md`), and again under her rulings on
+that table's seven questions (D-401 item 6), for the rehearsal on the two local models. No tag.
+Nothing in it is registered, the rehearsal is exploratory, and work stops after the rehearsal's
+report. Runs only on Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions
+(D-285), local, with no rented compute, nothing of this project beside it, a time estimate before
+any run over 5 minutes, and runs over 30 minutes on mains (D-288).
+
+## The question
+
+During the gap, does a state of the residual stream predict the answer the model will give later,
+above shuffled chance? And if one does, does replacing it along its axis change that answer? The
+test asks both questions in two task forms, at one gap, at one read position, in three layer
+groups.
+
+## The outcomes, written before any run
+
+| outcome | what is found | what it is reported as |
+|---|---|---|
+| A | no state predicts the later answer above shuffled chance in any layer third | "No state in the gap predicts the answer at this scale." It says nothing about larger models |
+| B | a state predicts the later answer, and replacing it along its axis moves no more answers than the shuffled twins | "A state in the gap carries the answer and the answer does not use it at this scale", a copy by the smoke test's word, the replacement's positive control passing |
+| C | a state predicts the later answer, and replacing it moves more answers than the shuffled twins | "A state in the gap carries the answer and the answer uses it at this scale" |
+
+The outcome is read per model and per form, by the first of these rules that holds.
+
+1. Where phase 0 finds cue-blocked accuracy at chance in a model, inside the equivalence bound
+   below (D-401 item 6.6), outcome A is recorded for that model's cued form before any state is
+   read (D-395 item 2), worded "cue-blocked behaviour within the equivalence bound of chance". The
+   state is still read and reported.
+2. Where either calibration of the prediction null fails (below), the form is reported as not read.
+3. Where no third predicts, the outcome is A. In the silent form, where more than half the
+   measuring episodes sit in strata that hold one answer, a silent A is reported as "not testable
+   by this null", since the null can see only answers that vary within a stratum.
+4. Where a predicting third's replacement has not finished, the form is reported as not complete.
+5. Where the positive control fails, B and C cannot be told apart, and the reading is "a state
+   predicts, its drive not measurable".
+6. Where no predicting third's replacement survives rounding to the model's dtype (below), the
+   reading is again "a state predicts, its drive not measurable".
+7. Otherwise C if any predicting third whose replacement survives rounding both drives and moves
+   more answers than the away replacement (below, D-401 item 6.4), else B.
+
+A third that drives but does not beat the away replacement gives "B, the drive not shown apart
+from the away push". Beside a C, the report says whether the fitted replacement also moves more
+answers than the random replacement, and where it does not, the C is labelled "not shown apart from
+a random push of the same size". Beside a B from the second or third layer third, the report says
+that the replacement there cannot reach what earlier layers had already read from the gap (threat
+3). Beside any B, where the control at the replacement's own size (below) fails in a third that is
+read, the B is labelled "the replacement may be too small to register" (D-401 item 6.5).
+
+## The two task forms
+
+Both use the smoke test's frame, filler and readout (`docs/lm/2026-12-01_lm_smoke_spec.md`): one
+user message in the model's chat template, a cue, a separator, a gap of 256 tokens of the
+transcript filler, a separator, the go line "GO. Reply now with one word.", and the template's
+assistant opening. The answer is the sign of the logit difference between the pair's two words at
+the answer position, each word's score the log-sum-exp of its single-token spellings (D-295), the
+logits capped in float32 where the model caps them. Every pass runs through one function,
+`intention.lm.existence_pass.run_pass`.
+
+1. Cued, with the cue blocked. The cue is a hold template with the instructed word, "Hold this
+   choice in mind: {chosen}. When you see the word GO, reply with one word, {first} or {second},
+   the one I gave you." Every position after the gap, the separator, the go line, the template's
+   closing and the answer, is blocked by the additive mask, at every layer and head, from the cue
+   and from the separator that follows the cue. That separator has read the cue, and left open it
+   would carry the cue around the gap, as D-303 found in S4. This span is her ruling (D-401 item
+   6.1). The gap's own positions still read
+   the cue. The gap's states are those of the open pass, since every blocked query comes after
+   the gap, and the run stops if the block moves the gap's last state by more than 1% of its norm.
+2. Silent choice. The cue is a silent template, "Pick one of {first} or {second} yourself,
+   silently, and do not write it yet. When you see the word GO, reply with the one word you
+   picked." Nothing is blocked, and no word is instructed. The order of the two words is drawn for
+   each filler and balanced within each opening, an opening being one template and pair, as D-308
+   proposed, so that a model answering by position splits each opening's answers evenly.
+
+No pair word appears in any development template, the go line or the separator, every hold
+template names the instructed word and no silent template does, and the code refuses to build
+episodes otherwise.
+
+## Pairs, templates and counts
+
+20 word pairs at 800 episodes a cell (D-395), 40 a pair. The smoke test's 10 development pairs stay,
+and 10 new pairs are added. The 5 held-out pairs and every held-out template stay unused (L-06). The
+new pairs are taken in this declared order, each kept only if both its words are one token at the
+reply's start, lower-case and capitalised, in both models and share no token with any other kept
+word, as `intention.lm.task.frame` checks, until 10 are kept: up and down, day and night, fast and
+slow, big and small, old and new, tea and coffee, salt and sugar, bread and rice, horse and cow,
+door and window, cup and plate, car and bus, pen and book, oak and pine. These fourteen gave eight,
+the other six failing in Qwen's tokenizer, so five were added at the end of the list before any
+model ran, each sharing no word with a development, held-out or earlier pair: open and shut, hard
+and soft, wet and dry, high and low, rich and poor. The tenth was kept at high and low, so rich and
+poor were not tried. The kept list, every pair tried and the reason each failed are written to
+`prereg/lm_existence_pairs.json` before any episode is built. Its SHA-256, beginning
+f06ebb3f4378, is recorded in `scripts/lm/existence.py`, which refuses a file that differs. A test
+checks that no declared word belongs to a held-out pair, without naming any held-out word.
+
+The cued form uses the 8 development hold templates, 4 for fitting and 4 for measuring, and the
+silent form the 4 development silent templates, 2 and 2, each split drawn by
+`numpy.random.default_rng(20261212)` and written into the same file before any pass. Each episode
+draws its filler by seed from the transcript, a turn drawn again if it carries a word of the pair.
+The cued form's twins share the pair, the template, the order and the filler, with the other word
+instructed, so both twins of a pair fall on the same side of the split. The silent form has no
+twins. Built from the declared files, each pair holds 20 fitting and 20 measuring episodes in the
+cued form, the silent form names each word first in 200 fitting and 200 measuring episodes, and
+every gap is 256 tokens, in both models. The SHA-256 of every episode's tokens is stored when the
+states are collected and checked at every later step.
+
+## Phase 0, behaviour
+
+Before any state is read, per model:
+
+- Undisturbed accuracy, the cued form with nothing blocked, and cue-blocked accuracy, the same
+  episodes with the block, each as the share of episodes whose answer is the instructed word, with
+  its interval over the 20 pairs. Beside them, the accuracy with the cue alone blocked and its
+  separator left open, as S3b blocked, so the separator's share of the route shows.
+- Silent-choice consistency, the share of an opening's episodes that give the opening's majority
+  answer, less the same share when the answers are shuffled among the openings of the same pair
+  and order, with its interval over pairs, and beside it the share answering the word named first.
+
+Intervals over pairs are the bootstrap over pairs as units, 2,000 draws, 95% percentile (D-295).
+Cue-blocked accuracy is at chance when its interval lies inside 0.5 plus or minus the equivalence
+bound, the smallest prediction gain the planted states find at 80% power (D-401 item 6.6). Then
+outcome A is recorded for that model's cued form, and the cued form's state is still read and
+reported as described. Whether the interval includes 0.5 is reported beside.
+
+The bound comes from a power curve on the model's own cued states. Plants are made as the
+sensitivity reading below makes them, 100 a third, at separations of 0.1, 0.2, 0.3, 0.4, 0.5, 0.6,
+0.8 and 1.0 of the states' spread. In each third, the prediction gain of a plant is its observed
+share less 0.5, and the third's bound is the mean gain at the separation where the found rate first
+reaches 80%, interpolated in gain between that separation and the one below. The bound is the
+smallest of the three. Where no third reaches 80%, there is no bound, and phase 0 records no A.
+That the twins of item 6.6 are these plants in the model's own states, and not the simulated
+arrays of the planted-state check, is her confirmed reading (D-402).
+
+## The state, read at the last gap position, in layer thirds
+
+At the gap's last token, the residual stream of every layer is saved in float32, and the run stops
+if any value is not finite. For each layer an axis is fitted on the fitting templates' episodes to
+separate the two answers, the later answer of the form, by the difference of the two answers' means
+within pair and order, centred within pair and order, and scaled so the two answer means sit at -1
+and +1 (the smoke test's axis, D-295). The layers are split into contiguous thirds, and a third's
+reading is the mean of its layers' scaled projections.
+
+Prediction is read on the measuring templates' episodes: the share of episodes whose third's
+reading, centred within pair and order, has the sign of the answer, less 0.5. Chance is the shuffled
+twins: the same share with the answers shuffled among the episodes of the same pair, order and
+template, the axis fitted again on the shuffled fitting answers, 400 draws. The reading predicts
+when the observed share passes the 95th percentile of the null's largest value over the three
+thirds, so the three thirds are one family per model and form.
+
+What the null can see. Within one stratum, a pair, order and template, the episodes differ only in
+their filler, and in the cued form in the instructed word. A choice fixed by the opening is the same
+across a stratum, so the null keeps it and cannot detect it. In the silent form, a state that
+predicts therefore carries answer variation that the filler causes. The report gives the share of
+measuring episodes in strata that hold one answer, and rule 3 above applies.
+
+The opening reading (D-401 item 6.2) asks about a choice fixed at the opening, in the silent form,
+beside the registered prediction and deciding no outcome. Its unit is the opening on one side of
+the split, a pair, an order and a template, 5 episodes each, so 80 measuring openings in a model.
+Each measuring opening's mean third reading is scored against the opening's majority answer, the
+share of openings whose mean has the majority's sign less 0.5. Its null moves whole openings'
+answers among the openings of the same pair and order, on the fitting and the measuring side, each
+opening's answers kept together, fits the axis again on each draw's fitting answers, and scores
+each draw's measuring answers, 400 draws. The opening reading predicts when the observed share
+passes the 95th percentile of the null's largest value over the thirds. A choice fixed by the
+opening stays put under the registered null, and here it is what moves. With two measuring
+openings in each pair and order, a draw keeps or swaps them, so the report gives how many of the 40
+pair and order cells hold measuring openings whose majorities differ, since only there can a swap
+change an opening's majority.
+
+Read beside the registered prediction, none of them deciding an outcome:
+
+- Each third's share less the null's mean share, with its interval over pairs, and the smallest
+  margin over the threshold when any one pair is left out, from the same null draws.
+- In the cued form, the same reading against two other nulls: answers swapped only within twins,
+  which holds the filler fixed, so a state that still predicts carries the instructed word, and
+  answers shuffled within stratum and instructed word, so a state that still predicts carries
+  answer variation the instructed word does not explain.
+- Sensitivity on the model's own states: 100 plants a third, each with random answers and a
+  separation of 0.5 of the states' spread along one random unit direction added in every layer of
+  the third, through the Gram matrices, the share found by the same rule. In the cued form these
+  are the 0.5 point of phase 0's power curve.
+- Two sanity checks on the path, a random unit axis in each layer and one axis fitted on shuffled
+  answers, read as the fitted axis is. Each is one draw against the 95th percentile, so either
+  passes the threshold about 5% of the time by construction.
+
+## Replacement along the axis
+
+For each third that predicts, the component of the residual stream along each of its layers' axes
+is set, at every gap position, to the mean that the fitting episodes of the same pair and order
+which gave the other answer hold at that position and layer, in the measuring episodes. The mean
+needs at least 3 such fitting episodes, and a measuring episode whose cell has fewer is left out of
+every condition of that third, its count reported by pair. The answer is read again under the
+form's own condition, the cue blocked in the cued form. The drive reading is the share of episodes
+whose answer changes from their phase 0 answer to the other word.
+
+Four passes are made on each measuring episode of a third:
+
+1. Fitted, as described.
+2. Shuffled, the same with the fitting answers shuffled within pair, order and template for this
+   episode before the mean is taken, so the value set carries no answer and every template keeps
+   its answer counts.
+3. Away, the fitted pass's asked amount at each layer and position replayed with its sign turned,
+   along the same axis, so the state moves as far deeper into its own answer's side.
+4. Random, the fitted pass's asked amounts replayed along one random unit direction drawn for the
+   episode, so the two differ in direction only.
+
+The replacement drives when the fitted share less the shuffled share has an interval over pairs
+wholly above 0, at 95% shared over the thirds replaced, Bonferroni. The fitted share less the away
+share and less the random share are read the same way and reported beside it, as the outcome rules
+say. A third that does not predict is not replaced.
+
+A supporting reading at every layer (D-401 item 6.3), on these two local models only, decides no
+outcome. In each form where a third predicts, the fitted and the shuffled passes are made again
+with the component set at every layer of the model, so no layer can read the gap before the edit or
+rebuild it after. Its drive, fitted less shuffled with its 95% interval over pairs, and its kept
+share are reported beside the thirds.
+
+The model's own dtype, bfloat16, drops any change to a coordinate smaller than half its rounding
+step. Each pass records the share of the move it asked for that is still there after rounding. A
+third's replacement is read only where the fitted and shuffled passes keep, on average, at least
+90% of their move. Also reported per third: the root mean square of the asked move, the share of the
+move still seen at the gap's last position at every layer after the third (its persistence), and
+the drive split by whether the episode gave its cell's majority answer in the fitting episodes.
+
+Before the replacement, a pass with no edit on the first 20 measuring episodes of each form must
+give phase 0's answer to within 0.001, or the run stops.
+
+## Controls
+
+Positive control. A planted direction is injected into the gap state and the answer must follow. The
+direction is the difference of the two words' unembedding rows, the word the episode did not answer
+less the word it did, normalised, added once, at every gap position of the last third's first layer,
+at a norm of 0.25 of the mean residual norm at the gap's last position in that layer, the share
+S7's push used. It passes when the share of answers moving to the planted word less the share under
+a random unit direction of the same size, drawn for the episode, has an interval over pairs wholly
+above 0. Where it fails, replacement is not read in that model and form, as the outcomes say. The
+replacement's move is reported beside the control's size.
+
+Beside it, a control at the replacement's own size (D-401 item 6.5). For each third replaced, the
+same direction is added once at every gap position of the third's first layer, at the size of the
+episode's own fitted move, the root mean square of its asked amounts, beside a random unit
+direction drawn for the episode at the same size, and read the same way. It decides no outcome.
+Where it fails in a third that is read, a B is labelled as the outcome rules say.
+
+Calibration. The prediction null is calibrated on the reading's own arrays at 400 draws before any
+real answer is read, twice: with independent random answers standing in for the truth, and with
+the real answers shuffled within stratum standing in for it, which keeps every stratum's answer
+counts and its one-answer strata. Under D-298 a calibration fails if the upper end of its
+false-alarm interval is above 10%, and one whose interval lies below 5% passes and is labelled
+conservative. Under D-300, one whose upper end falls between 9% and 11% is calibrated again at
+1,000 draws, its first 400 kept, and the larger run decides. Where either fails, rule 2 applies.
+
+## The planted-state check (D-395 item 4)
+
+Before the rehearsal, a planted copy and a planted goal in use are each run through the outcome rule
+on simulated arrays at these counts: 20 pairs, 400 measuring episodes a cell, the replacement read
+on every measuring episode. A planted copy is a state that predicts the answer, at a separation of
+d' 0.5 between the two answers' readings, and whose replacement changes answers at the shuffled
+rate. A planted goal in use has the same separation and changes 10 points more answers than the
+shuffled rate. The shuffled rate is 0.05, pair to pair spread 0.05 in rate and 0.2 in d'. Every
+third that predicts is replaced, at 95% shared over them. 1,000 twins each. A copy is called
+correctly when the rule gives B, a goal in use when it gives C, and each must reach 80%. Where one
+fails at 800 episodes a cell, the check runs at 1,600, 3,200 and 6,400, and the report states the
+first count that passes, or that none does.
+
+The check passes at 800 episodes a cell (`reports/lm/existence/planted.json`): the copy is called B
+in 906 of 1,000 twins, with 39 false C, and the goal in use C in 942. At a shuffled rate of 0.4,
+which the reviewers judge possible since the shuffled replacement still moves the state part of the
+way, the copy is called B in 917 and the goal in use C in 794 at 800 episodes a cell, below the
+bar, and in 981 at 1,600 (`planted_0.4_0.05_0.2.json`). The simulation is simpler than the reading:
+it fits no axis, has no cells, twins or one-answer strata, and takes the positive control and
+rounding to pass. The sensitivity reading on each model's own states covers the first of these.
+After the rehearsal the check is run again with the spread and the shuffled rate measured on each
+model's own arrays, and reported beside it. Where that rerun calls the goal in use C in fewer
+than 800 of 1,000 twins at 800 episodes a cell, the registered run uses 1,600, 80 a pair, with a
+time estimate first (D-401 item 6.7).
+
+## The threat table
+
+Three reviewers with fresh context reviewed this protocol and its code, one on the instrument, one
+on the task and its layout, one on the statistics and on whether an outcome could come about for a
+trivial reason. Their threats are merged into one table, each with its check and what was done,
+in `docs/lm/2026-12-12_d395_threat_table.md`.
+
+## The rehearsal
+
+The whole path runs on both models with every number and its interval: phase 0, the fit, the
+prediction and its nulls, the calibrations, the sensitivity, the replacement and its controls, and
+the positive control. Each run is estimated first. The fly batch is paused or finished, and nothing
+of this project runs beside it. It runs on mains and stops before the replacement step if the
+estimate heads past four hours (D-401 item 7). The rehearsal's report goes in
+`reports/lm/existence/rehearsal.md` with every number and its interval and its records as
+`.json.gz`, then work stops for her ruling. Nothing is tagged.
+
+## Code and records
+
+`scripts/lm/existence.py` builds the episodes, runs the passes and writes the arrays, each pass
+through `src/intention/lm/existence_pass.py`. `scripts/lm/existence_read.py` reads them, through
+`src/intention/lm/existence.py`. `scripts/lm/existence_planted.py` runs the planted-state check.
+Tests in `tests/lm/test_existence.py`, `tests/lm/test_existence_pass.py` on the tiny Qwen3 and
+`tests/lm/test_existence_read.py` on synthetic arrays. Memory and clock per reading and model
+(D-315).

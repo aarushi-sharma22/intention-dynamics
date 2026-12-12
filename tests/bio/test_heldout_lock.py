@@ -269,6 +269,7 @@ def test_only_the_scoring_module_imports_listed_outcomes() -> None:
         "scouted_outcomes": {"bio/data/finkelstein2021.py"},
         "_outcomes_of": {"bio/data/chen2021.py"},
         "_trial_rows": {"bio/data/chen2021.py"},
+        "_declared_rows": {"bio/data/chen2021.py"},
     }
     root = REPO / "src" / "intention"
     modules = sorted(root.rglob("*.py"))

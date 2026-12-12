@@ -6,6 +6,11 @@ does not list are reported but not checked, and they do not fail the run.
 
     uv run python scripts/bio/verify_manifest.py
     uv run python scripts/bio/verify_manifest.py --dataset inagaki2019
+
+A named exception to the rule that no script keeps a default list of datasets (D-390 item 4).
+With no --dataset it checks every dataset the manifest lists. It reads data/manifest.json and
+each listed raw file's size and the SHA-256 of its bytes. It parses no file's contents, decodes no
+recording and no outcome, and opens no processed session.
 """
 
 from __future__ import annotations

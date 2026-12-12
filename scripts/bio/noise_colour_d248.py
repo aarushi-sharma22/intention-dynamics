@@ -41,7 +41,7 @@ R is read off the line through lags 1 to 8, whose intercept the store's confinem
 
 Writes reports/bio/exploratory_noise_colour_d248.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/noise_colour_d248.py
+    caffeinate -i uv run python scripts/bio/noise_colour_d248.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -60,6 +60,7 @@ from scipy.interpolate import splev
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chen_lifetime_exploratory as life
 import engine_depth_d226 as d226
+import named_datasets as nd
 
 from intention.bio.data import lock
 from intention.bio.data.format import git_commit, read_session
@@ -84,6 +85,12 @@ DATASETS: dict[str, dict[str, Any]] = {
                     "span_s": analysis_set.SAMPLE_S + analysis_set.DELAY_S, "long": (16, 36)},
 }  # fmt: skip
 SHOWN = (1, 2, 4, 8, 12, 16, 20, 24, 30, 36)
+
+
+#: The datasets D-248 named. A run names its own from these and fails on any other
+#: (D-389 item 1).
+NAMED = tuple(DATASETS)
+RULING = "D-248"
 
 
 def _gz(path: Path) -> dict[str, Any]:
@@ -245,7 +252,8 @@ def summarise(dataset: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -253,7 +261,7 @@ def main() -> int:
     start = time.time()
     out: dict[str, Any] = {"commit": commit, "factors": FACTORS.tolist(), "datasets": {}}
     with ProcessPoolExecutor(max_workers=3) as pool:
-        for dataset in DATASETS:
+        for dataset in names:
             known = sessions(dataset)
             got = list(pool.map(one, [(dataset, sid) for sid in known]))
             rows = [g for g in got if not g["failure"]]
@@ -348,4 +356,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

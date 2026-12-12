@@ -21,7 +21,9 @@ dandiset and prints their transfer, writing nothing. The hash printed goes into 
 
 No outcome field is read.
 
-    uv run python scripts/bio/build_heldout_list.py [--v2 | --finkelstein | --map [--probe N]]
+    uv run python scripts/bio/build_heldout_list.py --v1 | --v2 | --finkelstein | --map [--probe N]
+
+A run names its list, and so its datasets, and none is chosen by default (D-389 item 1).
 """
 
 from __future__ import annotations
@@ -61,7 +63,8 @@ def stream_map(probe: int, jobs: int) -> int | None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write a held-out list and print its SHA-256.")
-    which = parser.add_mutually_exclusive_group()
+    which = parser.add_mutually_exclusive_group(required=True)
+    which.add_argument("--v1", action="store_true", help="the v1 list, Inagaki 2019 and Li 2016")
     which.add_argument("--v2", action="store_true", help="write the v2 list, Chen 2021")
     which.add_argument("--finkelstein", action="store_true", help="the Finkelstein 2021 list")
     which.add_argument("--map", action="store_true", help="the v3 list, DANDI 000363, streamed")

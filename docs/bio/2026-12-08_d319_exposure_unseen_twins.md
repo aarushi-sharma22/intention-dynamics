@@ -151,6 +151,33 @@ The other datasets:
 - Inagaki 2019 offers none, since the score half's positions were decoded with the fit. Chen 2021
   and Mussells Pires 2024 were read in full. Finkelstein 2021 has no licence.
 
+Added 11 December 2026 under D-388. Inagaki 2019's 503 score-half trials that D-131 scored, in 19
+sessions of 7 mice, are read for outcome: D-385's mouse drive share read their correctness a second
+time through the lock's scoring path, with counts by power, instructed side and outcome written to
+`reports/bio/mouse_drive/numbers.json.gz` and nothing per trial. Their exposure is now outcome
+tallied, beyond the switch or recover class D-131 kept. From D-388 on, a second read of read trials
+for a new quantity needs a logged decision first.
+
+Added 11 December 2026, a read outside D-388's scope, disclosed. The goal test's first phase 3 run
+(`scripts/bio/own_choice.py mouse`, run 1) took Li 2016 in by default, though D-388 item 9 lists no
+Li state. It read the undisturbed trials of 74 Li sessions, the outcomes the lock leaves open, and
+computed the own-choice share on left ALM: 58 sessions of 19 mice present, 1,577 incorrect trials,
+share 0.688. That number was printed once to a scratch log and seen. It is a second read of read
+trials for a new quantity without a logged decision, against D-388 item 2. The Li rows were taken
+out of the committed record (`reports/bio/own_choice/run1/`), Li was removed from the script's
+datasets, no later step used the number, and Li's status in the measure set waits on her ruling.
+
+Marked 11 December 2026 under D-389 item 1. Li 2016's undisturbed trials in those 74 sessions are
+read once for the own-choice share. The share stays in this disclosure and in the phase 4 report's
+disclosure, and enters no results table and no figure. Li's silenced trials stay closed. M6 is not
+drafted, and as written its record draws on the measure set with Li 2016 whole (D-320), so Li's
+undisturbed trials are among what M6 may use, now read once. No script keeps a default list of
+datasets any more: each run names the datasets it reads and refuses any its ruling did not name
+(`scripts/bio/named_datasets.py`, tested in `tests/bio/test_named_datasets.py`).
+
+Marked 12 December 2026 under D-390 item 7. M6 is marked partly read in its record
+(`prereg/bio_measure_m6.md`), since it uses Li's undisturbed trials. No other action on M6 now.
+
 M5's and K's declared subsets are untouched and are not listed as candidates.
 
 ## 4. Guo 2017's electrode metadata
