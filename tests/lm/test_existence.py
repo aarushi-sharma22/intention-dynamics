@@ -1,0 +1,79 @@
+"""The existence test's reading (`prereg/lm_existence.md`, D-395): the axis through Gram products
+equals the direct fit, a planted answer signal is found, and pure noise is not."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from intention.lm import existence as ex
+
+
+def _data(rng: np.random.Generator, n: int, width: int, signal: float) -> tuple[np.ndarray, ...]:
+    cells = rng.integers(0, 6, size=n).astype(np.int64)
+    y = np.where(rng.random(n) < 0.5, 1.0, -1.0)
+    direction = rng.normal(size=width)
+    direction /= np.linalg.norm(direction)
+    offsets = rng.normal(size=(6, width)) * 2.0
+    x = rng.normal(size=(n, width)) + offsets[cells] + signal * y[:, None] * direction
+    return x, y, cells
+
+
+def test_the_weights_give_the_mean_within_cell_difference() -> None:
+    rng = np.random.default_rng(1)
+    x, y, cells = _data(rng, 120, 8, 1.0)
+    w = ex.weights(y, cells)
+    direct = np.mean(
+        [x[(cells == c) & (y > 0)].mean(0) - x[(cells == c) & (y < 0)].mean(0)
+         for c in np.unique(cells)],
+        axis=0,
+    )  # fmt: skip
+    assert np.allclose(x.T @ w, direct)
+
+
+def test_the_scaled_projection_puts_the_answers_at_minus_one_and_one() -> None:
+    rng = np.random.default_rng(2)
+    x, y, cells = _data(rng, 400, 16, 3.0)
+    g = ex.grams(x, x)
+    s = ex.scaled(g, ex.weights(y, cells), y, cells, cells)
+    means = [s[(cells == c) & (y > 0)].mean() - s[(cells == c) & (y < 0)].mean()
+             for c in np.unique(cells)]  # fmt: skip
+    assert abs(np.mean(means) - 2.0) < 1e-9
+
+
+def test_a_planted_answer_signal_predicts_and_noise_does_not() -> None:
+    rng = np.random.default_rng(3)
+    width = 32
+    direction = rng.normal(size=width)
+    direction /= np.linalg.norm(direction)
+    offsets = rng.normal(size=(6, width)) * 2.0
+
+    def draw(n: int, signal: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        cells = rng.integers(0, 6, size=n).astype(np.int64)
+        y = np.where(rng.random(n) < 0.5, 1.0, -1.0)
+        x = rng.normal(size=(n, width)) + offsets[cells] + signal * y[:, None] * direction
+        return x, y, cells
+
+    found = []
+    for signal in (0.8, 0.0):
+        xf, yf, cf = draw(300, signal)
+        xm, ym, cm = draw(300, signal)
+        gs = [ex.grams(xf, xm)] * 3  # three layers, one a third
+        out = ex.predict(gs, yf, ym, cf, cm, cf, cm, np.random.default_rng(5), 200)
+        found.append(out["predicts"])
+    assert all(found[0])
+    assert not any(found[1])
+
+
+def test_shuffling_keeps_each_stratum_s_answers() -> None:
+    rng = np.random.default_rng(6)
+    y = np.where(rng.random(50) < 0.3, 1.0, -1.0)
+    strata = rng.integers(0, 4, size=50).astype(np.int64)
+    out = ex.shuffle_within(y, strata, rng, 7)
+    for s in np.unique(strata):
+        assert np.all(out[strata == s].sum(0) == y[strata == s].sum())
+
+
+def test_the_thirds_cover_every_layer_once() -> None:
+    parts = ex.thirds(26)
+    assert sum(len(p) for p in parts) == 26
+    assert [p[0] for p in parts] == [0, 9, 18]
