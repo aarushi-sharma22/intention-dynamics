@@ -8,8 +8,10 @@ is its answer's sign times half the pair's d' plus unit noise, the other two thi
 Prediction is the share of readings with the answer's sign, less 0.5, against the 95th percentile
 of the largest over the thirds of the same share with the answers shuffled within pair. The
 replacement changes each episode's answer at the shuffled rate, plus the planted excess for a goal
-in use, each pair's rate spread by its own draw, and drives when the changed share less the
-shuffled share has a 95% interval over pairs wholly above 0. The positive control is taken to pass.
+in use, each pair's rate spread by its own draw. Every third that predicts is replaced, and the
+state drives when, in any of them, the changed share less the shuffled share has an interval over
+pairs wholly above 0, at 95% shared over the thirds replaced (Bonferroni). The positive control is
+taken to pass and the replacement to survive rounding.
 
     uv run python scripts/lm/existence_planted.py [SHUFFLED_RATE RATE_SPREAD DPRIME_SPREAD]
 """
@@ -54,14 +56,22 @@ def one_twin(rng: np.random.Generator,  # noqa: PLR0917
     perm = np.argsort(rng.random((NULL, PAIRS, per_pair)), axis=2)
     ys = y.reshape(PAIRS, per_pair)[np.arange(PAIRS)[None, :, None], perm].reshape(NULL, n)
     null = np.stack([share(reads[t][None, :], ys) for t in range(3)])  # thirds x draws
-    if not (obs > np.quantile(null.max(0), 0.95)).any():
+    on = np.flatnonzero(obs > np.quantile(null.max(0), 0.95))
+    if len(on) == 0:
         return "A"
-    base = np.clip(rate + rate_spread * rng.normal(size=PAIRS), 0.0, 1.0)
-    fitted = rng.binomial(per_pair, np.clip(base + excess, 0.0, 1.0)) / per_pair
-    shuffled = rng.binomial(per_pair, base) / per_pair
-    diff = fitted - shuffled
-    boot = diff[rng.integers(PAIRS, size=(BOOT, PAIRS))].mean(1)
-    return "C" if np.quantile(boot, 0.025) > 0 else "B"
+    # the drive is tested on every third that predicts, each at 0.05 shared over those thirds,
+    # the planted excess in the planted third alone
+    tail = 0.025 / len(on)
+    for t in on:
+        base = np.clip(rate + rate_spread * rng.normal(size=PAIRS), 0.0, 1.0)
+        more = excess if t == 0 else 0.0
+        fitted = rng.binomial(per_pair, np.clip(base + more, 0.0, 1.0)) / per_pair
+        shuffled = rng.binomial(per_pair, base) / per_pair
+        diff = fitted - shuffled
+        boot = diff[rng.integers(PAIRS, size=(BOOT, PAIRS))].mean(1)
+        if np.quantile(boot, tail) > 0:
+            return "C"
+    return "B"
 
 
 def check(kind: str,  # noqa: PLR0917

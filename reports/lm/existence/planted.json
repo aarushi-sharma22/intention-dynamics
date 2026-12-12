@@ -16,11 +16,11 @@
      "kind": "copy",
      "episodes_a_cell": 800,
      "measuring_a_pair": 20,
-     "called_correctly": 0.909,
+     "called_correctly": 0.906,
      "calls": {
-      "A": 59,
-      "B": 909,
-      "C": 32
+      "A": 55,
+      "B": 906,
+      "C": 39
      },
      "passes": true
     }
@@ -33,11 +33,11 @@
      "kind": "goal in use",
      "episodes_a_cell": 800,
      "measuring_a_pair": 20,
-     "called_correctly": 0.947,
+     "called_correctly": 0.942,
      "calls": {
-      "A": 49,
-      "B": 4,
-      "C": 947
+      "A": 51,
+      "B": 7,
+      "C": 942
      },
      "passes": true
     }

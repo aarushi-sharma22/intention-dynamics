@@ -3,6 +3,9 @@ equals the direct fit, a planted answer signal is found, and pure noise is not."
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 
 from intention.lm import existence as ex
@@ -77,3 +80,32 @@ def test_the_thirds_cover_every_layer_once() -> None:
     parts = ex.thirds(26)
     assert sum(len(p) for p in parts) == 26
     assert [p[0] for p in parts] == [0, 9, 18]
+
+
+def test_the_planted_grams_equal_the_grams_of_the_planted_states() -> None:
+    rng = np.random.default_rng(5)
+    x, m = rng.normal(size=(30, 12)), rng.normal(size=(20, 12))
+    yf = np.where(rng.random(30) < 0.5, 1.0, -1.0)
+    ym = np.where(rng.random(20) < 0.5, 1.0, -1.0)
+    u = rng.normal(size=12)
+    u /= np.linalg.norm(u)
+    got = ex.planted(ex.grams(x, m), x @ u, m @ u, yf, ym, 0.8)
+    want = ex.grams(x + 0.4 * yf[:, None] * u, m + 0.4 * ym[:, None] * u)
+    assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)
+
+
+def test_hits_score_each_episode_as_accuracy_does() -> None:
+    rng = np.random.default_rng(6)
+    r, y = rng.normal(size=(40, 7)), np.where(rng.random(40) < 0.5, 1.0, -1.0)
+    assert np.allclose(ex.hits(r, y).mean(0), ex.accuracy(r, y))
+
+
+def test_no_declared_pair_shares_a_word_with_a_held_out_pair() -> None:
+    """Checked without naming any held-out word."""
+    repo = Path(__file__).resolve().parents[2]
+    held = json.loads((repo / "prereg" / "lm_smoke_holdout.json").read_text(encoding="utf-8"))
+    held_words = {w for i in held["split"]["pairs"]["held_out"] for w in held["pairs"][i]}
+    declared = json.loads((repo / "prereg" / "lm_existence_pairs.json").read_text(encoding="utf-8"))
+    words = [w for p in declared["pairs"] for w in p]
+    assert len(words) == len(set(words)) == 40
+    assert not set(words) & held_words

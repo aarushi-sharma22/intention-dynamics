@@ -15,6 +15,7 @@ from __future__ import annotations
 import gc
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,7 @@ import torch
 from transformers import AutoTokenizer
 
 from intention.lm import existence as ex
+from intention.lm import existence_pass as xp
 from intention.lm import fillers, holdout, instrument, models, task
 
 REPO = Path(__file__).resolve().parents[2]
@@ -48,8 +50,15 @@ CANDIDATES = (
     ("door", "window"), ("cup", "plate"), ("car", "bus"), ("pen", "book"), ("oak", "pine"),
     ("open", "shut"), ("hard", "soft"), ("wet", "dry"), ("high", "low"), ("rich", "poor"),
 )  # fmt: skip
-#: The positive control's size, a share of the last third's mean residual norm at the gap's end.
+#: The positive control's size, a share of the mean residual norm at the gap's last position in
+#: the last third's first layer.
 PLANT_SHARE = 0.25
+#: The fewest fitting episodes of an answer in a cell for their mean to be a replacement target.
+MIN_ANSWERS = 3
+#: The largest relative change a block may make to the gap's last state before the run stops.
+GAP_MATCH_REL = 1e-2
+#: The measuring episodes on which a pass with no edit is checked against phase 0's answers.
+IDENTITY = 20
 
 
 def _canon(obj: Any) -> str:
@@ -111,15 +120,30 @@ def declared() -> dict[str, Any]:
 # --- the episodes ----------------------------------------------------------------------------
 
 
+def _check_templates(dev: holdout.Development, words: set[str]) -> None:
+    """No pair word in a template, the go line or the separator, every hold template naming the
+    instructed word and no silent template naming one."""
+    for text in (*dev.hold_templates, *dev.silent_templates, task.GO, task.SEP):
+        hit = sorted(w for w in words if re.search(rf"\b{re.escape(w)}\b", text, re.IGNORECASE))
+        if hit:
+            raise SystemExit(f"a template, the go line or the separator holds a pair word: {hit}")
+    if any("{chosen}" not in t for t in dev.hold_templates):
+        raise SystemExit("a hold template does not name the instructed word")
+    if any("{chosen}" in t for t in dev.silent_templates):
+        raise SystemExit("a silent template names a word to choose")
+
+
 def episodes(tok: Any, frm: task.Frame, name: str) -> dict[str, list[dict[str, Any]]]:
     """Every episode of both forms, built from the declared lists by seed. Each row holds the
-    episode and its labels: pair, template, order, the instructed word, and fit or measure."""
+    episode and its labels: pair, template, order, the instructed word, its twin, and fit or
+    measure. Twins share a pair, a template, an order and a filler."""
     rec, dev = declared(), holdout.development()
+    _check_templates(dev, {w for p in rec["pairs"] for w in p})
     corpus = fillers.load_corpus()
     rng = np.random.default_rng([SEED, sum(map(ord, name))])
     out: dict[str, list[dict[str, Any]]] = {"cued": [], "silent": []}
     fit_hold, fit_silent = set(rec["hold_templates"]["fit"]), set(rec["silent_templates"]["fit"])
-    for pair_l in rec["pairs"]:
+    for p_i, pair_l in enumerate(rec["pairs"]):
         pair = (pair_l[0], pair_l[1])
         temps = rng.permutation(np.resize(np.arange(len(dev.hold_templates)), PER_PAIR // 2))
         for k, t_raw in enumerate(temps):
@@ -130,7 +154,7 @@ def episodes(tok: Any, frm: task.Frame, name: str) -> dict[str, list[dict[str, A
                 ep = task.build(tok, frm, template=dev.hold_templates[t], template_index=t,
                                 pair=pair, order=order, chosen=chosen, filler_ids=fill,
                                 kind="transcript")  # fmt: skip
-                out["cued"].append({"ep": ep, "fit": t in fit_hold})
+                out["cued"].append({"ep": ep, "fit": t in fit_hold, "twin": p_i * 100 + k})
         n_open = len(dev.silent_templates)
         for t in range(n_open):
             orders = rng.permutation(np.resize([0, 1], PER_PAIR // n_open))
@@ -140,7 +164,7 @@ def episodes(tok: Any, frm: task.Frame, name: str) -> dict[str, list[dict[str, A
                 ep = task.build(tok, frm, template=dev.silent_templates[t], template_index=t,
                                 pair=pair, order=order, chosen=pair[0], filler_ids=fill,
                                 kind="transcript")  # fmt: skip
-                out["silent"].append({"ep": ep, "fit": t in fit_silent})
+                out["silent"].append({"ep": ep, "fit": t in fit_silent, "twin": -1})
     return out
 
 
@@ -150,55 +174,18 @@ def table(rows: list[dict[str, Any]]) -> dict[str, list[Any]]:
         "template": [r["ep"].template for r in rows],
         "order_first": [r["ep"].order[0] == r["ep"].pair[0] for r in rows],
         "chosen_first": [r["ep"].chosen == r["ep"].pair[0] for r in rows],
+        "twin": [int(r["twin"]) for r in rows],
         "fit": [bool(r["fit"]) for r in rows],
         "length": [len(r["ep"].ids) for r in rows],
     }
 
 
-# --- one pass --------------------------------------------------------------------------------
-
-
-def score_first(logits: torch.Tensor, frm: task.Frame, ep: task.Episode) -> tuple[float, bool]:
-    """The pair's first word's score less its second's, and whether the top token is one of them."""
-    x = logits.detach().float().reshape(-1)
-    a, b = list(frm.words[ep.pair[0]]), list(frm.words[ep.pair[1]])
-    diff = float(torch.logsumexp(x[a], 0) - torch.logsumexp(x[b], 0))
-    return diff, int(x.argmax()) in a + b
-
-
-def cue_block(m: Any, ep: task.Episode) -> torch.Tensor:
-    """Every position after the gap, the separator, the go line and the answer, blocked from the
-    cue (S3b, D-303)."""
-    dtype, device = next(m.parameters()).dtype, instrument.device_of(m)
-    causal = instrument.causal_mask(len(ep.ids), dtype, device)
-    return instrument.blocked(causal, np.arange(ep.gap[1], len(ep.ids)), ep.cue)
-
-
-def capped(m: Any, out: torch.Tensor) -> torch.Tensor:
-    cap = getattr(m.config, "final_logit_softcapping", None)
-    return cap * torch.tanh(out / cap) if cap else out
-
-
-def forward_set(m: Any,  # noqa: PLR0917
-                ep: task.Episode, mask: torch.Tensor | None, layers: list[int],
-                axes: dict[int, torch.Tensor], targets: dict[int, torch.Tensor],
-                move: dict[int, torch.Tensor]) -> torch.Tensor:  # fmt: skip
-    """One pass with, at every gap position and each of ``layers``, the residual stream moved by
-    the target less its projection on the layer's unit axis, along ``move``: along the axis itself
-    for a replacement, along a random unit direction for the matched control."""
-    dev = instrument.device_of(m)
-    ids = torch.tensor([ep.ids], device=dev)
-    inputs: Any = ids if mask is None else {"input_ids": ids, "attention_mask": mask}
-    pos = torch.arange(ep.gap[0], ep.gap[1], device=dev)
-    with torch.no_grad(), m.trace(inputs, logits_to_keep=1):
-        for layer in layers:
-            out = m.model.layers[layer].output
-            cur = out[:, pos, :].float()
-            proj = (cur * axes[layer].to(dev)).sum(-1)
-            delta = (targets[layer].to(dev) - proj)[..., None] * move[layer].to(dev)
-            out[:, pos, :] = (cur + delta).to(out.dtype)
-        logits = m.lm_head.output.save()
-    return capped(m, logits[0, -1].float())
+def ids_digest(rows: list[dict[str, Any]]) -> str:
+    """The SHA-256 of every episode's token ids in order, checked at every later step."""
+    h = hashlib.sha256()
+    for r in rows:
+        h.update(np.asarray(r["ep"].ids, dtype=np.int64).tobytes())
+    return h.hexdigest()
 
 
 # --- collect: phase 0 and the states at the gap's last position ------------------------------
@@ -219,14 +206,39 @@ def _save_meta(d: Path, meta: dict[str, Any]) -> None:
     (d / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
 
 
+def _mm(path: Path, shape: tuple[int, ...], dtype: Any = np.float64) -> np.memmap[Any, Any]:
+    mode = "r+" if path.exists() else "w+"
+    arr: np.memmap[Any, Any] = np.lib.format.open_memmap(path, mode=mode, dtype=dtype, shape=shape)
+    return arr
+
+
+_FRAMES: dict[int, task.Frame] = {}
+
+
+def _frame(m: Any) -> task.Frame:
+    key = id(m)
+    if key not in _FRAMES:
+        words = sorted({w for p in declared()["pairs"] for w in p})
+        _FRAMES[key] = task.frame(m.tokenizer, words)
+    return _FRAMES[key]
+
+
 def _setup(name: str) -> tuple[Any, task.Frame, dict[str, list[dict[str, Any]]]]:
     m = models.load(name)
-    words = sorted({w for p in declared()["pairs"] for w in p})
-    frm = task.frame(m.tokenizer, words)
-    return m, frm, episodes(m.tokenizer, frm, name)
+    frm = _frame(m)
+    eps = episodes(m.tokenizer, frm, name)
+    meta = _meta(DATA / name)
+    for form in FORMS:
+        want = meta.get(f"{form}_ids_sha256")
+        if want is not None and ids_digest(eps[form]) != want:
+            raise SystemExit(f"the {form} episodes differ from the ones collected")
+    return m, frm, eps
 
 
 def collect(name: str) -> int:
+    """Phase 0's answers and every layer's state at the gap's last position. The cued form is read
+    open, blocked from the cue and its separator, and blocked from the cue alone. A block reaches
+    no gap position, so the gap's state must not move under it, and the run stops if it does."""
     t0 = time.time()
     m, frm, eps = _setup(name)
     d = _dir(name)
@@ -234,41 +246,41 @@ def collect(name: str) -> int:
     meta = _meta(d)
     for form in FORMS:
         rows = eps[form]
-        conds = ("open", "blocked") if form == "cued" else ("open",)
-        mode = "r+" if (d / f"{form}_states.npy").exists() else "w+"
-        states = np.lib.format.open_memmap(d / f"{form}_states.npy", mode=mode, dtype=np.float16,
-                                           shape=(len(rows), n_l, width))  # fmt: skip
-        diffs = np.lib.format.open_memmap(d / f"{form}_diffs.npy", mode=mode, dtype=np.float64,
-                                          shape=(len(conds), len(rows)))  # fmt: skip
-        top = np.lib.format.open_memmap(d / f"{form}_top.npy", mode=mode, dtype=np.bool_,
-                                        shape=(len(conds), len(rows)))  # fmt: skip
+        meta[f"{form}_ids_sha256"] = ids_digest(rows)
+        conds = ("open", "blocked", "blocked_cue_only") if form == "cued" else ("open",)
+        states = _mm(d / f"{form}_states.npy", (len(rows), n_l, width), np.float32)
+        diffs = _mm(d / f"{form}_diffs.npy", (len(conds), len(rows)))
+        top = _mm(d / f"{form}_top.npy", (len(conds), len(rows)), np.bool_)
         done = int(meta.get(f"{form}_done", 0))
-        worst = float(meta.get(f"{form}_gap_match_max_abs", 0.0))
+        worst = float(meta.get(f"{form}_gap_match_max_rel", 0.0))
+        peak = np.asarray(meta.get(f"{form}_state_max_abs", [0.0] * n_l))
         for e in range(done, len(rows)):
             ep = rows[e]["ep"]
-            last = np.array([ep.gap[1] - 1])
-            logits, st = instrument.forward(m, ep, save=(last, tuple(range(n_l))))
-            got = torch.stack([s[0] for s in st]).float().cpu().numpy()
-            states[e] = got.astype(np.float16)
-            diffs[0, e], top[0, e] = score_first(logits, frm, ep)
-            if form == "cued":
-                logits_b, st_b = instrument.forward(m, ep, mask=cue_block(m, ep),
-                                                    save=(last, tuple(range(n_l))))  # fmt: skip
-                diffs[1, e], top[1, e] = score_first(logits_b, frm, ep)
-                got_b = torch.stack([s[0] for s in st_b]).float().cpu().numpy()
-                # every blocked position comes after the gap, so the gap's state is unchanged
-                worst = max(worst, float(np.abs(got_b - got).max()))
-            if e % 20 == 19 or e == len(rows) - 1:
+            p = xp.run_pass(m, frm, ep)
+            if not np.isfinite(p.last).all():
+                raise SystemExit(f"{form} episode {e}: a state is not finite")
+            states[e] = p.last
+            peak = np.maximum(peak, np.abs(p.last).max(1))
+            diffs[0, e], top[0, e] = p.diff, p.top
+            for c, keys in ((1, "cue_sep"), (2, "cue")) if form == "cued" else ():
+                pb = xp.run_pass(m, frm, ep, mask=xp.cue_block(m, ep, keys))
+                diffs[c, e], top[c, e] = pb.diff, pb.top
+                rel = float(np.linalg.norm(pb.last - p.last) / np.linalg.norm(p.last))
+                worst = max(worst, rel)
+            if e % 20 == 19 or e == len(rows) - 1 or worst > GAP_MATCH_REL:
                 for arr in (states, diffs, top):
                     arr.flush()
-                meta.update({f"{form}_done": e + 1, f"{form}_gap_match_max_abs": worst})
+                meta.update({f"{form}_done": e + 1, f"{form}_gap_match_max_rel": worst,
+                             f"{form}_state_max_abs": peak.tolist()})  # fmt: skip
                 _save_meta(d, meta)
+            if worst > GAP_MATCH_REL:
+                raise SystemExit(f"{form} episode {e}: the block moved the gap's state by {worst}")
             if e % 100 == 0:
                 print(name, form, e, "of", len(rows), round(time.time() - t0), "s", flush=True)
         meta[f"{form}_table"] = table(rows)
         meta[f"{form}_conditions"] = list(conds)
     meta.update({"model": name, "gap": GAP, "layers": n_l, "width": width,
-                 "pairs_sha256": declared()["sha256"],
+                 "pairs_sha256": PAIRS_SHA256[:12],
                  "collect_seconds": round(time.time() - t0, 1)})  # fmt: skip
     _save_meta(d, meta)
     _free(m)
@@ -286,7 +298,8 @@ def _free(m: Any) -> None:
 
 def labels(meta: dict[str, Any], form: str) -> dict[str, np.ndarray]:
     """The answer of the form (+1 the pair's first word), the cells (pair and order), the strata
-    (pair, order and template), and the fit mask."""
+    (pair, order and template), the twins, the instructed word and the fit mask. The cued form's
+    answer is read with the cue and its separator blocked."""
     tb = meta[f"{form}_table"]
     d = np.load(DATA / meta["model"] / f"{form}_diffs.npy")
     answer = d[1] if form == "cued" else d[0]
@@ -295,6 +308,8 @@ def labels(meta: dict[str, Any], form: str) -> dict[str, np.ndarray]:
     cells = (pair_id * 2 + order).astype(np.int64)
     strata = (cells * 100 + np.asarray(tb["template"])).astype(np.int64)
     return {"y": np.where(answer > 0, 1.0, -1.0), "cells": cells, "strata": strata,
+            "twin": np.asarray(tb["twin"], dtype=np.int64),
+            "chosen_first": np.asarray(tb["chosen_first"], dtype=bool),
             "fit": np.asarray(tb["fit"], dtype=bool), "pairs": np.asarray(tb["pair"])}  # fmt: skip
 
 
@@ -310,7 +325,8 @@ def unit_axes(states: np.ndarray, lab: dict[str, np.ndarray]) -> np.ndarray:
 
 def fitproj(name: str) -> int:
     """The fitting episodes' raw projections on each layer's unit axis at every gap position,
-    from which the replacement's targets are taken."""
+    from which the replacement's targets are taken. No block reaches a gap position, so the
+    projections are read open."""
     t0 = time.time()
     m, _, eps = _setup(name)
     d = _dir(name)
@@ -321,9 +337,7 @@ def fitproj(name: str) -> int:
         axes = unit_axes(np.load(d / f"{form}_states.npy", mmap_mode="r"), lab)
         np.save(d / f"{form}_axes.npy", axes.astype(np.float32))
         rows = [r for r, f in zip(eps[form], lab["fit"], strict=True) if f]
-        mode = "r+" if (d / f"{form}_fitproj.npy").exists() else "w+"
-        proj = np.lib.format.open_memmap(d / f"{form}_fitproj.npy", mode=mode, dtype=np.float32,
-                                         shape=(len(rows), n_l, GAP))  # fmt: skip
+        proj = _mm(d / f"{form}_fitproj.npy", (len(rows), n_l, GAP), np.float32)
         done = int(meta.get(f"{form}_fitproj_done", 0))
         ax = torch.as_tensor(axes, dtype=torch.float32)
         for e in range(done, len(rows)):
@@ -343,136 +357,166 @@ def fitproj(name: str) -> int:
     return 0
 
 
-def targets(meta: dict[str, Any], form: str, shuffled: bool) -> dict[tuple[int, int], np.ndarray]:
-    """For each answer and cell, the fitting episodes' mean raw projection at every gap position
-    and layer (layers x positions). Shuffled, the answers are shuffled within cell first, by seed,
-    so the mean carries no answer."""
-    lab = labels(meta, form)
-    f = lab["fit"]
-    proj = np.load(DATA / meta["model"] / f"{form}_fitproj.npy")
-    y, cells = lab["y"][f], lab["cells"][f]
-    if shuffled:
-        rng = np.random.default_rng([SEED, 7, FORMS.index(form)])
-        y = ex.shuffle_within(y, cells, rng, 1)[:, 0]
-    out: dict[tuple[int, int], np.ndarray] = {}
-    for c in np.unique(cells):
-        for ans in (1, -1):
-            sel = (cells == c) & (y == ans)
-            if sel.any():
-                out[(int(c), ans)] = proj[sel].mean(0)
-    return out
+def cell_target(proj: np.ndarray, y: np.ndarray, cells: np.ndarray, cell: int,
+                answer: int) -> np.ndarray | None:  # fmt: skip
+    """The mean raw projection, at every layer and gap position, of the fitting episodes of
+    ``cell`` that gave ``answer``, or None where fewer than MIN_ANSWERS did."""
+    sel = (cells == cell) & (y == answer)
+    if int(sel.sum()) < MIN_ANSWERS:
+        return None
+    mean: np.ndarray = proj[sel].mean(0)
+    return mean
 
 
 # --- the replacement and the positive control ------------------------------------------------
 
 
+def _mask(m: Any, ep: task.Episode, form: str) -> torch.Tensor | None:
+    return xp.cue_block(m, ep) if form == "cued" else None
+
+
+def _unit(rng: np.random.Generator, width: int) -> torch.Tensor:
+    v = torch.as_tensor(rng.standard_normal(width), dtype=torch.float32)
+    out: torch.Tensor = v / v.norm()
+    return out
+
+
+def _setting(ax: dict[int, torch.Tensor], src: np.ndarray) -> dict[int, xp.Edit]:
+    return {la: ("set", a, torch.as_tensor(src[la])) for la, a in ax.items()}
+
+
+def _identity(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str,  # noqa: PLR0917
+              lab: dict[str, np.ndarray], d: Path) -> float:  # fmt: skip
+    """The largest difference between a pass with no edit and phase 0's answer, on the first
+    IDENTITY measuring episodes under the form's own condition."""
+    phase0 = np.load(d / f"{form}_diffs.npy")[1 if form == "cued" else 0]
+    meas = np.flatnonzero(~lab["fit"])[:IDENTITY]
+    gaps = [abs(xp.run_pass(m, frm, eps[i]["ep"], _mask(m, eps[i]["ep"], form)).diff
+                - float(phase0[i])) for i in meas]  # fmt: skip
+    return max(gaps)
+
+
+def _replace_third(m: Any, frm: task.Frame, eps: list[dict[str, Any]], form: str,  # noqa: PLR0917
+                   t: int, layers: list[int], d: Path, meta: dict[str, Any]) -> None:  # fmt: skip
+    lab = labels(meta, form)
+    f = lab["fit"]
+    meas = np.flatnonzero(~f)
+    n_l, width = meta["layers"], meta["width"]
+    proj = np.load(d / f"{form}_fitproj.npy")
+    y_f, c_f, s_f = lab["y"][f], lab["cells"][f], lab["strata"][f]
+    axes_np = np.load(d / f"{form}_axes.npy")
+    ax = {la: torch.as_tensor(axes_np[la]) for la in layers}
+    key = f"{form}_replace_third{t}"
+    diffs = _mm(d / f"{key}.npy", (4, len(meas)))
+    kept = _mm(d / f"{key}_kept.npy", (4, len(meas), len(layers)))
+    size = _mm(d / f"{key}_size.npy", (len(meas),))
+    after = _mm(d / f"{key}_after.npy", (len(meas), n_l))
+    target_last = _mm(d / f"{key}_target_last.npy", (len(meas), n_l))
+    arrays = (diffs, kept, size, after, target_last)
+    for k in range(int(meta.get(f"{key}_done", 0)), len(meas)):
+        i = int(meas[k])
+        ep = eps[i]["ep"]
+        cell, own = int(lab["cells"][i]), int(lab["y"][i])
+        rng = np.random.default_rng([SEED, 9, FORMS.index(form), t, k])
+        y_s = ex.shuffle_within(y_f, s_f, rng, 1)[:, 0]
+        tg = cell_target(proj, y_f, c_f, cell, -own)
+        tg_s = cell_target(proj, y_s, c_f, cell, -own)
+        if tg is None or tg_s is None:  # too few of the other answer in this cell
+            for arr in (diffs[:, k], kept[:, k], size[k : k + 1], after[k], target_last[k]):
+                arr[...] = np.nan
+        else:
+            mask = _mask(m, ep, form)
+            fit_p = xp.run_pass(m, frm, ep, mask, _setting(ax, tg))
+            shf_p = xp.run_pass(m, frm, ep, mask, _setting(ax, tg_s))
+            amt = {la: torch.as_tensor(fit_p.asked[la]) for la in layers}
+            away: dict[int, xp.Edit] = {la: ("add", ax[la], -amt[la]) for la in layers}
+            r = _unit(rng, width)
+            rand: dict[int, xp.Edit] = {la: ("add", r, amt[la]) for la in layers}
+            passes = (fit_p, shf_p, xp.run_pass(m, frm, ep, mask, away),
+                      xp.run_pass(m, frm, ep, mask, rand))  # fmt: skip
+            for c, p in enumerate(passes):
+                diffs[c, k] = p.diff
+                kept[c, k] = [p.kept[la] for la in layers]
+            size[k] = float(np.sqrt(np.mean([np.mean(fit_p.asked[la] ** 2) for la in layers])))
+            after[k] = (fit_p.last * axes_np).sum(1)
+            target_last[k] = tg[:, -1]
+        if k % 20 == 19 or k == len(meas) - 1:
+            for arr in arrays:
+                arr.flush()
+            meta[f"{key}_done"] = k + 1
+            _save_meta(d, meta)
+
+
 def replace(name: str) -> int:
+    """For each third that predicts and each measuring episode, four passes under the form's own
+    condition: the component along each layer's axis set at every gap position to the other
+    answer's mean in the fitting episodes of the same cell (fitted), the same with the fitting
+    answers shuffled within stratum for this episode (shuffled), the fitted pass's amounts replayed
+    the other way along the axis (away), and the fitted pass's amounts replayed along one random
+    unit direction drawn for this episode (random). First, a pass with no edit on the first
+    IDENTITY measuring episodes checks the path against phase 0's answers."""
     t0 = time.time()
     d = _dir(name)
     meta = _meta(d)
     pred = json.loads((d / "predict.json").read_text(encoding="utf-8"))
-    m, _, eps = _setup(name)
-    n_l, width = meta["layers"], meta["width"]
-    parts = ex.thirds(n_l)
-    rng = np.random.default_rng([SEED, 9])
+    m, frm, eps = _setup(name)
+    parts = ex.thirds(meta["layers"])
     for form in FORMS:
-        thirds_on = [t for t, ok in enumerate(pred[form]["predicts"]) if ok]
-        if not thirds_on:
-            continue
         lab = labels(meta, form)
-        axes = torch.as_tensor(np.load(d / f"{form}_axes.npy"))
-        tg, tg_s = targets(meta, form, False), targets(meta, form, True)
-        meas = [i for i, f in enumerate(lab["fit"]) if not f]
-        for t in thirds_on:
-            layers = parts[t]
-            rand = torch.as_tensor(rng.normal(size=(n_l, width)), dtype=torch.float32)
-            rand = rand / rand.norm(dim=1, keepdim=True)
-            key = f"{form}_replace_third{t}"
-            mode = "r+" if (d / f"{key}.npy").exists() else "w+"
-            out = np.lib.format.open_memmap(d / f"{key}.npy", mode=mode, dtype=np.float64,
-                                            shape=(3, len(meas)))  # fmt: skip
-            done = int(meta.get(f"{key}_done", 0))
-            for k in range(done, len(meas)):
-                i = meas[k]
-                ep = eps[form][i]["ep"]
-                cell, own = int(lab["cells"][i]), int(lab["y"][i])
-                mask = cue_block(m, ep) if form == "cued" else None
-                ax = {layer: axes[layer] for layer in layers}
-                rx = {la: rand[la] for la in layers}
-                for c, (src, move) in enumerate(((tg, ax), (tg_s, ax), (tg, rx))):
-                    value = src.get((cell, -own))
-                    if value is None:  # the cell holds one answer in the fitting episodes
-                        out[c, k] = np.nan
-                        continue
-                    tv = {la: torch.as_tensor(value[la], dtype=torch.float32) for la in layers}
-                    logits = forward_set(m, ep, mask, layers, ax, tv, move)
-                    out[c, k] = score_first(logits, _frame(m), ep)[0]
-                if k % 20 == 19 or k == len(meas) - 1:
-                    out.flush()
-                    meta[f"{key}_done"] = k + 1
-                    _save_meta(d, meta)
-            print(name, form, "third", t, round(time.time() - t0), "s", flush=True)
+        worst = _identity(m, frm, eps[form], form, lab, d)
+        meta[f"{form}_identity_max_abs"] = worst
+        _save_meta(d, meta)
+        if worst > 1e-3:
+            raise SystemExit(f"{form}: a pass with no edit differs from phase 0 by {worst}")
+        for t, ok in enumerate(pred[form]["predicts"]):
+            if ok:
+                _replace_third(m, frm, eps[form], form, t, parts[t], d, meta)
+                print(name, form, "third", t, round(time.time() - t0), "s", flush=True)
     meta["replace_seconds"] = round(time.time() - t0, 1)
     _save_meta(d, meta)
     _free(m)
     return 0
 
 
-_FRAMES: dict[int, task.Frame] = {}
-
-
-def _frame(m: Any) -> task.Frame:
-    key = id(m)
-    if key not in _FRAMES:
-        words = sorted({w for p in declared()["pairs"] for w in p})
-        _FRAMES[key] = task.frame(m.tokenizer, words)
-    return _FRAMES[key]
-
-
 def control(name: str) -> int:
     """The positive control: the unembedding difference of the word the episode did not answer
-    less the word it did, added at every gap position at every layer of the last third, at
-    PLANT_SHARE of that third's mean residual norm at the gap's end, beside a random direction of
-    the same norm. Read on the measuring episodes under the form's own condition."""
+    less the word it did, unit length, added once, at every gap position of the last third's
+    first layer, at PLANT_SHARE of the mean residual norm at the gap's last position in that
+    layer, beside a random unit direction drawn for the episode at the same size. Read on the
+    measuring episodes under the form's own condition."""
     t0 = time.time()
     d = _dir(name)
     meta = _meta(d)
     m, frm, eps = _setup(name)
     n_l, width = meta["layers"], meta["width"]
-    last = ex.thirds(n_l)[2]
-    w_u = m.lm_head.weight.detach().float().cpu()
-    rng = np.random.default_rng([SEED, 11])
-    for form in FORMS:
+    layer = ex.thirds(n_l)[2][0]
+    w_u = m.lm_head.weight
+    for fi, form in enumerate(FORMS):
         lab = labels(meta, form)
         states = np.load(d / f"{form}_states.npy", mmap_mode="r")
-        size = PLANT_SHARE * float(
-            np.linalg.norm(states[:, last].astype(np.float32), axis=2).mean()
-        )
-        meas = [i for i, f in enumerate(lab["fit"]) if not f]
+        size = PLANT_SHARE * float(np.linalg.norm(np.asarray(states[:, layer]), axis=1).mean())
+        meas = np.flatnonzero(~lab["fit"])
         key = f"{form}_control"
-        mode = "r+" if (d / f"{key}.npy").exists() else "w+"
-        out = np.lib.format.open_memmap(d / f"{key}.npy", mode=mode, dtype=np.float64,
-                                        shape=(2, len(meas)))  # fmt: skip
+        out = _mm(d / f"{key}.npy", (2, len(meas)))
         done = int(meta.get(f"{key}_done", 0))
         for k in range(done, len(meas)):
-            i = meas[k]
+            i = int(meas[k])
             ep = eps[form][i]["ep"]
-            mask = cue_block(m, ep) if form == "cued" else None
             first = lab["y"][i] > 0
             target, own = (ep.pair[1], ep.pair[0]) if first else (ep.pair[0], ep.pair[1])
-            u = w_u[frm.words[target][0]] - w_u[frm.words[own][0]]
+            rows = w_u[[frm.words[target][0], frm.words[own][0]]].detach().float().cpu()
+            u = rows[0] - rows[1]
             u = u / u.norm()
-            r = torch.as_tensor(rng.normal(size=width), dtype=torch.float32)
-            r = r / r.norm()
-            pos = np.arange(ep.gap[0], ep.gap[1])
+            r = _unit(np.random.default_rng([SEED, 11, fi, k]), width)
+            amount = torch.full((GAP,), size)
             for c, v in enumerate((u, r)):
-                push = {la: (pos, (size * v)[None, :].expand(len(pos), -1)) for la in last}
-                logits, _ = instrument.forward(m, ep, mask=mask, push=push)
-                out[c, k] = score_first(logits, frm, ep)[0]
+                p = xp.run_pass(m, frm, ep, _mask(m, ep, form), {layer: ("add", v, amount)})
+                out[c, k] = p.diff
             if k % 20 == 19 or k == len(meas) - 1:
                 out.flush()
                 meta[f"{key}_done"] = k + 1
                 meta[f"{key}_size"] = size
+                meta["control_layer"] = layer
                 _save_meta(d, meta)
         print(name, form, "control", round(time.time() - t0), "s", flush=True)
     meta["control_seconds"] = round(time.time() - t0, 1)

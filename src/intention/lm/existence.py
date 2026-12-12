@@ -70,8 +70,9 @@ def scaled(g: Grams, w: Array, y: Array, fit_cells: Ints, meas_cells: Ints) -> A
     absent from them on the fitting episodes' grand mean."""
     w2 = w.reshape(len(w), -1)
     y2 = np.broadcast_to(y.reshape(len(y), -1), w2.shape)
-    norm = np.sqrt(np.maximum(np.einsum("id,ij,jd->d", w2, g.fit, w2), 1e-300))
-    f = (g.fit @ w2) / norm  # fitting projections, episodes x draws
+    f_raw = g.fit @ w2
+    norm = np.sqrt(np.maximum((w2 * f_raw).sum(0), 1e-300))
+    f = f_raw / norm  # fitting projections, episodes x draws
     m = (g.meas @ w2) / norm
     # w @ f is the mean over cells of the two answers' mean difference, so half of it is the
     # half separation that puts the two answers at -1 and +1
@@ -91,6 +92,14 @@ def scaled(g: Grams, w: Array, y: Array, fit_cells: Ints, meas_cells: Ints) -> A
     ms = (m - mid_meas) / half
     res: Array = ms if w.ndim > 1 else ms[:, 0]
     return res
+
+
+def hits(reading: Array, y: Array) -> Array:
+    """Each episode's hit, 1 where the reading has the answer's sign and 0.5 on a tie, less 0.5,
+    in the reading's shape."""
+    yy = y.reshape(reading.shape[0], *([1] * (reading.ndim - 1))) if y.ndim == 1 else y
+    out: Array = np.where(reading * yy > 0, 1.0, np.where(reading == 0, 0.5, 0.0)) - 0.5
+    return out
 
 
 def accuracy(reading: Array, y: Array) -> Array:
@@ -131,13 +140,16 @@ def third_readings(gs: Sequence[Grams], w: Array, y: Array, fit_cells: Ints,  # 
 def predict(gs: Sequence[Grams], y_fit: Array,  # noqa: PLR0917
             y_meas: Array, fit_cells: Ints, meas_cells: Ints,
             fit_strata: Ints, meas_strata: Ints, rng: np.random.Generator,
-            draws: int = 400) -> dict[str, Any]:  # fmt: skip
+            draws: int = 400, detail: bool = False) -> dict[str, Any]:  # fmt: skip
     """The prediction reading of each third and its shuffled-twin null: the observed share less
     0.5, and the 95th percentile of the null's largest value over the thirds, refitting the axis
-    on each draw's shuffled fitting answers and scoring each draw's shuffled measuring answers."""
+    on each draw's shuffled fitting answers and scoring each draw's shuffled measuring answers.
+    With ``detail``, each episode's hits too: ``hits`` (thirds x episodes) and ``null_hits``
+    (thirds x episodes x draws)."""
     parts = thirds(len(gs))
     w = weights(y_fit, fit_cells)
-    obs = accuracy(third_readings(gs, w, y_fit, fit_cells, meas_cells, parts)[:, :, 0].T, y_meas)
+    observed = third_readings(gs, w, y_fit, fit_cells, meas_cells, parts)[:, :, 0]
+    obs = accuracy(observed.T, y_meas)
     yf = shuffle_within(y_fit, fit_strata, rng, draws)
     ym = shuffle_within(y_meas, meas_strata, rng, draws)
     wd = weights(yf, fit_cells)
@@ -145,23 +157,47 @@ def predict(gs: Sequence[Grams], y_fit: Array,  # noqa: PLR0917
     null = np.stack([accuracy(reads[t], ym) for t in range(len(parts))])  # thirds x draws
     top = null.max(0)
     threshold = float(np.quantile(top, 0.95))
-    return {"observed": obs.tolist(), "threshold": threshold,
-            "predicts": [bool(o > threshold) for o in obs],
-            "null_mean": null.mean(1).tolist(), "draws": draws, "thirds": parts}  # fmt: skip
+    out = {"observed": obs.tolist(), "threshold": threshold,
+           "predicts": [bool(o > threshold) for o in obs],
+           "null_mean": null.mean(1).tolist(), "draws": draws, "thirds": parts}  # fmt: skip
+    if detail:
+        out["hits"] = np.stack([hits(r, y_meas) for r in observed])
+        out["null_hits"] = np.stack([hits(reads[t], ym) for t in range(len(parts))])
+    return out
 
 
 def pair_interval(values: Array, pairs: Sequence[str] | np.ndarray, rng: np.random.Generator,
-                  n: int = 2000) -> list[float]:  # fmt: skip
-    """The 95% percentile interval of the mean of ``values`` over pairs resampled as units, each
-    pair's own mean taken first."""
+                  n: int = 2000, level: float = 0.95) -> list[float]:  # fmt: skip
+    """The percentile interval, 95% unless ``level`` says otherwise, of the mean of ``values`` over
+    pairs resampled as units, each pair's own mean taken first."""
     fam = np.asarray(pairs)
     names = sorted(set(fam))
     per = np.array([np.mean(values[fam == f]) for f in names])
     pick = rng.integers(len(per), size=(n, len(per)))
     draws = per[pick].mean(1)
-    return [float(np.quantile(draws, 0.025)), float(np.quantile(draws, 0.975))]
+    tail = (1.0 - level) / 2.0
+    return [float(np.quantile(draws, tail)), float(np.quantile(draws, 1.0 - tail))]
 
 
 def pair_mean(values: Array, pairs: Sequence[str] | np.ndarray) -> float:
     fam = np.asarray(pairs)
     return float(np.mean([np.mean(values[fam == f]) for f in sorted(set(fam))]))
+
+
+def planted(g: Grams, fit_u: Array, meas_u: Array, y_fit: Array, y_meas: Array,  # noqa: PLR0917
+            size: float) -> Grams:  # fmt: skip
+    """The Gram matrices after ``size / 2`` times each episode's answer is added along a unit
+    direction u, given the episodes' projections on u: X' = X + h y_f u.T and M' = M + h y_m u.T,
+    so X' X'.T = X X.T + h (Xu y_f.T + y_f (Xu).T) + h^2 y_f y_f.T, and M' X'.T likewise."""
+    h = size / 2.0
+    fit = (
+        g.fit
+        + h * (np.outer(fit_u, y_fit) + np.outer(y_fit, fit_u))
+        + h * h * np.outer(y_fit, y_fit)
+    )
+    meas = (
+        g.meas
+        + h * (np.outer(meas_u, y_fit) + np.outer(y_meas, fit_u))
+        + h * h * np.outer(y_meas, y_fit)
+    )
+    return Grams(fit, meas)

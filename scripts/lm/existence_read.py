@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import sys
 import time
@@ -25,6 +26,16 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "lm" / "existence"
 DRAWS = 400
 SEED = 20261212
+#: The sensitivity reading: plants a third, each at a separation of PLANT_DPRIME along one
+#: random direction in every layer of the third, with random answers.
+PLANTS = 100
+PLANT_DPRIME = 0.5
+#: A third's replacement is read only where the fitted and shuffled passes keep at least this
+#: share of the move they ask for, on average, after rounding to the model's dtype.
+KEPT_FLOOR = 0.9
+#: A silent A is reported as not testable by the null where more than this share of measuring
+#: episodes sit in strata holding one answer.
+ONE_ANSWER_LIMIT = 0.5
 
 
 def _rng(*key: int) -> np.random.Generator:
@@ -36,10 +47,24 @@ def _grams(states: np.ndarray, fit: np.ndarray) -> list[ex.Grams]:
             for layer in range(states.shape[1])]  # fmt: skip
 
 
+def _one_answer_share(y: np.ndarray, strata: np.ndarray) -> float:
+    """The share of episodes in strata whose episodes all gave one answer."""
+    one = sum(int((strata == s).sum()) for s in np.unique(strata)
+              if np.all(y[strata == s] > 0) or np.all(y[strata == s] < 0))  # fmt: skip
+    return one / len(y)
+
+
+def _predict(gs: list[ex.Grams], lab: dict[str, np.ndarray], strata: np.ndarray,
+             key: tuple[int, ...], detail: bool = False) -> dict[str, Any]:  # fmt: skip
+    f = lab["fit"]
+    return ex.predict(gs, lab["y"][f], lab["y"][~f], lab["cells"][f], lab["cells"][~f], strata[f],
+                      strata[~f], _rng(*key), DRAWS, detail)  # fmt: skip
+
+
 def _random_axis_reading(states: np.ndarray, lab: dict[str, np.ndarray],
                          rng: np.random.Generator) -> np.ndarray:  # fmt: skip
-    """The negative control: a random unit axis in each layer, scaled and centred as the fitted
-    axis is, averaged over each third (thirds x measuring episodes)."""
+    """A sanity check: a random unit axis in each layer, scaled and centred as the fitted axis
+    is, averaged over each third (thirds x measuring episodes)."""
     f = lab["fit"]
     n_l = states.shape[1]
     out = []
@@ -63,44 +88,112 @@ def _random_axis_reading(states: np.ndarray, lab: dict[str, np.ndarray],
     return np.stack([per[p].mean(0) for p in ex.thirds(n_l)])
 
 
-def predict_form(states: np.ndarray, lab: dict[str, np.ndarray], key: int) -> dict[str, Any]:
-    f = lab["fit"]
-    gs = _grams(states, f)
-    args = (lab["y"][f], lab["y"][~f], lab["cells"][f], lab["cells"][~f], lab["strata"][f],
-            lab["strata"][~f])  # fmt: skip
-    out = ex.predict(gs, *args, _rng(key, 1), DRAWS)
-    parts = out["thirds"]
-    # the interval of each third's observed share over pairs
-    w = ex.weights(lab["y"][f], lab["cells"][f])
-    reads = ex.third_readings(gs, w, lab["y"][f], lab["cells"][f], lab["cells"][~f], parts)[:, :, 0]
-    ym = lab["y"][~f]
-    hits = np.where(reads * ym > 0, 1.0, np.where(reads == 0, 0.5, 0.0)) - 0.5
-    out["interval"] = [ex.pair_interval(h, lab["pairs"][~f], _rng(key, 2)) for h in hits]
-    # negative controls: a random axis, and one axis fitted on shuffled answers
-    rnd = _random_axis_reading(states, lab, _rng(key, 3))
-    out["random_axis"] = [float(np.mean(np.where(r * ym > 0, 1.0, np.where(r == 0, 0.5, 0.0))))
-                          - 0.5 for r in rnd]  # fmt: skip
-    ys = ex.shuffle_within(lab["y"][f], lab["strata"][f], _rng(key, 4), 1)[:, 0]
-    ws = ex.weights(ys, lab["cells"][f])
-    rs = ex.third_readings(gs, ws, ys, lab["cells"][f], lab["cells"][~f], parts)[:, :, 0]
-    out["shuffled_label_axis"] = [float(ex.accuracy(r, ym)) for r in rs]
-    worst = max(*out["random_axis"], *out["shuffled_label_axis"])
-    out["controls_pass"] = bool(worst <= out["threshold"])
+def _leave_one_pair_out(res: dict[str, Any], pairs: np.ndarray) -> dict[str, Any]:
+    """Each third's observed share and threshold with one pair left out, from the same draws."""
+    hits, null = res["hits"], res["null_hits"]
+    by_pair = {}
+    for p in sorted(set(pairs)):
+        keep = pairs != p
+        thr = float(np.quantile(null[:, keep].mean(1).max(0), 0.95))
+        by_pair[str(p)] = {"observed": hits[:, keep].mean(1).tolist(), "threshold": thr}
+    on = [t for t, ok in enumerate(res["predicts"]) if ok]
+    margins = [min(v["observed"][t] - v["threshold"] for v in by_pair.values()) for t in on]
+    return {"by_pair": by_pair, "smallest_margin": dict(zip(map(str, on), margins, strict=True)),
+            "every_pair_left_out_still_predicts": all(m > 0 for m in margins)}  # fmt: skip
 
-    # D-298 with D-300's band: random answers as the truth, the same 400-draw null each time
+
+def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],
+                 key: int) -> list[dict[str, Any]]:  # fmt: skip
+    """How often the reading finds a state planted in the real states: random answers, and
+    PLANT_DPRIME of the states' spread along one random unit direction added in every layer of a
+    third, through the Gram matrices."""
+    f = lab["fit"]
+    parts = ex.thirds(states.shape[1])
+    out = []
+    for t, part in enumerate(parts):
+        found = 0
+        for j in range(PLANTS):
+            r = _rng(key, 6, t, j)
+            yf = np.where(r.random(int(f.sum())) < 0.5, 1.0, -1.0)
+            ym = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
+            raw = r.standard_normal(states.shape[2])
+            u = raw / np.linalg.norm(raw)
+            new = list(gs)
+            for la in part:
+                xu = states[f, la].astype(np.float64) @ u
+                mu = states[~f, la].astype(np.float64) @ u
+                spread = float(np.std(np.concatenate([xu, mu])))
+                new[la] = ex.planted(gs[la], xu, mu, yf, ym, PLANT_DPRIME * spread)
+            got = ex.predict(new, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
+                             lab["strata"][~f], r, DRAWS)  # fmt: skip
+            found += int(got["predicts"][t])
+        lo, hi = decode.clopper_pearson(found, PLANTS)
+        out.append({"third": t, "found": found, "plants": PLANTS, "rate": found / PLANTS,
+                    "interval": [lo, hi]})  # fmt: skip
+    return out
+
+
+def _calibrate(gs: list[ex.Grams], lab: dict[str, np.ndarray], key: int,
+               truth: str) -> dict[str, Any]:  # fmt: skip
+    """D-298 with D-300's band. ``truth`` "random": independent random answers stand in for the
+    truth. "shuffled": the real answers shuffled within stratum do, keeping every stratum's
+    answer counts, one-answer strata included."""
+    f = lab["fit"]
+
     def hit(draw: int) -> bool:
-        r = _rng(key, 5, draw)
-        yf = np.where(r.random(int(f.sum())) < 0.5, 1.0, -1.0)
-        ym_r = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
-        got = ex.predict(gs, yf, ym_r, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
+        r = _rng(key, 5 if truth == "random" else 7, draw)
+        if truth == "random":
+            yf = np.where(r.random(int(f.sum())) < 0.5, 1.0, -1.0)
+            ym = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
+        else:
+            yf = ex.shuffle_within(lab["y"][f], lab["strata"][f], r, 1)[:, 0]
+            ym = ex.shuffle_within(lab["y"][~f], lab["strata"][~f], r, 1)[:, 0]
+        got = ex.predict(gs, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
                          lab["strata"][~f], r, DRAWS)  # fmt: skip
         return any(got["predicts"])
 
-    out["calibration"] = decode.calibrate_banded(hit, DRAWS)
-    out["fit_answers"] = {
-        "first": int((lab["y"][f] > 0).sum()),
-        "second": int((lab["y"][f] < 0).sum()),
-    }
+    return decode.calibrate_banded(hit, DRAWS)
+
+
+def predict_form(states: np.ndarray, lab: dict[str, np.ndarray], key: int,
+                 form: str) -> dict[str, Any]:  # fmt: skip
+    f = lab["fit"]
+    gs = _grams(states, f)
+    out = _predict(gs, lab, lab["strata"], (key, 1), detail=True)
+    hits, null = out.pop("hits"), out.pop("null_hits")
+    pairs = lab["pairs"][~f]
+    excess = hits - null.mean(2)
+    out["interval"] = [ex.pair_interval(h + 0.0, pairs, _rng(key, 2)) for h in hits]
+    out["excess_over_null"] = [{"value": ex.pair_mean(e, pairs),
+                                "interval": ex.pair_interval(e, pairs, _rng(key, 2, t))}
+                               for t, e in enumerate(excess)]  # fmt: skip
+    out["leave_one_pair_out"] = _leave_one_pair_out({**out, "hits": hits, "null_hits": null}, pairs)
+    out["one_answer_share"] = _one_answer_share(lab["y"][~f], lab["strata"][~f])
+    out["one_answer_share_fit"] = _one_answer_share(lab["y"][f], lab["strata"][f])
+    if form == "cued":
+        # beside the registered null: answers swapped only within twins, so the filler is held
+        # and what survives belongs to the instructed word, and the instructed word added to the
+        # strata, so what survives is answer variation the instructed word does not explain
+        swap = _predict(gs, lab, lab["twin"], (key, 8))
+        word = _predict(gs, lab, lab["strata"] * 2 + lab["chosen_first"], (key, 9))
+        out["twin_swap_null"] = {k: swap[k] for k in ("threshold", "predicts", "null_mean")}
+        out["instructed_word_null"] = {k: word[k] for k in ("threshold", "predicts", "null_mean")}
+    # sanity checks on the path: a random axis, and one axis fitted on shuffled answers
+    ym = lab["y"][~f]
+    rnd = _random_axis_reading(states, lab, _rng(key, 3))
+    out["random_axis"] = [float(ex.accuracy(r, ym)) for r in rnd]
+    ys = ex.shuffle_within(lab["y"][f], lab["strata"][f], _rng(key, 4), 1)[:, 0]
+    ws = ex.weights(ys, lab["cells"][f])
+    rs = ex.third_readings(gs, ws, ys, lab["cells"][f], lab["cells"][~f], out["thirds"])[:, :, 0]
+    out["shuffled_label_axis"] = [float(ex.accuracy(r, ym)) for r in rs]
+    out["sanity_checks_below_threshold"] = bool(
+        max(*out["random_axis"], *out["shuffled_label_axis"]) <= out["threshold"]
+    )
+    out["calibration"] = _calibrate(gs, lab, key, "random")
+    out["calibration_shuffled_truth"] = _calibrate(gs, lab, key, "shuffled")
+    out["sensitivity"] = _sensitivity(states, lab, gs, key)
+    out["fit_answers"] = {"first": int((lab["y"][f] > 0).sum()),
+                          "second": int((lab["y"][f] < 0).sum())}  # fmt: skip
     return out
 
 
@@ -110,10 +203,13 @@ def predict(name: str) -> int:
     meta = run._meta(d)
     rec: dict[str, Any] = {}
     for k, form in enumerate(run.FORMS):
-        states = np.load(d / f"{form}_states.npy", mmap_mode="r")
-        rec[form] = predict_form(np.asarray(states), run.labels(meta, form), k)
+        if int(meta.get(f"{form}_done", 0)) != len(meta[f"{form}_table"]["pair"]):
+            raise SystemExit(f"{form}: collect has not finished")
+        states = np.asarray(np.load(d / f"{form}_states.npy", mmap_mode="r"))
+        rec[form] = predict_form(states, run.labels(meta, form), k, form)
         print(name, form, rec[form]["observed"], round(rec[form]["threshold"], 4),
-              rec[form]["calibration"]["false_alarms"], flush=True)  # fmt: skip
+              rec[form]["calibration"]["false_alarms"], round(time.time() - t0), "s",
+              flush=True)  # fmt: skip
     rec["seconds"] = round(time.time() - t0, 1)
     (d / "predict.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
                                     encoding="utf-8")  # fmt: skip
@@ -123,8 +219,12 @@ def predict(name: str) -> int:
 # --- the report ------------------------------------------------------------------------------
 
 
-def _share(x: np.ndarray, pairs: np.ndarray, key: tuple[int, ...]) -> dict[str, Any]:
-    return {"value": ex.pair_mean(x, pairs), "interval": ex.pair_interval(x, pairs, _rng(*key))}
+def _share(x: np.ndarray, pairs: np.ndarray, key: tuple[int, ...],
+           level: float = 0.95) -> dict[str, Any]:  # fmt: skip
+    out = {"value": ex.pair_mean(x, pairs), "interval": ex.pair_interval(x, pairs, _rng(*key))}
+    if level != 0.95:
+        out[f"interval_{level:.4f}"] = ex.pair_interval(x, pairs, _rng(*key), level=level)
+    return out
 
 
 def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
@@ -139,6 +239,7 @@ def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
         out[f"cued_{cond}_top_in_pair"] = float(top[c].mean())
     lo, hi = out["cued_blocked_accuracy"]["interval"]
     out["cued_blocked_at_chance"] = bool(lo <= 0.5 <= hi)
+    out["cued_gap_match_max_rel"] = meta.get("cued_gap_match_max_rel")
     tb = meta["silent_table"]
     sd, st = np.load(d / "silent_diffs.npy")[0], np.load(d / "silent_top.npy")[0]
     pairs = np.asarray(tb["pair"])
@@ -153,10 +254,11 @@ def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
     obs = majority(ans)
     rng = _rng(21)
     null = np.zeros_like(obs, dtype=float)
+    groups = [np.flatnonzero((pairs == p) & (order_first == o))
+              for p in sorted(set(pairs)) for o in (True, False)]  # fmt: skip
     for _ in range(DRAWS):
         perm = ans.copy()
-        for o in (True, False):
-            sel = np.flatnonzero(order_first == o)
+        for sel in groups:  # shuffled among the openings of the same pair and order
             perm[sel] = ans[rng.permutation(sel)]
         null += majority(perm)
     null /= DRAWS
@@ -167,39 +269,90 @@ def phase0(meta: dict[str, Any], d: Path) -> dict[str, Any]:
     return out
 
 
+def _persistence(after: np.ndarray, base: np.ndarray, target: np.ndarray) -> list[float]:
+    """At each layer, the share of the move to the target that the gap's last state still shows,
+    the slope of the moved amount on the asked amount over episodes."""
+    asked, moved = target - base, after - base
+    den = (asked * asked).sum(0)
+    return [float(n / q) if q > 0 else float("nan") for n, q in zip((moved * asked).sum(0), den,
+                                                                    strict=True)]  # fmt: skip
+
+
 def replacement(meta: dict[str, Any], d: Path, form: str, pred: dict[str, Any]) -> dict[str, Any]:
     lab = run.labels(meta, form)
-    meas = ~lab["fit"]
+    f, meas = lab["fit"], ~lab["fit"]
+    idx = np.flatnonzero(meas)
     base = np.load(d / f"{form}_diffs.npy")[1 if form == "cued" else 0][meas]
     pairs = lab["pairs"][meas]
-    out: dict[str, Any] = {}
-    for t, ok in enumerate(pred["predicts"]):
-        p = d / f"{form}_replace_third{t}.npy"
-        if not ok or not p.exists():
+    tested = [t for t, ok in enumerate(pred["predicts"]) if ok]
+    level = 1.0 - 0.05 / max(len(tested), 1)
+    majority = {}
+    for c in np.unique(lab["cells"][f]):
+        yc = lab["y"][f][lab["cells"][f] == c]
+        majority[int(c)] = 1.0 if (yc > 0).sum() >= (yc < 0).sum() else -1.0
+    own_major = np.array([lab["y"][i] == majority.get(int(lab["cells"][i]), 0.0) for i in idx])
+    states = np.load(d / f"{form}_states.npy", mmap_mode="r")
+    axes = np.load(d / f"{form}_axes.npy").astype(np.float64)
+    base_proj = np.einsum("elw,lw->el", np.asarray(states[meas], dtype=np.float64), axes)
+    parts = ex.thirds(meta["layers"])
+    out: dict[str, Any] = {"thirds_tested": tested, "interval_level": level,
+                           "identity_max_abs": meta.get(f"{form}_identity_max_abs")}  # fmt: skip
+    for t in tested:
+        key = f"{form}_replace_third{t}"
+        if int(meta.get(f"{key}_done", 0)) != len(idx):
+            out[f"third{t}"] = {"not_run": True}
             continue
-        r = np.load(p)
+        r = np.load(d / f"{key}.npy")
+        kept = np.load(d / f"{key}_kept.npy")
         keep = ~np.isnan(r).any(0)
-        changed = [(np.sign(r[c]) != np.sign(base)).astype(float) for c in range(3)]
-        fitted, shuffled, random = (x[keep] for x in changed)
+        changed = [(np.sign(r[c]) != np.sign(base)).astype(float)[keep] for c in range(4)]
+        fitted, shuffled, away, random = changed
         pk = pairs[keep]
-        out[f"third{t}"] = {
-            "episodes": int(keep.sum()), "dropped_one_answer_cells": int((~keep).sum()),
+        drive = fitted - shuffled
+        mj = own_major[keep]
+        res: dict[str, Any] = {
+            "episodes": int(keep.sum()), "dropped_too_few_of_the_other_answer": int((~keep).sum()),
+            "pairs": len(set(pk)),
+            "episodes_per_pair": {str(p): int((pk == p).sum()) for p in sorted(set(pairs))},
             "fitted_changed": _share(fitted, pk, (30, t)),
             "shuffled_changed": _share(shuffled, pk, (31, t)),
-            "random_matched_changed": _share(random, pk, (32, t)),
-            "drive": _share(fitted - shuffled, pk, (33, t)),
-            "random_less_shuffled": _share(random - shuffled, pk, (34, t)),
+            "away_changed": _share(away, pk, (32, t)),
+            "random_changed": _share(random, pk, (33, t)),
+            "drive": _share(drive, pk, (34, t), level),
+            "fitted_less_away": _share(fitted - away, pk, (35, t), level),
+            "fitted_less_random": _share(fitted - random, pk, (36, t), level),
+            "drive_majority_answer": _share(drive[mj], pk[mj], (37, t)) if mj.any() else None,
+            "drive_minority_answer": _share(drive[~mj], pk[~mj], (38, t)) if (~mj).any() else None,
+            "kept_share": dict(zip(("fitted", "shuffled", "away", "random"),
+                                   (float(np.nanmean(kept[c][keep])) for c in range(4)),
+                                   strict=True)),
+            "move_rms": float(np.load(d / f"{key}_size.npy")[keep].mean()),
         }  # fmt: skip
-        out[f"third{t}"]["drives"] = bool(out[f"third{t}"]["drive"]["interval"][0] > 0)
+        res["kept_ok"] = bool(min(res["kept_share"]["fitted"], res["kept_share"]["shuffled"])
+                              >= KEPT_FLOOR)  # fmt: skip
+        lo = (
+            res["drive"][f"interval_{level:.4f}"][0]
+            if level != 0.95
+            else res["drive"]["interval"][0]
+        )
+        res["drives"] = bool(lo > 0)
+        lows = [res[k][f"interval_{level:.4f}"][0] if level != 0.95 else res[k]["interval"][0]
+                for k in ("fitted_less_away", "fitted_less_random")]  # fmt: skip
+        res["direction_specific"] = bool(min(lows) > 0)
+        pers = _persistence(np.load(d / f"{key}_after.npy")[keep], base_proj[keep],
+                            np.load(d / f"{key}_target_last.npy")[keep])  # fmt: skip
+        res["persistence"] = {"by_layer": pers, "third_last_layer": pers[parts[t][-1]],
+                              "model_last_layer": pers[-1]}  # fmt: skip
+        out[f"third{t}"] = res
     return out
 
 
 def positive(meta: dict[str, Any], d: Path, form: str) -> dict[str, Any] | None:
     p = d / f"{form}_control.npy"
-    if not p.exists():
-        return None
     lab = run.labels(meta, form)
     meas = ~lab["fit"]
+    if not p.exists() or int(meta.get(f"{form}_control_done", 0)) != int(meas.sum()):
+        return None
     base = np.load(d / f"{form}_diffs.npy")[1 if form == "cued" else 0][meas]
     r = np.load(p)
     moved = [(np.sign(r[c]) != np.sign(base)).astype(float) for c in range(2)]
@@ -207,20 +360,42 @@ def positive(meta: dict[str, Any], d: Path, form: str) -> dict[str, Any] | None:
     res: dict[str, Any] = {"planted_moved": _share(moved[0], pairs, (40,)),
                            "random_moved": _share(moved[1], pairs, (41,)),
                            "planted_less_random": _share(moved[0] - moved[1], pairs, (42,)),
-                           "size": meta.get(f"{form}_control_size")}  # fmt: skip
+                           "size": meta.get(f"{form}_control_size"),
+                           "layer": meta.get("control_layer")}  # fmt: skip
     res["passes"] = bool(res["planted_less_random"]["interval"][0] > 0)
     return res
 
 
 def outcome(form: str, p0: dict[str, Any], pred: dict[str, Any], rep: dict[str, Any],
             pos: dict[str, Any] | None) -> str:  # fmt: skip
-    if form == "cued" and p0["cued_blocked_at_chance"]:
-        return "A, recorded by phase 0: cue-blocked accuracy at chance"
-    if not any(pred["predicts"]):
-        return "A"
-    if pos is None or not pos["passes"]:
-        return "a state predicts, its drive not measurable: the positive control fails"
-    return "C" if any(v.get("drives") for v in rep.values()) else "B"
+    """The outcome, the first rule that holds deciding it."""
+    thirds = [v for k, v in rep.items() if k.removeprefix("third").isdigit()]
+    read = [v for v in thirds if v.get("kept_ok")]
+    none = not any(pred["predicts"])
+    calibrated = pred["calibration"]["passes"] and pred["calibration_shuffled_truth"]["passes"]
+    rules = (
+        (form == "cued" and p0["cued_blocked_at_chance"],
+         "A, recorded by phase 0: cue-blocked behaviour at chance"),
+        (not calibrated, "not read: the prediction null fails its calibration"),
+        (none and form == "silent" and pred["one_answer_share"] > ONE_ANSWER_LIMIT,
+         "A, not testable by this null: most strata hold one answer"),
+        (none, "A"),
+        (any(v.get("not_run") for v in thirds),
+         "not complete: a predicting third's replacement has not finished"),
+        (pos is None or not pos["passes"],
+         "a state predicts, its drive not measurable: the positive control fails"),
+        (not read, "a state predicts, its drive not measurable: the replacement does not survive "
+                   "rounding"),
+    )  # fmt: skip
+    for holds, text in rules:
+        if holds:
+            return text
+    driving = [v for v in read if v["drives"]]
+    if driving:
+        specific = any(v["direction_specific"] for v in driving)
+        return "C" if specific else "C, not shown to be direction specific"
+    later = all(k != "third0" for k, v in rep.items() if v in read)
+    return "B, from a later third: earlier layers may have read the gap" if later else "B"
 
 
 def report(name: str) -> int:
@@ -239,10 +414,11 @@ def report(name: str) -> int:
                               "outcome": outcome(form, p0, pred[form], rep, pos)}  # fmt: skip
     clocks = ("collect_seconds", "fitproj_seconds", "replace_seconds", "control_seconds")
     rec["clock_seconds"] = {k: meta.get(k) for k in clocks}
-    rec["gap_match_max_abs"] = meta.get("cued_gap_match_max_abs")
+    rec["clock_seconds"]["predict"] = pred.get("seconds")
+    rec["state_max_abs"] = {f: max(meta.get(f"{f}_state_max_abs", [0.0])) for f in run.FORMS}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"rehearsal_{name}.json").write_text(json.dumps(rec, indent=1, default=float) + "\n",
-                                                encoding="utf-8")  # fmt: skip
+    with gzip.open(OUT / f"rehearsal_{name}.json.gz", "wt", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, indent=1, default=float) + "\n")
     print(json.dumps({f: rec["forms"][f]["outcome"] for f in run.FORMS}), flush=True)
     return 0
 
