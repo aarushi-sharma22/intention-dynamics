@@ -1,5 +1,8 @@
 # M6, the mouse measurement, its record
 
+Status: partly read (D-390 item 7). M6 draws on Li 2016 whole, and Li's undisturbed trials were
+read once for the own-choice share (below). No other action on M6 is taken now.
+
 Opened on 8 December 2026 under D-331 to carry a note into M6's protocol. M6 is not drafted. It
 draws only on the measure set (D-313, D-328), Li 2016 whole among it (D-320). Its protocol is
 written into this record when it is drafted, and the note below stays in it.

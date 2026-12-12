@@ -312,7 +312,10 @@ Part three, copies only where another store exists. No state was called a copy. 
 removal on read data, 000363's both ALM late, gives a high drive share, and the twins call a
 planted copy only 63% of the time. Part three is not tested.
 
-## 12. What a registered test on the reserve could show
+## 12. What a registered test on held-out trials could show
+
+Marked 12 December 2026 under D-390 item 6: the registered drive test is a test on held-out
+trials, never on held-out animals, since every reserve mouse also has trials in a read.
 
 The drive share can be tested on the reserve. 000363's early-light cells and its late-light cells
 not yet scored, VGAT mice only, Chen 2021's silenced cells and Inagaki's unread score half are

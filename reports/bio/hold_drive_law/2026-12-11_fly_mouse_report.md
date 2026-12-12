@@ -260,10 +260,10 @@ a test.
 
 So removing both ALM during the wait costs about three tenths of the mouse's margin over chance,
 early in one task and late in another, with intervals that exclude 0. Chen 2021's and Li 2016's
-silenced outcomes are closed and give no number. The registered test on the reserve is drafted with
-its twin power check in `prereg/bio_mouse_drive.md`: the 000363 bilateral cells can find a drive
-share of 0.2 or more and tell early from late by 0.3, the Inagaki reserve finds 0.3 and nothing
-smaller.
+silenced outcomes are closed and give no number. The registered test on held-out trials is drafted
+with its twin power check in `prereg/bio_mouse_drive.md`: the 000363 bilateral cells can find a
+drive share of 0.2 or more and tell early from late by 0.3, the Inagaki reserve finds 0.3 and
+nothing smaller.
 
 Update under D-388, item 7, the same day. The numbers above are kept as first reported. The
 goal-matching share is now the mean of the two instructed sides, the interval over mice is

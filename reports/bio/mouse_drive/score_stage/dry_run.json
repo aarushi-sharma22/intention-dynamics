@@ -1,0 +1,160 @@
+{
+ "datasets": [
+  "map2024",
+  "inagaki2019",
+  "chen2021"
+ ],
+ "rule": {
+  "light": {
+   "late": {
+    "onset": 0.7001000000000204,
+    "full": 0.5
+   },
+   "early": {
+    "onset": 0.0,
+    "full": 0.5,
+    "trials": 2596
+   }
+  },
+  "chen_sessions_skipped": []
+ },
+ "cells": {
+  "chen_early_reversed_both": {
+   "trials": 1648,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_reversed_left": {
+   "trials": 1674,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_reversed_right": {
+   "trials": 1699,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_standard_both": {
+   "trials": 2108,
+   "sessions": 80,
+   "mice": 24
+  },
+  "chen_early_standard_left": {
+   "trials": 2070,
+   "sessions": 80,
+   "mice": 24
+  },
+  "chen_early_standard_right": {
+   "trials": 2229,
+   "sessions": 80,
+   "mice": 24
+  },
+  "inagaki_early_0.2": {
+   "trials": 246,
+   "sessions": 16,
+   "mice": 5
+  },
+  "inagaki_early_0.3": {
+   "trials": 378,
+   "sessions": 14,
+   "mice": 5
+  },
+  "map_early_both": {
+   "trials": 1100,
+   "sessions": 33,
+   "mice": 8
+  },
+  "map_early_left": {
+   "trials": 774,
+   "sessions": 34,
+   "mice": 8
+  },
+  "map_early_right": {
+   "trials": 605,
+   "sessions": 21,
+   "mice": 6
+  },
+  "map_late_both": {
+   "trials": 1070,
+   "sessions": 59,
+   "mice": 15
+  },
+  "map_late_left": {
+   "trials": 1273,
+   "sessions": 66,
+   "mice": 16
+  },
+  "map_late_right": {
+   "trials": 1067,
+   "sessions": 59,
+   "mice": 15
+  },
+  "sham_SC043_late_both": {
+   "trials": 106,
+   "sessions": 6,
+   "mice": 1
+  },
+  "sham_SC043_late_left": {
+   "trials": 101,
+   "sessions": 6,
+   "mice": 1
+  },
+  "sham_SC043_late_right": {
+   "trials": 119,
+   "sessions": 6,
+   "mice": 1
+  }
+ },
+ "by_group": {
+  "000363 early": {
+   "before": 2553,
+   "removed_as_read": 0,
+   "removed_by_rule": 74,
+   "kept": 2479,
+   "kept_with_few_units": 1179
+  },
+  "000363 late": {
+   "before": 3410,
+   "removed_as_read": 0,
+   "removed_by_rule": 0,
+   "kept": 3410,
+   "kept_with_few_units": 3246
+  },
+  "000363 sham": {
+   "before": 326,
+   "removed_as_read": 0,
+   "removed_by_rule": 0,
+   "kept": 326,
+   "kept_with_few_units": 219
+  },
+  "Inagaki": {
+   "before": 840,
+   "removed_as_read": 184,
+   "removed_by_rule": 32,
+   "kept": 624,
+   "kept_with_few_units": 624
+  },
+  "Chen": {
+   "before": 12587,
+   "removed_as_read": 0,
+   "removed_by_rule": 1159,
+   "kept": 11428,
+   "kept_with_few_units": 2
+  }
+ },
+ "chen_fit_half_closed": 12003,
+ "checks": {
+  "cells_match_twins": true,
+  "cells_differing": [],
+  "map_sessions_matching_bookkeeping": [
+   113,
+   113
+  ],
+  "declared_not_silenced": 0,
+  "declared_read_by_d131": 0,
+  "chen_raw_files_verified": 270,
+  "pass": true
+ },
+ "frozen_check_now": "the tag prereg-bio-mouse-drive-v1 does not exist",
+ "decoded": 0
+}

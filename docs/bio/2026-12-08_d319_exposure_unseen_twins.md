@@ -175,6 +175,9 @@ undisturbed trials are among what M6 may use, now read once. No script keeps a d
 datasets any more: each run names the datasets it reads and refuses any its ruling did not name
 (`scripts/bio/named_datasets.py`, tested in `tests/bio/test_named_datasets.py`).
 
+Marked 12 December 2026 under D-390 item 7. M6 is marked partly read in its record
+(`prereg/bio_measure_m6.md`), since it uses Li's undisturbed trials. No other action on M6 now.
+
 M5's and K's declared subsets are untouched and are not listed as candidates.
 
 ## 4. Guo 2017's electrode metadata

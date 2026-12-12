@@ -181,3 +181,22 @@ def test_counter_writes_counts_and_nothing_per_trial() -> None:
     assert got["0.2"]["left"] == counts(1, 1)
     assert got["0.3"]["right"] == counts(0, 0, no_response=1)
     assert "1" not in str(got.keys())
+
+
+def test_paired_difference_is_narrower_than_the_unpaired_one_on_shared_mice() -> None:
+    """Statistics review S2: a two sided cell and its one sided cell share mice and controls, so
+    the paired interval draws the mice of both together and is the narrower of the two."""
+    rng = np.random.default_rng(3)
+    both, one = [], []
+    for i in range(24):
+        mouse, cut = f"m{i % 8}", int(rng.integers(0, 12))
+        both.append(session(f"s{i}", mouse, (80, 20), (60 - cut, 40 + cut)))
+        one.append(session(f"s{i}", mouse, (80, 20), (66 - cut, 34 + cut)))
+    paired = md.paired_difference(both, one, 7)
+    unpaired = md.difference(both, one, 7)
+    assert paired["point"] == pytest.approx(unpaired["point"])
+    assert paired["mice"] == 8
+    lo, hi = paired["interval_t"]
+    assert lo <= paired["point"] <= hi
+    width = unpaired["interval_t"][1] - unpaired["interval_t"][0]
+    assert hi - lo < width

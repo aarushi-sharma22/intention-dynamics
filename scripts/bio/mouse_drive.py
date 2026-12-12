@@ -215,6 +215,43 @@ def difference(
     return out
 
 
+def paired_difference(
+    a: list[dict[str, Any]], b: list[dict[str, Any]], seed: int
+) -> dict[str, Any]:
+    """``a`` less ``b`` for two cells of the same dataset and epoch that share mice, sessions and
+    control trials, as a two sided cell and its one sided cell do (statistics review S2): each
+    draw takes the mice of both cells together with replacement and reads both cells on it, and
+    the t interval uses the draws' differences with the mice of both less one degrees of freedom,
+    as ``t_interval``."""
+    from scipy import stats  # noqa: PLC0415
+
+    rng = np.random.default_rng(seed)
+    mice = sorted({s["mouse"] for s in a} | {s["mouse"] for s in b})
+    of_a = {m: [s for s in a if s["mouse"] == m] for m in mice}
+    of_b = {m: [s for s in b if s["mouse"] == m] for m in mice}
+    xs, ys = [], []
+    for _ in range(RESAMPLES):
+        drawn = [mice[int(i)] for i in rng.integers(0, len(mice), len(mice))]
+        x = point([s for m in drawn for s in of_a[m]])
+        y = point([s for m in drawn for s in of_b[m]])
+        if x is not None and y is not None:
+            xs.append(x)
+            ys.append(y)
+    pa, pb = point(a), point(b)
+    centre = None if pa is None or pb is None else pa - pb
+    out: dict[str, Any] = {"point": centre, "by": "mice of both, paired", "mice": len(mice)}
+    out["dropped"] = RESAMPLES - len(xs)
+    if centre is not None and len(xs) >= RESAMPLES * 0.9 and len(mice) > 1:
+        draws = np.asarray(xs) - np.asarray(ys)
+        half = (
+            float(stats.t.ppf(0.975, len(mice) - 1))
+            * float(np.std(draws, ddof=1))
+            * float(np.sqrt(len(mice) / (len(mice) - 1)))
+        )
+        out["interval_t"] = [centre - half, centre + half]
+    return out
+
+
 def difference_t(centre: float, xs: Any, ys: Any, mice_a: int, mice_b: int) -> list[float]:
     """The t interval for a difference of two cells resampled over their own mice (D-389 item 4):
     each cell's spread of draws scaled up by the root of its mice over its mice less one, as in

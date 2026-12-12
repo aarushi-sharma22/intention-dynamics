@@ -11,6 +11,13 @@ separation, which the twins vary directly. The kinds twins pair a planted own-ch
 planted drive share on the late 000363 both-ALM reserve counts and record the fixed calls. No data
 file is opened: the inputs are the record of the mouse run and the reserve's counts.
 
+After D-389 item 9 the twins are planted on the fixed recipe: the axis with the mean rate removed
+(9a), and in 000363 the state of both hemispheres together beside the drive share of removing both
+(9b). The kinds twin calls the drive share with its registered interval over mice and draws each
+mouse's drive about the planted one with the spread between mice at 0, at the weighted estimate
+and at the unweighted one (D-390 item 1), and the bar for a planted copy and a planted goal in use
+is 80% (D-389 9e).
+
     uv run python scripts/bio/own_choice_twins.py run [OUT] [MOUSE_RECORD]
 """
 
@@ -32,8 +39,10 @@ import own_choice as oc
 
 from intention.bio.data.registry import REPO_ROOT
 
-OUT = REPO_ROOT / "reports" / "bio" / "own_choice" / "twins"
-RECORD = REPO_ROOT / "reports" / "bio" / "own_choice" / "run2" / "mouse_numbers.json.gz"
+OUT = REPO_ROOT / "reports" / "bio" / "own_choice" / "twins_run3"
+RECORD = REPO_ROOT / "reports" / "bio" / "own_choice" / "run3" / "mouse_numbers.json.gz"
+#: The axis the twins take their sessions' shapes from, the fixed recipe's (D-389 9a).
+AXIS = "rate removed"
 TWINS = 200
 #: The states the twins are planted on, one per dataset, the labelled plan state.
 CELLS = (
@@ -41,7 +50,12 @@ CELLS = (
     ("finkelstein2021", "task", "ALM left"),
     ("map2024", "late-light sessions", "left ALM"),
     ("chen2021", "standard", "left ALM"),
+    ("map2024", "late-light sessions", oc.BOTH),
 )
+#: The own-choice cell the kinds twin pairs with the late both-ALM drive cells: same task, same
+#: part of the delay, same state (D-389 9b, 9c).
+KINDS_CELL = ("map2024", "late-light sessions", oc.BOTH)
+KIND_BAR = 0.8  # D-389 9e
 MOUSE_EFFECT = 0.15  # the spread of the mice's true shares about the planted one (review S4, S10)
 TOL = 0.05
 POINT_BAR = 0.85
@@ -67,18 +81,20 @@ KINDS = (
 )
 
 
-def shapes(record: dict[str, Any], dataset: str, task: str, state: str) -> list[dict[str, Any]]:
-    """Per present session: mouse, read-half counts, the two values, the pooled spread and the
-    incorrect counts, from the mouse run's record."""
+def shapes(
+    record: dict[str, Any], dataset: str, task: str, state: str, axis: str = AXIS
+) -> list[dict[str, Any]]:
+    """Per present session on ``axis``: mouse, read-half counts, the two values, the pooled spread
+    and the incorrect counts, from the mouse run's record."""
     out = []
     for r in record["sessions"]:
         if r["dataset"] != dataset or r["task"] != task:
             continue
         for s in r["states"]:
-            if s.get("name") != state or "refused" in s:
+            if s.get("name") != state or "refused" in s or axis not in s:
                 continue
-            v = s["state"]["late"]["separation"]
-            if not v["present"] or not s["state"]["late"].get("shares"):
+            v = s[axis]["late"]["separation"]
+            if not v["present"] or not s[axis]["late"].get("shares"):
                 continue
             gap = v["v_right"] - v["v_left"]
             out.append(
@@ -89,7 +105,7 @@ def shapes(record: dict[str, Any], dataset: str, task: str, state: str) -> list[
                     "v_left": v["v_left"],
                     "v_right": v["v_right"],
                     "sd": gap / v["d"] if v["d"] > 0 else abs(gap),
-                    "n_err": s["state"]["late"]["shares"]["n"],
+                    "n_err": s[axis]["late"]["shares"]["n"],
                     "err_left": s["trials"]["incorrect_by_instruction"]["left"],
                 }
             )
@@ -252,13 +268,18 @@ def edge_twins(base: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def kinds_twin(shs: list[dict[str, Any]], late_cells: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def kinds_twin(
+    shs: list[dict[str, Any]], late_cells: list[dict[str, Any]], between: float = 0.0,
+    pairs: tuple[tuple[float, float, str | None], ...] = KINDS,
+) -> list[dict[str, Any]]:  # fmt: skip
     """Planted pairs of own-choice share and drive share, called by the fixed thresholds: own
-    choice on the cell's sessions, the drive share on the late 000363 both-ALM reserve counts."""
+    choice on the cell's sessions, the drive share on the late 000363 both-ALM reserve counts with
+    each mouse's drive drawn about the planted one with spread ``between``, called on the
+    registered interval over mice (D-389 item 2)."""
     out = []
     mice = np.array([r["mouse"] for r in late_cells])
-    for own, drive, want in KINDS:
-        rng = np.random.default_rng(hd.seed("own_choice_twins", "kinds", own, drive))
+    for own, drive, want in pairs:
+        rng = np.random.default_rng(hd.seed("own_choice_twins", "kinds", own, drive, between))
         kinds: dict[str, int] = {}
         n = 0
         for _ in range(TWINS):
@@ -266,7 +287,7 @@ def kinds_twin(shs: list[dict[str, Any]], late_cells: list[dict[str, Any]]) -> l
             if got is None:
                 continue
             n += 1
-            iv = mdt.read(mdt.twin(late_cells, drive, rng), mice, rng)["over_mice"]
+            iv = mdt.read(mdt.twin(late_cells, drive, rng, between), mice, rng)["over_mice_t"]
             own_call = oc.call(got)
             drive_call = "high" if iv[0] > 0.1 else "low" if iv[1] < 0.1 else "undecided"
             kind = (
@@ -277,7 +298,8 @@ def kinds_twin(shs: list[dict[str, Any]], late_cells: list[dict[str, Any]]) -> l
             )  # fmt: skip
             kinds[kind] = kinds.get(kind, 0) + 1
         share = {k: v / max(n, 1) for k, v in sorted(kinds.items())}
-        row = {"own": own, "drive": drive, "want": want, "twins": n, "kinds": share}
+        row = {"own": own, "drive": drive, "between": between, "want": want, "twins": n,
+               "kinds": share}  # fmt: skip
         if want:
             row["called"] = share.get(want, 0.0)
         out.append(row)
@@ -313,9 +335,9 @@ def judge(
         rows.append({"arm": label, "rule": rule, "pass": bool(ok)})
     for k in kinds:
         if k["want"]:
-            rows.append({"arm": f"kinds own {k['own']} drive {k['drive']}",
-                         "rule": f"called {k['want']} in 85%",
-                         "pass": k["called"] >= POINT_BAR})  # fmt: skip
+            rows.append({"arm": f"kinds own {k['own']} drive {k['drive']} spread {k['between']}",
+                         "rule": f"called {k['want']} in {KIND_BAR:.0%}",
+                         "pass": k["called"] >= KIND_BAR})  # fmt: skip
     for e in edge:
         fh = e.get("false_high_wilson")
         rows.append({"arm": f"edge 0.5, d {e['d']}, {e['mice']} mice",
@@ -353,11 +375,22 @@ def run(record_path: Path) -> dict[str, Any]:
     edge = edge_twins(shapes(record, *CELLS[0]))
     print(f"edge: {round(time.time() - clock)} s", flush=True)
     late_cells = mdt.map_cells().get("map_late_both", [])
-    map_left = shapes(record, *CELLS[2])  # 000363 late-light, beside the late drive cells
-    kinds = kinds_twin(map_left, late_cells) if map_left and late_cells else []
+    both = shapes(record, *KINDS_CELL)  # 000363 late-light both ALM, beside the late drive cells
+    spread = mdt.spreads()
+    kinds: list[dict[str, Any]] = []
+    if both and late_cells:
+        kinds = kinds_twin(both, late_cells)
+        wanted = tuple(k for k in KINDS if k[2] in ("copy", "goal in use"))
+        for between in (spread["weighted"], spread["unweighted"]):
+            kinds += kinds_twin(both, late_cells, between, wanted)
+    print(f"kinds: {round(time.time() - clock)} s", flush=True)
     return {
         "design": {"twins": TWINS, "mouse_effect": MOUSE_EFFECT, "edge_d": EDGE_D,
-                   "edge_mice": EDGE_MICE, "edge_sessions": EDGE_SESSIONS, "record": str(record_path.name)},  # noqa: E501
+                   "edge_mice": EDGE_MICE, "edge_sessions": EDGE_SESSIONS,
+                   "record": "/".join(record_path.parts[-2:]), "axis": AXIS,
+                   "kinds_cell": "/".join(KINDS_CELL),
+                   "kind_bar": KIND_BAR, "spread": {k: v for k, v in spread.items()
+                                                    if k != "by_cell"}},
         "cells": cells_used,
         "arms": arms,
         "edge": edge,

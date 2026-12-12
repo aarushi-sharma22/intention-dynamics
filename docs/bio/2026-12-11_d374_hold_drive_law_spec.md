@@ -157,6 +157,9 @@ One report she can read without the repository: the phase 1 table, the threat ta
 the controls, the plots, the recipe's final text, and what a registered test on the reserved mice
 could and could not show. Then stop.
 
+Marked 12 December 2026 under D-390 item 6: the registered drive test is a test on held-out
+trials, never on held-out animals, since every reserve mouse also has trials in a read.
+
 ### Not in this ruling
 
 The monkey numbers from published figures and the language-model version are separate pieces and

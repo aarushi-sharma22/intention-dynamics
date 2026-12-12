@@ -136,3 +136,53 @@ def test_the_drive_runs_name_their_datasets() -> None:
     ):
         with pytest.raises(nd.UnnamedDatasetError):
             twins.main(argv)
+
+
+@pytest.mark.parametrize("name", ["engine_presets", "verify_manifest"])
+def test_the_two_named_exceptions_state_what_they_read_and_decode_nothing(name: str) -> None:
+    """D-390 item 4: the two scripts that keep a list state it in their header, and neither
+    reads a session or an outcome."""
+    text = (SCRIPTS / f"{name}.py").read_text(encoding="utf-8")
+    head = text.split('"""')[1]
+    assert "named exception" in head and "D-390 item 4" in head
+    for call in ("read_session", "score_held_out", "listed_outcomes", "_read_unmasked", ".npz"):
+        assert call not in text, f"{name} uses {call}"
+
+
+def test_the_drive_score_stage_names_its_datasets_and_wants_the_token() -> None:
+    """The registered drive test's score stage names its datasets and refuses without her word,
+    before anything is opened (D-389 item 10)."""
+    ms = load("mouse_drive_score")
+    assert ms.NAMED == ("map2024", "inagaki2019", "chen2021")
+    with pytest.raises(nd.UnnamedDatasetError):
+        ms.main(["dry-run", "out", "root", "li2016"])
+    with pytest.raises(PermissionError, match="her word"):
+        ms.score_stage(Path("out"), Path("root"), ("map2024",), ())
+    # with the token, a list that leaves a dataset out is refused before the tag is looked at
+    with pytest.raises(nd.UnnamedDatasetError):
+        ms.score_stage(Path("out"), Path("root"), ("map2024",), ms.TOKEN)
+
+
+def test_the_drive_score_stage_refuses_a_second_run(tmp_path: Path) -> None:
+    """Threat review R2 and I6: the score stage runs once, and a record already there stops it
+    before the tag or any file is looked at."""
+    ms = load("mouse_drive_score")
+    (tmp_path / "score.json.gz").write_bytes(b"")
+    with pytest.raises(PermissionError, match="run before"):
+        ms.score_stage(tmp_path, Path("root"), ms.NAMED, ms.TOKEN)
+
+
+def test_the_drive_readings_are_one_way_and_count_what_they_cannot_place() -> None:
+    """Threat review R10 and I3: a cell is read on whether its interval lies wholly above 0, and
+    the counter keeps the outcomes and sides it cannot place beside the four kinds."""
+    ms = load("mouse_drive_score")
+    assert ms.above_zero([0.1, 0.4]) is True
+    assert ms.above_zero([-0.4, -0.1]) is False
+    assert ms.excludes_zero([-0.4, -0.1]) is True
+    assert ms.above_zero(None) is None
+    labels = {1: ("map_early_both", "left"), 2: ("map_early_both", "unknown"),
+              3: ("map_early_both", "right")}  # fmt: skip
+    got = ms.counter(labels)({1: ("correct", "left"), 2: ("correct", "left"),
+                              3: ("locked", "locked")})  # fmt: skip
+    assert got["cells"]["map_early_both"]["left"]["correct"] == 1
+    assert sum(got["other"].values()) == 2

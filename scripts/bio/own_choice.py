@@ -64,6 +64,24 @@ SENSITIVITY_OWN = (0.6, 0.4)  # the calls again at these thresholds (reviews on 
 RESAMPLES = 1000
 NULL_DRAWS = 400
 HIGH, LOW = 0.5, 0.5  # the own-choice share's fixed thresholds
+#: The state of both hemispheres together, where a session records both (D-389 item 9b).
+BOTH = "both ALM"
+#: The axes a state is read on. "rate removed" is the state axis with the mean rate of its units
+#: projected out, which is the axis fitted on rates with each trial's average removed (D-389 9a),
+#: and "mean" is that average alone.
+AXES = ("state", "rate removed", "random", "mean")
+#: The field's own split (D-389 9f), by the rule in Inagaki 2019's methods (bioRxiv 203448 v3,
+#: pages 33 and 34): a cell is selective when a rank-sum test on its delay-epoch spike counts
+#: tells the two correct trial types apart at p < 0.05. Its selectivity on correct and on
+#: incorrect trials is the rate difference between the two instructed trial types over the last
+#: 1 s of the delay. With r the root of the two squared and theta the arctangent of correct over
+#: incorrect, a preparatory cell has r > 2 and theta between -67.5 and -22.5 degrees, so its
+#: selectivity on errors follows the lick. The mirror wedge, +22.5 to +67.5, follows the
+#: instruction and is counted beside.
+PREP_P = 0.05
+PREP_LAST_S = 1.0
+PREP_R = 2.0
+PREP_WEDGE_DEG = (22.5, 67.5)
 RANDOM_REFUSAL = 0.9
 SEED = 20261211
 OUTCOMES = ("correct", "incorrect")
@@ -186,7 +204,11 @@ def state_units(session: fmt.Session) -> dict[str, np.ndarray]:
         return {mh.area_of(session): np.ones(hem.size, dtype=bool)}
     if session.sidecar.dataset == "inagaki2019":
         return {"ALM": np.ones(hem.size, dtype=bool)}
-    return {f"{h} ALM": hem == h for h in SIDES if (hem == h).sum() > 0}
+    out = {f"{h} ALM": hem == h for h in SIDES if (hem == h).sum() > 0}
+    if len(out) == 2:
+        # both hemispheres as one state, beside the drive share of removing both (D-389 9b)
+        out[BOTH] = np.isin(hem, SIDES)
+    return out
 
 
 def halves(session: fmt.Session, ids: np.ndarray, side: np.ndarray) -> np.ndarray:
@@ -257,6 +279,44 @@ def shuffled_null(
     return [float(x) for x in s.mean(axis=1)]
 
 
+def preparatory(
+    sp: mh.Spikes, ids: np.ndarray, correct: np.ndarray, instructed: np.ndarray,
+    units: np.ndarray, *, delay_s: float,
+) -> dict[str, Any]:  # fmt: skip
+    """One state's count of delay-selective cells and of those whose selectivity on incorrect
+    trials follows the lick (the field's preparatory cells) or the instruction (D-389 9f)."""
+    from scipy import stats  # noqa: PLC0415
+
+    err = ~correct
+    sides_ok = all(((err & (instructed == k)).sum() > 0) for k in SIDES)
+    delay_rates = sp.rates(ids[correct], -delay_s, 0.0)[:, units]
+    side_c = instructed[correct]
+    last = (-min(PREP_LAST_S, delay_s), 0.0)
+    rate = sp.rates(ids, *last)[:, units]
+    s_cor = rate[correct & (instructed == "right")].mean(axis=0) - rate[
+        correct & (instructed == "left")].mean(axis=0)  # fmt: skip
+    out: dict[str, Any] = {"units": int(units.sum()), "errors_on_both_sides": sides_ok}
+    selective = np.zeros(int(units.sum()), dtype=bool)
+    for u in range(selective.size):
+        a, b = delay_rates[side_c == "right", u], delay_rates[side_c == "left", u]
+        if a.size and b.size and (a.std() > 0 or b.std() > 0 or a.mean() != b.mean()):
+            selective[u] = bool(stats.mannwhitneyu(a, b).pvalue < PREP_P)
+    out["selective"] = int(selective.sum())
+    if not sides_ok:
+        return out
+    s_err = rate[err & (instructed == "right")].mean(axis=0) - rate[
+        err & (instructed == "left")].mean(axis=0)  # fmt: skip
+    r = np.hypot(s_cor, s_err)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        theta = np.degrees(np.arctan(s_cor / s_err))
+    lo, hi = PREP_WEDGE_DEG
+    big = selective & (r > PREP_R)
+    out["r_above"] = int(big.sum())
+    out["follows_lick"] = int((big & (theta < -lo) & (theta > -hi)).sum())
+    out["follows_instruction"] = int((big & (theta > lo) & (theta < hi)).sum())
+    return out
+
+
 def one_state(  # noqa: PLR0915
     session: fmt.Session, sp: mh.Spikes, units: np.ndarray, keep_trials: np.ndarray, name: str
 ) -> dict[str, Any] | None:
@@ -299,9 +359,19 @@ def one_state(  # noqa: PLR0915
     sign = np.sign((z_axis[side_axis == "right"].mean(axis=0) - z_axis[side_axis == "left"]
                     .mean(axis=0)) @ w_mean) or 1.0  # fmt: skip
     w_mean *= sign / float(np.linalg.norm(w_mean))
+    # the state axis less its part along the mean rate (D-389 9a). On standardised rates, the
+    # projection of a trial on it equals the projection of that trial with its average over the
+    # kept units removed on the axis fitted the same way.
+    along = float(w_state @ w_mean)
+    w_flat = w_state - along * w_mean
+    flat_norm = float(np.linalg.norm(w_flat))
     out: dict[str, Any] = {
         "name": name,
         "units": int(keep_units.sum()),
+        "rate_part": along**2,
+        "preparatory": preparatory(
+            sp, ids, correct, instructed, keep_units, delay_s=delay_s
+        ),
         "trials": {
             "axis_half": int(axis_half.sum()),
             "read_half": int(read_half.sum()),
@@ -313,7 +383,10 @@ def one_state(  # noqa: PLR0915
         "delay_s": delay_s,
     }  # fmt: skip
     err = ~correct
-    for axis, w in (("state", w_state), ("random", w_random), ("mean", w_mean)):
+    axes = [("state", w_state), ("random", w_random), ("mean", w_mean)]
+    if flat_norm > 1e-9:
+        axes.insert(1, ("rate removed", w_flat / flat_norm))
+    for axis, w in axes:
         ax = Axis(sp, w, mu, sd)
         rows: dict[str, Any] = {}
         for wname, win in (("late", READ_S), ("early", EARLY_READ_S)):
@@ -543,16 +616,76 @@ def call(share: dict[str, Any], high: float = HIGH, low: float = LOW) -> str:
     return "undecided"
 
 
-def _d_median(rows: list[dict[str, Any]]) -> float | None:
-    return float(np.median([r["state"]["late"]["separation"]["d"] for r in rows])) if rows else None
+def _d_median(rows: list[dict[str, Any]], axis: str = "state") -> float | None:
+    return float(np.median([r[axis]["late"]["separation"]["d"] for r in rows])) if rows else None
 
 
 def _present(rows: list[dict[str, Any]], axis: str) -> list[dict[str, Any]]:
     return [
         r
         for r in rows
-        if r[axis]["late"]["separation"]["present"] and r[axis]["late"].get("shares")
+        if axis in r and r[axis]["late"]["separation"]["present"] and r[axis]["late"].get("shares")
     ]
+
+
+def prep_pool(rows: list[dict[str, Any]], name: str) -> dict[str, Any]:
+    """The field's split pooled over sessions (D-389 9f): of the delay-selective cells in
+    sessions with incorrect trials on both instructed sides, the share whose selectivity on
+    errors follows the lick, and the share that follows the instruction, with the interval over
+    mice by the own-choice rule."""
+    used = [r for r in rows if r.get("preparatory", {}).get("errors_on_both_sides")]
+    keys = ("selective", "r_above", "follows_lick", "follows_instruction")
+    tot = {k: sum(r["preparatory"][k] for r in used) for k in keys}
+    out: dict[str, Any] = {
+        "sessions": len(used),
+        "sessions_without_errors_on_both_sides": len(rows) - len(used),
+        "mice": len({r["mouse"] for r in used}),
+        "units": sum(r["preparatory"]["units"] for r in used),
+    } | tot
+    if not tot["selective"]:
+        return out
+    mice = sorted({r["mouse"] for r in used})
+    by = np.zeros((len(mice), 3))
+    for r in used:
+        k = mice.index(r["mouse"])
+        pr = r["preparatory"]
+        by[k] += (pr["selective"], pr["follows_lick"], pr["follows_instruction"])
+    rng = np.random.default_rng(hd.seed("own_choice", name, "preparatory"))
+    picks = rng.integers(0, len(mice), (RESAMPLES, len(mice)))
+    summed = by[picks].sum(axis=1)
+    ok = summed[:, 0] > 0
+    for j, key in ((1, "follows_lick"), (2, "follows_instruction")):
+        point = tot[key] / tot["selective"]
+        draws = list(summed[ok, j] / summed[ok, 0])
+        out[f"{key}_share"] = point
+        out[f"{key}_over_mice"] = _t_interval(point, draws, len(mice))
+    return out
+
+
+def rate_removed(read: list[dict[str, Any]], name: str) -> dict[str, Any]:
+    """The state's number on the axis with the mean rate removed (D-389 9a), by the state's own
+    presence rule applied on that axis: its d median over every read session, then the sessions
+    and mice that pass."""
+    rows = [r for r in read if "rate removed" in r]
+    present = _present(rows, "rate removed")
+    d_all = _d_median(rows, "rate removed")
+    parts = [r["rate_part"] for r in read if "rate_part" in r]
+    out: dict[str, Any] = {
+        "sessions_read": len(rows),
+        "sessions_present": len(present),
+        "mice_present": len({r["mouse"] for r in present}),
+        "d_median_all": d_all,
+        "rate_part_median": float(np.median(parts)) if parts else None,
+    }
+    enough = len(present) >= MIN_SESSIONS and out["mice_present"] >= MIN_MICE
+    if enough and d_all is not None and d_all >= D_MIN:
+        out["late"] = pool(present, "rate removed", "late", name + "/rate removed")
+        out["early"] = pool(present, "rate removed", "early", name + "/rate removed")
+        out["call"] = call(out["late"])
+        out["call_at_0.6_0.4"] = call(out["late"], *SENSITIVITY_OWN)
+    else:
+        out["call"] = "fading or too thin"
+    return out
 
 
 def state_numbers(
@@ -623,6 +756,12 @@ def state_numbers(
         m_late = pool(mean_present, "mean", "late", name + "/mean")
         out["mean_axis"]["late"] = m_late
         out["mean_axis"]["call"] = call(m_late)
+    out["rate_removed_axis"] = rate_removed(read, name)
+    flat_present = _present(read, "rate removed")
+    out["preparatory"] = {
+        "read_sessions": prep_pool(read, name + "/read"),
+        "share_sessions": prep_pool(flat_present, name + "/share"),
+    }
     return out
 
 
@@ -699,6 +838,14 @@ def summary(res: dict[str, Any]) -> list[dict[str, Any]]:
              "over_mice": n["mean_axis"]["late"]["over_mice"]}
             if "late" in n["mean_axis"] else {}
         )  # fmt: skip
+        flat = n["rate_removed_axis"]
+        row["rate_removed_axis"] = {
+            k: v for k, v in flat.items() if k not in ("late", "early")
+        } | ({"share": flat["late"]["share"], "over_mice": flat["late"]["over_mice"],
+              "early_window_share": flat["early"]["share"],
+              "early_over_mice": flat["early"]["over_mice"]}
+             if "late" in flat else {})  # fmt: skip
+        row["preparatory"] = n["preparatory"]
         out.append(row)
     return out
 
@@ -715,10 +862,12 @@ def print_summary(rows: list[dict[str, Any]]) -> None:
             f" sessions present ({r['sessions_refused_performance']} below the performance floor),"
             f" {r['mice_present']} mice, d median {'none' if d is None else round(d, 2)}"
         )
-        ra, ma = r["random_axis"], r["mean_axis"]
+        ra, ma, fa = r["random_axis"], r["mean_axis"], r["rate_removed_axis"]
         tail = (
             f", random axis refused {ra['refusal_share']:.2f} call {ra.get('call', 'none')},"
-            f" mean axis {ma.get('share', 'none')} call {ma.get('call', 'none')}"
+            f" mean axis {ma.get('share', 'none')} call {ma.get('call', 'none')},"
+            f" rate removed {fa.get('share', 'none')} {fmt_iv(fa.get('over_mice'))}"
+            f" call {fa.get('call')}"
         )
         if "share" in r:
             null = r["null"] or {}
@@ -1073,7 +1222,7 @@ def slim(res: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = json.loads(json.dumps(res, default=float))
     for r in out["sessions"]:
         for st in r["states"]:
-            for axis in ("state", "random", "mean"):
+            for axis in AXES:
                 for window in st.get(axis, {}).values():
                     if isinstance(window, dict):
                         window.pop("null", None)
