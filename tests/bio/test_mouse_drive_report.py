@@ -90,9 +90,14 @@ NOTES = [
 ]  # fmt: skip
 
 
+LAYOUT = {"summary": {"sessions": 135, "layout": {"chunked": 130, "contiguous": 5},
+                      "compression": {"gzip": 130, "None": 5}, "trials_per_chunk": [40, 400],
+                      "chunk_holds_every_trial": 12}}  # fmt: skip
+
+
 @pytest.fixture(scope="module")
 def report() -> str:
-    text: str = mr.render(_record(), _twins(), NOTES)
+    text: str = mr.render(_record(), _twins(), NOTES, LAYOUT)
     return text
 
 
@@ -163,6 +168,19 @@ def test_the_run_note_and_the_flaws_are_in_the_report(report: str) -> None:
     assert "no other Python process" in flat
     assert "nothing untracked sat in the repository" in flat
     assert "A blank line is missing" in flat
+
+
+def test_the_exposure_section_carries_ch2_and_the_layout(report: str) -> None:
+    """D-398 items 1 and 2."""
+    flat = " ".join(report.split())
+    assert "## Exposure (D-398)" in report
+    assert "Chen's processing pass of October (CH2, #136)" in flat
+    assert "it does not run at score." in flat
+    assert "of the 135 Chen sessions the stage decoded (D-398 item 1): chunked in 130," in flat
+    assert "contiguous in 5. A chunk holds 40 to 400 trials, in 12 sessions every trial" in flat
+    assert "the compression is none in 5, gzip in 130." in flat
+    bare = " ".join(mr.render(_record(), _twins(), NOTES).split())
+    assert "How trialTypeMat is stored in Chen's raw files was not recorded." in bare
 
 
 def test_the_report_keeps_the_writing_rule(report: str) -> None:

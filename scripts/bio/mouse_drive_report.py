@@ -3,13 +3,15 @@ alone. Its wording is fixed before any held-out outcome is decoded, and no sente
 interprets a result beyond the readings.
 
     uv run python scripts/bio/mouse_drive_report.py note NOTE_JSON LABEL
-    uv run python scripts/bio/mouse_drive_report.py render SCORE_RECORD NOTE_JSON OUT_MD
+    uv run python scripts/bio/mouse_drive_report.py render SCORE_RECORD NOTE_JSON OUT_MD \
+        [LAYOUT_JSON]
 
 ``note`` adds one snapshot to the run note: the time, the power source, every other Python
 process with its state, and the repository's untracked paths (D-392 item 3). It runs once just
 before the score stage and once just after. ``render`` writes the report from the score record,
-the twins' record and the run note, and decodes nothing. Neither is imported by the score stage,
-so neither is among the files frozen at the protocol's tag.
+the twins' record, the run note and the layout record of ``mouse_drive_layout`` (D-398 item 1),
+and decodes nothing. Neither is imported by the score stage, so neither is among the files frozen
+at the protocol's tag.
 """
 
 from __future__ import annotations
@@ -99,6 +101,14 @@ SUPERSEDED = (
     " ones, and now decodes the declared trials alone, the protocol did not quote section 3 of the"
     " reserve's record in full, and the sham cells held SC043's 107 trials marked for D-259. No"
     " other cell, prediction, interval, twin or reading changed."
+)
+#: D-398 item 2: Chen's processing pass of October, a prior exposure, in one line.
+CH2_EXPOSURE = (
+    "Chen's processing pass of October (CH2, #136) read every trial's trialTypeMat rows from each"
+    " raw session file, looked up each silenced trial's outcome row in memory to take its"
+    " instructed side, and wrote that side, with the outcome and the actual lick side as locked,"
+    " into the processed files, writing or tallying no silenced outcome, and it does not run at"
+    " score."
 )
 #: D-392 item 2: the two flaws in v1's frozen text, which v2 keeps, since D-397 limits v2's diff
 #: to its own items.
@@ -437,6 +447,46 @@ def _described() -> list[str]:
     return ["## Described lines (D-392 item 4d)", "", para(SHAM_REMOVED), ""]
 
 
+def layout_line(layout: dict[str, Any] | None) -> str:
+    """D-398 item 1: how trialTypeMat is stored in the Chen files the stage decoded."""
+    if not layout:
+        return "How trialTypeMat is stored in Chen's raw files was not recorded."
+    s = layout["summary"]
+    kinds = ", ".join(f"{k} in {v}" for k, v in sorted(s["layout"].items()))
+    text = (
+        f"How trialTypeMat is stored, read from the layout metadata of the {s['sessions']} Chen"
+        f" sessions the stage decoded (D-398 item 1): {kinds}."
+    )
+    if s.get("trials_per_chunk"):
+        lo, hi = s["trials_per_chunk"]
+        comp = ", ".join(
+            f"{'none' if k == 'None' else k} in {v}" for k, v in sorted(s["compression"].items())
+        )
+        text += (
+            f" A chunk holds {lo} to {hi} trials, in {s['chunk_holds_every_trial']} sessions every"
+            f" trial of the session, and the compression is {comp}."
+        )
+    return text + (
+        " In each layout the library may read raw bytes beside the declared columns into its own"
+        " buffer, and none of them is decoded (D-397, D-398 item 1)."
+    )
+
+
+def _exposure(layout: dict[str, Any] | None) -> list[str]:
+    return [
+        "## Exposure (D-398)",
+        "",
+        para(
+            "The exposure before this stage is set out in the protocol's section on what was read"
+            " and in its quote of section 3 of the reserve's record."
+        ),
+        "",
+        item(1, CH2_EXPOSURE),
+        item(2, layout_line(layout)),
+        "",
+    ]
+
+
 def _units(rec: dict[str, Any]) -> list[str]:
     lines = [
         "The units check, from open control outcomes, the control share with its t interval over"
@@ -511,7 +561,12 @@ def _frozen(notes: list[dict[str, Any]]) -> list[str]:
     ]
 
 
-def render(rec: dict[str, Any], twins: dict[str, Any], notes: list[dict[str, Any]]) -> str:
+def render(
+    rec: dict[str, Any],
+    twins: dict[str, Any],
+    notes: list[dict[str, Any]],
+    layout: dict[str, Any] | None = None,
+) -> str:
     rd = rec["readings"]
     parts = [
         _head(rec, notes),
@@ -522,6 +577,7 @@ def render(rec: dict[str, Any], twins: dict[str, Any], notes: list[dict[str, Any
         _described(),
         _units(rec),
         _differences(rd),
+        _exposure(layout),
         _frozen(notes),
     ]
     return "\n".join(line for part in parts for line in part) + "\n"
@@ -531,11 +587,12 @@ def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[0] == "note":
         print(json.dumps(note(Path(argv[1]), argv[2]), indent=1))
         return 0
-    if len(argv) == 4 and argv[0] == "render":
+    if len(argv) in (4, 5) and argv[0] == "render":
         rec = load(Path(argv[1]))
         notes_path = Path(argv[2])
         notes = load(notes_path) if notes_path.exists() else []
-        Path(argv[3]).write_text(render(rec, load(TWINS), notes), encoding="utf-8")
+        layout = load(Path(argv[4])) if len(argv) == 5 else None
+        Path(argv[3]).write_text(render(rec, load(TWINS), notes, layout), encoding="utf-8")
         return 0
     print(__doc__)
     return 1
