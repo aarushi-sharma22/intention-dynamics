@@ -1,0 +1,138 @@
+"""Each run names its datasets, and a run fails on any dataset its ruling did not name (D-389
+item 1). Every script that reads data over more than one dataset refuses an empty list and Li
+2016 where its ruling did not name it, before any file is opened. No data file is read."""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts" / "bio"
+sys.path.insert(0, str(SCRIPTS))
+import named_datasets as nd  # noqa: E402
+
+
+def load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_check_refuses_none_twice_and_outside() -> None:
+    assert nd.check(["a"], ("a", "b"), "D-0") == ("a",)
+    with pytest.raises(nd.UnnamedDatasetError, match="name the datasets"):
+        nd.check([], ("a", "b"), "D-0")
+    with pytest.raises(nd.UnnamedDatasetError, match="twice"):
+        nd.check(["a", "a"], ("a", "b"), "D-0")
+    with pytest.raises(nd.UnnamedDatasetError, match="c not named by D-0"):
+        nd.check(["a", "c"], ("a", "b"), "D-0")
+
+
+def test_check_all_refuses_a_list_that_leaves_one_out() -> None:
+    assert nd.check_all(["b", "a"], ("a", "b"), "D-0") == ("b", "a")
+    with pytest.raises(nd.UnnamedDatasetError, match="Missing: b"):
+        nd.check_all(["a"], ("a", "b"), "D-0")
+    with pytest.raises(nd.UnnamedDatasetError, match="c not named"):
+        nd.check_all(["a", "b", "c"], ("a", "b"), "D-0")
+
+
+def test_the_own_choice_run_refuses_li_and_an_empty_list() -> None:
+    oc = load("own_choice")
+    assert "li2016" not in oc.NAMED
+    with pytest.raises(nd.UnnamedDatasetError):
+        oc.run(Path("/no/such/root"), ("li2016",))
+    with pytest.raises(nd.UnnamedDatasetError):
+        oc.main(["mouse", "/no/such/out", "/no/such/root"])
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "noise_colour_d248",
+        "noise_colour_d249",
+        "comparator_d250",
+        "crossing_switch_d251",
+        "production_fit_d256",
+        "production_fit_gap_d256",
+        "noise_curvature_exploratory",
+        "mouse_post_go",
+    ],
+)
+def test_each_older_run_names_its_datasets(name: str) -> None:
+    module = load(name)
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main([])
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main(["li2016"])
+
+
+def test_the_dark_holding_run_names_each_dataset_with_its_root() -> None:
+    module = load("fly_prediction_dark_holding")
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main(["prog"])
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main(["prog", "kim2016=/no/such/root"])
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main(["prog", "/no/such/root"])
+
+
+def test_the_page_refresh_and_the_list_builder_name_theirs() -> None:
+    page = load("build_progress_page")
+    with pytest.raises(nd.UnnamedDatasetError):
+        page.refresh_recordings([])
+    with pytest.raises(nd.UnnamedDatasetError):
+        page.refresh_recordings(["kim2017"])
+    with pytest.raises(SystemExit):
+        load("build_heldout_list").main([])
+
+
+@pytest.mark.parametrize(
+    ("name", "outside"),
+    [
+        ("build_nuisance_table", "li2016"),
+        ("pull_g_d261", "li2016"),
+        ("reset_points_d258", "li2016"),
+        ("reset_points_share_d258", "li2016"),
+        ("run_inagaki_fit", "chen2021"),
+        ("build_cross_dataset", "chen2021"),
+    ],
+)
+def test_each_run_that_reads_all_its_datasets_names_them(name: str, outside: str) -> None:
+    module = load(name)
+    named = (
+        module.rp.NAMED
+        if name == "reset_points_share_d258"
+        else getattr(module, "NAMED", tuple(getattr(module, "MODULES", ())))
+    )
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main([])
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main([*named, outside])
+    with pytest.raises(nd.UnnamedDatasetError):
+        module.main(list(named[:-1]))
+
+
+def test_the_drive_runs_name_their_datasets() -> None:
+    drive = load("mouse_drive")
+    for argv in (
+        ["numbers", "out", "root"],
+        ["numbers", "out", "root", "li2016"],
+        ["numbers", "out", "root", "map2024"],
+        ["numbers", "out", "root", "map2024", "inagaki2019", "chen2021"],
+    ):
+        with pytest.raises(nd.UnnamedDatasetError):
+            drive.main(argv)
+    twins = load("mouse_drive_twins")
+    for argv in (
+        ["run", "out", "root"],
+        ["run", "out", "root", "li2016"],
+        ["run", "out", "root", "map2024", "finkelstein2021"],
+    ):
+        with pytest.raises(nd.UnnamedDatasetError):
+            twins.main(argv)

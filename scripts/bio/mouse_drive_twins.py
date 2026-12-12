@@ -5,16 +5,25 @@ counts, D-325), are given planted twins: each session's control trials and silen
 drawn as binomial counts at a control rate with session spread and a silenced rate set by a
 planted drive share. The recipe of ``mouse_drive.py`` then reads each twin, and the check reports
 how often the interval excludes zero at each planted value, how often it covers the planted value,
-its width, and for the early against late ordering how often a planted gap is found and how often a
-null gap is called. No outcome is read: the MAP counts come from
-``reports/bio/prediction_split/unseen_trials.json`` and the Inagaki counts from the open label
-fields of the sessions D-131 did not read.
+its width, and for each difference between cells how often a planted gap is found and how often a
+null gap is called, under the percentile interval and the t interval (D-389 item 4). Spread arms
+give each mouse its own drive share around the planted value, at the spread between mice the read
+cells give (D-389 item 2). The rival arm plants 000363's early two sided cell at each of its two
+rival predictions and counts which the registered interval covers (D-389 item 3b). SC043's light
+trials form a described sham cell (D-389 item 8). For each cell, the mice it shares with a read
+drive cell and with the own-choice read are counted from the kept records (D-389 item 3e). No
+outcome is read: the MAP counts come from ``reports/bio/prediction_split/unseen_trials.json``, the
+Inagaki and Chen counts from the open label fields.
 
-    uv run python scripts/bio/mouse_drive_twins.py run [OUT] [PROCESSED_ROOT]
+    uv run python scripts/bio/mouse_drive_twins.py run OUT PROCESSED_ROOT DATASET [DATASET ...]
+
+Each run names its datasets from those D-385 and D-388 item 3 named, map2024, inagaki2019 and
+chen2021, and refuses any other (D-389 item 1).
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import sys
 import time
@@ -26,24 +35,46 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_hold_drive as hd
 import mouse_drive as md
+import named_datasets as nd
 
 from intention.bio.data import format as fmt
 from intention.bio.data import lock
-from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
+from intention.bio.data.registry import REPO_ROOT
 
 UNSEEN = REPO_ROOT / "reports" / "bio" / "prediction_split" / "unseen_trials.json"
 #: 000363's mice that are not VGAT-ChR2-EYFP, by the Cell paper's Table 1 as the data card and
 #: `reports/bio/map2024_nuisance_late.md` give it. They leave the drive cells (instrument review
-#: I11). SC043's light trials are not used as a sham control here: D-329 keeps its marked trials.
+#: I11). SC043, with no opsin, forms a described sham cell instead, opened only at "score"
+#: (D-389 item 8).
 NOT_VGAT = {
-    "479121": "SC043, no opsin",
     "479149": "SC045, GtACR1",
     "441666": "SC013, Sst-Cre x Ai32",
 }
+SHAM = {"479121": "SC043, no opsin"}
+NAMED = ("map2024", "inagaki2019", "chen2021")
+RULING = "D-385 and D-388 item 3"
+OWN_CHOICE = tuple(
+    REPO_ROOT / "reports" / "bio" / "own_choice" / run / "mouse_numbers.json.gz"
+    for run in ("run1", "run2")
+)
 OUT = REPO_ROOT / "reports" / "bio" / "mouse_drive" / "twins"
 TWINS = 1000
 PLANTED = (0.0, 0.1, 0.2, 0.3)
-GAPS = (0.0, 0.15, 0.3)
+#: The differences: the first cell planted at LATE_AT plus a gap, the second at LATE_AT. The
+#: rivals' gap is 0.55, rival A's 0.85 less the late cell's 0.30 (D-389 items 3 and 4).
+LATE_AT = 0.3
+GAPS = (0.0, 0.15, 0.3, 0.55)
+RIVAL_GAP = 0.55
+PAIRS = (
+    ("map_early_both_less_map_late_both", "map_early_both", "map_late_both"),
+    ("chen_early_standard_both_less_map_late_both", "chen_early_standard_both", "map_late_both"),
+    ("inagaki_early_0.3_less_map_late_both", "inagaki_early_0.3", "map_late_both"),
+)
+#: The rival predictions for 000363's early two sided cell (D-389 item 3b).
+RIVALS = {"A": 0.85, "B": 0.30}
+#: Planted values for the spread arms, at the weighted spread and at the unweighted stress spread.
+SPREAD_AT = (0.0, 0.2, 0.3)
+STRESS_AT = (0.0, 0.3)
 #: Control correct share among responded trials and the responded share, from the read data
 #: (``mouse_drive.py``: MAP late fit-half undisturbed 0.820 and 661 of 894 silenced trials
 #: responded, Inagaki 0.788 and 483 of 503).
@@ -92,11 +123,12 @@ def map_cells() -> dict[str, list[dict[str, Any]]]:
             continue
         if r["mouse"] in NOT_VGAT:
             continue
+        prefix = "sham_SC043" if r["mouse"] in SHAM else "map"
         for site in ("alm_both", "alm_left", "alm_right"):
             n = int(r["score_silenced"][site])
             if n == 0:
                 continue
-            cells.setdefault(f"map_{protocol}_{site[4:]}", []).append(
+            cells.setdefault(f"{prefix}_{protocol}_{site[4:]}", []).append(
                 {
                     "session": r["session"],
                     "mouse": r["mouse"],
@@ -194,15 +226,23 @@ def describe(cells: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
 # --- the twins ----------------------------------------------------------------------------------
 
 
-def twin(rows: list[dict[str, Any]], planted: float, rng: np.random.Generator) -> np.ndarray:
+def twin(
+    rows: list[dict[str, Any]], planted: float, rng: np.random.Generator, between: float = 0.0
+) -> np.ndarray:
     """Per session, the eight counts a twin yields: for each instructed side, control responded
     and correct, silenced responded and correct. The session's trials split evenly between the
-    sides, and the planted drive share is the same on both."""
+    sides, and the drive share is the same on both. With ``between`` above 0 each mouse draws its
+    own drive share once, the planted value plus ``between`` times a standard normal, and keeps it
+    in all its sessions (D-389 item 2). The silenced share is held between 0 and 1."""
     shape = SHAPE[rows[0]["dataset"]]
+    own: dict[str, float] = {}
+    if between > 0:
+        mice = sorted({r["mouse"] for r in rows})
+        own = dict(zip(mice, planted + between * rng.standard_normal(len(mice)), strict=True))
     out = np.zeros((len(rows), 8), dtype=np.int64)
     for i, r in enumerate(rows):
         c = float(np.clip(rng.normal(shape["control"], shape["spread"]), 0.55, 0.98))
-        s = c - planted * (c - md.CHANCE)
+        s = float(np.clip(c - own.get(r["mouse"], planted) * (c - md.CHANCE), 0.0, 1.0))
         for k in range(2):
             rc = int(rng.binomial(r["control"] // 2, shape["responded"]))
             rs = int(rng.binomial(r["silenced"] // 2, shape["responded"]))
@@ -251,8 +291,9 @@ def resampled(counts: np.ndarray, mice: np.ndarray | None, rng: np.random.Genera
 
 
 def read(counts: np.ndarray, mice: np.ndarray, rng: np.random.Generator) -> dict[str, Any]:
-    """The twin read: the point, the interval over mice (primary, D-388) and over sessions, and
-    the share of draws dropped at chance (statistics review S22)."""
+    """The twin read: the point, the interval over mice, as the percentile interval and as the
+    registered t interval (D-389 item 2), and over sessions, and the share of draws dropped at
+    chance (statistics review S22)."""
     point = drive_of(counts)
     out: dict[str, Any] = {"point": point}
     for key, m in (("over_sessions", None), ("over_mice", mice)):
@@ -266,11 +307,13 @@ def read(counts: np.ndarray, mice: np.ndarray, rng: np.random.Generator) -> dict
 
 
 def t_interval(point: float, draws: np.ndarray, clusters: int) -> list[float]:
-    """The own-choice share's interval over mice, offered beside for the drive share: the point
-    plus or minus Student's t on mice less one degrees of freedom times the resampled spread, times
-    the root of mice over mice less one (`own_choice._t_interval`)."""
+    """The registered interval over mice (D-389 item 2): the point plus or minus Student's t on
+    mice less one degrees of freedom times the resampled spread, times the root of mice over mice
+    less one (`own_choice._t_interval`). Not a number with one mouse."""
     from scipy import stats  # noqa: PLC0415
 
+    if clusters < 2:
+        return [float("nan"), float("nan")]
     half = (
         float(stats.t.ppf(0.975, clusters - 1))
         * float(np.std(draws, ddof=1))
@@ -280,18 +323,28 @@ def t_interval(point: float, draws: np.ndarray, clusters: int) -> list[float]:
 
 
 def excludes_zero(iv: list[float]) -> bool:
-    return iv[0] > 0 or iv[1] < 0
+    return bool(iv[0] > 0 or iv[1] < 0)
 
 
 def covers(iv: list[float], value: float) -> bool:
-    return iv[0] <= value <= iv[1]
+    return bool(iv[0] <= value <= iv[1])
 
 
-def arm(name: str, rows: list[dict[str, Any]], planted: float) -> dict[str, Any]:
-    rng = np.random.default_rng(hd.seed("mouse_drive_twins", name, planted))
+def arm(
+    name: str,
+    rows: list[dict[str, Any]],
+    planted: float,
+    between: float = 0.0,
+    rivals: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """One cell's 1,000 twins at one planted drive share, with no spread between mice or with
+    ``between``. With ``rivals``, how often the registered interval covers each rival's value,
+    both, or neither (D-389 item 3b)."""
+    parts: tuple[object, ...] = (name, planted) if between == 0 else (name, planted, between)
+    rng = np.random.default_rng(hd.seed("mouse_drive_twins", *parts))
     mice = np.array([r["mouse"] for r in rows])
-    reads = [read(twin(rows, planted, rng), mice, rng) for _ in range(TWINS)]
-    out: dict[str, Any] = {"cell": name, "planted": planted, "twins": TWINS}
+    reads = [read(twin(rows, planted, rng, between), mice, rng) for _ in range(TWINS)]
+    out: dict[str, Any] = {"cell": name, "planted": planted, "between": between, "twins": TWINS}
     for key in ("over_sessions", "over_mice", "over_mice_t"):
         ex = sum(excludes_zero(r[key]) for r in reads)
         cov = sum(covers(r[key], planted) for r in reads)
@@ -304,43 +357,72 @@ def arm(name: str, rows: list[dict[str, Any]], planted: float) -> dict[str, Any]
             "dropped": float(np.mean([r.get(f"{key}_dropped", 0.0) for r in reads])),
         }
     out["mean_point"] = float(np.mean([r["point"] for r in reads]))
+    if rivals:
+        hits = [{k: covers(r["over_mice_t"], v) for k, v in rivals.items()} for r in reads]
+        out["rivals"] = {
+            "values": rivals,
+            **{f"covers {k} only": sum(h[k] and not any(h[j] for j in h if j != k) for h in hits)
+               / TWINS for k in rivals},
+            "covers both": sum(all(h.values()) for h in hits) / TWINS,
+            "covers neither": sum(not any(h.values()) for h in hits) / TWINS,
+        }  # fmt: skip
     return out
 
 
 def ordering(
-    name: str, late: list[dict[str, Any]], early: list[dict[str, Any]], gap: float
+    name: str,
+    first: list[dict[str, Any]],
+    second: list[dict[str, Any]],
+    gap: float,
+    between: float = 0.0,
 ) -> dict[str, Any]:
-    """Late planted at 0.3 and early at 0.3 less ``gap``: how often the difference's interval
-    over mice excludes zero."""
-    rng = np.random.default_rng(hd.seed("mouse_drive_twins", name, gap))
-    found = 0
-    widths = []
-    mice_a = np.array([r["mouse"] for r in late])
-    mice_b = np.array([r["mouse"] for r in early])
-    for _ in range(TWINS):
-        a, b = twin(late, 0.3, rng), twin(early, 0.3 - gap, rng)
-        d = resampled(a, mice_a, rng) - resampled(b, mice_b, rng)
-        d = d[np.isfinite(d)]
-        lo, hi = np.percentile(d, [2.5, 97.5])
-        found += bool(lo > 0 or hi < 0)
-        widths.append(float(hi - lo))
-    return {
-        "arm": name,
-        "gap": gap,
-        "twins": TWINS,
-        "found": found / TWINS,
-        "found_interval": wilson(found, TWINS),
-        "width": float(np.mean(widths)),
+    """The first cell less the second, the second planted at LATE_AT and the first at LATE_AT plus
+    ``gap``, each resampled over its own mice: how often the difference's interval excludes zero
+    and covers the planted gap, under the percentile interval and the t interval of D-389 item 4
+    (``mouse_drive.difference_t``)."""
+    parts: tuple[object, ...] = (name, gap) if between == 0 else (name, gap, between)
+    rng = np.random.default_rng(hd.seed("mouse_drive_twins", "ordering", *parts))
+    mice_a = np.array([r["mouse"] for r in first])
+    mice_b = np.array([r["mouse"] for r in second])
+    n_a, n_b = np.unique(mice_a).size, np.unique(mice_b).size
+    tally: dict[str, dict[str, Any]] = {
+        k: {"found": 0, "covers": 0, "widths": []} for k in ("percentile", "t")
     }
+    for _ in range(TWINS):
+        a = twin(first, LATE_AT + gap, rng, between)
+        b = twin(second, LATE_AT, rng, between)
+        da, db = resampled(a, mice_a, rng), resampled(b, mice_b, rng)
+        ok = np.isfinite(da) & np.isfinite(db)
+        centre = drive_of(a) - drive_of(b)
+        lo, hi = np.percentile(da[ok] - db[ok], [2.5, 97.5])
+        for key, iv in (
+            ("percentile", [float(lo), float(hi)]),
+            ("t", md.difference_t(centre, da[ok], db[ok], n_a, n_b)),
+        ):
+            tally[key]["found"] += excludes_zero(iv)
+            tally[key]["covers"] += covers(iv, gap)
+            tally[key]["widths"].append(iv[1] - iv[0])
+    out: dict[str, Any] = {"arm": name, "gap": gap, "between": between, "twins": TWINS}
+    for key, s in tally.items():
+        out[key] = {
+            "found": s["found"] / TWINS,
+            "found_interval": wilson(s["found"], TWINS),
+            "covers": s["covers"] / TWINS,
+            "covers_interval": wilson(s["covers"], TWINS),
+            "width": float(np.mean(s["widths"])),
+        }
+    return out
 
 
 def judge(arms: list[dict[str, Any]], orders: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Each arm against the bars, on the interval over mice: at a planted 0 the share of intervals
     excluding zero has an upper end at or below 10%, at a planted value the share reaches 80% and
-    coverage reaches 85%. The ordering arms the same, the null gap and the planted gaps."""
+    coverage reaches 85%. The ordering arms the same, the null gap and the planted gaps, with
+    coverage of the planted gap beside."""
     rows = []
     for a in arms:
-        row: dict[str, Any] = {"arm": f"{a['cell']} at {a['planted']}"}
+        tag_between = f", spread {a['between']:.3f}" if a["between"] else ""
+        row: dict[str, Any] = {"arm": f"{a['cell']} at {a['planted']}{tag_between}"}
         for key, tag in (("over_mice", ""), ("over_mice_t", "t_")):
             s = a[key]
             if a["planted"] == 0:
@@ -354,86 +436,186 @@ def judge(arms: list[dict[str, Any]], orders: list[dict[str, Any]]) -> list[dict
                     f"{tag}coverage_consistent_with_95": cov95}  # fmt: skip
         rows.append(row)
     for o in orders:
-        if o["gap"] == 0:
-            ok = o["found_interval"][1] <= FALSE_ALARM_UPPER
-            rule = "false alarm upper end at or below 10%"
-        else:
-            ok = o["found"] >= POWER_BAR
-            rule = "power 80%"
-        rows.append({"arm": f"{o['arm']} gap {o['gap']}", "rule": rule, "pass": bool(ok)})
+        tag_between = f", spread {o['between']:.3f}" if o["between"] else ""
+        row = {"arm": f"{o['arm']} gap {o['gap']}{tag_between}"}
+        for key, tag in (("percentile", ""), ("t", "t_")):
+            s = o[key]
+            if o["gap"] == 0:
+                ok = s["found_interval"][1] <= FALSE_ALARM_UPPER
+                rule = "false alarm upper end at or below 10%"
+            else:
+                ok = s["found"] >= POWER_BAR
+                rule = "power 80%"
+            cov95 = bool(s["covers_interval"][1] >= 0.95)
+            row |= {f"{tag}rule": rule, f"{tag}pass": bool(ok), f"{tag}coverage": s["covers"],
+                    f"{tag}coverage_consistent_with_95": cov95}  # fmt: skip
+        rows.append(row)
     return rows
 
 
-def run(root: Path) -> dict[str, Any]:
+def differences_pass(orders: list[dict[str, Any]]) -> dict[str, Any]:
+    """Whether each difference passes on the t interval (D-389 item 4): its null gap's false alarm
+    upper end at or below 10% and its power at the rivals' gap at or above 80%, both with no spread
+    and with the weighted spread between mice."""
+    out: dict[str, Any] = {}
+    for name in sorted({o["arm"] for o in orders}):
+        for between in sorted({o["between"] for o in orders if o["arm"] == name}):
+            mine = {
+                o["gap"]: o["t"] for o in orders if o["arm"] == name and o["between"] == between
+            }
+            null_ok = mine[0.0]["found_interval"][1] <= FALSE_ALARM_UPPER
+            power_ok = mine[RIVAL_GAP]["found"] >= POWER_BAR
+            out[f"{name}, spread {between:.3f}"] = {
+                "null_pass": bool(null_ok),
+                "power_at_rival_gap_pass": bool(power_ok),
+                "pass": bool(null_ok and power_ok),
+            }
+    return out
+
+
+# --- the mice the reserve shares with what was read (D-389 item 3e) -----------------------------
+
+
+def subject(dataset: str, session: str, mouse: str) -> str:
+    """One name per mouse across records: 000363's subject number from the session name, since
+    the reserve list and the read records name its mice differently, and the mouse otherwise."""
+    if dataset == "map2024":
+        return session.split("_", maxsplit=1)[0].removeprefix("sub-")
+    return mouse
+
+
+def read_mice() -> dict[str, set[tuple[str, str]]]:
+    """The mice in a read drive cell (D-264's late score half and D-131's Inagaki score half, as
+    the drive record keeps them) and the mice with a session in the own-choice read (phases 3 and
+    4, both runs), from the kept records only."""
+    with gzip.open(md.OUT / "numbers.json.gz", "rt", encoding="utf-8") as fh:
+        kept = json.load(fh)["sessions"]
+    drive = {
+        ("map2024", subject("map2024", s["session"], s["mouse"]))
+        for rows in kept["late"].values() for s in rows
+    } | {("inagaki2019", s["mouse"]) for rows in kept["early"].values() for s in rows}  # fmt: skip
+    own: set[tuple[str, str]] = set()
+    for record in OWN_CHOICE:
+        with gzip.open(record, "rt", encoding="utf-8") as fh:
+            for s in json.load(fh)["sessions"]:
+                if s.get("states"):
+                    own.add((s["dataset"], subject(s["dataset"], s["session"], s["mouse"])))
+    return {"drive": drive, "own_choice": own}
+
+
+def overlap(cells: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    read_sets = read_mice()
+    out = {}
+    for name, rows in cells.items():
+        mine = {(r["dataset"], subject(r["dataset"], r["session"], r["mouse"])) for r in rows}
+        out[name] = {"mice": len(mine)} | {
+            f"also_in_{k}": len(mine & v) for k, v in read_sets.items()
+        }
+    return out
+
+
+def spreads() -> dict[str, Any]:
+    """The spread between mice for the twins' spread arms, from ``mouse_drive.py summary``: the
+    larger weighted estimate of the two read cells, primary, and the larger unweighted one, a
+    stress arm (D-389 item 2)."""
+    s = json.loads((md.OUT / "summary.json").read_text(encoding="utf-8"))["between_mouse_spread"]
+    return {
+        "weighted": max(v["spread_weighted"] for v in s.values()),
+        "unweighted": max(v["spread_unweighted"] for v in s.values()),
+        "by_cell": s,
+    }
+
+
+def run(root: Path, names: tuple[str, ...]) -> dict[str, Any]:
     clock = time.time()
-    cells = {**map_cells(), **inagaki_cells(root), **chen_cells(root)}
-    arms = [arm(name, rows, p) for name, rows in cells.items() for p in PLANTED]
+    cells: dict[str, list[dict[str, Any]]] = {}
+    if "map2024" in names:
+        cells |= map_cells()
+    if "inagaki2019" in names:
+        cells |= inagaki_cells(root)
+    if "chen2021" in names:
+        cells |= chen_cells(root)
+    test = {k: v for k, v in cells.items() if not k.startswith("sham_")}
+    sham = {k: v for k, v in cells.items() if k.startswith("sham_")}
+    spread = spreads()
+    arms = [arm(name, rows, p) for name, rows in test.items() for p in PLANTED]
+    for between, at in ((spread["weighted"], SPREAD_AT), (spread["unweighted"], STRESS_AT)):
+        arms += [arm(name, rows, p, between) for name, rows in test.items() for p in at]
+    rival_arms = [
+        arm("map_early_both", test["map_early_both"], v, spread["weighted"], RIVALS)
+        for v in RIVALS.values()
+        if "map_early_both" in test
+    ]
+    sham_arms = [arm(name, rows, 0.0) for name, rows in sham.items()]
     orders = [
-        ordering(
-            "map_late_both_less_map_early_both", cells["map_late_both"], cells["map_early_both"], g
-        )
-        for g in GAPS
-    ]
-    orders += [
-        ordering(
-            "map_late_both_less_inagaki_0.3", cells["map_late_both"], cells["inagaki_early_0.3"], g
-        )
-        for g in GAPS
-    ]
-    orders += [
-        ordering(
-            "map_late_both_less_chen_early_standard_both",
-            cells["map_late_both"],
-            cells["chen_early_standard_both"],
-            g,
-        )
+        ordering(pair, test[a], test[b], g, between)
+        for pair, a, b in PAIRS
+        if a in test and b in test
+        for between in (0.0, spread["weighted"])
         for g in GAPS
     ]
     return {
         "cells": describe(cells),
+        "overlap": overlap(cells),
         "sessions": cells,
+        "spread": spread,
         "arms": arms,
+        "rivals": rival_arms,
+        "sham": sham_arms,
         "ordering": orders,
-        "judge": judge(arms, orders),
+        "judge": judge(arms + rival_arms, orders),
+        "differences_pass": differences_pass(orders),
         "shape": SHAPE,
         "twins": TWINS,
+        "datasets": list(names),
         "seconds": round(time.time() - clock, 1),
     }
 
 
 def print_summary(res: dict[str, Any]) -> None:
     for name, c in res["cells"].items():
+        o = res["overlap"][name]
         print(
             f"{name}: {c['sessions']} sessions, {c['mice']} mice,"
-            f" {c['silenced']} silenced, {c['control']} control"
+            f" {c['silenced']} silenced, {c['control']} control,"
+            f" mice also in a read drive cell {o['also_in_drive']},"
+            f" in the own-choice read {o['also_in_own_choice']}"
         )
-    for a in res["arms"]:
-        s, m = a["over_sessions"], a["over_mice"]
+    print(f"spread between mice: weighted {res['spread']['weighted']:.3f},"
+          f" unweighted {res['spread']['unweighted']:.3f}")  # fmt: skip
+    for a in res["arms"] + res["rivals"] + res["sham"]:
+        s, m, t = a["over_sessions"], a["over_mice"], a["over_mice_t"]
         print(
-            f"{a['cell']} planted {a['planted']}: mean {a['mean_point']:.3f},"
-            f" over sessions excludes 0 {s['excludes_zero']:.3f} covers {s['covers']:.3f}"
-            f" width {s['width']:.3f}, over mice excludes 0 {m['excludes_zero']:.3f}"
-            f" covers {m['covers']:.3f} width {m['width']:.3f}"
+            f"{a['cell']} planted {a['planted']} spread {a['between']:.3f}:"
+            f" mean {a['mean_point']:.3f}, over sessions excl 0 {s['excludes_zero']:.3f}"
+            f" cov {s['covers']:.3f}, over mice excl 0 {m['excludes_zero']:.3f}"
+            f" cov {m['covers']:.3f}, t excl 0 {t['excludes_zero']:.3f} cov {t['covers']:.3f}"
+            f" width {t['width']:.3f}"
         )
+        if "rivals" in a:
+            print(f"    rivals: {a['rivals']}")
     for o in res["ordering"]:
-        print(f"{o['arm']} gap {o['gap']}: found {o['found']:.3f} width {o['width']:.3f}")
-    for j in res["judge"]:
-        extra = f", coverage {j['coverage']:.3f}" if "coverage" in j else ""
-        if "t_pass" in j:
-            extra += (
-                f"; t interval {'pass' if j['t_pass'] else 'fail'}, coverage {j['t_coverage']:.3f}"
-            )
-        print(f"{'pass' if j['pass'] else 'fail'}  {j['arm']}  ({j['rule']}{extra})")
+        p, t = o["percentile"], o["t"]
+        print(
+            f"{o['arm']} gap {o['gap']} spread {o['between']:.3f}: percentile found"
+            f" {p['found']:.3f} (upper {p['found_interval'][1]:.3f}) cov {p['covers']:.3f},"
+            f" t found {t['found']:.3f} (upper {t['found_interval'][1]:.3f})"
+            f" cov {t['covers']:.3f} width {t['width']:.3f}"
+        )
+    for k, v in res["differences_pass"].items():
+        print(f"difference {k}: {v}")
+    fails = [j["arm"] for j in res["judge"] if not j.get("t_pass", True)]
+    print(f"t interval fails: {fails}")
     print(f"{res['seconds']} s")
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] != "run":
+    if not argv or argv[0] != "run" or len(argv) < 3:
         print(__doc__)
         return 1
-    out = Path(argv[1]) if len(argv) > 1 else OUT
-    root = Path(argv[2]) if len(argv) > 2 else PROCESSED_ROOT
-    res = run(root)
+    names = nd.check(argv[3:], NAMED, RULING)
+    out, root = Path(argv[1]), Path(argv[2])
+    res = run(root, names)
     hd.write(out / "numbers.json.gz", res)
     out.mkdir(parents=True, exist_ok=True)
     summary = {k: v for k, v in res.items() if k != "sessions"}

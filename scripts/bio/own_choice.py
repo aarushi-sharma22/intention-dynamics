@@ -14,7 +14,7 @@ stretch. At frames where the bar sits more than 45° from that goal, each state'
 between the bar-matching and the goal-matching phase, with the state's bar offset fitted on the
 agreeing frames of separate stretches. The bar-jump moments are kept apart (D-388, 8).
 
-    uv run python scripts/bio/own_choice.py mouse [OUT] [PROCESSED_ROOT] [DATASET ...]
+    uv run python scripts/bio/own_choice.py mouse OUT PROCESSED_ROOT DATASET [DATASET ...]
     uv run python scripts/bio/own_choice.py fly [OUT] [FLY_ROOT]
     uv run python scripts/bio/own_choice.py fly-built [OUT] [FLY_ROOT]
     uv run python scripts/bio/own_choice.py slim FULL_RECORD SLIM_RECORD
@@ -33,14 +33,17 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_hold_drive as hd
 import mouse_hold as mh
+import named_datasets as nd
 import scout_mussellspires2024_step4 as s4
 
 from intention.bio.data import format as fmt
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
 
 OUT = REPO_ROOT / "reports" / "bio" / "own_choice"
-#: Li 2016 is out: D-388 item 9 lists no Li state for phase 3.
-DATASETS = ("inagaki2019", "chen2021", "map2024", "finkelstein2021")
+#: The mouse datasets D-388 item 9 named for the own-choice share. A run names its own and fails
+#: on any other (D-389 item 1). Li 2016 is not named.
+NAMED = ("inagaki2019", "chen2021", "map2024", "finkelstein2021")
+RULING = "D-388 item 9"
 READ_S = (-0.4, 0.0)  # the end of the wait, relative to the go cue
 EARLY_READ_S = (-0.8, -0.4)  # the movement check window
 BIN_S = 0.2
@@ -176,7 +179,8 @@ def task_group(session: fmt.Session, dropped: dict[str, Any]) -> str:
 
 def state_units(session: fmt.Session) -> dict[str, np.ndarray]:
     """The states a session offers: its units grouped by hemisphere, or the session's one area
-    (Finkelstein), or ALM of unknown hemisphere (Inagaki)."""
+    (Finkelstein), or Inagaki's ALM, whose units table says unknown. The published paper puts
+    those recordings in left ALM (D-389), and the state keeps the name the table gives."""
     hem = np.asarray(session.units["hemisphere"])
     if session.sidecar.dataset == "finkelstein2021":
         return {mh.area_of(session): np.ones(hem.size, dtype=bool)}
@@ -643,6 +647,7 @@ def course_pool(present: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def run(root: Path, datasets: tuple[str, ...]) -> dict[str, Any]:
+    datasets = nd.check(datasets, NAMED, RULING)
     clock = time.time()
     records = []
     for ds in datasets:
@@ -1112,7 +1117,7 @@ def main(argv: list[str]) -> int:
         return 1
     out = Path(argv[1]) if len(argv) > 1 else OUT
     root = Path(argv[2]) if len(argv) > 2 else PROCESSED_ROOT
-    datasets = tuple(argv[3:]) or DATASETS
+    datasets = nd.check(tuple(argv[3:]), NAMED, RULING)
     res = run(root, datasets)
     hd.write(out / "mouse_numbers.json.gz", res)
     out.mkdir(parents=True, exist_ok=True)

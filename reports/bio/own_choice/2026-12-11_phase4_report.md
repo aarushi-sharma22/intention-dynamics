@@ -370,6 +370,12 @@ were known (I13, S12). The calls at 0.6 and 0.4 and at 0.2 are beside them for t
 7. Whether a registered own-choice test should exist, and if so its rule against the mean rate and
    whether it may use M5's declared subset.
 
+Under D-389, on 12 December, items 1 to 6 above are settled: Li's read is marked and its number
+stays in this disclosure, the t interval is registered, the predictions are fixed with two rivals
+for 000363's early cell, the water columns wait, an undecided positive control counts as not
+passed so the recipe makes no claim in the fly, and SC043 is a described sham. Item 7 is open. The
+round's report is `reports/bio/hold_drive_law/2026-12-12_d389_report.md`.
+
 ## 15. Where the numbers come from
 
 The recipe and its phase 4 changes: `prereg/bio_goal_test_v2.md`, with the threat table. The three

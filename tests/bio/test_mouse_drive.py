@@ -119,6 +119,49 @@ def test_t_interval_is_centred_on_the_point_and_wider_with_few_mice() -> None:
     assert md.t_interval(sessions[:1], 7) is None
 
 
+def test_difference_has_a_t_interval_centred_on_its_point_and_narrower_with_more_mice() -> None:
+    rng = np.random.default_rng(11)
+    xs, ys = rng.normal(0.5, 0.1, 1000), rng.normal(0.2, 0.05, 1000)
+    lo, hi = md.difference_t(0.3, xs, ys, 4, 4)
+    assert (lo + hi) / 2 == pytest.approx(0.3)
+    wide = hi - lo
+    lo, hi = md.difference_t(0.3, xs, ys, 30, 30)
+    assert hi - lo < wide
+    # the spread of draws, scaled up, and t above the normal quantile
+    assert hi - lo > 2 * 1.96 * np.sqrt(np.var(xs, ddof=1) + np.var(ys, ddof=1))
+    a = [session(f"a{i}", f"m{i % 4}", (80, 20), (60 + i, 40 - i)) for i in range(12)]
+    b = [session(f"b{i}", f"n{i % 5}", (80, 20), (70 + i % 3, 30 - i % 3)) for i in range(15)]
+    got = md.difference(a, b, 5)
+    assert got["mice"] == [4, 5]
+    assert sum(got["interval_t"]) / 2 == pytest.approx(got["point"])
+
+
+def test_spread_between_mice_is_zero_for_alike_mice_and_found_for_unlike_ones() -> None:
+    alike = [session(f"s{i}", f"m{i % 6}", (8000, 2000), (6500, 3500)) for i in range(12)]
+    got = md.between_mouse_spread(alike, 1)
+    assert got["mice"] == 6 and got["left_out"] == []
+    assert got["spread_weighted"] == pytest.approx(0.0, abs=0.02)
+    assert got["spread_unweighted"] == pytest.approx(0.0, abs=0.02)
+    # each mouse its own drive share, 0 to 1 in steps of 0.2, with counts large enough that the
+    # sampling variance is small: the spread found is near the planted shares' own spread
+    unlike = [
+        session(f"u{k}", f"m{k}", (8000, 2000), (8000 - 3000 * k // 5, 2000 + 3000 * k // 5))
+        for k in range(6)
+    ]
+    got = md.between_mouse_spread(unlike, 1)
+    planted = np.std([k / 5 for k in range(6)], ddof=1)
+    assert got["spread_weighted"] == pytest.approx(planted, rel=0.1)
+    assert got["spread_unweighted"] == pytest.approx(planted, rel=0.1)
+    # a mouse with no responded silenced trial on one side has no share and is left out
+    lone = {
+        "session": "z",
+        "mouse": "mz",
+        "control": {"left": counts(80, 20), "right": counts(80, 20)},
+        "silenced": {"left": counts(0, 0), "right": counts(5, 5)},
+    }
+    assert md.between_mouse_spread([*alike, lone], 1)["left_out"] == ["mz"]
+
+
 def test_a_declared_list_of_another_size_is_refused_before_any_read(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -254,6 +254,36 @@ Drive share (`prereg/bio_mouse_drive.md`). The reserve's 000363 cells take VGAT-
 (I11). Dropped resamples are counted (S22). The early less late difference resamples mice. Chen's
 silenced trials join the registered test (D-388 item 3).
 
+## After D-389
+
+Her ruling of 11 December 2026 on the phase 4 stop (D-389) settles the items below. No reserve
+outcome has been read, so none of them moves a rule after a reserve result.
+
+The positive control (S23). An undecided positive control counts as not passed, and the recipe
+then makes no claim in that system. In the fly, FC2 is undecided, so the recipe makes no claim in
+the fly, and the report gives that as a finding. The fly's own-choice share on undisturbed moments
+is closed as not testable, and the bar jumps of D-381 stand as the fly's evidence. In the mouse,
+ALM is high in 10 of the 15 rows with a share and low in none, so the mouse's positive control is
+passed. Read dataset by dataset, which the ruling does not say, Finkelstein's ALM is undecided on
+both sides, and the recipe would make no claim on Finkelstein's states, vS1 among them. That
+reading is mine and waits on her.
+
+Li 2016 (B23). Its undisturbed trials are marked as read once for the own-choice share. The number
+stays in the disclosure and enters no results table and no figure. Li's silenced trials stay
+closed. No script keeps a default list of datasets: each run names its own, and a test fails on any
+dataset its ruling did not name.
+
+Inagaki's hemisphere (I6). The published paper puts the recordings in left ALM, and the data card
+now says so. The state keeps the name the units table gives, ALM, and is read as left ALM.
+
+000363's water columns (B6). Not read now. The two sentences the ruling asks for are in the D-389
+report (`reports/bio/hold_drive_law/2026-12-12_d389_report.md`).
+
+The drive share (`prereg/bio_mouse_drive.md`). The t interval over mice is the registered
+interval, each difference has its own t interval and twins, and SC043's light trials form a
+described sham cell inside the registered drive test, opened only at "score". The ruling's text
+was received cut off inside its item on SC043.
+
 ## The threat table
 
 The three phase 2 reviews, `reports/bio/own_choice/threat_audit/behaviour_and_task.md` (B1 to B23),
@@ -269,7 +299,7 @@ recipe can remove it, "open" means nothing was done and the row stands against t
 | B3 | error weighting favours the worst sessions | partly: error-weighted share beside, sessions under 60% correct out, no leave-one-out |
 | B4 | the performing flag not in the trial rule | fixed: applied to both groups. Session thirds not run |
 | B5 | Inagaki random-delay errors have longer delays | fixed: fixed-delay sessions primary, random-delay apart. Ramp twin not run |
-| B6 | 000363 auto and free water trials | open: the columns are not in the processed files, and reading them is a new stream read that needs a ruling |
+| B6 | 000363 auto and free water trials | open: the columns are not in the processed files, and reading them is a new stream read. D-389: not now |
 | B7 | Chen reversed tactile is the standard mapping | fixed: four tasks apart, reversed tactile marked |
 | B8 | Finkelstein naive and trained mice, 8 bad-behaviour files | open |
 | B9 | fly goal from the frames it is read on, goal changes | fixed: local goal and the return rule |
@@ -292,7 +322,7 @@ recipe can remove it, "open" means nothing was done and the row stands against t
 | I3 | span rule and late-session errors | open |
 | I4 | a global rate shift on errors reads as one-sided own choice | partly: the mean of the two sides cancels a shift common to both sides. Twin not run |
 | I5 | Chen and 000363 hemispheres share trials | open: no paired difference |
-| I6 | Inagaki random delays in one axis, hemisphere unknown | partly: fixed delay primary. Hemisphere stated unknown |
+| I6 | Inagaki random delays in one axis, hemisphere unknown | partly: fixed delay primary. Hemisphere left ALM by the published paper (D-389), the files state none |
 | I7 | a thin state is called fading by instrument | partly: fading now needs the median d below 0.5 over read sessions |
 | I8 | Finkelstein plain rule, halves | partly: plain rule as the hold's, own seed tag. S2 and S5 not flagged |
 | I9 | the shuffled-label control cannot fail | fixed: a floor, and the false-call rates come from the twins |
@@ -328,6 +358,6 @@ recipe can remove it, "open" means nothing was done and the row stands against t
 | S20 | few flies and excursions | partly: counts reported, no floor |
 | S21 | readability floor selects frames | reported: readable share on and off goal |
 | S22 | drive resamples dropped at chance | fixed: counted and reported |
-| S23 | no rule for an undecided positive control | reported: the draft stops the law only when the positive control is low or fading. The report describes an undecided one without reading the law there, a choice made after phase 3 and marked so |
+| S23 | no rule for an undecided positive control | settled by D-389: an undecided positive control counts as not passed, and the recipe makes no claim in that system. FC2 is undecided, so no claim in the fly |
 | S24 | kinds twin far from thresholds | fixed: pairs at the thresholds |
 | S25 | the fly's two states read their construction | reported |

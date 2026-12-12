@@ -17,19 +17,27 @@ before any outcome is decoded. The outcomes then pass through ``score_held_out``
 scoring path, to a function that writes counts by power, instructed side and outcome and nothing
 per trial. This is a second read of trials D-131 read once, disclosed in the protocol. Control
 performance is those sessions' undisturbed trials, open under the lock. Inagaki's light was 0.2 or
-0.3 mW against 1.5 mW a spot in Li 2016 and Chen 2021, and the paper's methods could not be read,
-so its share is labelled a lower bound under rule 4 (D-388, 7a).
+0.3 mW a spot against 1.5 mW in Li 2016 and Chen 2021, and the published paper reports median
+activity at 20 to 60% of baseline at 0.1 to 0.3 mW, a partial removal by the authors' own
+description (D-389 item 5), so its share is labelled a lower bound under rule 4 (D-388, 7a).
 
 The goal-matching share is the mean over the two instructed sides of each side's correct over
 correct and incorrect, no-response and early-lick trials set aside, the no-response rate reported
-as its own line, and the interval over mice is primary (D-388, 7b and 7c).
+as its own line, and the interval over mice is primary (D-388, 7b and 7c). The registered interval
+over mice is the t interval (D-389 item 2), and each difference has its own t interval (item 4).
+
+The spread of the drive share between mice is estimated from the counts kept for the read cells,
+for the twins' spread arm, as D-389 item 2 rules. It decodes nothing and reads no data file.
 
 Not used: Chen 2021, whose silenced outcomes were never decoded (D-165 read positions only), Li
 2016, never scored and whole in the measure set (D-320), and every fit half's silenced outcomes,
 which section 5 of the lock closes. Every number here is exploratory (D-385).
 
-    uv run python scripts/bio/mouse_drive.py numbers [OUT] [PROCESSED_ROOT]
+    uv run python scripts/bio/mouse_drive.py numbers OUT PROCESSED_ROOT map2024 inagaki2019
     uv run python scripts/bio/mouse_drive.py summary [OUT]
+
+``numbers`` read the outcomes once under D-385. It takes the datasets it reads on its command
+line, refuses any D-385 did not name, and reads both or neither (D-389 item 1).
 
 ``summary`` recomputes every number from the per-session counts kept in OUT's record and opens no
 data file.
@@ -47,6 +55,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_hold_drive as hd
+import named_datasets as nd
 
 from intention.bio.data import format as fmt
 from intention.bio.data import lock
@@ -66,6 +75,13 @@ OUT = REPO_ROOT / "reports" / "bio" / "mouse_drive"
 MAP_SITES = {"both": "drive share", "left": "lower bound", "right": "lower bound"}
 #: Inagaki's powers, each its own condition (D-105), and the pool reported beside.
 POWERS = (0.2, 0.3)
+#: The datasets D-385 named for ``numbers``, which reads both (D-389 item 1).
+NAMED = ("map2024", "inagaki2019")
+RULING = "D-385"
+#: The registered interval over mice (D-389 item 2).
+REGISTERED = "over_mice_t"
+#: Binomial redraws per mouse for the sampling part of the spread between mice.
+SPREAD_REDRAWS = 400
 
 Counts = dict[str, int]
 
@@ -178,20 +194,106 @@ def difference(
     a: list[dict[str, Any]], b: list[dict[str, Any]], seed: int, by: str = "mice"
 ) -> dict[str, Any]:
     """``a`` less ``b`` in drive share, each resampled over its own mice (D-388, 7c), or over its
-    own sessions."""
+    own sessions, with the percentile interval and, over mice, the t interval of D-389 item 4."""
     rng = np.random.default_rng(seed)
-    draws = []
+    xs, ys = [], []
     for _ in range(RESAMPLES):
         x, y = point(resample(a, by, rng)), point(resample(b, by, rng))
         if x is not None and y is not None:
-            draws.append(x - y)
+            xs.append(x)
+            ys.append(y)
     pa, pb = point(a), point(b)
     out: dict[str, Any] = {"point": None if pa is None or pb is None else pa - pb, "by": by}
-    out["dropped"] = RESAMPLES - len(draws)
-    if len(draws) >= RESAMPLES * 0.9:
+    out["dropped"] = RESAMPLES - len(xs)
+    out["mice"] = [len({s["mouse"] for s in a}), len({s["mouse"] for s in b})]
+    if len(xs) >= RESAMPLES * 0.9:
+        draws = np.asarray(xs) - np.asarray(ys)
         lo, hi = np.percentile(draws, [2.5, 97.5])
         out["interval"] = [float(lo), float(hi)]
+        if by == "mice" and out["point"] is not None and min(out["mice"]) > 1:
+            out["interval_t"] = difference_t(out["point"], xs, ys, *out["mice"])
     return out
+
+
+def difference_t(centre: float, xs: Any, ys: Any, mice_a: int, mice_b: int) -> list[float]:
+    """The t interval for a difference of two cells resampled over their own mice (D-389 item 4):
+    each cell's spread of draws scaled up by the root of its mice over its mice less one, as in
+    ``t_interval``, the two variances added, and Welch's degrees of freedom."""
+    from scipy import stats  # noqa: PLC0415
+
+    va = float(np.var(xs, ddof=1)) * mice_a / (mice_a - 1)
+    vb = float(np.var(ys, ddof=1)) * mice_b / (mice_b - 1)
+    df = (va + vb) ** 2 / (va**2 / (mice_a - 1) + vb**2 / (mice_b - 1))
+    half = float(stats.t.ppf(0.975, df)) * float(np.sqrt(va + vb))
+    return [centre - half, centre + half]
+
+
+def per_mouse(sessions: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = {}
+    for s in sessions:
+        out.setdefault(s["mouse"], []).append(s)
+    return out
+
+
+def between_mouse_spread(sessions: list[dict[str, Any]], seed: int) -> dict[str, Any]:
+    """The spread of the drive share between mice (D-389 item 2), from the kept counts only.
+
+    Each mouse's own drive share, and its sampling variance from binomial redraws of its correct
+    counts at its own shares with its responded counts held. The weighted spread is DerSimonian
+    and Laird's: Cochran's Q about the mean weighted by the inverse sampling variances, less its
+    degrees of freedom, over the sum of weights less the sum of squared weights over the sum,
+    floored at 0. The unweighted spread is the variance of the mice's shares less their mean
+    sampling variance, floored at 0. A mouse whose share is not a number, or whose redraws fall to
+    chance more than a tenth of the time, is left out and named."""
+    rng = np.random.default_rng(seed)
+    shares, sampling, left_out = [], [], []
+    for mouse, rows in sorted(per_mouse(sessions).items()):
+        d = point(rows)
+        if d is None:
+            left_out.append(mouse)
+            continue
+        cells = {
+            (key, side): pooled(rows, key, (side,)) for key in ("control", "silenced")
+            for side in SIDES
+        }  # fmt: skip
+        n = {k: v["correct"] + v["incorrect"] for k, v in cells.items()}
+        p = {k: cells[k]["correct"] / n[k] for k in cells}
+        redraws = []
+        for _ in range(SPREAD_REDRAWS):
+            r = {k: rng.binomial(n[k], p[k]) / n[k] for k in cells}
+            c = (r[("control", "left")] + r[("control", "right")]) / 2
+            s = (r[("silenced", "left")] + r[("silenced", "right")]) / 2
+            if c > CHANCE:
+                redraws.append((c - s) / (c - CHANCE))
+        if len(redraws) < SPREAD_REDRAWS * 0.9:
+            left_out.append(mouse)
+            continue
+        shares.append(float(d))
+        sampling.append(float(np.var(redraws, ddof=1)))
+    y, v = np.asarray(shares), np.asarray(sampling)
+    out: dict[str, Any] = {
+        "mice": int(y.size),
+        "left_out": left_out,
+        "mouse_shares": y.tolist(),
+        "mouse_sampling_variances": v.tolist(),
+        "redraws": SPREAD_REDRAWS,
+    }
+    if y.size < 2:
+        return out
+    w = 1.0 / v
+    mean = float((w * y).sum() / w.sum())
+    q = float((w * (y - mean) ** 2).sum())
+    tau2 = max(0.0, (q - (y.size - 1)) / float(w.sum() - (w**2).sum() / w.sum()))
+    observed = float(np.var(y, ddof=1))
+    return out | {
+        "weighted_mean": mean,
+        "q": q,
+        "q_df": int(y.size - 1),
+        "spread_weighted": float(np.sqrt(tau2)),
+        "observed_variance": observed,
+        "mean_sampling_variance": float(v.mean()),
+        "spread_unweighted": float(np.sqrt(max(0.0, observed - float(v.mean())))),
+    }
 
 
 def no_response_rate(counts: Counts) -> float | None:
@@ -397,6 +499,12 @@ def assemble(
         "early_less_late": difference(
             early["pooled"], late["both"], hd.seed("mouse_drive", "early_less_late")
         ),
+        "between_mouse_spread": {
+            "late_both": between_mouse_spread(late["both"], hd.seed("mouse_drive", "spread", "l")),
+            "early_pooled": between_mouse_spread(
+                early["pooled"], hd.seed("mouse_drive", "spread", "e")
+            ),
+        },
         "sessions": {"late": late, "early": early},
         "design": {
             "chance": CHANCE,
@@ -405,6 +513,7 @@ def assemble(
             "map_record": str(MAP_RECORD.relative_to(REPO_ROOT)),
             "inagaki_record": str(INAGAKI_RECORD.relative_to(REPO_ROOT)),
             "powers": list(POWERS),
+            "registered_interval": f"{REGISTERED}, D-389 item 2",
         },
     }
     return results
@@ -434,6 +543,11 @@ def summary(results: dict[str, Any]) -> dict[str, Any]:
                 s: (v["drive"], v["over_mice"], v["over_mice_t"]) for s, v in r["by_side"].items()
             }
     out["early_less_late"] = results["early_less_late"]
+    out["between_mouse_spread"] = {
+        k: {kk: vv for kk, vv in v.items() if not kk.startswith("mouse_")}
+        for k, v in results["between_mouse_spread"].items()
+    }
+    out["registered_interval"] = results["design"]["registered_interval"]
     return out
 
 
@@ -448,7 +562,22 @@ def fmt_share(x: float | None) -> str:
 def print_summary(s: dict[str, Any]) -> None:
     for name, r in s.items():
         if name == "early_less_late":
-            print(f"early less late: {fmt_share(r['point'])} {fmt_interval(r.get('interval'))}")
+            print(
+                f"early less late: {fmt_share(r['point'])} {fmt_interval(r.get('interval'))}"
+                f" t {fmt_interval(r.get('interval_t'))}"
+            )
+            continue
+        if name == "between_mouse_spread":
+            for k, v in r.items():
+                print(
+                    f"spread between mice, {k}: weighted {v['spread_weighted']:.3f},"
+                    f" unweighted {v['spread_unweighted']:.3f}, from {v['mice']} mice,"
+                    f" Q {v['q']:.1f} on {v['q_df']}, weighted mean {v['weighted_mean']:.3f},"
+                    f" left out {v['left_out']}"
+                )
+            continue
+        if name == "registered_interval":
+            print(f"registered interval: {r}")
             continue
         print(
             f"{name}: {r['reading']}, {r['sessions']} sessions, {r['mice']} mice,"
@@ -473,7 +602,10 @@ def main(argv: list[str]) -> int:
             kept = json.load(fh)["sessions"]
         results = assemble(kept["late"], kept["early"])
     else:
-        results = run(Path(argv[2]) if len(argv) > 2 else PROCESSED_ROOT)
+        names = nd.check(argv[3:], NAMED, RULING)
+        if set(names) != set(NAMED):
+            raise nd.UnnamedDatasetError(f"numbers reads {' and '.join(NAMED)}, so name both")
+        results = run(Path(argv[2]))
     s = summary(results)
     hd.write(out / "numbers.json.gz", results)
     out.mkdir(parents=True, exist_ok=True)

@@ -297,9 +297,46 @@
   "point": -0.045384337709858225,
   "by": "mice",
   "dropped": 0,
+  "mice": [
+   7,
+   15
+  ],
   "interval": [
    -0.18713969665237493,
    0.12020688523442388
+  ],
+  "interval_t": [
+   -0.22470147344161912,
+   0.13393279802190267
   ]
- }
+ },
+ "between_mouse_spread": {
+  "late_both": {
+   "mice": 14,
+   "left_out": [
+    "SC032"
+   ],
+   "redraws": 400,
+   "weighted_mean": 0.26293064031187063,
+   "q": 25.6372813199683,
+   "q_df": 13,
+   "spread_weighted": 0.1680199790427835,
+   "observed_variance": 0.2346724549786257,
+   "mean_sampling_variance": 0.08396713137811954,
+   "spread_unweighted": 0.3882078355732998
+  },
+  "early_pooled": {
+   "mice": 7,
+   "left_out": [],
+   "redraws": 400,
+   "weighted_mean": 0.26803104379827786,
+   "q": 7.361647413950883,
+   "q_df": 6,
+   "spread_weighted": 0.08954144910621063,
+   "observed_variance": 0.13007829206375268,
+   "mean_sampling_variance": 0.18299425525843996,
+   "spread_unweighted": 0.0
+  }
+ },
+ "registered_interval": "over_mice_t, D-389 item 2"
 }

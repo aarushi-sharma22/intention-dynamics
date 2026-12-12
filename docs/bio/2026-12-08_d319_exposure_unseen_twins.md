@@ -167,6 +167,14 @@ trials for a new quantity without a logged decision, against D-388 item 2. The L
 out of the committed record (`reports/bio/own_choice/run1/`), Li was removed from the script's
 datasets, no later step used the number, and Li's status in the measure set waits on her ruling.
 
+Marked 11 December 2026 under D-389 item 1. Li 2016's undisturbed trials in those 74 sessions are
+read once for the own-choice share. The share stays in this disclosure and in the phase 4 report's
+disclosure, and enters no results table and no figure. Li's silenced trials stay closed. M6 is not
+drafted, and as written its record draws on the measure set with Li 2016 whole (D-320), so Li's
+undisturbed trials are among what M6 may use, now read once. No script keeps a default list of
+datasets any more: each run names the datasets it reads and refuses any its ruling did not name
+(`scripts/bio/named_datasets.py`, tested in `tests/bio/test_named_datasets.py`).
+
 M5's and K's declared subsets are untouched and are not listed as candidates.
 
 ## 4. Guo 2017's electrode metadata

@@ -22,7 +22,7 @@ read's 1,000 resamples of sessions, so that each resample's share pairs with its
 
 Writes reports/bio/engine/reset_points_share_d258.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/reset_points_share_d258.py
+    caffeinate -i uv run python scripts/bio/reset_points_share_d258.py chen2021 inagaki2019 map2024
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ import numpy.typing as npt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import intermediate_conditions as ic
+import named_datasets as nd
 import reset_points_d258 as rp
 
 from intention.bio.data import lock, map2024
@@ -163,7 +164,8 @@ def share(parts: list[dict[str, Any]], key: str) -> dict[str, float] | None:
     return out
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    nd.check_all(argv, rp.NAMED, rp.RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -255,4 +257,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

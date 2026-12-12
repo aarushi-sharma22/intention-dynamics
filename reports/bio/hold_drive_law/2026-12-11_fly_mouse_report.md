@@ -275,6 +275,14 @@ lower bound, and Li 2016 published two sided early removal at 58.0% and 51.4% co
 share of 0.76 to 0.96 on Chen's control. The strength of each removal, the predictions for the
 reserve and Chen's closed cells, and 1,000 twins on every cell are in `prereg/bio_mouse_drive.md`.
 
+Update under D-389, on 12 December. The t interval over mice is the registered interval, so late
+both ALM in 000363 reads 0.302 (0.147 to 0.456). Inagaki's paper reports 0.1 to 0.3 mW a spot
+leaving median activity at 20 to 60% of baseline, so its 0.256 is a lower bound confirmed as a
+partial removal, and its recordings are from left ALM. The reserve's predictions, the two rivals
+for 000363's early two sided cell, the spread of the drive share between mice and the twins of
+each difference are in `prereg/bio_mouse_drive.md` and
+`reports/bio/hold_drive_law/2026-12-12_d389_report.md`.
+
 ## 5. How the two tasks differ
 
 The fly's conflicting input is a change in the world the animal sees and keeps seeing. The bar
