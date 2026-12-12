@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 from intention.lm import existence as ex
 
@@ -116,6 +117,25 @@ def test_scaling_uses_the_fitting_episodes_and_reports_the_largest_spreads() -> 
     top = ex.largest_spreads(spread, k=1)
     assert top[0]["dims"] == [5] and top[1]["dims"] == [5]
     assert top[0]["share_of_variance"] > 0.99
+
+
+def test_the_t_interval_is_over_pair_means() -> None:
+    rng = np.random.default_rng(17)
+    pairs = np.repeat([f"p{i}" for i in range(20)], 10)
+    v = rng.random(200)
+    per = np.array([v[pairs == f"p{i}"].mean() for i in range(20)])
+    half = stats.t.ppf(0.975, 19) * per.std(ddof=1) / np.sqrt(20)
+    assert np.allclose(ex.pair_t_interval(v, pairs), [per.mean() - half, per.mean() + half])
+
+
+def test_dimensions_ten_times_wider_than_the_median_are_projected_out() -> None:
+    rng = np.random.default_rng(18)
+    s = rng.normal(size=(50, 2, 8)) * np.array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 30.0, 5.0])
+    fit = np.arange(50) < 30
+    kept, keep, _ = ex.drop_wide(s, fit)
+    assert keep[:, 6].sum() == 0 and keep[:, :6].all() and keep[:, 7].all()
+    assert np.all(kept[:, :, 6] == 0)
+    assert np.allclose(kept[:, :, :6], s[:, :, :6], atol=1e-5)
 
 
 def test_hits_score_each_episode_as_accuracy_does() -> None:

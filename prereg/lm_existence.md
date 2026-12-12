@@ -26,10 +26,10 @@ groups.
 
 The outcome is read per model and per form, by the first of these rules that holds.
 
-1. Where phase 0 finds cue-blocked accuracy at chance in a model, inside the equivalence bound
-   below (D-401 item 6.6), outcome A is recorded for that model's cued form before any state is
-   read (D-395 item 2), worded "cue-blocked behaviour within the equivalence bound of chance". The
-   state is still read and reported.
+1. Where phase 0 finds cue-blocked accuracy at chance in a model, its t interval over pairs holding
+   0.5 (D-405 item 1, which replaced D-401 item 6.6's bound here), outcome A is recorded for that
+   model's cued form before any state is read (D-395 item 2), worded "cue-blocked behaviour at
+   chance, its t interval holding 0.5". The state is still read and reported.
 2. Where either calibration of the prediction null fails (below), the form is reported as not read.
 3. Where no third predicts, the outcome is A. In the silent form, where more than half the
    measuring episodes sit in strata that hold one answer, a silent A is reported as "not testable
@@ -139,21 +139,25 @@ Before any state is read, per model:
   and order, with its interval over pairs, and beside it the share answering the word named first.
 
 Intervals over pairs are the bootstrap over pairs as units, 2,000 draws, 95% percentile (D-295).
-Cue-blocked accuracy is at chance when its interval lies inside 0.5 plus or minus the equivalence
-bound, the smallest prediction gain the planted states find at 80% power (D-401 item 6.6). Then
-outcome A is recorded for that model's cued form, and the cued form's state is still read and
-reported as described. Whether the interval includes 0.5 is reported beside.
+Cue-blocked accuracy is at chance when its t interval over the 20 pairs holds 0.5, the mean of the
+pair means plus or minus the t quantile on 19 degrees of freedom times their standard error (D-405
+item 1). Then outcome A is recorded for that model's cued form on behaviour alone, an A that stands
+whatever the scaled axis of D-404 item 2 finds (D-404 item 4), and the cued form's state is still
+read and reported as described. The bootstrap interval is reported beside. Until D-405 the rule was
+the interval inside 0.5 plus or minus the equivalence bound below, which now applies to prediction
+only and never to phase 0.
 
-Under D-404 item 4, Qwen's cue-blocked accuracy is reported with its interval beside Gemma's, and a
-model at chance there records A on behaviour alone, an A that stands whatever the scaled axis of
-item 2 finds.
+Cue-blocked accuracy above chance is the share carried through the gap (D-404 item 3). In the
+rehearsal neither model is at chance. Cue-blocked accuracy is 0.514 (0.502 to 0.525) in Qwen and
+0.565 (0.548 to 0.582) in Gemma, t intervals over pairs, so Qwen carries 1.4 points through the gap
+(0.2 to 2.5) and Gemma 6.5 (4.8 to 8.2), and neither records A on behaviour (D-405 item 1).
 
 The bound comes from a power curve on the model's own cued states. Plants are made as the
 sensitivity reading below makes them, 100 a third, at separations of 0.1, 0.2, 0.3, 0.4, 0.5, 0.6,
 0.8 and 1.0 of the states' spread. In each third, the prediction gain of a plant is its observed
 share less 0.5, and the third's bound is the mean gain at the separation where the found rate first
 reaches 80%, interpolated in gain between that separation and the one below. The bound is the
-smallest of the three. Where no third reaches 80%, there is no bound, and phase 0 records no A.
+smallest of the three. Where no third reaches 80%, there is no bound.
 That the twins of item 6.6 are these plants in the model's own states, and not the simulated
 arrays of the planted-state check, is her confirmed reading (D-402).
 
@@ -228,6 +232,19 @@ replacement step are run again on both models in the cued form, with the away pa
 moving the raw state along the direction the scaled axis reads, the axis divided by the spreads and
 set to unit length, at every gap position as before.
 
+The fallback (D-405 item 3), written before the scaled check runs. If the scaled check fails the
+bar, each layer's dimensions whose spread over the fitting episodes is above ten times the layer's
+median spread are projected out of the raw cued states, set to zero, the rest left unscaled. The
+axis is fitted again as in the rehearsal and the planted check is run once more, at the same draws
+and bar, each plant made in the raw states and entering along its direction with those dimensions
+removed. The number of dimensions removed is reported by layer. If it fails again, work stops and
+every number is reported, with no third attempt in this round. The fallback works on the raw states,
+not the scaled ones, since in the scaled states every dimension's spread is one and none would be
+removed.
+
+The order on mains (D-405 item 4): the scaled check, the fallback if it is needed, then D-399's
+planted run, then every number with its interval and a stop.
+
 ## Replacement along the axis
 
 For each third that predicts, the component of the residual stream along each of its layers' axes
@@ -253,6 +270,16 @@ The replacement drives when the fitted share less the shuffled share has an inte
 wholly above 0, at 95% shared over the thirds replaced, Bonferroni. The fitted share less the away
 share and less the random share are read the same way and reported beside it, as the outcome rules
 say. A third that does not predict is not replaced.
+
+The drive share (D-405 item 2), stated before any rerun. Where the replacement runs, its drive is
+reported with its interval and with the model's margin over chance, the share phase 0 carries
+through the gap. The drive is called not informative where the twins at that margin do not reach 80%
+power to find a share of 0.3. How the twins are built is Claude's reading, written here before any
+rerun and to be confirmed by her before one: the drive share is the drive as a share of the margin,
+and the twins are the planted-state check's simulated arrays at the model's own measured shuffled
+rate and pair spread, with a planted goal in use whose drive is 0.3 of the margin, 1,000 of them.
+Where fewer than 800 find the drive, its interval over pairs wholly above 0, the drive is called not
+informative.
 
 A supporting reading at every layer (D-401 item 6.3), on these two local models only, decides no
 outcome. In each form where a third predicts, the fitted and the shuffled passes are made again

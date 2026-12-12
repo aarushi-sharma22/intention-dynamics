@@ -131,3 +131,26 @@ reading cannot find plants of separation up to 1.0, so phase 0 has no bound and 
 weight. The silent form's null cannot test these strata, since position and opening fix most silent
 answers. In Gemma 6.5 points of the blocked answers are carried through the gap. These are reported
 for her ruling. Nothing in the protocol or the code has changed.
+
+## Under D-404 and D-405
+
+Both models' A is void and recorded as no reading (D-404 item 1). The reading found at most 8 of 100
+planted states in any third up to a separation of 1.0, so it could not have seen a state of those
+sizes.
+
+Phase 0 (D-405 item 1). At chance means the t interval over the 20 pairs holds 0.5. Neither model is
+at chance, so neither records A on behaviour, and the share above chance is what each carries
+through the gap. The equivalence bound applies to prediction only and never here.
+
+| model | cue-blocked accuracy, t interval | bootstrap interval | carried through the gap, t interval |
+|---|---|---|---|
+| Qwen | 0.514 (0.502 to 0.525) | 0.504 to 0.525 | 1.4 points (0.2 to 2.5) |
+| Gemma | 0.565 (0.548 to 0.582) | 0.550 to 0.579 | 6.5 points (4.8 to 8.2) |
+
+The silent form (D-404 item 5). In these two models the silent choice is set by option order. Qwen
+answers the word named first in 0.743 (0.671 to 0.804) of silent episodes and Gemma in 0.119 (0.076
+to 0.158), so order sets about three answers in four in Qwen and nearly nine in ten in Gemma, the
+second word in Gemma. The silent form is not testable in these models, with no fix now.
+
+The scaled axis's planted check (D-404 item 2) and, if it fails, the fallback (D-405 item 3) run on
+mains, and their numbers follow here when they have run.

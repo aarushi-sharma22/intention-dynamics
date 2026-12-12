@@ -186,3 +186,9 @@ def test_scaled_plants_match_the_plants_in_raw_states(monkeypatch: pytest.Monkey
         (x[fit] + h * yf[:, None] * u - mu) / sd, (x[~fit] + h * ym[:, None] * u - mu) / sd
     )
     assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)
+    keep = np.ones(width, dtype=bool)
+    keep[[1, 4]] = False
+    xk = x * keep
+    got = rd._plant(ex.grams(xk[fit], xk[~fit]), x, fit, u, yf, ym, 0.7, keep=keep)
+    want = ex.grams((x[fit] + h * yf[:, None] * u) * keep, (x[~fit] + h * ym[:, None] * u) * keep)
+    assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)

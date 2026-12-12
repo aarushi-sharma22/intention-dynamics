@@ -3,7 +3,8 @@
 
     uv run python scripts/lm/existence_read.py predict MODEL   # before the replacement
     uv run python scripts/lm/existence_read.py report MODEL    # after the replacement and control
-    uv run python scripts/lm/existence_read.py scaled-check MODEL  # D-404 item 2, before any rerun
+    uv run python scripts/lm/existence_read.py scaled-check MODEL    # D-404 item 2
+    uv run python scripts/lm/existence_read.py fallback-check MODEL  # D-405 item 3, if that fails
 """
 
 from __future__ import annotations
@@ -112,15 +113,17 @@ def _leave_one_pair_out(res: dict[str, Any], pairs: np.ndarray) -> dict[str, Any
 
 
 def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],  # noqa: PLR0917
-                 key: int, dprime: float = PLANT_DPRIME,
-                 spread: np.ndarray | None = None) -> list[dict[str, Any]]:  # fmt: skip
+                 key: int, dprime: float = PLANT_DPRIME, spread: np.ndarray | None = None,
+                 keep: np.ndarray | None = None) -> list[dict[str, Any]]:  # fmt: skip
     """How often the reading finds a state planted in the real states: random answers, and
     ``dprime`` of the states' spread along one random unit direction added in every layer of a
     third, through the Gram matrices. With each third's found count, the mean of the planted
     third's observed share less 0.5, the prediction gain. With ``spread`` (layers x width), the
     states and Gram matrices are the scaled ones of D-404 item 2: the plant is made in the raw
     states as before, along u at the raw spread along u, and enters the scaled states along u
-    divided by the spread, the same draws as without it."""
+    divided by the spread, the same draws as without it. With ``keep`` (layers x width), the
+    Gram matrices are those of D-405 item 3's states with the wide dimensions projected out,
+    ``states`` are the raw ones, and the plant enters along u with those dimensions removed."""
     f = lab["fit"]
     parts = ex.thirds(states.shape[1])
     out = []
@@ -135,7 +138,8 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
             new = list(gs)
             for la in part:
                 new[la] = _plant(gs[la], states[:, la], f, u, yf, ym, dprime,
-                                 None if spread is None else spread[la])  # fmt: skip
+                                 None if spread is None else spread[la],
+                                 None if keep is None else keep[la])  # fmt: skip
             got = ex.predict(new, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
                              lab["strata"][~f], r, DRAWS)  # fmt: skip
             found += int(got["predicts"][t])
@@ -147,13 +151,17 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
 
 
 def _plant(g: ex.Grams, layer: np.ndarray, f: np.ndarray, u: np.ndarray,  # noqa: PLR0917
-           yf: np.ndarray, ym: np.ndarray, dprime: float,
-           spread: np.ndarray | None = None) -> ex.Grams:  # fmt: skip
+           yf: np.ndarray, ym: np.ndarray, dprime: float, spread: np.ndarray | None = None,
+           keep: np.ndarray | None = None) -> ex.Grams:  # fmt: skip
     """One layer's Gram matrices after the plant: ``dprime`` of the raw states' spread along the
     unit direction u, times half each episode's answer, added along u. With ``spread``, ``layer``
-    and ``g`` are the scaled states', and the plant enters them along u divided by the spread."""
+    and ``g`` are the scaled states', and the plant enters them along u divided by the spread.
+    With ``keep``, ``layer`` is raw, ``g`` is of the states with the other dimensions projected
+    out, and the plant enters along u with those dimensions removed."""
     x = layer.astype(np.float64)
     v = np.asarray(u if spread is None else u / spread, dtype=np.float64)
+    if keep is not None:
+        v = v * keep
     # the raw projection on u, less a constant, from the states as given
     sd = float(np.std(x @ (u if spread is None else spread * u)))
     return ex.planted(g, x[f] @ v, x[~f] @ v, yf, ym, dprime * sd, float(np.dot(v, v)))
@@ -288,9 +296,10 @@ def _share(x: np.ndarray, pairs: np.ndarray, key: tuple[int, ...],
 
 
 def phase0(meta: dict[str, Any], d: Path, bound: float | None) -> dict[str, Any]:
-    """Phase 0's behaviour. The cued form's A needs the cue-blocked accuracy's interval inside 0.5
-    plus or minus ``bound``, the smallest prediction gain the planted states find at 80% power
-    (D-401 item 6.6). Whether the interval holds 0.5 is reported beside."""
+    """Phase 0's behaviour. The cued form's A on behaviour needs the cue-blocked accuracy's t
+    interval over pairs to hold 0.5 (D-405 item 1), and the share it carries through the gap is
+    that accuracy less 0.5, with the same interval. ``bound``, the prediction's equivalence bound,
+    is reported beside and never applies to phase 0."""
     out: dict[str, Any] = {}
     tb = meta["cued_table"]
     diffs, top = np.load(d / "cued_diffs.npy"), np.load(d / "cued_top.npy")
@@ -300,11 +309,14 @@ def phase0(meta: dict[str, Any], d: Path, bound: float | None) -> dict[str, Any]
         correct = ((diffs[c] > 0) == first).astype(float)
         out[f"cued_{cond}_accuracy"] = _share(correct, pairs, (20, c))
         out[f"cued_{cond}_top_in_pair"] = float(top[c].mean())
+        out[f"cued_{cond}_accuracy"]["t_interval"] = ex.pair_t_interval(correct, pairs)
     lo, hi = out["cued_blocked_accuracy"]["interval"]
     out["cued_blocked_holds_chance"] = bool(lo <= 0.5 <= hi)
+    t_lo, t_hi = out["cued_blocked_accuracy"]["t_interval"]
+    out["cued_blocked_at_chance"] = bool(t_lo <= 0.5 <= t_hi)
+    out["carried_through_the_gap"] = {"value": out["cued_blocked_accuracy"]["value"] - 0.5,
+                                      "t_interval": [t_lo - 0.5, t_hi - 0.5]}  # fmt: skip
     out["equivalence_bound"] = bound
-    out["cued_blocked_at_chance"] = bool(bound is not None and 0.5 - bound <= lo
-                                         and hi <= 0.5 + bound)  # fmt: skip
     out["cued_gap_match_max_rel"] = meta.get("cued_gap_match_max_rel")
     tb = meta["silent_table"]
     sd, st = np.load(d / "silent_diffs.npy")[0], np.load(d / "silent_top.npy")[0]
@@ -492,7 +504,7 @@ def outcome(form: str, p0: dict[str, Any], pred: dict[str, Any], rep: dict[str, 
     calibrated = pred["calibration"]["passes"] and pred["calibration_shuffled_truth"]["passes"]
     rules = (
         (form == "cued" and p0["cued_blocked_at_chance"],
-         "A, recorded by phase 0: cue-blocked behaviour within the equivalence bound of chance"),
+         "A, recorded by phase 0: cue-blocked behaviour at chance, its t interval holding 0.5"),
         (not calibrated, "not read: the prediction null fails its calibration"),
         (none and form == "silent" and pred["one_answer_share"] > ONE_ANSWER_LIMIT,
          "A, not testable by this null: most strata hold one answer"),
@@ -552,42 +564,58 @@ def report(name: str) -> int:
     return 0
 
 
-def scaled_check(name: str) -> int:
-    """D-404 item 2: the cued states scaled dimension by dimension, the power curve's plants made
-    again through the scaled axis at the same draws, and the bar, with each layer's ten largest
-    dimensions by spread and their share of the total variance. Reads no outcome."""
+def check(name: str, mode: str) -> int:
+    """The planted check through a refitted axis, reading no outcome. ``mode`` "scaled", D-404
+    item 2: the cued states scaled dimension by dimension. "fallback", D-405 item 3: the raw cued
+    states with each layer's dimensions of spread above ten times its median projected out. The
+    power curve's plants are made again at the same draws, with the bar, each layer's ten largest
+    dimensions by spread and their share of the total variance, and in the fallback the
+    dimensions removed."""
     t0 = time.time()
     d = run.DATA / name
     meta = run._meta(d)
     form = "cued"
     lab = run.labels(meta, form)
-    states, _, spread = ex.scale_states(np.load(d / f"{form}_states.npy", mmap_mode="r"),
-                                        lab["fit"])  # fmt: skip
-    gs = _grams(states, lab["fit"])
+    raw = np.load(d / f"{form}_states.npy", mmap_mode="r")
+    extra: dict[str, Any] = {}
+    if mode == "scaled":
+        states, _, spread = ex.scale_states(raw, lab["fit"])
+        gs = _grams(states, lab["fit"])
+        kw: dict[str, Any] = {"spread": spread}
+    else:
+        kept, keep, spread = ex.drop_wide(raw, lab["fit"])
+        gs = _grams(kept, lab["fit"])
+        del kept
+        states = np.asarray(raw)
+        kw = {"keep": keep}
+        extra = {"ratio": ex.WIDE_RATIO, "width": int(keep.shape[1]),
+                 "removed_by_layer": [int((~k).sum()) for k in keep],
+                 "removed_dims": [[int(i) for i in np.flatnonzero(~k)] for k in keep]}  # fmt: skip
     key = run.FORMS.index(form)
     curve = []
     for dp in BOUND_DPRIMES:
-        curve.append(_sensitivity(states, lab, gs, key, dp, spread))
+        curve.append(_sensitivity(states, lab, gs, key, dp, **kw))
         print(name, "d'", dp, [c["found"] for c in curve[-1]], round(time.time() - t0), "s",
               flush=True)  # fmt: skip
     by_third = [c["found"] >= CHECK_BAR for c in curve[-1]]
-    rec = {"decision": "D-404 item 2", "model": name, "form": form,
+    rec = {"decision": "D-404 item 2" if mode == "scaled" else "D-405 item 3", "model": name,
+           "mode": mode, "form": form,
            "episodes": len(lab["y"]), "fitting_episodes": int(lab["fit"].sum()),
            "bar": {"dprime": BOUND_DPRIMES[-1], "found_at_least": CHECK_BAR, "plants": PLANTS},
            "passes_by_third": by_third, "passes": all(by_third), "power_curve": curve,
            "equivalence_bound": _bound(curve), "largest_spreads": ex.largest_spreads(spread),
-           "seconds": round(time.time() - t0, 1)}  # fmt: skip
+           **extra, "seconds": round(time.time() - t0, 1)}  # fmt: skip
     text = json.dumps(rec, indent=1, default=float) + "\n"
-    (d / "scaled_check.json").write_text(text, encoding="utf-8")
+    (d / f"{mode}_check.json").write_text(text, encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"scaled_check_{name}.json").write_text(text, encoding="utf-8")
+    (OUT / f"{mode}_check_{name}.json").write_text(text, encoding="utf-8")
     print(name, "passes" if rec["passes"] else "fails", by_third, flush=True)
     return 0
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 3 and argv[1] == "scaled-check" and argv[2] in run.MODELS:
-        return scaled_check(argv[2])
+    if len(argv) == 3 and argv[1] in ("scaled-check", "fallback-check") and argv[2] in run.MODELS:
+        return check(argv[2], argv[1].removesuffix("-check"))
     if len(argv) == 3 and argv[1] in ("predict", "report") and argv[2] in run.MODELS:
         return (predict if argv[1] == "predict" else report)(argv[2])
     print(__doc__, flush=True)

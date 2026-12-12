@@ -18,6 +18,7 @@ from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+from scipy import stats
 
 Array = npt.NDArray[np.float64]
 Ints = npt.NDArray[np.int64]
@@ -195,6 +196,17 @@ def predict(gs: Sequence[Grams], y_fit: Array,  # noqa: PLR0917
     return out
 
 
+def pair_t_interval(values: Array, pairs: Sequence[str] | np.ndarray,
+                    level: float = 0.95) -> list[float]:  # fmt: skip
+    """The t interval, 95% unless ``level`` says otherwise, of the mean of ``values`` over pairs as
+    units, each pair's own mean taken first: the mean of the pair means plus or minus the t
+    quantile on pairs less one degrees of freedom times their standard error (D-405 item 1)."""
+    fam = np.asarray(pairs)
+    per = np.array([np.mean(values[fam == f]) for f in sorted(set(fam))])
+    half = float(stats.t.ppf(0.5 + level / 2.0, len(per) - 1)) * per.std(ddof=1) / np.sqrt(len(per))
+    return [float(per.mean() - half), float(per.mean() + half)]
+
+
 def pair_interval(values: Array, pairs: Sequence[str] | np.ndarray, rng: np.random.Generator,
                   n: int = 2000, level: float = 0.95) -> list[float]:  # fmt: skip
     """The percentile interval, 95% unless ``level`` says otherwise, of the mean of ``values`` over
@@ -254,6 +266,30 @@ def scale_states(states: npt.NDArray[Any], fit: npt.NDArray[np.bool_]) -> tuple[
         out[:, la] = ((x - mu) / sd).astype(np.float32)
         mean[la], spread[la] = mu, sd
     return out, mean, spread
+
+
+#: D-405 item 3: the fallback removes a layer's dimensions whose spread is above this many times
+#: the layer's median spread.
+WIDE_RATIO = 10.0
+
+
+def drop_wide(states: npt.NDArray[Any], fit: npt.NDArray[np.bool_],
+              ratio: float = WIDE_RATIO) -> tuple[npt.NDArray[np.float32], npt.NDArray[np.bool_],
+                                                  Array]:  # fmt: skip
+    """D-405 item 3: each layer's states with the dimensions whose spread over the fitting
+    episodes is above ``ratio`` times the layer's median spread projected out, set to zero, with
+    the dimensions kept (layers x width) and the spreads. The rest stay as they are, unscaled."""
+    n_e, n_l, width = states.shape
+    out = np.empty((n_e, n_l, width), dtype=np.float32)
+    keep = np.ones((n_l, width), dtype=bool)
+    spread = np.empty((n_l, width))
+    for la in range(n_l):
+        x = np.asarray(states[:, la], dtype=np.float64)
+        sd = x[fit].std(0)
+        keep[la] = sd <= ratio * np.median(sd)
+        out[:, la] = (x * keep[la]).astype(np.float32)
+        spread[la] = sd
+    return out, keep, spread
 
 
 def largest_spreads(spread: Array, k: int = 10) -> list[dict[str, Any]]:
