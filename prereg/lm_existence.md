@@ -282,6 +282,36 @@ refitted on every shuffled draw as the registered one is:
 For each direction, model and third, the report gives plants found of 100 with their exact interval.
 The readings of items 2 and 3, one midpoint and the components found again, are Claude's, written
 here before the run.
+
+### The bound and the next round (D-413)
+
+Written on 14 December before the diagnosis runs. D-412 item 3 is withdrawn and is not part of this
+protocol. The stop of D-405 item 3 stands: no direction from the diagnosis becomes the registered
+one for the rehearsal's episodes, and prediction and replacement are not run again on them.
+
+The bound (D-413 item 2). In each model the direction that does best in the diagnosis at 1.0 is the
+one with the most plants found in its worst third, then the most found over all thirds, then the
+first of the order above. Its planted check is run again on the scaled cued states at separations of
+2, 4, 8 and 16, with the same 100 plants a third at each and its 1.0 row from the diagnosis. The
+smallest separation found in at least 80 of 100 in every third is that model's equivalence bound. It
+is reported with each third's count at the bound and its exact interval, and with the largest
+separation below it that misses, which brackets it. If none reaches 80 by 16, the report says the
+bound is above 16.
+
+Beside it, and Claude's addition written here before the run, the same curve at 1, 2, 4, 8 and 16
+for the rehearsal's own reading, the direction used now on the raw states, which the rehearsal's
+prediction used. Its 1.0 row repeats the rehearsal's at the same draws. The rehearsal report's
+paragraph under D-413 item 3 speaks of the instrument the rehearsal used, so it quotes this bound,
+unless she rules otherwise.
+
+The next round (D-413 item 4), a plan. Prediction and replacement run only on fresh episodes, never
+on the rehearsal's, on the task, block and gap the audit selects, at its model, with that model's
+direction chosen above. The number of fitting episodes is set beforehand by twins, as the count at
+which a plant at the bound is found in at least 80% of them. That round is written in full and ruled
+on before it runs.
+
+The audit's count rule of D-412 item 4 stands, read on the margin's point value (D-413 item 5).
+
 ## Replacement along the axis
 
 For each third that predicts, the component of the residual stream along each of its layers' axes

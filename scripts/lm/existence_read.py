@@ -6,6 +6,7 @@
     uv run python scripts/lm/existence_read.py scaled-check MODEL    # D-404 item 2
     uv run python scripts/lm/existence_read.py fallback-check MODEL  # D-405 item 3, if that fails
     uv run python scripts/lm/existence_read.py diagnose MODEL        # D-412 item 2
+    uv run python scripts/lm/existence_read.py bound MODEL           # D-413 item 2, after it
 """
 
 from __future__ import annotations
@@ -660,7 +661,79 @@ def diagnose(name: str) -> int:
     return 0
 
 
+#: D-413 item 2: the separations at which the best direction's planted check is run again.
+BOUND_SEPARATIONS = (2.0, 4.0, 8.0, 16.0)
+
+
+def best_direction(found: dict[str, list[dict[str, Any]]]) -> str:
+    """D-413 item 2's best direction from the diagnosis at 1.0: the most plants found in its worst
+    third, then the most in all thirds, then the first in DIRECTIONS' order."""
+
+    def key(d: str) -> tuple[int, int, int]:
+        counts = [c["found"] for c in found[d]]
+        return min(counts), sum(counts), -DIRECTIONS.index(d)
+
+    return max(found, key=key)
+
+
+def _curve_bound(curve: list[list[dict[str, Any]]]) -> dict[str, Any]:
+    """The smallest separation whose plants are found in at least CHECK_BAR of PLANTS in every
+    third, with the largest separation below it that misses, None where none reaches it."""
+    hit = [all(c["found"] >= CHECK_BAR for c in row) for row in curve]
+    i = next((k for k, h in enumerate(hit) if h), None)
+    if i is None:
+        return {"bound": None, "above": curve[-1][0]["dprime"], "at_bound": None}
+    below = curve[i - 1][0]["dprime"] if i > 0 else None
+    return {"bound": curve[i][0]["dprime"], "largest_below_that_misses": below,
+            "at_bound": curve[i]}  # fmt: skip
+
+
+def bound(name: str) -> int:
+    """D-413 item 2: the planted check at 2, 4, 8 and 16 through the direction that did best in
+    D-412's diagnosis, on the scaled cued states, with the 1.0 row from the diagnosis, and the
+    smallest separation found at the bar in every third, the model's equivalence bound. Beside
+    it, the same curve for the rehearsal's own reading, the direction used now on the raw states,
+    from 1.0, which the rehearsal's prediction used. Same plants at the same draws throughout."""
+    t0 = time.time()
+    d = run.DATA / name
+    lab = run.labels(run._meta(d), "cued")
+    diag = json.loads((OUT / f"diagnosis_{name}.json").read_text(encoding="utf-8"))
+    best = best_direction(diag["found"])
+    raw = np.load(d / "cued_states.npy", mmap_mode="r")
+    key = run.FORMS.index("cued")
+    states, _, spread = ex.scale_states(raw, lab["fit"])
+    gs = _grams(states, lab["fit"])
+    curve = [diag["found"][best]]
+    for sep in BOUND_SEPARATIONS:
+        curve.append(_sensitivity(states, lab, gs, key, sep, spread=spread, direction=best))
+        print(name, best, sep, [c["found"] for c in curve[-1]], round(time.time() - t0), "s",
+              flush=True)  # fmt: skip
+    del states, gs
+    raw_states = np.asarray(raw)
+    raw_gs = _grams(raw_states, lab["fit"])
+    reh = []
+    for sep in (BOUND_DPRIMES[-1], *BOUND_SEPARATIONS):
+        reh.append(_sensitivity(raw_states, lab, raw_gs, key, sep))
+        print(name, "rehearsal", sep, [c["found"] for c in reh[-1]], round(time.time() - t0), "s",
+              flush=True)  # fmt: skip
+    rec: dict[str, Any] = {
+        "decision": "D-413 item 2", "model": name, "form": "cued", "bar": CHECK_BAR,
+        "plants": PLANTS, "best_direction": best,
+        "best": {"states": "scaled", "direction": best, "curve": curve, **_curve_bound(curve)},
+        "rehearsal": {"states": "raw", "direction": "now", "curve": reh, **_curve_bound(reh)},
+        "seconds": round(time.time() - t0, 1),
+    }  # fmt: skip
+    OUT.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(rec, indent=1, default=float) + "\n"
+    (OUT / f"bound_{name}.json").write_text(text, encoding="utf-8")
+    print(name, "bound", rec["best"]["bound"], "rehearsal bound", rec["rehearsal"]["bound"],
+          flush=True)  # fmt: skip
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "bound" and argv[2] in run.MODELS:
+        return bound(argv[2])
     if len(argv) == 3 and argv[1] == "diagnose" and argv[2] in run.MODELS:
         return diagnose(argv[2])
     if len(argv) == 3 and argv[1] in ("scaled-check", "fallback-check") and argv[2] in run.MODELS:

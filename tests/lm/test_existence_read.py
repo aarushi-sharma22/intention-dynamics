@@ -192,3 +192,24 @@ def test_scaled_plants_match_the_plants_in_raw_states(monkeypatch: pytest.Monkey
     got = rd._plant(ex.grams(xk[fit], xk[~fit]), x, fit, u, yf, ym, 0.7, keep=keep)
     want = ex.grams((x[fit] + h * yf[:, None] * u) * keep, (x[~fit] + h * ym[:, None] * u) * keep)
     assert np.allclose(got.fit, want.fit) and np.allclose(got.meas, want.meas)
+
+
+def test_the_best_direction_is_the_one_with_the_most_found_in_its_worst_third() -> None:
+    def rows(*counts: int) -> list[dict[str, Any]]:
+        return [{"found": c} for c in counts]
+
+    found = {"now": rows(24, 37, 21), "pooled": rows(30, 22, 25), "pc50": rows(20, 60, 22)}
+    assert rd.best_direction(found) == "pooled"
+    tie = {"now": rows(5, 5, 5), "pooled": rows(5, 9, 5), "pc50": rows(5, 9, 5)}
+    assert rd.best_direction(tie) == "pooled"
+
+
+def test_the_bound_is_the_smallest_separation_found_at_the_bar_in_every_third() -> None:
+    def row(sep: float, *counts: int) -> list[dict[str, Any]]:
+        return [{"dprime": sep, "found": c} for c in counts]
+
+    curve = [row(1.0, 20, 30, 40), row(2.0, 70, 90, 95), row(4.0, 80, 99, 100)]
+    got = rd._curve_bound(curve)
+    assert (got["bound"], got["largest_below_that_misses"]) == (4.0, 2.0)
+    none = rd._curve_bound(curve[:2])
+    assert none["bound"] is None and none["above"] == 2.0
