@@ -203,6 +203,11 @@ read-data fits alike, since it defines what a stable point is. Every crossing of
 recorded beside the called points. The code is `called` and `signs` in `intention.bio.dynamics_eiv`
 and the `fly-grid` command of `scripts/bio/dynamics_planted_eiv.py`.
 
+Under D-419, ruled the same day before the run, the cap of 4,096 stretches stands. Where the fly is
+below the bars at the cap, its condition is reported as above 4,096, with the projection of the
+count needed and, beside it, the deposit's own count of jumps and flies. The call of D-418 item 3
+applies to every count and to the read-data fits, as written above.
+
 ## What follows, under D-399
 
 Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit
