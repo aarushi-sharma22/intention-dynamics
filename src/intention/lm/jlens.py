@@ -19,9 +19,11 @@ again on every draw and nothing else fitted.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+import torch
 
 from intention.lm import existence as ex
 
@@ -94,3 +96,67 @@ def cosines(axes: Array, dirs: Mapping[str, Array]) -> dict[str, Array]:
     end."""
     unit = axes / np.linalg.norm(axes, axis=1, keepdims=True).clip(1e-12)
     return {p: np.einsum("lw,lw->l", unit, d) for p, d in dirs.items()}
+
+
+# --- the route: the vectors computed with the lens's own estimator, for the declared words only --
+
+#: The estimator leaves out the first positions, attention sinks, and the last (the public code's
+#: SKIP_FIRST_N_POSITIONS and its mask).
+SKIP_FIRST = 16
+
+
+def valid_positions(seq_len: int, skip_first: int = SKIP_FIRST) -> npt.NDArray[np.int64]:
+    """The positions the estimator averages over and places the cotangent at."""
+    if seq_len <= skip_first + 1:
+        raise ValueError("the prompt is too short")
+    return np.arange(skip_first, seq_len - 1, dtype=np.int64)
+
+
+def route_prompt(model: Any, blocks: Sequence[Any], ids: Any, cot: Any,
+                 batch: int = 8) -> Any:  # fmt: skip
+    """One prompt's ``J_l^T c`` for every word's cotangent ``c`` (words x width, a tensor on the
+    model's device and dtype) at every layer but the last (layers - 1 x words x width, float32
+    on the CPU), by the lens's estimator: ``c`` placed at every valid position of the last
+    block's output, one backward pass per batch of words, the gradient at each block's output
+    averaged over the valid positions. The first block's output roots the graph."""
+    n_layers = len(blocks)
+    seq = int(ids.shape[-1])
+    pos = torch.as_tensor(valid_positions(seq), device=cot.device)
+    acts: dict[int, Any] = {}
+
+    def make(i: int) -> Any:
+        def hook(_mod: Any, _args: Any, output: Any) -> Any:
+            t = output if torch.is_tensor(output) else output[0]
+            if i == 0:
+                t = t.detach().requires_grad_(True)
+                acts[i] = t
+                return t if torch.is_tensor(output) else (t, *output[1:])
+            acts[i] = t
+            return None
+
+        return hook
+
+    words, width = int(cot.shape[0]), int(cot.shape[1])
+    out = torch.zeros(n_layers - 1, words, width, dtype=torch.float32)
+    k = min(batch, words)
+    handles = [b.register_forward_hook(make(i)) for i, b in enumerate(blocks)]
+    try:
+        with torch.enable_grad():
+            model(input_ids=ids.expand(k, -1), use_cache=False)
+            target = acts[n_layers - 1]
+            sources = [acts[i] for i in range(n_layers - 1)]
+            starts = list(range(0, words, k))
+            for n, s in enumerate(starts):
+                m = min(k, words - s)
+                grad_out = torch.zeros_like(target)
+                grad_out[:m, pos, :] = cot[s : s + m, None, :]
+                grads = torch.autograd.grad(target, sources, grad_outputs=grad_out,
+                                            retain_graph=n < len(starts) - 1)  # fmt: skip
+                for la, g in enumerate(grads):
+                    out[la, s : s + m] = g[:m, pos, :].float().mean(dim=1).cpu()
+                del grads
+    finally:
+        for h in handles:
+            h.remove()
+        acts.clear()
+    return out

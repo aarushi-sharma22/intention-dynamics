@@ -2,6 +2,11 @@
 
     uv run python scripts/lm/existence_jlens.py vectors MODEL  # from a published lens, no pass
     uv run python scripts/lm/existence_jlens.py check MODEL    # planted check, limit, cosine
+    uv run python scripts/lm/existence_jlens.py prompts        # the wikitext-103 prompts
+    uv run python scripts/lm/existence_jlens.py timing MODEL   # the route on 3 prompts
+    uv run python scripts/lm/existence_jlens.py route MODEL    # the route on every prompt
+    uv run python scripts/lm/existence_jlens.py route-check    # Gemma's route against its lens
+    uv run python scripts/lm/existence_jlens.py adopt MODEL    # the route's vectors, once checked
 
 `vectors` reads the published lens of D-417 item 6 (Gemma's), the model's final norm and output
 rows from its cached weights at the pinned revision, and each declared word's scored tokens, and
@@ -10,6 +15,14 @@ check along each episode's pair's lens direction at the separations below, the b
 curve with the plants along a random unit direction (the limit), each layer's sign of the fitting
 episodes' answer difference along the lens, and the cosine with the rehearsal's direction. The
 plants use the same draws as D-413's.
+
+`prompts` fetches the route's prompts from wikitext-103's training split and records their hash.
+`timing` runs the route on three prompts and prints the time a prompt and the estimate for all of
+them. `route` gives every word's vector at every layer from the model's own Jacobians on every
+prompt, the lens's estimator without its fit: the word's cotangent at every valid position of the
+last block's output, the gradient at each earlier block's output averaged over the valid positions
+and the prompts. `route-check` compares Gemma's route with its published lens (D-417 item 2), and
+`adopt` takes a model's route vectors as its lens vectors only after that check has passed.
 """
 
 from __future__ import annotations
@@ -18,6 +31,7 @@ import hashlib
 import json
 import sys
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +40,7 @@ import torch
 from huggingface_hub import hf_hub_download
 from huggingface_hub.errors import LocalEntryNotFoundError
 from safetensors import safe_open
-from transformers import AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import existence as run
@@ -53,6 +67,16 @@ PUBLISHED = {
 #: D-417 item 4 with Claude's grid: phase 0's separations and D-413's together.
 SEPARATIONS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0, 4.0, 8.0, 16.0)
 LIMIT_LABEL = "the limit: the lens finds plans only in the verbalisable space"
+#: The route's prompts (D-417 items 1 and 6, Claude's selection): the first N_PROMPTS texts of
+#: wikitext-103's training split, in order, cut to MAX_CHARS, giving at least TOKENS tokens in
+#: both models' tokenizers, each cut to its first TOKENS.
+PROMPTS = LENS_DIR / "prompts_wikitext103_train.json"
+N_PROMPTS, MAX_CHARS, TOKENS = 337, 2000, 128
+ROWS_API = (
+    "https://datasets-server.huggingface.co/rows?dataset=Salesforce%2Fwikitext"
+    "&config=wikitext-103-raw-v1&split=train"
+)
+ROUTE_BAR = 0.9  # D-417 item 2: the median cosine in every third of Gemma's layers
 
 
 def _sha256(path: Path) -> str:
@@ -236,11 +260,143 @@ def check(name: str) -> int:
     return 0
 
 
+def _canon(obj: Any) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _tokenizer(name: str) -> Any:
+    ref = models.MODELS[name]
+    return AutoTokenizer.from_pretrained(ref.hf_id, revision=ref.revision, local_files_only=True)
+
+
+def prompts() -> int:
+    toks = [_tokenizer(n) for n in run.MODELS]
+    kept: list[dict[str, Any]] = []
+    offset = 0
+    while len(kept) < N_PROMPTS:
+        with urllib.request.urlopen(f"{ROWS_API}&offset={offset}&length=100", timeout=60) as r:
+            rows = json.loads(r.read())["rows"]
+        if not rows:
+            raise SystemExit("the split ran out before enough prompts were found")
+        for row in rows:
+            text = str(row["row"]["text"])[:MAX_CHARS]
+            if all(len(t(text)["input_ids"]) >= TOKENS for t in toks):
+                kept.append({"row": int(row["row_idx"]), "text": text})
+                if len(kept) == N_PROMPTS:
+                    break
+        offset += 100
+    PROMPTS.write_text(_canon(kept), encoding="utf-8")
+    sha = hashlib.sha256(_canon(kept).encode()).hexdigest()
+    rec = {"decision": "D-417 items 1 and 6", "dataset": "Salesforce/wikitext",
+           "config": "wikitext-103-raw-v1", "split": "train", "prompts": len(kept),
+           "max_chars": MAX_CHARS, "tokens": TOKENS, "rows_read": offset + 100,
+           "last_row": kept[-1]["row"], "sha256_canonical_json": sha}  # fmt: skip
+    (OUT / "jlens_prompts.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    print(len(kept), "prompts, last row", kept[-1]["row"], flush=True)
+    return 0
+
+
+def _route(name: str, n: int, batch: int) -> tuple[np.ndarray, list[str], float]:
+    """The route's vectors (layers x words x width) on the first ``n`` prompts, the words, and
+    the seconds a prompt."""
+    ref = models.MODELS[name]
+    tok = _tokenizer(name)
+    words = _words()
+    norm, rows, _ = _head(name, task.frame(tok, words).words)
+    cot64 = jlens.cotangents(norm, rows)
+    lm = AutoModelForCausalLM.from_pretrained(
+        ref.hf_id, revision=ref.revision, dtype=torch.bfloat16, attn_implementation="eager",
+        local_files_only=True,
+    )  # fmt: skip
+    lm.eval()  # type: ignore[no-untyped-call]
+    for p in lm.parameters():
+        p.requires_grad_(False)
+    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    lm.to(dev)  # type: ignore[arg-type]
+    cot = torch.tensor(np.stack([cot64[w] for w in words]), dtype=torch.bfloat16, device=dev)
+    texts = json.loads(PROMPTS.read_text(encoding="utf-8"))[:n]
+    acc = torch.zeros(len(lm.model.layers) - 1, len(words), cot.shape[1], dtype=torch.float32)
+    t0 = time.time()
+    for i, item in enumerate(texts):
+        ids = tok(item["text"], return_tensors="pt")["input_ids"][:, :TOKENS].to(dev)
+        acc += jlens.route_prompt(lm.model, list(lm.model.layers), ids, cot, batch=batch)
+        if i % 20 == 0:
+            print(name, "prompt", i + 1, round(time.time() - t0), "s", flush=True)
+    per = (time.time() - t0) / len(texts)
+    below = (acc / len(texts)).numpy().astype(np.float64)
+    last = np.stack([cot64[w] for w in words])[None]
+    return np.concatenate([below, last]), words, per
+
+
+def timing(name: str, batch: int) -> int:
+    vec, _, per = _route(name, 3, batch)
+    print(name, "batch", batch, round(per, 2), "s a prompt,", round(per * N_PROMPTS / 60, 1),
+          "min for", N_PROMPTS, "prompts,", vec.shape, flush=True)  # fmt: skip
+    return 0
+
+
+def route(name: str, batch: int) -> int:
+    t0 = time.time()
+    vec, words, per = _route(name, N_PROMPTS, batch)
+    out = run.DATA / name / "jlens_route_vectors.npz"
+    np.savez(out, words=np.array(words), vectors=np.transpose(vec, (1, 0, 2)).astype(np.float32))
+    rec = {"decision": "D-417 items 1, 2 and 6", "model": name, "source": "route",
+           "prompts": N_PROMPTS, "prompts_sha256": hashlib.sha256(
+               PROMPTS.read_bytes()).hexdigest(), "batch": batch,
+           "seconds_a_prompt": round(per, 2), "seconds": round(time.time() - t0, 1)}  # fmt: skip
+    (OUT / f"jlens_route_{name}.json").write_text(json.dumps(rec, indent=1) + "\n", "utf-8")
+    print(name, "route done", rec["seconds"], "s", flush=True)
+    return 0
+
+
+def _load_vectors(path: Path) -> dict[str, np.ndarray]:
+    got = np.load(path)
+    return {str(w): v.astype(np.float64) for w, v in zip(got["words"], got["vectors"], strict=True)}
+
+
+def route_check() -> int:
+    name = "gemma-2-2b"
+    pub = _load_vectors(run.DATA / name / "jlens_vectors.npz")
+    rt = _load_vectors(run.DATA / name / "jlens_route_vectors.npz")
+    words = sorted(pub)
+    cos = np.stack([np.einsum("lw,lw->l", pub[w], rt[w]) / (
+        np.linalg.norm(pub[w], axis=1) * np.linalg.norm(rt[w], axis=1)).clip(1e-12)
+        for w in words])  # words x layers  # fmt: skip
+    parts = ex.thirds(cos.shape[1])
+    medians = [float(np.median(cos[:, part])) for part in parts]
+    rec = {"decision": "D-417 item 2", "model": name, "bar": ROUTE_BAR,
+           "median_by_third": medians, "passes": all(m >= ROUTE_BAR for m in medians),
+           "median_by_layer": np.median(cos, axis=0).tolist(),
+           "lowest_by_layer": cos.min(axis=0).tolist()}  # fmt: skip
+    (OUT / "jlens_route_check.json").write_text(json.dumps(rec, indent=1) + "\n", "utf-8")
+    print("route check", [round(m, 4) for m in medians], "passes", rec["passes"], flush=True)
+    return 0
+
+
+def adopt(name: str) -> int:
+    chk = json.loads((OUT / "jlens_route_check.json").read_text(encoding="utf-8"))
+    if not chk["passes"]:
+        raise SystemExit("the route's check on Gemma did not pass, so its vectors are not used")
+    src = run.DATA / name / "jlens_route_vectors.npz"
+    got = np.load(src)
+    np.savez(run.DATA / name / "jlens_vectors.npz", words=got["words"], vectors=got["vectors"])
+    print(name, "adopted the route's vectors", flush=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) == 3 and argv[1] == "vectors" and argv[2] in PUBLISHED:
-        return vectors(argv[2])
-    if len(argv) == 3 and argv[1] == "check" and argv[2] in run.MODELS:
-        return check(argv[2])
+    cmd, arg = argv[1] if len(argv) > 1 else "", argv[2] if len(argv) > 2 else ""
+    batch = int(argv[3]) if len(argv) > 3 else 8
+    by_model = {"vectors": (vectors, PUBLISHED), "check": (check, run.MODELS),
+                "adopt": (adopt, run.MODELS)}  # fmt: skip
+    timed = {"timing": timing, "route": route}
+    plain = {"prompts": prompts, "route-check": route_check}
+    if cmd in by_model and len(argv) == 3 and arg in by_model[cmd][1]:
+        return by_model[cmd][0](arg)
+    if cmd in timed and len(argv) in {3, 4} and arg in run.MODELS:
+        return timed[cmd](arg, batch)
+    if cmd in plain and len(argv) == 2:
+        return plain[cmd]()
     print(__doc__, flush=True)
     return 2
 

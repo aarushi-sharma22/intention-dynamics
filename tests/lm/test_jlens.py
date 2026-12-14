@@ -5,9 +5,12 @@ along the lens line found by it."""
 from __future__ import annotations
 
 import numpy as np
+import pytest
+import torch
+from transformers import AutoModelForCausalLM
 
 from intention.lm import existence as ex
-from intention.lm import jlens
+from intention.lm import jlens, models
 
 
 def test_vectors_are_the_maps_transposed_on_the_mean_weighted_row() -> None:
@@ -77,3 +80,54 @@ def test_the_cosine_is_one_for_the_same_line() -> None:
     unit = d / np.linalg.norm(d, axis=1, keepdims=True)
     got = jlens.cosines(3.0 * d, {"a/b": unit, "c/d": -unit})
     assert np.allclose(got["a/b"], 1.0) and np.allclose(got["c/d"], -1.0)
+
+
+def test_the_route_matches_finite_differences_on_the_tiny_model() -> None:
+    ref = models.MODELS["tiny-qwen3"]
+    try:
+        lm = AutoModelForCausalLM.from_pretrained(
+            ref.hf_id, revision=ref.revision, local_files_only=True, dtype=torch.float64
+        )
+    except OSError:
+        pytest.skip("the tiny model is not cached")
+    lm.eval()  # type: ignore[no-untyped-call]
+    for p in lm.parameters():
+        p.requires_grad_(False)
+    base, blocks = lm.model, list(lm.model.layers)
+    torch.manual_seed(0)
+    ids = torch.randint(0, 1000, (1, 22))
+    width = lm.config.hidden_size
+    cot = torch.randn(3, width, dtype=torch.float64)
+    got = jlens.route_prompt(base, blocks, ids, cot, batch=2)  # layers - 1 x words x width
+    pos = jlens.valid_positions(ids.shape[1])
+    c = cot[1]
+    eps = 1e-3  # the model's norm rounds through float32, so a smaller step is noise
+
+    def final(delta_at: tuple[int, int] | None, sign: float) -> torch.Tensor:
+        def hook(_m: object, _a: object, out: object) -> object:
+            t = out if torch.is_tensor(out) else out[0]  # type: ignore[index]
+            t = t.clone()
+            if delta_at is not None:
+                t[0, delta_at[0], delta_at[1]] += sign * eps
+            return t if torch.is_tensor(out) else (t, *out[1:])  # type: ignore[index]
+
+        h = blocks[0].register_forward_hook(hook)
+        seen: dict[str, torch.Tensor] = {}
+        h2 = blocks[-1].register_forward_hook(
+            lambda _m, _a, o: seen.__setitem__("t", o if torch.is_tensor(o) else o[0])
+        )
+        try:
+            with torch.no_grad():
+                base(input_ids=ids, use_cache=False)
+        finally:
+            h.remove()
+            h2.remove()
+        return seen["t"][0]
+
+    want = torch.zeros(width, dtype=torch.float64)
+    for p in pos:
+        for j in range(width):
+            diff = final((int(p), j), 1.0) - final((int(p), j), -1.0)
+            want[j] += float((diff[pos] @ c).sum()) / (2 * eps)
+    want /= len(pos)
+    assert torch.allclose(got[0, 1].double(), want, rtol=2e-3, atol=2e-3)
