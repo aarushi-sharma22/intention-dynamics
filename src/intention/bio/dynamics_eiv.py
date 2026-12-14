@@ -22,11 +22,13 @@ Each stable point's basin width is its own distance to the nearest ridge, or els
 edge of the fitted range, over the gap between the two stable points where there are two and
 over the alternatives' gap otherwise, reported per basin in order of position.
 
-The flat floor's null (D-417 item 5), fixed before any read-data fit under D-415. The flat floor is
-simulated with no drift anywhere and no reflecting bound, and the flat call counts stable points
-only inside the central region between the two alternatives, the outer tenth of their range
-excluded on each side, so between -0.8 and +0.8. Every stable point is still recorded, and the
-other calls count them over the whole fitted range.
+The flat floor's null and the call (D-417 item 5, D-418 items 2 and 3), fixed before any read-data
+fit under D-415. The flat floor is simulated with no drift anywhere and no reflecting bound. A
+crossing of the fitted curve from positive to negative drift is called a stable point only when
+the drift in the filled bin just below it is above zero and in the filled bin just above it is
+below zero, each with its 95% t interval over trials excluding zero, each trial's drift in a bin
+its mean step there, averaged over the draws. In the mouse only stable points between -1.2 and
++1.2 count, for every call. Every crossing is still recorded.
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.interpolate import UnivariateSpline
 from scipy.stats import fisher_exact
+from scipy.stats import t as student_t
 
 from intention.bio import dynamics as dyn
 from intention.bio.toy.config import ToyConfig
@@ -48,9 +51,8 @@ DRAWS = 20
 LAG = 2
 EIV_SALT = 415  # the split draws' own stream, so the twins' states and halves are D-399's
 OPEN_FLOOR = True  # D-417 item 5: the flat floor without walls or a reflecting bound
-#: The central region's half width: the alternatives sit at -1 and +1, and the outer tenth of
-#: their range is left out on each side (D-417 item 5).
-CENTRAL = dyn.GAP / 2 - 0.1 * dyn.GAP
+CENTRAL = 1.2  # D-418 item 2: the mouse's calls count stable points between -1.2 and +1.2
+LEVEL = 0.95  # D-418 item 3: each side's interval over trials
 
 
 # --- the mouse ---------------------------------------------------------------------------------
@@ -67,12 +69,12 @@ def _pairs(
     bin_s: float,
     go: float,
     lag: int = 0,
-) -> tuple[Array, Array, Array]:
-    """(position, step, earlier position) for the drift rows over ``window`` and the recovery
-    rows from their start: the position from ``pos``, the step from ``nxt_src``. With ``lag`` the
-    earlier position is ``pos`` ``lag`` bins before, and only pairs whose earlier bin is also in
-    the span count."""
-    nows, steps, earls = [], [], []
+) -> tuple[Array, Array, Array, npt.NDArray[np.int64]]:
+    """(position, step, earlier position, trial) for the drift rows over ``window`` and the
+    recovery rows from their start: the position from ``pos``, the step from ``nxt_src``. With
+    ``lag`` the earlier position is ``pos`` ``lag`` bins before, and only pairs whose earlier bin
+    is also in the span count."""
+    nows, steps, earls, trials = [], [], [], []
     inside = starts + bin_s <= go + 1e-9
     spans = [(int(r), np.flatnonzero(window)) for r in rows]
     spans += [(r, np.flatnonzero(inside & (starts >= off - 1e-9))) for r, off in recovery.items()]
@@ -83,9 +85,15 @@ def _pairs(
         nows.append(pos[r, a])
         steps.append(nxt_src[r, a + 1] - nxt_src[r, a])
         earls.append(pos[r, a - lag])
+        trials.append(np.full(a.size, r, dtype=np.int64))
     if not nows:
-        return np.zeros(0), np.zeros(0), np.zeros(0)
-    return np.concatenate(nows), np.concatenate(steps), np.concatenate(earls)
+        return np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0, dtype=np.int64)
+    return (
+        np.concatenate(nows),
+        np.concatenate(steps),
+        np.concatenate(earls),
+        np.concatenate(trials),
+    )
 
 
 def _bin(
@@ -117,16 +125,71 @@ def widths(
     return out
 
 
-def curve(draws: list[tuple[Array, Array]], st: projection.Settings) -> dict[str, Any]:
-    """One curve from one or more draws of (position, step): common bins over the pooled
+Draw = tuple[Array, Array, npt.NDArray[np.int64]]  # position, step, trial
+
+
+def trial_drift(draws: list[Draw], edges: Array, scale: float) -> Array:
+    """Each trial's drift in each bin of ``edges`` (trials x bins): its mean step there over
+    ``scale``, averaged over the draws in which it has a pair there, NaN where it has none."""
+    trials = np.unique(np.concatenate([d[2] for d in draws]))
+    k = edges.size - 1
+    acc, cnt = np.zeros((trials.size, k)), np.zeros((trials.size, k))
+    for now, step, tr in draws:
+        which = np.clip(np.digitize(now, edges) - 1, 0, k - 1)
+        inside = (now >= edges[0]) & (now <= edges[-1])
+        ti = np.searchsorted(trials, tr)
+        tot, n = np.zeros((trials.size, k)), np.zeros((trials.size, k))
+        np.add.at(tot, (ti[inside], which[inside]), step[inside])
+        np.add.at(n, (ti[inside], which[inside]), 1.0)
+        mean = np.divide(tot, n, out=np.full_like(tot, np.nan), where=n > 0) / scale
+        acc += np.nan_to_num(mean)
+        cnt += np.isfinite(mean)
+    out: Array = np.divide(acc, cnt, out=np.full_like(acc, np.nan), where=cnt > 0)
+    return out
+
+
+def signs(per_trial: Array, level: float = LEVEL) -> Array:
+    """Each bin's drift sign where its t interval over trials excludes zero, else 0."""
+    out = np.zeros(per_trial.shape[1])
+    for b in range(per_trial.shape[1]):
+        v = per_trial[:, b][np.isfinite(per_trial[:, b])]
+        if v.size < 2:
+            continue
+        m, se = float(v.mean()), float(v.std(ddof=1)) / np.sqrt(v.size)
+        half = float(student_t.ppf(0.5 + level / 2, v.size - 1)) * se
+        out[b] = 1.0 if m - half > 0 else (-1.0 if m + half < 0 else 0.0)
+    return out
+
+
+def called(stable: list[float], centres: Array, sign: Array, period: float | None = None
+           ) -> list[float]:  # fmt: skip
+    """The stable crossings whose filled bin just below has drift above zero and whose filled
+    bin just above has drift below zero, each interval excluding zero (D-418 item 3). With
+    ``period`` the bins wrap around the circle."""
+    out = []
+    for x in stable:
+        gap = centres - x if period is None else (centres - x + period / 2) % period - period / 2
+        below, above = np.flatnonzero(gap < 0), np.flatnonzero(gap > 0)
+        if below.size == 0 or above.size == 0:
+            continue
+        lo, hi = below[np.argmax(gap[below])], above[np.argmin(gap[above])]
+        if sign[lo] > 0 and sign[hi] < 0:
+            out.append(x)
+    return out
+
+
+def curve(draws: list[Draw], st: projection.Settings) -> dict[str, Any]:
+    """One curve from one or more draws of (position, step, trial): common bins over the pooled
     positions' 1st to 99th percentiles, the drift and noise averaged over the draws that fill
-    each bin, a spline, its crossings, slopes and per-basin widths."""
+    each bin, a spline and its crossings. ``stable`` holds the crossings called stable points
+    under D-418 and lying between -1.2 and +1.2, with their slopes and per-basin widths, and
+    ``crossings`` every stable crossing."""
     pooled = np.concatenate([d[0] for d in draws]) if draws else np.zeros(0)
     if pooled.size < st.min_pairs:
         return {"failure": "too few pairs"}
     lo_q, hi_q = np.percentile(pooled, [1, 99])
     edges = np.linspace(lo_q, hi_q, st.bins + 1)
-    got = [_bin(now, step, edges, st.bin_s, st.min_pairs) for now, step in draws]
+    got = [_bin(now, step, edges, st.bin_s, st.min_pairs) for now, step, _ in draws]
     d = np.array([g[0] for g in got])
     n = np.array([g[1] for g in got])
     p = np.array([g[2] for g in got]).mean(axis=0)
@@ -139,13 +202,16 @@ def curve(draws: list[tuple[Array, Array]], st: projection.Settings) -> dict[str
     spline = UnivariateSpline(c, d, w=1.0 / se, k=3, s=float(c.size))
     lo, hi = float(c[0]), float(c[-1])
     stable, ridges = projection._crossings(spline, lo, hi, st.grid)
+    sign = signs(trial_drift(draws, edges, st.bin_s)[:, filled])
+    kept = sorted(x for x in called(sorted(stable), c, sign) if abs(x) < CENTRAL)
     deriv = spline.derivative()
     return {
-        "stable": sorted(stable),
-        "stable_central": sorted(x for x in stable if abs(x) < CENTRAL),
+        "stable": kept,
+        "crossings": sorted(stable),
         "ridges": list(ridges),
-        "slope": [float(deriv(s)) for s in sorted(stable)],
-        "width_over_gap": widths(list(stable), list(ridges), lo, hi, dyn.GAP) if stable else [],
+        "slope": [float(deriv(s)) for s in kept],
+        "width_over_gap": widths(kept, list(ridges), lo, hi, dyn.GAP) if kept else [],
+        "bin_signs": sign.astype(int).tolist(),
         "lo": lo,
         "hi": hi,
         "pairs": int(p.sum()),
@@ -206,16 +272,16 @@ def fit_twin(config: ToyConfig, s: dyn.Setting, seed: int, draws: int = DRAWS) -
     for name, rows in halves.items():
         drift_rows = np.array([r for r in rows if plain[r]], dtype=np.int64)
         rec = {int(r): (push_s if tr.pushed[r] else light_off) for r in rows if not plain[r]}
-        pairs = [
-            _pairs(za, zb, drift_rows, wait, rec, starts=starts, bin_s=st.bin_s, go=go)[:2]
-            for za, zb in projected
-        ]
+        pairs: list[Draw] = []
+        for za, zb in projected:
+            pr = _pairs(za, zb, drift_rows, wait, rec, starts=starts, bin_s=st.bin_s, go=go)
+            pairs.append((pr[0], pr[1], pr[3]))
         out[f"split_{name}"] = curve(pairs, st) if pairs else {"failure": "no split draw"}
-        now, step, earlier = _pairs(
+        now, step, earlier, trial = _pairs(
             zp, zp, drift_rows, wait, rec, starts=starts, bin_s=st.bin_s, go=go, lag=LAG
         )
         lagged = (
-            curve([(_predicted(now, earlier, st), step)], st)
+            curve([(_predicted(now, earlier, st), step, trial)], st)
             if now.size >= st.min_pairs
             else {"failure": "too few pairs"}
         )
@@ -233,11 +299,19 @@ def switch_twin(config: ToyConfig, s: dyn.Setting, seed: int) -> dict[str, Any]:
 # --- the fly -----------------------------------------------------------------------------------
 
 
-def fly_curve(now: list[Array], step: list[Array], dt: float, bins: int = 18,
-              min_pairs: int = 20) -> dict[str, Any]:  # fmt: skip
-    """The fly's drift against phase from one or more draws of (phase, step), in equal bins over
-    the circle, averaged over the draws that fill each bin, a periodic cubic spline through
-    them, and its stable points, ridges, slopes and per-basin widths."""
+def fly_curve(
+    now: list[Array],
+    step: list[Array],
+    trial: list[npt.NDArray[np.int64]],
+    dt: float,
+    *,
+    bins: int = 18,
+    min_pairs: int = 20,
+) -> dict[str, Any]:  # fmt: skip
+    """The fly's drift against phase from one or more draws of (phase, step, stretch), in equal
+    bins over the circle, averaged over the draws that fill each bin, a periodic cubic spline
+    through them, and its stable points called under D-418 with the bins wrapping and the
+    interval over stretches, every stable crossing, ridges, slopes and per-basin widths."""
     edges = np.linspace(-180.0, 180.0, bins + 1)
     d = np.full((len(now), bins), np.nan)
     sd = np.full((len(now), bins), np.nan)
@@ -265,6 +339,9 @@ def fly_curve(now: list[Array], step: list[Array], dt: float, bins: int = 18,
     for j in np.flatnonzero(np.sign(v[:-1]) * np.sign(v[1:]) < 0):
         root = float(grid[j] - v[j] * (grid[j + 1] - grid[j]) / (v[j + 1] - v[j]))
         (stable if v[j] > 0 else ridges).append(root)
+    every = sorted(stable)
+    sign = signs(trial_drift(list(zip(now, step, trial, strict=True)), edges, dt)[:, filled])
+    stable = called(every, cc, sign, period=360.0)
     deriv = spline.derivative()
     order = sorted(stable, key=lambda x: abs(float(dyn._wrap(np.array(x)))))  # nearest 0 first
     gap = abs(float(dyn._wrap(np.array(stable[1] - stable[0])))) if len(stable) == 2 else 180.0
@@ -272,8 +349,9 @@ def fly_curve(now: list[Array], step: list[Array], dt: float, bins: int = 18,
         min((abs(float(dyn._wrap(np.array(s - r)))) for r in ridges), default=180.0) / gap
         for s in order
     ]
-    return {"stable": order, "ridges": ridges, "slope": [float(deriv(s)) for s in order],
-            "width_over_gap": basin}  # fmt: skip
+    return {"stable": order, "crossings": every, "ridges": ridges,
+            "slope": [float(deriv(s)) for s in order], "width_over_gap": basin,
+            "bin_signs": sign.astype(int).tolist()}  # fmt: skip
 
 
 def _phase(act: Array, cols: Array) -> Array:
@@ -318,11 +396,13 @@ def fly_twin(s: dyn.FlySetting, seed: int, draws: int = DRAWS) -> dict[str, Any]
     for name, rows in (("fit", order[::2]), ("test", order[1::2])):
         nows = [pa[rows, :-1].ravel() for pa, _ in halves]
         steps = [dyn._wrap(pb[rows, 1:] - pb[rows, :-1]).ravel() for _, pb in halves]
-        out[f"split_{name}"] = fly_curve(nows, steps, dt)
+        ids = np.repeat(rows.astype(np.int64), m - 1)
+        out[f"split_{name}"] = fly_curve(nows, steps, [ids] * len(nows), dt)
         r = read[rows]
         earlier, cur = r[:, : -1 - LAG].ravel(), r[:, LAG:-1].ravel()
         step = dyn._wrap(r[:, LAG + 1 :] - r[:, LAG:-1]).ravel()
-        out[f"lagged_{name}"] = fly_curve([_fly_predicted(cur, earlier)], [step], dt)
+        lag_ids = np.repeat(rows.astype(np.int64), m - 1 - LAG)
+        out[f"lagged_{name}"] = fly_curve([_fly_predicted(cur, earlier)], [step], [lag_ids], dt)
     end = np.sign(np.cos(np.deg2rad(phi[:, -1])))
     start = np.sign(np.cos(np.deg2rad(before)))
     switched = end != start

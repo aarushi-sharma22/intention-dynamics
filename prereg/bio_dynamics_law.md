@@ -185,6 +185,24 @@ from a finite sample crosses zero at random, and the count takes any downward cr
 point, with no test that the drift differs from zero, so bar 1 is still out of reach by
 construction.
 
+The bars and the call under D-418, ruled on 14 December before the run and before any read-data fit
+under D-415. The mouse's bars decide whether the dynamics route continues (item 1). The fly is read
+against the same bars and, where they fail at its base, reported as not readable at its data size.
+Its planted grid is extended at the base push by doubling the stretches from 128 until the flat
+floor is called flat in 95% and two wells are found as two in 80%, and that count is reported as a
+condition of the fly's reading. The extension stops at 4,096 stretches, about an hour and a half, a
+cap that is Claude's under the four-hour rule. If neither count passes by then, the report says so
+with an estimate of the count needed. In the mouse every call counts stable points between -1.2 and
++1.2, in place of D-417's -0.8 to +0.8 (item 2). A stable point is called only where the drift in
+the filled bin just below the crossing is above zero and in the filled bin just above it is below
+zero, each with its 95% t interval over trials excluding zero, a trial's drift in a bin being its
+mean step there averaged over the split draws (item 3). In the fly the bins wrap around the ring and
+the interval is over stretches. This is a fix to the call, made before any read-data fit under
+D-415. Claude reads it as applying to every count, the flat, one-well and two-well calls and the
+read-data fits alike, since it defines what a stable point is. Every crossing of the curve is still
+recorded beside the called points. The code is `called` and `signs` in `intention.bio.dynamics_eiv`
+and the `fly-grid` command of `scripts/bio/dynamics_planted_eiv.py`.
+
 ## What follows, under D-399
 
 Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit

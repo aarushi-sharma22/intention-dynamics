@@ -9,8 +9,12 @@ The bars are read on the registered split-half fit, at each species' base settin
 share over the setting's twins: a flat floor called flat, its fit half finding no stable point,
 in at least 95%, two wells found as two in at least 80%, and at each basin of the two-well and
 one-well shapes a median ratio of fitted to true slope between 0.5 and 2. Under D-417 item 5 the
-mouse's flat floor has no walls and its flat call counts stable points only inside the central
-region, between -0.8 and +0.8.
+mouse's flat floor has no walls, and under D-418 a stable point is called only where the drift
+in the bins just below and just above the crossing excludes zero at 95% over trials, and in the
+mouse only between -1.2 and +1.2. The mouse's bars decide (D-418 item 1). The fly is read
+against the same bars, and `fly-grid` extends its stretches until both count bars pass.
+
+    uv run python scripts/bio/dynamics_planted_eiv.py fly-grid [MAX]  # 128, 256, ... up to MAX
 """
 
 from __future__ import annotations
@@ -74,13 +78,16 @@ def summarise(recs: list[dict[str, Any]], truth: dict[str, Any], slope: float | 
         "right_count_fit_half": dp._share(len(right), len(recs)),
         "right_count_both_halves": dp._share(
             sum(len(r[test]["stable"]) == want for r in both if len(r[fit]["stable"]) == want),
-            len(recs)),
+            len(recs),
+        ),
         "counts_found": {str(k): sum(len(r[fit]["stable"]) == k for r in ok) for k in range(5)},
-        "none_central_fit_half": dp._share(
-            sum(not r[fit].get("stable_central", r[fit]["stable"]) for r in ok), len(recs)),
-        "width_error_per_basin": _per_basin([r[fit]["width_over_gap"] for r in right],
-                                            truth["width_over_gap"]),
-    }  # fmt: skip
+        "crossings_found": {
+            str(k): sum(len(r[fit]["crossings"]) == k for r in ok) for k in range(5)
+        },
+        "width_error_per_basin": _per_basin(
+            [r[fit]["width_over_gap"] for r in right], truth["width_over_gap"]
+        ),
+    }
     if slope is not None and right:
         ratios = [[s / slope for s in r[fit]["slope"]] for r in right]
         out["slope_ratio_per_basin"] = [dp._spread([x[i] for x in ratios]) for i in range(want)]
@@ -112,8 +119,7 @@ def bars(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for kind in ("mouse", "fly"):
         reg = {sh: find(kind, sh)[REGISTERED] for sh in ("flat", "two", "one")}
-        # D-417 item 5: the mouse's flat call counts only the central region
-        flat = reg["flat"]["none_central_fit_half" if kind == "mouse" else "right_count_fit_half"]
+        flat = reg["flat"]["right_count_fit_half"]
         two = reg["two"]["right_count_fit_half"]
         medians = [b["median"] for sh in ("two", "one")
                    for b in reg[sh].get("slope_ratio_per_basin", []) if b]  # fmt: skip
@@ -127,8 +133,27 @@ def bars(rows: list[dict[str, Any]]) -> dict[str, Any]:
         out[kind]["passes"] = all(
             (out[kind]["flat_called_flat"]["passes"], out[kind]["two_found_as_two"]["passes"],
              slope_ok))  # fmt: skip
-    out["passes"] = out["mouse"]["passes"] and out["fly"]["passes"]
+    out["passes"] = out["mouse"]["passes"]  # D-418 item 1: the mouse's bars decide
+    out["fly"]["readable_at_base"] = out["fly"]["passes"]
+    out["fly_condition"] = fly_condition(rows)
     return out
+
+
+def fly_condition(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The smallest count of stretches, at the base push, at which the fly's two count bars both
+    pass on the registered fit, with every count's two shares (D-418 item 1)."""
+    by: dict[int, dict[str, Any]] = {}
+    for r in rows:
+        s = r["setting"]
+        if r["kind"] == "fly" and s["push"] == FLY_BASE[1] and s["shape"] in ("flat", "two"):
+            by.setdefault(int(s["trials"]), {})[s["shape"]] = r[REGISTERED]["right_count_fit_half"]
+    counts = {
+        n: {"flat": v["flat"]["share"], "two": v["two"]["share"],
+            "passes": v["flat"]["share"] >= FLAT_AT and v["two"]["share"] >= TWO_AT}
+        for n, v in sorted(by.items()) if {"flat", "two"} <= set(v)
+    }  # fmt: skip
+    first = next((n for n, v in counts.items() if v["passes"]), None)
+    return {"stretches": first, "by_count": {str(n): v for n, v in counts.items()}}
 
 
 def jobs(twins: int) -> tuple[list[tuple[str, Any, bool]], list[tuple[str, Any, int, bool]]]:
@@ -210,9 +235,44 @@ def timing() -> int:
     return 0
 
 
+def fly_grid(most: int, twins: int = dp.TWINS) -> int:
+    """The fly's flat floor and two wells at the base push, at 128, 256, ... stretches, each with
+    its own seeds, until both count bars pass or ``most`` is passed, written beside the run."""
+    t0 = time.time()
+    rec: dict[str, Any] = {"decision": "D-418 item 1", "twins": twins, "settings": []}
+    n, i = 128, 0
+    while n <= most:
+        rows = []
+        for shape in ("flat", "two"):
+            fs = dyn.FlySetting(shape, n, push=FLY_BASE[1])
+            seeds = [dp.SEED + 950_000_000 + 1_000_000 * i + j for j in range(twins)]
+            i += 1
+            with Pool(dp.WORKERS) as pool:
+                recs = pool.map(_one, [("fly", fs, sd, True) for sd in seeds], chunksize=5)
+            tr = dyn.FLY_TRUTH[shape]
+            row: dict[str, Any] = {"kind": "fly", "setting": fs.__dict__, "twins": twins}
+            for m in METHODS:
+                row[m] = summarise(recs, tr, -fs.k if tr["stable"] else None, m)
+            rows.append(row)
+            print(shape, n, "stretches:", row[REGISTERED]["right_count_fit_half"]["share"],
+                  round(time.time() - t0), "s", flush=True)  # fmt: skip
+        rec["settings"] += rows
+        cond = fly_condition(rows)
+        (OUT / "planted_eiv_fly_grid.json").write_text(
+            json.dumps(rec | {"condition": cond}, indent=1, default=float) + "\n", encoding="utf-8"
+        )
+        if cond["stretches"] is not None:
+            break
+        n *= 2
+    print("done", round(time.time() - t0), "s", flush=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) >= 2 and argv[1] == "time":
         return timing()
+    if len(argv) >= 2 and argv[1] == "fly-grid":
+        return fly_grid(int(argv[2]) if len(argv) > 2 else 4096)
     if len(argv) >= 2 and argv[1] == "run":
         return run(int(argv[2]) if len(argv) > 2 else dp.TWINS)
     print(__doc__, flush=True)

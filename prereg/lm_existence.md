@@ -473,13 +473,14 @@ fitting episodes, with the same word at the positive end. It is reported as the 
 over the 20 pairs, by layer and by third. It reads the cached states and the vectors only, with no
 model pass.
 
-When it runs. Under D-417 item 6 the order on mains is the D-413 queue, the audit, D-415's twins and
-fits, then Qwen's vectors with a timing check first, with a report after each stage and a stop after
-the last. Gemma's published lens may be downloaded at once and was. The route's check on Gemma runs
-with Qwen's vectors in the last stage. The planted check and the cosine need both models' vectors
-and no model pass, and D-417 places them in no stage, so they wait for her word. Prediction and
-replacement through this direction run only in the next round, on fresh episodes, under D-413 item
-4, and that round is written in full and ruled on before it runs.
+When it runs. Under D-418 items 4 and 6 the order on mains is the audit, then the planted check
+along the lens direction and the cosine, then D-415's twins and fits, then Qwen's vectors with a
+timing check first, with a report after each stage and a stop after the last. Gemma's published lens
+was downloaded under D-417 item 6, so Gemma's planted check and cosine run in the second stage.
+Qwen's need its vectors, so they run in the last stage, after its vectors and after the route's
+check on Gemma passes, a placing that is Claude's. Prediction and replacement through this direction
+run only in the next round, on fresh episodes, under D-413 item 4, and that round is written in full
+and ruled on before it runs.
 
 ## Controls
 
