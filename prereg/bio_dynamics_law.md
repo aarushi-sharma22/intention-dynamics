@@ -66,16 +66,17 @@ Before the fits on read data mean anything, the planted dynamics of item b say w
 trusted. One-dimensional dynamics of known shape are simulated, with noise and a readout of units
 matched to each species' unit and trial counts, and fitted the same way. The three shapes are two
 stable points, one stable point, and a flat floor that follows the input. Each setting runs 1,000
-twins. The conditions are these numbers, all open until item b runs.
+twins. The conditions were open until item b ran. Item b ran on 14 December, and the values below
+are taken from `reports/bio/dynamics/numbers.md`, which holds every setting with its interval.
 
 | condition | as a function of | value |
 |---|---|---|
-| how often the fitted curve finds the right number of stable points, for each shape | trial count, unit count, push size, removal fraction | open |
-| the error in basin width, in units of the gap between the stable points | the same | open |
-| the error in slope at the stable point | the same | open |
-| the smallest push whose switch can be told from noise | trial count, unit count, removal fraction | open |
-| the trial and unit counts at which each of the above meets the twin bars, 80% power and 5% false alarm | the shape | open |
-| the unit and trial counts of each species' read data, which the readout is matched to | the dataset | open, taken from the read data in item c |
+| how often the fitted curve finds the right number of stable points, for each shape | trial count, unit count, push size, removal fraction | Mouse, two stable points, fit half: 3.7% at 10 units, 6.3% at 20, 21.3% at 40, 45.9% at the base of 60, 71.3% at 80 and 99.2% at 160. Trials move it less, 35.8% at 50 and 58.9% at 800. With neither push nor removal it is 80.6% (78.0% to 83.0%), and larger pushes and removals lower it, to 51.5% at a push of 0.5 and 51.7% at a removal of 0.99. One stable point: 94.3% to 100% at every setting. The flat floor: 0 of 1,000 at every setting but 50 trials (2.9%), read as one or two stable points in the rest. Fly at 16 stretches or more: two 75.2% to 89.0%, one 98.4% to 99.9%, flat 6.4% to 8.0%. |
+| the error in basin width, in units of the gap between the stable points | the same | Mouse, two stable points: zero at every setting, by arithmetic and not by accuracy, since with one ridge between two stable points the mean width over the gap is 0.5 whatever the fit. Fly: median error -0.015 to 0 for two and -0.137 to -0.016 for one, the 95% range ending at 0. |
+| the error in slope at the stable point | the same | Mouse: median error -4.8 to -17.7 per second against truths of -2 and -1, so the fitted slope is several times too steep at every setting. Fly: median error -1.9 to -2.4 per second at 8 stretches or more, against a truth of -0.5. |
+| the smallest push whose switch can be told from noise | trial count, unit count, removal fraction | False alarm 0 of 1,000 at every trial count. Smallest push found in 80%: two stable points 0.5 at 50, 100 and 200 trials and 0.3 at 400 and 800, one stable point 0.5, 0.3, 0.15, 0.15 and 0.1, the flat floor 0.5, 0.3, 0.2, 0.15 and 0.15. It is read from the state alone, so unit count does not enter. Fly: no push up to 0.5 reaches 80% at 16 stretches (two stable points 35.1% at 0.5). |
+| the trial and unit counts at which each of the above meets the twin bars, 80% power and 5% false alarm | the shape | The count of stable points: no tested count meets the false alarm bar, since the flat floor is read with a stable point in at least 97.1% of mouse twins and 82.7% of fly twins at every setting of 8 stretches or more. Two against one alone: 160 units at 200 trials gives 99.2% power with one-well twins read as two in 5.7% (4.3% to 7.3%). The slope and the width: no setting. The push: the smallest pushes above, with a false alarm of 0. |
+| the unit and trial counts of each species' read data, which the readout is matched to | the dataset | Medians (ranges) over the sessions read. Inagaki 48 units (40 to 87), 94 undisturbed trials (31 to 289). 000363's fit halves 71 units (40 to 196), 156 undisturbed trials (31 to 364). Chen 145 units (52 to 293), 242 undisturbed trials (67 to 474). Fly 16 columns, 138 to 4,689 usable frames in each recording that has any. |
 
 ## How item b derives them, written before it runs
 
