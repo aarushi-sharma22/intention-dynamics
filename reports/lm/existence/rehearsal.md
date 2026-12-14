@@ -152,5 +152,72 @@ answers the word named first in 0.743 (0.671 to 0.804) of silent episodes and Ge
 to 0.158), so order sets about three answers in four in Qwen and nearly nine in ten in Gemma, the
 second word in Gemma. The silent form is not testable in these models, with no fix now.
 
-The scaled axis's planted check (D-404 item 2) and, if it fails, the fallback (D-405 item 3) run on
-mains, and their numbers follow here when they have run.
+## The scaled check, the fallback and the margin twins
+
+All three ran on mains on 14 December, from 12:46 to 13:06. The scaled check and the fallback both
+miss the bar in both models, so the language model's existence test stops here, with no rerun of
+prediction or replacement (D-404 item 2, D-405 item 3). The bar was at least 80 of 100 planted
+states found at a separation of 1.0 in every third. Every number, with every layer's ten widest
+dimensions and every removed dimension, is in `checks_numbers.md` beside this file.
+
+The scaled check (D-404 item 2). Each dimension was scaled by its spread over the 400 fitting
+episodes and its mean removed, the axis fitted again, and the rehearsal's plants rerun on 800
+episodes. Plants found at a separation of 1.0, with exact 95% intervals:
+
+| model | first third | second third | last third |
+|---|---|---|---|
+| Qwen, scaled | 24 of 100 (16.0% to 33.6%) | 37 of 100 (27.6% to 47.2%) | 21 of 100 (13.5% to 30.3%) |
+| Gemma, scaled | 18 of 100 (11.0% to 26.9%) | 8 of 100 (3.5% to 15.2%) | 6 of 100 (2.2% to 12.6%) |
+| Qwen, fallback | 8 of 100 (3.5% to 15.2%) | 6 of 100 (2.2% to 12.6%) | 8 of 100 (3.5% to 15.2%) |
+| Gemma, fallback | 5 of 100 (1.6% to 11.3%) | 3 of 100 (0.6% to 8.5%) | 4 of 100 (1.1% to 9.9%) |
+
+Scaling lifts Qwen's reading from at most 8 of 100 in the rehearsal to at most 37, and leaves
+Gemma's near where it was. No equivalence bound could be set in either model.
+
+The ten widest dimensions (D-404 item 2). In each layer of Qwen the ten dimensions with the largest
+spread hold between 6.8% and 30.1% of the layer's variance, median 10.9%, and in Gemma between 8.7%
+and 33.0%, median 11.9%. The share is largest in the last layer of each. The widest single dimension
+is 1979 in Qwen's last layer, spread 76.0, and 1393 in Gemma's last layer, spread 238.2, more than
+twice the next widest there, 100.6.
+
+The fallback (D-405 item 3). On raw states, every dimension wider than 10 times its layer's median
+spread over the fitting episodes was set to zero, the axis fitted again unscaled, and the plants
+rerun once. It removed 42 dimensions in Qwen across its 36 layers, none in the first 12 and up to 4
+in the last, most often 1899 (16 layers), 1874 (10) and 1819 (7). It removed 15 in Gemma across 26
+layers, most often 334 (8 layers). Its counts are in the table above. It misses the bar in both
+models and finds fewer plants than the scaled check, and by D-405 item 3 there is no third attempt.
+
+What this leaves. Under none of the three axes tried, raw, scaled or with the widest dimensions
+removed, can the reading find a planted state of these sizes in the gap of either model, so the test
+gives no reading of what the gap holds. Phase 0's numbers stand as recorded above. Why the reading
+fails is not tested here. That removing the widest dimensions does worse than scaling suggests they
+are not the only cause, which is my reading and no more.
+
+The margin twins (D-406 item 2). Each model's twins carry a planted drive of 0.3 of its margin, at
+the registered shuffled rate 0.05 with pair spread 0.05, 800 episodes a cell, 1,000 twins. A drive
+share is readable where at least 800 call C. Intervals on the counts are over twins.
+
+| model | margin carried through the gap | drive planted | twins calling C | readable |
+|---|---|---|---|---|
+| Qwen | 1.4 points (0.2 to 2.5) | 0.4 points | 63 of 1,000 (4.9% to 8.0%) | no |
+| Gemma | 6.5 points (4.8 to 8.2) | 2.0 points | 238 of 1,000 (21.2% to 26.6%) | no |
+
+Neither model's margin is large enough for a drive share to be read. Over the grid of drives, a
+margin of 13.3 points gives 592 of 1,000 (56.1% to 62.3%), and the smallest margin on the grid that
+meets the bar is 20 points, 826 of 1,000 (80.1% to 84.9%). At these rates a model would need to
+carry about 20 points through the gap, three times Gemma's, before a drive share of 0.3 could be
+read.
+
+Run notes (D-410). Each stage's note gives the load average, over 1, 5 and 15 minutes, and the other
+projects' processes at its start and end. D-410 came after the scaled checks had run, so they have
+none, and the fallback on Qwen has none at its start. Throughout, the other projects' processes were
+the NCDS essay-table fits, begun at 12:44:38 with six workers each near 100% of a core, and idle R
+and shell sessions of aleatoric_luck.
+
+| stage | ran | load at start | load at end |
+|---|---|---|---|
+| scaled check, Qwen | 12:46:48 to 12:52:00 | not taken | not taken |
+| scaled check, Gemma | 12:52:00 to 12:55:24 | not taken | not taken |
+| fallback, Qwen | 12:55:25 to 13:00:48 | not taken, 8.04 7.37 6.30 at about 12:57 | 8.14 7.82 6.71 |
+| fallback, Gemma | 13:00:49 to 13:05:02 | 8.14 7.82 6.71 | 8.76 8.43 7.26 |
+| margin twins | 13:05:02 to 13:06:05 | 8.76 8.43 7.26 | 8.40 8.35 7.31 |

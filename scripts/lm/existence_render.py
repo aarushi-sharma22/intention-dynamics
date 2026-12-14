@@ -224,7 +224,110 @@ def _wrap(row: str) -> str:
     return textwrap.fill(row, 100, break_long_words=False, break_on_hyphens=False)
 
 
+def _pct(found: int, n: int, ivl: list[float]) -> str:
+    return f"{found} of {n} ({100 * ivl[0]:.1f}% to {100 * ivl[1]:.1f}%)"
+
+
+def _check(rows: list[str], m: str, mode: str, r: dict[str, Any]) -> None:
+    title = {"scaled": "the scaled check (D-404 item 2)", "fallback": "the fallback (D-405 item 3)"}
+    rows += [f"### {m}, {title[mode]}", ""]
+    passes = "passes" if r["passes"] else "misses the bar"
+    by_third = ", ".join("yes" if x else "no" for x in r["passes_by_third"])
+    bound = r["equivalence_bound"]["bound"]
+    bound = "none" if bound is None else bound
+    bar = r["bar"]
+    rows += [f"It {passes}. The bar is at least {bar['found_at_least']} of {bar['plants']} found "
+             f"at a separation of {bar['dprime']} in every third, met by third: {by_third}. "
+             f"Episodes {r['episodes']}, of them fitting {r['fitting_episodes']}. Equivalence "
+             f"bound: {bound}. Clock {r['seconds']:.0f} s.", ""]  # fmt: skip
+    rows += ["| separation | third 0 | third 1 | third 2 |", "|---|---|---|---|"]
+    for row in r["power_curve"]:
+        cells = " | ".join(_pct(x["found"], x["plants"], x["interval"]) for x in row)
+        rows.append(f"| {row[0]['dprime']} | {cells} |")
+    rows.append("")
+    if mode == "fallback":
+        rows += [
+            f"Dimensions removed, wider than {r['ratio']:g} times the layer's median spread over "
+            f"the fitting episodes, of {r['width']}: {sum(r['removed_by_layer'])} in all.",
+            "",
+        ]
+        rows += ["| layer | removed | dimensions |", "|---|---|---|"]
+        for i, (n, dims) in enumerate(zip(r["removed_by_layer"], r["removed_dims"], strict=True)):
+            if n:
+                rows.append(f"| {i} | {n} | {', '.join(str(d) for d in dims)} |")
+        rows.append("")
+
+
+def _spreads(rows: list[str], m: str, r: dict[str, Any]) -> None:
+    rows += [f"### {m}, the ten widest dimensions in each layer", "",
+             "Spread is the standard deviation over the fitting episodes, raw states. Share is "
+             "the ten's part of the layer's summed variance.", "",
+             "| layer | dimensions, widest first | spreads | share |",
+             "|---|---|---|---|"]  # fmt: skip
+    for x in r["largest_spreads"]:
+        dims = ", ".join(str(d) for d in x["dims"])
+        sp = ", ".join(f"{s:.1f}" for s in x["spreads"])
+        rows.append(f"| {x['layer']} | {dims} | {sp} | {x['share_of_variance']:.3f} |")
+    rows.append("")
+
+
+def _margin(rows: list[str], r: dict[str, Any]) -> None:
+    rows += ["## The margin twins (D-406 item 2)", "",
+             f"Each model's twins: {r['episodes_a_cell']} episodes a cell, shuffled rate "
+             f"{r['shuffled_rate']}, pair spread {r['rate_spread']}, d' {r['dprime']} with "
+             f"spread {r['dprime_spread']}, a planted drive of {r['share_of_margin']} of the "
+             f"margin. Readable where at least {r['bar']:.0%} of the twins call C. Intervals here "
+             "are over twins.", "",
+             "| model | margin, t interval over pairs | drive | calls A, B, C | C | readable |",
+             "|---|---|---|---|---|---|"]  # fmt: skip
+    for m, v in r["models"].items():
+        mg = v["margin"]
+        rows.append(f"| {m} | {f(mg['value'])} ({f(mg['t_interval'][0])} to "
+                    f"{f(mg['t_interval'][1])}) | {f(v['drive'], 4)} | {v['calls']['A']}, "
+                    f"{v['calls']['B']}, {v['calls']['C']} | "
+                    f"{_pct(v['found'], v['twins'], v['interval'])} | "
+                    f"{'yes' if v['readable'] else 'no'} |")  # fmt: skip
+    rows += ["", "| margin | drive | calls A, B, C | C | meets |", "|---|---|---|---|---|"]
+    for g in r["grid"]:
+        rows.append(f"| {f(g['margin'])} | {g['drive']} | {g['calls']['A']}, {g['calls']['B']}, "
+                    f"{g['calls']['C']} | {_pct(g['found'], g['twins'], g['interval'])} | "
+                    f"{'yes' if g['meets'] else 'no'} |")  # fmt: skip
+    rows += ["", f"Smallest margin on the grid that meets it: "
+             f"{f(r['smallest_margin_on_the_grid_that_meets_it'])}.", ""]  # fmt: skip
+
+
+def render_checks() -> str | None:
+    """The scaled check, the fallback and the margin twins, every number, from their records."""
+    head = "# The scaled check, the fallback and the margin twins, every number (D-404 to D-406)"
+    rows = [head, "",
+            "Written by `scripts/lm/existence_render.py` from the records beside it, "
+            "`scaled_check_MODEL.json`, `fallback_check_MODEL.json` and `margin.json`. Found "
+            "counts are plants of 100 at each separation, with exact binomial 95% intervals.",
+            ""]  # fmt: skip
+    found = False
+    for m in MODELS:
+        recs = {mode: OUT / f"{mode}_check_{m}.json" for mode in ("scaled", "fallback")}
+        if not any(p.exists() for p in recs.values()):
+            continue
+        found = True
+        rows += [f"## {m}", ""]
+        last = None
+        for mode, p in recs.items():
+            if p.exists():
+                last = json.loads(p.read_text(encoding="utf-8"))
+                _check(rows, m, mode, last)
+        if last is not None:
+            _spreads(rows, m, last)
+    if (OUT / "margin.json").exists():
+        found = True
+        _margin(rows, json.loads((OUT / "margin.json").read_text(encoding="utf-8")))
+    return "\n".join(_wrap(r) for r in rows).rstrip() + "\n" if found else None
+
+
 def main() -> int:
+    checks = render_checks()
+    if checks is not None:
+        (OUT / "checks_numbers.md").write_text(checks, encoding="utf-8")
     recs = {}
     for m in MODELS:
         p = OUT / f"rehearsal_{m}.json.gz"
