@@ -219,6 +219,129 @@ stretch's own bout, stretches are cut where the bout changes, and a stretch is e
 counted when its bout has no bout before it or that bout has no goal. Frames where any column is
 missing are left out. The record counts the excluded stretches and the recordings left with none.
 
+## Parametric dynamics (D-421), written before any fit
+
+D-421 replaces the binned drift curve with three parametric drift models, each fitted as a latent
+state seen through a noisy readout and compared by held-out log likelihood. This section was
+written on 14 December, after D-399's binned fits on the same read data had been seen and before
+any parametric fit, on twins or on read data. D-415 closes the dynamics route if its bars fail.
+Claude reads D-421, ruled before D-415's planted run, as a second route that runs whatever D-415's
+bars show, with D-415's own verdict reported as registered. The code is
+`src/intention/bio/dynamics_param.py`, `scripts/bio/dynamics_planted_param.py` and
+`scripts/bio/dynamics_fit_param.py`.
+
+### The latent state and the readout
+
+In the mouse the state z lies on the choice axis in the readout's units and moves in steps of one
+50 ms bin, z(t + 1) = z(t) + f(z(t)) dt + sigma sqrt(dt) e(t), with e(t) a standard normal draw.
+The readout is y(t) = z(t) + u(t), with u(t) normal with variance R and independent across bins.
+The readout is the projection on the coding direction from the training trials, rescaled so the
+wait's end sits at -1 and +1, without smoothing in twins and read data alike, since the model takes
+the readout's noise as independent across bins. D-399 smoothed the read data by one bin and the
+twins not at all, so the read data are read again here without it.
+
+In the fly the state phi is the bump's phase less the goal, in degrees on the circle, and moves in
+steps of one imaging frame by the same equation, wrapped. The readout is the phase as D-399 read
+it, the population vector in FC2 and the authors' Fourier phase in EPG, moved into the goal's
+frame, and its error about phi is a von Mises draw whose concentration is one over R, with R in
+squared radians.
+
+### The three drifts
+
+Each drift has at most three parameters, and every model adds the readout noise R. Slopes are in
+1/s.
+
+| model | mouse drift f(z) | fly drift f(phi), degrees per second | parameters |
+|---|---|---|---|
+| flat | 0 | 0 | sigma |
+| one well | -k (z - c) | -k (180/pi) sin(phi - c) | k, c, sigma |
+| two wells | (k/2) z (1 - z^2/a^2) | -(k/2) (180/pi) sin(2 (phi - c)) | k, a or c, sigma |
+
+The one well has its stable point at c with slope -k. The mouse's two wells have stable points at
+-a and +a, a ridge at 0 and slope -k at each well. The fly's two wells sit at c and c + 180 with
+ridges 90 degrees either side of c and slope -k at each. The parameters k, a, sigma and R are
+positive. The planted fly shapes of D-399 are exactly the fly's one well and two wells. The planted
+mouse shapes are the toy mouse's landscapes, which are not of this form, so the mouse twins also
+test the models against a shape they do not contain.
+
+### The likelihood and the fit
+
+The likelihood is computed by the forward pass of a filter on a fixed grid of states. The mouse grid
+runs from -3 to +3 in steps of 0.03, and the fly's has 120 points 3 degrees apart. The step from a
+grid point is normal, wrapped in the fly, with its mean at the Euler step and its variance sigma^2
+dt plus a quarter of the grid step squared, the same in every model, so that a narrow step stays
+smooth on the grid. A sequence's likelihood is that of its readings after the first, given the
+first, the state starting with weights in proportion to the first reading's likelihood. The grid,
+the step's floor and the conditioning are the same in all three models.
+
+A sequence is, in the mouse, one drift trial's bins from 0.2 s after the cue's end to the go cue,
+or one disturbed trial's bins from the end of its disturbance, as D-399's pairs were taken. In
+the fly it is one stretch: 100 frames in the twins, and in read data a run of the moments item 3
+below defines.
+
+Each model's parameters are fitted on the fit half by maximum likelihood, by L-BFGS-B from fixed
+starts, and the start with the highest likelihood is kept. The starts for sigma and R come from
+the readings' one-step and two-step change variances, and the starts for k are 0.5 and 2. The
+mouse's one well starts at c = 0, its two wells at a = 0.7 and 1.2, the fly's one well at the
+readings' circular mean, and its two wells there and 90 degrees from it.
+
+### The comparison rule
+
+Each model, fitted on the fit half, gives every test-half sequence a log likelihood. A model beats
+another when the 95% t interval over test-half sequences of the difference in their log
+likelihoods lies above zero. The call is two wells when two wells beats both flat and one well,
+one well when one well beats flat and two wells does not beat one well, flat when neither well
+model beats flat, and undecided otherwise. The fitted stable points and slopes are recorded with
+every call. Since stable points are parameters here, there is no central region, which D-418 item
+2 set for the curve's crossings, and no D-418 item 3 call, which this rule replaces for the
+parametric fit. Both readings are Claude's. In read data the call with the halves swapped, fitted on
+the test half and compared on the fit half, is reported beside and is not registered.
+
+### The planted twins (item 2)
+
+The bars are D-418's: a flat floor called flat in at least 95% of twins, two wells called two in at
+least 80%, and the median ratio of fitted to true slope, over twins of the two-well and one-well
+shapes with the right call, between 0.5 and 2. The symmetric models give both basins one slope, so
+the slope bar is read once per shape. The true slopes are D-399's, -2 and -1 in the mouse and
+-0.5 in the fly. The mouse's flat floor is D-417's open floor, the twins have D-399's base push and
+removal, and the readouts, halves and seeds follow D-415's twins with a seed stream of their own.
+The mouse twins have 60 units and 200, 400, 800, 1,600, 3,200 and 6,400 trials, and the fly twins
+16, 32, and so on doubling up to the 4,096 stretches of D-419, at D-399's fly base otherwise. Each
+point has 200 twins, and the smallest count at which a bar passes is run again with 1,000 twins to
+confirm it. The report gives, for each species and bar, the smallest count at which it passes,
+or that it does not pass within the grid. Twins with a partial pool of sessions are not built, so
+item 4's pooled fit is read against the trial grid by its total trial count. The grid and twin
+counts are Claude's and are checked against the time estimate before the run.
+
+### The fly's moments (item 3)
+
+A moment counts when the bar is in closed loop, outside every jump's open loop, the bump is
+readable and every column is present. Its goal is the bar's circular mean over the walking samples
+of the last bout that ended before it, never of a bout that contains it. A moment with no such bout,
+or whose bout has no goal, is left out and counted. Walking is not required. The sequences are the
+runs of consecutive moments that share one goal, cut at every gap, alternating between the fit
+half and the test half in order. The report gives the number of moments, sequences, recordings
+and flies, and beside them the numbers when walking is also required, as D-399 required it.
+
+### The mouse's pooled fit (item 4)
+
+Within each dataset, one drift is shared by all sessions, with k, a or c, and sigma in common, and
+each session reads it through its own gain g and readout noise R, y(t) = g z(t) + u(t). Claude
+reads D-421's per-session scale as this gain, the drift's shape and time course being the shared
+part. The flat model shares sigma. The pooled fit alternates between each session's gain and noise
+given the shared drift and the shared drift given every session's gain and noise, until the total
+log likelihood rises by less than 0.01 per session or 20 rounds have passed. The comparison is the
+rule above with the interval over sessions, each session's difference being the sum over its
+test-half sequences. The per-session fits, each session alone under the rule above, are reported
+beside it. The datasets and sessions are D-399 item c's, Inagaki's fixed-delay task, 000363's fit
+halves and Chen 2021, and nothing held out is opened.
+
+### What is reported
+
+Each read-data fit is reported with its call, its fitted parameters and its own count of trials or
+moments, beside the smallest count at which the twins pass each bar. A fit below that count is
+reported as not readable at its size.
+
 ## What follows, under D-399
 
 Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit
