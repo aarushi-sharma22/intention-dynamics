@@ -113,12 +113,12 @@ closely. If wanted, a third bar would be: on the flat, one-well and two-well twi
 beats the planted class in at most 5 of 100. It is not proposed here because the ruling asked for
 two bars.
 
-## The unsupervised check, proposed under D-425
+## The unsupervised check, proposed under D-425 and approved under D-427
 
 Rule 4 of the coordinate rule in the direction document allows one unsupervised check per dataset,
 and no more. It asks whether the largest shared fluctuation of the recorded population during the
-wait lies along the supervised coordinate. This section proposes how, for Aarushi's approval. It
-does not run under D-425, and nothing in it is registered until she says so.
+wait lies along the supervised coordinate. This section was proposed under D-425 and approved as
+proposed under D-427, with Finkelstein 2021 out of it for want of a licence. It has not run.
 
 ### Method
 
@@ -130,11 +130,10 @@ fly they are the columns' fluorescence per frame over the read stretches. Each u
 is centred on its own mean over the kept bins and nothing else is removed, so a shared ramp that is
 not about the options can lead and be seen.
 
-Gaussian-process factor analysis is the alternative. It smooths the latents in time and costs
-roughly five to ten times as long. Factor analysis is proposed because one check per dataset is
-allowed, and the plain method is the cheaper one to repeat across the eight datasets below. If
-Aarushi
-prefers the smoothed method, it replaces factor analysis and is not added to it.
+Gaussian-process factor analysis was the alternative. It smooths the latents in time and costs
+roughly five to ten times as long. Plain factor analysis was proposed because one check per dataset
+is allowed and the plain method is the cheaper one to repeat across the datasets below, and D-427
+approved it, so the smoothed method is not used.
 
 ### Latent dimensions tried
 
@@ -161,27 +160,27 @@ interpreted.
 
 ### Where it sits in the queue
 
-After the bars of D-415, D-418 and D-424, and before any fit on read data that the bars allow.
+After the bars of D-415, D-418 and D-424, on mains, with its time estimate restated before it
+starts (D-427), and before any fit on read data that the bars allow.
 
 ### Datasets and time
 
 It runs only where the read half has a supervised axis. A timing pass on one session per dataset
-comes first, and its estimate is posted before the run. The estimates below are for a quiet machine
-on mains and could be two to five times longer under the load seen on 14 December.
+comes first, and the estimate is restated before the run starts. The estimates below are for a quiet
+machine on mains and could be two to five times longer under the load seen on 14 December.
 
 | dataset | sessions or recordings | estimate |
 |---|---|---|
 | Inagaki 2019 | 54 | about 10 minutes |
 | Chen 2021 | 135 | about 40 minutes |
 | DANDI 000363, fit half | 168 | about 30 minutes |
-| Finkelstein 2021, ALM | 72 | about 15 minutes, if allowed while it has no licence |
 | Daie 2021 | 82 | about 30 minutes, most of it reading the 6.25 GB file |
 | Kim 2017, read sessions | 54 | about 10 minutes |
 | Kim 2019, read sessions | 104 | about 15 minutes |
 | Mussells Pires 2024 | up to 90 recordings | about 15 minutes |
 
-That is about 2.75 hours in all, longer than 30 minutes, so it waits for mains. It does not run on
-Li
-2016 or Guo 2017, where no supervised axis has been read, or on Green 2019, Seelig 2015, Dan 2024,
-Panichello 2024 or CRCNS pfc-3, where nothing is held or no population is recorded on a single
-trial. The language models enter only if the existence test finds a held state.
+That is about 2.5 hours in all, longer than 30 minutes, so it runs on mains. It does not run on
+Finkelstein 2021, out for want of a licence (D-427), on Li 2016 or Guo 2017, where no supervised
+axis has been read, or on Green 2019, Seelig 2015, Dan 2024, Panichello 2024 or CRCNS pfc-3, where
+nothing is held or no population is recorded on a single trial. The language models enter only if
+the existence test finds a held state.

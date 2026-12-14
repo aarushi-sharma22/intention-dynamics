@@ -98,6 +98,31 @@ the answer uses it.
    gives, for each word and layer, a direction in the residual stream tied to that word. Nothing in
    the next round is fitted on the rehearsal's episodes.
 
+### The language-model task audit: no cell qualifies
+
+The language model's second finding comes from the task audit, run on 14 December 2026 on both
+models on fresh episodes, exploratory and untagged. It read behaviour only and fitted no direction.
+It asked which task, gap and block, if any, gives the cue's content a margin through the gap that a
+registered existence test could read. The cells are two tasks, the copy task, which repeats the cued
+word, and the rule task, which gives its opposite, by three gaps of 16, 64 and 256 tokens, 400
+episodes each. The margin is accuracy with the answer blocked from the cue, less 0.5. The selection
+rule, written before the run, reads only the sample-window block, in which the first 8 gap tokens
+read the cue word and every later position, the answer included, is blocked from it (D-407, D-408,
+D-411, D-412 item 4). A cell qualifies only if the lower end of its accuracy with the cue in view is
+at least 0.90, the lower end of its margin's t interval is at least 0.10, and some count of at most
+3,200 episodes makes 0.3 of its margin readable at 80% power.
+
+1. No cell in Qwen2.5-3B-Instruct or gemma-2-2b-it qualifies, so these models hold nothing worth
+   testing in this task (D-428).
+2. Qwen fails all three conditions in all six cells. Its accuracy with the cue in view runs from
+   0.785 to 0.915, and no lower end reaches 0.90.
+3. Gemma passes the accuracy condition in three cells, the copy task at gaps 16 and 64 and the rule
+   task at 16, and fails the margin in all six. Its largest margin is 0.013 (-0.004 to 0.029).
+4. No window margin in either model is readable at any count up to 3,200, since the smallest
+   margin readable at 3,200 episodes is 0.133 and no window margin's upper end exceeds 0.031.
+5. The full audit is in `docs/lm_task_audit_finding.md`. A plan for a larger model under the same
+   rule, for Aarushi's approval and with nothing rented, is in `docs/llm_larger_model_plan.md`.
+
 ### Stop rules and gates in force
 
 Data:
@@ -226,11 +251,16 @@ Added under D-425. Four rules.
    angle and an amplitude. Eight locations give an angle.
 3. It earns the name plan coordinate only where its value at the end of the wait predicts the
    behaviour on held-out trials above chance. A coordinate that fails this keeps the dataset in the
-   first row of the table above and takes it out of the second and third rows.
+   first row of the table above and takes it out of the second and third rows. Under D-427 the
+   own-choice positive control of D-390, under the hit rule of D-392, counts as meeting rule 3 for
+   Inagaki 2019, Chen 2021 and DANDI 000363, as a gate on the coordinate and not a result of the
+   paper, so D-391 item 6 stands and the shares themselves stay described as exploratory.
 4. One unsupervised check per dataset, and no more. A label-free latent is fitted on the wait, and
    the share of its leading dimension that lies along the supervised axis is reported. A low share
    is flagged as a finding. It is not interpreted and does not create a new coordinate. The check is
-   specified, for Aarushi's approval, in the bars proposal of the same date, and has not run.
+   specified in the bars proposal of the same date and was approved as proposed under D-427, with
+   Finkelstein 2021 out of it for want of a licence. It runs after the bars of D-415, D-418 and
+   D-424, on mains, and has not run.
 
 The common frame says, for each dataset, whether rule 3 has already been met, from the ledger only.
 
@@ -367,7 +397,7 @@ keeps its own order (D-423). Its language-model stages are instrument checks tha
    reason, and the lens route check passed.
 6. Language model, the existence test on fresh episodes, on the cell the task audit selects, along
    the lens direction. Gate: the audit's selection rule, the planted check along the lens direction,
-   and a tag before the run.
+   and a tag before the run. The audit of 14 December selected no cell in either model (D-428).
 7. Language model, the shape test (section 9). Gate: the existence test finds a held state in at
    least one model.
 
