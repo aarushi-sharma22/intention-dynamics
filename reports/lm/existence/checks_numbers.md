@@ -1,8 +1,9 @@
-# The scaled check, the fallback and the margin twins, every number (D-404 to D-406)
+# The scaled check, the fallback, the margin twins, the diagnosis and the bound
 
 Written by `scripts/lm/existence_render.py` from the records beside it, `scaled_check_MODEL.json`,
-`fallback_check_MODEL.json` and `margin.json`. Found counts are plants of 100 at each separation,
-with exact binomial 95% intervals.
+`fallback_check_MODEL.json`, `margin.json`, `diagnosis_MODEL.json`, `bound_MODEL.json` and
+`margin_counts.json`. Found counts are plants of 100 at each separation, with exact binomial 95%
+intervals.
 
 ## qwen2.5-3b
 
@@ -219,3 +220,98 @@ Intervals here are over twins.
 | 0.400 | 0.12 | 46, 1, 953 | 953 of 1000 (93.8% to 96.5%) | yes |
 
 Smallest margin on the grid that meets it: 0.200.
+
+## qwen2.5-3b, the diagnosis and the bound (D-412, D-413)
+
+### qwen2.5-3b, the three-direction diagnosis at 1.0 (D-413 item 1)
+
+Scaled cued states, 800 episodes, 400 fitting, plants of 100 a third, the top 50 components for
+pc50. Clock 167 s.
+
+| direction | third 0 | third 1 | third 2 | 80 in every third |
+|---|---|---|---|---|
+| now | 24 of 100 (16.0% to 33.6%) | 37 of 100 (27.6% to 47.2%) | 21 of 100 (13.5% to 30.3%) | no |
+| pooled | 34 of 100 (24.8% to 44.2%) | 43 of 100 (33.1% to 53.3%) | 30 of 100 (21.2% to 40.0%) | no |
+| pc50 | 5 of 100 (1.6% to 11.3%) | 5 of 100 (1.6% to 11.3%) | 3 of 100 (0.6% to 8.5%) | no |
+
+### qwen2.5-3b, the bound (D-413 item 2, D-414)
+
+The rehearsal's own direction, now, on the raw states: bound 4, the largest separation below it that
+misses 2.
+
+| separation | third 0 | third 1 | third 2 |
+|---|---|---|---|
+| 1 | 8 of 100 (3.5% to 15.2%) | 7 of 100 (2.9% to 13.9%) | 7 of 100 (2.9% to 13.9%) |
+| 2 | 38 of 100 (28.5% to 48.3%) | 26 of 100 (17.7% to 35.7%) | 28 of 100 (19.5% to 37.9%) |
+| 4 | 99 of 100 (94.6% to 100.0%) | 95 of 100 (88.7% to 98.4%) | 89 of 100 (81.2% to 94.4%) |
+| 8 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 16 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+
+The best direction, pooled, on the scaled states, the next round's instrument: bound 2, the largest
+separation below it that misses 1.
+
+| separation | third 0 | third 1 | third 2 |
+|---|---|---|---|
+| 1 | 34 of 100 (24.8% to 44.2%) | 43 of 100 (33.1% to 53.3%) | 30 of 100 (21.2% to 40.0%) |
+| 2 | 96 of 100 (90.1% to 98.9%) | 97 of 100 (91.5% to 99.4%) | 99 of 100 (94.6% to 100.0%) |
+| 4 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 8 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 16 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+
+## gemma-2-2b, the diagnosis and the bound (D-412, D-413)
+
+### gemma-2-2b, the three-direction diagnosis at 1.0 (D-413 item 1)
+
+Scaled cued states, 800 episodes, 400 fitting, plants of 100 a third, the top 50 components for
+pc50. Clock 125 s.
+
+| direction | third 0 | third 1 | third 2 | 80 in every third |
+|---|---|---|---|---|
+| now | 18 of 100 (11.0% to 26.9%) | 8 of 100 (3.5% to 15.2%) | 6 of 100 (2.2% to 12.6%) | no |
+| pooled | 30 of 100 (21.2% to 40.0%) | 12 of 100 (6.4% to 20.0%) | 10 of 100 (4.9% to 17.6%) | no |
+| pc50 | 8 of 100 (3.5% to 15.2%) | 3 of 100 (0.6% to 8.5%) | 3 of 100 (0.6% to 8.5%) | no |
+
+### gemma-2-2b, the bound (D-413 item 2, D-414)
+
+The rehearsal's own direction, now, on the raw states: bound 4, the largest separation below it that
+misses 2.
+
+| separation | third 0 | third 1 | third 2 |
+|---|---|---|---|
+| 1 | 3 of 100 (0.6% to 8.5%) | 5 of 100 (1.6% to 11.3%) | 3 of 100 (0.6% to 8.5%) |
+| 2 | 26 of 100 (17.7% to 35.7%) | 26 of 100 (17.7% to 35.7%) | 22 of 100 (14.3% to 31.4%) |
+| 4 | 96 of 100 (90.1% to 98.9%) | 97 of 100 (91.5% to 99.4%) | 92 of 100 (84.8% to 96.5%) |
+| 8 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 16 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+
+The best direction, pooled, on the scaled states, the next round's instrument: bound 4, the largest
+separation below it that misses 2.
+
+| separation | third 0 | third 1 | third 2 |
+|---|---|---|---|
+| 1 | 30 of 100 (21.2% to 40.0%) | 12 of 100 (6.4% to 20.0%) | 10 of 100 (4.9% to 17.6%) |
+| 2 | 94 of 100 (87.4% to 97.8%) | 72 of 100 (62.1% to 80.5%) | 68 of 100 (57.9% to 77.0%) |
+| 4 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 8 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+| 16 | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) | 100 of 100 (96.4% to 100.0%) |
+
+## The margin twins at three counts (D-412 item 4)
+
+Planted drive 0.3 of the margin, readable where at least 80% of 1,000 twins call C.
+
+| model | margin | C at 800 | C at 1600 | C at 3200 |
+|---|---|---|---|---|
+| qwen2.5-3b | 0.014 (0.002 to 0.025) | 66 of 1000 (5.1% to 8.3%) | 79 of 1000 (6.3% to 9.7%) | 113 of 1000 (9.4% to 13.4%) |
+| gemma-2-2b | 0.065 (0.048 to 0.082) | 239 of 1000 (21.3% to 26.7%) | 433 of 1000 (40.2% to 46.4%) | 679 of 1000 (64.9% to 70.8%) |
+
+| margin | C at 800 | C at 1600 | C at 3200 |
+|---|---|---|---|
+| 0.033 | 107 of 1000 (8.9% to 12.8%) | 169 of 1000 (14.6% to 19.4%) | 275 of 1000 (24.8% to 30.4%) |
+| 0.067 | 252 of 1000 (22.5% to 28.0%) | 422 of 1000 (39.1% to 45.3%) | 674 of 1000 (64.4% to 70.3%) |
+| 0.133 | 595 of 1000 (56.4% to 62.6%) | 886 of 1000 (86.5% to 90.5%) | 985 of 1000 (97.5% to 99.2%) |
+| 0.200 | 833 of 1000 (80.8% to 85.6%) | 986 of 1000 (97.7% to 99.2%) | 1000 of 1000 (99.6% to 100.0%) |
+| 0.267 | 917 of 1000 (89.8% to 93.3%) | 999 of 1000 (99.4% to 100.0%) | 1000 of 1000 (99.6% to 100.0%) |
+| 0.333 | 947 of 1000 (93.1% to 96.0%) | 1000 of 1000 (99.6% to 100.0%) | 1000 of 1000 (99.6% to 100.0%) |
+| 0.400 | 948 of 1000 (93.2% to 96.1%) | 998 of 1000 (99.3% to 100.0%) | 1000 of 1000 (99.6% to 100.0%) |
+
+Smallest margin on the grid that is readable: 0.200 at 800, 0.133 at 1600, 0.133 at 3200.

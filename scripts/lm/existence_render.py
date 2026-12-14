@@ -296,12 +296,67 @@ def _margin(rows: list[str], r: dict[str, Any]) -> None:
              f"{f(r['smallest_margin_on_the_grid_that_meets_it'])}.", ""]  # fmt: skip
 
 
+def _diagnosis(rows: list[str], m: str, r: dict[str, Any]) -> None:
+    rows += [f"### {m}, the three-direction diagnosis at 1.0 (D-413 item 1)", "",
+             f"Scaled cued states, {r['episodes']} episodes, {r['fitting_episodes']} fitting, "
+             f"plants of {r['plants']} a third, the top {r['top_pcs']} components for pc50. "
+             f"Clock {r['seconds']:.0f} s.", "",
+             "| direction | third 0 | third 1 | third 2 | 80 in every third |",
+             "|---|---|---|---|---|"]  # fmt: skip
+    for d, row in r["found"].items():
+        cells = " | ".join(_pct(x["found"], x["plants"], x["interval"]) for x in row)
+        rows.append(f"| {d} | {cells} | {'yes' if r['meets_in_every_third'][d] else 'no'} |")
+    rows.append("")
+
+
+def _bound(rows: list[str], m: str, r: dict[str, Any]) -> None:
+    rows += [f"### {m}, the bound (D-413 item 2, D-414)", ""]
+    for key, label in (("rehearsal", "the rehearsal's own direction, now, on the raw states"),
+                       ("best", f"the best direction, {r['best_direction']}, on the scaled "
+                                "states, the next round's instrument")):  # fmt: skip
+        c = r[key]
+        b = "above 16" if c["bound"] is None else f"{c['bound']:g}"
+        below = c.get("largest_below_that_misses")
+        miss = "" if below is None else f", the largest separation below it that misses {below:g}"
+        rows += [f"{label.capitalize()}: bound {b}{miss}.", "",
+                 "| separation | third 0 | third 1 | third 2 |", "|---|---|---|---|"]  # fmt: skip
+        for row in c["curve"]:
+            cells = " | ".join(_pct(x["found"], x["plants"], x["interval"]) for x in row)
+            rows.append(f"| {row[0]['dprime']:g} | {cells} |")
+        rows.append("")
+
+
+def _margin_counts(rows: list[str], r: dict[str, Any]) -> None:
+    rows += ["## The margin twins at three counts (D-412 item 4)", "",
+             f"Planted drive {r['share_of_margin']} of the margin, readable where at least "
+             f"{r['bar']:.0%} of 1,000 twins call C.", "",
+             "| model | margin | " + " | ".join(f"C at {c}" for c in r["counts"]) + " |",
+             "|---|---|" + "---|" * len(r["counts"])]  # fmt: skip
+    for m, v in r["models"].items():
+        mg = v["margin"]
+        cells = " | ".join(
+            _pct(v["by_count"][str(c)]["found"], v["by_count"][str(c)]["twins"],
+                 v["by_count"][str(c)]["interval"]) for c in r["counts"])  # fmt: skip
+        rows.append(f"| {m} | {f(mg['value'])} ({f(mg['t_interval'][0])} to "
+                    f"{f(mg['t_interval'][1])}) | {cells} |")  # fmt: skip
+    rows += ["", "| margin | " + " | ".join(f"C at {c}" for c in r["counts"]) + " |",
+             "|---|" + "---|" * len(r["counts"])]  # fmt: skip
+    for i, g in enumerate(r["grid"][str(r["counts"][0])]):
+        cells = " | ".join(
+            _pct(r["grid"][str(c)][i]["found"], r["grid"][str(c)][i]["twins"],
+                 r["grid"][str(c)][i]["interval"]) for c in r["counts"])  # fmt: skip
+        rows.append(f"| {f(g['margin'])} | {cells} |")
+    smallest = ", ".join(f"{f(v)} at {k}" for k, v in r["smallest"].items())
+    rows += ["", f"Smallest margin on the grid that is readable: {smallest}.", ""]
+
+
 def render_checks() -> str | None:
     """The scaled check, the fallback and the margin twins, every number, from their records."""
-    head = "# The scaled check, the fallback and the margin twins, every number (D-404 to D-406)"
+    head = "# The scaled check, the fallback, the margin twins, the diagnosis and the bound"
     rows = [head, "",
             "Written by `scripts/lm/existence_render.py` from the records beside it, "
-            "`scaled_check_MODEL.json`, `fallback_check_MODEL.json` and `margin.json`. Found "
+            "`scaled_check_MODEL.json`, `fallback_check_MODEL.json`, `margin.json`, "
+            "`diagnosis_MODEL.json`, `bound_MODEL.json` and `margin_counts.json`. Found "
             "counts are plants of 100 at each separation, with exact binomial 95% intervals.",
             ""]  # fmt: skip
     found = False
@@ -321,6 +376,18 @@ def render_checks() -> str | None:
     if (OUT / "margin.json").exists():
         found = True
         _margin(rows, json.loads((OUT / "margin.json").read_text(encoding="utf-8")))
+    for m in MODELS:
+        diag, bnd = OUT / f"diagnosis_{m}.json", OUT / f"bound_{m}.json"
+        if diag.exists() or bnd.exists():
+            found = True
+            rows += [f"## {m}, the diagnosis and the bound (D-412, D-413)", ""]
+        if diag.exists():
+            _diagnosis(rows, m, json.loads(diag.read_text(encoding="utf-8")))
+        if bnd.exists():
+            _bound(rows, m, json.loads(bnd.read_text(encoding="utf-8")))
+    if (OUT / "margin_counts.json").exists():
+        found = True
+        _margin_counts(rows, json.loads((OUT / "margin_counts.json").read_text(encoding="utf-8")))
     return "\n".join(_wrap(r) for r in rows).rstrip() + "\n" if found else None
 
 

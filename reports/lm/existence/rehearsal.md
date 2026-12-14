@@ -221,3 +221,41 @@ and shell sessions of aleatoric_luck.
 | fallback, Qwen | 12:55:25 to 13:00:48 | not taken, 8.04 7.37 6.30 at about 12:57 | 8.14 7.82 6.71 |
 | fallback, Gemma | 13:00:49 to 13:05:02 | 8.14 7.82 6.71 | 8.76 8.43 7.26 |
 | margin twins | 13:05:02 to 13:06:05 | 8.76 8.43 7.26 | 8.40 8.35 7.31 |
+
+## The bound, after the rehearsal (D-412 to D-414)
+
+No third predicted the answer, and the instrument would have found a held signal of separation at
+or above the bound. For the rehearsal's own reading, the direction it used on the raw states, the
+bound is a separation of 4 in both models: Qwen finds 99, 95 and 89 plants of 100 by third at 4
+(94.6% to 100%, 88.7% to 98.4%, 81.2% to 94.4%) and misses at 2, and Gemma finds 96, 97 and 92
+(90.1% to 98.9%, 91.5% to 99.4%, 84.8% to 96.5%) and misses at 2. The prediction result and every
+number reported above are unchanged. The bound was computed after the rehearsal, from planted
+states only, because the original grid stopped at 1.0, where this reading found 8, 7 and 7 plants
+in Qwen and 3, 5 and 3 in Gemma, the rehearsal's own counts at the same draws.
+
+Beside it, labelled as the next round's instrument, the bound of the direction that did best in the
+diagnosis, the pooled difference of means on the scaled states, in both models. It is 2 in Qwen (96,
+97 and 99 of 100 by third, missing at 1) and 4 in Gemma (100 in every third, missing at 2 with 94,
+72 and 68). In the diagnosis at a separation of 1.0, no direction reached 80 in every third in
+either model: the pooled direction found 34, 43 and 30 in Qwen and 30, 12 and 10 in Gemma, the one
+used now 24, 37 and 21 in Qwen and 18, 8 and 6 in Gemma, and the one inside the top 50 components 5,
+5 and 3 in Qwen and 8, 3 and 3 in Gemma. D-412 item 3 is withdrawn, so no direction is registered
+for the rehearsal's episodes, and by D-413 the next round runs on fresh episodes only.
+
+The margin twins at three counts (D-412 item 4) find neither model's carried margin readable at
+any count up to 3,200 episodes a cell: Qwen's twins call C in 66, 79 and 113 of 1,000 at 800, 1,600
+and 3,200, and Gemma's in 239, 433 and 679. On the grid of margins, the smallest that is readable is
+20 points at 800 episodes a cell and 13.3 points at 1,600 and at 3,200. Every number with its
+interval is in `checks_numbers.md`.
+
+Run notes (D-410). The NCDS essay table fits ran through every stage, six workers each near a core.
+
+| stage | ran | load at start | load at end |
+|---|---|---|---|
+| diagnosis, Qwen | 14:40:47 to 14:43:39 | 9.86 11.68 13.94 | 8.14 10.14 12.89 |
+| diagnosis, Gemma | 14:43:39 to 14:45:49 | 8.14 10.14 12.89 | 8.39 9.49 12.23 |
+| bound, Qwen | 14:45:50 to 14:52:11 | 8.39 9.49 12.23 | 8.31 8.91 10.97 |
+| bound, Gemma | 14:52:11 to 14:57:01 | 8.31 8.91 10.97 | 8.60 8.76 10.28 |
+| margin twins at three counts | 14:57:02 to 15:04:56 | 8.60 8.76 10.28 | 6.95 7.83 9.19 |
+| audit timing, Qwen | 15:04:57 to 15:05:45 | 6.95 7.83 9.19 | 6.96 7.66 9.05 |
+| audit timing, Gemma | 15:05:46 to 15:06:25 | 6.96 7.66 9.05 | 7.05 7.63 8.98 |
