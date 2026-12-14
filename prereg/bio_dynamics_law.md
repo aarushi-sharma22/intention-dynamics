@@ -274,10 +274,10 @@ smooth on the grid. A sequence's likelihood is that of its readings after the fi
 first, the state starting with weights in proportion to the first reading's likelihood. The grid,
 the step's floor and the conditioning are the same in all three models.
 
-A sequence is, in the mouse, one drift trial's bins from 0.2 s after the cue's end to the go cue,
-or one disturbed trial's bins from the end of its disturbance, as D-399's pairs were taken. In
-the fly it is one stretch: 100 frames in the twins, and in read data a run of the moments item 3
-below defines.
+A sequence is, in the mouse, one drift trial's bins from 0.2 s after the cue's end to the go cue, or
+one disturbed trial's bins from the end of its disturbance, as D-399's pairs were taken. In the fly
+it is one stretch: 100 frames in the twins, a pushed stretch from its push on, and in read data a
+run of the moments item 3 below defines.
 
 Each model's parameters are fitted on the fit half by maximum likelihood, by L-BFGS-B from fixed
 starts, and the start with the highest likelihood is kept. The starts for sigma and R come from
@@ -302,26 +302,30 @@ the test half and compared on the fit half, is reported beside and is not regist
 The bars are D-418's: a flat floor called flat in at least 95% of twins, two wells called two in at
 least 80%, and the median ratio of fitted to true slope, over twins of the two-well and one-well
 shapes with the right call, between 0.5 and 2. The symmetric models give both basins one slope, so
-the slope bar is read once per shape. The true slopes are D-399's, -2 and -1 in the mouse and
--0.5 in the fly. The mouse's flat floor is D-417's open floor, the twins have D-399's base push and
+the slope bar is read once per shape. The true slopes are D-399's, -2 and -1 in the mouse and -0.5
+in the fly. The mouse's flat floor is D-417's open floor, the twins have D-399's base push and
 removal, and the readouts, halves and seeds follow D-415's twins with a seed stream of their own.
 The mouse twins have 60 units and 200, 400, 800, 1,600, 3,200 and 6,400 trials, and the fly twins
-16, 32, and so on doubling up to the 4,096 stretches of D-419, at D-399's fly base otherwise. Each
-point has 200 twins, and the smallest count at which a bar passes is run again with 1,000 twins to
-confirm it. The report gives, for each species and bar, the smallest count at which it passes,
-or that it does not pass within the grid. Twins with a partial pool of sessions are not built, so
-item 4's pooled fit is read against the trial grid by its total trial count. The grid and twin
-counts are Claude's and are checked against the time estimate before the run.
+16, 32, and so on doubling up to the 4,096 stretches of D-419, at D-399's fly base otherwise. The
+grid runs from the smallest count up. Each point has 200 twins of each shape, and at the first point
+where a bar passes its shapes are extended to 1,000 twins by continuing the same seeds. The bar's
+smallest count is the first point where the 1,000 twins still pass it, and the grid stops once every
+bar has its count. The report gives, for each species and bar, that count, or that the bar does not
+pass within the grid. Twins with a partial pool of sessions are not built, so item 4's pooled fit is
+read against the trial grid by its total trial count. The grid and twin counts are Claude's and are
+checked against the time estimate before the run.
 
 ### The fly's moments (item 3)
 
-A moment counts when the bar is in closed loop, outside every jump's open loop, the bump is
-readable and every column is present. Its goal is the bar's circular mean over the walking samples
-of the last bout that ended before it, never of a bout that contains it. A moment with no such bout,
-or whose bout has no goal, is left out and counted. Walking is not required. The sequences are the
-runs of consecutive moments that share one goal, cut at every gap, alternating between the fit
-half and the test half in order. The report gives the number of moments, sequences, recordings
-and flies, and beside them the numbers when walking is also required, as D-399 required it.
+A moment counts when the bar is in closed loop, outside every jump's open loop, the bump is readable
+and every column is present. Its goal is the bar's circular mean over the walking samples of the
+last bout that ended before it, never of a bout that contains it. A moment with no such bout, or
+whose bout has no goal, is left out and counted. Walking is not required. The sequences are the runs
+of consecutive moments that share one goal, cut at every gap, alternating between the fit half and
+the test half in order within each recording. Each state, EPG and FC2, is fitted over all its
+recordings together at the median frame interval, and each recording alone is reported beside. The
+report gives the number of moments, sequences, recordings and flies, and beside them the numbers
+when walking is also required, as D-399 required it.
 
 ### The mouse's pooled fit (item 4)
 
