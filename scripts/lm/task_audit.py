@@ -15,6 +15,7 @@ import hashlib
 import json
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,9 @@ from transformers import AutoTokenizer
 from intention.lm import existence as ex
 from intention.lm import existence_pass as xp
 from intention.lm import fillers, holdout, instrument, models, task
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import existence_planted as planted
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "lm_task_audit"
@@ -481,20 +485,33 @@ def gated(num: dict[str, Any]) -> bool:
     return bool(num["open"]["accuracy"]["t_interval"][0] >= GATE_AT)
 
 
-def select(table: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
-    """The rule (D-407 item 1, D-408 item 3, D-411 item 2): among the sample-window cells of every
-    model that pass the gate and whose margin's t interval has its lower end at or above SELECT_AT,
-    the largest margin. None where no cell reaches it."""
-    best = None
+Twins = Callable[[float], dict[str, Any]]
+
+
+def select(
+    table: dict[str, dict[str, Any]], count_for: Twins | None = None
+) -> dict[str, Any] | None:
+    """The rule (D-407 item 1, D-408 item 3, D-411 item 2, D-412 item 4): among the sample-window
+    cells of every model that pass the gate, whose margin's t interval has its lower end at or above
+    SELECT_AT, and for whose margin some count up to 3,200 episodes a cell makes 0.3 of it readable
+    at 80% power, the largest margin, with the smallest such count, which the registered run uses.
+    The larger cells passed over for want of a count are listed. None where no cell qualifies."""
+    count_for = count_for or planted.readable_count
+    cands = []
     for model, cells in table.items():
         for key, num in cells.items():
-            v = num["window"]["margin"]["value"]
-            lo = num["window"]["margin"]["t_interval"][0]
-            if gated(num) and lo >= SELECT_AT and (best is None or v > best["margin"]):
-                name, gap = key.rsplit("_", 1)
-                best = {"model": model, "task": name, "gap": int(gap), "block": "window",
-                        "margin": v}  # fmt: skip
-    return best
+            margin = num["window"]["margin"]
+            if gated(num) and margin["t_interval"][0] >= SELECT_AT:
+                cands.append((float(margin["value"]), model, key))
+    passed_over: list[dict[str, Any]] = []
+    for v, model, key in sorted(cands, reverse=True):
+        twins = count_for(v)
+        name, gap = key.rsplit("_", 1)
+        cell = {"model": model, "task": name, "gap": int(gap), "block": "window", "margin": v}
+        if twins["count"] is not None:
+            return {**cell, "count": twins["count"], "twins": twins, "passed_over": passed_over}
+        passed_over.append({**cell, "twins": twins})
+    return None
 
 
 def report() -> int:

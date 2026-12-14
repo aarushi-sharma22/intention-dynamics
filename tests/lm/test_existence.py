@@ -196,3 +196,16 @@ def test_the_opening_reading_finds_a_choice_fixed_by_the_opening_and_not_noise()
         assert not any(within["predicts"])  # one answer an opening: the registered null is blind
     assert all(found[0])
     assert not any(found[1])
+
+
+def test_the_top_pc_grams_equal_the_grams_of_the_states_in_those_components() -> None:
+    rng = np.random.default_rng(7)
+    x = rng.normal(size=(40, 30)) * np.linspace(5.0, 0.5, 30) + 3.0
+    m = rng.normal(size=(25, 30)) * np.linspace(5.0, 0.5, 30) + 3.0
+    got = ex.top_pc_grams(ex.grams(x, m), k=6)
+    mu = x.mean(0)
+    _, _, vt = np.linalg.svd(x - mu, full_matrices=False)
+    v = vt[:6].T
+    zx, zm = (x - mu) @ v, (m - mu) @ v
+    assert np.allclose(got.fit, zx @ zx.T, atol=1e-8)
+    assert np.allclose(got.meas, zm @ zx.T, atol=1e-8)

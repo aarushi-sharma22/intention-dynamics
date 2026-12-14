@@ -245,6 +245,27 @@ def planted(g: Grams, fit_u: Array, meas_u: Array, y_fit: Array, y_meas: Array, 
     return Grams(fit, meas)
 
 
+#: D-412 item 2: the number of principal components of the fitting episodes kept by the third
+#: direction of the diagnosis.
+TOP_PCS = 50
+
+
+def top_pc_grams(g: Grams, k: int = TOP_PCS) -> Grams:
+    """D-412 item 2: the Gram matrices of the states projected onto the top ``k`` principal
+    components of the fitting episodes, the states centred on the fitting episodes' mean, computed
+    from the Gram matrices alone. With H the centring matrix and U, L the top ``k`` eigenvectors
+    and eigenvalues of H (X X.T) H, the fitting scores are U sqrt(L) and the measuring scores are
+    (M - 1 mean.T) X.T H U / sqrt(L), so the new Gram matrices are U L U.T and that times U U.T."""
+    n = g.fit.shape[0]
+    h = np.eye(n) - 1.0 / n
+    gc = h @ g.fit @ h
+    mc = (g.meas - g.fit.mean(0)[None, :]) @ h
+    vals, vecs = np.linalg.eigh((gc + gc.T) / 2.0)
+    top = np.argsort(vals)[::-1][:k]
+    u, lam = vecs[:, top], np.maximum(vals[top], 0.0)
+    return Grams((u * lam) @ u.T, (mc @ u) @ u.T)
+
+
 #: A dimension whose spread is below this share of its layer's largest spread is scaled as if its
 #: spread were that share, so a dimension that barely varies is not blown up (D-404 item 2).
 SPREAD_FLOOR = 1e-6

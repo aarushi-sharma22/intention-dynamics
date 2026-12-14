@@ -5,6 +5,7 @@
     uv run python scripts/lm/existence_read.py report MODEL    # after the replacement and control
     uv run python scripts/lm/existence_read.py scaled-check MODEL    # D-404 item 2
     uv run python scripts/lm/existence_read.py fallback-check MODEL  # D-405 item 3, if that fails
+    uv run python scripts/lm/existence_read.py diagnose MODEL        # D-412 item 2
 """
 
 from __future__ import annotations
@@ -114,7 +115,8 @@ def _leave_one_pair_out(res: dict[str, Any], pairs: np.ndarray) -> dict[str, Any
 
 def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Grams],  # noqa: PLR0917
                  key: int, dprime: float = PLANT_DPRIME, spread: np.ndarray | None = None,
-                 keep: np.ndarray | None = None) -> list[dict[str, Any]]:  # fmt: skip
+                 keep: np.ndarray | None = None,
+                 direction: str = "now") -> list[dict[str, Any]]:  # fmt: skip
     """How often the reading finds a state planted in the real states: random answers, and
     ``dprime`` of the states' spread along one random unit direction added in every layer of a
     third, through the Gram matrices. With each third's found count, the mean of the planted
@@ -123,9 +125,18 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
     states as before, along u at the raw spread along u, and enters the scaled states along u
     divided by the spread, the same draws as without it. With ``keep`` (layers x width), the
     Gram matrices are those of D-405 item 3's states with the wide dimensions projected out,
-    ``states`` are the raw ones, and the plant enters along u with those dimensions removed."""
+    ``states`` are the raw ones, and the plant enters along u with those dimensions removed.
+    ``direction`` is D-412 item 2's: "now", the axis as fitted, the two answers' mean difference
+    within pair and order. "pooled", the two answers' mean difference over all fitting episodes,
+    as the mouse's coding direction is fitted, read with one centre and one scale. "pc50", the
+    same inside the top TOP_PCS principal components of the fitting episodes, found again after
+    each plant from the planted states."""
     f = lab["fit"]
     parts = ex.thirds(states.shape[1])
+    pooled = direction in ("pooled", "pc50")
+    fit_cells = np.zeros(int(f.sum()), dtype=np.int64) if pooled else lab["cells"][f]
+    meas_cells = np.zeros(int((~f).sum()), dtype=np.int64) if pooled else lab["cells"][~f]
+    base = [ex.top_pc_grams(g) for g in gs] if direction == "pc50" else list(gs)
     out = []
     for t, part in enumerate(parts):
         found, gain = 0, 0.0
@@ -135,12 +146,14 @@ def _sensitivity(states: np.ndarray, lab: dict[str, np.ndarray], gs: list[ex.Gra
             ym = np.where(r.random(int((~f).sum())) < 0.5, 1.0, -1.0)
             raw = r.standard_normal(states.shape[2])
             u = np.asarray(raw / np.linalg.norm(raw), dtype=np.float64)
-            new = list(gs)
+            new = list(base)
             for la in part:
                 new[la] = _plant(gs[la], states[:, la], f, u, yf, ym, dprime,
                                  None if spread is None else spread[la],
                                  None if keep is None else keep[la])  # fmt: skip
-            got = ex.predict(new, yf, ym, lab["cells"][f], lab["cells"][~f], lab["strata"][f],
+                if direction == "pc50":
+                    new[la] = ex.top_pc_grams(new[la])
+            got = ex.predict(new, yf, ym, fit_cells, meas_cells, lab["strata"][f],
                              lab["strata"][~f], r, DRAWS)  # fmt: skip
             found += int(got["predicts"][t])
             gain += float(got["observed"][t]) / PLANTS
@@ -613,7 +626,43 @@ def check(name: str, mode: str) -> int:
     return 0
 
 
+#: D-412 item 2's three directions, each read at the bar's separation on the scaled states.
+DIRECTIONS = ("now", "pooled", "pc50")
+
+
+def diagnose(name: str) -> int:
+    """D-412 item 2: the planted check at the largest separation, 1.0, on the scaled cued states,
+    through each of the three directions, the same plants at the same draws as the scaled check, so
+    the first direction gives the scaled check's last row again. Reads cached states only."""
+    t0 = time.time()
+    d = run.DATA / name
+    lab = run.labels(run._meta(d), "cued")
+    raw = np.load(d / "cued_states.npy", mmap_mode="r")
+    states, _, spread = ex.scale_states(raw, lab["fit"])
+    gs = _grams(states, lab["fit"])
+    key, dp = run.FORMS.index("cued"), BOUND_DPRIMES[-1]
+    rows = {}
+    for direction in DIRECTIONS:
+        rows[direction] = _sensitivity(states, lab, gs, key, dp, spread=spread,
+                                       direction=direction)  # fmt: skip
+        print(name, direction, [c["found"] for c in rows[direction]], round(time.time() - t0),
+              "s", flush=True)  # fmt: skip
+    meets = {k: all(c["found"] >= CHECK_BAR for c in v) for k, v in rows.items()}
+    rec = {"decision": "D-412 item 2", "model": name, "form": "cued", "states": "scaled",
+           "episodes": len(lab["y"]), "fitting_episodes": int(lab["fit"].sum()),
+           "top_pcs": ex.TOP_PCS, "dprime": dp, "bar": CHECK_BAR, "plants": PLANTS,
+           "found": rows, "meets_in_every_third": meets,
+           "seconds": round(time.time() - t0, 1)}  # fmt: skip
+    OUT.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(rec, indent=1, default=float) + "\n"
+    (OUT / f"diagnosis_{name}.json").write_text(text, encoding="utf-8")
+    print(name, meets, flush=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 3 and argv[1] == "diagnose" and argv[2] in run.MODELS:
+        return diagnose(argv[2])
     if len(argv) == 3 and argv[1] in ("scaled-check", "fallback-check") and argv[2] in run.MODELS:
         return check(argv[2], argv[1].removesuffix("-check"))
     if len(argv) == 3 and argv[1] in ("predict", "report") and argv[2] in run.MODELS:

@@ -246,6 +246,42 @@ The order on mains (D-405 item 4, D-406 item 4): the scaled check, the fallback 
 margin twins of D-406 item 2, D-399's planted run, then D-399's read-data fits without waiting for
 her word, with every number and its interval reported after each stage and a stop after the fits.
 
+### The diagnosis (D-412)
+
+Written on 14 December after the scaled check and the fallback missed the bar in both models, before
+the diagnosis runs. It reads the cached cued states only and runs no model pass.
+
+How the prediction direction is fitted now (D-412 item 1). In each layer, on the cued form's 400
+fitting episodes of 800, the direction is the difference between the two answers' mean states within
+each pair and order, averaged over the 40 pair and order cells that hold both answers. It uses every
+dimension of the residual stream at the gap's last token, 2,048 in Qwen and 2,304 in Gemma, with no
+whitening and no reduction, and in the scaled check each dimension is first centred and divided by
+its spread over the fitting episodes. Each measuring episode's projection on it is centred on its
+cell's midpoint and scaled so the two answers' means sit at -1 and +1, and a third's reading is the
+mean over its layers, 12 a third in Qwen and 9, 9 and 8 in Gemma. A plant gives each episode a
+random answer and adds half its separation, times the answer, along one random unit direction u of
+the raw residual stream in every layer of one third. A separation of 1.0 means the two planted
+answers' means differ along u by 1.0 times the standard deviation, over all 800 episodes, of the raw
+states' projection on u in that layer, so it is in the raw state's own units along u. A plant is
+found when its third's share passes the 95th percentile of the shuffled twins' largest share over
+the thirds.
+
+The diagnosis (D-412 item 2). The planted check is run again at a separation of 1.0 on the scaled
+cued states, with the same 100 plants a third at the same draws, through three directions, each
+refitted on every shuffled draw as the registered one is:
+
+1. The direction used now, as above. It gives the scaled check's last row again, a check on the
+   run.
+2. The difference of the two answers' means over all fitting episodes, as the mouse's coding
+   direction is fitted, with one midpoint and one scale for all episodes, as the mouse's projection
+   is rescaled.
+3. The same difference of means inside the top 50 principal components of the fitting episodes,
+   the states centred on the fitting episodes' mean. The components are found again after each plant
+   from the planted fitting states, since a real state would carry its plant when they are found.
+
+For each direction, model and third, the report gives plants found of 100 with their exact interval.
+The readings of items 2 and 3, one midpoint and the components found again, are Claude's, written
+here before the run.
 ## Replacement along the axis
 
 For each third that predicts, the component of the residual stream along each of its layers' axes

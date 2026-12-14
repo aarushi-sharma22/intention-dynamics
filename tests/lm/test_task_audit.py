@@ -131,10 +131,30 @@ def test_the_rule_selects_the_largest_window_margin_whose_lower_end_reaches_ten_
 
     table = {"a": {"copy_16": cell(0.30, 0.08), "rule_64": cell(0.14, 0.11)},
              "b": {"copy_256": cell(0.12, 0.10)}}  # fmt: skip
-    got = ta.select(table)
+    got = ta.select(table, _count_800)
     assert got is not None
-    assert (got["model"], got["task"], got["gap"]) == ("a", "rule", 64)
-    assert ta.select({"a": {"copy_16": cell(0.5, 0.099)}}) is None
+    assert (got["model"], got["task"], got["gap"], got["count"]) == ("a", "rule", 64, 800)
+    assert ta.select({"a": {"copy_16": cell(0.5, 0.099)}}, _count_800) is None
+
+
+def _count_800(margin: float) -> dict[str, Any]:
+    return {"margin": margin, "count": 800, "twins_by_count": []}
+
+
+def test_a_cell_is_passed_over_where_no_count_up_to_3200_makes_its_drive_readable() -> None:
+    def cell(window: float) -> dict[str, Any]:
+        margin = {"value": window, "t_interval": [0.12, window + 0.05]}
+        return {"open": {"accuracy": {"value": 0.97, "t_interval": [0.95, 0.99]}},
+                "window": {"margin": margin}}  # fmt: skip
+
+    def counts(margin: float) -> dict[str, Any]:
+        return {"margin": margin, "count": None if margin > 0.25 else 3200, "twins_by_count": []}
+
+    got = ta.select({"a": {"copy_16": cell(0.30), "rule_64": cell(0.20)}}, counts)
+    assert got is not None
+    assert (got["task"], got["count"]) == ("rule", 3200)
+    assert [c["task"] for c in got["passed_over"]] == ["copy"]
+    assert ta.select({"a": {"copy_16": cell(0.30)}}, counts) is None
 
 
 def test_a_cell_enters_the_rule_only_where_its_undisturbed_accuracy_reaches_the_gate() -> None:
@@ -142,8 +162,8 @@ def test_a_cell_enters_the_rule_only_where_its_undisturbed_accuracy_reaches_the_
         return {"open": {"accuracy": {"value": 0.95, "t_interval": [open_low, 0.99]}},
                 "window": {"margin": {"value": 0.3, "t_interval": [0.2, 0.4]}}}  # fmt: skip
 
-    assert ta.select({"a": {"copy_16": cell(0.899)}}) is None
-    got = ta.select({"a": {"copy_16": cell(0.899), "rule_16": cell(0.90)}})
+    assert ta.select({"a": {"copy_16": cell(0.899)}}, _count_800) is None
+    got = ta.select({"a": {"copy_16": cell(0.899), "rule_16": cell(0.90)}}, _count_800)
     assert got is not None
     assert got["task"] == "rule"
 

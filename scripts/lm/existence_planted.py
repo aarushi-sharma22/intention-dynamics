@@ -15,6 +15,7 @@ taken to pass and the replacement to survive rounding.
 
     uv run python scripts/lm/existence_planted.py [SHUFFLED_RATE RATE_SPREAD DPRIME_SPREAD]
     uv run python scripts/lm/existence_planted.py margin   # D-406 item 2
+    uv run python scripts/lm/existence_planted.py margin-counts   # D-412 item 4
 
 The margin check (D-405 item 2, D-406 item 2) asks whether 0.3 of each model's phase 0 margin, the
 cue-blocked accuracy less 0.5, can be found as a drive at 80% power: twins of a planted goal in use
@@ -52,6 +53,9 @@ COUNTS = (800, 1600, 3200, 6400)
 #: D-405 item 2: a drive share is found where 0.3 of the model's margin is found as a drive.
 MARGIN_SHARE = 0.3
 MARGIN_GRID = (0.01, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12)
+#: D-412 item 4: the counts a cell at which the margin twins are run, the largest the registered
+#: run may use.
+MARGIN_COUNTS = (800, 1600, 3200)
 
 
 def one_twin(rng: np.random.Generator,  # noqa: PLR0917
@@ -104,14 +108,57 @@ def check(kind: str,  # noqa: PLR0917
             "passes": right >= BAR}  # fmt: skip
 
 
-def _found(drive: float, rng: np.random.Generator) -> dict[str, Any]:
-    """How many of TWINS twins of a goal in use with this drive, at 800 episodes a cell and the
-    registered rates, are called C, with its interval."""
-    calls = [one_twin(rng, 800 // 2 // PAIRS, drive, 0.05, 0.05, 0.2) for _ in range(TWINS)]
+def _found(drive: float, rng: np.random.Generator, count: int = 800) -> dict[str, Any]:
+    """How many of TWINS twins of a goal in use with this drive, at ``count`` episodes a cell and
+    the registered rates, are called C, with its interval."""
+    calls = [one_twin(rng, count // 2 // PAIRS, drive, 0.05, 0.05, 0.2) for _ in range(TWINS)]
     found = calls.count("C")
     lo, hi = decode.clopper_pearson(found, TWINS)
-    return {"drive": drive, "found": found, "twins": TWINS, "interval": [lo, hi],
-            "calls": {k: calls.count(k) for k in "ABC"}, "meets": found >= BAR * TWINS}  # fmt: skip
+    return {"drive": drive, "episodes_a_cell": count, "found": found, "twins": TWINS,
+            "interval": [lo, hi], "calls": {k: calls.count(k) for k in "ABC"},
+            "meets": found >= BAR * TWINS}  # fmt: skip
+
+
+def readable_count(margin: float) -> dict[str, Any]:
+    """D-412 item 4: the smallest of MARGIN_COUNTS at which 0.3 of this margin is found as a drive
+    in at least 80% of the twins, None where no count up to the largest does, with each count's
+    twins. The draws are fixed by the margin, so the answer can be made again."""
+    rng = np.random.default_rng([SEED, 16, round(margin * 1e6)])
+    rows = []
+    for count in MARGIN_COUNTS:
+        rows.append(_found(MARGIN_SHARE * margin, rng, count))
+        if rows[-1]["meets"]:
+            break
+    first = rows[-1]["episodes_a_cell"] if rows[-1]["meets"] else None
+    return {"margin": margin, "count": first, "twins_by_count": rows}
+
+
+def margin_counts() -> int:
+    """D-412 item 4: the margin twins of D-406 item 2 at each of MARGIN_COUNTS, for each model's
+    margin and over the grid of drives, with the smallest margin on the grid that meets the bar at
+    each count."""
+    rng = np.random.default_rng([SEED, 15])
+    rec: dict[str, Any] = {"decision": "D-412 item 4", "share_of_margin": MARGIN_SHARE,
+                           "counts": list(MARGIN_COUNTS), "shuffled_rate": 0.05,
+                           "rate_spread": 0.05, "dprime": DPRIME, "dprime_spread": 0.2,
+                           "bar": BAR, "models": {}, "grid": {}, "smallest": {}}  # fmt: skip
+    margins = {}
+    for name in run.MODELS:
+        d = run.DATA / name
+        margins[name] = rd.phase0(run._meta(d), d, None)["carried_through_the_gap"]
+    for count in MARGIN_COUNTS:
+        for name, m in margins.items():
+            row = _found(MARGIN_SHARE * m["value"], rng, count)
+            rec["models"].setdefault(name, {"margin": m, "by_count": {}})
+            rec["models"][name]["by_count"][str(count)] = {**row, "readable": row["meets"]}
+            print(count, name, row["found"], flush=True)
+        grid = [{"margin": dr / MARGIN_SHARE, **_found(dr, rng, count)} for dr in MARGIN_GRID]
+        rec["grid"][str(count)] = grid
+        rec["smallest"][str(count)] = next((g["margin"] for g in grid if g["meets"]), None)
+        print(count, "grid", [g["found"] for g in grid], flush=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "margin_counts.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return 0
 
 
 def margin() -> int:
@@ -142,6 +189,8 @@ def margin() -> int:
 def main(argv: list[str]) -> int:
     if argv[1:] == ["margin"]:
         return margin()
+    if argv[1:] == ["margin-counts"]:
+        return margin_counts()
     rate, rate_spread, dprime_spread = (
         (float(a) for a in argv[1:4]) if len(argv) == 4 else (0.05, 0.05, 0.2)
     )

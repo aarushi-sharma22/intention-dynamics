@@ -1,10 +1,10 @@
 # The task audit (D-407)
 
 Status: written on 12 December 2026 before any run, under her rulings D-407 and D-408, and changed
-on 14 December, still before any pass on these cells, under D-409 and D-411. Exploratory, on the two
-local models only, Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions
-(D-285). No rented compute. It starts after the D-406 chain has reported, runs on mains, and posts a
-time estimate first. It fits no axis and replaces nothing. Its one table ends it.
+on 14 December, still before any pass on these cells, under D-409, D-411 and D-412. Exploratory, on
+the two local models only, Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned
+revisions (D-285). No rented compute. It starts after the D-406 chain has reported, runs on mains,
+and posts a time estimate first. It fits no axis and replaces nothing. Its one table ends it.
 
 ## The question
 
@@ -26,6 +26,17 @@ A gate comes first (D-411 item 2). A cell enters the rule only if its undisturbe
 in view, has a t interval over the 20 pairs with its lower end at or above 0.90. A cell that misses
 the gate is not chosen, whatever its margin. Undisturbed accuracy is reported for every cell either
 way, with whether the cell passes the gate.
+
+A second condition (D-412 item 4). A cell that passes the gate and reaches 10 points is selected
+only if some count of episodes a cell, at most 3,200, makes 0.3 of its margin readable at 80% power:
+the margin twins of D-406 item 2, at the registered shuffled rate 0.05 with pair spread 0.05 and d'
+0.5 with spread 0.2, a planted drive of 0.3 of the cell's margin, called C in at least 800 of 1,000
+twins. The counts tried are 800, 1,600 and 3,200 in that order, and the first that meets it is the
+count the registered run uses. The margin here is the cell's point value. Among the cells that meet
+both conditions the rule picks the largest margin, and the larger cells passed over for want of a
+count are reported. The twins' draws are fixed by the margin, so the choice can be made again.
+Beside the rule, the report gives the margin twins at each of the three counts for both models'
+existence margins and over the grid of drives, from `scripts/lm/existence_planted.py margin-counts`.
 
 The registered run uses fresh episodes. Its fillers are drawn by a seed that differs from the
 audit's, and it refuses any episode whose tokens match an audit episode's, by the SHA-256 of
@@ -168,9 +179,9 @@ reported beside, as before.
 One table for each model: undisturbed accuracy and the margin by task, block and gap, each with its
 interval, whether each cell passes the gate, the comparison cell's numbers beside, and the stake
 cell's margin beside the copy task's at gap 64 under the window block, with their difference.
-Neither added cell enters the rule. Then the statement of which cell the rule selects or that none
-reaches 10 points. The records go to `reports/lm/task_audit/`, and work stops there. No axis is
-fitted and nothing is replaced.
+Neither added cell enters the rule. Then the statement of which cell the rule selects, with the
+count the registered run uses, or that none qualifies. The records go to `reports/lm/task_audit/`,
+and work stops there. No axis is fitted and nothing is replaced.
 
 ## Code
 
