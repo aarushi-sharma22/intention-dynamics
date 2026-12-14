@@ -90,12 +90,14 @@ model runs nothing else until a cell passes.
    audit cell with gemma-2-2b's highest undisturbed accuracy, at gaps of 0, 1, 2, 4, 8, 12, 16,
    24, 32, 48, 64, 128 and 256 tokens, 800 fresh episodes a gap, under the sample-window block
    with the window at 8 tokens for gaps of 8 or more and equal to the gap below 8, reading no gap
-   state. It gives the margin at each gap with its t interval and the gap at which the margin has
-   fallen half way from its gap-0 value, with a bootstrap interval over episodes. That half-way
-   gap is the 9B's decay length, and it sets the second gap of step 4. At gap 0 the block leaves
-   no position after the cue's separator able to read the cue word or the separator, so the gap-0
-   margin is at chance by construction. As written, no half-way gap can then be found and the
-   second gap is always 256, so the reference waits on Aarushi's ruling before the tag.
+   state. Gap 0 is the floor control, since no position after the cue's separator can read the
+   cue word or the separator, and it is reported on its own. From gap 1 on the window rule is the
+   same at every gap. The step gives the margin at each gap with its t interval, and the gap at
+   which the margin has fallen half way from its gap-1 value, with a bootstrap interval over
+   episodes, as the primary number. It gives the half-way gap from the largest margin over gaps 1
+   to 256 as a second number, and whether the two agree, and if the largest margin is not at gap 1
+   it says so and gives the curve (D-432). The primary half-way gap is the 9B's decay length, and
+   it sets the second gap of step 4.
 3. The margin twins along the lens direction on the same states, at 800, 1,600 and 3,200 episodes
    a cell, over the margin grid of D-412 item 4, from 0.033 to 0.400. Each twin's states are drawn
    by pair, with replacement, from the window cells' own states, with the answer signal planted
@@ -198,5 +200,3 @@ ruling.
 1. The card, the hourly price and the ceiling, in her own words, or none.
 2. The test of steps 1 to 3 on gemma-2-2b on the Mac before the tag, about an hour on mains.
 3. The tag name and the rule above as written, or changes to them before the tag.
-4. The reference for the half-way gap of step 3a, since the gap-0 margin is at chance by
-   construction.
