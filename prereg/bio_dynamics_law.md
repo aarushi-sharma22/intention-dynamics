@@ -230,6 +230,10 @@ bars show, with D-415's own verdict reported as registered. The code is
 `src/intention/bio/dynamics_param.py`, `scripts/bio/dynamics_planted_param.py` and
 `scripts/bio/dynamics_fit_param.py`.
 
+D-423 of 14 December folded D-421 into itself and cancelled anything from it not yet started.
+No run under items 1 to 4 had started, so none of the fits below runs under D-421. The section
+and the code stay as written, as a record.
+
 ### The latent state and the readout
 
 In the mouse the state z lies on the choice axis in the readout's units and moves in steps of one
