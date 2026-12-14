@@ -97,6 +97,13 @@ the answer uses it.
    Jacobian lens direction (D-413, D-417). The lens is a published method (arXiv 2607.15495) that
    gives, for each word and layer, a direction in the residual stream tied to that word. Nothing in
    the next round is fitted on the rehearsal's episodes.
+9. The lens instrument's equivalence bound is 0.5 of the states' spread, against 4 for the
+   rehearsal's direction (D-429). Gemma's lens check of 14 December planted signals along the lens
+   direction in gemma-2-2b's own gap states. The thirds of the layers found 100, 98 and 89 of 100
+   plants at a separation of 0.5, the smallest that meets the bar of 80 in every third, 100, 100
+   and 95 at 0.6, and 100 in every third from 0.8. A random direction never reached the bar, and
+   the lens direction's cosine with the rehearsal's direction is 0.019, 0.017 and 0.005 by third.
+   Qwen's lens has not been computed.
 
 ### The language-model task audit: no cell qualifies
 

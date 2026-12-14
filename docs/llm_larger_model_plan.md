@@ -1,8 +1,8 @@
-# A plan for a larger language model, for Aarushi's approval
+# A plan for a larger language model, gemma-2-9b-it, for Aarushi's approval
 
-Written under D-427 item 4, after the task audit's finding (D-428). It is a plan and rents nothing.
-Nothing is rented, downloaded or run from this plan until Aarushi writes her approval with the
-quoted price.
+Written under D-427 item 4 and rewritten under D-429 for gemma-2-9b-it alone. It is a plan and
+rents nothing. Nothing is rented, downloaded or run until Aarushi writes her approval with the card,
+the hourly price and the ceiling in her own words.
 
 ## Why a larger model
 
@@ -11,124 +11,142 @@ is that these models hold nothing worth testing, and the next step is a larger m
 rule (D-407 item 1). On 14 December no cell in Qwen2.5-3B-Instruct or gemma-2-2b-it qualified
 (D-428). The audit in full is in `docs/lm_task_audit_finding.md`.
 
-## The stop rule
-
-The larger model runs the audit under the same selection rule and nothing else until a cell passes.
-The same rule means the same two tasks, the same three gaps and blocks, 400 episodes a cell, the
-accuracy gate at 0.90, the margin at 0.10 and the readability condition at 3,200 episodes. No lens,
-existence test or other reading runs on the larger model before a cell passes, and if none passes,
-work on it stops and is reported.
-
 ## The candidates
 
-Parameter counts are from the models' Hugging Face records, read on 14 December 2026. Memory for the
-audit's cells is the 16-bit weights plus about 1.5 GB for one forward pass of the longest cell,
-under 400 tokens, with the logits kept in 32 bits.
+| model | status |
+|---|---|
+| gemma-2-9b-it | the candidate (D-429) |
+| Qwen2.5-7B-Instruct | closed: held out under L-06 (D-285), not loaded, audited or costed (D-429) |
+| Qwen2.5-14B-Instruct | closed: held out under L-06 (D-285), not loaded, audited or costed (D-429) |
 
-| model | parameters | layers, width | licence | 16-bit weights | memory for the audit | published lens |
-|---|---|---|---|---|---|---|
-| Qwen2.5-7B-Instruct | 7,615,616,512 | 28, 3,584 | Apache 2.0 | 15.2 GB | about 17 GB | yes, fitted on 485 prompts, 694 MB |
-| gemma-2-9b-it | 9,241,705,984 | 42, 3,584 | Gemma terms, gated | 18.5 GB | about 20 GB | yes, fitted on 453 prompts, 1.05 GB |
-| Qwen2.5-14B-Instruct | 14,770,033,664 | 48, 5,120 | Apache 2.0 | 29.5 GB | about 31 GB | no |
+gemma-2-9b-it has 9,241,705,984 parameters in 42 layers of width 3,584, from its Hugging Face
+record read on 14 December 2026. Its weights take 18.5 GB in 16 bits, and the audit's longest cell
+needs about 20 GB in all, so it does not fit on the Mac's 16 GB. It is under the Gemma terms and
+gated, and its access under Aarushi's account has not been checked. It shares the Gemma 2 tokenizer
+with gemma-2-2b-it.
 
-None fits on the Mac, which has 16 GB in all. The published lenses are in the Hugging Face
-repository neuronpedia/jacobian-lens at revision 2ae64b40, the same set as Gemma's lens already
-used, each fitted on wikitext-103 with the code of arXiv 2607.15495 and the same settings as that
-lens. That repository has no lens for Qwen2.5-14B in either form. It does hold lenses for other
-models near these sizes, such as Llama 3.1 8B and the Qwen3 models at 8B and 14B, which are not
-candidates here.
+Its published Jacobian lens is in the Hugging Face repository neuronpedia/jacobian-lens at revision
+2ae64b40, the set Gemma's 2B lens came from: 1.05 GB, fitted on 453 wikitext-103 prompts with the
+code of arXiv 2607.15495 and the same settings as the 2B lens. Since a lens is published, the route
+check of D-417 item 2 is not needed for this model and waits until a model with no published lens
+is chosen (D-429).
 
-## Two candidates are held out
+## The selection rule, fixed before any state of the 9B is read
 
-Qwen2.5-7B-Instruct and Qwen2.5-14B-Instruct are on the list of models held out under L-06 in the
-smoke test (D-285), set aside never to be loaded there. Running the audit on either would load a
-held-out model. gemma-2-9b-it is not on that list. Both Qwen models are costed below as asked, and
-either needs Aarushi's ruling on the holdout before it could run.
+This is the rule of D-407, D-408, D-411 and D-412 item 4, written out in full, with its readability
+clause judged from the 9B's own twins of step 3 below and not from the old twins (D-429).
 
-## The audit's timings on the Mac
+The cells are the two tasks, the copy task, which repeats the cued word, and the rule task, which
+gives its opposite, at gaps of 16, 64 and 256 tokens of the transcript filler. Each cell has 400
+episodes, 20 for each of 20 word pairs, 10 twins a pair, each word the answer in half of a pair's
+episodes. They are built by the audit's own script with its declared pairs, templates, filler and
+seed. Since the 9B shares the 2B's tokenizer, the episodes are expected to match the 2B's token for
+token, and each cell is checked against its declared fingerprint before any pass. The answer is the
+sign of the difference between the two words' scores at the answer position.
 
-Each model made 11,200 single forward passes on an Apple M4 with 16 GB, in 16-bit weights. Before
-the run, a timing check gave the seconds a pass at each gap.
+Every episode is read undisturbed and under three blocks: after the gap, the sample window and the
+floor. Only the sample-window block enters the rule. In it the first 8 gap tokens after the cue's
+separator read the cue word, and every later position, the answer included, is blocked from the cue
+word and its separator at every layer. The margin is accuracy under the block less 0.5. Every value
+carries its 95% t interval over the 20 pairs.
 
-| model | wall time | time computing | load beside it | seconds a pass at gaps 16, 64 and 256 |
-|---|---|---|---|---|
-| Qwen2.5-3B-Instruct | 15:23:46 to 17:53:04, 2.49 h | 1.91 h, less a 35 minute pause off mains | load average near 58 | 0.279, 0.315, 0.651 |
-| gemma-2-2b-it | 17:53:05 to 18:49:29, 0.94 h | 0.94 h | load average near 6 | 0.256, 0.233, 0.503 |
+A window cell qualifies only if all three clauses hold.
 
-Qwen's time was lengthened by another project's jobs running beside it, so estimates scaled from it
-are on the long side.
+1. Accuracy. The lower end of the undisturbed accuracy's interval is at or above 0.90.
+2. Margin. The lower end of the window margin's interval is at or above 0.10.
+3. Readability. At some count of 800, 1,600 or 3,200 episodes a cell, tried in that order, the
+   cell's margin, at its point value, is at or above the smallest readable margin that step 3 gives
+   at that count. The first count that meets it is the count the registered run uses. The cap is
+   3,200 episodes a cell, and a cell readable at no count up to 3,200 fails.
 
-## Estimated hours on one rented GPU
+Among the cells that qualify, the rule picks the one with the largest margin, and the cells passed
+over for want of a count are reported. If no cell qualifies, the finding is that gemma-2-9b-it holds
+nothing worth testing in this task, and work on it stops. The comparison and stake cells are read as
+before and do not enter the rule.
 
-Hours on a card are the Mac's hours for the model of the same family, times the ratio of parameter
-counts, divided by the card's speed over the Mac on this script. Qwen candidates scale from
-Qwen2.5-3B and gemma-2-9b-it from gemma-2-2b. The speed is not measured. On the Mac each pass is
-limited by compute: the timing check's 0.28 to 0.65 s a pass fits a 3 billion parameter model over a
-few hundred tokens at the M4's few TFLOPS. On a rented card the compute of a pass takes
-milliseconds, and the fixed cost of a pass with a mask on every layer, run one episode at a time,
-limits the gain. I take an A100 with 40 GB at 15 times the Mac and an H100 SXM with 80 GB at 25
-times, and give each time with a range of half to twice. A rental adds about half an hour to start
-the machine, install the environment, download the model and copy and check the episodes.
+## The job
 
-| candidate | ratio to its small model | Mac hours, scaled | A100 40 GB, audit | A100, with setup | H100 80 GB, audit | H100, with setup |
-|---|---|---|---|---|---|---|
-| Qwen2.5-7B-Instruct | 2.47 | 4.7 | 19 min (9 to 38) | 0.81 h (0.66 to 1.13) | 11 min (6 to 23) | 0.69 h (0.59 to 0.88) |
-| gemma-2-9b-it | 3.54 | 3.3 | 13 min (7 to 27) | 0.72 h (0.61 to 0.94) | 8 min (4 to 16) | 0.63 h (0.57 to 0.77) |
-| Qwen2.5-14B-Instruct | 4.79 | 9.1 | 36 min (18 to 73) | 1.11 h (0.80 to 1.72) | 22 min (11 to 44) | 0.86 h (0.68 to 1.23) |
+One rented job does all of the following, in this order, and stops at its first failure. The larger
+model runs nothing else until a cell passes.
 
-The rented run would start with the same timing check as the Mac's, which replaces these estimates
-within its first minutes.
+1. Load the published lens for gemma-2-9b-it and form each answer word's lens vector at each layer
+   from it and the model's own final norm and output weights, as for gemma-2-2b. Build the audit's
+   cells and check their fingerprints. Read the six window cells' states at the gap's last
+   position, the position the existence test reads, at every layer: 2,400 passes, about 1.45 GB,
+   held in memory.
+2. The planted check along the lens direction on those states, as in Gemma's 2B check, with the
+   bar of D-417: 80 of 100 plants found in every third of the layers. Separations are tried in
+   ascending order, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0 and 4.0 of the states' spread, and
+   the first that passes is reported as the smallest. The job stops if none passes up to 4.
+3. The margin twins along the lens direction on the same states, at 800, 1,600 and 3,200 episodes
+   a cell, over the margin grid of D-412 item 4, from 0.033 to 0.400. Each twin's states are drawn
+   by pair, with replacement, from the window cells' own states, with the answer signal planted
+   along the lens direction at the registered d prime of 0.5 with spread 0.2, and the drive drawn
+   as in D-406 item 2 at 0.3 of the margin against the shuffled rate of 0.05 with pair spread 0.05.
+   A margin is readable at a count where at least 800 of 1,000 twins are called C. The step gives
+   the smallest readable margin at each count, and it replaces the old-direction twins for the 9B.
+4. The audit's cells under the selection rule above, 11,200 passes, with clause 3 judged from
+   step 3's numbers.
+5. Only summaries come back: per-cell values and intervals, the twins' tables and the planted
+   check's counts. The gap states are deleted on the rented machine before it is ended and are
+   never copied off it.
 
-## The lens, needed only after a cell passes
+The code for steps 1 to 3 on the audit's cells is not written yet. It would be written from the
+existing lens check and margin twins, and tested end to end on gemma-2-2b on the Mac before the tag.
+That test is a run in its own right, of steps 1 to 3 and one audit cell, about an hour on mains, and
+waits for Aarushi's approval with the rest.
 
-For Qwen2.5-7B-Instruct and gemma-2-9b-it the lens is published, and the vectors come from it by a
-matrix product with the model's own final norm and output weights, as for gemma-2-2b. That is a
-download of under 1.1 GB and a few minutes, taken here as 0.1 h.
+## Proposed tag
 
-For Qwen2.5-14B-Instruct the lens would be computed by the route of D-416 and D-417, each answer
-word's vector from the model's own Jacobians over the 337 wikitext prompts. D-416 estimated the
-route for Qwen2.5-3B on the Mac at about 5 hours per 1,000 prompts, by arithmetic and unmeasured, so
-about 1.7 h for 337. Scaled by parameters, that is about 8.1 h at the Mac's speed and about 19
-minutes on an H100 (10 to 39). The backward pass's graph, about 3 GB for Qwen2.5-3B, grows to about
-10 GB with the 14B model's layers and width, so the route needs about 40 GB and does not fit on a 40
-GB card. The route has not yet passed its own check: D-417 item 2 compares Gemma's route with
-Gemma's published lens on the Mac, a median cosine of at least 0.9 in every third of the layers,
-estimated at about 1.4 h on the Mac, unmeasured and not yet run.
+`prereg-lm-gemma9b-audit-v1`, an annotated tag on the merge commit that holds this rule and the
+job's script, made before the machine is rented.
 
-## The price
+## Hours
 
-Lambda's public price page, https://lambda.ai/pricing, read on 14 December 2026 at 22:24:12 UTC,
-on-demand instances with one GPU, plus applicable sales tax:
+The forward passes scale from gemma-2-2b's audit on the Mac, 3,384 s for 11,200 passes, about
+0.30 s a pass, times the ratio of parameters, 3.54, divided by the card's speed over the Mac. That
+speed is not measured. I take the A100 with 40 GB at 15 times the Mac and the H100 SXM with 80 GB at
+25 times. Steps 2 and 3 run on the processor, not the card, and I take them at the Mac's own speed
+on either machine. Step 2 is scaled from the 2B check, about 47 s a separation for 800 episodes and
+26 layers, to about 3.8 minutes for 2,400 episodes and 42 layers, so 19 minutes if it passes at 0.5
+as the 2B did and 38 minutes if it runs to 4. I take 30 minutes. Step 3 is taken at 30 minutes, from
+the old twins' few minutes scaled for the model's own states. A rental adds about half an hour to
+start the machine, install the environment, download the model and the lens and copy and check the
+episodes.
 
-| card | memory | price per hour |
+| step | A100 40 GB | H100 SXM 80 GB |
 |---|---|---|
-| NVIDIA A100 SXM | 40 GB | $1.99 |
-| NVIDIA H100 PCIe | 80 GB | $3.79 |
-| NVIDIA H100 SXM | 80 GB | $4.89 |
+| start and downloads | 30 min | 30 min |
+| 1, lens vectors and the window states | 4 min | 3 min |
+| 2, planted check | 30 min | 30 min |
+| 3, margin twins | 30 min | 30 min |
+| 4, the audit | 13 min | 8 min |
+| 5, summaries back, states deleted | 5 min | 5 min |
+| the job, with half to twice on the steps | 1.87 h (1.18 to 3.24) | 1.76 h (1.13 to 3.02) |
 
-The totals use the A100 SXM at $1.99 and the H100 SXM at $4.89. On-demand cards are offered first
-come, first served, so a card may not be free when wanted, and the price is read again at approval.
+Steps 2 and 3 take most of the time and do not run faster on the faster card, so the H100 saves
+about 7 minutes.
 
-| candidate | card | audit alone | audit and lens |
+## The price and the totals
+
+Lambda's public price page, https://lambda.ai/pricing, read again on 14 December 2026 at 22:45:34
+UTC, on-demand instances with one GPU, plus applicable sales tax: NVIDIA A100 SXM with 40 GB at
+$1.99 an hour and NVIDIA H100 SXM with 80 GB at $4.89 an hour, unchanged from the reading at
+22:24:12 UTC. On-demand cards are offered first come, first served, so a card may not be free when
+wanted, and the price is read again at approval.
+
+| card | price per hour | the job | ceiling |
 |---|---|---|---|
-| Qwen2.5-7B-Instruct | A100 40 GB | $1.62 ($1.31 to $2.24) | $1.82 ($1.51 to $2.44) |
-| Qwen2.5-7B-Instruct | H100 80 GB | $3.36 ($2.90 to $4.28) | $3.85 ($3.39 to $4.77) |
-| gemma-2-9b-it | A100 40 GB | $1.44 ($1.22 to $1.88) | $1.63 ($1.41 to $2.08) |
-| gemma-2-9b-it | H100 80 GB | $3.09 ($2.77 to $3.74) | $3.58 ($3.26 to $4.23) |
-| Qwen2.5-14B-Instruct | A100 40 GB | $2.20 ($1.60 to $3.41) | the route does not fit |
-| Qwen2.5-14B-Instruct | H100 80 GB | $4.23 ($3.34 to $6.01) | $5.81 ($4.13 to $9.17) |
+| A100 SXM 40 GB | $1.99 | $3.72 ($2.36 to $6.44) | $6.50, at 3 h 15 min |
+| H100 SXM 80 GB | $4.89 | $8.61 ($5.53 to $14.78) | $14.80, at 3 h 1 min |
 
-## The cheapest and the fastest
+The ceiling is the top of each range, rounded up. The job is stopped when its machine has run for
+the ceiling's time at the quoted price, whatever step it is in, and the stop is reported with the
+step reached. A timer set at launch ends the instance itself, not only the job, so that billing
+stops.
 
-The cheapest route that fits in memory is gemma-2-9b-it on one A100 with 40 GB: about 0.7 h and
-$1.44 for the audit, and $1.63 with its published lens. It is also the only candidate not held out.
-The fastest is gemma-2-9b-it on one H100 SXM with 80 GB: about 8 minutes of audit and 0.63 h with
-setup, for $3.09.
-
-For each candidate the A100 is the cheaper card for the audit, since every candidate's audit fits in
-40 GB. For Qwen2.5-14B-Instruct with its lens, the H100 is the cheaper route, $5.81, against $6.22
-for the audit on an A100 and a second rental of an H100 for the route. Under the stop rule the lens
-is computed only after a cell passes, so the audit would come first in any case.
+The cheaper card is the A100, at about $3.72. The faster card is the H100, by about 7 minutes, at
+more than twice the cost.
 
 ## If the small models failed on accuracy, or on the margin
 
@@ -141,20 +159,20 @@ A failure on the margin, with accuracy in hand, means the model does the task wh
 cue, but almost none of the cue reaches the answer once the answer and the rest of the gap are
 blocked from it. That is gemma-2-2b's case in all three cells that passed the gate, with window
 margins of 0.008 or less. A larger model may carry more through the gap, but scale is not known to
-change this. If a larger model passes the gate and still fails the margin, the finding would be
-about this task in this kind of model rather than about size, and a change of task would need a new
+change this. If gemma-2-9b-it passes the gate and still fails the margin, the finding would be about
+this task in this kind of model rather than about size, and a change of task would need a new
 ruling.
 
 ## What a rental would carry
 
 1. The repository's code and the episodes. The held-out list file goes with them and is read only
    for its hash, as on the Mac, and nothing in it is printed.
-2. The Hugging Face token, from the rented machine's environment only. gemma-2-9b-it is gated, and
-   its access under Aarushi's account has not been checked.
-3. The records come back to the Mac and into the repository as the audit's records do now.
+2. The Hugging Face token for the gated model, and the provider's key for the timer that ends the
+   instance, each from the rented machine's environment only.
+3. The summaries come back to the Mac and into the repository as the audit's records do now.
 
 ## What Aarushi decides
 
-1. Whether to approve a candidate, a card and the quoted price, or none.
-2. Whether Qwen2.5-7B-Instruct and Qwen2.5-14B-Instruct leave the L-06 holdout, or stay out of this
-   plan.
+1. The card, the hourly price and the ceiling, in her own words, or none.
+2. The test of steps 1 to 3 on gemma-2-2b on the Mac before the tag, about an hour on mains.
+3. The tag name and the rule above as written, or changes to them before the tag.
