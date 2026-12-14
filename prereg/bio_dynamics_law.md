@@ -26,7 +26,9 @@ The drift at a position is the mean change in the state from one time step to th
 steps of the wait whose state falls in that position's bin. The drift curve is the drift against
 position. This is the field's way of fitting the dynamics, as Inagaki and colleagues did in 2019:
 project onto the axis, take the drift per step against position, binned, and fit on one half of
-the trials and test on the other.
+the trials and test on the other. A drift curve fitted from one noisy readout is biased toward a
+false stable point at the mean, because the readout's noise at one step enters both the position
+and the step from it, and this applies to any published curve fitted that way (D-415).
 
 A stable point is a position where the drift curve crosses zero from above to below, so the state
 returns to it from either side. An unstable point is a crossing from below to above. A basin's
@@ -117,6 +119,51 @@ does, and both halves agree when its test half does too. The errors in basin wid
 taken over the twins whose fit half finds the right number, as the median and the 95% range. The
 smallest push told from noise is the smallest push size whose share of twins telling it reaches
 80%, with the share at push 0 as the false alarm.
+
+## The refit (D-415), written before it runs
+
+Item b's fit takes the position and the step from one readout, so the readout's noise at one step
+enters both. D-415 refits the same twins two ways, from D-399's seeds, so the states, readouts,
+training halves and fit and test halves are D-399's. The code is `src/intention/bio/dynamics_eiv.py`
+and `scripts/bio/dynamics_planted_eiv.py`.
+
+The split-half fit is registered. In each of 20 draws the units are split at random into two
+halves, each half is projected on its own coding direction from the training trials and rescaled
+so the wait's end sits at -1 and +1, and the position comes from one half and the step from the
+other. The binned drift and noise are averaged over the draws on common bins, keeping the bins
+that at least half the draws fill, and one spline is fitted through the averages. In the fly the
+16 columns are split the same way, and each half's phase is read by the least-squares fit of a
+constant and a cosine at its columns' angles, which is the population vector on all 16 and stays
+unbiased on a half. Claude chose that reading of the phase and the half-the-draws rule.
+
+Beside it, reported and not registered, the fit two steps back. The step is the whole readout's,
+and the position enters as its prediction from the position two steps earlier: the earlier
+position plus the binned mean change over the two steps at it. Pairs count only where the earlier
+position also falls in the fitted span.
+
+Basin width is each stable point's own distance to the nearest ridge, or else to the nearer edge
+of the fitted range, over the gap between the two stable points, reported per basin in order of
+position. The averaged width of item b is removed.
+
+The bars are read on the split-half fit at each species' base setting, as the point share over
+the setting's 1,000 twins. A flat floor is called flat when the fit half finds no stable point, in
+at least 95%. Two wells are found as two in at least 80%, at the mouse's 60 units and 200 trials,
+which is item b's base with a push and a removal, and at the fly's base of 16 stretches. The slope
+error is inside a factor of two when, at each basin of the two-well and one-well shapes, the median
+ratio of fitted to true slope over the twins with the right count lies between 0.5 and 2. These
+readings of where and how each bar is read are Claude's. If every bar passes in both species, the
+read-data fits and item d run again, with the fly's goal taken from the bout before each fitted
+stretch and never from the stretch itself, recordings with no such bout excluded and counted. If
+any bar fails, the work stops and is reported, and the dynamics route is closed in this paper.
+
+Two checks were made before the run and are reported with it. Fitted on the true state with no
+readout, the mouse's flat floor is called flat in 1 of 200 twins at the base and 0 of 200 with
+neither push nor removal, because the planted floor has gentle walls beyond 0.8 that the state
+sits against, and the fly's in 117 of 200 at 16 stretches and 140 of 200 at 64, from its own
+process noise, so the flat bar cannot be met by construction under the current count. A preview
+of the split-half fit on 40 mouse twins at the base found two wells as two in 3, and on 100 fly
+twins at 16 and 64 stretches in none, since halving the readout doubles the noise in both the
+position, which flattens the curve, and the step, which buries the drift.
 
 ## What follows, under D-399
 

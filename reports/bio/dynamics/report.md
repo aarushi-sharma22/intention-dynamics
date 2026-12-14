@@ -53,6 +53,15 @@ enters both the position and the step from it, which tilts the fitted drift down
 middle of the range. That makes a spurious stable point and a steeper slope. The fall in the
 slope's error from 10 to 160 units in the one-well shape (-16.6 to -4.8) fits this.
 
+Correction, 14 December, after D-415. The reading above is wrong for point 1. Fitted on the
+true state, with no readout at all, the flat floor is called flat in 1 of 200 twins at the base
+and 0 of 200 with neither push nor removal. The planted floor is flat only over -0.8 to 0.8 and
+has gentle walls beyond, the state sits against them through the wait, and so the true drift
+runs from positive to negative across the range and any close fit crosses zero in the flat
+middle, with a slope near -0.27 per second. Readout noise adds to this but is not its only
+cause. The slope's error in point 4 is the readout's: on the true state the fitted slope is -1.2
+to -1.6 per second for two wells against -2, and -0.95 for one well against -1.
+
 ## Item c, the fits on read data
 
 The mouse. The fit half found one stable point in every Inagaki session read (21 sessions, 7
