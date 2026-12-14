@@ -117,7 +117,9 @@ rule, written before the run, reads only the sample-window block, in which the f
 read the cue word and every later position, the answer included, is blocked from it (D-407, D-408,
 D-411, D-412 item 4). A cell qualifies only if the lower end of its accuracy with the cue in view is
 at least 0.90, the lower end of its margin's t interval is at least 0.10, and some count of at most
-3,200 episodes makes 0.3 of its margin readable at 80% power.
+3,200 episodes makes 0.3 of its margin readable at 80% power. The 10-point margin and the 90%
+accuracy thresholds are conventions fixed before the audit, and the episode cap of 3,200 is a budget
+set by the Mac. The 9B's cap is a budget set by the rental and is stated in its protocol (D-431).
 
 1. No cell in Qwen2.5-3B-Instruct or gemma-2-2b-it qualifies, so these models hold nothing worth
    testing in this task (D-428).
@@ -430,6 +432,13 @@ The five objects for the cued form:
    positions, the replacement step of the existence test. A removal sets the state's component along
    that direction to its mean across episodes. The cue block itself is the condition of the test,
    not an intervention on the held state.
+
+Every language-model answer in this project is read without decoding or sampling (D-431, from the
+code as it is). One forward pass gives the logits at the answer position, in 32 bits and capped
+where the model caps them. Each of the pair's two words is scored by the log-sum-exp of its
+single-token spellings, and the answer is the sign of the difference. No text is generated, so
+there is no temperature and no sampling seed. The randomness is in the episodes only, each drawn
+from a declared seed.
 
 The clock is the token. Return time is counted in tokens, and the wait's length is the gap in
 tokens. All episodes in a cell share one gap length, so no time warping is needed.

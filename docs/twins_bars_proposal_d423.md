@@ -113,6 +113,32 @@ closely. If wanted, a third bar would be: on the flat, one-well and two-well twi
 beats the planted class in at most 5 of 100. It is not proposed here because the ruling asked for
 two bars.
 
+## The bin check for the mouse fits, added under D-431
+
+The mouse fits read the coordinate in 50 ms bins, and the drift slope they give can depend on the
+bin. This check asks whether 50 ms already gives a settled slope. It runs on twins only, with the
+bars of D-415, D-418 and D-424 in their queue slot, and its code is not yet written.
+
+On the two-well twin at the mouse's base setting, 200 trials and 60 units, 1,000 twins, the
+registered split-half fit gives the drift slope at each of the two stable points at bins of 25, 50
+and 100 ms. The twins are simulated at a 2 ms step and counted in 10 ms base bins, and 25 ms is not
+a whole number of base bins, so the check draws its twins at a 1 ms step with 5 ms base bins, from
+the same seeds. The 50 ms fit at the registered 2 ms step is read beside it, to show that the step
+itself changes nothing.
+
+The statistic at each bin is the median ratio of fitted to true slope at each stable point, the
+quantity the slope bar reads, with its 95% bootstrap interval over twins. Two neighbouring bins
+agree when their medians differ by less than 0.1 at both stable points, a tolerance proposed here.
+The slope estimate has stopped changing at a bin that agrees with a neighbouring bin, as the
+residual dynamics method chose its bin. The bin used for real data is the one at which the estimate
+stops changing. If 50 ms agrees with 25 ms or with 100 ms, it sits on the plateau, the report says
+so, and 50 ms is kept. If it agrees with neither, no plateau is found between 25 and 100 ms, and
+the bin comes back to Aarushi before any fit on read data.
+
+It is 4,000 twins, three bins at the 1 ms step and the registered 50 ms beside them. With each
+twin's simulation doubled by the finer step, it is estimated at about 10 minutes on three workers
+and at most 30, timed by a pass on a few twins before it starts.
+
 ## The unsupervised check, proposed under D-425 and approved under D-427
 
 Rule 4 of the coordinate rule in the direction document allows one unsupervised check per dataset,

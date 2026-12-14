@@ -1,8 +1,8 @@
 # A plan for a larger language model, gemma-2-9b-it, for Aarushi's approval
 
-Written under D-427 item 4 and rewritten under D-429 for gemma-2-9b-it alone. It is a plan and
-rents nothing. Nothing is rented, downloaded or run until Aarushi writes her approval with the card,
-the hourly price and the ceiling in her own words.
+Written under D-427 item 4, rewritten under D-429 for gemma-2-9b-it alone, and given the gap sweep
+of D-431 as step 3a. It is a plan and rents nothing. Nothing is rented, downloaded or run until
+Aarushi writes her approval with the card, the hourly price and the ceiling in her own words.
 
 ## Why a larger model
 
@@ -37,11 +37,15 @@ This is the rule of D-407, D-408, D-411 and D-412 item 4, written out in full, w
 clause judged from the 9B's own twins of step 3 below and not from the old twins (D-429).
 
 The cells are the two tasks, the copy task, which repeats the cued word, and the rule task, which
-gives its opposite, at gaps of 16, 64 and 256 tokens of the transcript filler. Each cell has 400
+gives its opposite, at the registered gaps of 16, 64 and 256 tokens of the transcript filler, and at
+one more gap, four times the decay length that step 3a measures, rounded to the nearest gap of the
+sweep's grid, a tie going to the larger. If the margin never falls by half within 256 tokens, the
+second gap is 256, which is already registered, and no cell is added (D-431). Each cell has 400
 episodes, 20 for each of 20 word pairs, 10 twins a pair, each word the answer in half of a pair's
 episodes. They are built by the audit's own script with its declared pairs, templates, filler and
 seed. Since the 9B shares the 2B's tokenizer, the episodes are expected to match the 2B's token for
-token, and each cell is checked against its declared fingerprint before any pass. The answer is the
+token, and each cell is checked against its declared fingerprint before any pass. The second gap's
+cells have no declared fingerprint, and theirs are recorded before their passes. The answer is the
 sign of the difference between the two words' scores at the answer position.
 
 Every episode is read undisturbed and under three blocks: after the gap, the sample window and the
@@ -58,6 +62,10 @@ A window cell qualifies only if all three clauses hold.
    cell's margin, at its point value, is at or above the smallest readable margin that step 3 gives
    at that count. The first count that meets it is the count the registered run uses. The cap is
    3,200 episodes a cell, and a cell readable at no count up to 3,200 fails.
+
+The 10-point margin and the 0.90 accuracy are conventions fixed before the small models' audit. The
+cap of 3,200 episodes was a budget set by the Mac. For gemma-2-9b-it the cap is a budget set by the
+rental, kept at 3,200 episodes a cell, and stated here as part of its protocol (D-431).
 
 Among the cells that qualify, the rule picks the one with the largest margin, and the cells passed
 over for want of a count are reported. If no cell qualifies, the finding is that gemma-2-9b-it holds
@@ -78,6 +86,16 @@ model runs nothing else until a cell passes.
    bar of D-417: 80 of 100 plants found in every third of the layers. Separations are tried in
    ascending order, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0 and 4.0 of the states' spread, and
    the first that passes is reported as the smallest. The job stops if none passes up to 4.
+3a. The gap sweep of D-431 on gemma-2-9b-it, as on gemma-2-2b on the Mac: the copy task, the
+   audit cell with gemma-2-2b's highest undisturbed accuracy, at gaps of 0, 1, 2, 4, 8, 12, 16,
+   24, 32, 48, 64, 128 and 256 tokens, 800 fresh episodes a gap, under the sample-window block
+   with the window at 8 tokens for gaps of 8 or more and equal to the gap below 8, reading no gap
+   state. It gives the margin at each gap with its t interval and the gap at which the margin has
+   fallen half way from its gap-0 value, with a bootstrap interval over episodes. That half-way
+   gap is the 9B's decay length, and it sets the second gap of step 4. At gap 0 the block leaves
+   no position after the cue's separator able to read the cue word or the separator, so the gap-0
+   margin is at chance by construction. As written, no half-way gap can then be found and the
+   second gap is always 256, so the reference waits on Aarushi's ruling before the tag.
 3. The margin twins along the lens direction on the same states, at 800, 1,600 and 3,200 episodes
    a cell, over the margin grid of D-412 item 4, from 0.033 to 0.400. Each twin's states are drawn
    by pair, with replacement, from the window cells' own states, with the answer signal planted
@@ -85,8 +103,8 @@ model runs nothing else until a cell passes.
    as in D-406 item 2 at 0.3 of the margin against the shuffled rate of 0.05 with pair spread 0.05.
    A margin is readable at a count where at least 800 of 1,000 twins are called C. The step gives
    the smallest readable margin at each count, and it replaces the old-direction twins for the 9B.
-4. The audit's cells under the selection rule above, 11,200 passes, with clause 3 judged from
-   step 3's numbers.
+4. The audit's cells under the selection rule above, 11,200 passes at the registered gaps and
+   3,200 more for the two tasks at the second gap, with clause 3 judged from step 3's numbers.
 5. Only summaries come back: per-cell values and intervals, the twins' tables and the planted
    check's counts. The gap states are deleted on the rented machine before it is ended and are
    never copied off it.
@@ -119,13 +137,17 @@ episodes.
 | start and downloads | 30 min | 30 min |
 | 1, lens vectors and the window states | 4 min | 3 min |
 | 2, planted check | 30 min | 30 min |
+| 3a, gap sweep | 9 min | 5 min |
 | 3, margin twins | 30 min | 30 min |
-| 4, the audit | 13 min | 8 min |
+| 4, the audit at the registered gaps | 13 min | 8 min |
+| 4, the two tasks at the second gap, at most | 4 min | 2 min |
 | 5, summaries back, states deleted | 5 min | 5 min |
-| the job, with half to twice on the steps | 1.87 h (1.18 to 3.24) | 1.76 h (1.13 to 3.02) |
+| the job, with half to twice on the steps | 2.08 h (1.29 to 3.65) | 1.89 h (1.19 to 3.27) |
 
-Steps 2 and 3 take most of the time and do not run faster on the faster card, so the H100 saves
-about 7 minutes.
+Step 3a is 10,400 passes, scaled from gemma-2-2b's sweep estimate on the Mac of about 36 minutes.
+The second gap's cells are costed at 128 tokens, the longest second gap that adds cells. Steps 2 and
+3 take most of the time and do not run faster on the faster card, so the H100 saves about 12
+minutes.
 
 ## The price and the totals
 
@@ -137,15 +159,15 @@ wanted, and the price is read again at approval.
 
 | card | price per hour | the job | ceiling |
 |---|---|---|---|
-| A100 SXM 40 GB | $1.99 | $3.72 ($2.36 to $6.44) | $6.50, at 3 h 15 min |
-| H100 SXM 80 GB | $4.89 | $8.61 ($5.53 to $14.78) | $14.80, at 3 h 1 min |
+| A100 SXM 40 GB | $1.99 | $4.13 ($2.56 to $7.27) | $7.30, at 3 h 40 min |
+| H100 SXM 80 GB | $4.89 | $9.22 ($5.83 to $16.00) | $16.00, at 3 h 16 min |
 
 The ceiling is the top of each range, rounded up. The job is stopped when its machine has run for
 the ceiling's time at the quoted price, whatever step it is in, and the stop is reported with the
 step reached. A timer set at launch ends the instance itself, not only the job, so that billing
 stops.
 
-The cheaper card is the A100, at about $3.72. The faster card is the H100, by about 7 minutes, at
+The cheaper card is the A100, at about $4.13. The faster card is the H100, by about 12 minutes, at
 more than twice the cost.
 
 ## If the small models failed on accuracy, or on the margin
@@ -176,3 +198,5 @@ ruling.
 1. The card, the hourly price and the ceiling, in her own words, or none.
 2. The test of steps 1 to 3 on gemma-2-2b on the Mac before the tag, about an hour on mains.
 3. The tag name and the rule above as written, or changes to them before the tag.
+4. The reference for the half-way gap of step 3a, since the gap-0 margin is at chance by
+   construction.
