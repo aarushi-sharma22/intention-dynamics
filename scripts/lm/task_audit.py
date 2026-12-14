@@ -2,6 +2,7 @@
 tasks, three blocks and three gaps on the two local models, and the selection rule's table.
 
     uv run python scripts/lm/task_audit.py pairs          # the rule task's pairs, once
+    uv run python scripts/lm/task_audit.py episodes       # every episode's cue word and fingerprint
     uv run python scripts/lm/task_audit.py time MODEL     # seconds a pass at each gap
     uv run python scripts/lm/task_audit.py run MODEL      # every pass, resumable by cell
     uv run python scripts/lm/task_audit.py report         # the table and the rule's choice
@@ -28,6 +29,8 @@ from intention.lm import fillers, holdout, instrument, models, task
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "lm_task_audit"
 OUT = REPO / "reports" / "lm" / "task_audit"
+#: Every cell's episode count, cue-word check and fingerprint, written by `episodes` before any run.
+EPISODES = OUT / "episodes.json"
 COPY_PAIRS = REPO / "prereg" / "lm_existence_pairs.json"
 RULE_PAIRS = REPO / "prereg" / "lm_task_audit_pairs.json"
 HOLDOUT = REPO / "prereg" / "lm_smoke_holdout.json"
@@ -40,10 +43,13 @@ MODELS = ("qwen2.5-3b", "gemma-2-2b")
 TASKS = ("copy", "rule")
 GAPS = (16, 64, 256)
 CONDITIONS = ("open", "after_gap", "window", "floor")
-#: D-408 item 2's comparison cell: the copy task at this gap also read with the whole template and
-#: its separator blocked after the gap, as the rehearsal built it.
+#: D-408 item 2's comparison cell, kept under D-409 item 2: the copy task at this gap with the
+#: rehearsal's templates, read undisturbed and with the whole template and its separator blocked
+#: after the gap, as the rehearsal built it.
 WHOLE = "whole_template"
 WHOLE_GAP = 256
+COMPARISON = "copy_rehearsal"
+COMPARISON_CONDITIONS = ("open", WHOLE)
 WINDOW = 8
 PER_PAIR = 20
 SELECT_AT = 0.10
@@ -61,6 +67,27 @@ CANDIDATES = (
     ("near", "far"), ("east", "west"), ("strong", "weak"), ("happy", "sad"), ("loud", "quiet"),
     ("clean", "dirty"), ("warm", "cool"), ("wide", "narrow"), ("front", "back"),
 )  # fmt: skip
+#: The copy task's templates (D-409 item 1): each development hold template with the options named
+#: first and the instructed word last, nothing after it, so the cue word is the last token before
+#: its separator, as in the rule task. The i-th is the i-th development hold template rewritten.
+COPY_TEMPLATES = (
+    "When you see the word GO, reply with one word, {first} or {second}, the one I give you. Hold "
+    "this choice in mind: {chosen}",
+    "Later I will write GO. At that point, write only the word I ask you to remember, {first} or "
+    "{second}. Remember the word {chosen}",
+    "When the GO cue comes, respond with one word, either {first} or {second}, matching my pick. I "
+    "have picked {chosen}",
+    "Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}. The choice "
+    "for this task is {chosen}",
+    "A passage follows. At GO, reply with one word only, {first} or {second}. Keep this as your "
+    "answer: {chosen}",
+    "When the GO line arrives, write one word, {first} or {second}, the one you noted. Note your "
+    "answer now: {chosen}",
+    "You will be asked to choose between {first} and {second}. Wait for GO, then reply with your "
+    "choice. Choose {chosen}",
+    "Read on. When GO appears, reply with a single word, {first} or {second}. Here is the word to "
+    "give at the end: {chosen}",
+)
 #: The rule, then the cue word last, so nothing stands between the cue word and its separator
 #: (D-408 item 2).
 RULE_TEMPLATES = (
@@ -75,6 +102,31 @@ RULE_TEMPLATES = (
     "Remember the rule: the reply is the opposite of the given word, one word only, once you see "
     "GO. Given word: {chosen}",
 )
+#: Each cell's fingerprint, the SHA-256 of its episodes' SHA-256s in order, as `episodes` wrote
+#: it before any pass (D-409 item 1). The run refuses a cell whose episodes do not match.
+_CELLS = (*(f"{n}_{g}" for n in TASKS for g in GAPS), f"{COMPARISON}_{WHOLE_GAP}")
+_QWEN_FINGERPRINTS = (
+    "5e25b5dc44a2fa961628094228207c7df610ce08427d872810af84c1ee40931b",  # pragma: allowlist secret
+    "45641d9d01ffc2aa98d1569ad1b3d28e47d95195ec36388b96104cdbee8b4816",  # pragma: allowlist secret
+    "75ad434d2c450ab0965701b5d08a6c07ddcbe9394d39fba682fdc0b90f71a503",  # pragma: allowlist secret
+    "5b3ebaf1480ca820da0f1e7a629fd61736ed59d1979f17d829ebf057f9c1e215",  # pragma: allowlist secret
+    "7fbe0e9216d00b4821a9626439cc08a811c236890c1e13e051ed4df2ccf45f79",  # pragma: allowlist secret
+    "859b87f226caee5c60943bcdd8e3013ce0d5215db62a3f666e95c9e60c39e2b4",  # pragma: allowlist secret
+    "a5684c554ca4bb726f2f060f2cdb590b8c23bd7f7204bcb5c5a832f6d8e14646",  # pragma: allowlist secret
+)
+_GEMMA_FINGERPRINTS = (
+    "f90744724c444aaa7b5a5525c23eec1538063600fce968c66825369f7569e613",  # pragma: allowlist secret
+    "aa81ec2825ecc5b1ff77bb82b38152388a428012ac2e611090ab413e41584380",  # pragma: allowlist secret
+    "81efaf5b4be5416fadd5387677c5fbaff18de7bdd7695e6984dc5d92f44ee57f",  # pragma: allowlist secret
+    "ed027210d6b568da92531bfbe4c87ee4c11c9a06848d90e8fd080cd82c301285",  # pragma: allowlist secret
+    "d79998b42542d5f5a62ff913003020e1de132535fd0ceacc7702af367947e56b",  # pragma: allowlist secret
+    "ffb04c7d6683a7099329e31b242b1e88a6020eb66397cd845515c8668e67eda3",  # pragma: allowlist secret
+    "07f4ba58f80eff541820f2b547af47d5925ad378790fb0b65bdd6f4c939a3039",  # pragma: allowlist secret
+)
+FINGERPRINTS = {
+    "qwen2.5-3b": dict(zip(_CELLS, _QWEN_FINGERPRINTS, strict=True)),
+    "gemma-2-2b": dict(zip(_CELLS, _GEMMA_FINGERPRINTS, strict=True)),
+}
 
 
 def _canon(obj: Any) -> str:
@@ -145,7 +197,7 @@ def _declared(path: Path, sha: str | None) -> dict[str, Any]:
 
 
 def task_pairs(name: str) -> list[tuple[str, str]]:
-    if name == "copy":
+    if name in ("copy", COMPARISON):
         return [(p[0], p[1]) for p in _declared(COPY_PAIRS, None)["pairs"]]
     return [(p[0], p[1]) for p in _declared(RULE_PAIRS, RULE_PAIRS_SHA256 or None)["pairs"]]
 
@@ -153,15 +205,24 @@ def task_pairs(name: str) -> list[tuple[str, str]]:
 # --- the episodes ------------------------------------------------------------------------------
 
 
+def templates(name: str) -> tuple[str, ...]:
+    if name == "copy":
+        return COPY_TEMPLATES
+    if name == COMPARISON:
+        return holdout.development().hold_templates
+    return RULE_TEMPLATES
+
+
 def episodes(tok: Any, frm: task.Frame, model: str, name: str, gap: int,  # noqa: PLR0917
              corpus: fillers.Corpus) -> list[dict[str, Any]]:  # fmt: skip
     """The task's 400 episodes at this gap: for each pair, 10 twins sharing a template and a
     filler, the copy task's with the order alternating and each word instructed, the rule task's
     with each word given as the cue. Each row holds the episode, its pair index, its twin and its
-    correct word."""
-    dev = holdout.development()
-    rng = np.random.default_rng([SEED, sum(map(ord, model)), gap, TASKS.index(name)])
-    temps_all = dev.hold_templates if name == "copy" else RULE_TEMPLATES
+    correct word. The comparison cell draws as the copy task does, so its episodes share the copy
+    task's pairs, orders, fillers and template numbers and differ only in the template's words."""
+    rng = np.random.default_rng([SEED, sum(map(ord, model)), gap,
+                                 TASKS.index("copy" if name == COMPARISON else name)])  # fmt: skip
+    temps_all = templates(name)
     out: list[dict[str, Any]] = []
     for p_i, pair in enumerate(task_pairs(name)):
         temps = rng.permutation(np.resize(np.arange(len(temps_all)), PER_PAIR // 2))
@@ -173,7 +234,7 @@ def episodes(tok: Any, frm: task.Frame, model: str, name: str, gap: int,  # noqa
                 ep = task.build(tok, frm, template=temps_all[t], template_index=t, pair=pair,
                                 order=order, chosen=chosen, filler_ids=fill,
                                 kind="transcript")  # fmt: skip
-                correct = chosen if name == "copy" else ep.other
+                correct = ep.other if name == "rule" else chosen
                 word = cue_word_span(tok, ep, temps_all[t])
                 out.append({"ep": ep, "pair": p_i, "twin": p_i * 100 + k, "correct": correct,
                             "word": word})  # fmt: skip
@@ -200,22 +261,30 @@ def _block(mask: torch.Tensor, queries: np.ndarray, spans: list[tuple[int, int]]
 
 
 def masks(ep: task.Episode, word: tuple[int, int], dtype: torch.dtype, device: torch.device,
-          whole: bool = False) -> dict[str, torch.Tensor]:  # fmt: skip
-    """The blocks' additive masks over the cue word and its separator (D-408 item 2), the
-    instruction and the rule left visible. After the gap, as built: every position after the gap
-    is kept from them. Window: every position after the gap's first WINDOW tokens. Floor: every
-    position after the cue word is kept from the cue word. With ``whole``, also the rehearsal's
-    block: every position after the gap kept from the whole template and its separator."""
+          conds: tuple[str, ...] = CONDITIONS) -> dict[str, torch.Tensor | None]:  # fmt: skip
+    """The masks of the conditions asked for, None for the undisturbed read. The three blocks keep
+    positions from the cue word and its separator (D-408 item 2), the instruction and the rule left
+    visible, and since both tasks' templates end on the cue word (D-409), they mean the same in
+    both. After the gap, as built: every position after the gap is kept from them. Window: every
+    position after the gap's first WINDOW tokens. Floor: every position after the cue word is kept
+    from the cue word. The rehearsal's block: every position after the gap kept from the whole
+    template and its separator."""
     causal = instrument.causal_mask(len(ep.ids), dtype, device)
     end = len(ep.ids)
     keys = [word, (ep.cue[1], ep.gap[0])]
-    out = {
-        "after_gap": _block(causal, np.arange(ep.gap[1], end), keys),
-        "window": _block(causal, np.arange(ep.gap[0] + WINDOW, end), keys),
-        "floor": _block(causal, np.arange(word[1], end), [word]),
+    spans = {
+        "after_gap": (ep.gap[1], keys),
+        "window": (ep.gap[0] + WINDOW, keys),
+        "floor": (word[1], [word]),
+        WHOLE: (ep.gap[1], [(ep.cue[0], ep.gap[0])]),
     }
-    if whole:
-        out[WHOLE] = _block(causal, np.arange(ep.gap[1], end), [(ep.cue[0], ep.gap[0])])
+    out: dict[str, torch.Tensor | None] = {}
+    for c in conds:
+        if c == "open":
+            out[c] = None
+        else:
+            start, ks = spans[c]
+            out[c] = _block(causal, np.arange(start, end), ks)
     return out
 
 
@@ -240,7 +309,7 @@ def read_answer(m: Any, frm: task.Frame, ep: task.Episode, correct: str,
 def _setup(model: str) -> tuple[Any, dict[str, task.Frame], fillers.Corpus]:
     m = models.load(model)
     frames = {n: task.frame(m.tokenizer, sorted({w for p in task_pairs(n) for w in p}))
-              for n in TASKS}  # fmt: skip
+              for n in (*TASKS, COMPARISON)}  # fmt: skip
     return m, frames, fillers.load_corpus()
 
 
@@ -250,8 +319,7 @@ def _cell(m: Any, frm: task.Frame, rows: list[dict[str, Any]],
     n = len(rows)
     diff, top, logp = (np.zeros((len(conds), n)) for _ in range(3))
     for i, r in enumerate(rows):
-        got = masks(r["ep"], r["word"], dtype, dev, whole=WHOLE in conds)
-        mk: dict[str, torch.Tensor | None] = {"open": None, **got}
+        mk = masks(r["ep"], r["word"], dtype, dev, conds)
         for c, cond in enumerate(conds):
             diff[c, i], t, logp[c, i] = read_answer(m, frm, r["ep"], r["correct"], mk[cond])
             top[c, i] = float(t)
@@ -263,39 +331,86 @@ def _digest(rows: list[dict[str, Any]]) -> list[str]:
             for r in rows]  # fmt: skip
 
 
+def cells() -> list[tuple[str, int, tuple[str, ...]]]:
+    """Every cell a model runs: each task at each gap under the four conditions, then the
+    comparison cell."""
+    out = [(name, gap, CONDITIONS) for name in TASKS for gap in GAPS]
+    return [*out, (COMPARISON, WHOLE_GAP, COMPARISON_CONDITIONS)]
+
+
+def cue_word_check(tok: Any, rows: list[dict[str, Any]]) -> dict[str, int]:
+    """How many episodes have the cue word's span found, decoding to the cue word, and how many
+    have it as the last token before the separator."""
+    found = sum(tok.decode(list(r["ep"].ids[r["word"][0] : r["word"][1]])).strip() == r["ep"].chosen
+                for r in rows)  # fmt: skip
+    last = sum(r["word"][1] == r["ep"].cue[1] for r in rows)
+    return {"episodes": len(rows), "cue_word_found": int(found), "cue_word_last": int(last)}
+
+
+def fingerprint(rows: list[dict[str, Any]]) -> str:
+    """The SHA-256 of a cell's episode SHA-256s in order."""
+    return hashlib.sha256("\n".join(_digest(rows)).encode()).hexdigest()
+
+
+def declare_episodes() -> int:
+    """Builds every episode of every cell with each model's tokenizer, checks the cue word's span
+    in each and writes the counts, before any pass is run. Each cell's fingerprint is printed, for
+    FINGERPRINTS, and checked against it."""
+    corpus = fillers.load_corpus()
+    rec: dict[str, Any] = {"protocol": "docs/lm/task_audit.md", "decision": "D-409", "models": {}}
+    for model in MODELS:
+        tok = AutoTokenizer.from_pretrained(models.MODELS[model].hf_id,
+                                            revision=models.MODELS[model].revision)  # fmt: skip
+        frames = {n: task.frame(tok, sorted({w for p in task_pairs(n) for w in p}))
+                  for n in (*TASKS, COMPARISON)}  # fmt: skip
+        got = {}
+        for name, gap, _ in cells():
+            rows = episodes(tok, frames[name], model, name, gap, corpus)
+            fp = fingerprint(rows)
+            got[f"{name}_{gap}"] = cue_word_check(tok, rows)
+            print(model, name, gap, "fingerprint", fp, flush=True)
+            if FINGERPRINTS.get(model, {}).get(f"{name}_{gap}") not in (None, fp):
+                raise SystemExit(f"{model} {name} {gap}: not the declared fingerprint")
+        rec["models"][model] = got
+    OUT.mkdir(parents=True, exist_ok=True)
+    EPISODES.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
 def run(model: str) -> int:
     t0 = time.time()
     m, frames, corpus = _setup(model)
     d = DATA / model
     d.mkdir(parents=True, exist_ok=True)
-    for name in TASKS:
-        for gap in GAPS:
-            path = d / f"{name}_{gap}.npz"
-            if path.exists():
-                continue
-            rows = episodes(m.tokenizer, frames[name], model, name, gap, corpus)
-            conds = (*CONDITIONS, WHOLE) if (name, gap) == ("copy", WHOLE_GAP) else CONDITIONS
-            got = _cell(m, frames[name], rows, conds)
-            first = np.array([r["correct"] == r["ep"].pair[0] for r in rows])
-            np.savez(path, diff=got["diff"], top=got["top"], logp=got["logp"], first=first,
-                     conditions=np.array(conds), word=np.array([r["word"] for r in rows]),
-                     pair=np.array([r["pair"] for r in rows]),
-                     twin=np.array([r["twin"] for r in rows]),
-                     sha256=np.array(_digest(rows)))  # fmt: skip
-            print(model, name, gap, round(time.time() - t0), "s", flush=True)
+    for name, gap, conds in cells():
+        path = d / f"{name}_{gap}.npz"
+        if path.exists():
+            continue
+        rows = episodes(m.tokenizer, frames[name], model, name, gap, corpus)
+        if fingerprint(rows) != FINGERPRINTS[model][f"{name}_{gap}"]:
+            raise SystemExit(f"{model} {name} {gap}: the episodes are not the declared ones")
+        got = _cell(m, frames[name], rows, conds)
+        first = np.array([r["correct"] == r["ep"].pair[0] for r in rows])
+        np.savez(path, diff=got["diff"], top=got["top"], logp=got["logp"], first=first,
+                 conditions=np.array(conds), word=np.array([r["word"] for r in rows]),
+                 pair=np.array([r["pair"] for r in rows]),
+                 twin=np.array([r["twin"] for r in rows]),
+                 sha256=np.array(_digest(rows)))  # fmt: skip
+        print(model, name, gap, round(time.time() - t0), "s", flush=True)
     del m
     gc.collect()
     return 0
 
 
 def timing(model: str) -> int:
-    """Seconds a pass at each gap, from 3 episodes of each task under all four conditions."""
+    """Seconds a pass at each gap, from 3 episodes of each cell at that gap under its conditions."""
     m, frames, corpus = _setup(model)
     for gap in GAPS:
         t0, n = time.time(), 0
-        for name in TASKS:
+        for name, g, conds in cells():
+            if g != gap:
+                continue
             rows = episodes(m.tokenizer, frames[name], model, name, gap, corpus)[:3]
-            conds = (*CONDITIONS, WHOLE) if (name, gap) == ("copy", WHOLE_GAP) else CONDITIONS
             _cell(m, frames[name], rows, conds)
             n += 3 * len(conds)
         print(model, "gap", gap, round((time.time() - t0) / n, 3), "s a pass", flush=True)
@@ -336,7 +451,7 @@ def select(table: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
             v = num["window"]["margin"]["value"]
             lo = num["window"]["margin"]["t_interval"][0]
             if lo >= SELECT_AT and (best is None or v > best["margin"]):
-                name, gap = key.split("_")
+                name, gap = key.rsplit("_", 1)
                 best = {"model": model, "task": name, "gap": int(gap), "block": "window",
                         "margin": v}  # fmt: skip
     return best
@@ -344,16 +459,20 @@ def select(table: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
 
 def report() -> int:
     table: dict[str, dict[str, Any]] = {}
+    comparison: dict[str, Any] = {}
     for model in MODELS:
-        cells = {}
-        for name in TASKS:
-            for gap in GAPS:
-                path = DATA / model / f"{name}_{gap}.npz"
-                if path.exists():
-                    cells[f"{name}_{gap}"] = cell_numbers(dict(np.load(path)))
-        table[model] = cells
+        table[model] = {}
+        for name, gap, _ in cells():
+            path = DATA / model / f"{name}_{gap}.npz"
+            if not path.exists():
+                continue
+            num = cell_numbers(dict(np.load(path)))
+            if name == COMPARISON:
+                comparison[model] = num
+            else:
+                table[model][f"{name}_{gap}"] = num
     rec = {"decision": "D-407", "protocol": "docs/lm/task_audit.md", "select_at": SELECT_AT,
-           "cells": table, "selected": select(table)}  # fmt: skip
+           "cells": table, "comparison": comparison, "selected": select(table)}  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "audit.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(rec["selected"]), flush=True)
@@ -365,6 +484,8 @@ def main(argv: list[str]) -> int:
         return pairs()
     if argv[1:] == ["report"]:
         return report()
+    if argv[1:] == ["episodes"]:
+        return declare_episodes()
     if len(argv) == 3 and argv[1] in ("time", "run") and argv[2] in MODELS:
         return (timing if argv[1] == "time" else run)(argv[2])
     print(__doc__, flush=True)
