@@ -208,6 +208,17 @@ below the bars at the cap, its condition is reported as above 4,096, with the pr
 count needed and, beside it, the deposit's own count of jumps and flies. The call of D-418 item 3
 applies to every count and to the read-data fits, as written above.
 
+The read-data refit, written on 14 December before the planted run and before any read-data fit
+under D-415, is `scripts/bio/dynamics_fit_eiv.py`, and it refuses to run unless the planted run's
+record says the mouse's bars passed. It fits D-399 item c's sessions, recordings, trials and
+halves again, both ways, with the call of D-418 item 3. Three choices in it are Claude's. In the
+mouse the readout is the projection on the coding direction that the twins use, in place of the
+tuned decode D-399 read with, so that read data are fitted as the bars were judged. In the fly
+the goal is the bar's circular mean over the walking samples of the bout just before the
+stretch's own bout, stretches are cut where the bout changes, and a stretch is excluded and
+counted when its bout has no bout before it or that bout has no goal. Frames where any column is
+missing are left out. The record counts the excluded stretches and the recordings left with none.
+
 ## What follows, under D-399
 
 Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit
