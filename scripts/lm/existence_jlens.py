@@ -76,6 +76,12 @@ ROWS_API = (
     "https://datasets-server.huggingface.co/rows?dataset=Salesforce%2Fwikitext"
     "&config=wikitext-103-raw-v1&split=train"
 )
+#: The prompts' SHA-256 over their canonical JSON, recorded when `prompts` first ran on
+#: 2026-12-14 (rows 3 to 1459 of the training split, 1,600 rows read).
+PROMPTS_SHA256 = (
+    "5ac9f7ed4cff9ee734b9f66d74d50fdb"  # pragma: allowlist secret
+    "fae7df482b0e599c9453c4b9ae524ab6"  # pragma: allowlist secret
+)
 ROUTE_BAR = 0.9  # D-417 item 2: the median cosine in every third of Gemma's layers
 
 
@@ -290,10 +296,17 @@ def prompts() -> int:
     rec = {"decision": "D-417 items 1 and 6", "dataset": "Salesforce/wikitext",
            "config": "wikitext-103-raw-v1", "split": "train", "prompts": len(kept),
            "max_chars": MAX_CHARS, "tokens": TOKENS, "rows_read": offset + 100,
-           "last_row": kept[-1]["row"], "sha256_canonical_json": sha}  # fmt: skip
+           "last_row": kept[-1]["row"], "matches_declared_hash": sha == PROMPTS_SHA256}  # fmt: skip
     (OUT / "jlens_prompts.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     print(len(kept), "prompts, last row", kept[-1]["row"], flush=True)
     return 0
+
+
+def _prompts() -> list[dict[str, Any]]:
+    kept: list[dict[str, Any]] = json.loads(PROMPTS.read_text(encoding="utf-8"))
+    if hashlib.sha256(_canon(kept).encode()).hexdigest() != PROMPTS_SHA256:
+        raise SystemExit("the prompts are not the declared ones")
+    return kept
 
 
 def _route(name: str, n: int, batch: int) -> tuple[np.ndarray, list[str], float]:
@@ -314,7 +327,7 @@ def _route(name: str, n: int, batch: int) -> tuple[np.ndarray, list[str], float]
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     lm.to(dev)  # type: ignore[arg-type]
     cot = torch.tensor(np.stack([cot64[w] for w in words]), dtype=torch.bfloat16, device=dev)
-    texts = json.loads(PROMPTS.read_text(encoding="utf-8"))[:n]
+    texts = _prompts()[:n]
     acc = torch.zeros(len(lm.model.layers) - 1, len(words), cot.shape[1], dtype=torch.float32)
     t0 = time.time()
     for i, item in enumerate(texts):
@@ -341,8 +354,7 @@ def route(name: str, batch: int) -> int:
     out = run.DATA / name / "jlens_route_vectors.npz"
     np.savez(out, words=np.array(words), vectors=np.transpose(vec, (1, 0, 2)).astype(np.float32))
     rec = {"decision": "D-417 items 1, 2 and 6", "model": name, "source": "route",
-           "prompts": N_PROMPTS, "prompts_sha256": hashlib.sha256(
-               PROMPTS.read_bytes()).hexdigest(), "batch": batch,
+           "prompts": N_PROMPTS, "prompts_match_declared_hash": True, "batch": batch,
            "seconds_a_prompt": round(per, 2), "seconds": round(time.time() - t0, 1)}  # fmt: skip
     (OUT / f"jlens_route_{name}.json").write_text(json.dumps(rec, indent=1) + "\n", "utf-8")
     print(name, "route done", rec["seconds"], "s", flush=True)
