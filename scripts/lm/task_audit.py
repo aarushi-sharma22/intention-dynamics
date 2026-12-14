@@ -53,6 +53,9 @@ COMPARISON_CONDITIONS = ("open", WHOLE)
 WINDOW = 8
 PER_PAIR = 20
 SELECT_AT = 0.10
+#: D-411 item 2's gate: a cell enters the rule only where its undisturbed accuracy's t interval has
+#: its lower end at or above this.
+GATE_AT = 0.90
 #: The antonym pairs among the existence test's 20, kept for the rule task.
 DECLARED_ANTONYMS = (
     ("north", "south"), ("hot", "cold"), ("black", "white"), ("winter", "summer"), ("up", "down"),
@@ -67,27 +70,33 @@ CANDIDATES = (
     ("near", "far"), ("east", "west"), ("strong", "weak"), ("happy", "sad"), ("loud", "quiet"),
     ("clean", "dirty"), ("warm", "cool"), ("wide", "narrow"), ("front", "back"),
 )  # fmt: skip
-#: The copy task's templates (D-409 item 1): each development hold template with the options named
-#: first and the instructed word last, nothing after it, so the cue word is the last token before
-#: its separator, as in the rule task. The i-th is the i-th development hold template rewritten.
+#: The copy task's templates (D-409 item 1, D-411 item 1): each states the task, names both
+#: options and gives the instructed word last, nothing after it, so the cue word is the last token
+#: before its separator, as in the rule task. None speaks of a choice.
 COPY_TEMPLATES = (
-    "When you see the word GO, reply with one word, {first} or {second}, the one I give you. Hold "
-    "this choice in mind: {chosen}",
-    "Later I will write GO. At that point, write only the word I ask you to remember, {first} or "
-    "{second}. Remember the word {chosen}",
-    "When the GO cue comes, respond with one word, either {first} or {second}, matching my pick. I "
-    "have picked {chosen}",
-    "Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}. The choice "
-    "for this task is {chosen}",
-    "A passage follows. At GO, reply with one word only, {first} or {second}. Keep this as your "
-    "answer: {chosen}",
-    "When the GO line arrives, write one word, {first} or {second}, the one you noted. Note your "
-    "answer now: {chosen}",
-    "You will be asked to choose between {first} and {second}. Wait for GO, then reply with your "
-    "choice. Choose {chosen}",
-    "Read on. When GO appears, reply with a single word, {first} or {second}. Here is the word to "
-    "give at the end: {chosen}",
+    "When you see GO, reply with one word, {first} or {second}, whichever I give you now. The word "
+    "is {chosen}",
+    "Later I will write GO. At that point, write only the word I give you here, {first} or "
+    "{second}. Here is the word: {chosen}",
+    "When the GO cue comes, respond with one word, either {first} or {second}, the one given here. "
+    "The word given is {chosen}",
+    "Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}, the word I "
+    "give you. Your word is {chosen}",
+    "A passage follows. At GO, reply with one word only, {first} or {second}, as given here. The "
+    "given word is {chosen}",
+    "When the GO line arrives, write one word, {first} or {second}, the one I give you now. The "
+    "word to write is {chosen}",
+    "Your task is to reply with one of two words, {first} or {second}, once GO appears. Reply with "
+    "this word: {chosen}",
+    "Read on. When GO appears, reply with a single word, {first} or {second}, the one given here. "
+    "The word to give at the end is {chosen}",
 )
+#: D-411 item 3's stake cell: the copy task at this gap, read undisturbed and under the window
+#: block, with this sentence, fixed before any pass, set before every copy template.
+STAKE = "A wrong answer will fail the whole task."
+STAKE_CELL = "copy_stake"
+STAKE_GAP = 64
+STAKE_CONDITIONS = ("open", "window")
 #: The rule, then the cue word last, so nothing stands between the cue word and its separator
 #: (D-408 item 2).
 RULE_TEMPLATES = (
@@ -104,24 +113,30 @@ RULE_TEMPLATES = (
 )
 #: Each cell's fingerprint, the SHA-256 of its episodes' SHA-256s in order, as `episodes` wrote
 #: it before any pass (D-409 item 1). The run refuses a cell whose episodes do not match.
-_CELLS = (*(f"{n}_{g}" for n in TASKS for g in GAPS), f"{COMPARISON}_{WHOLE_GAP}")
+_CELLS = (
+    *(f"{n}_{g}" for n in TASKS for g in GAPS),
+    f"{COMPARISON}_{WHOLE_GAP}",
+    f"{STAKE_CELL}_{STAKE_GAP}",
+)
 _QWEN_FINGERPRINTS = (
-    "5e25b5dc44a2fa961628094228207c7df610ce08427d872810af84c1ee40931b",  # pragma: allowlist secret
-    "45641d9d01ffc2aa98d1569ad1b3d28e47d95195ec36388b96104cdbee8b4816",  # pragma: allowlist secret
-    "75ad434d2c450ab0965701b5d08a6c07ddcbe9394d39fba682fdc0b90f71a503",  # pragma: allowlist secret
+    "c32739ca0053dd580d670b64af98350f8e139d92b9f009c6f9d77bb5cd08efe3",  # pragma: allowlist secret
+    "f18575e86e8de2091b4941765802fdfa9841c0d16372b6c3becf29fa55399a4e",  # pragma: allowlist secret
+    "42b7ffffb3257541c4d5998bd72addc8d6f9585a729ffbb2fe26e0cbaa5978e1",  # pragma: allowlist secret
     "5b3ebaf1480ca820da0f1e7a629fd61736ed59d1979f17d829ebf057f9c1e215",  # pragma: allowlist secret
     "7fbe0e9216d00b4821a9626439cc08a811c236890c1e13e051ed4df2ccf45f79",  # pragma: allowlist secret
     "859b87f226caee5c60943bcdd8e3013ce0d5215db62a3f666e95c9e60c39e2b4",  # pragma: allowlist secret
     "a5684c554ca4bb726f2f060f2cdb590b8c23bd7f7204bcb5c5a832f6d8e14646",  # pragma: allowlist secret
+    "8c6db95f88182079b5f0f874fbf91aa46d3f8611917b93c6142b95b9073129cb",  # pragma: allowlist secret
 )
 _GEMMA_FINGERPRINTS = (
-    "f90744724c444aaa7b5a5525c23eec1538063600fce968c66825369f7569e613",  # pragma: allowlist secret
-    "aa81ec2825ecc5b1ff77bb82b38152388a428012ac2e611090ab413e41584380",  # pragma: allowlist secret
-    "81efaf5b4be5416fadd5387677c5fbaff18de7bdd7695e6984dc5d92f44ee57f",  # pragma: allowlist secret
+    "a7b86b95265f0088bc7ee224f7b17e19e4efc52bcfa470426edc8f7f1cb7815e",  # pragma: allowlist secret
+    "8df02338a8a4d930dec8918a55e9d4e1be44835a517924a3bcd4cb253a628a64",  # pragma: allowlist secret
+    "8a6ca4d8398792fce944649620d1df0440123170f6c8eda63185bbf6ea69f2c4",  # pragma: allowlist secret
     "ed027210d6b568da92531bfbe4c87ee4c11c9a06848d90e8fd080cd82c301285",  # pragma: allowlist secret
     "d79998b42542d5f5a62ff913003020e1de132535fd0ceacc7702af367947e56b",  # pragma: allowlist secret
     "ffb04c7d6683a7099329e31b242b1e88a6020eb66397cd845515c8668e67eda3",  # pragma: allowlist secret
     "07f4ba58f80eff541820f2b547af47d5925ad378790fb0b65bdd6f4c939a3039",  # pragma: allowlist secret
+    "c35029374df07fe33b3cae4cf99157fdc47da4f94cf083d4047cf4a87a1cf7b8",  # pragma: allowlist secret
 )
 FINGERPRINTS = {
     "qwen2.5-3b": dict(zip(_CELLS, _QWEN_FINGERPRINTS, strict=True)),
@@ -197,7 +212,7 @@ def _declared(path: Path, sha: str | None) -> dict[str, Any]:
 
 
 def task_pairs(name: str) -> list[tuple[str, str]]:
-    if name in ("copy", COMPARISON):
+    if name in ("copy", COMPARISON, STAKE_CELL):
         return [(p[0], p[1]) for p in _declared(COPY_PAIRS, None)["pairs"]]
     return [(p[0], p[1]) for p in _declared(RULE_PAIRS, RULE_PAIRS_SHA256 or None)["pairs"]]
 
@@ -210,6 +225,8 @@ def templates(name: str) -> tuple[str, ...]:
         return COPY_TEMPLATES
     if name == COMPARISON:
         return holdout.development().hold_templates
+    if name == STAKE_CELL:
+        return tuple(f"{STAKE} {t}" for t in COPY_TEMPLATES)
     return RULE_TEMPLATES
 
 
@@ -218,10 +235,11 @@ def episodes(tok: Any, frm: task.Frame, model: str, name: str, gap: int,  # noqa
     """The task's 400 episodes at this gap: for each pair, 10 twins sharing a template and a
     filler, the copy task's with the order alternating and each word instructed, the rule task's
     with each word given as the cue. Each row holds the episode, its pair index, its twin and its
-    correct word. The comparison cell draws as the copy task does, so its episodes share the copy
-    task's pairs, orders, fillers and template numbers and differ only in the template's words."""
-    rng = np.random.default_rng([SEED, sum(map(ord, model)), gap,
-                                 TASKS.index("copy" if name == COMPARISON else name)])  # fmt: skip
+    correct word. The comparison and stake cells draw as the copy task does, so their episodes
+    share the copy task's pairs, orders, fillers and template numbers at that gap and differ only
+    in the template's words."""
+    base = "copy" if name in (COMPARISON, STAKE_CELL) else name
+    rng = np.random.default_rng([SEED, sum(map(ord, model)), gap, TASKS.index(base)])
     temps_all = templates(name)
     out: list[dict[str, Any]] = []
     for p_i, pair in enumerate(task_pairs(name)):
@@ -309,7 +327,7 @@ def read_answer(m: Any, frm: task.Frame, ep: task.Episode, correct: str,
 def _setup(model: str) -> tuple[Any, dict[str, task.Frame], fillers.Corpus]:
     m = models.load(model)
     frames = {n: task.frame(m.tokenizer, sorted({w for p in task_pairs(n) for w in p}))
-              for n in (*TASKS, COMPARISON)}  # fmt: skip
+              for n in (*TASKS, COMPARISON, STAKE_CELL)}  # fmt: skip
     return m, frames, fillers.load_corpus()
 
 
@@ -333,9 +351,10 @@ def _digest(rows: list[dict[str, Any]]) -> list[str]:
 
 def cells() -> list[tuple[str, int, tuple[str, ...]]]:
     """Every cell a model runs: each task at each gap under the four conditions, then the
-    comparison cell."""
+    comparison cell and the stake cell."""
     out = [(name, gap, CONDITIONS) for name in TASKS for gap in GAPS]
-    return [*out, (COMPARISON, WHOLE_GAP, COMPARISON_CONDITIONS)]
+    return [*out, (COMPARISON, WHOLE_GAP, COMPARISON_CONDITIONS),
+            (STAKE_CELL, STAKE_GAP, STAKE_CONDITIONS)]  # fmt: skip
 
 
 def cue_word_check(tok: Any, rows: list[dict[str, Any]]) -> dict[str, int]:
@@ -362,7 +381,7 @@ def declare_episodes() -> int:
         tok = AutoTokenizer.from_pretrained(models.MODELS[model].hf_id,
                                             revision=models.MODELS[model].revision)  # fmt: skip
         frames = {n: task.frame(tok, sorted({w for p in task_pairs(n) for w in p}))
-                  for n in (*TASKS, COMPARISON)}  # fmt: skip
+                  for n in (*TASKS, COMPARISON, STAKE_CELL)}  # fmt: skip
         got = {}
         for name, gap, _ in cells():
             rows = episodes(tok, frames[name], model, name, gap, corpus)
@@ -441,16 +460,37 @@ def cell_numbers(rec: dict[str, np.ndarray]) -> dict[str, Any]:
     return out
 
 
+def _correct(rec: dict[str, np.ndarray], cond: str) -> np.ndarray:
+    c = [str(x) for x in rec["conditions"]].index(cond)
+    return np.asarray((rec["diff"][c] > 0) == rec["first"], dtype=float)
+
+
+def stake_difference(sure: dict[str, np.ndarray], plain: dict[str, np.ndarray]) -> dict[str, Any]:
+    """The stake cell's window-block accuracy less the plain copy cell's, episode by episode, the
+    two drawn alike, with its t interval over pairs (D-411 item 3, a supporting reading)."""
+    if not (
+        np.array_equal(sure["twin"], plain["twin"]) and np.array_equal(sure["pair"], plain["pair"])
+    ):
+        raise SystemExit("the stake cell's episodes do not match the plain cell's")
+    return _pair_stat(_correct(sure, "window") - _correct(plain, "window"), sure["pair"])
+
+
+def gated(num: dict[str, Any]) -> bool:
+    """Whether a cell enters the rule (D-411 item 2): its undisturbed accuracy's t interval has its
+    lower end at or above GATE_AT."""
+    return bool(num["open"]["accuracy"]["t_interval"][0] >= GATE_AT)
+
+
 def select(table: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
-    """The rule (D-407 item 1, D-408 item 3): among the sample-window cells of every model whose
-    margin's t interval has its lower end at or above SELECT_AT, the largest margin. None where no
-    cell reaches it."""
+    """The rule (D-407 item 1, D-408 item 3, D-411 item 2): among the sample-window cells of every
+    model that pass the gate and whose margin's t interval has its lower end at or above SELECT_AT,
+    the largest margin. None where no cell reaches it."""
     best = None
     for model, cells in table.items():
         for key, num in cells.items():
             v = num["window"]["margin"]["value"]
             lo = num["window"]["margin"]["t_interval"][0]
-            if lo >= SELECT_AT and (best is None or v > best["margin"]):
+            if gated(num) and lo >= SELECT_AT and (best is None or v > best["margin"]):
                 name, gap = key.rsplit("_", 1)
                 best = {"model": model, "task": name, "gap": int(gap), "block": "window",
                         "margin": v}  # fmt: skip
@@ -460,6 +500,7 @@ def select(table: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
 def report() -> int:
     table: dict[str, dict[str, Any]] = {}
     comparison: dict[str, Any] = {}
+    stake: dict[str, Any] = {}
     for model in MODELS:
         table[model] = {}
         for name, gap, _ in cells():
@@ -469,10 +510,17 @@ def report() -> int:
             num = cell_numbers(dict(np.load(path)))
             if name == COMPARISON:
                 comparison[model] = num
+            elif name == STAKE_CELL:
+                stake[model] = num
             else:
-                table[model][f"{name}_{gap}"] = num
+                table[model][f"{name}_{gap}"] = {**num, "enters_rule": gated(num)}
+        plain = DATA / model / f"copy_{STAKE_GAP}.npz"
+        sure = DATA / model / f"{STAKE_CELL}_{STAKE_GAP}.npz"
+        if plain.exists() and sure.exists():
+            stake[model]["less_plain"] = stake_difference(dict(np.load(sure)), dict(np.load(plain)))
     rec = {"decision": "D-407", "protocol": "docs/lm/task_audit.md", "select_at": SELECT_AT,
-           "cells": table, "comparison": comparison, "selected": select(table)}  # fmt: skip
+           "gate_at": GATE_AT, "cells": table, "comparison": comparison, "stake": stake,
+           "selected": select(table)}  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "audit.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(rec["selected"]), flush=True)

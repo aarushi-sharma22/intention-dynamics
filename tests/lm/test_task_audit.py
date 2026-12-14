@@ -85,9 +85,12 @@ def test_no_rule_template_names_its_answer() -> None:
 
 def test_every_copy_template_names_both_options_and_ends_on_the_instructed_word() -> None:
     held = ta._held_out_words()
-    assert len(ta.COPY_TEMPLATES) == len(ta.templates(ta.COMPARISON))
+    assert len(ta.COPY_TEMPLATES) == len(ta.templates(ta.COMPARISON)) == 8
+    assert not any("choice" in t.lower() for t in ta.COPY_TEMPLATES)
+    stake = ta.templates(ta.STAKE_CELL)
+    assert stake == tuple(f"{ta.STAKE} {t}" for t in ta.COPY_TEMPLATES)
     for a, b in ta.task_pairs("copy"):
-        for t in ta.COPY_TEMPLATES:
+        for t in ta.COPY_TEMPLATES + stake:
             text = t.format(chosen=a, first=b, second=a)
             assert text.endswith(a)
             assert fillers.pattern((b, b)).search(text)
@@ -122,7 +125,9 @@ def test_the_margin_is_accuracy_less_half_with_its_t_interval() -> None:
 
 def test_the_rule_selects_the_largest_window_margin_whose_lower_end_reaches_ten_points() -> None:
     def cell(window: float, low: float) -> dict[str, Any]:
-        return {"window": {"margin": {"value": window, "t_interval": [low, window + 0.05]}}}
+        margin = {"value": window, "t_interval": [low, window + 0.05]}
+        return {"open": {"accuracy": {"value": 0.97, "t_interval": [0.95, 0.99]}},
+                "window": {"margin": margin}}  # fmt: skip
 
     table = {"a": {"copy_16": cell(0.30, 0.08), "rule_64": cell(0.14, 0.11)},
              "b": {"copy_256": cell(0.12, 0.10)}}  # fmt: skip
@@ -130,3 +135,27 @@ def test_the_rule_selects_the_largest_window_margin_whose_lower_end_reaches_ten_
     assert got is not None
     assert (got["model"], got["task"], got["gap"]) == ("a", "rule", 64)
     assert ta.select({"a": {"copy_16": cell(0.5, 0.099)}}) is None
+
+
+def test_a_cell_enters_the_rule_only_where_its_undisturbed_accuracy_reaches_the_gate() -> None:
+    def cell(open_low: float) -> dict[str, Any]:
+        return {"open": {"accuracy": {"value": 0.95, "t_interval": [open_low, 0.99]}},
+                "window": {"margin": {"value": 0.3, "t_interval": [0.2, 0.4]}}}  # fmt: skip
+
+    assert ta.select({"a": {"copy_16": cell(0.899)}}) is None
+    got = ta.select({"a": {"copy_16": cell(0.899), "rule_16": cell(0.90)}})
+    assert got is not None
+    assert got["task"] == "rule"
+
+
+def test_the_stake_difference_is_taken_episode_by_episode_over_pairs() -> None:
+    plain = _rec([0.6, 0.7, 0.65, 0.75])
+    sure = _rec([0.7, 0.8, 0.7, 0.8])
+    for r in (plain, sure):
+        r["conditions"] = np.array(ta.CONDITIONS)
+        r["twin"] = np.arange(len(r["pair"]))
+    got = ta.stake_difference(sure, plain)
+    assert got["value"] == pytest.approx(0.075)
+    plain["twin"] = plain["twin"][::-1]
+    with pytest.raises(SystemExit):
+        ta.stake_difference(sure, plain)

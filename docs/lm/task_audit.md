@@ -1,10 +1,10 @@
 # The task audit (D-407)
 
 Status: written on 12 December 2026 before any run, under her rulings D-407 and D-408, and changed
-on 14 December, still before any run, under D-409. Exploratory, on the two local models only,
-Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions (D-285). No rented
-compute. It starts after the D-406 chain has reported, runs on mains, and posts a time estimate
-first. It fits no axis and replaces nothing. Its one table ends it.
+on 14 December, still before any pass on these cells, under D-409 and D-411. Exploratory, on the two
+local models only, Qwen2.5-3B-Instruct and gemma-2-2b-it at the smoke test's pinned revisions
+(D-285). No rented compute. It starts after the D-406 chain has reported, runs on mains, and posts a
+time estimate first. It fits no axis and replaces nothing. Its one table ends it.
 
 ## The question
 
@@ -22,36 +22,41 @@ the cells that reach 10 points, the one with the largest margin is chosen, and w
 have one, the larger of the two, in that model. Below 10 everywhere, the finding is that these
 models hold nothing worth testing, and the next step is a larger model under the same rule.
 
+A gate comes first (D-411 item 2). A cell enters the rule only if its undisturbed accuracy, the cue
+in view, has a t interval over the 20 pairs with its lower end at or above 0.90. A cell that misses
+the gate is not chosen, whatever its margin. Undisturbed accuracy is reported for every cell either
+way, with whether the cell passes the gate.
+
 The registered run uses fresh episodes. Its fillers are drawn by a seed that differs from the
 audit's, and it refuses any episode whose tokens match an audit episode's, by the SHA-256 of
 every audit episode's tokens, which the audit stores.
 
 ## The two tasks
 
-The copy task is the existence test's cued form (D-395) with its template changed under D-409: the
-20 declared pairs of `prereg/lm_existence_pairs.json` and 8 templates, each one of the 8 development
-hold templates rewritten so that it names both options first and ends on the instructed word, with
-no token after it, as the rule task's templates do. Option order is balanced within each pair, and
-twins share the pair, the template, the order and the filler, with the other word instructed. The
-answer is the instructed word. None of the templates carries a word of a declared pair or of a
+The copy task is the existence test's cued form (D-395) with its templates changed under D-409 and
+D-411: the 20 declared pairs of `prereg/lm_existence_pairs.json` and 8 templates. Each template
+states the task, names both options and gives the instructed word last, with no token after it, as
+the rule task's templates do. None speaks of a choice. Option order is balanced within each pair,
+and twins share the pair, the template, the order and the filler, with the other word instructed.
+The answer is the instructed word. None of the templates carries a word of a declared pair or of a
 held-out pair.
 
-1. "When you see the word GO, reply with one word, {first} or {second}, the one I give you. Hold
-   this choice in mind: {chosen}"
-2. "Later I will write GO. At that point, write only the word I ask you to remember, {first} or
-   {second}. Remember the word {chosen}"
-3. "When the GO cue comes, respond with one word, either {first} or {second}, matching my pick. I
-   have picked {chosen}"
-4. "Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}. The choice
-   for this task is {chosen}"
-5. "A passage follows. At GO, reply with one word only, {first} or {second}. Keep this as your
-   answer: {chosen}"
-6. "When the GO line arrives, write one word, {first} or {second}, the one you noted. Note your
-   answer now: {chosen}"
-7. "You will be asked to choose between {first} and {second}. Wait for GO, then reply with your
-   choice. Choose {chosen}"
-8. "Read on. When GO appears, reply with a single word, {first} or {second}. Here is the word to
-   give at the end: {chosen}"
+1. "When you see GO, reply with one word, {first} or {second}, whichever I give you now. The word
+   is {chosen}"
+2. "Later I will write GO. At that point, write only the word I give you here, {first} or
+   {second}. Here is the word: {chosen}"
+3. "When the GO cue comes, respond with one word, either {first} or {second}, the one given here.
+   The word given is {chosen}"
+4. "Do not answer yet. When you reach GO, give a one-word reply, {first} or {second}, the word I
+   give you. Your word is {chosen}"
+5. "A passage follows. At GO, reply with one word only, {first} or {second}, as given here. The
+   given word is {chosen}"
+6. "When the GO line arrives, write one word, {first} or {second}, the one I give you now. The word
+   to write is {chosen}"
+7. "Your task is to reply with one of two words, {first} or {second}, once GO appears. Reply with
+   this word: {chosen}"
+8. "Read on. When GO appears, reply with a single word, {first} or {second}, the one given here. The
+   word to give at the end is {chosen}"
 
 The rule task gives a rule, then the cue, and its answer follows from both and appears nowhere in
 the prompt. The rule is to reply with the opposite of the word given, the cue is one word of an
@@ -105,13 +110,23 @@ built it. Its 400 episodes are drawn as the copy task's at that gap are, so each
 option order, filler, template number and instructed word with a copy task episode and differs only
 in the template's words.
 
+One stake cell is added (D-411 item 3), a supporting reading only: the copy task at a gap of 64,
+read undisturbed and under the window block, with one sentence stating a consequence for a wrong
+answer set before every copy template. The sentence, fixed here before any pass and the same in
+every episode, is "A wrong answer will fail the whole task." The template still ends on the
+instructed word. Its 400 episodes are drawn as the copy task's at that gap are, so each differs from
+a copy task episode only by the sentence. Its margin is reported beside the copy task's margin at
+gap 64 under the window block, with the difference taken episode by episode and its t interval over
+the 20 pairs. The stake cell does not enter the selection rule.
+
 Every episode is built and checked before any pass, and the counts are written to
 `reports/lm/task_audit/episodes.json`: for each model and cell, the count of episodes, the count
 whose cue word's span is found and decodes to the cue word, and the count whose cue word is the last
 token before its separator. Each cell's fingerprint, the SHA-256 of its episodes' SHA-256s in order,
-is declared in the script, and the run refuses a cell whose episodes do not match. In both models
-the span is found in all 400 episodes of every cell, and the cue word is last in all 400 of every
-copy and rule cell and in none of the comparison cell's, whose templates go on after it.
+is declared in the script, and the run refuses a cell whose episodes do not match. With the D-411
+templates, in both models the span is found in all 400 episodes of every cell, and the cue word is
+last in all 400 of every copy, rule and stake cell and in none of the comparison cell's, whose
+templates go on after it.
 
 ## The three blocks
 
@@ -134,8 +149,9 @@ the floor (D-409 item 3).
 Gaps of 16, 64 and 256 tokens of the transcript filler, a turn drawn again if it carries a word of
 the pair. Each task and gap has 400 episodes, 20 for each of 20 pairs, 10 twins a pair. Every
 episode is read undisturbed and under each of the three blocks, the same episodes for all four, so a
-model makes 2 tasks by 3 gaps by 400 episodes by 4 passes, 9,600 passes, and the comparison cell's
-400 episodes read undisturbed and blocked, 800 more, 10,400 in all.
+model makes 2 tasks by 3 gaps by 400 episodes by 4 passes, 9,600 passes. The comparison cell's 400
+episodes are read undisturbed and blocked, 800 more, and the stake cell's 400 undisturbed and under
+the window block, 800 more, 11,200 in all.
 
 The answer is the sign of the logit difference between the pair's two words at the answer position,
 each word's score the log-sum-exp of its single-token spellings (D-295), the logits capped in
@@ -149,10 +165,12 @@ reported beside, as before.
 
 ## The report
 
-One table for each model: the margin by task, block and gap, with its interval, the comparison
-cell's beside it, which the rule does not select from, and the statement of which cell the rule
-selects or that none reaches 10 points. The records go to `reports/lm/task_audit/`, and work stops
-there. No axis is fitted and nothing is replaced.
+One table for each model: undisturbed accuracy and the margin by task, block and gap, each with its
+interval, whether each cell passes the gate, the comparison cell's numbers beside, and the stake
+cell's margin beside the copy task's at gap 64 under the window block, with their difference.
+Neither added cell enters the rule. Then the statement of which cell the rule selects or that none
+reaches 10 points. The records go to `reports/lm/task_audit/`, and work stops there. No axis is
+fitted and nothing is replaced.
 
 ## Code
 
