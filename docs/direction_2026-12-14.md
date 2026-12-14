@@ -1,0 +1,361 @@
+# Direction of 14 December 2026: observe first, then fit, then write the law
+
+Written under ruling D-423 of 14 December 2026, for a reader who cannot open the project's
+repository. It records a change in how the project works and why. Decisions are cited by their
+number in the project's decision ledger, for example D-131, and each is explained where it is cited.
+
+The project asks whether a system that must hold a choice across a wait holds it in a state with
+stable dynamics, and whether one description fits mice, flies and language models. The mouse data
+are recordings and silencing of the anterior lateral motor cortex (ALM), a frontal area that holds
+the plan for a left or right lick during a delay. The fly data are calcium imaging in the fly's
+central complex: the head direction cells (EPG cells), whose activity bump tracks the fly's heading,
+and goal cells (FC2 cells), which carry a heading the fly steers toward. The language models are two
+small open models run on a laptop, Qwen2.5-3B-Instruct and gemma-2-2b-it.
+
+## 1. What stays
+
+### The registered mouse tests and their scored verdicts
+
+A registered test is one whose protocol was frozen under a git tag before its held-out data were
+opened. Each was scored once, after Aarushi wrote the word "score". The ruling names two registered
+mouse numbers. The ledger holds three registered mouse tests that were scored, so this section lists
+all three as logged, and no verdict changes.
+
+The first two tested a store, a landscape with one stable point (a well) for each lick direction,
+against two rivals: a single well, and a cue-driven state with no wells of its own. A margin is the
+store's held-out log likelihood over a rival, penalised for extra parameters against the single
+well, with its 95% interval.
+
+| test | protocol tag | held-out data | result as logged | verdict |
+|---|---|---|---|---|
+| v1, the store on Inagaki 2019 | prereg-bio1-v1 | 503 silenced trials in 19 sessions | margin over the single well -107.6 (-161.3 to -61.9), over the cue-driven rival 11.8 (-45.8 to 66.5) | fails (D-131) |
+| v2, the store on Chen 2021 | prereg-bio1-v2 | Chen 2021's held-out silenced trials | margin over the cue-driven rival 5.4 (-115.2 to 117.9), over the single well 155.9 (47.2 to 264.3), three stable points fitted where the rule asked for exactly two | fails on two clauses (D-165) |
+
+v2's two failed clauses are recorded as design faults (D-211). The standard task cannot separate the
+store from the cue-driven rival. The rule's count of exactly two stable points failed on a third
+stable point that lay beyond the plan's two wells. A third design, v3, on the early-light sessions
+of DANDI 000363, closed as not registrable before any scoring (D-210, D-211).
+
+The third registered test is the drive test, tag prereg-bio-mouse-drive-v2 (D-398), scored on 12
+December 2026 (D-400). Its number is the drive share: the fall in goal-matching licks when ALM is
+silenced during the delay, as a share of how far control performance stood above chance. Silencing
+both sides gives the drive share, and silencing one side gives a lower bound. A cell is a hit when
+its t interval over mice lies wholly above 0. It is a miss when it does not and its twins had power
+at the registered spread between mice, and a miss that is not informative when they did not. The
+four primary readings, all with both sides silenced:
+
+| cell | drive share | t interval over mice | blind to outcomes, powered | verdict |
+|---|---|---|---|---|
+| DANDI 000363, light early in the delay | 0.045 | -0.104 to 0.194 | blind, not powered | miss, not informative |
+| DANDI 000363, light late in the delay | 0.269 | 0.133 to 0.404 | not blind, not powered | hit |
+| Chen 2021, standard task | 0.503 | 0.350 to 0.656 | blind, powered | hit |
+| Chen 2021, reversed tasks | 0.442 | 0.289 to 0.594 | blind, powered | hit |
+
+The early 000363 cell's interval covers neither rival prediction, 0.85 and 0.3, a registered
+reading. That cell is not read further until the purpose of the early-light sessions is known, since
+the paper describes no early-delay light (D-401 item 3). The Inagaki 2019 cells are lower bounds and
+misses that are not informative. The one-sided Chen 2021 cells are all hits.
+
+The hold share, the other number of the framework that D-374 set out, was not registered in the
+mouse. Its verdict as logged is "not measurable in the mouse by this recipe at this size" (D-385).
+
+### The language-model rehearsal and why its outcome is void
+
+The existence test's rehearsal ran on 12 December 2026 on both models, exploratory and untagged. In
+its cued form a prompt names two words and says which one to give, a gap of filler tokens follows,
+and the model then answers. The answer position is blocked from attending to the cue, so the answer
+can only use what the gap carried. The test asked whether a state of the model's residual stream
+during the gap predicts the later answer above shuffled chance, and if so whether replacing that
+state along its direction changes the answer. Outcome A means no state predicts the answer. Outcome
+B means a state predicts it and the answer does not use it. Outcome C means a state predicts it and
+the answer uses it.
+
+1. Both models gave A in the cued form. The silent form, where the model picks a word itself, gave
+   an A the registered null could not test.
+2. A is void in both models and recorded as no reading (D-404 item 1). When a known answer signal
+   was planted in each model's own gap states, the same reading found at most 8 of 100 plants in any
+   third of the layers, up to a separation of 1.0 of the states' spread. A reading that misses
+   planted signals of that size says nothing about whether the gap holds the answer.
+3. Behaviour with the cue blocked (phase 0): Qwen answers correctly in 0.514 of episodes (0.502 to
+   0.525) and so carries 1.4 points through the gap (0.2 to 2.5). Gemma answers correctly in 0.565
+   (0.548 to 0.582) and carries 6.5 points (4.8 to 8.2). Neither is at chance, so neither records A
+   on behaviour (D-405 item 1).
+4. The silent form is not testable in these models, because the order of the options sets the silent
+   choice. Qwen gives the first-named word in 0.743 of silent episodes and Gemma in 0.119 (D-404
+   item 5).
+5. Two fixes to the reading were each tried once on the rehearsal's episodes: the states scaled by
+   their spread, then a fallback with the widest dimensions removed. Both missed the bar of 80 of
+   100 plants found at a separation of 1.0 in every third of the layers, so the existence test
+   stopped with no third attempt (D-404 item 2, D-405 item 3).
+6. Computed afterwards from planted states only, the rehearsal's own reading would have found a held
+   signal at a separation of 4 in both models. The best of three directions tried would have found
+   one at 2 in Qwen and 4 in Gemma (D-413, D-414).
+7. The margin each model carries through the gap is not readable at 800, 1,600 or 3,200 episodes a
+   cell. The smallest readable margin is 20 points at 800 episodes and 13.3 points at 1,600 and
+   3,200 (D-412 item 4).
+8. The next round runs on fresh episodes only, on the task cell a task audit selects, along the
+   Jacobian lens direction (D-413, D-417). The lens is a published method (arXiv 2607.15495) that
+   gives, for each word and layer, a direction in the residual stream tied to that word. Nothing in
+   the next round is fitted on the rehearsal's episodes.
+
+### Stop rules and gates in force
+
+Data:
+
+1. Nothing held out is opened or scored until Aarushi writes "score" herself.
+2. These stay locked: the 11 reserve flies of Kim 2017, the 17 mice of Guo 2017, the reserve of
+   unseen mouse trials held back for later registered tests, the score half of Finkelstein 2021, the
+   silenced outcomes of Li 2016, the DANDI 000363 recordings outside ALM, the trials declared for
+   registered measurement M5, and the fit half of Chen 2021.
+3. The early-light sessions of DANDI 000363 are not read further until their condition is known
+   (D-401 item 3).
+4. The language-model tests' held-out word pairs and prompt templates stay unused.
+
+Runs:
+
+5. A time estimate comes before any run over 5 minutes.
+6. Runs over 30 minutes wait for mains power (D-288). The task audit, started under D-420, runs on
+   battery and pauses below 30% charge.
+7. At most three processes run at once, and a run heading past four hours is reported before it goes
+   on.
+8. No paid compute is used without a live price and Aarushi's approval.
+
+Bio:
+
+9. Planted twins are judged at 80% power and a 5% false alarm.
+10. If any planted-twin bar of D-415 fails in the mouse, work stops, is reported, and the
+    fitted-dynamics route closes in this paper (D-415 item 5, D-418 item 1). Section 6 lists the
+    bars.
+11. The fit on read data that D-415 ruled runs only if the mouse's bars pass.
+12. Held-out prediction of dynamics and lifetimes, and contests between engines, stay closed
+    (D-374).
+13. The fly has no registered test (D-401 item 4), and Li 2016 has no registered test on its light
+    durations (D-401 item 2).
+
+Language model:
+
+14. The existence test does not run again on the rehearsal's episodes (D-405 item 3, D-413).
+15. A task cell enters the next registered design only if the lower end of its cue-blocked margin's
+    t interval is at or above 0.10, the lower end of its undisturbed accuracy's interval is at or
+    above 0.90, and some count up to 3,200 episodes makes 0.3 of the margin readable at 80% power
+    (D-407, D-408, D-411, D-412 item 4). If no cell passes, the finding is that these models hold
+    nothing worth testing, and the next step is a larger model under the same rule.
+16. Qwen's lens vectors are used only after the lens route computed here matches the published Gemma
+    lens at a median cosine of at least 0.9 in every third of the layers (D-417 item 2).
+17. A drive share is readable only where 0.3 of the margin carried through the gap can be found at
+    80% power (D-405 item 2, D-406).
+
+Process:
+
+18. Figures are committed only after Aarushi writes "figures seen" (D-37).
+19. A pull request merges only with green checks, a review comment first, and her chat approval of
+    that exact pull request.
+20. Nothing is sent to anyone until she writes "send".
+21. The ledger records human decisions only, and no old row is edited.
+
+## 2. What changed
+
+We no longer decide the shape of the held state in advance and fit to it. We describe each dataset
+first in one common frame, then fit, then write the law from what the fits show.
+
+Until now each step fixed a shape first. The store tests v1 and v2 asked whether two wells beat
+named rivals. The law of D-399 was written in terms of one stable point per option before any fit.
+D-421 named three drift shapes, flat, one well and two wells, before any fit.
+
+Three things showed the cost of that order. v2 failed partly because its fit held a third stable
+point that the fixed count of two did not allow (D-163, D-211). The planted-twin checks of D-415
+showed that a fitted curve's count of stable points can fail a bar for reasons of the fitting tool
+rather than of the data. The three systems also differ in geometry: the mouse's plan lies on a line
+between two options, the fly's heading lies on a ring, and the language models' held state has no
+known shape at all. A law stated as one shape cannot carry across all three.
+
+From this direction on, each dataset is described in the same five objects (section 3) and the same
+units (section 4) before anything is fitted. Fits then include a free class with no shape assumed
+(section 7) beside the named shapes. The law is stated at the level of a stable set (section 5), so
+it does not depend on which shape a dataset shows.
+
+## 3. The common frame
+
+Every dataset is described by the same five objects.
+
+1. The task and its options: what the subject must do after the wait, and the set of alternatives it
+   chooses among, with their count.
+2. The plan coordinate x(t): one number read from the recording at each moment of the wait that says
+   which option the subject is headed for.
+3. The scale: the unit that turns a distance along the coordinate into a number comparable across
+   datasets.
+4. The read-out: the step that turns the coordinate's value at the end of the wait into the
+   behaviour the task scores.
+5. The interventions: a push moves the coordinate during the wait without removing what holds it,
+   and a removal silences or blocks what holds it.
+
+A separate document, the common frame, fills these five objects for each dataset in the census.
+Where an object cannot be filled for a dataset, it says so and why.
+
+## 4. Units
+
+Distance between states is measured in noise units, d prime. It is the gap between the option states
+divided by the trial-to-trial spread along the coordinate. The option states are the coordinate's
+mean at the end of the wait on trials of each option. The spread is the standard deviation along the
+coordinate across trials of one option, pooled over options. It is estimated on the read half only,
+the trials already read, never on held-out trials. Where there are more than two options, the gap is
+between neighbouring options. Where the plan is a continuous quantity, such as the fly's goal
+heading, the distance is in the quantity's own unit divided by the spread about the goal.
+
+Option spacing is kept as a second, descriptive unit only. In it the coordinate is rescaled so the
+two options' states at the end of the wait sit at -1 and +1, as the fits of D-399 and D-415 did.
+
+Time is given as two ratios. The first is return time over the length of the wait. The second is
+return time over the system's own fitted time constant. Claude's reading of the two terms, for
+Aarushi's approval: the return time is measured on pushed trials, as the time from the push's end
+until the coordinate's mean has come back half the way to where undisturbed trials sit. The fitted
+time constant is one over the size of the fitted drift's slope at the stable set, fitted on
+undisturbed trials. In a linear well the second ratio is ln 2, about 0.69, so a ratio far from that
+says the fit does not explain the return.
+
+Each dataset carries a flag saying whether trials need time warping before fitting. Warping puts
+trials of different lengths on one clock. It is needed where the wait's length varies across the
+trials fitted together, so that a fixed time after one event falls at different points of the wait.
+It is not needed where the wait is fixed.
+
+## 5. The law at the level of a stable set
+
+A stable set is a set of states the coordinate returns to after a small push during the wait. The
+return is to the set, not necessarily to the same state in it.
+
+The law, a hypothesis to be tested:
+
+1. A system that holds a goal across a wait has a stable set during the wait.
+2. The goal held is the part of the stable set where the state sits.
+3. A push smaller than the set's reach returns the state to the set.
+4. A larger push moves the state to another part of the set, or to another set, and the behaviour
+   follows the new place.
+5. The place the state sits at the end of the wait determines the behaviour.
+6. A state that carries the goal without a stable set does not drive the behaviour.
+
+The law states what a stable set does, not what it looks like. Shape names are descriptions of the
+set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line
+are all stable sets. A ring or a line is a set along which a push is not undone, while a push off it
+is.
+
+One consequence follows for measurement. Along a single coordinate, a line of neutral stability and
+a flat floor with no stable set look the same, since neither undoes a push along the coordinate.
+They differ only in whether a push off the line returns, which needs a second direction read across
+the set. The bars proposal of section 6 is specified with this in mind.
+
+## 6. Bars before fits
+
+No fitted result is reported until the fitting tool recovers planted shapes on twins at the
+registered bar. A twin is a simulated dataset of known shape with the dataset's own counts of
+trials, units and noise, fitted by the same tool.
+
+The classes and bars registered under D-415 and D-418, with their fixes:
+
+| class | planted shape in the mouse | planted shape in the fly | bar |
+|---|---|---|---|
+| flat floor | no drift and no walls (D-417 item 5) | no drift on the ring | called flat, no stable point found, in at least 95% of twins |
+| two wells | stable points at -1 and +1, ridge at 0, slope -2 per second | stable points at 0 and 180 degrees, pull 0.5 per second | found as two in at least 80% of twins |
+| one well and two wells | one well at 0 with slope -1 per second, and the two wells above | one well at 0, and the two wells above | median ratio of fitted to true slope between 0.5 and 2 at each well |
+
+How the bars are read:
+
+1. The mouse's base is 60 units and 200 trials, with a push of 0.5 of the gap between options and a
+   removal of 0.5. The fly's base is 16 stretches of 100 frames with 16 columns.
+2. The fit takes the position and the step from independent halves of the units, over 20 random
+   splits (D-415 item 1).
+3. A stable point is called only where the drift just below the crossing is above zero and the drift
+   just above it is below zero, each with its 95% interval excluding zero (D-418 item 3). In the
+   mouse, stable points are counted between -1.2 and +1.2 (D-418 item 2).
+4. The mouse's bars decide whether the route continues. The fly is read against the same bars and,
+   where they fail at its base, reported as not readable at its data size (D-418 item 1).
+5. The fly's planted grid is extended by doubling from 128 stretches up to a cap of 4,096. Below the
+   bars at the cap, its condition is reported as above 4,096, with a projection of the count needed
+   and the deposit's own count of jumps and flies (D-418 item 1, D-419 item 1).
+
+The free class of section 7 is held to the same three bars as the named classes. Item 4 of D-423
+adds two new bars, specified in a separate proposal and not yet registered:
+
+1. A ring bar: a planted closed set of states, recovered by the free class. Proposed pass count 80
+   of 100.
+2. An unlisted-shape bar: a planted three-well drift and a planted line of neutral stability, each
+   recovered by the free class and each rejected by every named class on held-out likelihood.
+   Proposed pass counts 80 of 100 for recovery and 95 of 100 for rejection, for each shape.
+
+Both are proposals for Aarushi's approval and are not registered until she says so.
+
+## 7. The free class
+
+The free class is a drift curve with no shape assumed. It is a smooth curve over the coordinate's
+range, such as a spline with fixed knots. It is fitted and scored like the named classes: fitted on
+the fit half by the same latent-state likelihood, then scored by held-out log likelihood on the test
+half.
+
+There are three outcomes.
+
+1. A named class ties the free class on held-out likelihood. The named class is reported.
+2. The free class wins by the registered margin. The result is reported as a stable set of unlisted
+   shape, with the drift curve shown and no name given.
+3. Nothing passes the stability test. No stable set is reported.
+
+No new named class is added when the free class wins.
+
+No margin is yet registered for the free class. Claude's proposal, for Aarushi's ruling, is the
+comparison rule D-421 wrote for the named classes. One class beats another when the 95% t interval,
+over test-half sequences, of the difference in their held-out log likelihoods lies above zero. A
+named class ties the free class when the free class does not beat it. Where more than one named
+class ties, the one with the highest held-out likelihood is reported. The stability test is the call
+of D-418 item 3, applied to the fitted curve.
+
+## 8. Order of work
+
+The work runs bio first, then the bridge, then the language models. The compute queue already ruled
+keeps its own order (D-423). Its language-model stages are instrument checks that feed step 6.
+
+1. Bio, census and common frame. Gate: Aarushi's reading of both documents.
+2. Bio, twins for the fitting tool: the bars of D-415 and D-418 in their queue slot, then the two
+   new bars once approved. Gate: the mouse's bars pass, or the fitted-dynamics route closes in this
+   paper (D-415 item 5).
+3. Bio, fits on read data, the named classes and the free class, each dataset in the common frame.
+   Gate: a dataset's fit is reported as a result only at or above the count at which the twins pass,
+   and otherwise as not readable at its size.
+4. Bio, the law written from what the fits show, at the level of a stable set. Gate: Aarushi's
+   ruling. Any registered test on held-out data comes only after a tag and her word "score".
+5. The bridge: the language-model side described in the same five objects and units, with twins
+   planted in each model's own states. Gate: every object filled or marked as not fillable with a
+   reason, and the lens route check passed.
+6. Language model, the existence test on fresh episodes, on the cell the task audit selects, along
+   the lens direction. Gate: the audit's selection rule, the planted check along the lens direction,
+   and a tag before the run.
+7. Language model, the shape test (section 9). Gate: the existence test finds a held state in at
+   least one model.
+
+## 9. The language-model side in the same frame
+
+The five objects for the cued form:
+
+1. The task and its options. The prompt states the task, names two words, and gives one of them. A
+   gap of 16, 64 or 256 filler tokens follows, then a go signal, and the model answers with one
+   word. There are two options.
+2. The plan coordinate x(t). At each gap position, the residual-stream state at a given layer is
+   projected on the difference between the two words' lens vectors, then centred and scaled (D-416,
+   D-417). The registered direction is the lens direction, and the difference of the two answers'
+   mean states is a supporting reading.
+3. The scale. d prime is the gap between the two options' mean projections over the spread of
+   projections across episodes at that position, estimated on the fitting episodes. Option spacing
+   puts the two options' means at -1 and +1.
+4. The read-out. The answer position reads the gap and gives one of the two words. With the cue
+   blocked from the answer position, the answer can only use what the gap holds, and held in the
+   wait means information present in the gap states that the answer reads (D-404 item 3).
+5. The interventions. A push adds a displacement along the coordinate's direction at the gap
+   positions, the replacement step of the existence test. A removal sets the state's component along
+   that direction to its mean across episodes. The cue block itself is the condition of the test,
+   not an intervention on the held state.
+
+The clock is the token. Return time is counted in tokens, and the wait's length is the gap in
+tokens. All episodes in a cell share one gap length, so no time warping is needed.
+
+After the existence test, the next round is the shape test. It asks the same questions with two,
+four and eight options, and with one continuous quantity held across the gap. With more than two
+options the coordinate has one direction per pair of neighbouring options, and with a continuous
+quantity it follows the quantity's own scale. The shape test runs only if the existence test finds a
+held state.
