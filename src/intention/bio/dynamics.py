@@ -87,11 +87,15 @@ def _config(config: ToyConfig) -> ToyConfig:
     return config.model_copy(update={"dt_s": DT_S})
 
 
-def simulate(config: ToyConfig, s: Setting, rng: np.random.Generator) -> Trials:
+def simulate(
+    config: ToyConfig, s: Setting, rng: np.random.Generator, *, open_floor: bool = False
+) -> Trials:
     """One session of the setting, half the trials right and half left, a disjoint share of each
-    side pushed and another removed."""
+    side pushed and another removed. With ``open_floor`` the flat floor has no drift anywhere and
+    no reflecting bound (D-417 item 5), and the random draws are the same."""
     cfg = _config(config)
-    land = make(MOUSE_SHAPES[s.shape], cfg)
+    free = open_floor and s.shape == "flat"
+    land = None if free else make(MOUSE_SHAPES[s.shape], cfg)
     steps, dt, bound = cfg.steps, cfg.dt_s, cfg.z_bound
     t: Array = np.arange(steps + 1, dtype=np.float64) * dt
     half = s.trials // 2
@@ -122,11 +126,13 @@ def simulate(config: ToyConfig, s: Setting, rng: np.random.Generator) -> Trials:
         if k == push_k:
             before = now.copy()
             now = np.where(pushed, now - np.sign(now) * s.push * GAP, now)
-        drive = land.drift(now, t[k]) + (cue if t[k] < sample else 0.0)
+        drift = 0.0 if land is None else land.drift(now, t[k])
+        drive = drift + (cue if t[k] < sample else 0.0)
         drive = drive - np.where(removed, gain * light[k] * now, 0.0)
         now = now + drive * dt + kicks[k]
-        now = np.where(now > bound, 2 * bound - now, now)
-        now = np.where(now < -bound, -2 * bound - now, now)
+        if not free:
+            now = np.where(now > bound, 2 * bound - now, now)
+            now = np.where(now < -bound, -2 * bound - now, now)
         z[:, k + 1] = now
     return Trials(z, side, pushed, removed, before, t)
 

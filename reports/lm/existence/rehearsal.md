@@ -242,6 +242,10 @@ used now 24, 37 and 21 in Qwen and 18, 8 and 6 in Gemma, and the one inside the 
 5 and 3 in Qwen and 8, 3 and 3 in Gemma. D-412 item 3 is withdrawn, so no direction is registered
 for the rehearsal's episodes, and by D-413 the next round runs on fresh episodes only.
 
+A correction of 14 December, after the paragraph above. Under D-417 item 3 the next round's
+registered direction is the Jacobian lens direction (`prereg/lm_existence.md`), and the direction
+labelled above as the next round's instrument is a supporting reading.
+
 The margin twins at three counts (D-412 item 4) find neither model's carried margin readable at
 any count up to 3,200 episodes a cell: Qwen's twins call C in 66, 79 and 113 of 1,000 at 800, 1,600
 and 3,200, and Gemma's in 239, 433 and 679. On the grid of margins, the smallest that is readable is

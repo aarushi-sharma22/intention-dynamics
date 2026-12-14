@@ -73,7 +73,8 @@ def test_the_bars_read_the_registered_fit_at_each_base() -> None:
             s: object = dyn.Setting(shape, 200, 60, 0.5, 0.5)
         else:
             s = dyn.FlySetting(shape, 16, push=0.3)
-        fit = {"right_count_fit_half": {"hits": right, "n": 1000, "share": right / 1000},
+        share = {"hits": right, "n": 1000, "share": right / 1000}
+        fit = {"right_count_fit_half": share, "none_central_fit_half": dict(share),
                "slope_ratio_per_basin": [{"median": r} for r in ratios]}  # fmt: skip
         return {"kind": kind, "setting": s.__dict__, "split": fit}
 
@@ -82,6 +83,39 @@ def test_the_bars_read_the_registered_fit_at_each_base() -> None:
     rows += [row(k, "one", 990, [1.1]) for k in ("mouse", "fly")]
     assert run_eiv.bars(rows)["passes"]
     rows[0]["split"]["right_count_fit_half"]["share"] = 0.94  # type: ignore[index]
+    assert run_eiv.bars(rows)["passes"]  # the mouse's flat call reads the central count only
+    rows[0]["split"]["none_central_fit_half"]["share"] = 0.94  # type: ignore[index]
     got = run_eiv.bars(rows)
     assert not got["passes"] and not got["mouse"]["flat_called_flat"]["passes"]
     assert got["fly"]["passes"]
+    rows[1]["split"]["none_central_fit_half"]["share"] = 0.5  # type: ignore[index]
+    assert run_eiv.bars(rows)["fly"]["passes"]  # the fly's flat call counts every stable point
+
+
+def test_the_open_floor_has_no_walls_and_changes_no_other_shape() -> None:
+    config = load_config()
+    wide = dyn.Setting("flat", 40, 1, 0.0, 0.0, sigma=3.0)
+    walled = dyn.simulate(config, wide, np.random.default_rng(3))
+    free = dyn.simulate(config, wide, np.random.default_rng(3), open_floor=True)
+    bound = dyn._config(config).z_bound
+    assert np.abs(walled.z).max() <= bound + 1e-5 < np.abs(free.z).max()
+    two = dyn.Setting("two", 40, 1, 0.5, 0.5)
+    a = dyn.simulate(config, two, np.random.default_rng(4))
+    b = dyn.simulate(config, two, np.random.default_rng(4), open_floor=True)
+    assert np.array_equal(a.z, b.z)
+
+
+def test_the_central_count_leaves_out_the_outer_tenth() -> None:
+    assert np.isclose(eiv.CENTRAL, 0.8)
+    rng = np.random.default_rng(5)
+    st = projection.Settings()
+    x = rng.uniform(-1.4, 1.4, 40_000)
+
+    def fitted(drift: np.ndarray) -> dict[str, object]:
+        step = drift * st.bin_s + rng.normal(0.0, 0.002, x.size)
+        return eiv.curve([(x, step)], st)
+
+    two = fitted(-2.0 * (x**3 - x))  # stable at -1 and +1, a ridge at 0
+    assert len(two["stable"]) == 2 and two["stable_central"] == []  # type: ignore[arg-type]
+    one = fitted(-1.0 * x)
+    assert len(one["stable_central"]) == 1  # type: ignore[arg-type]

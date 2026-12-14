@@ -8,7 +8,9 @@ split-half (registered) and two steps back, with per-basin widths and the three 
 The bars are read on the registered split-half fit, at each species' base setting, the point
 share over the setting's twins: a flat floor called flat, its fit half finding no stable point,
 in at least 95%, two wells found as two in at least 80%, and at each basin of the two-well and
-one-well shapes a median ratio of fitted to true slope between 0.5 and 2.
+one-well shapes a median ratio of fitted to true slope between 0.5 and 2. Under D-417 item 5 the
+mouse's flat floor has no walls and its flat call counts stable points only inside the central
+region, between -0.8 and +0.8.
 """
 
 from __future__ import annotations
@@ -47,7 +49,7 @@ def _one(job: tuple[str, Any, int, bool]) -> dict[str, Any]:
     if kind == "fly":
         return eiv.fly_twin(s, seed)
     if not fit:
-        return dp._one(("mouse", s, seed, False))
+        return eiv.switch_twin(_config(), s, seed)
     return eiv.fit_twin(_config(), s, seed)
 
 
@@ -74,6 +76,8 @@ def summarise(recs: list[dict[str, Any]], truth: dict[str, Any], slope: float | 
             sum(len(r[test]["stable"]) == want for r in both if len(r[fit]["stable"]) == want),
             len(recs)),
         "counts_found": {str(k): sum(len(r[fit]["stable"]) == k for r in ok) for k in range(5)},
+        "none_central_fit_half": dp._share(
+            sum(not r[fit].get("stable_central", r[fit]["stable"]) for r in ok), len(recs)),
         "width_error_per_basin": _per_basin([r[fit]["width_over_gap"] for r in right],
                                             truth["width_over_gap"]),
     }  # fmt: skip
@@ -108,7 +112,8 @@ def bars(rows: list[dict[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for kind in ("mouse", "fly"):
         reg = {sh: find(kind, sh)[REGISTERED] for sh in ("flat", "two", "one")}
-        flat = reg["flat"]["right_count_fit_half"]
+        # D-417 item 5: the mouse's flat call counts only the central region
+        flat = reg["flat"]["none_central_fit_half" if kind == "mouse" else "right_count_fit_half"]
         two = reg["two"]["right_count_fit_half"]
         medians = [b["median"] for sh in ("two", "one")
                    for b in reg[sh].get("slope_ratio_per_basin", []) if b]  # fmt: skip

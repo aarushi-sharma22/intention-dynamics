@@ -165,6 +165,26 @@ of the split-half fit on 40 mouse twins at the base found two wells as two in 3,
 twins at 16 and 64 stretches in none, since halving the readout doubles the noise in both the
 position, which flattens the curve, and the step, which buries the drift.
 
+The flat floor's null (D-417 item 5), a fix to the null made on 14 December before any read-data fit
+under D-415. The mouse's flat floor is simulated without walls, no drift anywhere and no reflecting
+bound, with the same random draws, wherever D-415's twins use it. Stable points are counted only
+inside the central region between the two alternatives, the outer tenth of their range excluded on
+each side, so between -0.8 and +0.8, and bar 1 then applies as written. Claude's reading, pending
+her word: the central count makes the flat call only, since the two wells' stable points sit at -1
+and +1, outside the region, and counted there two wells could never be found as two. The two-well
+and slope bars count over the whole fitted range as before, and the read-data fits report both
+counts. The fly's ring has no walls and no two sides, so item 5 leaves the fly's twins and its flat
+call as they were, and whether the bars apply to the fly is open with her. The code is `open_floor`
+in `intention.bio.dynamics.simulate`, with D-399's walled floor still the default, and
+`stable_central` in `intention.bio.dynamics_eiv.curve`.
+
+A third check, made after D-417 item 5 and before the run. Fitted on the true state with no readout,
+the open flat floor has no stable point inside the central region in 130 of 200 twins at the base
+and 104 of 200 with neither push nor removal, against the bar's 95%. A curve fitted to zero drift
+from a finite sample crosses zero at random, and the count takes any downward crossing as a stable
+point, with no test that the drift differs from zero, so bar 1 is still out of reach by
+construction.
+
 ## What follows, under D-399
 
 Item c fits the drift curve on read data: in the mouse, Inagaki's fixed-delay task, 000363's fit

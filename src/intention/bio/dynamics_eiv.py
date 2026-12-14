@@ -21,6 +21,12 @@ readout's. Pairs count only where the earlier position also falls in the fitted 
 Each stable point's basin width is its own distance to the nearest ridge, or else to the nearer
 edge of the fitted range, over the gap between the two stable points where there are two and
 over the alternatives' gap otherwise, reported per basin in order of position.
+
+The flat floor's null (D-417 item 5), fixed before any read-data fit under D-415. The flat floor is
+simulated with no drift anywhere and no reflecting bound, and the flat call counts stable points
+only inside the central region between the two alternatives, the outer tenth of their range
+excluded on each side, so between -0.8 and +0.8. Every stable point is still recorded, and the
+other calls count them over the whole fitted range.
 """
 
 from __future__ import annotations
@@ -41,6 +47,10 @@ Array = npt.NDArray[np.float64]
 DRAWS = 20
 LAG = 2
 EIV_SALT = 415  # the split draws' own stream, so the twins' states and halves are D-399's
+OPEN_FLOOR = True  # D-417 item 5: the flat floor without walls or a reflecting bound
+#: The central region's half width: the alternatives sit at -1 and +1, and the outer tenth of
+#: their range is left out on each side (D-417 item 5).
+CENTRAL = dyn.GAP / 2 - 0.1 * dyn.GAP
 
 
 # --- the mouse ---------------------------------------------------------------------------------
@@ -132,6 +142,7 @@ def curve(draws: list[tuple[Array, Array]], st: projection.Settings) -> dict[str
     deriv = spline.derivative()
     return {
         "stable": sorted(stable),
+        "stable_central": sorted(x for x in stable if abs(x) < CENTRAL),
         "ridges": list(ridges),
         "slope": [float(deriv(s)) for s in sorted(stable)],
         "width_over_gap": widths(list(stable), list(ridges), lo, hi, dyn.GAP) if stable else [],
@@ -160,7 +171,7 @@ def fit_twin(config: ToyConfig, s: dyn.Setting, seed: int, draws: int = DRAWS) -
     test halves, fitted split-half and two steps back."""
     rng = np.random.default_rng(seed)
     cfg = dyn._config(config)
-    tr = dyn.simulate(cfg, s, rng)
+    tr = dyn.simulate(cfg, s, rng, open_floor=OPEN_FLOOR)
     rates = dyn.readout(cfg, tr, s.units, int(rng.integers(2**31)))
     st = projection.Settings()
     n_bins = rates.shape[2]
@@ -211,6 +222,12 @@ def fit_twin(config: ToyConfig, s: dyn.Setting, seed: int, draws: int = DRAWS) -
         out[f"lagged_{name}"] = lagged
     out["switch"] = dyn._switch(tr)
     return out
+
+
+def switch_twin(config: ToyConfig, s: dyn.Setting, seed: int) -> dict[str, Any]:
+    """A push-only twin of D-399 item b's cross settings, with D-417's flat floor."""
+    tr = dyn.simulate(config, s, np.random.default_rng(seed), open_floor=OPEN_FLOOR)
+    return {"seed": seed, "switch": dyn._switch(tr)}
 
 
 # --- the fly -----------------------------------------------------------------------------------
