@@ -34,6 +34,14 @@ The units, from section 4 of the same document:
    from undisturbed trials. Both readings are Claude's and await Aarushi's approval.
 4. A flag per dataset saying whether trials need time warping before fitting.
 
+Under D-425 each dataset gains two lines. One, under the plan coordinate, says whether rule 3 of the
+direction document is met: the coordinate's value at the end of the wait predicts the behaviour on
+held-out trials above chance. It is taken from the ledger only, and nothing was fitted to answer it.
+The other says which of the four questions of the law the dataset can reach: whether there is a
+stable set in the wait (row 1), whether the set is the goal (row 2), whether the end position sets
+the action (row 3), and whether the set drives the behaviour (row 4). Rows 2 and 3 need rule 3 met.
+Row 1 needs the twins to pass at the dataset's size, and the bars have not run.
+
 The read half is the data already read under earlier decisions. Held-out, reserved and locked data
 never enter the frame, and a spread is never estimated on them.
 
@@ -65,13 +73,20 @@ Status: held and partly locked.
 1. Task and options. Delayed response, 2 options, lick left or lick right. A fixed-delay set of 20
    sessions and a random-delay set of 34.
 2. Plan coordinate. The shared reading, with trials cut 3.15 s back from the go cue, 1.15 s of
-   sample and 2.0 s of delay, on the left ALM units. 21 sessions reach the reading's floors.
+   sample and 2.0 s of delay, on the left ALM units. 21 sessions reach the reading's floors. Rule 3:
+   met. On undisturbed trials where the instruction and the lick disagree, the end-of-wait state
+   sides with the lick, 2 of 2 ALM states high, on an axis fitted on other trials, under the hit
+   rule of D-392 (D-390, exploratory under D-391 item 6).
 3. Scale. d prime as above. The read half's spread is estimated on undisturbed trials not used for
    training.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Removal: both ALM silenced, 8 spots, 40 Hz, 0.6 s at full power and a 0.4 s ramp,
    from the delay start or 1.0 s later, at 0.1, 0.2 or 0.3 mW by label. The drive protocol counts it
    as a lower bound, since activity is not fully removed at these powers. Push: none.
+
+Rows of the question table it can reach (D-425): 1, from trial-to-trial fluctuations only since it
+has no push, if the twins pass at its size. 2, since its two options are the two licks. 3, since the
+lick is the read-out and rule 3 is met. 4, as a lower bound, since its removal is partial.
 
 Reading and units:
 
@@ -97,12 +112,18 @@ Status: held and partly locked.
    mappings between pole and lick.
 2. Plan coordinate. The shared reading, with trials cut 3.0 s back from the go cue, 1.3 s of sample
    and 1.7 s of delay, on units of both sides together, a median of 127 units recording a trial.
+   Rule 3: met, by the same reading as Inagaki 2019, 9 of 11 ALM states high and 2 undecided, on an
+   axis fitted on other trials, under the hit rule of D-392 (D-390, exploratory under D-391 item 6).
 3. Scale. d prime as above. In the reversed mappings the options are the instructed licks, not the
    pole positions.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Removal: one side, one spot at 40 Hz and 1.5 mW average, a lower bound, or both
    sides with light stepped through sites, a full removal. From the delay start for 0.8 s with a 200
    ms ramp. Push: none.
+
+Rows of the question table it can reach (D-425): 1, from fluctuations only, if the twins pass at its
+size. 2 and 3, as for Inagaki 2019. 4, from the both-sides silencing, a full removal, on the
+score-half outcomes already read.
 
 Reading and units:
 
@@ -123,13 +144,19 @@ Status: held and partly locked.
 1. Task and options. Auditory delayed response, 2 options, a 3 or 12 kHz tone.
 2. Plan coordinate. The shared reading, with trials cut 1.85 s back from the go cue, 0.65 s of
    sample and 1.2 s of delay, on the ALM units of both sides. Many sessions sit near the 40-unit
-   floor, a median of 47 ALM units a session in the early-light set.
+   floor, a median of 47 ALM units a session in the early-light set. Rule 3: met on the fit half, by
+   the same reading, 4 of 6 ALM states high and 2 undecided, on an axis fitted on other trials,
+   under the hit rule of D-392 (D-390, exploratory under D-391 item 6).
 3. Scale. d prime as above, on the fit half only.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Removal, late light: the delay's last 0.5 s, 5 mW a side at 40 Hz by the paper.
    Removal, early light: 0.5 s from the delay start, values set by the ingest code and not described
    in the paper, not read further until its condition is known (D-401). One mouse without opsin
    serves as a sham. Push: none.
+
+Rows of the question table it can reach (D-425): 1, from fluctuations only, if the twins pass at its
+size. 2 and 3, as for Inagaki 2019, on the fit half. 4, from the late light, a full removal, on the
+outcomes already read. The early light is not read further.
 
 Reading and units:
 
@@ -151,11 +178,16 @@ Status: held and partly locked.
 1. Task and options. Pole location discrimination with a delay, 2 options.
 2. Plan coordinate. Not read. No decision has decoded a Li 2016 position. The shared reading would
    apply, but a median of 14 units recording a trial sits below its 40-unit floor in most sessions,
-   so on single trials the coordinate cannot be filled in most sessions.
+   so on single trials the coordinate cannot be filled in most sessions. Rule 3: not yet shown. No
+   position has been read, and its one own-choice reading stays in a disclosure only (D-389 item 1).
 3. Scale. Cannot be filled, since no position has been read and the spread needs positions.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Removal: one or both ALM, 0.5 s and 0.8 s light in the deposit. Push: the paper's
    photoactivation, 20 Hz at 0.53 mW, whose presence in the deposit cannot be filled.
+
+Rows of the question table it can reach (D-425): none now. Its coordinate cannot be read in most
+sessions, so rows 1 to 3 cannot start. Its removal's outcomes are locked, so row 4 waits for the
+word score.
 
 Reading and units:
 
@@ -174,11 +206,17 @@ Status: held and partly locked.
    lick, no light a left lick, 2 options.
 2. Plan coordinate. The shared reading, with trials cut 2.85 s back from the go cue, 0.85 s from the
    sample's start and 2.0 s of delay, on ALM units. Only plain lick-left and lick-right trials
-   enter, since every other trial type is blinded at load.
+   enter, since every other trial type is blinded at load. Rule 3: not yet shown. The own-choice
+   reading was undecided in both ALM states (D-390). D-196 found 57.2% of plain incorrect trials
+   ending on the lick's side, with no interval in the ledger.
 3. Scale. d prime as above.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Push: distractor light pulses on the somatosensory cortex at fixed times before
    the go cue, 0.4 s each, full at 2.25 or 3 mW and weak at 0.4 to 1.125 mW. Removal: none.
+
+Rows of the question table it can reach (D-425): 1, with a push, the distractors, if the twins pass
+at its size. 2 and 3 wait on rule 3. Not 4, since it has no removal. While it has no licence it
+enters no measurement.
 
 Reading and units:
 
@@ -200,11 +238,14 @@ Status: not downloaded, one session file on disk.
 1. Task and options. Tactile delayed response with a pole, 2 options.
 2. Plan coordinate. Not read. No decision has decoded a Guo 2017 position, and nothing more is read
    under D-320. The one file held has a median of 33 ALM units a trial, below the shared reading's
-   floor.
+   floor. Rule 3: not yet shown. No position has been read.
 3. Scale. Cannot be filled, since no position has been read.
 4. Read-out. The first lick after the go cue.
 5. Interventions. Removal of input to ALM: thalamic light, 10 mW, over the whole delay. Removal of
    ALM itself, 1.5 or 0.75 mW at 40 Hz for 1.3 s, with the thalamus or nigra recorded. Push: none.
+
+Rows of the question table it can reach (D-425): none now. No coordinate has been read, one file is
+held, and its 17 mice are locked. Its design holds removals for row 4.
 
 Reading and units:
 
@@ -223,11 +264,16 @@ Status: held and partly locked.
 1. Task and options. Auditory delayed response, 2 options.
 2. Plan coordinate. D-265's axis, per session, from control trials alone: the difference of the two
    sides' mean fluorescence over the delay's last 600 ms, with cells within 30 micrometres of a
-   stimulation target left out. Training means sit at -1 for lick-left and +1 for lick-right.
+   stimulation target left out. Training means sit at -1 for lick-left and +1 for lick-right. Rule
+   3: not yet shown. D-265 read the instructed side at the go cue on held-out trials, 0.574 (0.567
+   to 0.593), which is the instruction and not the behaviour.
 3. Scale. d prime as above, on control trials.
 4. Read-out. The first lick after the lickports arrive.
 5. Interventions. Push: two-photon stimulation of groups of about 8 neurons, 320 ms, at fixed times
    after the delay start. Removal: none.
+
+Rows of the question table it can reach (D-425): 1, with a push, the group stimulation, if the twins
+pass at its size. 2 and 3 wait on rule 3. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -261,7 +307,8 @@ Status: held and partly locked.
    angle on a ring of 16 wedges, and 4 to 9 sites are lit per protocol.
 2. Plan coordinate. The compass bump's phase, from the population vector over the 16 regions of
    interest, read on raw fluorescence, relative to the lit site or to the bump's place before the
-   light. No goal cell is recorded, so the coordinate is the heading estimate and not a goal.
+   light. No goal cell is recorded, so the coordinate is the heading estimate and not a goal. Rule
+   3: not yet shown. No behaviour is scored against the bump outside the locked behaviour subset.
 3. Scale. The phase's distance from the site in degrees, over the spread of the phase across trials
    at a fixed time after the light. Option spacing is replaced by the push's size, the angle from
    the bump's place before the light to the site.
@@ -272,6 +319,11 @@ Status: held and partly locked.
    bump-shifting protocol, and paired reference and second lights in the power protocols. Visual
    push: bar jumps of 60 to 150 degrees in the visual-shifting set, which is locked for measurement
    M1. Removal: none. Flies without CsChrimson serve as a sham.
+
+Rows of the question table it can reach (D-425): 1, with a push, the light at a site, read along the
+ring and across it in the amplitude, if the twins pass at its size. Not 2, since it has no goal and
+no options. Not 3, since its
+read-out sits in the locked subset. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -297,7 +349,8 @@ Status: held and partly locked.
    compass bump to the scene at a new offset. The offset is an angle, and the training offsets are
    90 or 270 degrees.
 2. Plan coordinate. The compass phase less the scene's angle, the offset, read on frames when the
-   fly flies, with the first 15 s of each trial left out.
+   fly flies, with the first 15 s of each trial left out. Rule 3: not yet shown. No task scores
+   behaviour against the offset.
 3. Scale. The offset's distance from the trained offset in degrees, over the spread of the offset
    across trials after training. Option spacing is replaced by the training offset's size, 90 or 270
    degrees.
@@ -306,6 +359,10 @@ Status: held and partly locked.
 5. Interventions. Push: the CsChrimson training light, 300 s at an offset, and single positions lit
    for 2 to 2.5 s. D-378 ruled that a direct push on the recorded cells gives no hold share.
    Removal: none. Control groups without CsChrimson and with light in darkness.
+
+Rows of the question table it can reach (D-425): 1, with a push, the training light, if the twins
+pass at its size. Not 2 or 3,
+since it has no goal and no scored read-out. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -329,7 +386,9 @@ Status: held.
 2. Plan coordinate. The goal cells' (FC2) bump phase, by population vector over the fan-shaped
    body's columns, less the goal. The goal is the bar's circular mean over the walking samples of
    the bout that ended before the moment. The compass cells' (EPG) phase, by the authors' Fourier
-   phase, is read beside it in different flies.
+   phase, is read beside it in different flies. Rule 3: not yet shown. The goal cells' own-choice
+   reading was undecided, and the fly's own-choice share on undisturbed moments was closed as not
+   testable (D-389 item 7).
 3. Scale. The phase's distance from the goal in degrees, over the spread of the phase about the goal
    across stretches. Option spacing is replaced by the gap between the two lit sites, whose held
    headings differ by 166 degrees on average in the paper's Fig. 2.
@@ -338,6 +397,11 @@ Status: held.
 5. Interventions. Push: a CsChrimson light on the goal cells at 5 columns, 30.1 s at about 50 mW, 10
    lights per recording, 60 s apart. Visual push: bar jumps of 90 degrees either way for 1.99 s,
    which move the compass and the heading but not the goal. Removal: none in the files held.
+
+Rows of the question table it can reach (D-425): 1, with two pushes, the goal-cell light and the bar
+jumps, if the twins pass at its size. 2 and 3 wait on rule 3, though its goal is defined from the
+bout before, so row 2 has what it needs once rule 3 is met. Not 4, since the files
+hold no removal.
 
 Reading and units:
 
@@ -365,13 +429,16 @@ Status: not available. Filled from the paper only.
    or 180 degrees. The heading is an angle, with no discrete options.
 2. Plan coordinate. The compass cells' phase over 18 glomeruli in the protocerebral bridge. No goal
    cell is recorded. The paper's stand-in for the goal is the heading before a jump, the mean over
-   the 10 s before it.
+   the 10 s before it. Rule 3: not yet shown. Nothing is held.
 3. Scale. The heading's distance from the pre-jump heading, over its spread across jumps. Option
    spacing is replaced by the jump's size.
 4. Read-out. The fly's steering, turning to bring the bar back to the heading it held before the
    jump.
 5. Interventions. Removal: shibire-ts in the compass cells at 30 to 34 degrees Celsius. Push: P2X2
    in the P-EN cells with ATP pulses of 20 to 50 ms on one or two glomeruli. Visual push: bar jumps.
+
+Rows of the question table it can reach (D-425): none from data, since nothing is held. Its design
+has a push, a read-out and a removal, so with data it could reach rows 1, 3 and 4.
 
 Reading and units:
 
@@ -390,12 +457,15 @@ Status: not available. Filled from the paper only.
    cue shifts and gain changes. The bump's position over 16 wedges is an angle, with no discrete
    options.
 2. Plan coordinate. The population vector of the 16 wedges. No goal is recorded, so the coordinate
-   is the heading held in darkness.
+   is the heading held in darkness. Rule 3: not yet shown. Nothing is held.
 3. Scale. The bump's change in position over a standing epoch, over its spread across epochs. Option
    spacing is replaced by the cue shift, 60 or 120 degrees.
 4. Read-out. Cannot be filled. No behaviour reads the held heading in this task.
 5. Interventions. Push: cue shifts of 60 or 120 degrees, and gain changes from 0.4 to 1.6. Removal:
    none.
+
+Rows of the question table it can reach (D-425): none from data, since nothing is held. Its design
+could reach row 1 only, with a push.
 
 Reading and units:
 
@@ -415,11 +485,14 @@ Status: not downloaded.
    training and probe phases. The heading is an angle. The count of punished and safe zones cannot
    be filled, since the full text was not available.
 2. Plan coordinate. The compass cells' population vector over 32 wedges. The goal cannot be read,
-   since the imaged flies were never trained.
+   since the imaged flies were never trained. Rule 3: not yet shown. Nothing is held.
 3. Scale. Cannot be filled for the goal, for the same reason.
 4. Read-out. The fly's flight heading relative to the punished zones, in behaviour flies only.
 5. Interventions. Push: none on the imaged cells. Removal: Kir silencing of two cell types in
    behaviour flies only. Parameters cannot be filled.
+
+Rows of the question table it can reach (D-425): none. Nothing is held, and the imaged flies carry
+no goal.
 
 Reading and units: the spread, return time, wait and fitted time constant cannot be filled, since
 nothing is held and phase lengths are not in the documents read. Clock: scene jump onset in the
@@ -436,11 +509,15 @@ Status: not downloaded. Filled from the paper only.
    location.
 2. Plan coordinate. The paper reads a classifier's confidence for the cued location against the
    opposite one. In this frame the coordinate would be the decoded cue angle on the ring of 8
-   locations, from the session's population of about 329 units.
+   locations, from the session's population of about 329 units. Rule 3: not yet shown. Nothing is
+   held, and the ledger records no reading.
 3. Scale. The distance between neighbouring locations, over the spread of the decoded angle across
    trials of one location within a session. Option spacing is the 45 degrees between locations.
 4. Read-out. The saccade to the remembered location, rewarded within 5 degrees of visual angle.
 5. Interventions. None. Incorrect trials were rare and excluded.
+
+Rows of the question table it can reach (D-425): none from data, since nothing is held. Its design
+could reach row 1 from fluctuations only, and rows 2 and 3. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -462,15 +539,37 @@ Status: not downloaded. Only the summary spreadsheet is held.
    eight shapes serve as cues.
 2. Plan coordinate. Cannot be filled on single trials. One electrode was recorded per session, so no
    population read exists on a trial. Averages over neurons could give a coordinate on the mean, not
-   on single trials.
+   on single trials. Rule 3: not yet shown. No single-trial coordinate exists.
 3. Scale. Cannot be filled, since the trial-to-trial spread along a population coordinate needs
    simultaneous units.
 4. Read-out. The monkey's match or non-match report. Its form is not in the documents read.
 5. Interventions. None. The stages before and after training are a comparison, not a push.
 
+Rows of the question table it can reach (D-425): none. No single-trial coordinate exists.
+
 Reading and units: the spread, the return time and the fitted time constant cannot be filled for the
 reasons above. The wait cannot be filled, since no source that names its origin states the delay.
 Clock: cue onset. Time warping: cannot be filled without the delay length.
+
+## The questions each dataset can reach (D-425)
+
+| dataset | rule 3 | row 1, a stable set | row 2, the set is the goal | row 3, the end sets the action | row 4, the set drives behaviour |
+|---|---|---|---|---|---|
+| Inagaki 2019 | met (D-390) | if the twins pass, fluctuations only | yes | yes | yes, as a lower bound |
+| Chen 2021 | met (D-390) | if the twins pass, fluctuations only | yes | yes | yes |
+| DANDI 000363 | met on the fit half (D-390) | if the twins pass, fluctuations only | yes | yes | yes, late light |
+| Li 2016 | not yet shown | no, coordinate not readable | no | no | waits for the word score |
+| Finkelstein 2021 | not yet shown | if the twins pass, with a push | waits on rule 3 | waits on rule 3 | no, no removal |
+| Guo 2017 | not yet shown | no, coordinate not read | no | no | locked |
+| Daie 2021 | not yet shown | if the twins pass, with a push | waits on rule 3 | waits on rule 3 | no, no removal |
+| Kim 2017 | not yet shown | if the twins pass, with a push | no, no goal | no, read-out locked | no, no removal |
+| Kim 2019 | not yet shown | if the twins pass, with a push | no, no goal | no, no read-out | no, no removal |
+| Mussells Pires 2024 | not yet shown | if the twins pass, with two pushes | waits on rule 3 | waits on rule 3 | no, no removal |
+| Green 2019 | not yet shown | no data | no data | no data | no data |
+| Seelig 2015 | not yet shown | no data | no data | no data | no data |
+| Dan 2024 | not yet shown | no data | no data | no data | no data |
+| Panichello 2024 | not yet shown | no data | no data | no data | no data |
+| CRCNS pfc-3 | not yet shown | no, no single-trial coordinate | no | no | no |
 
 ## Summary
 

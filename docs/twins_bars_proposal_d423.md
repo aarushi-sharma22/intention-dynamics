@@ -112,3 +112,76 @@ unlisted shape. Without it, an unlisted result could be a named shape the free c
 closely. If wanted, a third bar would be: on the flat, one-well and two-well twins, the free class
 beats the planted class in at most 5 of 100. It is not proposed here because the ruling asked for
 two bars.
+
+## The unsupervised check, proposed under D-425
+
+Rule 4 of the coordinate rule in the direction document allows one unsupervised check per dataset,
+and no more. It asks whether the largest shared fluctuation of the recorded population during the
+wait lies along the supervised coordinate. This section proposes how, for Aarushi's approval. It
+does not run under D-425, and nothing in it is registered until she says so.
+
+### Method
+
+Factor analysis, fitted per session or recording on the wait's bins of undisturbed trials in the
+read half. Each bin of each trial is one sample. In the mouse the inputs are spike counts in 50 ms
+bins over the delay, square-root transformed, from the units the dataset's coordinate reading keeps.
+In Daie 2021 they are the fluorescence frames over the delay, from the cells its axis keeps. In the
+fly they are the columns' fluorescence per frame over the read stretches. Each unit, cell or column
+is centred on its own mean over the kept bins and nothing else is removed, so a shared ramp that is
+not about the options can lead and be seen.
+
+Gaussian-process factor analysis is the alternative. It smooths the latents in time and costs
+roughly five to ten times as long. Factor analysis is proposed because one check per dataset is
+allowed, and the plain method is the cheaper one to repeat across the eight datasets below. If
+Aarushi
+prefers the smoothed method, it replaces factor analysis and is not added to it.
+
+### Latent dimensions tried
+
+One to ten in the mouse and in Daie 2021, and one to six in the fly, whose sets have 16 columns or a
+few more. The count is chosen per session by five-fold cross-validated likelihood, with folds by
+trial or by stretch. The chosen count is reported per session.
+
+### The statistic
+
+The fitted loadings are made orthonormal, and the leading dimension is the one with the largest
+shared variance. The statistic is the cosine between that leading loading vector and the supervised
+axis, in the space of the units, and the share is its square, the fraction of the leading dimension
+that lies along the axis. In the mouse the axis is the coding direction of the dataset's coordinate
+reading. In the fly the supervised coordinate is an angle, so the share is taken on the plane of the
+population vector's cosine and sine weights, and the share along the uniform direction, which
+carries the bump's amplitude, is reported beside it.
+
+The null is a shuffle, 1,000 times per session. In the mouse and in Daie 2021 the trials' option
+labels are permuted within the session and the axis refitted. In the fly the columns' angles are
+permuted and the plane rebuilt. A session's share is flagged low when it does not exceed the 95th
+percentile of its own null. Per dataset the report gives the median share, its interval over
+animals, and the count of sessions flagged. A low share is reported as a finding and is not
+interpreted.
+
+### Where it sits in the queue
+
+After the bars of D-415, D-418 and D-424, and before any fit on read data that the bars allow.
+
+### Datasets and time
+
+It runs only where the read half has a supervised axis. A timing pass on one session per dataset
+comes first, and its estimate is posted before the run. The estimates below are for a quiet machine
+on mains and could be two to five times longer under the load seen on 14 December.
+
+| dataset | sessions or recordings | estimate |
+|---|---|---|
+| Inagaki 2019 | 54 | about 10 minutes |
+| Chen 2021 | 135 | about 40 minutes |
+| DANDI 000363, fit half | 168 | about 30 minutes |
+| Finkelstein 2021, ALM | 72 | about 15 minutes, if allowed while it has no licence |
+| Daie 2021 | 82 | about 30 minutes, most of it reading the 6.25 GB file |
+| Kim 2017, read sessions | 54 | about 10 minutes |
+| Kim 2019, read sessions | 104 | about 15 minutes |
+| Mussells Pires 2024 | up to 90 recordings | about 15 minutes |
+
+That is about 2.75 hours in all, longer than 30 minutes, so it waits for mains. It does not run on
+Li
+2016 or Guo 2017, where no supervised axis has been read, or on Green 2019, Seelig 2015, Dan 2024,
+Panichello 2024 or CRCNS pfc-3, where nothing is held or no population is recorded on a single
+trial. The language models enter only if the existence test finds a held state.

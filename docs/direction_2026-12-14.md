@@ -192,6 +192,48 @@ Every dataset is described by the same five objects.
 A separate document, the common frame, fills these five objects for each dataset in the census.
 Where an object cannot be filled for a dataset, it says so and why.
 
+### Which objects each question needs
+
+Added under D-425.
+
+| question of the law | needs |
+|---|---|
+| Is there a stable set in the wait? | the plan coordinate, the wait, enough undisturbed trials, the bars. A push where the data has one. |
+| Is the set the goal? | the task and its options, so the set's points can be matched to the alternatives |
+| Does the end position set the action? | the read-out |
+| Does the set drive the behaviour? | a removal |
+
+A stable set is defined by one property: the state returns after a small displacement. Persistence
+through the wait does not establish it, since a ramp fed by input also persists. Return can be shown
+in two ways. The first uses the data's own trial-to-trial fluctuations, treated as small natural
+displacements. That is what the fits on undisturbed trials do, and what the bars check. The second
+uses a push, which is stronger because the displacement is known. A removal shows neither. It shows
+whether the behaviour uses the state, which is the fourth row.
+
+The common frame says, for each dataset, which rows it can reach and why, from its filled objects.
+
+### How the coordinate is found and earned
+
+Added under D-425. Four rules.
+
+1. The coordinate is the direction, or angle, that best separates the task's alternatives at the end
+   of the wait. It is fitted on the read half and read at every moment of the wait. The recipe
+   differs by recording and is named per dataset in the common frame. The mouse coding direction,
+   the fly population-vector angle, the monkey classifier and the language model's lens direction
+   are four recipes for one object. The lens direction is the one recipe not fitted on trials, since
+   it comes from the model's own weights (D-416).
+2. Its dimension is set by the alternatives. Two options give one axis. A ring of headings gives an
+   angle and an amplitude. Eight locations give an angle.
+3. It earns the name plan coordinate only where its value at the end of the wait predicts the
+   behaviour on held-out trials above chance. A coordinate that fails this keeps the dataset in the
+   first row of the table above and takes it out of the second and third rows.
+4. One unsupervised check per dataset, and no more. A label-free latent is fitted on the wait, and
+   the share of its leading dimension that lies along the supervised axis is reported. A low share
+   is flagged as a finding. It is not interpreted and does not create a new coordinate. The check is
+   specified, for Aarushi's approval, in the bars proposal of the same date, and has not run.
+
+The common frame says, for each dataset, whether rule 3 has already been met, from the ledger only.
+
 ## 4. Units
 
 Distance between states is measured in noise units, d prime. It is the gap between the option states
@@ -339,7 +381,8 @@ The five objects for the cued form:
 2. The plan coordinate x(t). At each gap position, the residual-stream state at a given layer is
    projected on the difference between the two words' lens vectors, then centred and scaled (D-416,
    D-417). The registered direction is the lens direction, and the difference of the two answers'
-   mean states is a supporting reading.
+   mean states is a supporting reading. Rule 3 of section 3 is not yet shown: the rehearsal's
+   reading predicted the answer in no layer third, and that outcome is void (D-404 item 1).
 3. The scale. d prime is the gap between the two options' mean projections over the spread of
    projections across episodes at that position, estimated on the fitting episodes. Option spacing
    puts the two options' means at -1 and +1.
@@ -359,3 +402,44 @@ four and eight options, and with one continuous quantity held across the gap. Wi
 options the coordinate has one direction per pair of neighbouring options, and with a continuous
 quantity it follows the quantity's own scale. The shape test runs only if the existence test finds a
 held state.
+
+## References
+
+Added under D-425. Only these references are cited. Each is marked "not read in full" except Inagaki
+2019 and Galgali 2023.
+
+1. Khona and Fiete 2022, attractor and integrator networks in the brain. doi
+   10.1038/s41583-022-00642-0. Not read in full.
+2. Inagaki, Fontolan, Romani and Svoboda 2019, discrete attractor dynamics in ALM. doi
+   10.1038/s41586-019-0919-7.
+3. Galgali, Sahani and Mante 2023, residual dynamics. doi 10.1038/s41593-022-01230-2.
+4. Zylberberg and Strowbridge 2017, mechanisms of persistent activity. doi
+   10.1146/annurev-neuro-070815-014006. Not read in full.
+5. Brody, Romo and Kepecs 2003, basic mechanisms for graded persistent activity. doi
+   10.1016/s0959-4388(03)00050-3. Not read in full.
+6. Durstewitz, Koppe and Thurm 2023, reconstructing system dynamics from neural data. doi
+   10.1038/s41583-023-00740-7. Not read in full.
+7. Vyas, Golub, Sussillo and Shenoy 2020, computation through neural population dynamics. doi
+   10.1146/annurev-neuro-092619-094115. Not read in full.
+8. Sussillo and Barak 2013, fixed points in recurrent networks. doi 10.1162/NECO_a_00409. Not read
+   in full.
+9. Peixoto and colleagues 2021, decoding and perturbing decision states in real time. doi
+   10.1038/s41586-020-03181-9. Not read in full.
+10. Safaie and colleagues 2023, preserved neural dynamics across animals. doi
+    10.1038/s41586-023-06714-0. Not read in full.
+11. Gallego and colleagues 2020, long-term stability of population dynamics. doi
+    10.1038/s41593-019-0555-4. Not read in full.
+12. Schneider, Lee and Mathis 2023, learnable latent embeddings. doi 10.1038/s41586-023-06031-6. Not
+    read in full.
+13. Kriegeskorte and Wei 2021, neural tuning and representational geometry. doi
+    10.1038/s41583-021-00502-3. Not read in full.
+14. Yu and colleagues 2009, Gaussian-process factor analysis. doi 10.1152/jn.90941.2008. Not read in
+    full.
+15. Jazayeri and Ostojic 2021, intrinsic and embedding dimensionality. doi
+    10.1016/j.conb.2021.08.002. Not read in full.
+16. Walther and colleagues 2016, reliability of dissimilarity measures. doi
+    10.1016/j.neuroimage.2015.12.012. Not read in full.
+17. Wang, Narain, Hosseini and Jazayeri 2018, temporal scaling of cortical responses. doi
+    10.1038/s41593-017-0028-6. Not read in full.
+18. Williams and colleagues 2020, time warping of neural recordings. doi
+    10.1016/j.neuron.2019.10.020. Not read in full.
