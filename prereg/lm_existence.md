@@ -298,11 +298,11 @@ is reported with each third's count at the bound and its exact interval, and wit
 separation below it that misses, which brackets it. If none reaches 80 by 16, the report says the
 bound is above 16.
 
-Beside it, and Claude's addition written here before the run, the same curve at 1, 2, 4, 8 and 16
-for the rehearsal's own reading, the direction used now on the raw states, which the rehearsal's
-prediction used. Its 1.0 row repeats the rehearsal's at the same draws. The rehearsal report's
-paragraph under D-413 item 3 speaks of the instrument the rehearsal used, so it quotes this bound,
-unless she rules otherwise.
+Beside it, the same curve at 1, 2, 4, 8 and 16 for the rehearsal's own reading, the direction used
+now on the raw states, which the rehearsal's prediction used. Its 1.0 row repeats the rehearsal's at
+the same draws. This curve was Claude's addition, written here before the run, and D-414 confirms
+it. The rehearsal report's paragraph under D-413 item 3 quotes this curve's bound. The best
+direction's bound is reported beside it, labelled as the next round's instrument (D-414).
 
 The next round (D-413 item 4), a plan. Prediction and replacement run only on fresh episodes, never
 on the rehearsal's, on the task, block and gap the audit selects, at its model, with that model's
