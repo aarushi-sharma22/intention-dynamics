@@ -3,7 +3,7 @@ behavioural measurement on fresh episodes, with no gap state read.
 
     uv run python scripts/lm/gap_sweep.py time      # seconds a pass at three gaps, and the total
     uv run python scripts/lm/gap_sweep.py run       # every gap, resumable by gap
-    uv run python scripts/lm/gap_sweep.py report    # margins, the half-way gap and the case
+    uv run python scripts/lm/gap_sweep.py report    # margins, the half-way gaps and the case
 
 The model is gemma-2-2b-it. The task is the copy task, the audit cell with Gemma's highest
 undisturbed accuracy (copy at gap 16, 0.952). Each gap has 800 episodes, 40 for each of the 20
@@ -12,7 +12,9 @@ run checks against the audit's records before any pass. The block is the audit's
 first min(8, gap) gap tokens read the cue word and its separator, and every later position, the
 answer included, is kept from them. Below a gap of 8 the window is the whole gap, so the block is
 the audit's block after the gap. At gap 0 it keeps every position after the cue's separator from
-the cue word and the separator.
+the cue word and the separator, so gap 0 is the floor control, reported on its own. The half-way
+gap is measured from the gap-1 margin, and again from the largest margin over gaps 1 to 256
+(D-432 item 1).
 """
 
 from __future__ import annotations
@@ -154,25 +156,43 @@ def _margins(correct: dict[int, np.ndarray], pairs_ix: dict[int, np.ndarray]) ->
             for g in GAPS}  # fmt: skip
 
 
-def half_way(values: dict[int, float]) -> int | None:
-    """The first gap after 0 at which the margin is at or below half its gap-0 value, None if the
-    margin never falls that far within 256 or the gap-0 margin is not above zero."""
-    ref = values[0]
+CURVE = GAPS[1:]  # from gap 1 on the window rule is the same at every gap (D-432 item 1)
+
+
+def half_way(values: dict[int, float], ref_gap: int) -> int | None:
+    """The first gap after ``ref_gap`` at which the margin is at or below half its value there,
+    None if it never falls that far within 256 or the reference margin is not above zero."""
+    ref = values[ref_gap]
     if ref <= 0:
         return None
-    return next((g for g in GAPS[1:] if values[g] <= ref / 2), None)
+    return next((g for g in CURVE if g > ref_gap and values[g] <= ref / 2), None)
+
+
+def peak(values: dict[int, float]) -> int:
+    """The gap from 1 to 256 with the largest margin, the smallest such gap on a tie."""
+    return max(CURVE, key=lambda g: (values[g], -g))
 
 
 def case(values: dict[int, float]) -> str:
-    if values[0] < FLOOR:
-        return "one: the margin at gap 0 is under 10 points, so the block costs the task"
-    below = next((g for g in GAPS[1:] if values[g] < FLOOR), None)
+    """D-431 item 2.7's three cases, read from gap 1, since gap 0 is the floor control (D-432)."""
+    if values[1] < FLOOR:
+        return "one: the margin at gap 1 is under 10 points, so the block costs the task"
+    below = next((g for g in CURVE if values[g] < FLOOR), None)
     if below is not None and below <= 4:
         return (
             f"two: the margin falls below 10 points by gap {below}, so nothing is held past a "
             "few tokens"
         )
     return "three: the margin falls more slowly, and the half-way gap is Gemma's decay length"
+
+
+def _interval(found: list[int]) -> list[int] | None:
+    if not found:
+        return None
+    return [
+        int(np.percentile(found, 2.5, method="lower")),
+        int(np.percentile(found, 97.5, method="higher")),
+    ]
 
 
 def report() -> int:
@@ -184,30 +204,42 @@ def report() -> int:
     margins = _margins(correct, pairs_ix)
     point = {g: margins[g]["value"] for g in GAPS}
     rng = np.random.default_rng(BOOT_SEED)
-    boots = []
+    from_one, from_peak = [], []
     for _ in range(BOOT):
         vals = {g: float(correct[g][rng.integers(0, len(correct[g]), len(correct[g]))].mean() - 0.5)
                 for g in GAPS}  # fmt: skip
-        boots.append(half_way(vals))
-    found = [b for b in boots if b is not None]
-    interval = ([int(np.percentile(found, 2.5, method="lower")),
-                 int(np.percentile(found, 97.5, method="higher"))] if found else None)  # fmt: skip
+        from_one.append(half_way(vals, 1))
+        from_peak.append(half_way(vals, peak(vals)))
+    one = [b for b in from_one if b is not None]
+    top = [b for b in from_peak if b is not None]
+    hw1, top_gap = half_way(point, 1), peak(point)
+    hwp = half_way(point, top_gap)
     rec_out = {
-        "decision": "D-431 item 2", "model": MODEL, "task": TASK, "gaps": list(GAPS),
-        "windows": {g: window(g) for g in GAPS}, "episodes_a_gap": len(correct[GAPS[0]]),
-        "seed": SEED, "margins": margins, "half_way_gap": half_way(point),
-        "half_way_bootstrap": {"draws": BOOT, "seed": BOOT_SEED, "interval": interval,
-                               "draws_without_a_half_way_gap": BOOT - len(found)},
+        "decision": "D-431 item 2, D-432 item 1", "model": MODEL, "task": TASK,
+        "gaps": list(GAPS), "windows": {g: window(g) for g in GAPS},
+        "episodes_a_gap": len(correct[GAPS[0]]), "seed": SEED, "margins": margins,
+        "floor_control_gap_0": {
+            "margin": margins[0],
+            "note": "no position after the cue's separator can read the cue word or the "
+                    "separator, so this is the floor control, reported on its own",
+        },
+        "half_way_from_gap_1": {
+            "gap": hw1, "interval": _interval(one), "draws_without": BOOT - len(one)},
+        "largest_margin_gap": top_gap,
+        "largest_margin_at_gap_1": top_gap == 1,
+        "half_way_from_largest": {
+            "gap": hwp, "interval": _interval(top), "draws_without": BOOT - len(top)},
+        "the_two_agree": hw1 == hwp,
+        "bootstrap": {"draws": BOOT, "seed": BOOT_SEED, "over": "episodes, within each gap"},
         "case": case(point),
-        "note": "at gap 0 no position after the cue's separator can read the cue word or the "
-                "separator, so the gap-0 margin is at chance by construction",
     }  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "sweep.json").write_text(json.dumps(rec_out, indent=1) + "\n", encoding="utf-8")
     for g in GAPS:
         lo, hi = margins[g]["t_interval"]
         print(f"gap {g:>3} window {window(g)} margin {point[g]:.3f} ({lo:.3f} to {hi:.3f})")
-    print("half-way gap", rec_out["half_way_gap"], "bootstrap", interval, "case", rec_out["case"])
+    print("half-way from gap 1", hw1, _interval(one), "from the largest margin at gap", top_gap,
+          hwp, _interval(top), "agree", hw1 == hwp, "case", rec_out["case"])  # fmt: skip
     return 0
 
 
