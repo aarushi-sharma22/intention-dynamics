@@ -373,6 +373,94 @@ the drive split by whether the episode gave its cell's majority answer in the fi
 Before the replacement, a pass with no edit on the first 20 measuring episodes of each form must
 give phase 0's answer to within 0.001, or the run stops.
 
+## A second registered direction, the Jacobian lens (D-416)
+
+Written on 14 December, before any lens vector is computed and before any model runs. Nothing in
+this section runs until she rules. It adds a direction beside the one above and changes no step
+already written.
+
+The lens. The Jacobian lens (Gurnee and colleagues, 2026, arXiv 2607.15495) reads a state `h` at the
+output of block `l` as `unembed(J_l h)`. `J_l` is the Jacobian of the last block's output with
+respect to block `l`'s output, summed over the later positions and averaged over source positions
+and prompts of ordinary text, and `unembed` is the model's final norm followed by its output head.
+Its public code is `github.com/anthropics/jacobian-lens`, Apache-2.0, read at commit 581d3986. The
+lens reads each block's output, the point at which the states here are saved.
+
+The vectors. For a word `w`, its vector at layer `l` is `v_l(w) = J_l^T (g * u_w)`, where `u_w` is
+the word's row of the output head and `g` the final norm's weight, in Gemma one plus the stored
+weight, as Gemma's norm applies it. A state's lens logit for `w` is `v_l(w) . h` divided by the root
+mean square of `J_l h`, a positive number shared by every word, so the difference of two words' lens
+logits has the sign of `(v_l(a)-v_l(b)) . h`, and Gemma's cap on its logits keeps that sign. The
+readout scores each word as the log-sum-exp of its single-token spellings at the reply's start,
+lower-case and capitalised (D-295), and a word's vector is the mean of its spellings' vectors, the
+slope of that score where the spellings are equally likely. This choice is Claude's, written here
+before any run. At the last layer `J` is the identity, and the direction there is the positive
+control's, the difference of the two words' rows of the output head, weighted by the final norm's
+weight.
+
+Gemma's vectors. They come from the published lens for google/gemma-2-2b-it in the Hugging Face
+repository neuronpedia/jacobian-lens, fitted by Neuronpedia with the public code on 337 prompts of
+wikitext-103, 128 tokens each, stopping when its maps stopped changing. The model's weights have not
+changed since 27 August 2024, and their revision is the one pinned here, beginning 299a8560. The
+file is 265 MB, under the Gemma terms of use, and is read and not changed.
+
+Qwen's vectors. No lens is published for Qwen2.5-3B-Instruct. Its vectors are computed here with the
+public code's estimator, on the same text and settings as Gemma's lens, the training split of
+wikitext-103, 128 tokens a prompt, in bfloat16. Since only the declared words' vectors are needed,
+each prompt takes one forward pass and one backward pass for each word, the word's `g * u_w` placed
+at every later position of the last block's output, which gives `v_l(w)` at every layer at once. The
+held-out words are never used. The prompts stop by the published fit's rule applied to the vectors:
+at least 100 and at most 1,000, stopping when their mean relative change over the last 10 prompts
+falls below 0.002.
+
+The check of the route. Before Qwen's vectors are used, the same route runs on Gemma, and its
+vectors are compared with those from the published lens by their cosine, for each word and layer.
+Qwen's vectors are used only if the median cosine is at least 0.9 in every third of Gemma's layers.
+This check is Claude's addition, written here before any run.
+
+This direction is fitted on no episode of ours. It comes from the model's weights, public text and
+the two words alone. The fitting episodes set only its centre, its scale and, through the scale's
+sign, which end of the line counts as which answer, as they do for the direction used now. The
+report gives, for each layer, whether the fitting episodes' answer means fall the way the lens
+points.
+
+Number 1, prediction. In each layer, each episode's state at the gap's last position is projected on
+its own pair's direction, `v_l(a)-v_l(b)` set to unit length with `a` the pair's first word, in the
+raw states, since the lens reads the raw stream. The projections are centred and scaled as now, each
+on its pair and order cell's midpoint between the two answers' means in the fitting episodes, and
+scaled so those means, averaged over cells, sit at -1 and +1. A third's reading is the mean of its
+layers' scaled projections. Prediction, its nulls, its calibrations and the readings beside it are
+read as above, and on each shuffled draw only the centre and the scale are taken again, since
+nothing else is fitted.
+
+Number 2, replacement. Replacement along the axis runs as above with each layer's axis the episode's
+own pair's unit lens direction. The component along it is set at every gap position to the mean that
+the fitting episodes of the same pair and order which gave the other answer hold there. The four
+passes, the drive rule, the drive share, the rounding rule, the supporting reading at every layer
+and the controls are as written, the away pass along the same direction and the random pass along a
+random unit direction drawn for the episode.
+
+The planted check and the bound apply to this direction as to any (D-416 item 2): the same 100
+plants a third at the same draws, each along a random unit direction of the raw states, at
+separations of 1, 2, 4, 8 and 16, read on the cached cued states with no model pass, and the bound
+is the smallest separation found in at least 80 of 100 in every third. Since this direction is not
+fitted, a plant along a random direction reaches it only through their overlap, about 0.02 of the
+plant's size in 2,048 or 2,304 dimensions, so this curve measures how much of a state carried
+elsewhere the lens line sees, and it may not reach 80 by 16. Beside it, deciding nothing until she
+rules, the same check runs with each plant along the lens direction itself, the episode's pair's
+unit direction in each layer of the third, a separation of 1.0 meaning the two planted answers'
+means differ along it by the standard deviation over all 800 episodes of the raw states' projection
+on it. It measures how large a state carried on the lens line must be to be found. This second curve
+is Claude's addition, written here before any run.
+
+When it runs. Computing Qwen's vectors is a model run and waits for her ruling, as everything in
+this section does. The planted check reads the cached cued states with planted answers only.
+Prediction and replacement through this direction run only in the next round, on fresh episodes,
+under D-413 item 4, and that round is written in full and ruled on before it runs. Two registered
+directions give two chances at a prediction. Claude's reading, to be ruled on with that round, is
+that the two directions' thirds form one family, the null's largest value taken over all six
+readings in prediction, and the 95% shared over every third replaced in either direction.
+
 ## Controls
 
 Positive control. A planted direction is injected into the gap state and the answer must follow. The
