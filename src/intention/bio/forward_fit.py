@@ -91,6 +91,12 @@ def curves(k: float, s: float, v0: Array, bins: int, bin_s: float) -> tuple[Arra
     return var, unit
 
 
+def higher(grid: Array, more: int) -> Array:
+    """An even grid with ``more`` steps added above its top."""
+    step = grid[1] - grid[0]
+    return np.concatenate([grid, grid[-1] + step * np.arange(1, more + 1)])
+
+
 @dataclass(frozen=True)
 class Table:
     """The measured curve for every k and s on a grid and every measured V0 on another. ``k`` and
@@ -103,9 +109,10 @@ class Table:
     grid: Array  # k x s x v x bins
 
     @classmethod
-    def build(cls, bins: int, fine: int = 1) -> Table:
+    def build(cls, bins: int, fine: int = 1, more: int = 0) -> Table:
+        """``more`` adds that many steps of s above the usual top, for twins with more noise."""
         root_k = np.linspace(0.0, 4.0, 32 * fine + 1)
-        log_s = np.linspace(np.log(0.15), np.log(5.0), 30 * fine + 1)
+        log_s = higher(np.linspace(np.log(0.15), np.log(5.0), 30 * fine + 1), more)
         state = np.concatenate([np.linspace(0.01, 1.0, 18), np.linspace(1.15, 4.0, 16)])
         v = np.linspace(0.01, 1.2, 60)
         grid = np.empty((root_k.size, log_s.size, v.size, bins))

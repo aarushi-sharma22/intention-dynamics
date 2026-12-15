@@ -1,7 +1,9 @@
 # The line a fitted pull must clear, run on 15 December 2026
 
-Run to answer Aarushi's question of 15 December, before any ruling on it. Twins only, and no
-recording was read. The code is `scripts/bio/forward_lines.py` and `scripts/bio/inagaki_k_d222.py`.
+Run to answer Aarushi's question of 15 December, and carried on under her ruling D-441, which made
+the line the rule. Twins only, and no recording was read. The code is
+`scripts/bio/forward_lines.py` and `scripts/bio/inagaki_k_d222.py`. The first sections are the first
+run, at the s the bars planted. The section on three noise levels is D-441 item 2.
 
 ## The sizes
 
@@ -60,7 +62,65 @@ factor of 1.5. A star marks 1,000 twins, the rest are 100.
    be far from the planted one. On DANDI 000363 its median is 1.37 against a planted 0.89.
    So a line cannot be checked against a fitted s when k is near zero.
 
+## The line at three noise levels, D-441 item 2
+
+The line per second, with the same 1,000 seeds at each level.
+
+| dataset | s of the bars | line at half that s | line at that s | line at twice that s |
+|---|---|---|---|---|
+| Inagaki 2019 | 1.66 | 0.515 (0.463 to 0.556) | 1.467 (1.250 to 1.629) | 0.009 (0.009 to 0.011) |
+| DANDI 000363 | 0.893 | 0.141 (0.123 to 0.150) | 0.250 (0.238 to 0.250) | 0.069 (0.056 to 0.766) |
+| Chen 2021 | 0.893 | 0.363 (0.350 to 0.363) | 1.042 (0.980 to 1.063) | 0.003 (0.003 to 0.003) |
+| Mussells Pires 2024, compass cells | 0.469 | 0.050 (0.050 to 0.055) | 0.025 (0.021 to 0.028) | 0.061 (0.055 to 0.067) |
+| Mussells Pires 2024, goal cells | 0.201 | 0.129 (0.113 to 0.137) | 0.092 (0.085 to 0.099) | 0.055 (0.050 to 0.061) |
+| Kim 2017, bump shifting | 0.297 | 0.084 (0.077 to 0.092) | 0.063 (0.063 to 0.069) | 0.050 (0.044 to 0.056) |
+
+The mouse's s is in option spacing per root second and the fly's in radians per root second.
+
+### The rule of the nearest s does not hold its 5%
+
+The rule was run on the flat twins themselves. Each twin took the line at the planted s nearest its
+own fitted s. Two more noise levels, 0.71 and 1.41 times the bars' s, were added as a check, and
+three more on DANDI 000363. The table gives the worst false alarm over the noise levels run.
+
+| dataset | nearest s, worst false alarm | highest of the three lines, worst false alarm |
+|---|---|---|
+| Inagaki 2019 | 12.9%, at 1.41 times | 4.8% |
+| DANDI 000363 | 32.3%, at 1 times | 19.5%, at 1.41 times |
+| Chen 2021 | 13.4%, at 1.41 times | 4.2% |
+| Mussells Pires 2024, compass cells | 19.3%, at 0.71 times | 4.2% |
+| Mussells Pires 2024, goal cells | 9.3%, at 1.41 times | 4.4% |
+| Kim 2017, bump shifting | 9.1%, at 0.71 times | 4.4% |
+
+1. The line does not rise or fall steadily with s. In the three mouse datasets it climbs and then
+   drops to almost nothing, so a fitted s a little too high can pick a line far too low.
+2. With no pull planted the fitted s is often too high. On DANDI 000363 its median is 1.53 times the
+   planted one, so twins at the bars' s often take the line of twice it, 0.069 in place of 0.250.
+3. The highest of the three lines holds 5% in five of six datasets. On DANDI 000363 the line peaks
+   between the levels the ruling names: 0.303 at 1.19 times, 0.474 at 1.41, 0.766 (0.682 to 0.810)
+   at 1.68 and 0.069 at 2.
+
+Claude's proposal, which waits for Aarushi's ruling: each dataset takes the highest line found over
+0.5 to 2 times the bars' s, 0.766 on DANDI 000363 and the highest of the three elsewhere. The
+percent of planted twins that clear that line and give k and s within a factor of 1.5 would then be
+as follows, all at the bars' s.
+
+| dataset | highest line, per s | as k times T | pull 0.5 | pull 1 | pull 2 | pull 4 |
+|---|---|---|---|---|---|---|
+| Inagaki 2019 | 1.467 | 2.93 | 0 | 0 | 0 | 36 |
+| DANDI 000363 | 0.766 | 0.92 | 0 | 66 | 100 | 100 |
+| Chen 2021 | 1.042 | 1.77 | 0 | 0 | 83 | 100 |
+| Mussells Pires 2024, compass cells | 0.061 | 0.30 | 59 | 83.8 | 99 | 99 |
+| Mussells Pires 2024, goal cells | 0.129 | 0.64 | 12 | 77.2 | 87.4 | 71 |
+| Kim 2017, bump shifting | 0.084 | 0.30 | 69 | 93 | 99 | 97 |
+
+The cost is on DANDI 000363, which would need a pull of 2 and not 0.5. No other dataset loses a pull
+at which its recovery bar passed.
+
 ## Inagaki 2019 after the light, from D-222's record
+
+D-441 item 3 rules that this light is a removal and not a push, and that Inagaki 2019 has no k from
+any source. The numbers below stay as the record of what was asked and are not used as a k.
 
 The light is a partial silencing of both sides and not a push. Full power ends 0.6 s into the
 delay and the light is off at 1.0 s. The deficit is the share of the undisturbed separation
@@ -89,4 +149,6 @@ between the two instructed sides that is missing.
 
 The flat twins are in the `flat_<dataset>.json` files beside this report, the scores in `lines.json`
 and the Inagaki numbers in `inagaki_k_d222.json`. The flat twins took 14.5 minutes on battery,
-69% to 64%, under the 30% guard.
+69% to 64%, under the 30% guard. The other noise levels were fitted without intervals. They took 8.5
+minutes for the two in the ruling, 8.7 for the two between and 1.2 for the three on DANDI 000363,
+61% to 56%.

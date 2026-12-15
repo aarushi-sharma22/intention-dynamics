@@ -37,6 +37,30 @@ A star marks 1,000 twins.
    with a true rate of 5% would give as many or more in 38% and 23% of runs of 100, so 100 twins do
    not settle these two. The 29 and the 15 are not chance.
 
+## The line, which replaced the false-alarm bar (D-441)
+
+D-441 replaced the false-alarm bar after the results above had been read. The line is the 95th
+percentile of fitted k over 1,000 twins with no pull, and the recovery bar stays beside it. The
+lines, and a fault found in the rule that picks between them, are in `lines_report.md`. The old bar
+on 1,000 twins gives 21.3% on Inagaki 2019, 8.9% on DANDI 000363, 4.6% on Chen 2021, 3.7% on the
+compass cells, 18.3% on the goal cells and 5.9% on Kim 2017, so Chen 2021 would have passed it.
+
+Goal cells of Mussells Pires 2024. The line is 0.092 per s, which is 0.46 over the wait. At the
+pulls 0.5, 1, 2 and 4 the line is cleared in 60, 98.1, 100 and 100% of twins, and k and s are both
+within the factor in 54, 77.2, 87.4 and 71%. The recovery bar passes at a pull of 2 alone.
+
+Inagaki 2019 has no k from any source, and Daie 2021 is dropped as a source of k (D-441 items 3
+and 4).
+
+## Correction: Daie 2021's return time
+
+The forward model spec, the common frame and the pitch page gave 0.06 s (-0.48 to 0.59) as Daie
+2021's return time after a push. The error was Claude's. In D-265's report that number is the time
+from the delay's start at which undisturbed trials reach half the gap between the two sides. The
+same report says that the return could not be read, since every pushed landing already sat within
+one read sigma of a resting mean at its first clean frame. No bar, twin or fit used the number. It
+was corrected on 15 December in the spec and the common frame at 6d7f04a and on the page at e211d0c.
+
 ## Time
 
 The mouse took 6.0 minutes and the fly 11.0, 17 minutes together, against an estimate of 20 to 30.

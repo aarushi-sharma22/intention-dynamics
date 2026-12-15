@@ -116,12 +116,14 @@ def paths(
 START_SHARES = (0.4, 1.0, 1.6, 2.2)  # the radius's start variance, as shares of the data's
 
 
-def table(v0: tuple[float, float], dt: float, frames: int, trials: int = 4000) -> ff.Table:
+def table(
+    v0: tuple[float, float], dt: float, frames: int, trials: int = 4000, more: int = 0
+) -> ff.Table:
     """The two curves over k, s and the radius's start, for one dataset's starts and frames. The
-    angle's curve is kept as its growth from the first frame."""
+    angle's curve is kept as its growth from the first frame. ``more`` adds steps of s on top."""
     span = frames * dt
     root_k = np.linspace(0.0, 4.0, 17)
-    log_s = np.linspace(np.log(0.08), np.log(2.5), 18)
+    log_s = ff.higher(np.linspace(np.log(0.08), np.log(2.5), 18), more)
     starts = np.array(START_SHARES) * v0[1]
     grid = np.empty((root_k.size, log_s.size, starts.size, 2 * frames))
     for i, rk in enumerate(root_k):
