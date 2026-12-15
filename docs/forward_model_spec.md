@@ -32,7 +32,10 @@ The task sets the form, and no fit chooses it.
 | eight points | angle a and radius u, resting radius 1 | -(k/8) sin(8a) along a, -k(u-1) across | eight angles 45 degrees apart, each with slope -k | Panichello 2024 |
 | four points | angle a and radius u, resting radius 1 | -(k/4) sin(4a) along a, -k(u-1) across | four angles 90 degrees apart, each with slope -k | Soldado-Magraner 2025 |
 
-Angles are in radians in the drift. The same s acts along and across the ring.
+Angles are in radians in the drift. The same s acts along and across the ring. In code the ring and
+the point forms are simulated in the plane, with noise of size s in every direction. At radius 1
+this is the table's form. Near the centre the angle moves faster for the same noise, which the table
+does not say.
 
 ### The five parameters
 
@@ -115,8 +118,13 @@ coordinate. Nothing is fitted on a pushed or silenced trial, and nothing on a he
 3. Close to a stable point the curve has a formula, V(t) = s^2/2k + (V0-s^2/2k) exp(-2kt), with V0
    the variance at the start of the wait. Its early slope gives s and its flattening gives k.
 4. On the ring there is no pull along the angle, so the angle's spread gives s alone. k comes from
-   the spread of the bump's amplitude across the ring.
-5. Intervals are 95% bootstrap intervals over animals, 1,000 resamples.
+   the spread of the bump's amplitude across the ring. Both curves are simulated from the model and
+   not taken from the formula of item 3, since the formula returned a planted k of 0.5 as about 0.66
+   on twins.
+5. The recording's unit is set by its own correct trials, whose mean at the end of the wait is 1.
+   The model's trials end a little inside 1, so its variance curve is divided by the square of its
+   own correct trials' mean at the end before the two are compared.
+6. Intervals are 95% bootstrap intervals over animals, 1,000 resamples.
 
 ### What D-197 and D-198 measured
 
@@ -280,7 +288,7 @@ and no prediction that needs k is given for it.
 | step | estimate | basis |
 |---|---|---|
 | building the model, the fit, the predictions and their tests | about 1.5 hours, at most 3 | Claude's own working time, most of it running tests. A first version of the two-option likelihood already exists from D-421 and has never run |
-| the bars, the seven datasets in hand that have a coordinate | about 2.5 hours on three workers, from 1 to 5 | 5 settings of 100 twins over 514 sessions is 257,000 session twins. D-415's run did 207,000 single-session twins in 1 h 56 min |
+| the bars, three mouse sets and the fly's recordings | about 20 to 30 minutes on three workers | a timing pass on a few twins, at 0.33 to 0.66 s a twin. The first version of this table said about 2.5 hours |
 | the fits and predictions on read data | under 30 minutes | one fit a dataset, with 1,000 resamples |
 
 The bars run on mains, after a timing pass on a few twins. If the pass points past four hours, that
