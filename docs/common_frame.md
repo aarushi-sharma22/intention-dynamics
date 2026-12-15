@@ -84,9 +84,10 @@ Status: held and partly locked.
    from the delay start or 1.0 s later, at 0.1, 0.2 or 0.3 mW by label. The drive protocol counts it
    as a lower bound, since activity is not fully removed at these powers. Push: none.
 
-Rows of the question table it can reach (D-425): 1, from trial-to-trial fluctuations only since it
-has no push, if the twins pass at its size. 2, since its two options are the two licks. 3, since the
-lick is the read-out and rule 3 is met. 4, as a lower bound, since its removal is partial.
+Rows of the question table it can reach (D-425): not 1, since its fluctuations fail the recovery bar
+at its size and its light is a removal and not a push (D-441). 2, since its two options are the two
+licks. 3, since the lick is the read-out and rule 3 is met. 4, as a lower bound, since its removal
+is partial.
 
 Reading and units:
 
@@ -272,8 +273,8 @@ Status: held and partly locked.
 5. Interventions. Push: two-photon stimulation of groups of about 8 neurons, 320 ms, at fixed times
    after the delay start. Removal: none.
 
-Rows of the question table it can reach (D-425): 1, with a push, the group stimulation, if the twins
-pass at its size. 2 and 3 wait on rule 3. Not 4, since it has no removal.
+Rows of the question table it can reach (D-425): not 1, since the return after its push could not be
+read (D-441). 2 and 3 wait on rule 3. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -557,13 +558,13 @@ Clock: cue onset. Time warping: cannot be filled without the delay length.
 
 | dataset | rule 3 | row 1, a stable set | row 2, the set is the goal | row 3, the end sets the action | row 4, the set drives behaviour |
 |---|---|---|---|---|---|
-| Inagaki 2019 | met (D-390) | if the twins pass, fluctuations only | yes | yes | yes, as a lower bound |
+| Inagaki 2019 | met (D-390) | no, k cannot be read (D-441) | yes | yes | yes, as a lower bound |
 | Chen 2021 | met (D-390) | if the twins pass, fluctuations only | yes | yes | yes |
 | DANDI 000363 | met on the fit half (D-390) | if the twins pass, fluctuations only | yes | yes | yes, late light |
 | Li 2016 | not yet shown | no, coordinate not readable | no | no | waits for the word score |
 | Finkelstein 2021 | not yet shown | if the twins pass, with a push | waits on rule 3 | waits on rule 3 | no, no removal |
 | Guo 2017 | not yet shown | no, coordinate not read | no | no | locked |
-| Daie 2021 | not yet shown | if the twins pass, with a push | waits on rule 3 | waits on rule 3 | no, no removal |
+| Daie 2021 | not yet shown | no, the return cannot be read (D-441) | waits on rule 3 | waits on rule 3 | no, no removal |
 | Kim 2017 | not yet shown | if the twins pass, with a push | no, no goal | no, read-out locked | no, no removal |
 | Kim 2019 | not yet shown | if the twins pass, with a push | no, no goal | no, no read-out | no, no removal |
 | Mussells Pires 2024 | not yet shown | if the twins pass, with two pushes | waits on rule 3 | waits on rule 3 | no, no removal |

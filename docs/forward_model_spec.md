@@ -266,8 +266,18 @@ its own r per session and its own T, fitted as in section 3.
 
 1. Recovery. At least 80 of 100 twins give both k and s within a factor of 1.5 of the planted
    values. D-437 approved the factor.
-2. False alarm. With k planted at zero, the interval for k lies wholly above zero in at most 5 of
-   100. Without it, a fit could report a return where there is none.
+2. The line. D-441 replaced the first version's false-alarm bar, after that bar's results had been
+   read. With k planted at zero, 1,000 twins are drawn at the dataset's pooled read-half size, and
+   the 95th percentile of their fitted k is the line a real k has to clear. It is tabulated at 0.5,
+   1 and 2 times the s the bars planted. The line applied is the one at the planted s nearest the s
+   fitted on the read half, as a ratio. A fitted s outside that range means that the line is
+   computed again at the fitted s before k is read.
+
+The first version asked that the interval for k lie wholly above zero in at most 5 of 100 twins with
+k at zero. Four of six datasets failed it, with 100 twins each.
+
+A dataset's k is read only where the fitted k clears its line and the recovery bar passes at that
+pull.
 
 Why 1.5. D-415 used a factor of 2 for a slope. The rate at which trials cross the ridge depends on
 exp(-k/4s^2), so errors in k and s multiply there. With both off by 2 in opposite directions the
@@ -275,7 +285,7 @@ exponent changes 8 times. With both off by 1.5 it changes 3.4 times, still large
 prediction is reported over the fitted intervals of k and s and not at their point values.
 
 The bars run before any fit on read data. They are read for each dataset at kT of 0.5, 1, 2 and 4
-and at k of zero, with s at the noise already on record for the dataset, such as 0.893 per root
+for recovery, with s at the noise already on record for the dataset, such as 0.893 per root
 second in Chen 2021 and 1.66 in Inagaki 2019 (D-134), or for its nearest relative where there is
 none. If the fitted s later falls outside a factor of 1.5 of the planted one, the bars run again at
 the fitted value before the fit is reported. A share between 72 and 88 of 100 is extended to 1,000
@@ -301,13 +311,31 @@ Settled by D-437:
 1. The fifth parameter q, its source and its rules, as written in section 1.
 2. The fit of the whole spread curve. If k cannot be told from zero in Chen 2021 on the read half,
    that is reported as a finding.
-3. The factor of 1.5, the build time, and the bars on mains.
+3. The factor of 1.5, the build time, and the bars on mains. D-439 let the bars run on battery.
 4. Four points for Soldado-Magraner 2025.
 5. The language model's rows, blank until the 9B job.
 
 Taken as proposed in the first version, which D-437 does not change: the spread V0 in the wait's
 first bin is a measured input and not a parameter, r does not touch the report, one s acts along and
-across the ring, and the false-alarm bar stands at 5 of 100.
+across the ring.
+
+Settled by D-441:
+
+1. The twin-calibrated line in place of the false-alarm bar, as written in section 6.
+2. Inagaki 2019 has no k from any source. Its fluctuations fail the recovery bar at every pull, and
+   its light is a removal and not a push, so D-222's recovery time is not a push return. No
+   prediction that needs k is given for it.
+3. Daie 2021 is dropped as a source of k, since its return after a push could not be read.
+
+Open under D-441:
+
+1. The recovery bar at the fitted pull is read as 100 twins planted at the fitted k and s, extended
+   as in section 6. The tested pulls do not stand for the ones between them, since the goal cells
+   pass at a pull of 2 and fail at 1 and 4. This reading is Claude's.
+2. The choice of the line by the nearest s does not hold its 5% on twins. The fitted s runs too high
+   when nothing pulls, and the line can fall steeply as s grows. The false alarm reached 32% on DANDI
+   000363 and 9 to 19% on the others. Claude proposes the highest line found over 0.5 to 2 times the
+   bars' s. No k is read on a recording until this is ruled on.
 
 Readings of q that are Claude's and open to change:
 
