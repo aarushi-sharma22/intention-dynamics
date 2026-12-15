@@ -195,8 +195,9 @@ Rewritten under D-436. The paper has three layers.
 1. The law. It is species-free, a hypothesis about what a stable set does for a held goal (section
    5). It names no species, no shape and no number.
 2. The forward model. One model turns the law into predicted numbers for a given task form: two
-   options, a ring, or eight points. The task sets the form, and no fit chooses it. The model is
-   specified in `docs/forward_model_spec.md`, a proposal that nothing has been built from yet.
+   options, a ring, or a set of points. The task sets the form, and no fit chooses it. The model is
+   specified in `docs/forward_model_spec.md`, approved to build under D-437. One of its parameters,
+   the outside share, says how much of the goal is held outside the silenced node.
 3. The data. Each dataset fills the common frame (section 3). The model's parameters are fitted on
    the dataset's read half, and the model's predictions are scored on its held-out half.
 

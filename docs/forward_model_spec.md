@@ -1,8 +1,9 @@
-# The forward model, a specification for approval
+# The forward model, a specification
 
-Written on 15 December 2026 under ruling D-436 item 2, for a reader who cannot open the project's
-repository. It is a proposal for Aarushi's approval. Nothing in it is coded, nothing has run, and no
-data file was opened to write it. Decisions are cited by their number in the project's decision
+Written on 15 December 2026 under ruling D-436 item 2, and revised the same day under D-437, which
+approved the build and ruled in a fifth parameter. It is for a reader who cannot open the project's
+repository. No data file was opened to write it. Section 8 says which choices D-437 settled and
+which readings of it are Claude's. Decisions are cited by their number in the project's decision
 ledger, and the datasets are those of the census and the common frame of 14 December 2026.
 
 The model is layer 2 of the paper's structure (the direction document, section 2). The law says what
@@ -29,10 +30,11 @@ The task sets the form, and no fit chooses it.
 | two options | x on a line | f(x) = (k/2)(x-x^3) | -1 and +1, each with slope -k, and a ridge at 0 | the mouse sets and the language models |
 | ring | angle a and radius u, resting radius 1 | none along a, -k(u-1) across | every angle at radius 1 | the fly sets |
 | eight points | angle a and radius u, resting radius 1 | -(k/8) sin(8a) along a, -k(u-1) across | eight angles 45 degrees apart, each with slope -k | Panichello 2024 |
+| four points | angle a and radius u, resting radius 1 | -(k/4) sin(4a) along a, -k(u-1) across | four angles 90 degrees apart, each with slope -k | Soldado-Magraner 2025 |
 
 Angles are in radians in the drift. The same s acts along and across the ring.
 
-### The four parameters
+### The five parameters
 
 | parameter | meaning | unit as fitted | unit as reported |
 |---|---|---|---|
@@ -40,11 +42,22 @@ Angles are in radians in the drift. The same s acts along and across the ring.
 | s | state noise | option spacing per root second | noise units per root second |
 | r | read-out noise in one bin | option spacing | noise units |
 | T | length of the wait | seconds, or tokens | the same |
+| q | outside share, the part of the goal held outside the silenced node that restores the state when the light ends | a share from 0 to 1 | the same |
 
 T is taken from the task and is never fitted. A value in option spacing becomes noise units when it
 is divided by the spread along the coordinate at the end of the wait, the unit of the direction
-document's section 4. That spread is measured, so the change of unit adds no parameter. If a fifth
-parameter is ever needed it is reported as a finding and not added silently (D-436).
+document's section 4. That spread is measured, so the change of unit adds no parameter.
+
+The first version of this document had four parameters and found that a full removal then gives a
+drive share of 1, which no both-sides cell reaches. D-437 takes that as a finding about where the
+goal is held, and rules in q. Three rules hold for it.
+
+1. q is never fitted to the drive share, or to any behaviour.
+2. Its estimate comes from the circuit: how much of the goal can still be read in the thalamus, the
+   cerebellar nuclei and the other areas of 000363 while the anterior lateral motor cortex (ALM) is
+   silenced.
+3. Until that estimate exists, every drive-share prediction is reported as a curve over q from 0 to
+   1, and the both-sides hits are not called misses.
 
 ### Interventions
 
@@ -54,11 +67,19 @@ Both are the same operations in every form.
    the design where the design fixes it, such as the angle to a lit site. Otherwise it is the
    displacement read in the recording at the push's end, on the read half. It never comes from
    behaviour.
-2. A removal holds the state at the centre from the light's start to its end and then releases it.
-   In the second version, pure noise, the state starts at the centre and moves by noise alone while
-   the light is on. On the ring and the eight points the centre is radius 0, and the state leaves it
-   at a random angle. Where the light runs to the end of the wait, the report is a fair draw among
-   the options.
+2. A removal takes away the silenced node's part of the state at the light's start and leaves the
+   outside share. In the first version, centre, the state sits at q times its value before the light
+   until the light ends, and is then released. In the second, pure noise, it starts from the same
+   place and moves by noise alone while the light is on. With q at 0 both are the ruling's removal.
+   On the ring and the point forms the same holds for the radius, with the angle kept. Where the
+   radius is 0 the state leaves the centre at a random angle.
+3. Where the light runs to the end of the wait, the report is read from the state at that moment.
+   The centre version then gives no loss for any q above 0, however small, which says more about the
+   version than about the animal. The pure-noise version is therefore the main one and the centre
+   version is given beside it.
+4. A removal of one side takes half of what both sides take. The silenced node's part is 1-q, each
+   side holds half of it, and light on one side leaves q+(1-q)/2. No new number enters, so the
+   one-sided cells are predicted by the same q as the both-sides cells.
 
 ## 2. What the model gives
 
@@ -68,7 +89,7 @@ shorter. Where a formula exists it is given, and the simulation is checked again
 | output | recipe |
 |---|---|
 | own-choice share | On undisturbed trials whose report differs from the instruction, the mean of x over the last 0.4 s of the wait, rescaled so the correct trials' mean is 0 at the instructed option and 1 at the reported one. This is the measured share's own definition (D-390). |
-| drive share | (P0-P1)/(P0-1/n), with P0 the correct share undisturbed, P1 the correct share under removal and n the number of options. |
+| drive share | (P0-P1)/(P0-1/n), with P0 the correct share undisturbed, P1 the correct share under removal and n the number of options. Given as a curve over q, for both sides and for one side. |
 | return time over T | The time from the push's end until the pushed trials' mean is back half the way to the undisturbed mean, divided by T. For a small push it is ln 2/(kT), which is 0.69/(kT). A mean that is not back by the end of the wait is reported as beyond the wait. |
 | resistance to a push | 1-(P0-P(t))/(P0-1/n), with P(t) the correct share when a push of fixed size lands at time t, for ten times through the wait. It is 1 where the push costs nothing and 0 where it takes the report to chance. |
 | landing share, ring | The angle moved toward the site at the push's end, over the angle from the old place to the site. |
@@ -119,17 +140,19 @@ those numbers bear on the fit.
 Some predictions follow from the forms alone, whatever k, s and r turn out to be. They are stated
 now because the measured values are already known.
 
-1. A full removal gives a drive share of 1. The state leaves the centre with nothing to favour
-   either option, so half the released trials go each way. The three registered both-sides cells
-   that may be read gave 0.503 (0.350 to 0.656), 0.442 (0.289 to 0.594) and 0.269 (0.133 to 0.404),
-   and none of these intervals reaches 1. The model as ruled will miss all three. To fit them it
-   would need a number for the part of the goal that the light leaves standing, in ALM or elsewhere.
-   That number would be a fifth parameter. It is reported here as a finding and is not in the model.
-2. The published both-sides silencing of Li 2016 is closer to the model, at 51.4% correct with four
-   spots a side. Its drive share of 0.96 is derived on another paper's control value, and its
-   outcomes in the project's copy are locked.
-3. Silencing one side is not an operation on a single coordinate. Both hemispheres are read as one
-   state, so the one-sided cells have no prediction.
+1. With q at 0 a full removal gives a drive share of 1. The state leaves the centre with nothing to
+   favour either option, so half the released trials go each way. The three registered both-sides
+   cells that may be read gave 0.503 (0.350 to 0.656), 0.442 (0.289 to 0.594) and 0.269 (0.133 to
+   0.404), and none of these intervals reaches 1. The finding is that the goal is not held in ALM
+   alone, and q is the number that says how much is held elsewhere.
+2. The published results of Li 2016 point two ways. After light on one side the activity of the
+   silenced side recovered. After light on both sides it did not, and behaviour was at 51.4% correct
+   with four spots a side, a drive share of 0.96 derived on another paper's control value. The
+   second result asks for a q close to 0. Its outcomes in the project's copy are locked.
+3. The one-sided cells and the both-sides cells have to agree on one q. Each measured interval
+   marks a range of q on its own curve. If the ranges from one dataset do not overlap, the model is
+   wrong for that dataset, whatever q turns out to be. No estimate of q is needed to say so, and q
+   is not set by it.
 4. Nothing in the model changes through the wait. A push lands on the same k and s early or late, so
    its effect differs only through the spread built up by then and the time left to return.
 5. On the ring nothing pulls the angle back, so it returns to the old place only by wandering. In
@@ -156,15 +179,15 @@ tagged and Aarushi writes "score". Prediction cells are blank until the model ex
 
 | dataset and number | measured | standing | prediction | note |
 |---|---|---|---|---|
-| Chen 2021, standard task, drive share, both sides | 0.503 (0.350 to 0.656) | registered, hit (D-400) | | full removal |
-| Chen 2021, reversed tasks, drive share, both sides | 0.442 (0.289 to 0.594) | registered, hit (D-400) | | full removal |
-| 000363, late light, drive share, both sides | 0.269 (0.133 to 0.404) | registered, hit (D-400) | | full removal, light runs to the go cue |
+| Chen 2021, standard task, drive share, both sides | 0.503 (0.350 to 0.656) | registered, hit (D-400) | | curve over q |
+| Chen 2021, reversed tasks, drive share, both sides | 0.442 (0.289 to 0.594) | registered, hit (D-400) | | curve over q |
+| 000363, late light, drive share, both sides | 0.269 (0.133 to 0.404) | registered, hit (D-400) | | curve over q, light runs to the go cue |
 | 000363, early light, drive share, both sides | 0.045 (-0.104 to 0.194) | registered, miss, not informative (D-400) | | listed as logged, not compared until the early light's condition is known (D-401) |
 | Inagaki 2019, 0.2 mW, drive share, both sides | 0.124 (-0.158 to 0.407) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
 | Inagaki 2019, 0.3 mW, drive share, both sides | 0.117 (-0.035 to 0.269) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
-| Chen 2021, standard, drive share, left and right alone | 0.224 (0.164 to 0.284) and 0.128 (0.052 to 0.204) | registered, hits (D-400) | | no operation in the model |
-| Chen 2021, reversed, drive share, left and right alone | 0.105 (0.022 to 0.187) and 0.211 (0.117 to 0.305) | registered, hits (D-400) | | no operation in the model |
-| 000363, late light, drive share, left and right alone | 0.136 (0.033 to 0.240) and 0.154 (0.015 to 0.293) | registered, read for ordering (D-400) | | no operation in the model |
+| Chen 2021, standard, drive share, left and right alone | 0.224 (0.164 to 0.284) and 0.128 (0.052 to 0.204) | registered, hits (D-400) | | curve over the same q, one side |
+| Chen 2021, reversed, drive share, left and right alone | 0.105 (0.022 to 0.187) and 0.211 (0.117 to 0.305) | registered, hits (D-400) | | curve over the same q, one side |
+| 000363, late light, drive share, left and right alone | 0.136 (0.033 to 0.240) and 0.154 (0.015 to 0.293) | registered, read for ordering (D-400) | | curve over the same q, one side |
 | Inagaki 2019, fixed delay, own-choice share | 0.719 (0.63 to 0.80) | exploratory (D-390) | | |
 | Inagaki 2019, random delay, own-choice share | 0.669 (0.54 to 0.80) | exploratory (D-390) | | |
 | Chen 2021, standard, own-choice share | 0.625 (0.58 to 0.67) | exploratory (D-390) | | both sides read as one state |
@@ -201,9 +224,8 @@ No mouse dataset read so far gives a resistance curve. Gao 2018 could give one.
 
 Nothing is measured yet. Panichello 2024 has eight locations and no push or removal, so it can give
 the fit of k and s, and the own-choice share if its error trials are in the deposit, and no drive
-share. Soldado-Magraner 2025 has four targets 90 degrees apart and not eight, so it needs the same
-form with four points, where the drift is -(k/4) sin(4a). It has a push, so it can give a return
-time and a resistance.
+share. Soldado-Magraner 2025 has four targets 90 degrees apart and takes the four-point form. It has
+a push, so it can give a return time and a resistance.
 
 ### Two options, language model
 
@@ -218,7 +240,8 @@ is per token, s is per root token, and T is the gap.
 | return time over T | none | none | | needs a push in a model that holds a state |
 | resistance to a push | none | none | | the same |
 
-D-436 takes k and s from the gap sweep and the planted twins. Two things stand in the way.
+These rows stay blank until the 9B job (D-437 item 6). D-436 takes k and s from the gap sweep and
+the planted twins. Two things stand in the way.
 
 1. The sweep of gemma-2-2b-it found no margin at any gap, so it gives no decay length, and these
    rows stay blank until a model with a margin is found. Qwen2.5-3B-Instruct was not swept.
@@ -234,9 +257,9 @@ A twin is a dataset simulated from known k and s with a dataset's own counts of 
 its own r per session and its own T, fitted as in section 3.
 
 1. Recovery. At least 80 of 100 twins give both k and s within a factor of 1.5 of the planted
-   values. This is the bar the ruling asks for, with the factor proposed here.
-2. False alarm, an addition for approval. With k planted at zero, the interval for k lies wholly
-   above zero in at most 5 of 100. Without it, a fit could report a return where there is none.
+   values. D-437 approved the factor.
+2. False alarm. With k planted at zero, the interval for k lies wholly above zero in at most 5 of
+   100. Without it, a fit could report a return where there is none.
 
 Why 1.5. D-415 used a factor of 2 for a slope. The rate at which trials cross the ridge depends on
 exp(-k/4s^2), so errors in k and s multiply there. With both off by 2 in opposite directions the
@@ -263,21 +286,28 @@ and no prediction that needs k is given for it.
 The bars run on mains, after a timing pass on a few twins. If the pass points past four hours, that
 is reported before the run goes on.
 
-## 8. Choices for Aarushi
+## 8. Settled choices and open readings
 
-Each is written into the text above as proposed.
+Settled by D-437:
 
-1. The drive share. Claude proposes to build the model with four parameters as ruled and to report
-   the both-sides cells as misses. The misses then say that the light leaves part of the goal
-   standing, which the recordings outside ALM can be read against (D-436 item 4). The alternative is
-   to rule a fifth parameter in now, openly, before the build.
-2. The spread at the start of the wait, V0. The fit needs it. Claude proposes to measure it in the
-   wait's first bin and list it as an input beside T, not as a fitted parameter. If it counts as a
-   parameter, it is the fifth.
-3. Whether r touches the report. Claude proposes that it does not. r is the noise of the recording
-   and falls as more units are recorded, and the animal's choice does not depend on how many units
-   were recorded.
-4. One s along and across the ring. If the bump's angle and its amplitude turn out to need two, that
-   is a fifth parameter and is reported.
-5. The eight-point form used with four points for Soldado-Magraner 2025.
-6. The factor of 1.5, and the added false-alarm bar.
+1. The fifth parameter q, its source and its rules, as written in section 1.
+2. The fit of the whole spread curve. If k cannot be told from zero in Chen 2021 on the read half,
+   that is reported as a finding.
+3. The factor of 1.5, the build time, and the bars on mains.
+4. Four points for Soldado-Magraner 2025.
+5. The language model's rows, blank until the 9B job.
+
+Taken as proposed in the first version, which D-437 does not change: the spread V0 in the wait's
+first bin is a measured input and not a parameter, r does not touch the report, one s acts along and
+across the ring, and the false-alarm bar stands at 5 of 100.
+
+Readings of q that are Claude's and open to change:
+
+1. What is left is q times the state's value before the light. The goal outside the node could also
+   be a fixed input that does not depend on where the state was.
+2. One side holds half of the node's part. A larger part on one side would be a sixth number.
+3. Light that leaves some activity in the node looks the same in behaviour as a larger q. In 000363
+   7.7% of ALM's activity is left under the light. The circuit estimate should therefore also read
+   what is left in ALM itself.
+4. How the readings from several areas combine into one q is not settled. It needs a rule before
+   any area outside ALM is read (D-436 item 4).

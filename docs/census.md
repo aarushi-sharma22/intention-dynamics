@@ -4,6 +4,8 @@ Written under ruling D-423 item 2, for a reader who cannot open the project's re
 one row per dataset. Every cell comes from the project's documents or from the published papers. No
 data file was opened to write it, nothing was downloaded, and no reserved, held-out or locked file
 was read. Decisions are cited by their number in the project's decision ledger, for example D-131.
+The Gao 2018 row was added on 15 December under ruling D-437, after its recordings were downloaded,
+from the files' structure and counts and with no outcome read.
 
 How to read the table:
 
@@ -48,6 +50,7 @@ Two notes on names:
 | Mussells Pires 2024, Nature, doi 10.1038/s41586-023-07006-3, PMC10881393. Deposit Zenodo 10145317. | Fly, walking on a ball. | Fan-shaped body goal cells (FC2). Compass cells (E-PG) in the protocerebral bridge, in other flies. | Menotaxis: the fly walks in closed loop with a bar and holds a heading of its own choosing, in bouts. | No discrete options. The goal is an angle. Two light sites. | No trials. A bout of goal holding, or the time after a jump or a light. Variable: goal-cell bouts median 111 s, 37 to 813 s. Lights 60 s apart. | Two-photon calcium imaging, goal cells 15 flies and 27 recordings, compass cells 9 flies and 16 recordings, stimulation set 26 flies and 47 recordings. 90 recordings in all. | Push: CsChrimson light on the goal cells at 5 columns, 30.1 s at about 50 mW, 10 lights a recording. Visual push: bar jumps of 90 degrees either way for 1.99 s. Removal: none in the files held. | The data deposit, 423 MB extracted, all 90 recordings, and the code deposit. All 90 recordings read (D-266, D-267, D-275). | None. No fly is held as a reserve (D-317, D-393). | Phase follows the bar, r 0.88 for compass cells and 0.61 for goal cells (Extended Data Fig. 3a,b). Held headings at the two light sites differ by 166 degrees on average (Fig. 2c to g). | Goal-cell readout noise 7.0 degrees, drift 11.5 degrees per root second, landing share 0.69 against -0.03 in controls, return in 94% of 245 lights (D-266, D-267). Hold share 0.25 (0.00 to 0.53) compass cells and 0.81 (0.71 to 0.90) goal cells, drive not measurable (D-381). One stable point in 8 of 10 compass-cell fits and 8 of 8 goal-cell fits (D-399, exploratory). | held |
 | Dan 2024, Neuron, doi 10.1016/j.neuron.2024.04.036. Deposit Janelia figshare 25655817, CC BY-NC 4.0. | Fly, tethered and flying. | Ellipsoid body, compass cells (E-PG). | Visual learning: flies learn a goal heading under laser punishment, in naive, training and probe phases. | The heading is an angle. The count of punished and safe zones cannot be filled, since the full text was not available. | Cannot be filled. Phase lengths are not in the documents read. | Calcium imaging over 32 wedges, in untrained flies only. Fly counts cannot be filled. | Laser punishment in trained flies, behaviour only. Removal: Kir silencing of two cell types, behaviour only. Parameters cannot be filled. | The deposit's record only, 16 KB. The 15 data files, 11.3 GB, not downloaded (D-272). | None. | Cannot be filled. Only the abstract was available. | The goal change cannot be read here, since the imaged flies were never trained (D-272). | not downloaded |
 | CRCNS pfc-3, Meyer 2011 and Qi 2011, doi 10.6080/K0ZW1HVD. | Rhesus macaque, 4 monkeys. | Dorsal and ventral lateral prefrontal cortex. | Visual working memory, spatial and feature tasks, before and after training: a cue, a delay, then a second stimulus that matches or not. | Nine locations and eight shapes as cues. | Cannot be filled. No source that names its origin states the delay. | Single neurons, one electrode a session, 8,041 neuron files. | None. The stages before and after training are a comparison, not a push. | The summary spreadsheet only, 142 KB. The data archive, 213.5 MB, not downloaded. | None. Counted as clean in the measurement set (D-319, D-378). | Cannot be filled. Only the abstracts were served. | None beyond counts copied from the spreadsheet (D-244). | not downloaded |
+| Gao 2018, Nature 563:113, doi 10.1038/s41586-018-0633-x, PMC6212318. Deposit DANDI 000007, version 0.220126.1903, CC BY 4.0. Cerebellar nuclei recordings in Zenodo 6647629, CC BY 4.0, not downloaded. | Mouse. 13 mice in the deposit, 9 with a cerebellar nucleus activated and 4 with the nuclei inhibited. The paper gives 10 and 4. | Anterior lateral motor cortex (ALM), one side a session. Light on the cerebellar nuclei of the other side. | Pole location discrimination with a delay, then a lick. | 2, lick left or lick right. | Fixed, 1.3 s in every session. 605 trials run longer than 1.35 s. | Silicon probe, 1,923 units in 54 sessions, 6 to 67 a session. The paper gives 1,309 single units in 39 sessions and 490 in 19. | Push from outside the store: fastigial or dentate nucleus activated, 20 Hz, 0.5 s in the sample or the delay. Removal of an input: nuclei inhibited through Purkinje cells for 0.5 s or 1.3 s of the delay. No light on ALM. The power of a trial is not in the files. | 54 sessions, 15,634 trials, 3,826 lit. Raw 199 MB. | Every outcome unread. The lit trials are split, 1,889 fit and 1,937 held out (D-437 item 5). | Fastigial activation in the delay gives wrong choices even when the light ends 0.8 s before the movement, and abolishes selective activity in most ALM neurons, lasting more than 1 s past the light. Dentate activation has little effect on choice, p = 0.06, and activity recovers quickly (text, Figs. 1g and 4e to 4g). Percent correct appears in plots only. | None. | held, outcomes locked |
 
 ## Cells that cannot be filled
 
@@ -70,6 +73,7 @@ Two notes on names:
     only abstracts were served.
 12. Our numbers for Green 2019, Seelig 2015, Panichello 2024 and Dan 2024: none exist, since no
     decision has measured them.
+13. Gao 2018, interventions: the light power of each trial. The files do not hold it.
 
 ## Conflicts between sources
 
@@ -106,6 +110,10 @@ Two notes on names:
 19. Panichello 2024 units: 8,225 in the main text against 8,255 in the Methods.
 20. Seelig 2015: Fig. 4h gives n 499 and r 0.7, Extended Data Fig. 10a n 449 and r 0.5.
 21. CRCNS pfc-3 delay: one project note says not stated, two others give 1.5 s with no source.
+22. Gao 2018 units: 1,112 pyramidal units in the 9 activated mice in the deposit against 912 in the
+    paper, and 706 in the 4 inhibited mice against 454. The deposit may hold multi-unit sites.
+23. Gao 2018 sessions: 34 and 20 in the deposit against 39 and 19 in the paper.
+24. Gao 2018 side recorded: 4 mice on the right by the deposit's light side, against 2 in the paper.
 
 ## Sources
 
@@ -148,3 +156,5 @@ is stated in the table itself.
 14. Dan 2024: docs/bio/scouting_dan2024.md, the PubMed abstract (PMID 38795708), and decision D-272.
 15. CRCNS pfc-3: docs/bio/scouting_macaque_held_plan.md part B, the abstracts of Meyer 2011
     (PMC3103869) and Qi 2011 (PMC3209796), and decisions D-244, D-319, D-378.
+16. Gao 2018: docs/bio/scouting_gao2018.md, reports/data_cards/gao2018.md, the paper (PMC6212318)
+    Methods and Figs. 1 and 4, and decision D-437.
