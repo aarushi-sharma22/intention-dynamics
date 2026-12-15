@@ -133,6 +133,23 @@ set by the Mac. The 9B's cap is a budget set by the rental and is stated in its 
 5. The full audit is in `docs/lm_task_audit_finding.md`. A plan for a larger model under the same
    rule, for Aarushi's approval and with nothing rented, is in `docs/llm_larger_model_plan.md`.
 
+### The language-model gap sweep: no margin at any gap
+
+The language model's third finding comes from the gap sweep, run on gemma-2-2b-it on fresh episodes,
+exploratory and untagged (D-431, logged as D-440). The audit's shortest gap was 16 tokens, so the
+sweep asked whether the model carries the cue through a shorter one. It used the copy task and the
+audit's sample-window block, at 800 episodes a gap. Below a gap of 8 tokens the window is the whole
+gap. Qwen2.5-3B-Instruct was not swept.
+
+1. No margin is found at any of the 12 gaps from 1 to 256 tokens. Every 95% t interval holds zero.
+   The largest margin is 0.75 points at gap 8 (-0.3 to 1.8), and the margin at gap 1 is -1.0 points
+   (-2.1 to 0.1).
+2. With the cue in view the same model answers the same task correctly in 0.952 of episodes (0.938
+   to 0.967) at gap 16, 0.942 (0.915 to 0.970) at 64 and 0.903 (0.859 to 0.946) at 256. These come
+   from the audit, since the sweep did not read the accuracy with the cue in view.
+3. At gap 0, the floor control, the margin is 0, so the block holds (D-433).
+4. The sweep gives no decay length, since there is no margin to fall.
+
 ### Stop rules and gates in force
 
 Data:

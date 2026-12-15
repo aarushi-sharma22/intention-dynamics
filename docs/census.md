@@ -112,8 +112,12 @@ Two notes on names:
 21. CRCNS pfc-3 delay: one project note says not stated, two others give 1.5 s with no source.
 22. Gao 2018 units: 1,112 pyramidal units in the 9 activated mice in the deposit against 912 in the
     paper, and 706 in the 4 inhibited mice against 454. The deposit may hold multi-unit sites.
-23. Gao 2018 sessions: 34 and 20 in the deposit against 39 and 19 in the paper.
+23. Gao 2018 sessions: 34 with a nucleus activated and 20 with the nuclei inhibited in the deposit,
+    against 39 and 19 in the paper. The 5 missing sessions may be those of the paper's tenth mouse,
+    which the deposit lacks.
 24. Gao 2018 side recorded: 4 mice on the right by the deposit's light side, against 2 in the paper.
+25. Gao 2018 share of trials with light: 24.5% in the deposit, 3,826 of 15,634, against 33% in the
+    paper. The paper may count only the blocks that held lit trials. The files do not say.
 
 ## Sources
 

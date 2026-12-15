@@ -242,7 +242,7 @@ is per token, s is per root token, and T is the gap.
 
 | number | measured | standing | prediction | note |
 |---|---|---|---|---|
-| gemma-2-2b-it, margin at gap 1 | -1.0 points (-2.1 to 0.1) | exploratory (D-431) | | no margin at any of 13 gaps from 1 to 256 |
+| gemma-2-2b-it, margin at gap 1 | -1.0 points (-2.1 to 0.1) | exploratory (D-431) | | no margin at any of 12 gaps from 1 to 256 (D-440) |
 | own-choice share | none | none | | the rehearsal's reading is void (D-404) |
 | drive share | none | none | | needs a margin carried through the gap |
 | return time over T | none | none | | needs a push in a model that holds a state |
