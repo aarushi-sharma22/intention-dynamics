@@ -1029,11 +1029,11 @@ function showSet(key) {
   const fitted = [['Strength of the pull (k)', pend], ['Random fluctuation (s)', pend], ['Measurement noise (r)', pend], ['Length of the wait (T)', T ? `${value(D[T])} ${tag(D[T].badge)}` : gap ? 'the length of the filler text, in tokens' : '<span class="blank">no single wait</span>'], ['Share of the goal held elsewhere', `<span class="blank">${['chen', 'map', 'ina'].includes(key) ? 'to be estimated' : 'not yet estimated'}</span> ${tag('pending')}`]];
   if (key === 'sold') fitted[3][1] = '<span class="blank">not yet read</span>';
   if (NO_K[key]) fitted[0][1] = '<span class="blank">cannot be read</span>';
-  let out = `<h3 style="margin-top:1rem">${name}, ${form.toLowerCase()}</h3><div class="scroll"><table><thead><tr>${fitted.map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody><tr>${fitted.map(f => `<td>${f[1]}</td>`).join('')}</tr></tbody></table></div>${NO_K[key] ? `<p class="small">${NO_K[key]}</p>` : ''}`;
+  let out = `<h3 style="margin-top:1rem">${name}, ${form.toLowerCase()}</h3><div class="scroll"><table><thead><tr>${fitted.map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody><tr>${fitted.map(f => `<td>${f[1]}</td>`).join('')}</tr></tbody></table></div>${NO_K[key] ? `<p class="small" style="margin-top:.5rem">${NO_K[key]}</p>` : ''}`;
   out += '<div class="scroll" style="margin-top:.9rem"><table><thead><tr><th>Measurement</th><th>Predicted</th><th>Measured</th><th>Status</th></tr></thead><tbody>';
   if (!ids.length) out += `<tr><td>All measurements</td><td class="blank">${PLAN}</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`;
   out += ids.map(id => { const d = D[id], early = id === 'map_early_both';
-    const said = early ? 'not compared, purpose of the early light unknown' : gap ? 'not yet fitted' : NOT[id] ? 'no prediction' : NO_K[key] ? 'no prediction without k' : d.grp === 'drive' ? CURVE : PLAN;
+    const said = early ? 'not compared, purpose of the early light unknown' : gap ? 'not yet fitted' : NOT[id] ? 'no prediction' : NO_K[key] ? 'none without k' : d.grp === 'drive' ? CURVE : PLAN;
     return `<tr><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="blank">${said}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`; }).join('');
   if (gap) out += ['Shift toward the chosen word on error trials', 'Performance lost when the cue is blocked', 'Recovery time after a push', 'Resistance to a push'].map(n => `<tr><td>${n}</td><td class="blank">not yet fitted</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`).join('');
   $('set-body').innerHTML = out + '</tbody></table></div>';
