@@ -333,9 +333,9 @@ Open under D-441:
    as in section 6. The tested pulls do not stand for the ones between them, since the goal cells
    pass at a pull of 2 and fail at 1 and 4. This reading is Claude's.
 2. The choice of the line by the nearest s does not hold its 5% on twins. The fitted s runs too high
-   when nothing pulls, and the line can fall steeply as s grows. The false alarm reached 32% on DANDI
-   000363 and 9 to 19% on the others. Claude proposes the highest line found over 0.5 to 2 times the
-   bars' s. No k is read on a recording until this is ruled on.
+   when nothing pulls, and the line can fall steeply as s grows. The false alarm reached 32% on
+   DANDI 000363 and 9 to 19% on the others. Claude proposes the highest line found over 0.5 to 2
+   times the bars' s. No k is read on a recording until this is ruled on.
 
 Readings of q that are Claude's and open to change:
 
