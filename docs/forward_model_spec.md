@@ -1,0 +1,283 @@
+# The forward model, a specification for approval
+
+Written on 15 December 2026 under ruling D-436 item 2, for a reader who cannot open the project's
+repository. It is a proposal for Aarushi's approval. Nothing in it is coded, nothing has run, and no
+data file was opened to write it. Decisions are cited by their number in the project's decision
+ledger, and the datasets are those of the census and the common frame of 14 December 2026.
+
+The model is layer 2 of the paper's structure (the direction document, section 2). The law says what
+a stable set does for a held goal. The model turns that into numbers for a given task form. The data
+then say whether the numbers are right.
+
+## 1. The model
+
+The state is the plan coordinate x, in option-spacing units, where the two options sit at -1 and +1.
+Over the wait it moves by a drift f(x), set by the task form, and by noise of size s:
+
+    dx = f(x) dt + s dW
+
+What is read from the recording in each 50 ms bin is y = x + r e, with e a standard normal draw,
+independent from bin to bin. The subject's report is the option whose stable point the state x is
+nearest to at the end of the wait.
+
+### The three task forms
+
+The task sets the form, and no fit chooses it.
+
+| form | state | drift | stable points | used for |
+|---|---|---|---|---|
+| two options | x on a line | f(x) = (k/2)(x-x^3) | -1 and +1, each with slope -k, and a ridge at 0 | the mouse sets and the language models |
+| ring | angle a and radius u, resting radius 1 | none along a, -k(u-1) across | every angle at radius 1 | the fly sets |
+| eight points | angle a and radius u, resting radius 1 | -(k/8) sin(8a) along a, -k(u-1) across | eight angles 45 degrees apart, each with slope -k | Panichello 2024 |
+
+Angles are in radians in the drift. The same s acts along and across the ring.
+
+### The four parameters
+
+| parameter | meaning | unit as fitted | unit as reported |
+|---|---|---|---|
+| k | return rate, one over the time constant | per second, or per token | the same |
+| s | state noise | option spacing per root second | noise units per root second |
+| r | read-out noise in one bin | option spacing | noise units |
+| T | length of the wait | seconds, or tokens | the same |
+
+T is taken from the task and is never fitted. A value in option spacing becomes noise units when it
+is divided by the spread along the coordinate at the end of the wait, the unit of the direction
+document's section 4. That spread is measured, so the change of unit adds no parameter. If a fifth
+parameter is ever needed it is reported as a finding and not added silently (D-436).
+
+### Interventions
+
+Both are the same operations in every form.
+
+1. A push adds a displacement of stated size at a stated time. The size is an input. It comes from
+   the design where the design fixes it, such as the angle to a lit site. Otherwise it is the
+   displacement read in the recording at the push's end, on the read half. It never comes from
+   behaviour.
+2. A removal holds the state at the centre from the light's start to its end and then releases it.
+   In the second version, pure noise, the state starts at the centre and moves by noise alone while
+   the light is on. On the ring and the eight points the centre is radius 0, and the state leaves it
+   at a random angle. Where the light runs to the end of the wait, the report is a fair draw among
+   the options.
+
+## 2. What the model gives
+
+Every output is a simulation of 100,000 trials an option, at a step of 2 ms or 0.01/k, whichever is
+shorter. Where a formula exists it is given, and the simulation is checked against it.
+
+| output | recipe |
+|---|---|
+| own-choice share | On undisturbed trials whose report differs from the instruction, the mean of x over the last 0.4 s of the wait, rescaled so the correct trials' mean is 0 at the instructed option and 1 at the reported one. This is the measured share's own definition (D-390). |
+| drive share | (P0-P1)/(P0-1/n), with P0 the correct share undisturbed, P1 the correct share under removal and n the number of options. |
+| return time over T | The time from the push's end until the pushed trials' mean is back half the way to the undisturbed mean, divided by T. For a small push it is ln 2/(kT), which is 0.69/(kT). A mean that is not back by the end of the wait is reported as beyond the wait. |
+| resistance to a push | 1-(P0-P(t))/(P0-1/n), with P(t) the correct share when a push of fixed size lands at time t, for ten times through the wait. It is 1 where the push costs nothing and 0 where it takes the report to chance. |
+| landing share, ring | The angle moved toward the site at the push's end, over the angle from the old place to the site. |
+| return share after a goal push, ring | The share of pushes after which the angle comes back within the dataset's own bound of the old place in the dataset's own window, read on as many frames as the recording could read. |
+| error against the wait's length | 1-P0 at each wait the task uses, and its slope. |
+
+The last row is not in the ruling's list of outputs. It is here because D-198 measured that number
+and the model gives it with no further parameter.
+
+## 3. Fitting
+
+Everything is fitted on the read half's undisturbed trials, leaving out the trials that trained the
+coordinate. Nothing is fitted on a pushed or silenced trial, and nothing on a held-out half.
+
+1. r comes from the scatter within a trial. Half the mean squared difference between two bins of one
+   trial is r^2 plus a part that grows with their separation. The line through separations of 1 to 8
+   bins is read back to zero, the project's existing recipe (D-125). r is read per session, since it
+   depends on how many units the session records.
+2. k and s come from the growth of the spread across trials through the wait. In each bin, per
+   option, the variance of y across trials less r^2 is the variance of the state. The model's
+   variance curve, from the whole form with its ridge, is fitted to it by weighted least squares.
+   One k and one s are shared by all sessions of a dataset.
+3. Close to a stable point the curve has a formula, V(t) = s^2/2k + (V0-s^2/2k) exp(-2kt), with V0
+   the variance at the start of the wait. Its early slope gives s and its flattening gives k.
+4. On the ring there is no pull along the angle, so the angle's spread gives s alone. k comes from
+   the spread of the bump's amplitude across the ring.
+5. Intervals are 95% bootstrap intervals over animals, 1,000 resamples.
+
+### What D-197 and D-198 measured
+
+The ruling gives their 0.737 and 0.700 per second for Chen 2021 as this growth. Three points about
+those numbers bear on the fit.
+
+1. They are slopes of the variance, in option spacing squared per second, for lick-left and
+   lick-right trials. In the model that slope is s^2-2kV, so one slope cannot give both k and s. The
+   fit needs the whole curve.
+2. They were read on positions that had passed through the v2 fit's filter, whose own drift and
+   noise shape the spread. The fit here reads the projection itself and does not reuse them.
+3. The recorded curve may not show a return. On lick-left trials it steepens, with the variance at
+   0.686, 0.942, 1.372 and 1.832 at 0.425, 0.875, 1.275 and 1.675 s. A pull toward one stable point
+   flattens the curve, though trials crossing the ridge can steepen it. Chen 2021's noise, read
+   separately at 0.893 per root second (D-134), squares to 0.80 per second, close to both slopes.
+   That leaves little for a return to explain, so k in Chen 2021 may not be told from zero. The two
+   numbers come from different readings, so this is a rough guide only.
+
+## 4. What the forms already fix, before any code
+
+Some predictions follow from the forms alone, whatever k, s and r turn out to be. They are stated
+now because the measured values are already known.
+
+1. A full removal gives a drive share of 1. The state leaves the centre with nothing to favour
+   either option, so half the released trials go each way. The three registered both-sides cells
+   that may be read gave 0.503 (0.350 to 0.656), 0.442 (0.289 to 0.594) and 0.269 (0.133 to 0.404),
+   and none of these intervals reaches 1. The model as ruled will miss all three. To fit them it
+   would need a number for the part of the goal that the light leaves standing, in ALM or elsewhere.
+   That number would be a fifth parameter. It is reported here as a finding and is not in the model.
+2. The published both-sides silencing of Li 2016 is closer to the model, at 51.4% correct with four
+   spots a side. Its drive share of 0.96 is derived on another paper's control value, and its
+   outcomes in the project's copy are locked.
+3. Silencing one side is not an operation on a single coordinate. Both hemispheres are read as one
+   state, so the one-sided cells have no prediction.
+4. Nothing in the model changes through the wait. A push lands on the same k and s early or late, so
+   its effect differs only through the spread built up by then and the time left to return.
+5. On the ring nothing pulls the angle back, so it returns to the old place only by wandering. In
+   Mussells Pires 2024 the goal cells came back after 94% of 245 lights, with the settled phase a
+   median 0.1 degrees from the old goal. The rule gave 33% for a place chosen to mean nothing. The
+   ring may fall short of 94%. Only the simulation can say by how much.
+6. The landing share on the ring equals the push's size, since no drift opposes it. It is a
+   prediction only where the size comes from the design, which gives 1.
+
+The own-choice share is not fixed this way. It sits nearer one half when trials that end on the
+wrong side are still close to the ridge, and nearer 1 when they have reached the other stable point.
+Which of the two happens depends on k and s together, so these rows test the fitted values most
+directly.
+
+## 5. The predictions beside the measured values
+
+Every measured value below has already been seen, so a prediction written beside it is a comparison
+and not a forecast, and the paper's table should label it so. A scored prediction needs data not yet
+read: Chen 2021's fit-half silenced trials, Li 2016's silenced outcomes, the score half of 000363's
+undisturbed trials, or the held-out halves of the new datasets. All stay locked until a protocol is
+tagged and Aarushi writes "score". Prediction cells are blank until the model exists.
+
+### Two options, mouse
+
+| dataset and number | measured | standing | prediction | note |
+|---|---|---|---|---|
+| Chen 2021, standard task, drive share, both sides | 0.503 (0.350 to 0.656) | registered, hit (D-400) | | full removal |
+| Chen 2021, reversed tasks, drive share, both sides | 0.442 (0.289 to 0.594) | registered, hit (D-400) | | full removal |
+| 000363, late light, drive share, both sides | 0.269 (0.133 to 0.404) | registered, hit (D-400) | | full removal, light runs to the go cue |
+| 000363, early light, drive share, both sides | 0.045 (-0.104 to 0.194) | registered, miss, not informative (D-400) | | listed as logged, not compared until the early light's condition is known (D-401) |
+| Inagaki 2019, 0.2 mW, drive share, both sides | 0.124 (-0.158 to 0.407) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
+| Inagaki 2019, 0.3 mW, drive share, both sides | 0.117 (-0.035 to 0.269) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
+| Chen 2021, standard, drive share, left and right alone | 0.224 (0.164 to 0.284) and 0.128 (0.052 to 0.204) | registered, hits (D-400) | | no operation in the model |
+| Chen 2021, reversed, drive share, left and right alone | 0.105 (0.022 to 0.187) and 0.211 (0.117 to 0.305) | registered, hits (D-400) | | no operation in the model |
+| 000363, late light, drive share, left and right alone | 0.136 (0.033 to 0.240) and 0.154 (0.015 to 0.293) | registered, read for ordering (D-400) | | no operation in the model |
+| Inagaki 2019, fixed delay, own-choice share | 0.719 (0.63 to 0.80) | exploratory (D-390) | | |
+| Inagaki 2019, random delay, own-choice share | 0.669 (0.54 to 0.80) | exploratory (D-390) | | |
+| Chen 2021, standard, own-choice share | 0.625 (0.58 to 0.67) | exploratory (D-390) | | both sides read as one state |
+| Chen 2021, fully reversed, own-choice share | 0.590 (0.52 to 0.66) | exploratory (D-390) | | both sides read as one state |
+| Chen 2021, reversed contingency, own-choice share | 0.582 (0.49 to 0.67) | exploratory (D-390) | | both sides read as one state |
+| Chen 2021, reversed tactile, own-choice share | 0.643 (0.50 to 0.78) | exploratory (D-390) | | both sides read as one state |
+| 000363, late-light sessions, own-choice share | 0.679 (0.48 to 0.88) | exploratory (D-390) | | both sides read as one state |
+| Inagaki 2019, error against delay | 2.72 points per s (1.69 to 3.61), and 1.83 (0.88 to 2.75) within session | exploratory (D-198) | | waits of 0.3 to 5 s |
+| Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | a return after a partial removal, not after a push |
+| Daie 2021, return time after a push | 0.06 s (-0.48 to 0.59), 0.02 of T | exploratory (D-265) | | the interval holds zero |
+
+Left out, with the reason:
+
+1. Finkelstein 2021, since it enters no measurement for want of a licence.
+2. The two store tests (D-131, D-165), which are margins between fitted models and not numbers this
+   model gives.
+3. The early light's one-sided cells and its sessions' own-choice shares, for the reason given in
+   the early light's row.
+4. The own-choice shares of one hemisphere alone, since the model has one coordinate.
+
+No mouse dataset read so far gives a resistance curve. Gao 2018 could give one.
+
+### Ring, fly
+
+| dataset and number | measured | standing | prediction | note |
+|---|---|---|---|---|
+| Mussells Pires 2024, goal cells, landing share | 0.69 (0.54 to 0.82), controls -0.03 | exploratory (D-266) | | the frame read may carry the light's own fluorescence |
+| Mussells Pires 2024, goal cells, return share | 0.94 (0.93 to 0.97) of 245 lights | exploratory (D-266) | | 0.33 for the rule by chance |
+| Mussells Pires 2024, hold share, compass and goal cells | 0.25 (0.00 to 0.53) and 0.81 (0.71 to 0.90) | exploratory (D-381) | | under a bar jump, whose size on the state is the thing measured, so no prediction |
+| Kim 2017, compass cells, landings at the lit site | 0.40 to 0.96 by protocol, controls 0.01 to 0.03 | exploratory (D-273) | | a share of landings, not of the angle |
+| Kim 2019, compass offset kept after training | 0.79 to 0.91 at 120 and 195 s | exploratory (D-274) | | one less the return |
+
+### Eight points, monkey
+
+Nothing is measured yet. Panichello 2024 has eight locations and no push or removal, so it can give
+the fit of k and s, and the own-choice share if its error trials are in the deposit, and no drive
+share. Soldado-Magraner 2025 has four targets 90 degrees apart and not eight, so it needs the same
+form with four points, where the drift is -(k/4) sin(4a). It has a push, so it can give a return
+time and a resistance.
+
+### Two options, language model
+
+The clock is the token. The coordinate is the projection on the two words' lens direction (D-417), k
+is per token, s is per root token, and T is the gap.
+
+| number | measured | standing | prediction | note |
+|---|---|---|---|---|
+| gemma-2-2b-it, margin at gap 1 | -1.0 points (-2.1 to 0.1) | exploratory (D-431) | | no margin at any of 13 gaps from 1 to 256 |
+| own-choice share | none | none | | the rehearsal's reading is void (D-404) |
+| drive share | none | none | | needs a margin carried through the gap |
+| return time over T | none | none | | needs a push in a model that holds a state |
+| resistance to a push | none | none | | the same |
+
+D-436 takes k and s from the gap sweep and the planted twins. Two things stand in the way.
+
+1. The sweep of gemma-2-2b-it found no margin at any gap, so it gives no decay length, and these
+   rows stay blank until a model with a margin is found. Qwen2.5-3B-Instruct was not swept.
+2. A margin that halves at some gap gives one number, the rate at which the state crosses between
+   options, and k and s are two. The second reading would be the spread of the lens projection
+   across episodes at each gap position, the same reading the animals get. The sweep read behaviour
+   alone, so a later sweep would have to save that projection. The planted twins then say whether
+   the fit recovers known k and s at that many episodes.
+
+## 6. Bars
+
+A twin is a dataset simulated from known k and s with a dataset's own counts of sessions and trials,
+its own r per session and its own T, fitted as in section 3.
+
+1. Recovery. At least 80 of 100 twins give both k and s within a factor of 1.5 of the planted
+   values. This is the bar the ruling asks for, with the factor proposed here.
+2. False alarm, an addition for approval. With k planted at zero, the interval for k lies wholly
+   above zero in at most 5 of 100. Without it, a fit could report a return where there is none.
+
+Why 1.5. D-415 used a factor of 2 for a slope. The rate at which trials cross the ridge depends on
+exp(-k/4s^2), so errors in k and s multiply there. With both off by 2 in opposite directions the
+exponent changes 8 times. With both off by 1.5 it changes 3.4 times, still large, so every
+prediction is reported over the fitted intervals of k and s and not at their point values.
+
+The bars run before any fit on read data. They are read for each dataset at kT of 0.5, 1, 2 and 4
+and at k of zero, with s at the noise already on record for the dataset, such as 0.893 per root
+second in Chen 2021 and 1.66 in Inagaki 2019 (D-134), or for its nearest relative where there is
+none. If the fitted s later falls outside a factor of 1.5 of the planted one, the bars run again at
+the fitted value before the fit is reported. A share between 72 and 88 of 100 is extended to 1,000
+twins on the same seeds, since 100 twins leave an uncertainty of about 4 points at the bar. A
+dataset whose fitted kT falls where the bar fails has its k reported as not readable at its size,
+and no prediction that needs k is given for it.
+
+## 7. Time
+
+| step | estimate | basis |
+|---|---|---|
+| building the model, the fit, the predictions and their tests | about 1.5 hours, at most 3 | Claude's own working time, most of it running tests. A first version of the two-option likelihood already exists from D-421 and has never run |
+| the bars, the seven datasets in hand that have a coordinate | about 2.5 hours on three workers, from 1 to 5 | 5 settings of 100 twins over 514 sessions is 257,000 session twins. D-415's run did 207,000 single-session twins in 1 h 56 min |
+| the fits and predictions on read data | under 30 minutes | one fit a dataset, with 1,000 resamples |
+
+The bars run on mains, after a timing pass on a few twins. If the pass points past four hours, that
+is reported before the run goes on.
+
+## 8. Choices for Aarushi
+
+Each is written into the text above as proposed.
+
+1. The drive share. Claude proposes to build the model with four parameters as ruled and to report
+   the both-sides cells as misses. The misses then say that the light leaves part of the goal
+   standing, which the recordings outside ALM can be read against (D-436 item 4). The alternative is
+   to rule a fifth parameter in now, openly, before the build.
+2. The spread at the start of the wait, V0. The fit needs it. Claude proposes to measure it in the
+   wait's first bin and list it as an input beside T, not as a fitted parameter. If it counts as a
+   parameter, it is the fifth.
+3. Whether r touches the report. Claude proposes that it does not. r is the noise of the recording
+   and falls as more units are recorded, and the animal's choice does not depend on how many units
+   were recorded.
+4. One s along and across the ring. If the bump's angle and its amplitude turn out to need two, that
+   is a fifth parameter and is reported.
+5. The eight-point form used with four points for Soldado-Magraner 2025.
+6. The factor of 1.5, and the added false-alarm bar.

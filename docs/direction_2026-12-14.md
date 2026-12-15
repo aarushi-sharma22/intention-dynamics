@@ -3,6 +3,7 @@
 Written under ruling D-423 of 14 December 2026, for a reader who cannot open the project's
 repository. It records a change in how the project works and why. Decisions are cited by their
 number in the project's decision ledger, for example D-131, and each is explained where it is cited.
+Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -187,26 +188,34 @@ Process:
 20. Nothing is sent to anyone until she writes "send".
 21. The ledger records human decisions only, and no old row is edited.
 
-## 2. What changed
+## 2. The paper's structure: three layers
 
-We no longer decide the shape of the held state in advance and fit to it. We describe each dataset
-first in one common frame, then fit, then write the law from what the fits show.
+Rewritten under D-436. The paper has three layers.
 
-Until now each step fixed a shape first. The store tests v1 and v2 asked whether two wells beat
-named rivals. The law of D-399 was written in terms of one stable point per option before any fit.
-D-421 named three drift shapes, flat, one well and two wells, before any fit.
+1. The law. It is species-free, a hypothesis about what a stable set does for a held goal (section
+   5). It names no species, no shape and no number.
+2. The forward model. One model turns the law into predicted numbers for a given task form: two
+   options, a ring, or eight points. The task sets the form, and no fit chooses it. The model is
+   specified in `docs/forward_model_spec.md`, a proposal that nothing has been built from yet.
+3. The data. Each dataset fills the common frame (section 3). The model's parameters are fitted on
+   the dataset's read half, and the model's predictions are scored on its held-out half.
 
-Three things showed the cost of that order. v2 failed partly because its fit held a third stable
-point that the fixed count of two did not allow (D-163, D-211). The planted-twin checks of D-415
-showed that a fitted curve's count of stable points can fail a bar for reasons of the fitting tool
-rather than of the data. The three systems also differ in geometry: the mouse's plan lies on a line
-between two options, the fly's heading lies on a ring, and the language models' held state has no
-known shape at all. A law stated as one shape cannot carry across all three.
+The cross-species claim is that one model form with species-specific parameters accounts for every
+species' measurements. The form is shared. The parameter values belong to each species.
 
-From this direction on, each dataset is described in the same five objects (section 3) and the same
-units (section 4) before anything is fitted. Fits then include a free class with no shape assumed
-(section 7) beside the named shapes. The law is stated at the level of a stable set (section 5), so
-it does not depend on which shape a dataset shows.
+The earlier fitting route was the inverse of layer 2, and layer 2 replaces it. That route started
+from a recording, fitted a drift curve to it and read the stable points off the curve. It is closed
+under D-415 item 5, because the mouse's planted twins failed their bar on 15 December 2026: two
+wells were found as two in 0 of 1,000 twins, against a bar of 80%. The forward model runs the other
+way. It starts from a stated form with a few parameters and predicts the numbers the frame measures,
+so the shape never has to be recovered from a recording.
+
+Two things set by D-423 stay. Each dataset is described in the five objects of section 3 and the
+units of section 4 before anything is fitted. The law is stated at the level of a stable set, so it
+does not depend on which form a task has.
+
+Sections 6, 7 and 8 were written for the closed route. They are kept as written and have not yet
+been revised.
 
 ## 3. The common frame
 
@@ -312,7 +321,12 @@ The law, a hypothesis to be tested:
 4. A larger push moves the state to another part of the set, or to another set, and the behaviour
    follows the new place.
 5. The place the state sits at the end of the wait determines the behaviour.
-6. A state that carries the goal without a stable set does not drive the behaviour.
+6. A prediction about the task's own report: a state that carries the goal during the wait without a
+   stable set does not set the task's response at the end of the wait.
+
+Statement 6 is limited to that response. Information held without a stable set can still bias later
+behaviour, as Barbosa and colleagues report for traces left between trials in prefrontal cortex
+(reference 19).
 
 The law states what a stable set does, not what it looks like. Shape names are descriptions of the
 set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line
@@ -451,8 +465,8 @@ held state.
 
 ## References
 
-Added under D-425. Only these references are cited. Each is marked "not read in full" except Inagaki
-2019 and Galgali 2023.
+Added under D-425, with reference 19 added under D-436. Only these references are cited. Each is
+marked "not read in full" except Inagaki 2019 and Galgali 2023.
 
 1. Khona and Fiete 2022, attractor and integrator networks in the brain. doi
    10.1038/s41583-022-00642-0. Not read in full.
@@ -489,3 +503,5 @@ Added under D-425. Only these references are cited. Each is marked "not read in 
     10.1038/s41593-017-0028-6. Not read in full.
 18. Williams and colleagues 2020, time warping of neural recordings. doi
     10.1016/j.neuron.2019.10.020. Not read in full.
+19. Barbosa and colleagues 2020, persistent activity, activity-silent dynamics and serial biases in
+    working memory. doi 10.1038/s41593-020-0644-4. Not read in full.
