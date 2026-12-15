@@ -1,0 +1,260 @@
+[
+ {
+  "dataset": "inagaki2019",
+  "T": 2.0,
+  "flat_twins": 1000,
+  "line": 1.4670138888888888,
+  "line_ci": [
+   1.25,
+   1.6292534722222218
+  ],
+  "line_kT": 2.9340277777777777,
+  "line_first_100": 0.8313368055555546,
+  "interval_above_zero": 21.3,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 2.0,
+    "near": 26.0,
+    "clear_and_near": 0.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 100,
+    "clear": 5.0,
+    "near": 25.0,
+    "clear_and_near": 0.0
+   },
+   {
+    "kT": 2.0,
+    "twins": 100,
+    "clear": 13.0,
+    "near": 46.0,
+    "clear_and_near": 0.0
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 48.0,
+    "near": 49.0,
+    "clear_and_near": 36.0
+   }
+  ]
+ },
+ {
+  "dataset": "map2024",
+  "T": 1.2,
+  "flat_twins": 1000,
+  "line": 0.25,
+  "line_ci": [
+   0.23765625000000004,
+   0.25
+  ],
+  "line_kT": 0.3,
+  "line_first_100": 0.25,
+  "interval_above_zero": 8.9,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 98.0,
+    "near": 93.0,
+    "clear_and_near": 93.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 100.0,
+    "clear_and_near": 100.0
+   },
+   {
+    "kT": 2.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 100.0,
+    "clear_and_near": 100.0
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 100.0,
+    "clear_and_near": 100.0
+   }
+  ]
+ },
+ {
+  "dataset": "chen2021",
+  "T": 1.7,
+  "flat_twins": 1000,
+  "line": 1.0416666666666667,
+  "line_ci": [
+   0.9801041666666666,
+   1.0626041666666666
+  ],
+  "line_kT": 1.7708333333333335,
+  "line_first_100": 1.0427135416666666,
+  "interval_above_zero": 4.6,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 0.0,
+    "near": 44.0,
+    "clear_and_near": 0.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 100,
+    "clear": 0.0,
+    "near": 56.99999999999999,
+    "clear_and_near": 0.0
+   },
+   {
+    "kT": 2.0,
+    "twins": 100,
+    "clear": 83.0,
+    "near": 99.0,
+    "clear_and_near": 83.0
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 100.0,
+    "clear_and_near": 100.0
+   }
+  ]
+ },
+ {
+  "dataset": "mussells_epg",
+  "T": 4.9678802490234375,
+  "flat_twins": 1000,
+  "line": 0.02465840436151424,
+  "line_ci": [
+   0.02126158335253014,
+   0.02830684174153421
+  ],
+  "line_kT": 0.12249999999999998,
+  "line_first_100": 0.024658404361514247,
+  "interval_above_zero": 3.6999999999999997,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 94.0,
+    "near": 59.0,
+    "clear_and_near": 59.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 1000,
+    "clear": 100.0,
+    "near": 83.8,
+    "clear_and_near": 83.8
+   },
+   {
+    "kT": 2.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 99.0,
+    "clear_and_near": 99.0
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 99.0,
+    "clear_and_near": 99.0
+   }
+  ]
+ },
+ {
+  "dataset": "mussells_fc2",
+  "T": 4.96673583984375,
+  "flat_twins": 1000,
+  "line": 0.09173529953917052,
+  "line_ci": [
+   0.08506592933947774,
+   0.09865634408602149
+  ],
+  "line_kT": 0.45562500000000006,
+  "line_first_100": 0.09173529953917052,
+  "interval_above_zero": 18.3,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 60.0,
+    "near": 54.0,
+    "clear_and_near": 40.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 1000,
+    "clear": 98.1,
+    "near": 77.2,
+    "clear_and_near": 77.2
+   },
+   {
+    "kT": 2.0,
+    "twins": 1000,
+    "clear": 100.0,
+    "near": 87.4,
+    "clear_and_near": 87.4
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 71.0,
+    "clear_and_near": 71.0
+   }
+  ]
+ },
+ {
+  "dataset": "kim2017",
+  "T": 3.599999999996726,
+  "flat_twins": 1000,
+  "line": 0.0626736111111681,
+  "line_ci": [
+   0.0626736111111681,
+   0.0694444444445076
+  ],
+  "line_kT": 0.225625,
+  "line_first_100": 0.05657118055560699,
+  "interval_above_zero": 5.8999999999999995,
+  "settings": [
+   {
+    "kT": 0.5,
+    "twins": 100,
+    "clear": 96.0,
+    "near": 69.0,
+    "clear_and_near": 69.0
+   },
+   {
+    "kT": 1.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 93.0,
+    "clear_and_near": 93.0
+   },
+   {
+    "kT": 2.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 99.0,
+    "clear_and_near": 99.0
+   },
+   {
+    "kT": 4.0,
+    "twins": 100,
+    "clear": 100.0,
+    "near": 97.0,
+    "clear_and_near": 97.0
+   }
+  ]
+ }
+]
