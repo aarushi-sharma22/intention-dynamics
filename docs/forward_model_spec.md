@@ -204,8 +204,8 @@ tagged and Aarushi writes "score". Prediction cells are blank until the model ex
 | Chen 2021, reversed tactile, own-choice share | 0.643 (0.50 to 0.78) | exploratory (D-390) | | both sides read as one state |
 | 000363, late-light sessions, own-choice share | 0.679 (0.48 to 0.88) | exploratory (D-390) | | both sides read as one state |
 | Inagaki 2019, error against delay | 2.72 points per s (1.69 to 3.61), and 1.83 (0.88 to 2.75) within session | exploratory (D-198) | | waits of 0.3 to 5 s |
-| Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | a return after a partial removal, not after a push |
-| Daie 2021, return time after a push | 0.06 s (-0.48 to 0.59), 0.02 of T | exploratory (D-265) | | the interval holds zero |
+| Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | time from the end of full light power to 80% of control, after a partial removal, not after a push |
+| Daie 2021, return time after a push | not measurable | exploratory (D-265) | | every pushed landing sat within one read sigma of a resting mean at its first clean frame |
 
 Left out, with the reason:
 

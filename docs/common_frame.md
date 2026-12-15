@@ -280,7 +280,9 @@ Reading and units:
 - The read half is 82 of 84 sessions (D-265). Two sessions sit in the unseen-trials reserve. D-265
   set the spread as the control trials' spread of positions at each frame, per side.
 - Return time: the time after a stimulation ends until the coordinate is back half the way to
-  control trials. D-265 read a half-gap time of 0.06 s (-0.48 to 0.59) on its own definition. The
+  control trials. D-265 could not read it. Every pushed landing already sat within one read sigma
+  of a resting mean at its first clean frame. The 0.06 s (-0.48 to 0.59) in D-265's table is when
+  control trials reach half the gap, counted from the delay start, and is not a return time. The
   wait is 3 s.
 - Clock: the delay start. Push onsets are fixed times after it, and the lickports come 3 s after it.
 - Time warping: not needed, since the delay is fixed. The frame step differs between sessions, 33.3
