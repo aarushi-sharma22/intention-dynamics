@@ -15,12 +15,18 @@ mouse only between -1.2 and +1.2. The mouse's bars decide (D-418 item 1). The fl
 against the same bars, and `fly-grid` extends its stretches until both count bars pass.
 
     uv run python scripts/bio/dynamics_planted_eiv.py fly-grid [MAX]  # 128, 256, ... up to MAX
+
+Both runs save each setting's twins under `data/bio_dynamics_saved/` as it ends and take it from
+there when started again, so a run that is cut off goes on from its last completed setting
+(D-432 item 2). A saved setting is used only if its seeds and the fitting code are the same.
 """
 
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
+import pickle
 import sys
 import time
 from functools import cache
@@ -38,6 +44,7 @@ from intention.bio.toy.config import load_config
 OUT = dp.OUT
 METHODS = ("split", "lagged")
 REGISTERED = "split"
+SAVED = Path(__file__).resolve().parents[2] / "data" / "bio_dynamics_saved"
 FLAT_AT, TWO_AT, FACTOR = 0.95, 0.80, 2.0
 MOUSE_BASE = dyn.Setting("two", 200, 60, 0.5, 0.5)
 FLY_BASE = (16, 0.3)
@@ -55,6 +62,33 @@ def _one(job: tuple[str, Any, int, bool]) -> dict[str, Any]:
     if not fit:
         return eiv.switch_twin(_config(), s, seed)
     return eiv.fit_twin(_config(), s, seed)
+
+
+def _code() -> str:
+    """The SHA-256 of the modules that make and fit a twin."""
+    h = hashlib.sha256()
+    for path in sorted(Path(dyn.__file__).parent.rglob("*.py")):
+        h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+def _twins(pool: Any, name: str, todo: list[tuple[str, Any, int, bool]],
+           chunksize: int) -> tuple[list[dict[str, Any]], float]:  # fmt: skip
+    """One setting's twins in seed order and the seconds they took, from the saved file if it was
+    made from the same jobs by the same code, and otherwise computed and saved."""
+    path, stamp = SAVED / f"{name}.pkl", (repr(todo), _code())
+    if path.exists():
+        old = pickle.loads(path.read_bytes())
+        if old["stamp"] == stamp:
+            return old["recs"], old["seconds"]
+    t0 = time.time()
+    recs: list[dict[str, Any]] = pool.map(_one, todo, chunksize=chunksize)
+    took = time.time() - t0
+    SAVED.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_bytes(pickle.dumps({"stamp": stamp, "recs": recs, "seconds": took}))
+    part.replace(path)
+    return recs, took
 
 
 def _per_basin(xs: list[list[float]], truth: float | None) -> list[dict[str, Any] | None]:
@@ -187,8 +221,17 @@ def run(twins: int) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     keys, todo = jobs(twins)
     print(len(keys), "settings,", len(todo), "twins", flush=True)
+    recs: list[dict[str, Any]] = []
+    spent = 0.0
     with Pool(dp.WORKERS) as pool:
-        recs = pool.map(_one, todo, chunksize=20)
+        for idx, (kind, _, _) in enumerate(keys):
+            part = todo[idx * twins : (idx + 1) * twins]
+            got, took = _twins(pool, f"run_{twins}_{idx:03d}", part, 20)
+            recs += got
+            spent += took
+            if idx % 10 == 9 or idx == len(keys) - 1:
+                print("setting", idx + 1, "of", len(keys), kind, round(time.time() - t0), "s",
+                      flush=True)  # fmt: skip
     rows: list[dict[str, Any]] = []
     for idx, (kind, s, _) in enumerate(keys):
         mine = recs[idx * twins : (idx + 1) * twins]
@@ -205,7 +248,7 @@ def run(twins: int) -> int:
     rec: dict[str, Any] = {
         "decision": "D-415 item 4",
         "twins": twins,
-        "seconds": round(time.time() - t0, 1),
+        "seconds": round(spent, 1),
         "registered": REGISTERED,
         "draws": eiv.DRAWS,
         "lag": eiv.LAG,
@@ -248,7 +291,8 @@ def fly_grid(most: int, twins: int = dp.TWINS) -> int:
             seeds = [dp.SEED + 950_000_000 + 1_000_000 * i + j for j in range(twins)]
             i += 1
             with Pool(dp.WORKERS) as pool:
-                recs = pool.map(_one, [("fly", fs, sd, True) for sd in seeds], chunksize=5)
+                recs, _ = _twins(pool, f"grid_{twins}_{shape}_{n}",
+                                 [("fly", fs, sd, True) for sd in seeds], 5)  # fmt: skip
             tr = dyn.FLY_TRUTH[shape]
             row: dict[str, Any] = {"kind": "fly", "setting": fs.__dict__, "twins": twins}
             for m in METHODS:

@@ -14,7 +14,8 @@ answer included, is kept from them. Below a gap of 8 the window is the whole gap
 the audit's block after the gap. At gap 0 it keeps every position after the cue's separator from
 the cue word and the separator, so gap 0 is the floor control, reported on its own. The half-way
 gap is measured from the gap-1 margin, and again from the largest margin over gaps 1 to 256
-(D-432 item 1).
+(D-432 item 1). The three cases are read at gap 1, and the report opens with gap 0: near zero the
+block holds, well above zero it leaks (D-433).
 """
 
 from __future__ import annotations
@@ -174,7 +175,7 @@ def peak(values: dict[int, float]) -> int:
 
 
 def case(values: dict[int, float]) -> str:
-    """D-431 item 2.7's three cases, read from gap 1, since gap 0 is the floor control (D-432)."""
+    """D-431 item 2.7's three cases, read at gap 1, since gap 0 is the floor control (D-433)."""
     if values[1] < FLOOR:
         return "one: the margin at gap 1 is under 10 points, so the block costs the task"
     below = next((g for g in CURVE if values[g] < FLOOR), None)
@@ -184,6 +185,18 @@ def case(values: dict[int, float]) -> str:
             "few tokens"
         )
     return "three: the margin falls more slowly, and the half-way gap is Gemma's decay length"
+
+
+def floor_control(margin: dict[str, Any]) -> dict[str, Any]:
+    """Gap 0, read before anything else (D-433): the block leaks if the margin there is above zero
+    with its t interval's lower end above zero, and otherwise it holds."""
+    leaks = margin["t_interval"][0] > 0
+    return {
+        "margin": margin,
+        "block": "leaks" if leaks else "holds",
+        "note": "no position after the cue's separator can read the cue word or the separator, "
+        "so the margin here should be zero",
+    }
 
 
 def _interval(found: list[int]) -> list[int] | None:
@@ -202,6 +215,7 @@ def report() -> int:
         correct[gap] = np.asarray((rec["diff"] > 0) == rec["first"], dtype=float)
         pairs_ix[gap] = rec["pair"]
     margins = _margins(correct, pairs_ix)
+    floor = floor_control(margins[0])
     point = {g: margins[g]["value"] for g in GAPS}
     rng = np.random.default_rng(BOOT_SEED)
     from_one, from_peak = [], []
@@ -215,14 +229,10 @@ def report() -> int:
     hw1, top_gap = half_way(point, 1), peak(point)
     hwp = half_way(point, top_gap)
     rec_out = {
-        "decision": "D-431 item 2, D-432 item 1", "model": MODEL, "task": TASK,
+        "floor_control_gap_0": floor,
+        "decision": "D-431 item 2, D-432 item 1, D-433", "model": MODEL, "task": TASK,
         "gaps": list(GAPS), "windows": {g: window(g) for g in GAPS},
         "episodes_a_gap": len(correct[GAPS[0]]), "seed": SEED, "margins": margins,
-        "floor_control_gap_0": {
-            "margin": margins[0],
-            "note": "no position after the cue's separator can read the cue word or the "
-                    "separator, so this is the floor control, reported on its own",
-        },
         "half_way_from_gap_1": {
             "gap": hw1, "interval": _interval(one), "draws_without": BOOT - len(one)},
         "largest_margin_gap": top_gap,
@@ -235,6 +245,7 @@ def report() -> int:
     }  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "sweep.json").write_text(json.dumps(rec_out, indent=1) + "\n", encoding="utf-8")
+    print(f"floor control, gap 0: margin {point[0]:.3f}, the block {floor['block']}")
     for g in GAPS:
         lo, hi = margins[g]["t_interval"]
         print(f"gap {g:>3} window {window(g)} margin {point[g]:.3f} ({lo:.3f} to {hi:.3f})")
