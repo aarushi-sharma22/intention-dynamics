@@ -134,3 +134,17 @@ def test_planted_k_and_s_come_back_on_the_ring() -> None:
     got = fr.fit(table, parts, dt, 200, 1)
     assert got.s == pytest.approx(0.25, rel=0.2)
     assert got.k == pytest.approx(0.8, rel=0.5)
+
+
+def test_the_fixed_part_is_an_offsets_variance_when_nothing_else_lasts() -> None:
+    rng = np.random.default_rng(0)
+    side = np.where(rng.random(4000) < 0.5, 1, -1).astype(np.int8)
+    z = side[:, None] + 0.6 * rng.standard_normal((4000, 1)) + rng.standard_normal((4000, 30))
+    correct, train = np.ones(4000, dtype=bool), np.zeros(4000, dtype=bool)
+    got = ff.session_part("a", z, side, correct, train, "offset")
+    plain = ff.session_part("a", z, side, correct, train)
+    assert got is not None and plain is not None
+    assert got.fixed / got.weight == pytest.approx(0.36, abs=0.03)
+    assert plain.fixed == 0.0
+    assert (plain.total - got.total) / got.weight == pytest.approx(got.fixed / got.weight)
+    assert np.abs(got.total / got.weight).max() < 0.1

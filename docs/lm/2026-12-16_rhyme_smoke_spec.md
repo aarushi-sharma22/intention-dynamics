@@ -57,8 +57,8 @@ shares are reported.
 3. The layer is chosen for each place as the one with the highest rate of the second family, on 8
    other lines a family. The rates at every layer are reported.
 4. The bar is read on the last 16 lines a family, 160 prompts, each steered to the two families
-   that its own family is paired with as the first. The control is a random direction of the same norm at the same place and
-   layer, drawn afresh for each prompt.
+   that its own family is paired with as the first. The control is a random direction of the same
+   norm at the same place and layer, drawn afresh for each prompt.
 5. The bar is D-444's: the steered rate less the random rate is at least 20 points, and its 95%
    interval over prompts excludes zero. The interval over the 20 pairs is given beside it.
 6. Also reported: the rates with no push, the share of steered rhymes that use one of the cue words

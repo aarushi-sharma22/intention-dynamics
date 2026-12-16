@@ -175,6 +175,7 @@ class Session:
     weight: float
     total: Array  # weight times the state's variance, by bin
     raw: Array  # weight times the variance read, by bin
+    fixed: float = 0.0  # weight times the fixed part taken out (D-445 item 2)
 
 
 def reading_noise(z: Array) -> float:
@@ -196,18 +197,28 @@ def without_mean(
     return out
 
 
+def fixed_part(y: Array, w: Array, mean: Array, size: float) -> float:
+    """The covariance across one side's trials between the deviation from ``mean`` in the first
+    fifth of the wait and in the last, with the weights and the correction of the variance."""
+    fifth = y.shape[1] // 5
+    away = y - mean
+    first, last = away[:, :fifth].mean(axis=1), away[:, -fifth:].mean(axis=1)
+    return float(w @ (first * last) / w.sum() * size / (size - 1.0))
+
+
 def session_part(  # noqa: PLR0917
     animal: str, z: Array, side: npt.NDArray[np.int8], correct: npt.NDArray[np.bool_],
     train: npt.NDArray[np.bool_], remove: str = "",
 ) -> Session | None:  # fmt: skip
     """A session's part from its positions over the wait, trials x bins, its training trials
     marked. None when a side has fewer than 3 trials left. ``remove`` takes the session's mean
-    trajectory out first (D-444 item 3)."""
+    trajectory out first with "side" or "session" (D-444 item 3), or each side's fixed part out
+    of its variance with "offset" (D-445 item 2)."""
     left = ~train
-    if remove:
+    if remove in ("side", "session"):
         z = without_mean(z, side, left, remove)
     r2 = reading_noise(z[left])
-    total, raw, weight = np.zeros(z.shape[1]), np.zeros(z.shape[1]), 0.0
+    total, raw, weight, fixed = np.zeros(z.shape[1]), np.zeros(z.shape[1]), 0.0, 0.0
     for sign in (1, -1):
         mine = side == sign
         rest = mine & left
@@ -220,10 +231,12 @@ def session_part(  # noqa: PLR0917
         size = w.sum() ** 2 / (w**2).sum()
         var = (w @ (y - mean) ** 2 / w.sum()) * size / (size - 1.0)
         precision = (size - 1.0) / (V_REF + max(r2, 0.0)) ** 2
-        total += precision * (var - r2)
+        taken = fixed_part(y, w, mean, size) if remove == "offset" else 0.0
+        fixed += precision * taken
+        total += precision * (var - r2 - taken)
         raw += precision * var
         weight += precision
-    return Session(animal, r2, weight, total, raw)
+    return Session(animal, r2, weight, total, raw, fixed)
 
 
 @dataclass(frozen=True)
@@ -301,11 +314,13 @@ class Layout:
 
 @dataclass(frozen=True)
 class Plant:
-    """What is planted: k per second, s per root second and the measured V0."""
+    """What is planted: k per second, s per root second, the measured V0, and the variance of a
+    fixed offset of each trial in the same measured unit."""
 
     k: float
     s: float
     v0: float
+    offset: float = 0.0
 
 
 def twin_sessions(  # noqa: PLR0917
@@ -339,6 +354,8 @@ def twin_sessions(  # noqa: PLR0917
         side = np.concatenate([np.ones(right), -np.ones(left)]).astype(np.int8)
         r = np.sqrt(max(a.r2, 0.0)) * unit
         y = side[:, None] * here + r * rng.standard_normal(here.shape)
+        if plant.offset > 0:
+            y += np.sqrt(plant.offset) * unit * rng.standard_normal((m, 1))
         train = np.zeros(m, dtype=bool)
         for sign in (1, -1):
             can = np.flatnonzero(ok & (side == sign))
