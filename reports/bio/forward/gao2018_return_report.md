@@ -1,9 +1,10 @@
 # Can the push's return be read in Gao 2018, 15 December 2026
 
-Asked by D-441 item 5, before any ruling on the lit trials. The answer is no. Nothing was fitted on
-a recording. From the files only trial ids, light codes, trial times, unit counts and the mouse's
-name were opened. No spike time, no lit trial's activity and neither outcome column was opened. The
-code is `scripts/bio/gao2018_return_twins.py`. The paper was read as PMC6212318 through PubMed,
+Asked by D-441 item 5, before any ruling on the lit trials. The answer is no, and D-442 rules that
+Gao 2018 gives no k and stays in the census as a push record. Nothing was fitted on a recording.
+From the files only trial ids, light codes, trial times, unit counts and the mouse's name were
+opened. No spike time, no lit trial's activity and neither outcome column was opened. The code is
+`scripts/bio/gao2018_return_twins.py`. The paper was read as PMC6212318 through PubMed,
 https://doi.org/10.1038/s41586-018-0633-x.
 
 ## The onset

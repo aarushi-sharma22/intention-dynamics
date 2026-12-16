@@ -1,9 +1,9 @@
 # The line a fitted pull must clear, run on 15 December 2026
 
 Run to answer Aarushi's question of 15 December, and carried on under her ruling D-441, which made
-the line the rule. Twins only, and no recording was read. The code is
-`scripts/bio/forward_lines.py` and `scripts/bio/inagaki_k_d222.py`. The first sections are the first
-run, at the s the bars planted. The section on three noise levels is D-441 item 2.
+the line the rule, and D-442, which adopted the highest line. Twins only, and no recording was read.
+The code is `scripts/bio/forward_lines.py` and `scripts/bio/inagaki_k_d222.py`. The first sections
+are the first run, at the s the bars planted. The section on three noise levels is D-441 item 2.
 
 ## The sizes
 
@@ -100,10 +100,26 @@ three more on DANDI 000363. The table gives the worst false alarm over the noise
    between the levels the ruling names: 0.303 at 1.19 times, 0.474 at 1.41, 0.766 (0.682 to 0.810)
    at 1.68 and 0.069 at 2.
 
-Claude's proposal, which waits for Aarushi's ruling: each dataset takes the highest line found over
-0.5 to 2 times the bars' s, 0.766 on DANDI 000363 and the highest of the three elsewhere. The
-percent of planted twins that clear that line and give k and s within a factor of 1.5 would then be
-as follows, all at the bars' s.
+## The lines adopted, D-442
+
+Each dataset takes the highest 95th percentile found at any noise level run between 0.5 and 2 times
+the bars' s. The table holds the line at every level run, per second, from 1,000 flat twins each.
+
+| dataset | 0.5 | 0.71 | 1 | 1.41 | 2 | adopted line |
+|---|---|---|---|---|---|---|
+| DANDI 000363 | 0.141 | 0.191 | 0.250 | 0.474 | 0.069 | 0.766, at 1.68 |
+| Chen 2021 | 0.363 | 0.634 | 1.042 | 0.007 | 0.003 | 1.042 |
+| Mussells Pires 2024, compass cells | 0.050 | 0.050 | 0.025 | 0.015 | 0.061 | 0.061 |
+| Mussells Pires 2024, goal cells | 0.129 | 0.106 | 0.092 | 0.079 | 0.055 | 0.129 |
+| Kim 2017, bump shifting | 0.084 | 0.069 | 0.063 | 0.056 | 0.050 | 0.084 |
+| Inagaki 2019, gives no k | 0.515 | 0.735 | 1.467 | 0.025 | 0.009 | 1.467 |
+
+DANDI 000363 ran at three more levels: 0.226 at 0.84 times, 0.303 at 1.19 and 0.766 at 1.68. Only
+that dataset was run in finer steps. In the other five a peak between the levels would not have been
+seen.
+
+The percent of planted twins that clear the adopted line and give k and s within a factor of 1.5,
+all at the bars' s:
 
 | dataset | highest line, per s | as k times T | pull 0.5 | pull 1 | pull 2 | pull 4 |
 |---|---|---|---|---|---|---|
