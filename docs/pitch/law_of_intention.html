@@ -86,7 +86,6 @@ range, badge its standing, row the decision that produced it, src the file that 
 {"id":"k_chen","label":"Strength of the pull (k)","v":3.375,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[1.473875,6.101679687499999],"unit":"per s","set":"Chen 2021","dp":[2,2]},
 {"id":"s_chen","label":"Random fluctuation (s)","v":1.115473453068141,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.992422528025592,1.268522358629408],"unit":"per √s","set":"Chen 2021","dp":[2,2]},
 {"id":"v_chen","label":"Variability at the start of the wait, in the model","v":0.230517572705593,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/chen_outputs.json","ci":[0.195157495639093,0.286330320263197],"set":"Chen 2021","dp":[2,2]},
-{"id":"half_chen","label":"Time to return half way close to a stable state, ln 2 divided by k","v":0.205376942388132,"badge":"derived","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.113622924208993,0.469897107081101],"unit":"s","set":"Chen 2021","dp":[2,2]},
 {"id":"rec_chen","label":"Simulated datasets in which the fitted k and s were both recovered","v":100,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","note":"Out of one hundred","set":"Chen 2021","dp":[0,0]},
 {"id":"own_model","label":"Predicted shift toward the chosen side on error trials","v":0.823689233339641,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.787563401884241,0.852415798695889],"set":"Chen 2021","dp":[2,2]},
 {"id":"pc_model","label":"Predicted proportion of correct trials without silencing","v":70.32371319264337,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[66.03576500284807,74.41992050821604],"unit":"%","set":"Chen 2021","dp":[0,0]},
@@ -1034,7 +1033,7 @@ const NO_K = {
   mp: 'In the model nothing pulls the direction itself, so its spread can only grow. In these recordings the spread tends to fall during the wait, for compass cells and for goal cells, so the model does not describe them.',
   k17: 'The fit ran to the limit of its search. The model gives the direction and the strength of the signal the same random fluctuation, which these recordings do not support.',
 };
-const WHY = { chen: 'k and s were fitted to the growth of the spread between trials without silencing. They passed the test set for the fit, since all of one hundred simulated datasets with these values gave both back, against a requirement of {rec_bar}. Close to a stable state, this k returns the signal half way in {half_chen}.' };
+const WHY = { chen: 'k and s were fitted to the growth of the spread between trials without silencing. They passed the test set for the fit, since all of one hundred simulated datasets with these values gave both back, against a requirement of {rec_bar}.' };
 const got = id => `${value(D[id])} ${tag(D[id].badge)}`, shut = words => `<span class="blank">${words}</span> ${tag('exploratory')}`;
 const FITTED = {
   chen: [got('k_chen'), got('s_chen'), got('r_chen')],
@@ -1043,7 +1042,7 @@ const FITTED = {
   mp: [shut('no value'), shut('no value'), `${got('r_epg')}<br><span class="small">compass cells</span><br>${got('r_fc2')}<br><span class="small">goal cells</span>`],
   k17: [shut('cannot be read'), shut('no value'), got('r_k17')],
 };
-const AFTER = { chen: 'Each predicted loss is the range over all shares held elsewhere. The measured values in this table were known before the fit, so their predictions are comparisons and not forecasts. The model does not match the shift on error trials in any of the four tasks, where activity moves less far toward the chosen side than predicted. It also makes too many errors, with {pc_model} of trials correct against {pc_std} and {pc_rev} in the mice. No push was made in Chen 2021, so the recovery time is an untested prediction. The average over trials recovers more slowly than a trial close to a stable state, because some trials cross to the other option.' };
+const AFTER = { chen: 'Each predicted loss is the range over all shares held elsewhere. The measured values in this table were known before the fit, so their predictions are comparisons and not forecasts. The model does not match the shift on error trials in any of the four tasks, where activity moves less far toward the chosen side than predicted. It also makes too many errors, with {pc_model} of trials correct against {pc_std} and {pc_rev} in the mice. Both differences remained when the average time course of each session was removed before the fit, so they are a limit of the model with two stable states. No push was made in Chen 2021, so the recovery time is an untested prediction.' };
 const NOT = { mp_hold_epg: 1, mp_hold_fc2: 1, mp_land0: 1, k17_land0: 1 };
 function showSet(key) {
   const [name, form, T, ids] = SETS[key], pend = `<span class="blank">not yet fitted</span> ${tag('pending')}`, gap = key === 'lm';
