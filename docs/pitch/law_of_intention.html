@@ -82,7 +82,30 @@ range, badge its standing, row the decision that produced it, src the file that 
 {"id":"push_at","label":"Time of the push when the page opens","v":0.51,"badge":"simulated","row":"D-438","src":"this page","unit":"s","note":"Simulation setting","set":"The model","dp":[2,2]},
 {"id":"seed0","label":"Random seed when the page opens","v":7,"badge":"simulated","row":"D-438","src":"this page","note":"Simulation setting","set":"The model","dp":[0,0]},
 {"id":"batch0","label":"Number of simulated trials when the page opens","v":2000,"badge":"simulated","row":"D-438","src":"this page","unit":"trials","note":"Simulation setting","set":"The model","dp":[0,0]},
-{"id":"batch3","label":"Simulated trials behind each point of figure 3","v":4000,"badge":"simulated","row":"D-438","src":"this page","unit":"trials","note":"Simulation setting","set":"The model","dp":[0,0]},
+{"id":"batch3","label":"Simulated trials behind the check of the curve in figure 3","v":4000,"badge":"simulated","row":"D-438","src":"this page","unit":"trials","note":"Simulation setting","set":"The model","dp":[0,0]},
+{"id":"k_chen","label":"Strength of the pull (k)","v":3.375,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[1.473875,6.101679687499999],"unit":"per s","set":"Chen 2021","dp":[2,2]},
+{"id":"s_chen","label":"Random fluctuation (s)","v":1.115473453068141,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.992422528025592,1.268522358629408],"unit":"per √s","set":"Chen 2021","dp":[2,2]},
+{"id":"v_chen","label":"Variability at the start of the wait, in the model","v":0.230517572705593,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/chen_outputs.json","ci":[0.195157495639093,0.286330320263197],"set":"Chen 2021","dp":[2,2]},
+{"id":"half_chen","label":"Time to return half way close to a stable state, ln 2 divided by k","v":0.205376942388132,"badge":"derived","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.113622924208993,0.469897107081101],"unit":"s","set":"Chen 2021","dp":[2,2]},
+{"id":"rec_chen","label":"Simulated datasets in which the fitted k and s were both recovered","v":100,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","note":"Out of one hundred","set":"Chen 2021","dp":[0,0]},
+{"id":"own_model","label":"Predicted shift toward the chosen side on error trials","v":0.823689233339641,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.787563401884241,0.852415798695889],"set":"Chen 2021","dp":[2,2]},
+{"id":"pc_model","label":"Predicted proportion of correct trials without silencing","v":70.32371319264337,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[66.03576500284807,74.41992050821604],"unit":"%","set":"Chen 2021","dp":[0,0]},
+{"id":"pc_std","label":"Proportion of correct trials without silencing, standard task","v":82.0,"badge":"registered","row":"D-400","src":"reports/bio/mouse_drive/score_stage/2026-12-12_score_report.md","unit":"%","set":"Chen 2021","dp":[1,1]},
+{"id":"pc_rev","label":"Proportion of correct trials without silencing, reversed tasks","v":80.5,"badge":"registered","row":"D-400","src":"reports/bio/mouse_drive/score_stage/2026-12-12_score_report.md","unit":"%","set":"Chen 2021","dp":[1,1]},
+{"id":"ret_chen","label":"Predicted time for the average over trials to return half way after a small push","v":0.636184660575342,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[0.414359952067092,1.015431082049605],"unit":"s","note":"Push of one tenth of the way to the midpoint, 0.5 s into the wait","set":"Chen 2021","dp":[2,2]},
+{"id":"curve_chen2","label":"Predicted loss, both sides silenced, at each share held elsewhere","v":[[0.0,1.0],[0.05,0.935],[0.1,0.871],[0.15,0.807],[0.2,0.743],[0.25,0.681],[0.3,0.619],[0.35,0.558],[0.4,0.499],[0.45,0.44],[0.5,0.384],[0.55,0.328],[0.6,0.275],[0.65,0.223],[0.7,0.173],[0.75,0.124],[0.8,0.078],[0.85,0.033],[0.9,-0.01],[0.95,-0.051],[1.0,-0.09]],"badge":"simulated","row":"D-443","src":"reports/bio/forward/chen_outputs.json","set":"Chen 2021","lo":[1.0,0.933,0.866,0.799,0.733,0.668,0.604,0.54,0.478,0.417,0.357,0.299,0.243,0.188,0.135,0.084,0.034,-0.014,-0.06,-0.104,-0.146],"hi":[1.0,0.939,0.877,0.816,0.756,0.696,0.638,0.58,0.524,0.469,0.415,0.363,0.312,0.263,0.216,0.169,0.125,0.084,0.044,0.005,-0.031],"dp":[2,2]},
+{"id":"loss_chen2","label":"Predicted loss, both sides silenced","v":null,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[-0.09,1.0],"note":"Over all shares held elsewhere","set":"Chen 2021","dp":[2,2]},
+{"id":"curve_chen1","label":"Predicted loss, one side silenced, at each share held elsewhere","v":[[0.0,0.384],[0.05,0.356],[0.1,0.328],[0.15,0.301],[0.2,0.275],[0.25,0.249],[0.3,0.223],[0.35,0.198],[0.4,0.173],[0.45,0.148],[0.5,0.124],[0.55,0.101],[0.6,0.078],[0.65,0.055],[0.7,0.033],[0.75,0.011],[0.8,-0.01],[0.85,-0.031],[0.9,-0.051],[0.95,-0.071],[1.0,-0.09]],"badge":"simulated","row":"D-443","src":"reports/bio/forward/chen_outputs.json","set":"Chen 2021","lo":[0.357,0.328,0.299,0.271,0.243,0.216,0.188,0.162,0.135,0.11,0.084,0.059,0.034,0.01,-0.014,-0.037,-0.06,-0.082,-0.104,-0.125,-0.146],"hi":[0.415,0.389,0.363,0.337,0.312,0.287,0.263,0.239,0.216,0.192,0.169,0.148,0.125,0.105,0.084,0.064,0.044,0.024,0.005,-0.013,-0.031],"dp":[2,2]},
+{"id":"loss_chen1","label":"Predicted loss, one side silenced","v":null,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[-0.09,0.384],"note":"Over all shares held elsewhere","set":"Chen 2021","dp":[2,2]},
+{"id":"s_map","label":"Random fluctuation (s)","v":2.4223769777659,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/fit_report.md","ci":[1.985844635703852,3.957717166540685],"unit":"per √s","set":"DANDI 000363","dp":[2,2]},
+{"id":"rec_map","label":"Simulated datasets in which the fitted k and s were both recovered","v":69,"badge":"simulated","row":"D-443","src":"reports/bio/forward/fit_report.md","note":"Out of one hundred","set":"DANDI 000363","dp":[0,0]},
+{"id":"rec_bar","label":"Simulated datasets in which k and s must be recovered before k is used","v":80,"badge":"derived","row":"D-442","src":"reports/bio/forward/fit_report.md","note":"Out of one hundred","set":"The model","dp":[0,0]},
+{"id":"r_chen","label":"Measurement noise (r)","v":0.623636341099334,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[0.537837651730911,0.712836356691572],"set":"Chen 2021","note":"Median over recordings","dp":[2,2]},
+{"id":"r_map","label":"Measurement noise (r)","v":0.83152921865376,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[0.769188993393727,1.089872389300869],"set":"DANDI 000363","note":"Median over recordings","dp":[2,2]},
+{"id":"r_ina","label":"Measurement noise (r)","v":1.055620349836692,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[0.685385561346165,1.5818513495873],"set":"Inagaki 2019","note":"Median over recordings","dp":[2,2]},
+{"id":"r_k17","label":"Measurement noise (r)","v":9.26329483638699,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[8.27136358252817,10.698409146702598],"set":"Kim 2017","note":"Median over recordings","unit":"degrees","dp":[1,1]},
+{"id":"r_epg","label":"Measurement noise (r), compass cells","v":14.15296213216556,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[12.47319900203297,18.59096976763598],"set":"Mussells Pires 2024","note":"Median over recordings","unit":"degrees","dp":[1,1]},
+{"id":"r_fc2","label":"Measurement noise (r), goal cells","v":7.186286755541085,"badge":"exploratory","row":"D-443","src":"reports/bio/forward/read_noise.json","ci":[5.46739662065978,8.313389649623161],"set":"Mussells Pires 2024","note":"Median over recordings","unit":"degrees","dp":[1,1]},
 {"id":"py_correct","label":"Python, correct choices, two options","v":0.9415,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
 {"id":"py_own","label":"Python, shift toward the chosen option on error trials, two options","v":0.7089747725737365,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
 {"id":"py_wrong","label":"Python, number of error trials, two options","v":117.0,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[0,0]},
@@ -91,8 +114,7 @@ range, badge its standing, row the decision that produced it, src the file that 
 {"id":"py_own8","label":"Python, shift toward the chosen option on error trials, eight locations","v":0.7102175771028738,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
 {"id":"py_ret8","label":"Python, recovery time as a fraction of the wait, eight locations","v":0.18468341202195648,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
 {"id":"py_drive8","label":"Python, performance lost under silencing, eight locations","v":0.9856486796785304,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
-{"id":"py_q_chen","label":"Python, performance lost with half of the goal held elsewhere, Chen 2021 timing","v":0.36743923120407,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]},
-{"id":"py_q_map","label":"Python, performance lost with half of the goal held elsewhere, DANDI 000363 timing","v":0.2657880285557386,"badge":"simulated","row":"D-438","src":"src/intention/bio/forward.py","note":"Starting settings","set":"The model","dp":[6,6]}
+{"id":"py_q_chen","label":"Python, performance lost with half of the goal held elsewhere, Chen 2021","v":0.3349282296650716,"badge":"simulated","row":"D-443","src":"src/intention/bio/forward.py","note":"Fitted values","set":"The model","dp":[6,6]}
 ]
 </script>
 <style>
@@ -260,7 +282,7 @@ details .plate{margin-top:.6rem}
         <div class="row"><label for="s">Random fluctuation (s)</label><output id="o-s"></output><input type="range" id="s" min="0" max="1.5" step="0.05"></div>
         <div class="row"><label for="r">Measurement noise (r)</label><output id="o-r"></output><input type="range" id="r" min="0" max="1" step="0.05"></div>
         <div class="row"><label for="T">Length of the wait (T)</label><output id="o-T"></output><input type="range" id="T" min="0.5" max="5" step="0.1"></div>
-        <p class="small" style="margin:0"><span class="tag t-pending">pending</span> Placeholder values, to be replaced by the fit to the mouse recordings.</p>
+        <p class="small" style="margin:0"><span class="tag t-pending">pending</span> Placeholder values. The values fitted to mouse recordings are in Figure 3.</p>
         <div class="block">
           <label class="check"><input type="checkbox" id="push-on" checked> Push the activity</label>
           <div class="row"><label for="push-size">Size</label><output id="o-size"></output><input type="range" id="push-size"></div>
@@ -306,8 +328,8 @@ details .plate{margin-top:.6rem}
 
 <section class="screen" id="s-data" hidden>
   <p class="figtitle">Figure 3. Predicted and measured effects of silencing.</p>
-  <p class="figsub" style="margin-bottom:.5rem">All values of k, s and r are placeholders until the model has been fitted to the recordings.</p>
-  <p class="figsub">If the goal were held only in the silenced area, silencing both sides would abolish all performance above chance. The measured losses are smaller, which indicates that part of the goal is held elsewhere. The curves show the predicted loss for each share held elsewhere, and the points show the three registered measurements.</p>
+  <p class="figsub" style="margin-bottom:.5rem">The curve uses the values of k and s fitted to Chen 2021 and the timing of its light. No curve is drawn for DANDI 000363, because its k could not be read.</p>
+  <p class="figsub">If the goal were held only in the silenced area, silencing both sides would abolish all performance above chance. The measured losses are smaller, which indicates that part of the goal is held elsewhere. The curve shows the predicted loss for each share held elsewhere, with the <span data-v="ci_pct"></span> interval from the fit shaded, and the points show the three registered measurements.</p>
   <div class="plate">
     <div class="two">
       <div>
@@ -316,10 +338,9 @@ details .plate{margin-top:.6rem}
       </div>
       <div class="reads">
         <div class="row"><label for="q"><strong>Share of the goal held elsewhere</strong></label><output id="o-q"></output><input type="range" id="q" min="0" max="1" step="0.01" value="0"></div>
-        <p class="small">Predicted loss, both sides silenced <span class="tag t-simulated">simulated</span></p>
-        <div class="read"><span>Chen 2021, silenced early in the wait</span><strong id="r-qc"></strong><small id="n-qc"></small></div>
-        <div class="read"><span>DANDI 000363, silenced late in the wait</span><strong id="r-qm"></strong><small id="n-qm"></small></div>
-        <p class="small">Each prediction comes from <span data-v="batch3"></span>.</p>
+        <p class="small">Predicted loss <span class="tag t-simulated">simulated</span></p>
+        <div class="read"><span>Chen 2021, both sides silenced</span><strong id="r-q2"></strong><small id="n-q2"></small></div>
+        <div class="read"><span>Chen 2021, one side silenced</span><strong id="r-q1"></strong><small id="n-q1"></small></div>
       </div>
     </div>
   </div>
@@ -328,7 +349,7 @@ details .plate{margin-top:.6rem}
     <fieldset class="seg" id="sets"><legend>Dataset</legend></fieldset>
     <div id="set-body"></div>
   </div>
-  <p class="legend">Loss is expressed as a proportion of performance above chance. Silencing one side removes half of the area's contribution, so the one-sided losses follow from the same share held elsewhere and add no parameter. All measurements were known before the predictions were made.</p>
+  <p class="legend">Loss is expressed as a proportion of performance above chance. Silencing one side removes half of the area's contribution, so the one-sided losses follow from the same share held elsewhere and add no parameter. All measurements of silencing and of error trials were known before the predictions were made.</p>
 </section>
 
 <section class="screen" id="s-transformer" hidden>
@@ -365,7 +386,7 @@ details .plate{margin-top:.6rem}
   <p class="figtitle">Figure 5. Claim and available evidence.</p>
   <div class="plate" style="margin-top:.8rem">
     <p class="claim">We propose that one form of model, with parameters specific to each species, accounts for the measurements in every species.</p>
-    <p>The claim has not yet been tested, since the model has not been fitted to any species.</p>
+    <p>The claim has not yet been tested. The model has been fitted to one mouse dataset, Chen 2021, and the form used for the fly does not describe the fly recordings.</p>
   </div>
   <div class="plate">
     <h3>What the data can address</h3>
@@ -379,13 +400,14 @@ details .plate{margin-top:.6rem}
   <dl class="tags">
     <dt><span class="tag t-registered">registered</span></dt><dd>Analysis fixed in writing before the test data were opened</dd>
     <dt><span class="tag t-exploratory">exploratory</span></dt><dd>Analysis not fixed in advance</dd>
-    <dt><span class="tag t-derived">derived</span></dt><dd>Property of the experimental design, or a set threshold</dd>
+    <dt><span class="tag t-derived">derived</span></dt><dd>Property of the experimental design, a set threshold, or a value calculated from another</dd>
     <dt><span class="tag t-pending">pending</span></dt><dd>Not yet measured or fitted</dd>
     <dt><span class="tag t-simulated">simulated</span></dt><dd>Output of the model</dd>
   </dl>
   <details id="trace-details"><summary>Sources</summary>
     <div class="plate"><p class="small">Decision numbers refer to the project's decision record. The share of the goal held elsewhere is to be estimated under D-436, items 3 and 4.</p>
     <p class="small">Correction, 15 December 2026 (D-441). An earlier version gave 0.06 s as the time to return after a push in Daie 2021. That value is the time, from the start of the wait, at which undisturbed trials reach half the separation between the options. The return itself could not be read.</p>
+    <p class="small">Update, 16 December 2026 (D-443). Figure 3 uses the values fitted to the mouse recordings in place of placeholders, and its curve is computed from the model without sampling. Datasets without a usable k say why.</p>
     <div class="scroll"><table><thead><tr><th>Measurement</th><th>Dataset</th><th>Value</th><th>Status</th><th>Decision</th><th>Source file</th></tr></thead><tbody id="trace-rows"></tbody></table></div></div>
   </details>
   <details><summary>Datasets and licences</summary>
@@ -539,12 +561,8 @@ function driveCurve(p, light, qs, n, seed) {
   return qs.map(q => driveShare(p0, correctShare(simulate('two', p, n, seed, { removal: { ...light, q } })), 2));
 }
 
-/* What the page asks of the model. pair gives both sides and one side under two lights at one q. */
-const JOBS = {
-  readouts,
-  curve: driveCurve,
-  pair: (a, b) => ({ q: a[2][0], out: [a, b].map(x => [2, 1].map(sides => driveCurve(x[0], { ...x[1], sides }, x[2], x[3], x[4])[0])) }),
-};
+/* What the page asks of the model while it runs. */
+const JOBS = { readouts };
 </script>
 <script>
 const $ = id => document.getElementById(id);
@@ -888,7 +906,7 @@ const SPECIES = {
     'First lick after the second cue.',
     'Light silences ALM on one or both sides. In Daie 2021, light instead activates small groups of cells and so pushes the signal. The wait is {T_ina} in Inagaki 2019, {T_chen} in Chen 2021, {T_map} in DANDI 000363 and {T_daie} in Daie 2021.'],
   ask: [
-    ['Not yet answered', 'Two registered tests of a model with one stable state per option did not meet their criteria, and a later attempt to read the stable states directly from the recordings was stopped. The present model has not been fitted.'],
+    ['Not yet answered', 'Two registered tests of a model with one stable state per option did not meet their criteria, and a later attempt to read the stable states directly from the recordings was stopped. The present model has been fitted to Chen 2021, where it gives a pull but does not match the activity on error trials.'],
     ['Can be tested', 'The signal tracks the choice in Inagaki 2019, Chen 2021 and DANDI 000363.'],
     ['Can be tested', 'In the same three datasets.'],
     ['Measured', 'Silencing both sides impaired performance in both tasks of Chen 2021 and in DANDI 000363. Silencing in Inagaki 2019 was partial, and the outcomes of Li 2016 have not been opened.']] },
@@ -955,20 +973,21 @@ $('m-body').innerHTML = Object.entries(SPECIES).map(([k, s]) => `<tr><th>${s.nam
   `<td><span class="state">${a === 'pending' ? tag('pending') : a}</span>${b}${k === 'mouse' && i === 3 ? `<br>Loss: <span class="num">${['chen_std_both', 'chen_rev_both', 'map_late_both'].map(id => fix(V(id), 3)).join(', ')}</span> ${tag('registered')}` : ''}</td>`).join('')}</tr>`).join('');
 
 /* ---------- figure 3 ---------- */
-const QS = Array.from({ length: 21 }, (_, i) => i / 20);
-const LIGHTS = { chen: { on: V('on_chen'), off: V('off_chen'), T: V('T_chen') }, map: { on: V('on_map'), off: V('off_map'), T: V('T_map') } };
-const lightArgs = (key, qs) => [{ k: V('k_two'), s: V('s_two'), v0: V('v_two'), T: LIGHTS[key].T }, { on: LIGHTS[key].on, off: LIGHTS[key].off, sides: 2 }, qs, V('batch3'), V('seed0')];
-const curves = {}, points = {};
+const CURVES = { 2: D.curve_chen2, 1: D.curve_chen1 };
+/* The curve's value and interval at one share, on the straight line between the computed points. */
+const lossAt = (q, sides) => { const d = CURVES[sides], x = q * (d.v.length - 1), i = Math.min(d.v.length - 2, Math.floor(x)), w = x - i, at = a => (1 - w) * a[i] + w * a[i + 1]; return [at(d.v.map(p => p[1])), at(d.lo), at(d.hi)]; };
 const HITS = [['chen_std_both', 'Chen 2021, standard', BLUE], ['chen_rev_both', 'Chen 2021, reversed', BLUE], ['map_late_both', 'DANDI 000363, late', ORANGE]];
 let Q = null;
 function drawQ() {
   const host = $('qchart'); if (!host.clientWidth) return;
   const side = host.clientWidth > 560 ? 190 : 110;
-  const a = axes(host, { h: 400, x: [0, 1], y: [-0.1, 1.05], xt: [0, 0.25, 0.5, 0.75, 1], xl: 'share of the goal held elsewhere', yl: 'performance lost, both sides silenced',
+  const a = axes(host, { h: 400, x: [0, 1], y: [-0.2, 1.05], xt: [0, 0.25, 0.5, 0.75, 1], xl: 'share of the goal held elsewhere', yl: 'performance lost, both sides silenced',
     yt: [0, 0.25, 0.5, 0.75, 1].map(v => [v, String(v)]), m: { r: side }, label: 'Predicted loss of performance against the share of the goal held elsewhere, beside the three registered results with their intervals.' });
   Q = a;
   node('line', { x1: a.X(0), x2: a.w - 6, y1: a.Y(0), y2: a.Y(0), stroke: '#d4d4ce' }, a.back);
-  for (const [key, c] of [['chen', BLUE], ['map', ORANGE]]) if (curves[key]) node('path', { d: line(QS.map((q, i) => [a.X(q), a.Y(curves[key][i])])), fill: 'none', stroke: c, 'stroke-width': 2.5 }, a.fore);
+  const d2 = CURVES[2], up = d2.v.map((p, i) => [a.X(p[0]), a.Y(d2.hi[i])]), down = d2.v.map((p, i) => [a.X(p[0]), a.Y(d2.lo[i])]).reverse();
+  node('path', { d: line([...up, ...down]) + 'Z', fill: BLUE, 'fill-opacity': 0.18 }, a.back);
+  node('path', { d: line(d2.v.map(p => [a.X(p[0]), a.Y(p[1])])), fill: 'none', stroke: BLUE, 'stroke-width': 2.5 }, a.fore);
   const left = a.w - side + 30, gap = (side - 50) / 2;
   node('text', { x: a.w - side / 2 + 5, y: a.h - 29, 'text-anchor': 'middle' }, a.svg, 'measured');
   HITS.forEach(([id, words, c], i) => {
@@ -983,29 +1002,18 @@ function drawQ() {
   a.live = node('g', {}, a.svg); moveQ();
 }
 function moveQ() {
-  const q = num('q'); $('o-q').textContent = fix(q, 2); if (!Q) return;
+  const q = num('q'), both = lossAt(q, 2), one = lossAt(q, 1), two = v => fix(Math.abs(v) < 0.005 ? 0 : v, 2), span = p => `${two(p[1])} to ${two(p[2])}`;
+  $('o-q').textContent = fix(q, 2); $('r-q2').textContent = two(both[0]); $('r-q1').textContent = two(one[0]);
+  $('n-q2').textContent = `Interval from the fit: ${span(both)}.`; $('n-q1').textContent = `Interval from the fit: ${span(one)}.`;
+  if (!Q) return;
   Q.live.textContent = '';
   node('line', { x1: Q.X(q), x2: Q.X(q), y1: Q.m.t, y2: Q.h - Q.m.b, stroke: INK, 'stroke-dasharray': '3 4' }, Q.live);
-  for (const [key, c] of [['chen', BLUE], ['map', ORANGE]]) if (points[key] && points.q === q) node('circle', { cx: Q.X(q), cy: Q.Y(points[key]), r: 6.5, fill: c, stroke: '#fff', 'stroke-width': 2 }, Q.live);
+  node('circle', { cx: Q.X(q), cy: Q.Y(both[0]), r: 6.5, fill: BLUE, stroke: '#fff', 'stroke-width': 2 }, Q.live);
 }
-const pointRun = runner(({ q, out }) => {
-  points.q = q; [[points.chen, points.chen1], [points.map, points.map1]] = out;
-  $('r-qc').textContent = fix(points.chen, 2); $('r-qm').textContent = fix(points.map, 2);
-  $('n-qc').textContent = `With one side silenced: ${fix(points.chen1, 2)}.`;
-  $('n-qm').textContent = `With one side silenced: ${fix(points.map1, 2)}.`;
-  moveQ();
-});
-const askPoint = () => { moveQ(); pointRun('pair', lightArgs('chen', [num('q')]), lightArgs('map', [num('q')])); };
-$('q').addEventListener('input', askPoint);
-let asked = false;
-function openData() {
-  drawQ(); if (asked) return; asked = true; askPoint();
-  const a = runner(out => { curves.chen = out; drawQ(); }), b = runner(out => { curves.map = out; drawQ(); });
-  a('curve', ...lightArgs('chen', QS)); b('curve', ...lightArgs('map', QS));
-}
-$('qkeys').innerHTML = `<span style="--c:${BLUE}">model, timing of Chen 2021 ${tag('simulated')}</span><span style="--c:${ORANGE}">model, timing of DANDI 000363 ${tag('simulated')}</span><span class="dot" style="--c:${BLUE}">measured, Chen 2021, standard task</span><span class="sq" style="--c:${BLUE}">measured, Chen 2021, reversed tasks</span><span class="dot" style="--c:${ORANGE}">measured, DANDI 000363, late silencing</span>`;
+$('q').addEventListener('input', moveQ);
+$('qkeys').innerHTML = `<span style="--c:${BLUE}">model, fitted to Chen 2021 ${tag('simulated')}</span><span class="dot" style="--c:${BLUE}">measured, Chen 2021, standard task</span><span class="sq" style="--c:${BLUE}">measured, Chen 2021, reversed tasks</span><span class="dot" style="--c:${ORANGE}">measured, DANDI 000363, late silencing</span>`;
 
-const PLAN = 'not yet fitted', CURVE = 'not yet fitted';
+const PLAN = 'not yet fitted';
 const has = (key, f) => ALL.filter(d => d.set === key && f(d)).map(d => d.id);
 const SETS = {
   chen: ['Chen 2021', 'Two options', 'T_chen', has('Chen 2021', d => ['drive', 'own'].includes(d.grp))],
@@ -1020,23 +1028,38 @@ const SETS = {
   lm: ['Language model', 'Two options', null, ['lm_gap1']],
 };
 const NO_K = {
+  map: 'Only {rec_map} of one hundred simulated datasets with the fitted values gave both k and s back, against a requirement of {rec_bar}. No prediction that needs k is therefore given.',
   ina: 'The fluctuations in these recordings do not constrain k, and the light silences the area without pushing the signal.',
   daie: 'The return after a push could not be read, so k cannot be obtained from it.',
+  mp: 'In the model nothing pulls the direction itself, so its spread can only grow. In these recordings the spread tends to fall during the wait, for compass cells and for goal cells, so the model does not describe them.',
+  k17: 'The fit ran to the limit of its search. The model gives the direction and the strength of the signal the same random fluctuation, which these recordings do not support.',
 };
+const WHY = { chen: 'k and s were fitted to the growth of the spread between trials without silencing. They passed the test set for the fit, since all of one hundred simulated datasets with these values gave both back, against a requirement of {rec_bar}. Close to a stable state, this k returns the signal half way in {half_chen}.' };
+const got = id => `${value(D[id])} ${tag(D[id].badge)}`, shut = words => `<span class="blank">${words}</span> ${tag('exploratory')}`;
+const FITTED = {
+  chen: [got('k_chen'), got('s_chen'), got('r_chen')],
+  map: [shut('cannot be read'), got('s_map'), got('r_map')],
+  ina: [null, null, got('r_ina')],
+  mp: [shut('no value'), shut('no value'), `${got('r_epg')}<br><span class="small">compass cells</span><br>${got('r_fc2')}<br><span class="small">goal cells</span>`],
+  k17: [shut('cannot be read'), shut('no value'), got('r_k17')],
+};
+const AFTER = { chen: 'Each predicted loss is the range over all shares held elsewhere. The measured values in this table were known before the fit, so their predictions are comparisons and not forecasts. The model does not match the shift on error trials in any of the four tasks, where activity moves less far toward the chosen side than predicted. It also makes too many errors, with {pc_model} of trials correct against {pc_std} and {pc_rev} in the mice. No push was made in Chen 2021, so the recovery time is an untested prediction. The average over trials recovers more slowly than a trial close to a stable state, because some trials cross to the other option.' };
 const NOT = { mp_hold_epg: 1, mp_hold_fc2: 1, mp_land0: 1, k17_land0: 1 };
 function showSet(key) {
   const [name, form, T, ids] = SETS[key], pend = `<span class="blank">not yet fitted</span> ${tag('pending')}`, gap = key === 'lm';
   const fitted = [['Strength of the pull (k)', pend], ['Random fluctuation (s)', pend], ['Measurement noise (r)', pend], ['Length of the wait (T)', T ? `${value(D[T])} ${tag(D[T].badge)}` : gap ? 'the length of the filler text, in tokens' : '<span class="blank">no single wait</span>'], ['Share of the goal held elsewhere', `<span class="blank">${['chen', 'map', 'ina'].includes(key) ? 'to be estimated' : 'not yet estimated'}</span> ${tag('pending')}`]];
   if (key === 'sold') fitted[3][1] = '<span class="blank">not yet read</span>';
   if (NO_K[key]) fitted[0][1] = '<span class="blank">cannot be read</span>';
-  let out = `<h3 style="margin-top:1rem">${name}, ${form.toLowerCase()}</h3><div class="scroll"><table><thead><tr>${fitted.map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody><tr>${fitted.map(f => `<td>${f[1]}</td>`).join('')}</tr></tbody></table></div>${NO_K[key] ? `<p class="small" style="margin-top:.5rem">${NO_K[key]}</p>` : ''}`;
+  (FITTED[key] || []).forEach((words, i) => { if (words) fitted[i][1] = words; });
+  let out = `<h3 style="margin-top:1rem">${name}, ${form.toLowerCase()}</h3><div class="scroll"><table><thead><tr>${fitted.map(f => `<th>${f[0]}</th>`).join('')}</tr></thead><tbody><tr>${fitted.map(f => `<td>${f[1]}</td>`).join('')}</tr></tbody></table></div>${NO_K[key] || WHY[key] ? `<p class="small" style="margin-top:.5rem">${fill(NO_K[key] || WHY[key])}</p>` : ''}`;
   out += '<div class="scroll" style="margin-top:.9rem"><table><thead><tr><th>Measurement</th><th>Predicted</th><th>Measured</th><th>Status</th></tr></thead><tbody>';
   if (!ids.length) out += `<tr><td>All measurements</td><td class="blank">${PLAN}</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`;
   out += ids.map(id => { const d = D[id], early = id === 'map_early_both';
-    const said = early ? 'not compared, purpose of the early light unknown' : gap ? 'not yet fitted' : NOT[id] ? 'no prediction' : NO_K[key] ? 'none without k' : d.grp === 'drive' ? CURVE : PLAN;
-    return `<tr><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="blank">${said}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`; }).join('');
+    const said = early ? 'not compared, purpose of the early light unknown' : gap ? 'not yet fitted' : NOT[id] ? 'no prediction' : NO_K[key] ? 'none without k' : key === 'chen' ? got(d.grp === 'own' ? 'own_model' : id.endsWith('_both') ? 'loss_chen2' : 'loss_chen1') : PLAN;
+    return `<tr><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="${said.startsWith('<') ? 'v' : 'blank'}">${said}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`; }).join('');
   if (gap) out += ['Shift toward the chosen word on error trials', 'Performance lost when the cue is blocked', 'Recovery time after a push', 'Resistance to a push'].map(n => `<tr><td>${n}</td><td class="blank">not yet fitted</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`).join('');
-  $('set-body').innerHTML = out + '</tbody></table></div>';
+  if (key === 'chen') out += `<tr><td>Recovery time after a small push, average over trials<br><span class="small">${D.ret_chen.note}</span></td><td class="v">${got('ret_chen')}</td><td class="blank">not measured</td><td>${tag('simulated')}</td></tr>`;
+  $('set-body').innerHTML = out + '</tbody></table></div>' + (AFTER[key] ? `<p class="small" style="margin-top:.5rem">${fill(AFTER[key])}</p>` : '');
 }
 segment($('sets'), 'set', Object.entries(SETS).map(([k, s]) => [k, s[0]]), showSet);
 showSet('chen');
@@ -1123,7 +1146,7 @@ function parity() {
   const two = { k: V('k_two'), s: V('s_two'), v0: V('v_two'), T: V('T_chen') }, eight = { k: V('k_plane'), s: V('s_plane'), v0: V('v_plane'), T: V('T_chen') };
   const light = { on: V('on_chen'), off: V('off_chen'), q: 0, sides: 2 }, at = V('push_at'), n = V('batch0'), seed = V('seed0');
   const a = readouts('two', two, n, seed, { size: V('push_two'), at }, light), b = readouts('eight', eight, n, seed, { size: V('push_plane') / deg, at }, light);
-  const here = { py_correct: a.correct, py_own: a.own_choice, py_wrong: a.wrong, py_ret: a.return_over_T, py_drive: a.drive_share, py_own8: b.own_choice, py_ret8: b.return_over_T, py_drive8: b.drive_share, py_q_chen: driveCurve(...lightArgs('chen', [0.5]))[0], py_q_map: driveCurve(...lightArgs('map', [0.5]))[0] };
+  const here = { py_correct: a.correct, py_own: a.own_choice, py_wrong: a.wrong, py_ret: a.return_over_T, py_drive: a.drive_share, py_own8: b.own_choice, py_ret8: b.return_over_T, py_drive8: b.drive_share, py_q_chen: driveCurve({ k: V('k_chen'), s: V('s_chen'), v0: V('v_chen'), T: V('T_chen') }, { ...light, sides: 2 }, [0.5], V('batch3'), seed)[0] };
   return Math.max(...Object.keys(here).map(id => Math.abs(here[id] - V(id))));
 }
 
@@ -1135,7 +1158,7 @@ function show() {
   const want = location.hash.slice(1), name = SCREENS.includes(want) ? want : 'law'; if (name === now) return; now = name;
   SCREENS.forEach(s => { $('s-' + s).hidden = s !== name; });
   document.querySelectorAll('nav a').forEach(a => (a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  scrollTo(0, 0); if (name === 'data') openData(); else redraw(); if (name === 'transformer') playStrip();
+  scrollTo(0, 0); redraw(); if (name === 'transformer') playStrip();
 }
 addEventListener('hashchange', show);
 addEventListener('keydown', e => {
