@@ -357,12 +357,22 @@ Settled by D-444:
 1. The two misses in Chen 2021 are findings. They survived the one declared check, a refit with each
    session's mean trajectory removed, which left k, s and both outputs where they were. They stand
    as a limit of the two-well form. The check acts only through the reading noise, since the spread
-   is already taken about each session's own mean, so fixed differences between trials stay
-   untested.
+   is already taken about each session's own mean. D-445 below tests for fixed differences between
+   trials.
 2. An outside share of 0.37 to 0.42 would fit all six silencing values of Chen 2021. This is derived
    from the comparison in section 5 and is not an estimate. The outside share stays unmeasured until
    D-436 items 3 and 4.
 3. The pinned ring is out of this paper, since no half of Mussells Pires 2024 is held out.
+
+Settled by D-445:
+
+1. A second declared check took out of Chen 2021's spread the part of each trial's deviation that
+   lasts from the first fifth of the wait to the last. The refit did not pass its condition. What
+   remains fits as well with no pull as with a strong one, and k came back in 0 of 100 twins. The
+   misses are not closed, and they stand.
+2. The part that lasts is 0.242 (0.207 to 0.282) in the mice, against 0.124 (0.118 to 0.131) in
+   twins of the fitted model. Trials differ from each other for longer than the model allows. A
+   fixed offset for each trial would do this, and none is shown.
 
 Readings of q that are Claude's and open to change:
 
