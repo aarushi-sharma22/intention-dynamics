@@ -516,6 +516,9 @@ Limits of this finding:
    as well as a bottom.
 4. In the ring nothing pulls along the held angle. The return rate in the three fly rows is that of
    the bump's amplitude, and not of the heading or the goal itself.
+5. The twins obey the model. When the recordings were fitted, on 16 December, the ring form did not
+   follow the angle's spread in any of the three fly rows. The table says what twins of these sizes
+   allow, and not that a return rate was read in those flies.
 
 ## References
 
