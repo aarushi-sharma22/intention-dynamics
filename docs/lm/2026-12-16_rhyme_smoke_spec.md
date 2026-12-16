@@ -124,3 +124,12 @@ plant. Here the planted check uses the reading's own threshold, which is stricte
 
 Llama-3.2-3B-Instruct needs a download of about 6.4 GB and its own lens vectors, since no published
 lens for it is on this machine. Its estimate comes after Gemma's report.
+
+## Llama's lens vectors (added later on 16 December under D-445, before any of them was computed)
+
+No published lens for Llama-3.2-3B-Instruct is on this machine, so its cue words' vectors come from
+the lens's own estimator on the 337 wikitext prompts of D-417. The rule of D-417 item 2 comes first.
+The same route is run for Gemma on the 80 cue words and compared with Gemma's published lens, and
+the median cosine must be at least 0.9 in every third of the layers. If it is not, Llama's step 2 is
+not run. Each run is timed on three prompts before it starts. The code is
+`scripts/lm/rhyme_lens.py`. Llama's step 1 needs no lens and does not wait for this.
