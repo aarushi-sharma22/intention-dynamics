@@ -3,8 +3,8 @@
 Run under D-442 item 3. The fit is on the whole spread curve through the wait (D-437), on
 undisturbed read-half trials, with the trials that train the axis left out. Intervals are 95% over
 animals, 1,000 resamples. The rules were committed at 64c2989 before any curve was fitted. The code
-is `scripts/bio/forward_fit_data.py`. No held-out or silenced trial was opened. Kim 2017's trials are
-the dark after a light that moved the bump, read from 1 s after the light ends.
+is `scripts/bio/forward_fit_data.py`. No held-out or silenced trial was opened. Kim 2017's trials
+are the dark after a light that moved the bump, read from 1 s after the light ends.
 
 ## The fitted values
 
@@ -67,9 +67,9 @@ wait:
 1. In both Mussells Pires sets the spread falls. The ring has no pull along the angle, so there its
    spread can only grow or stay. The fit answers by taking s to the bottom of the search. That s is
    not the fly's noise.
-2. Part of the fall seems to come from which stretches last. Only 241 of 991 compass stretches and 110 of
-   860 goal stretches run the whole wait. In those alone the change is -0.13 (-0.21 to -0.11) and
-   -0.13 (-0.22 to 0.01).
+2. Part of the fall seems to come from which stretches last. Only 241 of 991 compass stretches and
+   110 of 860 goal stretches run the whole wait. In those alone the change is -0.13 (-0.21 to -0.11)
+   and -0.13 (-0.22 to 0.01).
 3. In Kim 2017 the spread grows more than twofold, and the model at its fitted values misses most of
    that growth. The model gives the angle and the bump's amplitude the same noise. The angle needs a
    large s. The amplitude varies little, so with that s it needs a very strong pull. The search
