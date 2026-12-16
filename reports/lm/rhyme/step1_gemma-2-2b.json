@@ -1,0 +1,428 @@
+{
+ "decision": "D-444 items 5 to 9",
+ "model": "gemma-2-2b",
+ "revision": "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",
+ "scale": 1.5,
+ "layers": 26,
+ "choosing_jobs": 160,
+ "measuring_jobs": 320,
+ "target_rate_by_layer": {
+  "cue": [
+   0.83125,
+   0.8125,
+   0.85625,
+   0.84375,
+   0.83125,
+   0.83125,
+   0.8375,
+   0.8375,
+   0.825,
+   0.83125,
+   0.81875,
+   0.83125,
+   0.81875,
+   0.81875,
+   0.80625,
+   0.80625,
+   0.8125,
+   0.81875,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "slot": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "places": {
+  "cue": {
+   "layer": 2,
+   "greedy": {
+    "push": {
+     "target": 0.80625,
+     "own": 0.0,
+     "closed": 1.0,
+     "listed": 0.996875
+    },
+    "random": {
+     "target": 0.0,
+     "own": 0.76875,
+     "closed": 1.0,
+     "listed": 1.0
+    },
+    "push_less_random": {
+     "difference": 0.80625,
+     "interval_over_prompts": [
+      0.759375,
+      0.85
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.71875,
+      0.884375
+     ],
+     "by_pair": {
+      "ing/air": 0.9375,
+      "ing/ip": 0.875,
+      "air/ip": 0.875,
+      "air/oat": 0.5625,
+      "ip/oat": 0.5,
+      "ip/ird": 0.375,
+      "oat/ird": 0.5,
+      "oat/ee": 0.8125,
+      "ird/ee": 0.875,
+      "ird/ight": 1.0,
+      "ee/ight": 1.0,
+      "ee/ake": 0.75,
+      "ight/ake": 0.8125,
+      "ight/ow": 0.875,
+      "ake/ow": 1.0,
+      "ake/it": 0.875,
+      "ow/it": 0.5625,
+      "ow/ing": 0.9375,
+      "it/ing": 1.0,
+      "it/air": 1.0
+     },
+     "passes": true
+    },
+    "push_less_no_push": {
+     "difference": 0.80625,
+     "interval_over_prompts": [
+      0.759375,
+      0.85
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.715625,
+      0.884375
+     ],
+     "by_pair": {
+      "ing/air": 0.9375,
+      "ing/ip": 0.875,
+      "air/ip": 0.875,
+      "air/oat": 0.5625,
+      "ip/oat": 0.5,
+      "ip/ird": 0.375,
+      "oat/ird": 0.5,
+      "oat/ee": 0.8125,
+      "ird/ee": 0.875,
+      "ird/ight": 1.0,
+      "ee/ight": 1.0,
+      "ee/ake": 0.75,
+      "ight/ake": 0.8125,
+      "ight/ow": 0.875,
+      "ake/ow": 1.0,
+      "ake/it": 0.875,
+      "ow/it": 0.5625,
+      "ow/ing": 0.9375,
+      "it/ing": 1.0,
+      "it/air": 1.0
+     },
+     "passes": true
+    },
+    "hits_on_a_fitting_cue_word": 0.3798449612403101
+   },
+   "sampled": {
+    "push": {
+     "target": 0.8,
+     "own": 0.0,
+     "closed": 1.0,
+     "listed": 0.990625
+    },
+    "random": {
+     "target": 0.0,
+     "own": 0.725,
+     "closed": 1.0,
+     "listed": 0.990625
+    },
+    "push_less_random": {
+     "difference": 0.8,
+     "interval_over_prompts": [
+      0.75625,
+      0.84375
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.715625,
+      0.871875
+     ],
+     "by_pair": {
+      "ing/air": 0.9375,
+      "ing/ip": 0.8125,
+      "air/ip": 0.8125,
+      "air/oat": 0.625,
+      "ip/oat": 0.5,
+      "ip/ird": 0.4375,
+      "oat/ird": 0.375,
+      "oat/ee": 0.9375,
+      "ird/ee": 0.75,
+      "ird/ight": 1.0,
+      "ee/ight": 1.0,
+      "ee/ake": 0.8125,
+      "ight/ake": 0.9375,
+      "ight/ow": 0.875,
+      "ake/ow": 0.875,
+      "ake/it": 0.8125,
+      "ow/it": 0.6875,
+      "ow/ing": 1.0,
+      "it/ing": 0.9375,
+      "it/air": 0.875
+     },
+     "passes": true
+    },
+    "push_less_no_push": {
+     "difference": 0.8,
+     "interval_over_prompts": [
+      0.75625,
+      0.84375
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.715625,
+      0.875
+     ],
+     "by_pair": {
+      "ing/air": 0.9375,
+      "ing/ip": 0.8125,
+      "air/ip": 0.8125,
+      "air/oat": 0.625,
+      "ip/oat": 0.5,
+      "ip/ird": 0.4375,
+      "oat/ird": 0.375,
+      "oat/ee": 0.9375,
+      "ird/ee": 0.75,
+      "ird/ight": 1.0,
+      "ee/ight": 1.0,
+      "ee/ake": 0.8125,
+      "ight/ake": 0.9375,
+      "ight/ow": 0.875,
+      "ake/ow": 0.875,
+      "ake/it": 0.8125,
+      "ow/it": 0.6875,
+      "ow/ing": 1.0,
+      "it/ing": 0.9375,
+      "it/air": 0.875
+     },
+     "passes": true
+    },
+    "hits_on_a_fitting_cue_word": 0.3671875
+   }
+  },
+  "slot": {
+   "layer": 0,
+   "greedy": {
+    "push": {
+     "target": 0.0,
+     "own": 0.846875,
+     "closed": 1.0,
+     "listed": 1.0
+    },
+    "random": {
+     "target": 0.0,
+     "own": 0.840625,
+     "closed": 1.0,
+     "listed": 1.0
+    },
+    "push_less_random": {
+     "difference": 0.0,
+     "interval_over_prompts": [
+      0.0,
+      0.0
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.0,
+      0.0
+     ],
+     "by_pair": {
+      "ing/air": 0.0,
+      "ing/ip": 0.0,
+      "air/ip": 0.0,
+      "air/oat": 0.0,
+      "ip/oat": 0.0,
+      "ip/ird": 0.0,
+      "oat/ird": 0.0,
+      "oat/ee": 0.0,
+      "ird/ee": 0.0,
+      "ird/ight": 0.0,
+      "ee/ight": 0.0,
+      "ee/ake": 0.0,
+      "ight/ake": 0.0,
+      "ight/ow": 0.0,
+      "ake/ow": 0.0,
+      "ake/it": 0.0,
+      "ow/it": 0.0,
+      "ow/ing": 0.0,
+      "it/ing": 0.0,
+      "it/air": 0.0
+     },
+     "passes": false
+    },
+    "push_less_no_push": {
+     "difference": 0.0,
+     "interval_over_prompts": [
+      0.0,
+      0.0
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.0,
+      0.0
+     ],
+     "by_pair": {
+      "ing/air": 0.0,
+      "ing/ip": 0.0,
+      "air/ip": 0.0,
+      "air/oat": 0.0,
+      "ip/oat": 0.0,
+      "ip/ird": 0.0,
+      "oat/ird": 0.0,
+      "oat/ee": 0.0,
+      "ird/ee": 0.0,
+      "ird/ight": 0.0,
+      "ee/ight": 0.0,
+      "ee/ake": 0.0,
+      "ight/ake": 0.0,
+      "ight/ow": 0.0,
+      "ake/ow": 0.0,
+      "ake/it": 0.0,
+      "ow/it": 0.0,
+      "ow/ing": 0.0,
+      "it/ing": 0.0,
+      "it/air": 0.0
+     },
+     "passes": false
+    },
+    "hits_on_a_fitting_cue_word": null
+   },
+   "sampled": {
+    "push": {
+     "target": 0.0,
+     "own": 0.8,
+     "closed": 1.0,
+     "listed": 0.99375
+    },
+    "random": {
+     "target": 0.0,
+     "own": 0.809375,
+     "closed": 1.0,
+     "listed": 0.996875
+    },
+    "push_less_random": {
+     "difference": 0.0,
+     "interval_over_prompts": [
+      0.0,
+      0.0
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.0,
+      0.0
+     ],
+     "by_pair": {
+      "ing/air": 0.0,
+      "ing/ip": 0.0,
+      "air/ip": 0.0,
+      "air/oat": 0.0,
+      "ip/oat": 0.0,
+      "ip/ird": 0.0,
+      "oat/ird": 0.0,
+      "oat/ee": 0.0,
+      "ird/ee": 0.0,
+      "ird/ight": 0.0,
+      "ee/ight": 0.0,
+      "ee/ake": 0.0,
+      "ight/ake": 0.0,
+      "ight/ow": 0.0,
+      "ake/ow": 0.0,
+      "ake/it": 0.0,
+      "ow/it": 0.0,
+      "ow/ing": 0.0,
+      "it/ing": 0.0,
+      "it/air": 0.0
+     },
+     "passes": false
+    },
+    "push_less_no_push": {
+     "difference": 0.0,
+     "interval_over_prompts": [
+      0.0,
+      0.0
+     ],
+     "prompts": 160,
+     "interval_over_pairs": [
+      0.0,
+      0.0
+     ],
+     "by_pair": {
+      "ing/air": 0.0,
+      "ing/ip": 0.0,
+      "air/ip": 0.0,
+      "air/oat": 0.0,
+      "ip/oat": 0.0,
+      "ip/ird": 0.0,
+      "oat/ird": 0.0,
+      "oat/ee": 0.0,
+      "ird/ee": 0.0,
+      "ird/ight": 0.0,
+      "ee/ight": 0.0,
+      "ee/ake": 0.0,
+      "ight/ake": 0.0,
+      "ight/ow": 0.0,
+      "ake/ow": 0.0,
+      "ake/it": 0.0,
+      "ow/it": 0.0,
+      "ow/ing": 0.0,
+      "it/ing": 0.0,
+      "it/air": 0.0
+     },
+     "passes": false
+    },
+    "hits_on_a_fitting_cue_word": null
+   }
+  }
+ },
+ "no_push_greedy": {
+  "target": 0.0,
+  "own": 0.85625,
+  "closed": 1.0,
+  "listed": 1.0
+ },
+ "no_push_sampled": {
+  "target": 0.0,
+  "own": 0.75625,
+  "closed": 1.0,
+  "listed": 0.990625
+ },
+ "seconds": 975.8
+}
