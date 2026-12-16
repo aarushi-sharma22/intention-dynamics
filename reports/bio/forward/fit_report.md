@@ -100,7 +100,8 @@ The report above, at commit eaddefc, is the record of the fits, and no number in
 ## The rulings on each dataset
 
 1. Chen 2021: k and s are read, as above. The half-return time is ln 2 over k, 0.21 s (0.11 to
-   0.47). It is derived and not measured.
+   0.47). It is derived and not measured. D-444 withdraws this figure, as the section at the end
+   says.
 2. DANDI 000363: k is not readable, and s of 2.42 (1.99 to 3.96) is recorded.
 3. Kim 2017: k is not readable. This is a finding about the ring form and not about the fly.
 4. Mussells Pires 2024: no k under the registered ring form, for either cell type.
@@ -246,3 +247,43 @@ the curve on only the stretches that last.
    not registered and was not fitted.
 5. No Mussells Pires fly is held out (D-317, D-393), and all 90 recordings have been read. There is
    no held-out half on which a pinned ring could be scored.
+
+# Added under D-444, later on 16 December
+
+## The rulings
+
+1. Chen 2021's two misses are findings: an own-choice share of 0.82 (0.79 to 0.85) against 0.58 to
+   0.64 measured, and 70% of trials correct (66 to 74) against 82.0% and 80.5% measured.
+2. An outside share of 0.37 to 0.42 would fit all six silencing values. This is derived from the
+   comparison above. It is not an estimate of the outside share, which stays unmeasured until D-436
+   items 3 and 4.
+3. The return after a small push is predicted as 0.64 s (0.41 to 1.02), the average over trials. The
+   0.21 s of ln 2 over k is withdrawn.
+4. A pinned ring for Mussells Pires 2024 is out of this paper, since no half of that data is held
+   out.
+
+## The declared check on Chen 2021
+
+The misses could have come from trajectories that move on average during the wait. D-444 therefore
+declared one check before any other change. Each session's mean trajectory is removed before the
+spread is computed, and k and s are fitted again on the read half. The words allow two readings, one
+mean for each instructed side or one for the whole session, and both were run. The code is
+`scripts/bio/forward_chen_check.py` and the numbers are in `chen_check.json`. The run took 2.2
+minutes on mains.
+
+| version | k, per s | s | own-choice share | correct | twins recovered | k above 1.042 |
+|---|---|---|---|---|---|---|
+| as fitted before | 3.38 (1.47 to 6.10) | 1.12 (0.99 to 1.27) | 0.82 (0.79 to 0.85) | 70% (66 to 74) | 100 of 100 | yes |
+| one mean for each side removed | 3.38 (1.50 to 6.05) | 1.12 (0.99 to 1.27) | 0.82 (0.79 to 0.85) | 70% (66 to 74) | 100 of 100 | yes |
+| one mean for the session removed | 3.38 (1.50 to 6.10) | 1.12 (0.99 to 1.27) | 0.82 (0.79 to 0.85) | 70% (66 to 74) | 100 of 100 | yes |
+
+Both misses survive. Under D-444 they stand as a limit of the two-well form.
+
+The check could not have moved the fit by much, and that bounds what it shows. The fit already takes
+each session's spread about that session's own mean, for each side and in each bin. Removing a mean
+trajectory first leaves that spread the same. It can act only through the reading noise r, which is
+taken from differences between bins, and there it lowers the median from 0.624 to 0.620 and 0.621.
+The spread before r is taken out changes by at most 0.2%. An average that moves during the wait is
+not the source of the misses, and it was already outside the spread in the first fit. The check
+does not test whether single trials differ from each other by a fixed amount through the wait. The
+fit would read that as random fluctuation too, and it stays untested.
