@@ -481,6 +481,42 @@ options the coordinate has one direction per pair of neighbouring options, and w
 quantity it follows the quantity's own scale. The shape test runs only if the existence test finds a
 held state.
 
+## 10. Findings
+
+Added on 16 December under D-442. Each row is a finding of the forward model's work, with the counts
+and lines behind it.
+
+### Where a return rate can be read from fluctuations
+
+Under the adopted lines, a return rate is readable from fluctuations from a pull of 1 over the wait
+in Kim 2017 and the Mussells Pires 2024 compass cells, which are heading states. It is readable only
+from a pull of 2 in DANDI 000363, Chen 2021 and the Mussells Pires goal cells, which are goal
+states. Inagaki 2019, Daie 2021 and Gao 2018 give no return rate.
+
+The pull is the return rate k times the wait T. The line is the fitted k that 95% of twins with no
+pull stay under, 1,000 twins at each noise level, at the highest level. The last four columns give
+the percent of planted twins that clear the line and give k and s back within a factor of 1.5. The
+bar is 80%.
+
+| dataset | state | wait T | line, k per s | pull 0.5 | pull 1 | pull 2 | pull 4 |
+|---|---|---|---|---|---|---|---|
+| Kim 2017 | heading | 3.6 s | 0.084 | 69 of 100 | 93 of 100 | 99 of 100 | 97 of 100 |
+| Mussells Pires 2024, compass cells | heading | 4.97 s | 0.061 | 59 of 100 | 83.8% of 1,000 | 99 of 100 | 99 of 100 |
+| DANDI 000363 | goal | 1.2 s | 0.766 | 0 of 100 | 66 of 100 | 100 of 100 | 100 of 100 |
+| Chen 2021 | goal | 1.7 s | 1.042 | 0 of 100 | 0 of 100 | 83 of 100 | 100 of 100 |
+| Mussells Pires 2024, goal cells | goal | 4.97 s | 0.129 | 12 of 100 | 77.2% of 1,000 | 87.4% of 1,000 | 71 of 100 |
+
+Limits of this finding:
+
+1. It says what recordings of these sizes can show. It does not say that goal states return more
+   slowly than heading states. The two groups also differ in animals, trials, noise and wait.
+2. The pulls tried were 0.5, 1, 2 and 4, at one noise value for each dataset. The true edge lies
+   somewhere between two of them.
+3. The goal cells fall below the bar again at a pull of 4, with 71 of 100, so their range has a top
+   as well as a bottom.
+4. In the ring nothing pulls along the held angle. The return rate in the three fly rows is that of
+   the bump's amplitude, and not of the heading or the goal itself.
+
 ## References
 
 Added under D-425, with reference 19 added under D-436. Only these references are cited. Each is
