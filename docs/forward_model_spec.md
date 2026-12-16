@@ -93,7 +93,7 @@ shorter. Where a formula exists it is given, and the simulation is checked again
 |---|---|
 | own-choice share | On undisturbed trials whose report differs from the instruction, the mean of x over the last 0.4 s of the wait, rescaled so the correct trials' mean is 0 at the instructed option and 1 at the reported one. This is the measured share's own definition (D-390). |
 | drive share | (P0-P1)/(P0-1/n), with P0 the correct share undisturbed, P1 the correct share under removal and n the number of options. Given as a curve over q, for both sides and for one side. |
-| return time over T | The time from the push's end until the pushed trials' mean is back half the way to the undisturbed mean, divided by T. For a small push it is ln 2/(kT), which is 0.69/(kT). A mean that is not back by the end of the wait is reported as beyond the wait. |
+| return time over T | The time from the push's end until the pushed trials' mean is back half the way to the undisturbed mean, divided by T. The average over trials is the prediction (D-444). Where no trial nears the ridge, a small push gives ln 2/(kT), which is 0.69/(kT). A mean that is not back by the end of the wait is reported as beyond the wait. |
 | resistance to a push | 1-(P0-P(t))/(P0-1/n), with P(t) the correct share when a push of fixed size lands at time t, for ten times through the wait. It is 1 where the push costs nothing and 0 where it takes the report to chance. |
 | landing share, ring | The angle moved toward the site at the push's end, over the angle from the old place to the site. |
 | return share after a goal push, ring | The share of pushes after which the angle comes back within the dataset's own bound of the old place in the dataset's own window, read on as many frames as the recording could read. |
@@ -348,9 +348,21 @@ Settled by D-443:
    stops at the edge of its search. In Mussells Pires 2024 the ring form does not follow the angle's
    spread.
 3. For a small push the average over trials comes half way back in 0.64 s (0.41 to 1.02) at Chen
-   2021's values, and not in the 0.21 s of ln 2 over k. The formula holds close to a stable point,
-   and at this noise some trials cross the ridge. The simulated time is the prediction.
+   2021's values. ln 2 over k holds only close to a stable point, and at this noise some trials
+   cross the ridge. The average over trials is the prediction.
 4. A pinned ring, with one well at the goal angle, would be a new model. It is not registered.
+
+Settled by D-444:
+
+1. The two misses in Chen 2021 are findings. They survived the one declared check, a refit with each
+   session's mean trajectory removed, which left k, s and both outputs where they were. They stand
+   as a limit of the two-well form. The check acts only through the reading noise, since the spread
+   is already taken about each session's own mean, so fixed differences between trials stay
+   untested.
+2. An outside share of 0.37 to 0.42 would fit all six silencing values of Chen 2021. This is derived
+   from the comparison in section 5 and is not an estimate. The outside share stays unmeasured until
+   D-436 items 3 and 4.
+3. The pinned ring is out of this paper, since no half of Mussells Pires 2024 is held out.
 
 Readings of q that are Claude's and open to change:
 
