@@ -59,7 +59,10 @@ def change(parts: list[fr.Part]) -> dict[str, Any]:
     curve = np.einsum("ra,acf->rcf", every, total) / np.where(below > 0, below, np.nan)
     ends = np.nanmean(curve[:, :, :fifth], axis=2), np.nanmean(curve[:, :, -fifth:], axis=2)
     diff = ends[1] - ends[0]
-    out: dict[str, Any] = {"flies": n, "recordings": len(parts)}
+    band = np.nanpercentile(curve[1:, 0], [2.5, 97.5], axis=0)
+    out: dict[str, Any] = {"flies": n, "recordings": len(parts),
+                           "angle_curve": curve[0, 0].tolist(),
+                           "angle_curve_ci": band.T.tolist()}  # fmt: skip
     for c, what in enumerate(("angle", "amplitude")):
         out[what] = {"first": float(ends[0][0, c]), "last": float(ends[1][0, c]),
                      "change": float(diff[0, c]),
@@ -114,7 +117,9 @@ def main(raw: Path) -> None:
         counts = [int(np.isfinite(g["angle"]).any(axis=1).sum()) for g in recs]
         full = [int(np.isfinite(g["angle"][:, -3:]).any(axis=1).sum()) for g in recs]
         dt = fly.read_layout()[name]["dt"]
-        out[name] = {"trials": sum(counts), "trials_whole_wait": sum(full), "all": change(every),
+        reach = np.sum([np.isfinite(g["angle"]).sum(axis=0) for g in recs], axis=0).tolist()
+        out[name] = {"dt": dt, "trials_by_frame": reach, "trials": sum(counts),
+                     "trials_whole_wait": sum(full), "all": change(every),
                      "whole_wait": change(whole), "wide": wide(every, dt)}  # fmt: skip
         print(name, json.dumps(out[name], indent=1), round(time.time() - t0), "s", flush=True)
     text = json.dumps(out, indent=1) + "\n"
