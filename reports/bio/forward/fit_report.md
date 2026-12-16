@@ -200,6 +200,20 @@ over k. The formula holds for a trial that stays near its option. At the fitted 
 are near the ridge or cross it, and those do not come back. A test of this prediction should use the
 table and not the formula.
 
+## The reading noise r of every dataset
+
+The median over recordings with its interval over animals, from the bars' layout files. For the fly
+it is the noise of the angle. The code is `scripts/bio/forward_read_noise.py`.
+
+| dataset | r | unit | recordings |
+|---|---|---|---|
+| Inagaki 2019 | 1.06 (0.69 to 1.58) | option spacing | 21 |
+| DANDI 000363 | 0.83 (0.77 to 1.09) | option spacing | 80 |
+| Chen 2021 | 0.62 (0.54 to 0.71) | option spacing | 135 |
+| Mussells Pires 2024, compass cells | 14.2 (12.5 to 18.6) | degrees | 11 |
+| Mussells Pires 2024, goal cells | 7.2 (5.5 to 8.3) | degrees | 10 |
+| Kim 2017, bump shifting | 9.3 (8.3 to 10.7) | degrees | 13 |
+
 ## The falling spread in Mussells Pires 2024, exploratory
 
 The spread of the angle across stretches, in radians squared, with 95% intervals over flies. The
