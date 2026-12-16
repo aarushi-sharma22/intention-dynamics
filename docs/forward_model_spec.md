@@ -181,27 +181,27 @@ Every measured value below has already been seen, so a prediction written beside
 and not a forecast, and the paper's table should label it so. A scored prediction needs data not yet
 read: Chen 2021's fit-half silenced trials, Li 2016's silenced outcomes, the score half of 000363's
 undisturbed trials, or the held-out halves of the new datasets. All stay locked until a protocol is
-tagged and Aarushi writes "score". Prediction cells are blank until the model exists.
+tagged and Aarushi writes "score". Prediction cells are blank where no k is read (D-442).
 
 ### Two options, mouse
 
 | dataset and number | measured | standing | prediction | note |
 |---|---|---|---|---|
-| Chen 2021, standard task, drive share, both sides | 0.503 (0.350 to 0.656) | registered, hit (D-400) | | curve over q |
-| Chen 2021, reversed tasks, drive share, both sides | 0.442 (0.289 to 0.594) | registered, hit (D-400) | | curve over q |
+| Chen 2021, standard task, drive share, both sides | 0.503 (0.350 to 0.656) | registered, hit (D-400) | 1.00 at q of 0 to -0.09 at 1 | curve over q |
+| Chen 2021, reversed tasks, drive share, both sides | 0.442 (0.289 to 0.594) | registered, hit (D-400) | 1.00 at q of 0 to -0.09 at 1 | curve over q |
 | 000363, late light, drive share, both sides | 0.269 (0.133 to 0.404) | registered, hit (D-400) | | curve over q, light runs to the go cue |
 | 000363, early light, drive share, both sides | 0.045 (-0.104 to 0.194) | registered, miss, not informative (D-400) | | listed as logged, not compared until the early light's condition is known (D-401) |
 | Inagaki 2019, 0.2 mW, drive share, both sides | 0.124 (-0.158 to 0.407) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
 | Inagaki 2019, 0.3 mW, drive share, both sides | 0.117 (-0.035 to 0.269) | registered, miss, not informative (D-400) | | partial removal, a lower bound |
-| Chen 2021, standard, drive share, left and right alone | 0.224 (0.164 to 0.284) and 0.128 (0.052 to 0.204) | registered, hits (D-400) | | curve over the same q, one side |
-| Chen 2021, reversed, drive share, left and right alone | 0.105 (0.022 to 0.187) and 0.211 (0.117 to 0.305) | registered, hits (D-400) | | curve over the same q, one side |
+| Chen 2021, standard, drive share, left and right alone | 0.224 (0.164 to 0.284) and 0.128 (0.052 to 0.204) | registered, hits (D-400) | 0.38 at q of 0 to -0.09 at 1 | curve over the same q, one side |
+| Chen 2021, reversed, drive share, left and right alone | 0.105 (0.022 to 0.187) and 0.211 (0.117 to 0.305) | registered, hits (D-400) | 0.38 at q of 0 to -0.09 at 1 | curve over the same q, one side |
 | 000363, late light, drive share, left and right alone | 0.136 (0.033 to 0.240) and 0.154 (0.015 to 0.293) | registered, read for ordering (D-400) | | curve over the same q, one side |
 | Inagaki 2019, fixed delay, own-choice share | 0.719 (0.63 to 0.80) | exploratory (D-390) | | |
 | Inagaki 2019, random delay, own-choice share | 0.669 (0.54 to 0.80) | exploratory (D-390) | | |
-| Chen 2021, standard, own-choice share | 0.625 (0.58 to 0.67) | exploratory (D-390) | | both sides read as one state |
-| Chen 2021, fully reversed, own-choice share | 0.590 (0.52 to 0.66) | exploratory (D-390) | | both sides read as one state |
-| Chen 2021, reversed contingency, own-choice share | 0.582 (0.49 to 0.67) | exploratory (D-390) | | both sides read as one state |
-| Chen 2021, reversed tactile, own-choice share | 0.643 (0.50 to 0.78) | exploratory (D-390) | | both sides read as one state |
+| Chen 2021, standard, own-choice share | 0.625 (0.58 to 0.67) | exploratory (D-390) | 0.82 (0.79 to 0.85), a miss | both sides read as one state |
+| Chen 2021, fully reversed, own-choice share | 0.590 (0.52 to 0.66) | exploratory (D-390) | 0.82 (0.79 to 0.85), a miss | both sides read as one state |
+| Chen 2021, reversed contingency, own-choice share | 0.582 (0.49 to 0.67) | exploratory (D-390) | 0.82 (0.79 to 0.85), a miss | both sides read as one state |
+| Chen 2021, reversed tactile, own-choice share | 0.643 (0.50 to 0.78) | exploratory (D-390) | 0.82 (0.79 to 0.85), a miss | both sides read as one state |
 | 000363, late-light sessions, own-choice share | 0.679 (0.48 to 0.88) | exploratory (D-390) | | both sides read as one state |
 | Inagaki 2019, error against delay | 2.72 points per s (1.69 to 3.61), and 1.83 (0.88 to 2.75) within session | exploratory (D-198) | | waits of 0.3 to 5 s |
 | Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | time from the end of full light power to 80% of control, after a partial removal, not after a push |
@@ -338,6 +338,19 @@ Settled by D-442:
    for the ones between them, since the goal cells pass at a pull of 2 and fail at 1 and 4.
 3. Gao 2018 gives no k. Its return after a push cannot be read at its size, and its files give no
    power for a trial. It stays in the census as a push record.
+
+Settled by D-443:
+
+1. Chen 2021 has k of 3.38 per second (1.47 to 6.10) and s of 1.12 (0.99 to 1.27). Its predictions
+   are in section 5. The model misses the own-choice share in all four tasks, and it has 70% of
+   undisturbed trials correct (66 to 74) where the mice had 82.0% and 80.5%.
+2. The other read datasets give no k. In DANDI 000363 the recovery bar fails. In Kim 2017 the fit
+   stops at the edge of its search. In Mussells Pires 2024 the ring form does not follow the angle's
+   spread.
+3. For a small push the average over trials comes half way back in 0.64 s (0.41 to 1.02) at Chen
+   2021's values, and not in the 0.21 s of ln 2 over k. The formula holds close to a stable point,
+   and at this noise some trials cross the ridge. The simulated time is the prediction.
+4. A pinned ring, with one well at the goal angle, would be a new model. It is not registered.
 
 Readings of q that are Claude's and open to change:
 
