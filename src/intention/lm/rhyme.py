@@ -318,16 +318,22 @@ def at_position(c: Coordinate, position: int) -> Coordinate:
 
 
 def separation(c: Coordinate, word_family: Ints) -> Array:
-    """The mean over pairs of the two families' distance along the pair's direction, in spreads
-    of every line (layers x positions), signed toward the first family."""
-    line_family = word_family[c.word]
+    """The mean over pairs and folds of the two families' distance along the pair's direction, in
+    spreads of every line (layers x positions), signed toward the first family. In each fold only
+    the lines of the half being read count, so where a fold's directions leave those words out, no
+    line is measured along a direction that its own cue word built."""
+    line_family, line_half = word_family[c.word], c.half[c.word]
     out = np.zeros(c.proj[0].shape[2:])
-    p, pairs = c.proj[0], pair_index()
+    pairs = pair_index()
     n = np.maximum(c.there.sum(0), 1)
-    for j, (a, b) in enumerate(pairs):
-        mean = p[:, j].sum(0) / n
-        spread = np.sqrt((((p[:, j] - mean) ** 2) * c.there[:, None, :]).sum(0) / n)
-        side = [p[line_family == f, j].sum(0) / np.maximum(c.there[line_family == f].sum(0), 1)
-                for f in (a, b)]  # fmt: skip
-        out += (side[0] - side[1]) / np.maximum(spread, 1e-12) / len(pairs)
+    for fold in range(2):
+        p, read = c.proj[fold], line_half != fold
+        for j, (a, b) in enumerate(pairs):
+            mean = p[:, j].sum(0) / n
+            spread = np.sqrt((((p[:, j] - mean) ** 2) * c.there[:, None, :]).sum(0) / n)
+            side = []
+            for f in (a, b):
+                rows = read & (line_family == f)
+                side.append(p[rows, j].sum(0) / np.maximum(c.there[rows].sum(0), 1))
+            out += (side[0] - side[1]) / np.maximum(spread, 1e-12) / (2 * len(pairs))
     return out

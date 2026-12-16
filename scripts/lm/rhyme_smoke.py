@@ -315,22 +315,34 @@ def step1(name: str) -> int:
 
 
 def word_vectors(run: Runner, name: str, words: list[str]) -> np.ndarray:
-    """Each cue word's unit lens vector at every layer (layers x words x width), from the
-    published lens, for the token the word has at a line's end."""
-    fname, sha, _ = lens.PUBLISHED[name]
-    if lens._sha256(lens.LENS_DIR / fname) != sha:
-        raise SystemExit("the lens file's hash is not the recorded one")
-    tokens = {}
-    for w in words:
-        ids = run.tok(" " + w, add_special_tokens=False)["input_ids"]
-        if len(ids) != 1:
-            raise SystemExit("a cue word is not one token")
-        tokens[w] = (int(ids[0]),)
-    norm, rows, _ = lens._head(name, tokens)
-    got = torch.load(lens.LENS_DIR / fname, weights_only=True, map_location="cpu")
-    maps = {int(k): v.float().numpy() for k, v in got["J"].items()}
-    vec = jlens.from_lens(maps, jlens.cotangents(norm, rows), len(run.blocks))
-    stacked = np.stack([vec[w] for w in words], axis=1)
+    """Each cue word's unit lens vector at every layer (layers x words x width), for the token the
+    word has at a line's end: from the published lens, or where there is none from the route of
+    `rhyme_lens.py`, once its check on Gemma has passed (D-417 item 2)."""
+    if name not in lens.PUBLISHED:
+        check = json.loads((OUT / "route_check.json").read_text(encoding="utf-8"))
+        if not check["passes"]:
+            raise SystemExit("the route's check on Gemma did not pass, so its vectors are not used")
+        with np.load(DATA / f"route_{name}.npz") as f:
+            if [str(w) for w in f["words"]] != words:
+                raise SystemExit("the route's words are not the cue words")
+            stacked = f["vectors"].astype(np.float64)
+        if stacked.shape[0] != len(run.blocks):
+            raise SystemExit("the route's layers are not the model's")
+    else:
+        fname, sha, _ = lens.PUBLISHED[name]
+        if lens._sha256(lens.LENS_DIR / fname) != sha:
+            raise SystemExit("the lens file's hash is not the recorded one")
+        tokens: dict[str, tuple[int, ...]] = {}
+        for w in words:
+            ids = run.tok(" " + w, add_special_tokens=False)["input_ids"]
+            if len(ids) != 1:
+                raise SystemExit("a cue word is not one token")
+            tokens[w] = (int(ids[0]),)
+        norm, rows, _ = lens._head(name, tokens)
+        got = torch.load(lens.LENS_DIR / fname, weights_only=True, map_location="cpu")
+        maps = {int(k): v.float().numpy() for k, v in got["J"].items()}
+        vec = jlens.from_lens(maps, jlens.cotangents(norm, rows), len(run.blocks))
+        stacked = np.stack([vec[w] for w in words], axis=1)
     out: np.ndarray = stacked / np.linalg.norm(stacked, axis=2, keepdims=True)
     return out
 

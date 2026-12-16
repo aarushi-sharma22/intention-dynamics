@@ -111,3 +111,22 @@ def test_a_plant_lands_in_its_third_and_position() -> None:
 def test_the_interval_covers_the_mean() -> None:
     lo, hi = rhyme.interval(np.array([0.0, 1.0] * 50), np.random.default_rng(0))
     assert lo < 0.5 < hi and hi - lo < 0.25
+
+
+def test_the_separation_leaves_out_the_words_that_built_the_direction() -> None:
+    """A state that carries its own cue word and nothing of the family: along directions built
+    from half the words, the other half's lines show no distance."""
+    c, fam = _made(0.0, 11)
+    own = 5.0 * np.array([np.where(fam[c.word] == a, 1.0, np.where(fam[c.word] == b, -1.0, 0.0))
+                          for a, b in rhyme.pair_index()]).T  # fmt: skip
+    proj = []
+    for fold in (0, 1):
+        built = (c.half[c.word] == fold)[:, None]
+        proj.append(c.proj[fold] + (own * built)[:, :, None, None])
+    copied = rhyme.Coordinate((proj[0], proj[1]), c.there, c.word, c.half, c.thirds)
+    family = rhyme.Coordinate(
+        (c.proj[0] + own[:, :, None, None], c.proj[1] + own[:, :, None, None]),
+        c.there, c.word, c.half, c.thirds,
+    )  # fmt: skip
+    assert np.abs(rhyme.separation(copied, fam)).max() < 0.3
+    assert rhyme.separation(family, fam).min() > 1.5
