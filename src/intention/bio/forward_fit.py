@@ -184,13 +184,28 @@ def reading_noise(z: Array) -> float:
     return float(np.polyfit(lags, v, 1)[1]) / 2.0
 
 
-def session_part(
+def without_mean(
+    z: Array, side: npt.NDArray[np.int8], left: npt.NDArray[np.bool_], remove: str
+) -> Array:
+    """The positions less the session's mean trajectory over the trials ``left``: one for each
+    instructed side with ``remove`` "side", or one for the whole session with "session"."""
+    out = z.copy()
+    for mine in [side == 1, side == -1] if remove == "side" else [np.ones(side.size, dtype=bool)]:
+        if (mine & left).any():
+            out[mine] -= z[mine & left].mean(axis=0)
+    return out
+
+
+def session_part(  # noqa: PLR0917
     animal: str, z: Array, side: npt.NDArray[np.int8], correct: npt.NDArray[np.bool_],
-    train: npt.NDArray[np.bool_],
+    train: npt.NDArray[np.bool_], remove: str = "",
 ) -> Session | None:  # fmt: skip
     """A session's part from its positions over the wait, trials x bins, its training trials
-    marked. None when a side has fewer than 3 trials left."""
+    marked. None when a side has fewer than 3 trials left. ``remove`` takes the session's mean
+    trajectory out first (D-444 item 3)."""
     left = ~train
+    if remove:
+        z = without_mean(z, side, left, remove)
     r2 = reading_noise(z[left])
     total, raw, weight = np.zeros(z.shape[1]), np.zeros(z.shape[1]), 0.0
     for sign in (1, -1):
@@ -293,9 +308,10 @@ class Plant:
     v0: float
 
 
-def twin_sessions(
-    layout: list[Layout], plant: Plant, bins: int, bin_s: float, rng: np.random.Generator
-) -> list[Session]:
+def twin_sessions(  # noqa: PLR0917
+    layout: list[Layout], plant: Plant, bins: int, bin_s: float, rng: np.random.Generator,
+    remove: str = "",
+) -> list[Session]:  # fmt: skip
     """One twin dataset: every session of ``layout`` simulated, read and rescaled as data are."""
     span = bins * bin_s
     start, unit = state_v0(plant.k * span, plant.s * np.sqrt(span), plant.v0, bins)
@@ -331,7 +347,7 @@ def twin_sessions(
             continue
         tail = y[:, -TAIL_BINS:].mean(axis=1)
         hi, lo = tail[train & (side == 1)].mean(), tail[train & (side == -1)].mean()
-        part = session_part(a.animal, (2 * y - hi - lo) / (hi - lo), side, ok, train)
+        part = session_part(a.animal, (2 * y - hi - lo) / (hi - lo), side, ok, train, remove)
         if part is not None:
             out.append(part)
     return out
