@@ -287,3 +287,53 @@ The spread before r is taken out changes by at most 0.2%. An average that moves 
 not the source of the misses, and it was already outside the spread in the first fit. The check
 does not test whether single trials differ from each other by a fixed amount through the wait. The
 fit would read that as random fluctuation too, and it stays untested.
+
+# Added under D-445, later on 16 December
+
+## The second declared check on Chen 2021
+
+Within each session and side, the covariance across trials between the deviation in the first fifth
+of the wait and in the last is called the fixed part. It is taken out of the spread in every bin,
+and k and s are fitted to what remains. The code is `scripts/bio/forward_chen_offset.py`, committed
+at b767518 before the read half was read this way, and the numbers are in `chen_offset.json`. The
+two runs took 1.7 and 2.5 minutes on mains.
+
+The refit does not pass its own condition, so its k is not read. By the rule written before the run,
+the misses are not closed, and they stand.
+
+| | as fitted | fixed part taken out |
+|---|---|---|
+| k, per s | 3.38 (1.47 to 6.10) | 10.0 (0 to 10.7), not read |
+| s | 1.12 (0.99 to 1.27) | 1.16 (0.78 to 1.16) |
+| spread in the first bin | 0.306 | 0.063 |
+| fixed part | none taken | 0.242 (0.207 to 0.282) |
+| own-choice share | 0.82 (0.79 to 0.85) | 0.83 (0.65 to 0.84) |
+| correct | 70% (66 to 74) | 80% (76 to 84) |
+| twins recovered, both k and s | 100 of 100 | 0 of 100 |
+| k above its line of 1.042 | yes | yes |
+
+1. What remains does not say whether there is a pull. The best fit with no pull has a misfit of
+   0.052 and the best near k of 8 has 0.053. Of the resamples, 79% give k above 8, 12% give no pull
+   at all, and 10.7 is the top of the search. Twins planted at the refit, with an offset of the
+   fixed part's variance, all come back with k of about 0.
+2. The own-choice share at the refit is 0.83 and no closer to the mice, which had 0.58 to 0.64. Its
+   interval reaches down to 0.65 only through the resamples with no pull.
+3. The correct rate reaches the mice's 82.0% and 80.5%. With k unread, this does not count as
+   closing the miss.
+
+## What the split does when there is no offset
+
+In the two-well model a trial's early noise lasts, so its first and last fifths go together without
+any offset. The same split was run first on 100 twins at the old fit, which hold none. The fixed
+part was 0.124 (0.118 to 0.131), k came back as 7.0 in place of 3.38, the correct rate as 75% and
+the own-choice share as 0.83. The split therefore takes out part of the model's own spread, and it
+raises k by itself.
+
+The fixed part in the mice, 0.242 (0.207 to 0.282), is about twice what the fitted model gives
+without an offset. The trials' early and late deviations go together more than the two-well fit
+allows. This is what a fixed offset for each trial would look like. It is not shown to be one, and
+no offset variance is reported as a fitted quantity.
+
+A version that could tell would fit k, s and the offset's variance together, to the spread and to
+the covariance between the two fifths, with the model's own covariance taken into account. It would
+have to recover planted offsets on twins first. It is not in D-445 and was not run.
