@@ -520,10 +520,46 @@ Limits of this finding:
    follow the angle's spread in any of the three fly rows. The table says what twins of these sizes
    allow, and not that a return rate was read in those flies.
 
+### Whether the areas around ALM hold the missing part of the lick link
+
+Added on 17 December under D-452. In Chen 2021 the plan coordinate at the end of the delay is tied
+to the lick more weakly than the two-well model gives. A test on the read half of DANDI 000363 asked
+whether the striatum, the thalamus, the midbrain and the medulla, recorded together with ALM, hold
+the missing part. Its rules, its bar and three gates were fixed before any unit outside ALM was
+read.
+
+| quantity | four areas | without the medulla |
+|---|---|---|
+| what the other areas add, as a share of ALM's slope, bar 0.25 | -0.19 (-0.33 to -0.04) | -0.16 (-0.32 to 0.01) |
+| sessions, mice, trials | 77, 25, 12,039 | 73, 23, 11,614 |
+| units outside ALM | 13,761 | 12,533 |
+
+ALM already carries what these areas carry about the lick. As recorded, ALM with the other areas is
+tied to the lick 1.19 times as strongly as ALM alone (1.05 to 1.34). This is the effect of the
+number of units, as the rules said before the run.
+
+Limits of this finding:
+
+1. The share lies below zero. ALM's own units, dealt into two groups, gave -0.18 (-0.42 to 0.05), so
+   part of it may come from the method.
+2. Activity that the areas share and that has no tie to the lick could also push it below zero.
+3. A copy of ALM's state in the other areas is not ruled out. Chen and colleagues 2024 found that
+   choice activity in these areas needs input from ALM (reference 20), which fits a copy.
+
+One shared cause for this weak link, the drive share of about half and the own-choice share was
+proposed under D-449. It is not supported for the weak link. It stays open for the other two.
+
+### Open questions
+
+1. Where the missing part of the lick link lies (D-452). It could be in areas that were not read,
+   such as other cortex, the pons and the cerebellum. It could also be in time, and show only after
+   the go cue and not at the end of the delay. No rules are written yet and nothing is run.
+
 ## References
 
-Added under D-425, with reference 19 added under D-436. Only these references are cited. Each is
-marked "not read in full" except Inagaki 2019 and Galgali 2023.
+Added under D-425, with reference 19 added under D-436 and reference 20 under D-452. Only these
+references are cited. Each is marked "not read in full" except Inagaki 2019, Galgali 2023 and Chen
+2024.
 
 1. Khona and Fiete 2022, attractor and integrator networks in the brain. doi
    10.1038/s41583-022-00642-0. Not read in full.
@@ -562,3 +598,5 @@ marked "not read in full" except Inagaki 2019 and Galgali 2023.
     10.1016/j.neuron.2019.10.020. Not read in full.
 19. Barbosa and colleagues 2020, persistent activity, activity-silent dynamics and serial biases in
     working memory. doi 10.1038/s41593-020-0644-4. Not read in full.
+20. Chen and colleagues 2024, brain-wide neural activity underlying memory-guided movement. doi
+    10.1016/j.cell.2023.12.035.
