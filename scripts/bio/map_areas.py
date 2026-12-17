@@ -1,7 +1,7 @@
 """ALM with the other areas of DANDI 000363 against ALM alone, stage by stage
-(docs/bio/2026-12-17_map_areas_rules.md, D-449, D-450).
+(docs/bio/2026-12-17_map_areas_rules.md and _split_half.md, D-449 to D-451).
 
-    uv run python scripts/bio/map_areas.py alm      # gates 1 and 2, ALM alone, files on disk
+    uv run python scripts/bio/map_areas.py known    # gates 1 and 2, ALM alone, files on disk
 
 The stages that read outside ALM follow once these gates are passed.
 """
@@ -58,55 +58,42 @@ def session_rates(sid: str) -> areas.Rates:
     )  # fmt: skip
 
 
-def alm_session(sid: str) -> tuple[areas.Rates, dict[int, list[Any]]]:
-    """The session without its rates, and its coordinates toward the instructed side: all units,
-    and each half and quarter of every split."""
+def known_session(sid: str) -> tuple[str, Any]:
+    """The session's mouse, and its moments with ALM's own units dealt into two groups."""
     s = session_rates(sid)
-    n = s.rates.shape[0]
-    out: dict[int, list[Any]] = {1: [areas.coordinate(s, np.arange(n))], 2: [], 4: []}
-    key = reading.seed_of(DATASET, sid, "units")
-    for split in range(areas.SPLITS):
-        for pieces in (2, 4):
-            rng = np.random.default_rng([450, pieces, split, key])
-            out[pieces] += [areas.coordinate(s, part) for part in areas.parts(n, pieces, rng)]
-    if any(z is None for zs in out.values() for z in zs):
-        raise ValueError(f"{sid}: a set of units has no axis")
-    same = bars.positions(DATASET, sid)
-    if same is None or not np.allclose(out[1][0], same["z"]):
+    units = np.arange(s.rates.shape[0])
+    z, same = areas.coordinate(s, units), bars.positions(DATASET, sid)
+    if z is None or same is None or not np.allclose(z, same["z"]):
         raise ValueError(f"{sid}: the coordinate is not the one in use")
-    signed = {k: [s.toward * z for z in zs] for k, zs in out.items()}
-    empty = np.zeros((n, 0, 0))
-    return areas.Rates(s.animal, sid, empty, s.side, s.correct, s.train, s.window, s.end,
-                       s.wait), signed  # fmt: skip
+    rng = np.random.default_rng([451, 1, reading.seed_of(DATASET, sid, "units")])
+    return s.animal, areas.moments(s, units, None, rng)
 
 
-def alm() -> None:
-    """Gate 1, the straight line on ALM alone, and gate 2, ALM's strength above zero."""
+def record(got: areas.Result) -> dict[str, Any]:
+    names = ("slope_alm", "slope_others", "S", "T")
+    return {
+        n: [float(got.value[i]), float(got.low[i]), float(got.high[i])] for i, n in enumerate(names)
+    } | {"sessions": got.sessions, "mice": got.mice}
+
+
+def known() -> None:
+    """Gate 1, ALM's own units dealt into two groups, and gate 2, ALM's slope above zero."""
     t0 = time.time()
     names = [r["session"] for r in bars.read_layout()[DATASET]["sessions"]]
     with Workers(WORKERS) as pool:
-        got = pool.map(alm_session, names, chunksize=1)
-    sessions = [g[0] for g in got]
-    p = areas.Pool.build(sessions)
-    ys = {k: [np.concatenate([g[1][k][i] for g in got]) for i in range(len(got[0][1][k]))]
-          for k in (1, 2, 4)}  # fmt: skip
-
-    def stat(m: int) -> Any:
-        full, half, quarter = (p.mean_strength(ys[k], m) for k in (1, 2, 4))
-        told = areas.foretold(half, quarter)
-        return np.array([full, half, quarter, told, told / full, 1 / areas.unlimited(full, half)])
-
-    mid, low, high = areas.over_mice(stat, p.mice)
-    keys = ("all_units", "half", "quarter", "foretold", "ratio", "unlimited")
-    out: dict[str, Any] = {k: [float(mid[i]), float(low[i]), float(high[i])]
-                           for i, k in enumerate(keys)}  # fmt: skip
-    out |= {"sessions": len(sessions), "mice": p.mice, "trials": int(p.ok.size),
-            "gate_1_line": bool(areas.LINE[0] <= mid[4] <= areas.LINE[1]),
-            "gate_2_above_zero": bool(low[0] > 0), "seconds": round(time.time() - t0)}  # fmt: skip
+        got = pool.map(known_session, names, chunksize=1)
+    kept = [g for g in got if g[1] is not None]
+    r = areas.pooled([g[1] for g in kept], [g[0] for g in kept])
+    out = record(r) | {
+        "left_out": [n for n, g in zip(names, got, strict=True) if g[1] is None],
+        "gate_1_known_answer": r.same,
+        "gate_2_above_zero": bool(r.low[0] > 0),
+        "seconds": round(time.time() - t0),
+    }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "alm.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (OUT / "known.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
-    {"alm": alm}[sys.argv[1]]()
+    {"known": known}[sys.argv[1]]()

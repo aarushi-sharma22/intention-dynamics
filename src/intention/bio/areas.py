@@ -2,10 +2,11 @@
 (docs/bio/2026-12-17_map_areas_rules.md, D-449, D-450).
 
 A session gives unit rates, trials x bins for each unit, and a coordinate is the shared rule of
-`toy.routes.projection` on a set of units. The strength of a coordinate is the weight on the end
-position in `forward_joint.lick_weights`. Its value for unlimited units follows from the strengths
-with all units and with half of them, since the inverse of the strength falls in a straight line
-with one over the number of units.
+`toy.routes.projection` on a set of units. The readout is the linear slope of the lick on the end
+position. A set of units is split at random into two halves, whose coordinates share the state and
+not their units' noise, so the covariance between them stands for the state's variance
+(docs/bio/2026-12-17_map_areas_split_half.md, D-451). The first version, at f692c55, carried each
+strength to unlimited units along a straight line and failed its first gate.
 """
 
 from __future__ import annotations
@@ -19,7 +20,6 @@ import numpy as np
 import numpy.typing as npt
 from scipy.stats import t as student
 
-from intention.bio import forward_joint as fj
 from intention.bio.toy.routes import projection
 
 Array = npt.NDArray[np.float64]
@@ -28,8 +28,11 @@ Ints = npt.NDArray[np.int64]
 AREAS = ("striatum", "thalamus", "midbrain", "medulla")
 #: The atlas names under each area in the Allen mouse brain ontology (graph 1).
 NAMES_FILE = Path(__file__).parent / "data" / "ccf_areas.tsv"
-MIN_UNITS, MIN_MICE, SPLITS, BAR = 40, 15, 20, 0.8
-LINE = (0.9, 1.1)
+MIN_UNITS, MIN_MICE, SPLITS, BAR = 40, 15, 20, 0.25
+MIN_TRAIN = 3
+#: The moments of a session: ALM's shared variance and covariance with the lick, the other areas',
+#: and the covariance of the two, each weighted for ALM's slope or for the other areas'.
+MOMENTS = ("aa", "ay", "oo", "oy", "oa", "ao")
 
 
 def area_names(path: Path = NAMES_FILE) -> dict[str, str]:
@@ -66,74 +69,85 @@ def coordinate(s: Rates, units: Ints, train: Ints | None = None) -> Array | None
     return None if isinstance(got, str) else got[1][:, s.wait]
 
 
-def scatter(s: Rates, units: Ints, seed: int) -> float:
-    """The variance within a side at the end of the wait, on training trials that did not set the
-    axis: the axis from half of them and the variance on the other half, both ways round."""
-    rows = np.flatnonzero(s.train)
-    rng = np.random.default_rng(seed)
-    first = np.zeros(s.side.size, dtype=bool)
-    for sign in (1, -1):
-        mine = rng.permutation(rows[s.side[rows] == sign])
-        first[mine[: mine.size // 2]] = True
-    total, count = 0.0, 0
-    for half in (first, ~first):
-        z = coordinate(s, units, rows[half[rows]])
-        if z is None:
-            return float("inf")
-        late = z[:, -(z.shape[1] // 5) :].mean(axis=1)
-        for sign in (1, -1):
-            rest = rows[~half[rows] & (s.side[rows] == sign)]
-            total += float(((late[rest] - late[rest].mean()) ** 2).sum())
-            count += rest.size - 1
-    return total / max(count, 1)
-
-
 def parts(n: int, pieces: int, rng: np.random.Generator) -> list[Ints]:
     """``n`` units dealt at random into ``pieces`` sets of nearly equal size."""
     return [np.sort(p).astype(np.int64) for p in np.array_split(rng.permutation(n), pieces)]
 
 
-def unlimited(full: float, half: float) -> float:
-    """One over the strength at unlimited units, from the strengths with all units and with half."""
-    return 2.0 / full - 1.0 / half
+def shared(a: Array, b: Array, cell: Ints) -> float:
+    """The summed products of two quantities, each about its mean within its cell."""
+    total = 0.0
+    for k in np.unique(cell):
+        mine = cell == k
+        if mine.sum() > 2:
+            total += float((a[mine] - a[mine].mean()) @ (b[mine] - b[mine].mean()))
+    return total
 
 
-def foretold(half: float, quarter: float) -> float:
-    """The strength with all units that the straight line gives from halves and quarters."""
-    return 1.0 / (1.5 / half - 0.5 / quarter)
+def moments(s: Rates, alm: Ints, others: Ints | None, rng: np.random.Generator,
+            splits: int = SPLITS) -> Array | None:  # fmt: skip
+    """The session's moments, averaged over random splits, on the trials that did not train. With
+    ``others`` None the ALM units are dealt afresh into two groups on every split, and one plays the
+    other areas. None when a side has too few training trials or a half has no axis."""
+    if min(int((s.train & (s.side == k)).sum()) for k in (1, -1)) < MIN_TRAIN:
+        return None
+    left = ~s.train
+    cell, lick = (s.side[left] < 0).astype(np.int64), s.correct[left].astype(np.float64)
+    fifth = int(s.wait.sum()) // 5
+
+    def late(units: Ints) -> Array | None:
+        z = coordinate(s, units)
+        return None if z is None else (s.toward * z)[left][:, -fifth:].mean(axis=1)
+
+    total = np.zeros(len(MOMENTS))
+    for _ in range(splits):
+        if others is None:
+            halves = [late(alm[p]) for p in parts(alm.size, 4, rng)]
+        else:
+            halves = [late(u[p]) for u in (alm, others) for p in parts(u.size, 2, rng)]
+        if any(h is None for h in halves):
+            return None
+        a1, a2, o1, o2 = (h for h in halves if h is not None)
+        a, o = (a1 + a2) / 2.0, (o1 + o2) / 2.0
+        wa, wo = (left.sum() / np.sqrt(shared(p, p, cell) * shared(q, q, cell))
+                  for p, q in ((a1, a2), (o1, o2)))  # fmt: skip
+        both = shared(a, o, cell)
+        total += [
+            wa * shared(a1, a2, cell),
+            wa * shared(a, lick, cell),
+            wo * shared(o1, o2, cell),
+            wo * shared(o, lick, cell),
+            wo * both,
+            wa * both,
+        ]
+    return total / splits
+
+
+def shares(m: Array) -> Array:
+    """ALM's slope, the other areas' slope, S and T from summed moments."""
+    aa, ay, oo, oy, oa, ao = m
+    alm, others = ay / aa, oy / oo
+    return np.array([alm, others, (oy - alm * oa) / oo / alm, (ay - others * ao) / aa / others])
 
 
 @dataclass(frozen=True)
-class Pool:
-    """Trials of every session: outcome, training mark, session and side, and mouse."""
+class Result:
+    """The two slopes, S and T, each with its 95% interval over mice."""
 
-    ok: Bools
-    train: Bools
-    cell: Ints
-    mouse: Ints
-
-    @classmethod
-    def build(cls, sessions: list[Rates]) -> Pool:
-        animals = sorted({s.animal for s in sessions})
-        n = [s.side.size for s in sessions]
-        return cls(
-            np.concatenate([s.correct for s in sessions]),
-            np.concatenate([s.train for s in sessions]),
-            np.concatenate([2 * i + (s.side < 0) for i, s in enumerate(sessions)]).astype(np.int64),
-            np.repeat([animals.index(s.animal) for s in sessions], n).astype(np.int64),
-        )
+    value: Array
+    low: Array
+    high: Array
+    sessions: int
+    mice: int
 
     @property
-    def mice(self) -> int:
-        return int(self.mouse.max()) + 1
+    def same(self) -> bool:
+        """Gate 1: two groups of one area, each adding less than the bar to the other."""
+        return bool(self.high[2] < BAR and self.high[3] < BAR)
 
-    def strength(self, y: Array, without: int = -1) -> float:
-        """The end position's weight, with one mouse left out when ``without`` names it."""
-        times = None if without < 0 else (self.mouse != without).astype(np.float64)
-        return fj.lick_weights(y, self.ok, self.train, self.cell, times)[0]
-
-    def mean_strength(self, ys: list[Array], without: int = -1) -> float:
-        return float(np.mean([self.strength(y, without) for y in ys]))
+    @property
+    def reading(self) -> str:
+        return reading((float(self.low[2]), float(self.high[2])), float(self.low[3]))
 
 
 def over_mice(stat: Callable[[int], Array], mice: int) -> tuple[Array, Array, Array]:
@@ -146,14 +160,20 @@ def over_mice(stat: Callable[[int], Array], mice: int) -> tuple[Array, Array, Ar
     return full, full - width, full + width
 
 
-def reading(a: tuple[float, float], b: tuple[float, float]) -> str:
-    """The rules' reading from the intervals of A and B."""
-    if a[0] > BAR:
+def pooled(rows: list[Array], animals: list[str]) -> Result:
+    """Sessions' moments summed, with the interval from leaving out one mouse at a time."""
+    m, names = np.array(rows), sorted(set(animals))
+    who = np.array([names.index(a) for a in animals])
+    got = over_mice(lambda out: shares(m[who != out].sum(axis=0)), len(names))
+    return Result(*got, len(rows), len(names))
+
+
+def reading(s: tuple[float, float], t_low: float) -> str:
+    """The reading from the interval of S and the lower end of T's."""
+    if s[1] < BAR:
         return "ALM already carries what the other areas carry"
-    if a[1] >= BAR:
+    if s[0] <= 0.0:
         return "not settled"
-    if b[1] < BAR:
-        return "the lick follows something that ALM and the other areas hold between them"
-    if b[0] > BAR:
-        return "the lick follows the other areas' coordinate, and ALM adds little to it"
-    return "the other areas hold something that ALM lacks, and whether ALM adds to it is open"
+    if t_low > 0.0:
+        return "held between ALM and the other areas"
+    return "the lick follows the other areas, and ALM adds little"

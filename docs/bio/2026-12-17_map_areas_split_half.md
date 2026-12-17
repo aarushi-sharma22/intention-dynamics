@@ -1,4 +1,4 @@
-# The areas test stopped at gate 1, and a proposed change
+# The areas test stopped at gate 1, and the change made to it
 
 Status: written on 17 December 2026 and accepted under D-451 at cd978ec. These are the rules in
 force for how the noise is taken out, the bar and the readout. Everything else stands as in
