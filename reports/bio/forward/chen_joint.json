@@ -1,84 +1,84 @@
 {
  "lick": {
   "two wells, no offset": {
-   "datasets": 20,
-   "early": 0.15990469053475848,
-   "early_range": [
-    0.013323786590604994,
-    0.22792860599129042
+   "datasets": 100,
+   "early": 0.07796899836482143,
+   "early_middle_95": [
+    -0.05439199282249273,
+    0.1757056738953106
    ],
-   "end": 4.443116884458486,
-   "correct": 0.7243446379468377
+   "end": 4.787411653931902,
+   "correct": 0.731158264589062
   },
   "offset in the recording, 0.05": {
-   "datasets": 20,
-   "early": -0.4071424584270549,
-   "early_range": [
-    -0.5295197313951789,
-    -0.33440146639224033
+   "datasets": 100,
+   "early": -0.4686974491751097,
+   "early_middle_95": [
+    -0.5920589929701562,
+    -0.3791193172127505
    ],
-   "end": 4.014353064946631,
-   "correct": 0.7285456767491598
+   "end": 4.410893696807285,
+   "correct": 0.7347601588756494
   },
   "offset in the recording, 0.1": {
-   "datasets": 20,
-   "early": -0.8136852960039949,
-   "early_range": [
-    -0.8823305736977827,
-    -0.7775006529167473
+   "datasets": 100,
+   "early": -0.9267764830107679,
+   "early_middle_95": [
+    -1.0158236312573492,
+    -0.8189350474448202
    ],
-   "end": 3.7690404546981497,
-   "correct": 0.7344011610143598
+   "end": 4.171335530543455,
+   "correct": 0.7386584173541094
   },
   "offset in the recording, 0.2": {
-   "datasets": 20,
-   "early": -1.5446230810191317,
-   "early_range": [
-    -1.6098542271803322,
-    -1.462588325034191
+   "datasets": 100,
+   "early": -1.6860300615418589,
+   "early_middle_95": [
+    -1.7758768731397947,
+    -1.6009657024881798
    ],
-   "end": 3.482509440374791,
-   "correct": 0.7444515734799878
+   "end": 3.928326148543123,
+   "correct": 0.7468166819431714
   },
   "stable points moved by the offset, 0.1": {
-   "datasets": 20,
-   "early": -0.01983208259473454,
-   "early_range": [
-    -0.12179272892652337,
-    0.07373301855556322
+   "datasets": 100,
+   "early": -0.06499832113098983,
+   "early_middle_95": [
+    -0.17766862217885296,
+    0.02874329500286133
    ],
-   "end": 4.265681579001686,
-   "correct": 0.7217354109379774
+   "end": 4.578640242538509,
+   "correct": 0.728560342193706
   },
   "stable points moved by the offset, 0.2": {
-   "datasets": 20,
-   "early": -0.006802141125384505,
-   "early_range": [
-    -0.06033588335222804,
-    0.0762628819408505
+   "datasets": 100,
+   "early": -0.06483232880858053,
+   "early_middle_95": [
+    -0.1394173101495281,
+    0.01936103600089932
    ],
-   "end": 4.121967229903888,
-   "correct": 0.721576535288726
+   "end": 4.370108483840889,
+   "correct": 0.7258307363275283
   },
   "flat valley, 0.3 to each side": {
-   "datasets": 20,
-   "early": 0.2815759627049971,
-   "early_range": [
-    0.20639075627912037,
-    0.3748448552860342
+   "datasets": 100,
+   "early": 0.2663007716559818,
+   "early_middle_95": [
+    0.15855673967169218,
+    0.3600848208428572
    ],
-   "end": 4.680643028376166,
-   "correct": 0.8008722884204094
+   "end": 4.765784479307259,
+   "correct": 0.8029071188512067
   },
   "flat valley, 0.5 to each side": {
-   "datasets": 20,
-   "early": 0.5489659953148185,
-   "early_range": [
-    0.4550871376627082,
-    0.6119324077214608
+   "datasets": 100,
+   "early": 0.5607999435089779,
+   "early_middle_95": [
+    0.46169601834570634,
+    0.6583346726202866
    ],
-   "end": 4.794806795014517,
-   "correct": 0.8518576229758631
+   "end": 4.697025867910691,
+   "correct": 0.8495658417354108
   }
  },
  "twins": {
@@ -235,5 +235,107 @@
   "holds": true,
   "k_line_highest": 0.041666666666666664,
   "seconds": 425.6
- }
+ },
+ "valley": [
+  {
+   "half_width": 0.0,
+   "s": 1.1154734530681407,
+   "correct": 0.695005,
+   "own_choice": 0.8429474254365509,
+   "matched_start": false,
+   "first_bin_spread": 0.4079573378487584,
+   "last_bin_spread": 0.8966524799830391,
+   "first_last_covariance": 0.14957502894022418
+  },
+  {
+   "half_width": 0.3,
+   "s": 0.9,
+   "correct": 0.779505,
+   "own_choice": 0.7927741744590147,
+   "matched_start": false,
+   "first_bin_spread": 0.3218465060886738,
+   "last_bin_spread": 0.6823400811234684,
+   "first_last_covariance": 0.17632165910847514
+  },
+  {
+   "half_width": 0.5,
+   "s": 0.7,
+   "correct": 0.836135,
+   "own_choice": 0.7344332900197402,
+   "matched_start": false,
+   "first_bin_spread": 0.287074411827997,
+   "last_bin_spread": 0.5252907440191779,
+   "first_last_covariance": 0.19666883126403803
+  },
+  {
+   "half_width": 0.7,
+   "s": 0.7,
+   "correct": 0.827775,
+   "own_choice": 0.7106119516857131,
+   "matched_start": false,
+   "first_bin_spread": 0.25108389570252654,
+   "last_bin_spread": 0.5396253521957184,
+   "first_last_covariance": 0.2077925472956175
+  },
+  {
+   "half_width": 0.9,
+   "s": 0.7,
+   "correct": 0.824655,
+   "own_choice": 0.6961920543837937,
+   "matched_start": false,
+   "first_bin_spread": 0.22740973552649937,
+   "last_bin_spread": 0.5495933815531897,
+   "first_last_covariance": 0.21391500357356258
+  },
+  {
+   "half_width": 0.0,
+   "s": 1.1154734530681407,
+   "correct": 0.701495,
+   "own_choice": 0.8236148461131121,
+   "matched_start": true,
+   "first_bin_spread": 0.30658603232326176,
+   "last_bin_spread": 0.8784333993069351,
+   "first_last_covariance": 0.12123222675480613
+  },
+  {
+   "half_width": 0.3,
+   "s": 0.9,
+   "correct": 0.78115,
+   "own_choice": 0.7799888902836687,
+   "matched_start": true,
+   "first_bin_spread": 0.30568804086019563,
+   "last_bin_spread": 0.6770064155528436,
+   "first_last_covariance": 0.16931682296242384
+  },
+  {
+   "half_width": 0.5,
+   "s": 0.7,
+   "correct": 0.833595,
+   "own_choice": 0.7305377248298471,
+   "matched_start": true,
+   "first_bin_spread": 0.305546228390732,
+   "last_bin_spread": 0.5328089522535824,
+   "first_last_covariance": 0.2066806640973703
+  },
+  {
+   "half_width": 0.7,
+   "s": 0.7,
+   "correct": 0.820315,
+   "own_choice": 0.7144769976362625,
+   "matched_start": true,
+   "first_bin_spread": 0.30409294366780454,
+   "last_bin_spread": 0.5598094077211342,
+   "first_last_covariance": 0.2393573390377978
+  },
+  {
+   "half_width": 0.9,
+   "s": 0.7,
+   "correct": 0.812575,
+   "own_choice": 0.706439353767652,
+   "matched_start": true,
+   "first_bin_spread": 0.30530379966449644,
+   "last_bin_spread": 0.5788114072431325,
+   "first_last_covariance": 0.2653719537242745
+  }
+ ]
 }

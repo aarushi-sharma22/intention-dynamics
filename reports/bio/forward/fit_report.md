@@ -337,3 +337,30 @@ no offset variance is reported as a fitted quantity.
 A version that could tell would fit k, s and the offset's variance together, to the spread and to
 the covariance between the two fifths, with the model's own covariance taken into account. It would
 have to recover planted offsets on twins first. It is not in D-445 and was not run.
+
+# Added under D-448, 17 December 2026
+
+## What a flat valley predicts for Chen 2021
+
+These are forward predictions. Nothing in them is fitted to data. The valley is flat within a
+distance of each stable point, with the two-well pull outside it at k of 3.38. The widths and s were
+chosen by hand. The code is `scripts/bio/forward_chen_joint.py valley`, with 200,000 trials each.
+
+| valley | s | own-choice share and correct rate, as first simulated | own-choice share | correct | spread in the last fitted bin | covariance of the first and last fifths |
+|---|---|---|---|---|---|---|
+| two wells | 1.12 | 0.84 and 70% | 0.82 | 70% | 0.88 | 0.12 |
+| 0.3 to each side | 0.90 | 0.79 and 78% | 0.78 | 78% | 0.68 | 0.17 |
+| 0.5 to each side | 0.70 | 0.73 and 84% | 0.73 | 83% | 0.53 | 0.21 |
+| 0.7 to each side | 0.70 | 0.71 and 83% | 0.71 | 82% | 0.56 | 0.24 |
+| 0.9 to each side | 0.70 | 0.70 and 82% | 0.71 | 81% | 0.58 | 0.27 |
+| the mice, not used here | | | 0.58 to 0.64 | 82.0% and 80.5% | 0.84 | 0.242 (0.207 to 0.282) |
+
+1. The column as first simulated is the one that D-448 records, an own-choice share of 0.69 to 0.79
+   and 78 to 84% correct. The committed run gives 0.70 where the first gave 0.69. The other columns
+   start from the measured first-bin spread of 0.306 and use the spec's window for the own-choice
+   share. They give 0.71 to 0.78 and 78 to 83%.
+2. The flat valleys come nearer to the mice than the two wells in both outputs. The correct rate
+   reaches them. The own-choice share does not.
+3. Their spread grows too little. It ends at 0.53 to 0.68 against 0.84 in the mice, so none of these
+   valleys describes the curve that k and s were fitted to. A fit would have to meet the curve, the
+   covariance and then be compared with the behaviour.

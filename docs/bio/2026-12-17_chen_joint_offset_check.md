@@ -1,8 +1,9 @@
-# Chen 2021: a joint fit of k, s and an offset for each trial, for reading before it runs
+# Chen 2021: a joint fit of k, s and an offset for each trial
 
-Status: draft of 17 December 2026 under D-446, with the test that D-447 adds. The read half has not
-been opened for it, and the simulated part runs first. It is the third declared check on the same
-two misses, after D-444 item 3 and D-445 item 2.
+Status: written on 17 December 2026 under D-446, with the test that D-447 adds and the four regions
+that D-448 fixes. The simulated stage has run. The read half is opened only after this version is
+committed. It is the third declared check on the same two misses, after D-444 item 3 and D-445
+item 2.
 
 ## The question
 
@@ -99,8 +100,8 @@ position at the end of the wait. Its answer decides what the offset is.
 2. A logistic regression gives the chance that the lick goes to the instructed side from both
    positions and the side's own rate of correct licks. The weight on the early position is the
    reading. Its interval is over mice, 1,000 resamples.
-3. The same regression is run on 100 simulated datasets for each form below, at the fitted k, s and
-   O, so that the reading noise and the weights act on them as they do on the data.
+3. The same regression is run on 100 simulated datasets for each form below, so that the reading
+   noise and the weights act on them as they do on the data.
 
 The ruling names two outcomes. If the early position adds nothing, the offset is a read-out term
 for each trial beside r, its variance is reported and the own-choice miss stays open. If it predicts
@@ -109,30 +110,42 @@ rather than a point.
 
 Simulated data say that the first of these would be recorded against the wrong form. The position at
 the end holds the offset too. If the offset is only in the recording, the lick does not depend on
-it, and the early position helps by taking it out again, so it gets a negative weight. The numbers
-are from 20 simulated datasets each, with Chen 2021's sessions and reading noise, at k 3.38 and a
-first-bin spread of 0.306. No data were read. The code is `scripts/bio/forward_chen_joint.py`.
+it, and the early position helps by taking it out again, so it gets a negative weight. D-448 accepts
+reading the sign instead. The numbers are from 100 simulated datasets each, with Chen 2021's
+sessions and reading noise, at k 3.38 and a first-bin spread of 0.306. No data were read. The code
+is `scripts/bio/forward_chen_joint.py`.
 
-| form | weight on the early position beside the end position, middle and range |
+| form | weight on the early position beside the end position, middle and middle 95% |
 |---|---|
-| two wells, no offset | 0.16 (0.01 to 0.23) |
-| offset in the recording, O of 0.05 | -0.41 (-0.53 to -0.33) |
-| offset in the recording, O of 0.1 | -0.81 (-0.88 to -0.78) |
-| offset in the recording, O of 0.2 | -1.54 (-1.61 to -1.46) |
-| offset in the state, both stable points moved by it, O of 0.1 | -0.02 (-0.12 to 0.07) |
-| offset in the state, both stable points moved by it, O of 0.2 | -0.01 (-0.06 to 0.08) |
-| a flat valley reaching 0.3 to each side of the stable point | 0.28 (0.21 to 0.37) |
-| a flat valley reaching 0.5 to each side | 0.55 (0.46 to 0.61) |
+| two wells, no offset | 0.08 (-0.05 to 0.18) |
+| offset in the recording, O of 0.05 | -0.47 (-0.59 to -0.38) |
+| offset in the recording, O of 0.1 | -0.93 (-1.02 to -0.82) |
+| offset in the recording, O of 0.2 | -1.69 (-1.78 to -1.60) |
+| offset in the state, both stable points moved by it, O of 0.1 | -0.06 (-0.18 to 0.03) |
+| offset in the state, both stable points moved by it, O of 0.2 | -0.06 (-0.14 to 0.02) |
+| a flat valley reaching 0.3 to each side of the stable point | 0.27 (0.16 to 0.36) |
+| a flat valley reaching 0.5 to each side | 0.56 (0.46 to 0.66) |
 
-Claude therefore proposes to read the sign, and asks Aarushi to settle it before the read half is
-opened:
+The table that D-448 saw had 20 datasets a form and started each from a spread of 0.306 in the
+state's own unit, which is 0.23 to 0.41 in the measured one. The start is now matched to the
+measured first bin. The order of the forms is the same. The range of the moved stable points went
+from -0.12 to 0.08 to -0.18 to 0.03, and the top of the range with no offset from 0.23 to 0.18.
 
-| weight in the mice | recorded as |
-|---|---|
-| its interval is below zero and reaches the range of the recording form | the offset is a read-out term beside r, its variance is reported, and the own-choice miss stays open |
-| its interval is above the range of the two wells without an offset | the offset is part of the state, and the valley has extent |
-| about zero, inside the range of the moved stable points and outside the others | the offset is part of the state as a stable point of its own for each trial, and no extent is shown |
-| anything else | not settled |
+The four regions, fixed by these intervals on 17 December before the read half was opened. They are
+read on the 95% interval of the weight in the mice.
+
+| region | the interval | recorded as |
+|---|---|---|
+| clearly negative | wholly below -0.18 and reaching -0.38 or lower | the offset is a read-out term beside r, its variance is reported, and the own-choice miss stays open |
+| above the range with no offset | wholly above 0.18 | the offset is part of the state, and the valley has extent |
+| about zero | meets -0.18 to 0.03, stays above -0.38 and does not pass 0.18 | the offset is part of the state, and no extent is shown |
+| anything else | | not settled |
+
+1. The bounds are the ends of the simulated ranges: -0.18 and 0.03 for the moved stable points,
+   -0.38 for the smallest offset in the recording, and 0.18 for no offset.
+2. A valley reaching only 0.3 to each side gives 0.16 to 0.36. Its interval in the mice would often
+   reach below 0.18 and be recorded as not settled.
+3. The ranges at the fitted k, s and O are given beside the result. They do not move the regions.
 
 The fit above puts the offset in the recording. If the test puts it in the state, the spread and the
 covariance are fitted again with the stable points moved, and the own-choice share and the correct
@@ -152,7 +165,8 @@ numbers are in `reports/bio/forward/chen_joint.json`.
 
 1. The line for an offset is 0.022. Above it, 5 in 100 datasets with no offset would show one.
 2. The line for k is 0.042 per s, the highest of the six. It was 1.042 without the covariance. With
-   no pull the covariance keeps growing with the spread, so a pull that is not there is seldom found.
+   no pull the covariance keeps growing with the spread, so a pull that is not there is seldom
+   found.
 3. The fit returns k a little high, with a middle of about 4.0 for a planted 3.38, and O about 0.01
    high.
 
@@ -160,14 +174,13 @@ The data stage has been tried on simulated sessions only, one set with the offse
 and one with it in the state. It put the weight on the early position at -0.89 (-1.04 to -0.74) in
 the first and -0.03 (-0.10 to 0.05) in the second.
 
-## What is Aarushi's to settle
+## What was Aarushi's to settle
 
-1. The reading of the sign in the table above. D-447's words give the read-out term to a weight of
-   nothing, and the simulated data give it to a negative weight.
-2. The numbers that are Claude's: the 0.05 for O, the three planted offsets and the levels of the
-   lines.
-3. Whether this is the last declared check on the two misses, whatever it gives. Claude proposes
-   that it is.
+1. The reading of the sign was accepted under D-448.
+2. The numbers that are Claude's stand as written: the 0.05 for O, the three planted offsets, the
+   levels of the lines, and the way the four regions are read on an interval.
+3. Still open: whether this is the last declared check on the two misses, whatever it gives. Claude
+   proposes that it is.
 
 ## Time
 

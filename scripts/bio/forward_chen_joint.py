@@ -1,8 +1,9 @@
 """The third declared check on Chen 2021 (docs/bio/2026-12-17_chen_joint_offset_check.md, D-446,
-D-447). `lick`, `time` and `twins` use simulated data only. `data` opens the read half, and waits
-for Aarushi's word on how the sign of the lick test is recorded.
+D-447, D-448). `lick`, `valley`, `time` and `twins` use simulated data only. `data` opens the read
+half.
 
     uv run python scripts/bio/forward_chen_joint.py lick   # the lick test on each form
+    uv run python scripts/bio/forward_chen_joint.py valley # what a flat valley predicts
     uv run python scripts/bio/forward_chen_joint.py time   # seconds a simulated dataset
     uv run python scripts/bio/forward_chen_joint.py twins  # recovery and the two lines
     uv run python scripts/bio/forward_chen_joint.py data   # the fit and the lick test
@@ -62,6 +63,31 @@ def drift(x: np.ndarray, k: float, width: float) -> np.ndarray:
     return out
 
 
+STARTS: dict[tuple[float, float, float, bool, float], tuple[float, float]] = {}
+
+
+def begin(form: tuple[float, float, float, bool, float]) -> tuple[float, float]:
+    """The state's starting variance and the unit that give the measured first bin of 0.306, the
+    offset's variance counted in it, over the fitted bins."""
+    if form not in STARTS:
+        k, s, offset, follows, width = form
+        d, _ = layout()
+        n, per, unit = 100_000, 10, 0.95
+        h = d["bin_s"] / per
+        for turn in range(5):
+            rng = np.random.default_rng([449, turn])
+            x = 1.0 + unit * np.sqrt(FIRST - offset) * rng.standard_normal(n)
+            o = unit * np.sqrt(offset) * rng.standard_normal(n) if follows else np.zeros(n)
+            last = [x]
+            for _ in range(d["bins"] - 1):
+                for _ in range(per):
+                    x = x + drift(x, k, width) * h + s * np.sqrt(h) * rng.standard_normal(n)
+                last = [*last[-1:], x]
+            unit = float(np.mean(last, axis=0)[x + o > 0].mean() + o[x + o > 0].mean())
+        STARTS[form] = ((FIRST - offset) * unit**2, unit)
+    return STARTS[form]
+
+
 def lick_job(job: tuple[int, int]) -> list[float]:
     """One simulated dataset of one form: the two weights, the correct rate, the covariance."""
     which, i = job
@@ -71,8 +97,9 @@ def lick_job(job: tuple[int, int]) -> list[float]:
     cell = np.repeat(np.arange(n.size), n)
     r = np.sqrt(np.maximum(np.repeat([a.r2 for a in rows], 2), 0.0))[cell]
     rng = np.random.default_rng([447, which, i])
-    x = 1.0 + np.sqrt(FIRST - offset) * rng.standard_normal(cell.size)
-    o = np.sqrt(offset) * rng.standard_normal(cell.size)
+    start, unit = begin((k, s, offset, follows, width))
+    x = 1.0 + np.sqrt(start) * rng.standard_normal(cell.size)
+    o = unit * np.sqrt(offset) * rng.standard_normal(cell.size)
     per = 25
     h = d["bin_s"] / per
     y = np.empty((cell.size, d["bins"]))
@@ -82,22 +109,68 @@ def lick_job(job: tuple[int, int]) -> list[float]:
             for _ in range(per):
                 x = x + drift(x, k, width) * h + s * np.sqrt(h) * rng.standard_normal(x.size)
     ok = (x + o if follows else x) > 0
-    y += o[:, None] + r[:, None] * rng.standard_normal(y.shape)
+    y += o[:, None] + unit * r[:, None] * rng.standard_normal(y.shape)
     train = ok & (rng.random(cell.size) < 0.5)
     return [*fj.lick_weights(y, ok, train, cell), float(ok.mean())]
 
 
-def lick(pool: Any, count: int = 20) -> dict[str, Any]:
+def lick(pool: Any, count: int = 100) -> dict[str, Any]:
     out = {}
     for which, form in enumerate(FORMS):
         got = np.array(pool.map(lick_job, [(which, i) for i in range(count)], chunksize=2))
         early = got[:, 1]
         out[form[0]] = {
             "datasets": count, "early": float(np.median(early)),
-            "early_range": [float(early.min()), float(early.max())],
+            "early_middle_95": np.percentile(early, [2.5, 97.5]).tolist(),
             "end": float(np.median(got[:, 0])), "correct": float(got[:, 2].mean()),
         }  # fmt: skip
         print(form[0], out[form[0]], flush=True)
+    return out
+
+
+#: Flat valleys tried by hand for D-448 item 2, none of them fitted: the half width and s.
+VALLEYS = ((0.0, S), (0.3, 0.9), (0.5, 0.7), (0.7, 0.7), (0.9, 0.7))
+WAIT_S, TAIL_S = 1.7, 0.4  # the wait and the own-choice share's window, as in the spec
+
+
+def valley_job(job: tuple[float, float, bool]) -> dict[str, Any]:
+    """One valley at k of 3.38, from a start of 0.306 in the state's own unit, as first simulated,
+    or with ``matched`` from the start that gives the measured first bin. The correct rate and the
+    own-choice share are read at the end of the wait. The spreads and the covariance of the first
+    and last fifths are read over the fitted bins, whose first is the start."""
+    width, s, matched = job
+    rng = np.random.default_rng([448, round(100 * width)])
+    n, per, h = 200_000, 10, 0.005
+    start = begin((K, s, 0.0, False, width))[0] if matched else FIRST
+    x = 1.0 + np.sqrt(start) * rng.standard_normal(n)
+    seen = [x]
+    for _ in range(round(WAIT_S / (per * h))):
+        for _ in range(per):
+            x = x + drift(x, K, width) * h + s * np.sqrt(h) * rng.standard_normal(n)
+        seen.append(x)
+    y, ok = np.stack(seen), x > 0
+    steps = round(TAIL_S / (per * h))
+    w = np.ones(steps) / steps  # the last 0.4 s, or with ``matched`` the spec's trapezoid rule
+    if matched:
+        w = np.concatenate([[0.5], np.ones(steps - 1), [0.5]]) / steps
+    tail = w @ y[-len(w) :]
+    good, bad = float(tail[ok].mean()), float(tail[~ok].mean())
+    bins = layout()[0]["bins"]
+    fifth, y = bins // 5, y[:bins]
+    unit2 = float(y[-ff.TAIL_BINS :, y[-1] > 0].mean()) ** 2
+    both = np.cov(y[:fifth].mean(0), y[-fifth:].mean(0))
+    return {"half_width": width, "s": s, "correct": float(ok.mean()),
+            "own_choice": (good - bad) / (2.0 * good), "matched_start": matched,
+            "first_bin_spread": start / unit2,
+            "last_bin_spread": float(y[-1].var()) / unit2,
+            "first_last_covariance": float(both[0, 1]) / unit2}  # fmt: skip
+
+
+def valley(pool: Any) -> list[dict[str, Any]]:
+    jobs = [(*v, matched) for matched in (False, True) for v in VALLEYS]
+    out: list[dict[str, Any]] = pool.map(valley_job, jobs, chunksize=1)
+    for row in out:
+        print({a: round(b, 3) for a, b in row.items()}, flush=True)
     return out
 
 
@@ -194,6 +267,21 @@ def lick_of_the_mice(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "early_ci": np.percentile(drawn[:, 1], [2.5, 97.5]).tolist()}  # fmt: skip
 
 
+#: The four regions of D-448, fixed from the simulated intervals before the read half was opened.
+MOVED, NO_OFFSET_TOP, RECORDING_TOP = (-0.18, 0.03), 0.18, -0.38
+
+
+def region(low: float, high: float) -> str:
+    """What the interval of the early position's weight is recorded as."""
+    if high < MOVED[0] and low <= RECORDING_TOP:
+        return "a read-out term beside r"
+    if low > NO_OFFSET_TOP:
+        return "part of the state, with extent"
+    if low > RECORDING_TOP and high <= NO_OFFSET_TOP and low <= MOVED[1] and high >= MOVED[0]:
+        return "part of the state, no extent shown"
+    return "not settled"
+
+
 def data(pool: Any, held: dict[str, Any]) -> dict[str, Any]:
     """The joint fit on the read half, its recovery, the two misses and the lick test."""
     d, _ = layout()
@@ -228,6 +316,7 @@ def data(pool: Any, held: dict[str, Any]) -> dict[str, Any]:
         out[key] = {"value": best[key], "ci": chen.spread_of([e[key] for e in every])}
     out["closes"] = before.closed(out["own_choice"]["ci"], out["correct"]["ci"])
     out["lick"] = lick_of_the_mice([g[1] for g in got])
+    out["lick"]["region"] = region(*out["lick"]["early_ci"])
     return out
 
 
@@ -253,7 +342,7 @@ def main(what: str) -> None:
         if what == "data":
             out[what] = data(pool, out["twins"])
         else:
-            out[what] = {"lick": lick, "twins": stage}[what](pool)
+            out[what] = {"lick": lick, "twins": stage, "valley": valley}[what](pool)
     OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
