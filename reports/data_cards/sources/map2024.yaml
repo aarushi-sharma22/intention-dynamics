@@ -797,6 +797,8 @@ missing:
     text: "An early lick replays the epoch, so a trial can hold more than one sample and delay start, and on a few light trials the light falls in a delay the trial later restarts. The loader reads the last of each before the go cue (M4)."
   - id: T-M05
     text: "The source files are streamed, so their SHA-256 is DANDI's digest and not checked locally (M1)."
+  - id: T-M06
+    text: "Frame times are computed in the authors' export code at 3.4 ms a frame and not measured. In four sessions the camera ran at half that rate, so the stored times are wrong there: `sub-440959_ses-20190224T133648`, `sub-440959_ses-20190225T142613`, `sub-442571_ses-20190227T134351` and `sub-442571_ses-20190228T140832`. In `sub-455219_ses-20190807T134913` the frames do not fit their trials' lengths, and `sub-484676_ses-20210413T112028` has frames for 7 trials. A trial's frames are used only when they end within 10 ms of its trial-end event."
 glossary:
   - term: Early light
     text: "Light from the delay's start for 0.5 s, ending 0.7 s before the go cue. The primary set for Claims A and C (D-203)."

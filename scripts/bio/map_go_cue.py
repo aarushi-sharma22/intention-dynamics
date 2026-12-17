@@ -4,6 +4,7 @@ just before it, stage by stage (docs/bio/2026-12-17_map_go_cue_rules.md, D-454).
     uv run python scripts/bio/map_go_cue.py columns  # gate 1, one session's open trials
     uv run python scripts/bio/map_go_cue.py video    # which trials move, streamed
     uv run python scripts/bio/map_go_cue.py drop     # gates 2 and 3, from the video alone
+    uv run python scripts/bio/map_go_cue.py describe # when and how far they move, described only
 
 The gates run in this order and the test stops at the first that fails. ``video`` keeps each
 trial's first movements and the jaw and nose around the cue, under data/processed/map2024_go_cue/,
@@ -178,7 +179,7 @@ def drop() -> None:
             "kept_correct": int((m.still & t.correct).sum()),
             "correct": int(t.correct.sum()),
             "remains": go_cue.remains(m.still, t.side, t.train), "jitter": m.jitter,
-            "tongue_median_s": float(np.median(m.tongue[m.judged & m.licks])),
+            "tongue_median_s": float(np.median(m.tongue[m.judged])) if m.judged.any() else None,
         })  # fmt: skip
     total = {k: sum(r[k] for r in rows) for k in rows[0] if isinstance(rows[0][k], int)}
     mice = sorted({r["animal"] for r in rows if r["remains"]})
@@ -191,12 +192,74 @@ def drop() -> None:
         "sessions_that_remain": sum(r["remains"] for r in rows),
         "trials_that_remain": sum(r["kept"] for r in rows if r["remains"]),
         "mice_that_remain": len(mice),
+        "mice_at_most": len(
+            {r["animal"] for r in rows if r["remains"] or r["judged"] < r["trials"]}
+        ),
         "gate_3": len(mice) >= go_cue.MIN_MICE,
     }
     save("drop", {k: v for k, v in out.items() if k != "remains"} | {"sessions": rows})
 
 
-STAGES = {"columns": columns, "video": video, "drop": drop}
+def displaced(sid: str) -> tuple[Any, Any, float]:
+    """The jaw's distance from its resting place around the cue, trials x frames, the frames' times
+    and the session's jitter."""
+    with np.load(KEPT / f"{sid}.npz") as z:
+        xy, first, jitter = z["near"][:, 0, :, :2], z["first"], float(z["jitter"])
+    when = first[:, None] + map2024.FRAME_S * np.arange(xy.shape[1])
+    away = np.full(when.shape, np.nan)
+    for k in np.flatnonzero(np.isfinite(first)):
+        rest = np.median(xy[k][when[k] < 0], axis=0)
+        away[k] = np.hypot(*(xy[k] - rest).T)
+    return away, when, jitter
+
+
+def describe() -> None:
+    """When and how far the tongue and jaw move, and what other rules would keep. Described only:
+    the approved rule decides gate 3, and none of these replaces it. The kept jaw points end 116 ms
+    after the cue, so the jaw is judged up to there."""
+    ts = {sid: table(sid) for sid in names()}
+    ms = {sid: stored(sid, t) for sid, t in ts.items()}
+    ds = {sid: displaced(sid) for sid in ts}
+    tongue, jaw = (np.concatenate([getattr(m, p)[m.judged] for m in ms.values()])
+                   for p in ("tongue", "jaw"))  # fmt: skip
+    edges = np.round(np.arange(-0.2, 0.41, 0.04), 2)
+    out: dict[str, Any] = {"judged": int(tongue.size), "bins_from_s": edges[:-1].tolist()}
+    for name, v in (("tongue", tongue), ("jaw", jaw)):
+        out[name] = {
+            "quartiles_s": np.percentile(v, [25, 50, 75]).round(3).tolist(),
+            "share_per_bin": (np.histogram(v, edges)[0] / v.size).round(3).tolist(),
+            "before_cue": float((v < 0).mean()),
+        }
+    largest: dict[str, list[Any]] = {"before": [], "after": []}
+    for sid, (away, when, _) in ds.items():
+        ok = ms[sid].judged
+        largest["before"].append(np.where(when < 0, away, 0.0)[ok].max(axis=1, initial=0.0))
+        largest["after"].append(np.where(when >= 0, away, 0.0)[ok].max(axis=1, initial=0.0))
+    out["jaw_largest_px"] = {
+        k: np.percentile(np.concatenate(v), [25, 50, 75]).round(1).tolist()
+        for k, v in largest.items()
+    }
+    out["jitter_px"] = np.nanpercentile([d[2] for d in ds.values()], [0, 50, 100]).round(2).tolist()
+    rules = {"as approved": (5.0, 0.12), "jaw at 10 jitters": (10.0, 0.12),
+             "jaw at 20 jitters": (20.0, 0.12), "tongue alone": (np.inf, 0.12),
+             "as approved, still to 70 ms": (5.0, 0.07)}  # fmt: skip
+    for name, (far, end) in rules.items():
+        kept, sessions, mice = 0, 0, set()
+        for sid, t in ts.items():
+            away, when, jitter = ds[sid]
+            with np.errstate(invalid="ignore"):
+                out_of_rest = (away > far * jitter) & (when <= end + 1e-9)
+            moves = (out_of_rest[:, 1:] & out_of_rest[:, :-1]).any(axis=1)
+            still = ms[sid].judged & ~moves & ~(ms[sid].tongue <= end + 1e-9)
+            kept += int(still.sum())
+            if go_cue.remains(still, t.side, t.train):
+                sessions += 1
+                mice.add(t.animal)
+        out[name] = {"kept": kept, "sessions_that_remain": sessions, "mice_that_remain": len(mice)}
+    save("describe", out)
+
+
+STAGES = {"columns": columns, "video": video, "drop": drop, "describe": describe}
 
 if __name__ == "__main__":
     STAGES[sys.argv[1]]()

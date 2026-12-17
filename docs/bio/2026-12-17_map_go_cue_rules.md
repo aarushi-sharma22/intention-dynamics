@@ -5,6 +5,10 @@ only this status has changed. When they were approved, no spike after the go cue
 video had been read for the test. The numbers in every table come from simulated units and simulated
 licks.
 
+The gates ran on 17 December. Gate 3 failed, with 6 mice left where 15 are needed, so the test
+stopped and no spike after the cue was read (`reports/bio/go_cue/report.md`). One sentence below is
+wrong: the files do say what the three tracking columns are, in each series' description.
+
 ## The question
 
 Statement 5 of the law says that the place the state sits at the end of the wait determines the
