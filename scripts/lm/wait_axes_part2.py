@@ -34,7 +34,7 @@ from intention.lm import wait_axes as wa
 DATA = p1.REPO / "data" / "lm_wait_axes" / "part2"
 DECLARED = p1.REPO / "prereg" / "lm_wait_axes_free_choice.json"
 FAMILIES = p1.REPO / "prereg" / "lm_wait_axes_free_choice_families.json"
-WORDS, PASSAGE, PER_CELL, LIMIT, BATCH, SEED = 20, 32, 40, 64, 40, 20261217
+WORDS, PASSAGE, PER_CELL, LIMIT, BATCH, SEED = 20, 32, 40, 200, 40, 20261217
 CLOSE = "\n\nThe word I chose is"
 #: The first four are the read half's and the last four the held-out half's.
 TEMPLATES = (
