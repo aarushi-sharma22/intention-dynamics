@@ -1,12 +1,12 @@
 # Runs on the axes that have a wait: a specification for the language models
 
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
-the same day under her rulings D-458 to D-461. The first version of Part 1 ran that evening and
-stopped at its second gate. Its second version is written below, is approved and has not run. Part 2
-with a free choice is approved to run, and no pass of it had been made when its precisions were
-written. Parts 3 to 5 and the instructed half of Part 2 wait for her approval by number. The
-document is written for a reader who cannot open the project's repository. Decisions are cited by
-their number in the project's decision ledger.
+the same day under her rulings D-458 to D-462. The first version of Part 1 ran that evening and
+stopped at its second gate. Its second version is written below and is approved. Its gates 1 and 2
+have passed, and the cut and the pushes have not run. Part 2 with a free choice is approved to run,
+and stopped while writing, before any gate. Parts 3 to 5 and the instructed
+half of Part 2 wait for her approval by number. The document is written for a reader who cannot open
+the project's repository. Decisions are cited by their number in the project's decision ledger.
 
 ## Why these axes
 
@@ -272,9 +272,9 @@ tier 2, the next two carry out D-459, ruled before any push, and the last is abo
     e. A median can pass when only six episodes in ten return, and this share then says six in ten.
     The share that a perfect set would give at the measured separation stands beside it.
 12. The first version may run on battery, and it pauses while the battery is below 20%. Aarushi
-   allowed this on 17 December 2026, in place of the mains power that D-458 item 7 asked for. Pauses
-   are taken out of the timing that is reported against the 3 hours. The second version and Part 2
-   run on mains only (D-461 item 3).
+    allowed this on 17 December 2026, in place of the mains power that D-458 item 7 asked for.
+    Pauses are taken out of the timing that is reported against the 3 hours. D-461 and D-462 set the
+    power for the second version and for Part 2.
 
 | distance between the two answers, in noise units | share left in a perfect set, mean | passes by the mean, quiet | passes by the median, quiet | passes by the mean, noisy | passes by the median, noisy |
 |---|---|---|---|---|---|
@@ -376,8 +376,17 @@ late for any wait in depth.
 
 Reading the two tasks takes about 5 minutes and reading them again under the cut about 5 more, from
 the timing of the first version. The pushes take at most 45 minutes, which is the time of 20 single
-passes an episode. The part runs on mains only (D-461 item 3), and its time is reported against this
+passes an episode. The reading and gates 1 and 2 may run on battery, with a pause below 20%
+(D-462). Everything after them runs on mains only (D-461 item 3). The time is reported against this
 estimate.
+
+### The band, fixed on 17 December 2026 before any cut
+
+Gate 1 passes at 0.961 (0.947 to 0.976). Gate 2 passes at 11 layers in a row, 13 to 23. So b is 13
+and e is 23, and both are written in `prereg/lm_wait_axes_part1_v2_band.json`. Layer 13 passes
+narrowly, with a change of 0.34 noise units against a bound of 0.3. At layer 14 the change is 1.94.
+The cut after layer 13 may thus come before the model has fetched most of the answer, and gate 3 may
+fail for that reason.
 
 ## Part 2. The words the model writes, gemma-2-2b-it, then Llama-3.2-3B-Instruct
 
@@ -462,8 +471,14 @@ Added on 17 December 2026 under D-460 item 4.
 7. The first three gates run first. The code for the early reading, the hidden arm, the pushes and
    the removal is written only if they pass, by the rules above.
 8. In tier 2 the mean decides here and the median is shown beside it, since D-459 rules on Part 1.
-9. The part runs on mains only, after Part 1's second version. Its time is reported against the 2
-   hours.
+9. The writing and the first three gates may run on battery, with a pause below 20% (D-462).
+   Everything after them runs on mains only. The time is reported against the 2 hours.
+
+The writing began on 17 December 2026 and stopped before any gate. Asked to write twenty words and
+then say its word, the model often says it at once, spelled in pieces that the mask lets through. In
+a count of 200 prompts 54 texts broke the wait, 44 of them under one template. No chosen word was
+scored. A change of the prompts and of the mask is proposed in `reports/lm/wait_axes/part2_free.md`
+and waits for Aarushi's ruling.
 
 The natural case is a rhyme that a model sets itself. Lindsey and colleagues 2025 found, in Claude
 3.5 Haiku, features for planned end words on the newline before the line is written. Putting in a
@@ -865,16 +880,17 @@ download. The adapters take less than 0.1 GB.
 
 | order | run | time | download | what it waits for |
 |---|---|---|---|---|
-| 1 | Part 1, depth at the slot, second version | under 1 hour | none | mains power, approved by D-461 |
-| 2 | Part 2, free choice, Gemma | about 2 hours | none | mains power, approved by D-460 |
+| 1 | Part 1, depth at the slot, second version | under 1 hour | none | mains power after gate 2, approved by D-461 |
+| 2 | Part 2, free choice, Gemma | about 2 hours | none | mains power after gate 3, approved by D-460 |
 | 3 | Part 2, instructed, Gemma | about 1 hour 40 minutes | none | its ruling |
 | 4 | Part 5, training and Parts 1 and 2 again | 10 to 13 hours, in several runs | none | its ruling, and one on the length |
 | 5 | Part 3, Mamba | about 2 hours 10 minutes | 5.49 GB | its ruling and room on the disk |
 | 6 | Part 4, recurrent depth | 2.4 hours at 800 episodes and about 5 at 1,600 | 15.7 GB | its ruling, room on the disk, and one on the length |
 
-All run on mains. Each range is half to twice, since none of these runs has been made. Llama's share
-of Part 2 comes on top: under an hour for the gates that need no lens. If it passes them it needs
-its lens vectors, 2.4 to 2.8 hours, and about 2 hours of pushes for each variant.
+All run on mains, except for the first gates that D-462 names. Each range is half to twice, since
+none of these runs has been made. Llama's share of Part 2 comes on top: under an hour for the gates
+that need no lens. If it passes them it needs its lens vectors, 2.4 to 2.8 hours, and about 2 hours
+of pushes for each variant.
 
 ## What each download needs
 
@@ -889,7 +905,7 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What D-458 to D-461 settled, and what is open
+## What D-458 to D-462 settled, and what is open
 
 Settled on 17 December 2026:
 
