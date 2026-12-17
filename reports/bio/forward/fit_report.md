@@ -364,3 +364,57 @@ chosen by hand. The code is `scripts/bio/forward_chen_joint.py valley`, with 200
 3. Their spread grows too little. It ends at 0.53 to 0.68 against 0.84 in the mice, so none of these
    valleys describes the curve that k and s were fitted to. A fit would have to meet the curve, the
    covariance and then be compared with the behaviour.
+
+## The third declared check on Chen 2021: k, s and an offset together
+
+The rules are in `docs/bio/2026-12-17_chen_joint_offset_check.md`. The four regions of the lick test
+were committed at a780929 before the read half was opened for it. The fit took about two minutes and
+its numbers are in `chen_joint.json`. No held-out or silenced trial was opened, and nothing is
+fitted to behaviour.
+
+| | D-443, no offset | joint fit |
+|---|---|---|
+| k, per s | 3.38 (1.47 to 6.10) | 8.52 (6.51 to 10.60) |
+| s | 1.12 (0.99 to 1.27) | 1.14 (1.10 to 1.27) |
+| offset's variance | none | 0.194 (0.154 to 0.237) |
+| simulated datasets that give all values back | 100 of 100 | 100 of 100 |
+| covariance of the first and last fifths, 0.242 in the mice | 0.124 | 0.242, met by the fit |
+| average gap to the spread curve | 0.020 | 0.022 |
+| own-choice share, 0.58 to 0.64 in the mice | 0.82 (0.79 to 0.85) | 0.83 (0.81 to 0.85) |
+| correct, 82.0% and 80.5% in the mice | 70% (66 to 74) | 78% (73 to 82) |
+
+1. k is read. It is above its line of 0.042 and all 100 simulated datasets at the fitted values give
+   k, s and the offset back.
+2. An offset is present by the rule: its variance is above the line of 0.022 and its interval is
+   above zero. The spread and the covariance cannot say whether it is fixed or changes slowly.
+3. Both misses stay. The own-choice share does not move. The correct rate comes close, but its
+   interval ends at 81.8% and the rule asks for 82.0% as well. By the draft's table the offset is
+   reported and the misses stand as the form's limit.
+4. The two fits give values of k whose intervals do not meet, and they follow the spread curve
+   equally well. k in Chen 2021 therefore depends on whether an offset is in the model. D-447 keeps
+   the values of D-443. The top of the joint interval is also close to the top of the search, 10.67.
+
+### The lick test
+
+The weight on the early position beside the end position is 0.24 (0.11 to 0.39), over 32,730 trials
+of 39 mice. By the regions fixed beforehand this is not settled. The interval is above the range of
+the moved stable points and reaches below 0.18, the bound for extent.
+
+| | early position | end position |
+|---|---|---|
+| the mice | 0.24 (0.11 to 0.39) | 1.17 (0.94 to 1.46) |
+| simulated at the fitted values, offset in the recording | -2.07 (-2.20 to -1.95) | 4.53 |
+| simulated at the fitted values, stable points moved by the offset | -0.28 (-0.39 to -0.18) | 4.64 |
+| simulated, a flat valley reaching 0.3 to each side | 0.27 (0.16 to 0.36) | 4.77 |
+| simulated, a flat valley reaching 0.5 to each side | 0.56 (0.46 to 0.66) | 4.70 |
+
+1. Every offset in the recording that was simulated gives a weight below -0.38, and the mice's is
+   above zero. The read-out reading is not supported. This is beside the rule, which has no region
+   for it.
+2. The end position predicts the lick about a quarter as strongly in the mice as in any form
+   simulated. All the forms take the lick from the side the state ends on. In the mice the recorded
+   end position leaves much more of the lick open. The regions come from those forms, so their scale
+   may not fit the mice, and a positive weight is not by itself evidence for extent.
+3. The own-choice miss may have the same source. If the lick sometimes does not follow this
+   coordinate, error trials end nearer the instructed side than the model says, whatever the shape
+   of the valley. This is a reading made after the result and nothing here tests it.

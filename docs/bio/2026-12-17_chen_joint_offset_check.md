@@ -1,9 +1,10 @@
 # Chen 2021: a joint fit of k, s and an offset for each trial
 
 Status: written on 17 December 2026 under D-446, with the test that D-447 adds and the four regions
-that D-448 fixes. The simulated stage has run. The read half is opened only after this version is
-committed. It is the third declared check on the same two misses, after D-444 item 3 and D-445
-item 2.
+that D-448 fixes, committed at a780929 before the read half was opened. The check has since run. The
+result is in `reports/bio/forward/fit_report.md`: an offset is present, both misses stay, and the
+lick test is not settled. It is the third declared check on the same two misses, after D-444 item 3
+and D-445 item 2.
 
 ## The question
 

@@ -7,6 +7,7 @@ half.
     uv run python scripts/bio/forward_chen_joint.py time   # seconds a simulated dataset
     uv run python scripts/bio/forward_chen_joint.py twins  # recovery and the two lines
     uv run python scripts/bio/forward_chen_joint.py data   # the fit and the lick test
+    uv run python scripts/bio/forward_chen_joint.py fitted # simulated, at the values data gave
 """
 
 from __future__ import annotations
@@ -88,10 +89,9 @@ def begin(form: tuple[float, float, float, bool, float]) -> tuple[float, float]:
     return STARTS[form]
 
 
-def lick_job(job: tuple[int, int]) -> list[float]:
+def lick_job(job: tuple[tuple[Any, ...], int, int]) -> list[float]:
     """One simulated dataset of one form: the two weights, the correct rate, the covariance."""
-    which, i = job
-    _, k, s, offset, follows, width = FORMS[which]
+    (_, k, s, offset, follows, width), which, i = job
     d, rows = layout()
     n = np.array([m for a in rows for m in (a.right, a.left)])
     cell = np.repeat(np.arange(n.size), n)
@@ -114,10 +114,10 @@ def lick_job(job: tuple[int, int]) -> list[float]:
     return [*fj.lick_weights(y, ok, train, cell), float(ok.mean())]
 
 
-def lick(pool: Any, count: int = 100) -> dict[str, Any]:
-    out = {}
-    for which, form in enumerate(FORMS):
-        got = np.array(pool.map(lick_job, [(which, i) for i in range(count)], chunksize=2))
+def lick(pool: Any, forms: tuple[Any, ...] = FORMS, key: int = 0) -> dict[str, Any]:
+    out, count = {}, 100
+    for which, form in enumerate(forms, start=key):
+        got = np.array(pool.map(lick_job, [(form, which, i) for i in range(count)], chunksize=2))
         early = got[:, 1]
         out[form[0]] = {
             "datasets": count, "early": float(np.median(early)),
@@ -126,6 +126,16 @@ def lick(pool: Any, count: int = 100) -> dict[str, Any]:
         }  # fmt: skip
         print(form[0], out[form[0]], flush=True)
     return out
+
+
+def fitted(pool: Any, row: dict[str, Any]) -> dict[str, Any]:
+    """The lick test at the k, s and O that the read half gave, beside the result. The regions were
+    fixed before and do not move."""
+    k, s, o = row["k"], row["s"], row["offset"]
+    return lick(pool, (
+        ("fitted, offset in the recording", k, s, o, False, 0.0),
+        ("fitted, stable points moved by the offset", k, s, o, True, 0.0),
+    ), 100)  # fmt: skip
 
 
 #: Flat valleys tried by hand for D-448 item 2, none of them fitted: the half width and s.
@@ -341,6 +351,8 @@ def main(what: str) -> None:
     with Pool(WORKERS) as pool:
         if what == "data":
             out[what] = data(pool, out["twins"])
+        elif what == "fitted":
+            out[what] = fitted(pool, out["data"])
         else:
             out[what] = {"lick": lick, "twins": stage, "valley": valley}[what](pool)
     OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
