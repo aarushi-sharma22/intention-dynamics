@@ -180,8 +180,8 @@ the first and -0.03 (-0.10 to 0.05) in the second.
 1. The reading of the sign was accepted under D-448.
 2. The numbers that are Claude's stand as written: the 0.05 for O, the three planted offsets, the
    levels of the lines, and the way the four regions are read on an interval.
-3. Still open: whether this is the last declared check on the two misses, whatever it gives. Claude
-   proposes that it is.
+3. This was the last declared check on the two misses, under D-449. Both stand as limits of the
+   two-well form read from ALM alone.
 
 ## Time
 
