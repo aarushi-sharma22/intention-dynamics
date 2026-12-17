@@ -196,7 +196,8 @@ def gates() -> int:
     print(json.dumps(rec, indent=1), flush=True)
     for i in range(0, 1600, 320):
         print(repr(texts[i]), "->", pairs[int(d["pair"][i])][0 if first[i] else 1], flush=True)
-    return 0
+    go_on = rec["gate_1"] and rec["gate_2"] and rec["leak_check_can_be_judged"]
+    return 0 if go_on else 3  # the part stops at the first gate it fails
 
 
 def guess() -> int:
