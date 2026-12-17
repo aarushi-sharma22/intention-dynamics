@@ -206,6 +206,7 @@ tagged and Aarushi writes "score". Prediction cells are blank where no k is read
 | Inagaki 2019, error against delay | 2.72 points per s (1.69 to 3.61), and 1.83 (0.88 to 2.75) within session | exploratory (D-198) | | waits of 0.3 to 5 s |
 | Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | time from the end of full light power to 80% of control, after a partial removal, not after a push |
 | Daie 2021, return time after a push | not measurable | exploratory (D-265) | | every pushed landing sat within one read sigma of a resting mean at its first clean frame |
+| Daie 2021, resistance to a push | no curve | dropped (D-453) | | two readings of the same push correlate at only 0.25 (0.09 to 0.39), and one mouse holds 48 of the 59 early pushes |
 
 The predictions for Chen 2021 use k of 3.38 per second (1.47 to 6.10). A second fit, which lets each
 trial have a fixed offset of its own, gives 8.52 (6.51 to 10.60) with an offset variance of 0.194.
@@ -238,6 +239,11 @@ Nothing is measured yet. Panichello 2024 has eight locations and no push or remo
 the fit of k and s, and the own-choice share if its error trials are in the deposit, and no drive
 share. Soldado-Magraner 2025 has four targets 90 degrees apart and takes the four-point form. It has
 a push, so it can give a return time and a resistance.
+
+Its rules, when they are written, carry one prediction (D-453). A push of one size is undone more
+the earlier it lands, so the change it makes in the choices grows as the time left shrinks. Where
+nothing pulls the state back, the change is the same at every time. This needs pushes whose size and
+time are set by the design.
 
 ### Two options, language model
 
@@ -420,6 +426,33 @@ Settled by D-450 to D-452:
    lick. It stays open for the drive share and the own-choice share.
 3. The test gives no value for q. Section 10 of the direction document holds the finding, its limits
    and the question that stays open.
+
+Settled by D-453:
+
+1. At Chen 2021's fitted k and s, the curve of licks against push size is graded, with no flat
+   region and no step. Many trials cross the ridge by themselves during the wait, which smears the
+   step. A system with no stable set gives nearly the same curve up to a push of 1. A lick curve
+   therefore does not test statements 3 and 4 of the law at this noise.
+2. The two statements are tested in two other ways. One is the state's return after a push. The
+   other is the prediction that an earlier push is undone more, which is the output named resistance
+   in section 2. For a wait of 3 s, a push of 1 that ends 2.6 s before the go cue changes the licks
+   by 9 points, and by 17 where nothing pulls the state back.
+3. The second way needs pushes set by design in size and in time. It is carried to the rules for
+   Soldado-Magraner 2025 and to step 3 of the rhyme work.
+4. The push test on Daie 2021 is dropped, for the reason in section 5.
+
+The numbers, as the change in the share of licks that follow the push, in points, averaged over both
+instructed sides. The wait is 3 s.
+
+| form | push of 0.5, ending 1.6 s before the cue | push of 1, the same | push of 1, ending 2.6 s before the cue |
+|---|---|---|---|
+| two wells, k 3.38, s 1.12 | 8 | 16 | 9 |
+| no pull, s 1.12 | 9 | 17 | 17 |
+| two wells with little noise, k 3.38, s 0.45 | 5 | 28 | 27 |
+
+With little noise the time left hardly matters in the two-well form either, since the state has
+settled in one well long before the cue. The change with time and the change with size therefore
+have to be read together.
 
 Readings of q that are Claude's and open to change:
 
