@@ -106,3 +106,47 @@ def test_the_leak_check_loses_its_power_when_one_word_is_rare() -> None:
     for first, low, high in ((even, 0.9, 1.0), (rare, 0.0, 0.8)):
         got = fc.no_leak_power(first, cell, cell // 2, list(range(40)), rng, draws=200)
         assert low <= got <= high
+
+
+def test_a_word_is_found_in_pieces_and_not_inside_other_words() -> None:
+    find = fc.pieces(["blue", "slow"])
+    for text in ("The word is **blu**e", "b l u e", "it went s-l-o-w", "Blue sky"):
+        assert find.search(text), text
+    for text in ("bluebird", "was low", "is low", "the glue", "slowly"):
+        assert not find.search(text), text
+
+
+class Spelled(Letters):
+    """Token k writes k letters a, and token 15 writes the letter b, so that 1 + 15 + 1 is aba."""
+
+    def decode(self, ids: list[int]) -> str:
+        return "".join("b" if i == 15 else (" " + "a" * int(i) if i % 7 else ".") for i in ids)
+
+
+def test_a_token_that_would_complete_a_word_is_passed_over(tiny: Any) -> None:
+    tok, prompt = Spelled(), [[3, 4, 5]]
+    args = {"never": [0], "n_words": 4, "limit": 40}
+    free = fc.write(tiny, tok, prompt, [fc.Ban()], **args)[0]  # type: ignore[arg-type]
+    assert free is not None
+    word = tok.decode(free).split()[0]
+    passed: list[int] = []
+    kept = fc.write(tiny, tok, prompt, [fc.Ban()], [0], 4, 40, keep_out=[fc.pieces([word])],
+                    passed=passed)[0]  # fmt: skip
+    assert kept is not None
+    assert not fc.pieces([word]).search(tok.decode(kept))
+    assert passed
+
+
+def test_no_more_than_six_tokens_in_a_row_lack_a_letter(tiny: Any) -> None:
+    tok = Letters()
+    letter = np.array([bool(i % 7) for i in range(30)])
+    v = fc.Vocab([], np.flatnonzero(~letter).tolist(), letter)
+    rows = [[3, 4, 5], [9, 9], [2, 8]]
+    bans = [fc.Ban([i for i in range(30) if i % 7 and i != 1]) for _ in rows]
+    got = fc.write(tiny, tok, rows, bans, [0], 3, 60, vocab_=v)
+    for g in got:
+        assert g is not None
+        run = 0
+        for t in g:
+            run = 0 if letter[t] else run + 1
+            assert run <= fc.MOST_WITHOUT_LETTER

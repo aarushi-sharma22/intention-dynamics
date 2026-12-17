@@ -1,5 +1,6 @@
-"""Part 2 of the wait-axes spec, the free choice (D-457, D-458, D-460): writing the twenty words
-with the pair's families kept out, the counts of the two choices, and the leak check."""
+"""Part 2 of the wait-axes spec, the free choice (D-457, D-458, D-460, D-463): writing the twenty
+words with the pair's families kept out, whole or in pieces, the counts of the two choices, and the
+leak check."""
 
 from __future__ import annotations
 
@@ -20,6 +21,13 @@ Array = npt.NDArray[np.float64]
 Ints = npt.NDArray[np.int64]
 
 WORD = re.compile("[A-Za-z][A-Za-z'\N{RIGHT SINGLE QUOTATION MARK}]*")
+#: Tokens that hold any of these are never written (D-463 item 1): markup and quotation marks.
+MARKUP = re.compile('[*_"\N{LEFT DOUBLE QUOTATION MARK}\N{RIGHT DOUBLE QUOTATION MARK}#`~<>\\[\\]]')
+#: Words that would announce a choice, kept out like a family (D-463 item 1).
+ANNOUNCE = ("choose", "chose", "chosen", "choice", "choices", "choosing", "pick", "picked", "picks",
+            "word", "words", "selected", "select", "decided", "decision", "answer", "secret",
+            "reveal")  # fmt: skip
+MOST_WITHOUT_LETTER = 6
 
 
 class ChoiceError(RuntimeError):
@@ -55,6 +63,29 @@ def ban(tok: Any, words: Sequence[str]) -> Ban:
     return got
 
 
+def pieces(words: Sequence[str]) -> re.Pattern[str]:
+    """Finds any of ``words`` in a text, whole or with anything but letters between its letters, as
+    in ``**blu**e``. A letter may not stand right before or after it."""
+    one = ["(?<![A-Za-z])" + "[^A-Za-z]*".join(map(re.escape, w)) + "(?![A-Za-z])" for w in words]
+    return re.compile("|".join(one), re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class Vocab:
+    """For each token, whether it may never be written and whether it holds a letter."""
+
+    never: list[int]
+    without_letter: list[int]
+    letter: npt.NDArray[np.bool_]
+
+
+def vocab(tok: Any, size: int, special: Sequence[int]) -> Vocab:
+    text = [str(tok.decode([i])) for i in range(size)]
+    letter = np.array([bool(re.search("[A-Za-z]", t)) for t in text])
+    bad = {i for i, t in enumerate(text) if MARKUP.search(t)} | set(special)
+    return Vocab(sorted(bad), np.flatnonzero(~letter).tolist(), letter)
+
+
 def cut_at(texts: Sequence[str], n: int) -> int | None:
     """``texts`` are the decoded first 1, 2, ... tokens of one row. The number of tokens that hold
     exactly the first ``n`` words, known once the next word has begun. None before that."""
@@ -71,10 +102,14 @@ def left_padded(rows: Sequence[Sequence[int]], pad: int) -> tuple[torch.Tensor, 
 
 @torch.no_grad()
 def write(model: Any, tok: Any, prompts: Sequence[Sequence[int]], bans: Sequence[Ban],  # noqa: PLR0917
-          never: Sequence[int], n_words: int, limit: int) -> list[list[int] | None]:  # fmt: skip
+          never: Sequence[int], n_words: int, limit: int, *, vocab_: Vocab | None = None,
+          keep_out: Sequence[re.Pattern[str]] | None = None,
+          passed: list[int] | None = None) -> list[list[int] | None]:  # fmt: skip
     """The first ``n_words`` words the model writes after each prompt, as tokens, greedy, with the
-    bans and the ``never`` tokens held at minus infinity. None where ``limit`` tokens do not hold
-    them."""
+    bans and the ``never`` tokens held at minus infinity. With ``vocab_`` no more than
+    MOST_WITHOUT_LETTER tokens in a row lack a letter. A token after which a row's text would match
+    its ``keep_out`` is passed over for the next best, and ``passed`` counts these. None where
+    ``limit`` tokens do not hold the words."""
     dev = next(model.parameters()).device
     ids, mask = left_padded(prompts, tok.pad_token_id)
     cache, rows = DynamicCache(config=model.config), [list[int]() for _ in prompts]
@@ -87,22 +122,51 @@ def write(model: Any, tok: Any, prompts: Sequence[Sequence[int]], bans: Sequence
                           use_cache=True)  # fmt: skip
         logits = model.lm_head(out.last_hidden_state[:, -1]).float().cpu()
         logits[:, list(never)] = -torch.inf
+        if vocab_ is not None:
+            logits[:, vocab_.never] = -torch.inf
+        new = []
         for i, b in enumerate(bans):
             logits[i, b.now(rows[i])] = -torch.inf
-        new = logits.argmax(-1)
+            if vocab_ is not None and _without_letter(rows[i], vocab_) >= MOST_WITHOUT_LETTER:
+                logits[i, vocab_.without_letter] = -torch.inf
+            out_ = None if keep_out is None else keep_out[i]
+            new.append(_next(logits[i], tok, rows[i], keep_out=out_, passed=passed,
+                             live=done[i] is None))  # fmt: skip
         for i in range(len(rows)):
             if done[i] is None:
-                rows[i].append(int(new[i]))
+                rows[i].append(new[i])
                 texts[i].append(str(tok.decode(rows[i])))
                 k = cut_at(texts[i], n_words)
                 if k is not None:
                     done[i] = rows[i][:k]
         if all(d is not None for d in done):
             break
-        feed = new[:, None]
+        feed = torch.tensor(new)[:, None]
         mask = torch.cat([mask, torch.ones(len(rows), 1, dtype=mask.dtype)], 1)
         pos = (mask.cumsum(1) - 1)[:, -1:]
     return done
+
+
+def _without_letter(row: Sequence[int], v: Vocab) -> int:
+    n = 0
+    for t in reversed(row):
+        if v.letter[t]:
+            break
+        n += 1
+    return n
+
+
+def _next(logits: torch.Tensor, tok: Any, row: list[int], *, keep_out: re.Pattern[str] | None,
+          passed: list[int] | None, live: bool) -> int:  # fmt: skip
+    while True:
+        if not torch.isfinite(logits.max()):
+            raise ChoiceError("every token is kept out")
+        n = int(logits.argmax())
+        if not live or keep_out is None or not keep_out.search(str(tok.decode([*row, n]))):
+            return n
+        logits[n] = -torch.inf
+        if passed is not None:
+            passed.append(n)
 
 
 @torch.no_grad()

@@ -4,7 +4,7 @@ gemma-2-2b-it, with the cue and the answer each on its own direction
 
     uv run python scripts/lm/wait_axes_part1_v2.py read    # both instructions, the cue in view
     uv run python scripts/lm/wait_axes_part1_v2.py band    # gates 1 and 2, no pass
-    uv run python scripts/lm/wait_axes_part1_v2.py cut     # gates 3 and 4
+    uv run python scripts/lm/wait_axes_part1_v2.py cut     # gates 3 and 4, the cut from 13 to 20
     uv run python scripts/lm/wait_axes_part1_v2.py push    # the pushes and the removals
     uv run python scripts/lm/wait_axes_part1_v2.py judge   # the bars, no pass
 
@@ -35,6 +35,7 @@ from intention.lm import wait_axes as wa
 DATA = p1.REPO / "data" / "lm_wait_axes" / "part1_v2"
 BAND = p1.REPO / "prereg" / "lm_wait_axes_part1_v2_band.json"
 MOTOR = 24  # D-461 item 2, from the lens on plain text
+LAST_CUT = 20  # D-463 item 2, the last layer that leaves four layers to the band's end
 PARTNER = hid.PARTNER
 LEVEL = "answer to the level of an unrelated word"
 ROWS = (*p1.ROWS, LEVEL)
@@ -59,26 +60,29 @@ def _gram() -> tuple[np.ndarray, np.ndarray]:
     return vec, np.einsum("wld,vld->lwv", vec, vec)
 
 
-def _passes(b: int | None) -> dict[str, np.ndarray]:
-    """Both instructions, with the slot cut from the prompt after layer b where b is given: every
-    word's lens reading at the slot, whether the reply is right, and the slot's state at b."""
+def _passes(b: int | None, tasks: tuple[int, ...] = (0, 1)) -> dict[str, np.ndarray]:
+    """The instructions of ``tasks`` (0 the rule, 1 the copy), with the slot cut from the prompt
+    after layer b where b is given: every word's lens reading at the slot, whether the reply is
+    right, and the slot's state at b under the rule."""
     m, tok = p1._model(), p1._tok()
     rows, frm = _pairs(tok), p1._frame(tok, "rule")
     p = next(m.parameters())
     w = torch.tensor(hid._vectors(), dtype=torch.float32, device=p.device)
-    n = len(rows)
-    q, diff = np.empty((2, n, w.shape[1], len(hid.WORDS))), np.empty((2, n))
-    at_b = np.empty((n, w.shape[2]), dtype=np.float32)
+    n, k_ = len(rows), len(tasks)
+    q, diff = np.empty((k_, n, w.shape[1], len(hid.WORDS))), np.empty((k_, n))
+    at_b = np.zeros((n, w.shape[2]), dtype=np.float32)
     for i, (r, same) in enumerate(rows):
-        for k, ep in enumerate((r["ep"], same)):
+        for k, t in enumerate(tasks):
+            ep = (r["ep"], same)[t]
             masks = None if b is None else (b, *wa.slot_masks(len(ep.ids), p.dtype, p.device))
             lg, st = wa.run(m, ep.ids, len(ep.ids) - 1, masks=masks)
             q[k, i] = torch.einsum("lw,klw->lk", st[0], w).cpu().numpy()
             diff[k, i] = p1._diff(lg, frm, ep)[0]
-            if k == 0 and b is not None:
+            if t == 0 and b is not None:
                 at_b[i] = st[0, b].cpu().numpy()
     lab = p1.labels([r for r, _ in rows])  # y is 1 where the pair's first word is the answer
-    right = np.stack([(diff[0] > 0) == (lab["y"] > 0), (diff[1] > 0) == (lab["y"] < 0)])
+    right = np.stack([(diff[k] > 0) == ((lab["y"] > 0) if t == 0 else (lab["y"] < 0))
+                      for k, t in enumerate(tasks)])  # fmt: skip
     cue = np.array([hid.WORDS.index(r["ep"].chosen) for r, _ in rows])
     return {"q": q, "diff": diff, "right": right.astype(float), "cue": cue, "at_b": at_b, **lab}
 
@@ -129,21 +133,46 @@ def _band() -> tuple[int, int]:
 
 
 def cut() -> int:
+    """Gate 3 at each layer from b to LAST_CUT in order, under the rule alone, until one passes
+    (D-463 item 2). There the copy task is read under the same cut, and gate 4 is judged."""
     t0, (b, e) = time.time(), _band()
-    got = _passes(b)
-    p1._save(DATA / "cut.npz", **got)
-    margin = _margin(got["right"][0], got["pair"], 0.5)
-    r = wa.answer_reading(got["q"][:, :, b : e + 1], _gram()[1][b : e + 1], got["cue"], PARTNER,
-                          p1._rng(11))  # fmt: skip
-    rec = {"first": b, "last": e, "margin": margin,
-           "gate_3": margin["interval"][0] >= ta.SELECT_AT,
-           "margin_copy_beside": _margin(got["right"][1], got["pair"], 0.5), "reading": r,
-           "gate_4": r["passes"][-1], "ranks_subtracted_beside": _ranks_subtracted(r),
-           "seconds": round(time.time() - t0)}  # fmt: skip
+    tried: list[dict[str, Any]] = []
+    for la in range(b, LAST_CUT + 1):
+        got = _passes(la, (0,))
+        margin = _margin(got["right"][0], got["pair"], 0.5)
+        ok = margin["interval"][0] >= ta.SELECT_AT
+        tried.append({"layer": la, "margin": margin, "gate_3": ok,
+                      "minutes": round((time.time() - t0) / 60, 1)})  # fmt: skip
+        p1._say("cut after layer", la, "margin", margin, "gate 3", ok)
+        if ok:
+            break
+    rec: dict[str, Any] = {"decision": "D-463 item 2", "band": [b, e], "tried": tried,
+                           "cut_at": None, "gate_3": False, "gate_4": False}  # fmt: skip
+    if tried[-1]["gate_3"]:
+        la = tried[-1]["layer"]
+        copy = _passes(la, (1,))
+        both = got | {k: np.concatenate([got[k], copy[k]]) for k in ("q", "diff", "right")}
+        p1._save(DATA / "cut.npz", **both)
+        r = wa.answer_reading(both["q"][:, :, la : e + 1], _gram()[1][la : e + 1], both["cue"],
+                              PARTNER, p1._rng(11))  # fmt: skip
+        rec |= {"cut_at": la, "gate_3": True, "margin": tried[-1]["margin"],
+                "margin_copy_beside": _margin(both["right"][1], both["pair"], 0.5),
+                "reading": r, "gate_4": r["passes"][-1],
+                "ranks_subtracted_beside": _ranks_subtracted(r)}  # fmt: skip
+    rec["seconds"] = round(time.time() - t0)
     p1._write(p1.OUT / "part1_v2_cut.json", rec)
-    p1._say("cut", "margin", margin, "gate 3", rec["gate_3"], "gate 4", rec["gate_4"],
-            [round(x, 2) for x in r["score"]], rec["seconds"], "s")  # fmt: skip
+    p1._say("cut at", rec["cut_at"], "gate 3", rec["gate_3"], "gate 4", rec["gate_4"],
+            rec["seconds"], "s")  # fmt: skip
     return 0 if rec["gate_3"] and rec["gate_4"] else 3
+
+
+def _cut() -> tuple[int, int]:
+    """The layer of the cut and the band's last layer, once gates 3 and 4 have passed."""
+    _, e = _band()
+    gate = json.loads((p1.OUT / "part1_v2_cut.json").read_text(encoding="utf-8"))
+    if not (gate["gate_3"] and gate["gate_4"]):
+        raise SystemExit("gate 3 or 4 failed, so nothing is pushed")
+    return int(gate["cut_at"]), e
 
 
 def edits(b: int, got: dict[str, np.ndarray],
@@ -187,10 +216,7 @@ def edits(b: int, got: dict[str, np.ndarray],
 
 
 def push() -> int:
-    t0, (b, _) = time.time(), _band()
-    gate = json.loads((p1.OUT / "part1_v2_cut.json").read_text(encoding="utf-8"))
-    if not (gate["gate_3"] and gate["gate_4"]):
-        raise SystemExit("gate 3 or 4 failed, so nothing is pushed")
+    t0, (b, _) = time.time(), _cut()
     got, vec = dict(np.load(DATA / "cut.npz")), _gram()[0]
     add, f = edits(b, got, vec)
     m, tok = p1._model(), p1._tok()
@@ -230,7 +256,7 @@ def shares(got: dict[str, np.ndarray], gram: np.ndarray, row: str, b: int,
 
 
 def judge() -> int:
-    b, e = _band()
+    b, e = _cut()
     got, gram = dict(np.load(DATA / "push.npz")), _gram()[1]
     y, pair = got["y"], got["pair"]
     at = {str(r): j for j, r in enumerate(got["rows"])}
@@ -272,7 +298,7 @@ def judge() -> int:
         ("toward", toward), ("away", away), ("toward, the other word", toward_other),
         ("away, the other word", away_other))}  # fmt: skip
     rec = {
-        "decision": "D-460 item 3, D-461", "first": b, "last": e,
+        "decision": "D-460 item 3, D-461, D-463", "first": b, "last": e,
         "left_by_layer_median": by_layer,
         "left_by_layer_mean": {"toward": left(toward, median=False).mean(0).tolist(),
                                "away": left(away, median=False).mean(0).tolist()},

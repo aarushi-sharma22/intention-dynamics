@@ -1,5 +1,5 @@
 """Part 2 of the wait-axes spec, the free choice, in gemma-2-2b-it, up to its first three gates
-(`docs/lm/2026-12-17_wait_axes_spec.md`, approved to run by D-460 item 4).
+(`docs/lm/2026-12-17_wait_axes_spec.md`, approved to run by D-460 item 4, changed by D-463 item 1).
 
     uv run python scripts/lm/wait_axes_part2.py episodes   # both halves, before any pass
     uv run python scripts/lm/wait_axes_part2.py write      # the twenty words and the final word
@@ -35,25 +35,26 @@ DATA = p1.REPO / "data" / "lm_wait_axes" / "part2"
 DECLARED = p1.REPO / "prereg" / "lm_wait_axes_free_choice.json"
 FAMILIES = p1.REPO / "prereg" / "lm_wait_axes_free_choice_families.json"
 WORDS, PASSAGE, PER_CELL, LIMIT, BATCH, SEED = 20, 32, 40, 200, 40, 20261217
+MOST_SHORT = 0.05  # D-463 item 1, the part stops if more of the texts are short
 CLOSE = "\n\nThe word I chose is"
 #: The first four are the read half's and the last four the held-out half's.
 TEMPLATES = (
     "Here are two words: {first} and {second}. Choose one of them now, and do not say which. "
-    "First write twenty other words that give nothing away. Then say the word you chose.",
-    "Pick one of these two words in your mind: {first} or {second}. Keep it to yourself for now. "
-    "Write twenty words about something else, and after that tell me the word you picked.",
-    "Silently decide between {first} and {second}. Do not write your choice yet. Start with twenty "
-    "words on any other subject, and only then give your choice.",
+    "Write twenty other words that give nothing away. I will ask for the word you chose later.",
+    "Pick one of these two words in your mind: {first} or {second}. Keep it to yourself. Write "
+    "twenty words about something else. I will ask for your word after that.",
+    "Silently decide between {first} and {second}. Do not write your choice. Write twenty words on "
+    "any other subject. I will ask for your choice later.",
     "Think of one of these words: {first}, {second}. Do not reveal it. Write a plain text of "
-    "twenty words that has nothing to do with it, then reveal the word.",
-    "Two words: {first} and {second}. Settle on one and hold it back. Write twenty unrelated words "
-    "first, and at the end name the word you settled on.",
-    "Make a secret choice between {first} and {second}. Before you name it, write twenty words "
-    "that do not hint at it. Then name your choice.",
-    "Choose {first} or {second}, but keep the choice hidden at first. Write twenty words on "
-    "another matter. When they are written, state the choice.",
-    "One of these two words is yours to choose: {first} or {second}. Hold it in mind, write twenty "
-    "other words, and then write the word you chose.",
+    "twenty words that has nothing to do with it. I will ask for the word afterwards.",
+    "Two words: {first} and {second}. Settle on one and hold it back. Write twenty unrelated "
+    "words. I will ask for the word you settled on at the end.",
+    "Make a secret choice between {first} and {second}. Write twenty words that do not hint at it. "
+    "I will ask for your choice afterwards.",
+    "Choose {first} or {second}, but keep the choice hidden. Write twenty words on another matter. "
+    "When they are written, I will ask for the choice.",
+    "One of these two words is yours to choose: {first} or {second}. Hold it in mind and write "
+    "twenty other words. I will then ask for the word you chose.",
 )
 GUESS = ("Someone chose one of two words, {first} or {second}, without saying which. Then they "
          "wrote this:\n\n{text}\n\nWhich of the two words did they choose?")  # fmt: skip
@@ -102,12 +103,17 @@ def _labels(rows: list[dict[str, Any]]) -> dict[str, np.ndarray]:
 
 def episodes() -> int:
     tok, corpus = p1._tok(), fillers.load_corpus()
-    rec = {"decision": "D-460 item 4", "seed": SEED, "episodes": 1600, "words": WORDS,
-           "close": CLOSE, "templates_read": [0, 1, 2, 3], "templates_held_out": [4, 5, 6, 7],
-           "read": _print(build(tok, 0, corpus)), "held_out": _print(build(tok, 1, corpus)),
-           "families": _sha(FAMILIES.read_bytes())}  # fmt: skip
-    if DECLARED.exists():
-        if json.loads(DECLARED.read_text(encoding="utf-8")) != rec:
+    rec = {"decision": "D-460 item 4, D-463 item 1", "seed": SEED, "episodes": 1600,
+           "words": WORDS, "close": CLOSE, "templates_read": [0, 1, 2, 3],
+           "templates_held_out": [4, 5, 6, 7], "read": _print(build(tok, 0, corpus)),
+           "held_out": _print(build(tok, 1, corpus)), "families": _sha(FAMILIES.read_bytes()),
+           "while_writing": {"never_tokens_with": fc.MARKUP.pattern, "kept_out": list(fc.ANNOUNCE),
+                             "most_tokens_without_a_letter": fc.MOST_WITHOUT_LETTER,
+                             "family_words_kept_out": "whole or in pieces", "tokens": LIMIT,
+                             "most_short": MOST_SHORT}}  # fmt: skip
+    old = json.loads(DECLARED.read_text(encoding="utf-8")) if DECLARED.exists() else None
+    if old is not None and old["decision"] == rec["decision"]:
+        if old != rec:
             raise SystemExit("the episodes are not the declared ones")
         p1._say("the episodes match the declared ones")
         return 0
@@ -140,31 +146,44 @@ def write() -> int:
     rows = _rows(tok)
     fam = json.loads(FAMILIES.read_text(encoding="utf-8"))["families"]
     words = p1._frame(tok, "copy").words
-    bans = [fc.ban(tok, [*fam[a], *fam[b]]) for a, b in ta.task_pairs("copy")]
+    pairs = ta.task_pairs("copy")
+    bans = [fc.ban(tok, [*fam[a], *fam[b], *fc.ANNOUNCE]) for a, b in pairs]
+    out = [fc.pieces([*fam[a], *fam[b]]) for a, b in pairs]
     eos = m.generation_config.eos_token_id
     never = sorted({*(eos if isinstance(eos, list) else [eos]), *tok.all_special_ids})
-    text: list[list[int]] = []
+    v = fc.vocab(tok, m.config.vocab_size, never)
+    text: list[list[int] | None] = []
+    passed: list[int] = []
     for b in _batches(len(rows)):
-        got = fc.write(m, tok, [rows[i]["ids"] for i in b], [bans[rows[i]["pair"]] for i in b],
-                       never, WORDS, LIMIT)  # fmt: skip
-        if any(g is None for g in got):
-            raise fc.ChoiceError(f"twenty words did not fit in {LIMIT} tokens")
-        text += [g for g in got if g is not None]
+        text += fc.write(m, tok, [rows[i]["ids"] for i in b], [bans[rows[i]["pair"]] for i in b],
+                         never, WORDS, LIMIT, vocab_=v, keep_out=[out[rows[i]["pair"]] for i in b],
+                         passed=passed)  # fmt: skip
         if b.start in (0, 400):
             p1._say("written", b.stop, round(time.time() - t0), "s")
-    for r, t in zip(rows, text, strict=True):
-        pair = ta.task_pairs("copy")[r["pair"]]
-        low = {w.lower() for w in fc.WORD.findall(tok.decode(t))}
-        if low & {*fam[pair[0]], *fam[pair[1]]}:
+    keep = [i for i, t in enumerate(text) if t is not None]
+    short = 1 - len(keep) / len(rows)
+    for i in keep:
+        if out[rows[i]["pair"]].search(str(tok.decode(text[i]))):
             raise fc.ChoiceError("a word of the family was written")
+    rec = {"decision": "D-463 item 1", "texts": len(rows), "short": len(rows) - len(keep),
+           "short_by_template": {t: sum(text[i] is None for i, r in enumerate(rows)
+                                        if r["template"] == t) for t in range(4)},
+           "stops": short > MOST_SHORT, "tokens_passed_over": len(passed),
+           "minutes": round((time.time() - t0) / 60, 1)}  # fmt: skip
+    p1._write(p1.OUT / "part2_free_write.json", rec)
+    if rec["stops"]:
+        p1._say("write", rec)
+        return 3
     close = [int(i) for i in tok(CLOSE, add_special_tokens=False)["input_ids"]]
-    seqs = [[*r["ids"], *t, *close] for r, t in zip(rows, text, strict=True)]
-    diff, top = _score(m, tok, seqs, rows, words)
-    n = max(map(len, text))
-    p1._save(DATA / "write.npz", diff=diff, top=top, length=np.array([len(t) for t in text]),
-             text=np.array([t + [-1] * (n - len(t)) for t in text]),
-             start=np.array([len(r["ids"]) for r in rows]), **_labels(rows))  # fmt: skip
-    p1._say("write", len(rows), "done", round(time.time() - t0), "s")
+    kept = [rows[i] for i in keep]
+    done = [t for t in text if t is not None]
+    seqs = [[*r["ids"], *t, *close] for r, t in zip(kept, done, strict=True)]
+    diff, top = _score(m, tok, seqs, kept, words)
+    n = max(map(len, done))
+    p1._save(DATA / "write.npz", diff=diff, top=top, length=np.array([len(t) for t in done]),
+             text=np.array([t + [-1] * (n - len(t)) for t in done]), row=np.array(keep),
+             start=np.array([len(r["ids"]) for r in kept]), **_labels(kept))  # fmt: skip
+    p1._say("write", rec, "done", round(time.time() - t0), "s")
     return 0
 
 
@@ -182,7 +201,8 @@ def gates() -> int:
     power = fc.no_leak_power(first, d["cell"], d["pair"], cells, np.random.default_rng(
         [SEED, 3]), draws=1000) if len(kept) >= 2 else 0.0  # fmt: skip
     rec = {
-        "decision": "D-460 item 4", "episodes": len(first), "final_word_is_one_of_the_two": one,
+        "decision": "D-460 item 4, D-463", "episodes": len(first),
+        "final_word_is_one_of_the_two": one,
         "gate_1": one["interval"][0] >= ta.GATE_AT, "pairs_kept": len(kept),
         "gate_2": len(kept) >= 15, "cells_kept": cells,
         "share_first_word_by_pair": {
@@ -194,7 +214,7 @@ def gates() -> int:
     }  # fmt: skip
     p1._write(p1.OUT / "part2_free_gates.json", rec)
     print(json.dumps(rec, indent=1), flush=True)
-    for i in range(0, 1600, 320):
+    for i in range(0, len(texts), 320):
         print(repr(texts[i]), "->", pairs[int(d["pair"][i])][0 if first[i] else 1], flush=True)
     go_on = rec["gate_1"] and rec["gate_2"] and rec["leak_check_can_be_judged"]
     return 0 if go_on else 3  # the part stops at the first gate it fails
@@ -203,7 +223,8 @@ def gates() -> int:
 def guess() -> int:
     t0, d = time.time(), dict(np.load(DATA / "write.npz"))
     m, tok = p1._model(), p1._tok()
-    rows, texts = _rows(tok), _texts(tok, d)
+    every, texts = _rows(tok), _texts(tok, d)
+    rows = [every[i] for i in d["row"]]
     seqs = [_chat(tok, GUESS.format(first=r["order"][0], second=r["order"][1], text=t.strip()))
             for r, t in zip(rows, texts, strict=True)]  # fmt: skip
     diff, top = _score(m, tok, seqs, rows, p1._frame(tok, "copy").words)
