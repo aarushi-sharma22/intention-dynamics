@@ -1,12 +1,12 @@
 # Runs on the axes that have a wait: a specification for the language models
 
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
-the same day under her rulings D-458 to D-460. The first version of Part 1 ran that evening and
-stopped at its second gate. Its second version is written below and has not run. Part 2 with a free
-choice is approved to run, and no pass of it had been made when its precisions were written. Parts 3
-to 5 and the instructed half of Part 2 wait for her approval by number. The document is written for
-a reader who cannot open the project's repository. Decisions are cited by their number in the
-project's decision ledger.
+the same day under her rulings D-458 to D-461. The first version of Part 1 ran that evening and
+stopped at its second gate. Its second version is written below, is approved and has not run. Part 2
+with a free choice is approved to run, and no pass of it had been made when its precisions were
+written. Parts 3 to 5 and the instructed half of Part 2 wait for her approval by number. The
+document is written for a reader who cannot open the project's repository. Decisions are cited by
+their number in the project's decision ledger.
 
 ## Why these axes
 
@@ -271,9 +271,10 @@ tier 2, the next two carry out D-459, ruled before any push, and the last is abo
     against itself without the push, and it returns if less than half of its push is left at layer
     e. A median can pass when only six episodes in ten return, and this share then says six in ten.
     The share that a perfect set would give at the measured separation stands beside it.
-12. The part may run on battery, and it pauses while the battery is below 20%. Aarushi allowed this
-    on 17 December 2026, in place of the mains power that D-458 item 7 asked for. Pauses are taken
-    out of the timing that is reported against the 3 hours.
+12. The first version may run on battery, and it pauses while the battery is below 20%. Aarushi
+   allowed this on 17 December 2026, in place of the mains power that D-458 item 7 asked for. Pauses
+   are taken out of the timing that is reported against the 3 hours. The second version and Part 2
+   run on mains only (D-461 item 3).
 
 | distance between the two answers, in noise units | share left in a perfect set, mean | passes by the mean, quiet | passes by the median, quiet | passes by the mean, noisy | passes by the median, noisy |
 |---|---|---|---|---|---|
@@ -328,17 +329,22 @@ to 10 and 13 to 25, against the same episodes under a copy instruction.
    less one half. The line deals the answers to other pairs, 1,000 times, and takes the 95th
    percentile of the largest score over all 26 layers. The bound plants a signal along the answer's
    own direction, 100 times at each size.
-4. The same episodes under the copy instruction of the check are read beside it. A word calls up its
-   opposite with no instruction, and the copy task shows how much of the score that explains.
+4. The copy task is taken off (D-461 item 2). The same episodes are read under the copy instruction
+   of the check, and each word's reading there is subtracted before the score is made. A word calls
+   up its opposite with no instruction, and this removes it. It is the method of the check. The two
+   scores subtracted from each other are shown beside it and decide nothing: the score cannot go
+   above one half, and on the check's data a planted answer of 8 noise units moved that number by
+   only 0.11.
 
 ### Gates, in order
 
 1. Accuracy with the cue in view, lower end at or above 0.90. The read half gave 0.961 (0.947 to
    0.976) in the first version, and the episodes are the same.
-2. At least 4 layers at the slot read the answer above the line and at or above the planted bound on
-   the answer's own direction. Claude reads this as four layers in a row that end before the motor
-   regime. At this slot the answer is also the next word, so a later layer shows the model's output
-   and not a held state. On plain text the motor regime starts at layer 24 of 0 to 25.
+2. At least four layers in a row at the slot, ending before layer 24, read the answer above the line
+   and at or above the planted bound on the answer's own direction, with the copy task taken off
+   (D-461 item 2). The layers run from 0 to 25. From layer 24 on the lens shows the next word on
+   plain text, and at this slot the next word is the answer. The band is the longest such run, and
+   the later of two that are equally long. Its first layer is b and its last is e.
 3. With the cut at b, the margin has its lower end at or above 0.10.
 4. The reading at e, the band's last layer, passes as in gate 2.
 
@@ -348,10 +354,18 @@ to 10 and 13 to 25, against the same episodes under a copy instruction.
    other word's own reading, each by the size of the push in its own noise units. It changes no
    other part of the state. The sizes, the random pushes and the pushes away stay.
 2. The return is read on the answer's own direction, and on the other word's beside it. The median
-   decides (D-459).
-3. The removal sets both readings to the midpoint of their two means over the pair's twins.
+   decides (D-459). The overlap of the two words changes from layer to layer, so the share left is
+   taken against the shift that a push carried on whole would give at that layer. Such a push keeps
+   a share of 1 at every layer. The gap between the two answers is read along the line between the
+   two words, as in the first version. Where there is no gap at b, tier 2 is reported as "cannot be
+   judged".
+3. The removal sets both readings to the midpoint of their two means over the pair's twins. One more
+   removal is shown beside it. It sets the answer's reading to the level the word has in the
+   episodes of other pairs, and leaves the cue as it is.
 4. In this task the other answer is the cue word itself. A push toward it cannot be told from a
    stronger cue. The pushes away do not have this fault, and the report shows both.
+5. In the copy task the cue and the answer are one word, which has no two directions. It serves as
+   the control above and is not pushed.
 
 ### What may happen, and the time
 
@@ -360,8 +374,10 @@ from 1, which is layer 18 of the 0 to 25 used here. If the same holds in this ta
 room for at most 6 layers, from 18 to 23, and gate 2 may fail. Then the model fetches the answer too
 late for any wait in depth.
 
-Reading the two tasks takes about 5 minutes and the cut about 3, from the timing of the first
-version. The pushes take at most 45 minutes, which is the time of 20 single passes an episode.
+Reading the two tasks takes about 5 minutes and reading them again under the cut about 5 more, from
+the timing of the first version. The pushes take at most 45 minutes, which is the time of 20 single
+passes an episode. The part runs on mains only (D-461 item 3), and its time is reported against this
+estimate.
 
 ## Part 2. The words the model writes, gemma-2-2b-it, then Llama-3.2-3B-Instruct
 
@@ -446,7 +462,8 @@ Added on 17 December 2026 under D-460 item 4.
 7. The first three gates run first. The code for the early reading, the hidden arm, the pushes and
    the removal is written only if they pass, by the rules above.
 8. In tier 2 the mean decides here and the median is shown beside it, since D-459 rules on Part 1.
-9. The part runs on mains. Its time is reported against the 2 hours.
+9. The part runs on mains only, after Part 1's second version. Its time is reported against the 2
+   hours.
 
 The natural case is a rhyme that a model sets itself. Lindsey and colleagues 2025 found, in Claude
 3.5 Haiku, features for planned end words on the newline before the line is written. Putting in a
@@ -848,7 +865,7 @@ download. The adapters take less than 0.1 GB.
 
 | order | run | time | download | what it waits for |
 |---|---|---|---|---|
-| 1 | Part 1, depth at the slot, second version | under 1 hour | none | her word on gate 2 |
+| 1 | Part 1, depth at the slot, second version | under 1 hour | none | mains power, approved by D-461 |
 | 2 | Part 2, free choice, Gemma | about 2 hours | none | mains power, approved by D-460 |
 | 3 | Part 2, instructed, Gemma | about 1 hour 40 minutes | none | its ruling |
 | 4 | Part 5, training and Parts 1 and 2 again | 10 to 13 hours, in several runs | none | its ruling, and one on the length |
@@ -872,12 +889,13 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What D-458 to D-460 settled, and what is open
+## What D-458 to D-461 settled, and what is open
 
 Settled on 17 December 2026:
 
 1. The first version of Part 1 is recorded as a test of whether the answer outshines the cue at the
-   cue word. Part 1 is not closed, and its second version takes over. The median decides its tier 2.
+   cue word. Part 1 is not closed, and its second version takes over, with gate 2 as ruled in D-461.
+   The median decides its tier 2.
 2. Part 2 keeps both free-choice arms, and the free choice may run. With an instruction it is judged
    on the handover arm, and a stop at the margin gate is a result.
 3. Part 5 trains and tests with the lookback limit, on word pairs outside the 20.
@@ -886,20 +904,15 @@ Settled on 17 December 2026:
 
 Open, for Aarushi:
 
-1. The start of the second version of Part 1, with two choices in its gate 2. The first is whether
-   the four layers must be in a row and end before the motor regime, as written. The second is
-   whether the score is judged alone, as written, or after the copy task's score is taken off. A
-   word calls up its opposite without being asked, and the score alone counts that as the answer.
-   Claude recommends the first as written and the second with the copy task taken off.
-2. Whether the median also decides tier 2 in Parts 2 to 5. Claude recommends it, so that the parts
+1. Whether the median also decides tier 2 in Parts 2 to 5. Claude recommends it, so that the parts
    can be compared.
-3. Whether "above chance" in Part 3 means above zero, as written, or above 0.10.
-4. Whether Part 2 runs in Llama if Gemma stops at a gate. Claude recommends that it does not.
-5. Whether Part 5 runs if Part 2 shows that the pretrained model holds already. Claude recommends
+2. Whether "above chance" in Part 3 means above zero, as written, or above 0.10.
+3. Whether Part 2 runs in Llama if Gemma stops at a gate. Claude recommends that it does not.
+4. Whether Part 5 runs if Part 2 shows that the pretrained model holds already. Claude recommends
    yes, since the comparison is the point of it.
-6. The start of the instructed half of Part 2 and of Parts 3 to 5, by number, with the downloads of
+5. The start of the instructed half of Part 2 and of Parts 3 to 5, by number, with the downloads of
    Parts 3 and 4.
-7. The tag names and the order of scoring the held-out halves.
+6. The tag names and the order of scoring the held-out halves.
 
 ## Papers
 
