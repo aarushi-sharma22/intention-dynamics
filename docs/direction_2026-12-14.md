@@ -543,7 +543,9 @@ Limits of this finding:
 1. The share lies below zero. ALM's own units, dealt into two groups, gave -0.18 (-0.42 to 0.05), so
    part of it may come from the method.
 2. Activity that the areas share and that has no tie to the lick could also push it below zero.
-3. A copy of ALM's state in the other areas is not ruled out. Chen and colleagues 2024 found that
+3. The method was replaced once (D-451). The first version failed its first gate, and the second was
+   written after ALM's own strengths had been seen and before any unit outside ALM was read.
+4. A copy of ALM's state in the other areas is not ruled out. Chen and colleagues 2024 found that
    choice activity in these areas needs input from ALM (reference 20), which fits a copy.
 
 One shared cause for this weak link, the drive share of about half and the own-choice share was
@@ -552,8 +554,10 @@ proposed under D-449. It is not supported for the weak link. It stays open for t
 ### Open questions
 
 1. Where the missing part of the lick link lies (D-452). It could be in areas that were not read,
-   such as other cortex, the pons and the cerebellum. It could also be in time, and show only after
-   the go cue and not at the end of the delay. No rules are written yet and nothing is run.
+   such as other cortex, the pons and the cerebellum. No rules are written for that. It could also
+   be in time, and show only after the go cue and not at the end of the delay. The rules for that
+   test are approved (D-454). It compares the 100 ms after the cue with the 100 ms before it, with
+   movement left out. Its result is not in this document yet.
 
 ## References
 
