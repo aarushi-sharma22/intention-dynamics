@@ -1,13 +1,14 @@
-# Rhyme smoke test: steps 1 and 2 (D-444, D-445)
+# Rhyme smoke test: steps 1, 2 and 7 (D-444 to D-447)
 
-Status: 16 December 2026. Exploratory, and nothing here enters a parameter table. The rules were
-written before any read-half line ran, in `docs/lm/2026-12-16_rhyme_smoke_spec.md`. The 400 held-out
-lines have not been opened. Steps 3 to 7 and Part B have not been run.
+Status: 17 December 2026. Exploratory, and nothing here enters a parameter table. The rules were
+written before any read-half line ran, in `docs/lm/2026-12-16_rhyme_smoke_spec.md` and, for step 7,
+`docs/lm/2026-12-17_rhyme_step7_spec.md`. The 400 held-out lines have not been opened. Step 2 in
+Llama is running. Steps 3 to 6 and Part B have not been run.
 
 A model reads the first line of a couplet and writes the second. The rhyme it must reach is set by
 the last word of line 1 and is used at the end of line 2. Step 1 asks whether changing the state on
 line 1 changes the rhyme. Step 2 asks whether the rhyme family can be read from the state while line
-2 is being written.
+2 is being written. Step 7 asks where the rhyme is carried in between.
 
 The first lines are ours, not Maar et al.'s, and their rates are not a direct comparison. The task,
 the ten families, the 20 pairs and the steering method are theirs (arXiv 2601.20164).
@@ -21,8 +22,9 @@ the ten families, the 20 pairs and the steering method are theirs (arXiv 2601.20
 3. In Gemma the rhyme family can be read in the last third of the layers from the third token of
    line 2, and more clearly as the last word nears. At the first two tokens only the cue word itself
    can be read, and its family cannot.
-4. These two steps do not show that the model holds the rhyme. It may look back at line 1 each time.
-   Step 7 is the test of that, and it has not been run.
+4. Neither model holds the rhyme after line 1. When line 2 cannot read the cue, 2 to 3% of lines
+   rhyme, as if the cue had never been seen. The last word reads the rhyme straight from the cue,
+   through one attention head in Gemma and mainly two in Llama.
 
 ## Step 1: whether the goal exists
 
@@ -102,27 +104,121 @@ smallest planted separation found at least 80 times in 100 in every third.
 5. The words already written in line 2 may carry the rhyme. A reading late in the line can come from
    them and not from line 1.
 
-## What this means for steps 3 to 7
+## Step 7: where the rhyme is carried
 
-1. Steps 3 and 6 push and remove the goal at the newline. In both models the newline does not set
-   the rhyme, so those steps would measure nothing there.
-2. They could be moved to the last word of line 1. That is where the goal enters, so a push there
-   changes the input and does not test what is kept through the wait.
-3. They could be moved to a larger model. Maar et al. find an effect at the newline in Gemma 2 9B,
-   which does not fit on this machine at half precision and would need the rented job. Gemma 3 27B
-   is held out.
-4. Step 7, the removals, can run on these two models as it stands. It asks directly whether the
-   rhyme is kept or read again from line 1.
+Run on 17 December 2026 under `docs/lm/2026-12-17_rhyme_step7_spec.md`, on the read half, in both
+models. Layers are counted from 1, as in step 1.
 
-## Step 2 in Llama, not run
+### What happens when a place cannot be read
 
-No published lens for Llama-3.2-3B-Instruct is on this machine. Its cue words' vectors would come
-from the lens's own estimator, after the same estimator has been checked on Gemma (D-417 item 2). On
-mains the check takes about 1.9 hours and Llama's vectors about 2.3, from three prompts timed in
-each model. Reading the states and the step itself add about 20 minutes. That is over four hours in
-all, so it waits for Aarushi's word. The check could use two cue words a family in place of eight.
-It would then take about half an hour, and the whole about 3.2 hours. The spec names all 80 words,
-so that would be a change to it.
+Each rate is the share of 800 second lines that rhyme with line 1, with its interval over cue words.
+
+| what the tokens of line 2 cannot read | gemma-2-2b-it | Llama-3.2-3B-Instruct |
+|---|---|---|
+| nothing | 86.1% (83.6 to 88.5) | 81.0% (77.2 to 84.9) |
+| the token before the cue, the control | 85.2% (82.5 to 87.9) | 80.5% (77.2 to 83.8) |
+| the newline | 68.2% (64.5 to 71.9) | 61.6% (58.1 to 65.1) |
+| the cue | 2.0% (1.1 to 2.9) | 2.6% (1.6 to 3.8) |
+| the newline and the cue | 2.5% (1.6 to 3.4) | 2.0% (1.2 to 2.8) |
+| the cue, and the newline cannot read it either | 1.5% (0.6 to 2.5) | 1.9% (1.1 to 2.8) |
+
+| share | gemma-2-2b-it | Llama-3.2-3B-Instruct |
+|---|---|---|
+| outside share, what stays without the newline | 0.79 (0.75 to 0.83) | 0.75 (0.71 to 0.80) |
+| newline's share, what stays without the cue | -0.01 (-0.02 to 0.01) | 0.01 (-0.01 to 0.02) |
+
+1. Without the cue, the rhyme falls to the rate found when nothing after the cue can read it. The
+   newline could still read the cue in that run, and it passes nothing on.
+2. Without the newline, four fifths of the rhyme stay in Gemma and three quarters in Llama. The spec
+   calls the outside share near one when its interval lies above 0.8. Neither does, so D-444 item 6
+   is not met by its own number. What is lost is not a goal held at the newline, since the newline's
+   share is zero. Taking the newline away changes nearly every line. In Llama the lines grow from
+   10.7 to 14.3 tokens, and 4% do not end.
+3. The control costs less than 1 point, so a removal by itself does not break the line.
+
+### When the cue is read
+
+| when line 2 can read the cue | gemma-2-2b-it | Llama-3.2-3B-Instruct |
+|---|---|---|
+| at token 1 only | 2.8% (1.9 to 3.6) | 2.5% (1.8 to 3.2) |
+| at tokens 1 to 2 only | 2.6% (1.8 to 3.6) | 2.1% (1.4 to 3.0) |
+| at tokens 1 to 3 only | 2.9% (1.9 to 4.0) | 2.2% (1.5 to 3.0) |
+| at tokens 1 to 4 only | 3.6% (2.5 to 4.8) | 3.0% (2.1 to 4.0) |
+| at tokens 1 to 6 only | 12.2% (10.0 to 14.6) | 12.1% (10.0 to 14.4) |
+| from token 3 on only | 84.5% (82.0 to 87.1) | 80.2% (77.5 to 83.0) |
+| from token 5 on only | 83.9% (81.0 to 86.5) | 80.2% (76.9 to 83.8) |
+| from token 7 on only | 81.1% (77.9 to 84.4) | 77.0% (73.5 to 80.5) |
+
+1. Reading the cue through the first four tokens of line 2 is worth almost nothing. The words
+   already written do not hold the rhyme.
+2. The 12% for tokens 1 to 6 are mostly short lines that end before the block acts. Of the rhymes
+   there, 81 of 98 in Gemma and 74 of 97 in Llama are word for word the line written with nothing
+   removed.
+3. Reading the cue only from token 7 on keeps nearly all of the rhyme.
+
+### Which places and heads carry it to the last word
+
+A push at the cue is run on line 2 as the model wrote it, up to the token where its last word is
+picked. One part of the pushed run is then put into the run with no push. The recovered share is how
+much of the push's effect comes back. The layer is the best one on 80 lines, and the share is from
+160 others, with 270 jobs in Gemma and 238 in Llama.
+
+| place patched | gemma-2-2b-it, layer | recovered share | Llama-3.2-3B-Instruct, layer | recovered share |
+|---|---|---|---|---|
+| the cue, not a candidate | 5 | 1.00 (1.00 to 1.00) | 14 | 1.00 (1.00 to 1.00) |
+| the newline | 13 | 0.01 (0.01 to 0.01) | 17 | 0.00 (0.00 to 0.00) |
+| line 2's tokens before the last | 19 | 0.15 (0.14 to 0.17) | 19 | 0.10 (0.09 to 0.11) |
+| the newline and those tokens | 19 | 0.16 (0.15 to 0.18) | 19 | 0.10 (0.09 to 0.11) |
+| the last token, where the word is picked | 26 | 1.00 (1.00 to 1.00) | 27 | 1.00 (1.00 to 1.00) |
+
+| heads patched together at the last token | gemma-2-2b-it | as many random heads | Llama-3.2-3B-Instruct | as many random heads |
+|---|---|---|---|---|
+| first 1 | 0.85 (0.84 to 0.87) | 0.00 | 0.46 (0.45 to 0.48) | 0.00 |
+| first 2 | 0.91 (0.90 to 0.92) | 0.00 | 0.84 (0.83 to 0.85) | 0.00 |
+| first 3 | 0.94 (0.93 to 0.95) | -0.02 | 0.88 (0.87 to 0.89) | 0.00 |
+| first 5 | 0.98 (0.97 to 0.99) | -0.01 | 0.94 (0.94 to 0.95) | -0.01 |
+| first 10 | 1.02 (1.02 to 1.03) | -0.02 | 0.97 (0.96 to 0.98) | 0.01 |
+
+1. The cue's own state carries all of the push up to layer 18 in Gemma and layer 16 in Llama, where
+   layers 17 and 18 still carry half. After that it carries nothing that still matters, and the last
+   token has it. Step 1 found that a push at the cue stops working at the same depths.
+2. The move is made by a few attention heads at the last token. In Gemma one head, head 6 of layer
+   19, recovers 0.85 of the push. It puts 95% of its attention on the cue. In Llama, head 3 of layer
+   17 and head 1 of layer 19 together recover 0.84, with 94% and 88% on the cue. Heads are numbered
+   from 0.
+3. The newline carries nothing in either model. The tokens of line 2 carry at most 0.15.
+
+### The finding
+
+Neither the newline nor line 2 recovers half of the push, which the spec asks of a push site. The
+finding is the one the spec named for that case. These two models carry the rhyme nowhere after the
+cue that a push could reach, and the last word reads it from line 1. The rhyme is read again and not
+held. This rests on the newline's share, the runs without the cue and the patching, since the
+outside share alone stays under the 0.8 that the spec set.
+
+It also bears on step 2 in Gemma. The family can be read from the state in the last third of the
+layers from token 3 on, and that is where the head that reads the cue sits. What is read there may
+be the cue read again at each token. A goal that can be read from the state during the wait is
+therefore not shown to be held there.
+
+It agrees with Ma and Rui (arXiv 2605.07984), who write that all Llama-3 sizes up to 70B "condition
+on the last word token throughout generation". They did not test Gemma 2.
+
+Limits. The patching reads the pick of the last word alone, on lines the model wrote with no push,
+so a plan that shapes the earlier words of line 2 would not show in it. The removals cover the whole
+of line 2 and give the same answer. Both hold for these two small models and this task.
+
+## What this means for steps 3 to 6
+
+Steps 3, 4 and 6 push or remove the goal at a place after the cue. These models have no such place,
+so the steps would measure nothing here. A proposal for the dated change that D-446 asks for is in
+`docs/lm/2026-12-17_rhyme_push_site_proposal.md`, for Aarushi to rule on.
+
+## Step 2 in Llama
+
+Running since 17 December. The check on Gemma passed first, with a median cosine of 0.991, 0.997 and
+1.000 in the three thirds of the layers against the published lens, where 0.9 was asked
+(`route_check.json`).
 
 ## Runs and files
 
@@ -132,6 +228,8 @@ so that would be a change to it.
 | step 1, Llama | 23 minutes | `step1_llama-3.2-3b.json`, `step1_lines_llama-3.2-3b.json` |
 | step 2, Gemma, lines and states | 2 minutes | `states_gemma-2-2b.json` |
 | step 2, Gemma, reading, null and plants | 13 minutes | `step2_gemma-2-2b.json` |
+| step 7, Gemma, removals and patches | 17 and 39 minutes | `step7_removals_gemma-2-2b.json`, `step7_patches_gemma-2-2b.json` |
+| step 7, Llama, removals and patches | 23 and 56 minutes | `step7_removals_llama-3.2-3b.json`, `step7_patches_llama-3.2-3b.json` |
 
 Step 2 was run twice. In the first run the separation in the second version still counted the cue
 words that had built the direction. That was corrected at 0953914, with a test, and step 2 was run

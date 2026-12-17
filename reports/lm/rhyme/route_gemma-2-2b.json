@@ -1,0 +1,10 @@
+{
+ "decision": "D-417 items 1, 2 and 6, D-444 item 8",
+ "model": "gemma-2-2b",
+ "words": 80,
+ "prompts": 337,
+ "shortest_prompt": 128,
+ "batch": 8,
+ "seconds_a_prompt": 19.7,
+ "seconds": 6645.0
+}
