@@ -245,3 +245,31 @@ def test_the_share_of_episodes_that_return_is_judged_one_episode_at_a_time() -> 
     assert wa.returned(push, none, np.ones(200), pair)["value"] == pytest.approx(0.6)
     perfect = wa.crossing_power(np.full(PAIRS, 3.0), 0.0, 40, np.random.default_rng(0))
     assert perfect["returned"] == pytest.approx(0.758, abs=0.01)
+
+
+def test_the_answers_own_reading_does_not_move_with_the_cue() -> None:
+    rng = np.random.default_rng(0)
+    vec = rng.normal(size=(6, 1, 12)) + 1.0  # words that share a direction, one layer
+    gram = np.einsum("wld,vld->lwv", vec, vec)
+    h, cue = rng.normal(size=(1, 1, 12)), np.array([0])
+    q = np.einsum("nld,wld->nlw", h, vec)
+    more = np.einsum("nld,wld->nlw", h + 5 * vec[0], vec)
+    assert np.allclose(wa.own(q, gram, cue)[0, 0, 1:], wa.own(more, gram, cue)[0, 0, 1:])
+    assert np.isnan(wa.own(q, gram, cue)[0, 0, 0])
+
+
+def test_the_rank_score_finds_a_lifted_answer_and_no_other() -> None:
+    rng = np.random.default_rng(0)
+    partner = np.arange(40) ^ 1
+    x = rng.normal(size=(40, 3, 40)) + 3 * rng.normal(size=(1, 3, 40))  # some words rise anyway
+    x[np.arange(40), 1, partner] += 2.0
+    scaled, others = wa.lifted(x, partner)
+    got = wa.rank_score(scaled, others, partner).mean(0)
+    assert got[1] > 0.35
+    assert abs(got[0]) < 0.15
+    assert abs(got[2]) < 0.15
+    to = wa.deal_answers(partner, rng)
+    assert not np.any(to == partner)
+    assert not np.any(to == np.arange(40))
+    assert sorted(to) == list(range(40))
+    assert abs(wa.rank_score(scaled, others, to).mean(0)[1]) < 0.15

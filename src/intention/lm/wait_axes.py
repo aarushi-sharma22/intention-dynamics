@@ -399,3 +399,56 @@ def verdict(got: Mapping[str, Any], power: float, perfect: Mapping[str, Any], by
     if over or faded or min(power, perfect[by]) >= 0.8:
         return "does not pass"
     return "cannot be judged"
+
+
+# --- the answer's own direction (D-460 item 2) ---------------------------------------------------
+
+
+def own(q: Array, gram: Array, cue: Ints) -> Array:
+    """Each word's reading with the cue's direction taken out of the word's, over the length of what
+    is left (rows x layers x words). ``q`` holds the states' products with the words' vectors and
+    ``gram`` the vectors' products (layers x words x words). The cue's own column is nan."""
+    n = np.arange(len(q))
+    gc = gram[:, :, cue].transpose(2, 0, 1)  # rows x layers x words
+    cc = gram[:, cue, cue].T[:, :, None]
+    left_ = np.einsum("lww->lw", gram)[None] - gc**2 / cc
+    qc = q[n, :, cue][:, :, None]
+    out = (q - gc / cc * qc) / np.sqrt(np.maximum(left_, 1e-12))
+    out[n, :, cue] = np.nan
+    return np.asarray(out)
+
+
+def lifted(change: Array, partner: Ints) -> tuple[Array, npt.NDArray[np.bool_]]:
+    """For every cue word, layer and word, the word's ``change`` (cues x layers x words) centred and
+    scaled over the cue words that are not of the word's own pair, with the cue's own pair left out
+    of the comparison words. Returns the scaled change and the mask of comparison words."""
+    k = change.shape[2]
+    same = np.eye(k, dtype=bool)
+    same[np.arange(k), partner] = True
+    out = np.empty_like(change)
+    for w in range(k):
+        rest = change[~same[w], :, w]
+        out[:, :, w] = (change[:, :, w] - rest.mean(0)) / rest.std(0, ddof=1)
+    return out, ~same
+
+
+def rank_score(scaled: Array, others: npt.NDArray[np.bool_], answer: Ints) -> Array:
+    """The share of comparison words below the answer's change, less one half, by cue and layer."""
+    k = len(answer)
+    top = scaled[np.arange(k), :, answer]
+    below = (scaled < top[:, :, None]) & others[:, None, :]
+    below[np.arange(k), :, answer] = False
+    count = others.sum(1) - others[np.arange(k), answer]
+    return np.asarray(below.sum(2) / count[:, None] - 0.5)
+
+
+def deal_answers(partner: Ints, rng: np.random.Generator) -> Ints:
+    """An answer for every cue word from another pair: the pairs are dealt with none kept."""
+    first = np.flatnonzero(np.arange(len(partner)) < partner)
+    while True:
+        to = rng.permutation(len(first))
+        if np.all(to != np.arange(len(first))):
+            break
+    out = np.empty_like(partner)
+    out[first], out[partner[first]] = partner[first[to]], first[to]
+    return out
