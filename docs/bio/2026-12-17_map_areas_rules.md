@@ -4,9 +4,9 @@ Status: rules written on 17 December 2026 under D-449 item 4 and approved as wri
 under D-450. Since then only this status, the preprint's record and the list at the end have
 changed. The numbers under "What the simulation says" come from simulated data.
 
-The test has stopped at its first gate. On ALM alone the ratio of predicted to measured strength is
-3.08, where the rule asks for 0.9 to 1.1. No unit outside ALM was read. The result and a proposed
-change are in `2026-12-17_map_areas_split_half.md`.
+The test stopped at its first gate, with a ratio of 3.08 where the rule asks for 0.9 to 1.1. Under
+D-451 the sections "Strength" and "Readings" and gate 1 are replaced by those in
+`2026-12-17_map_areas_split_half.md`. The rest stands.
 
 ## The question
 

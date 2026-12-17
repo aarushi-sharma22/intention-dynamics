@@ -1,7 +1,9 @@
 # The areas test stopped at gate 1, and a proposed change
 
-Status: written on 17 December 2026 for Aarushi's ruling. The first part reports a result. The
-second part is a proposal, and nothing under it has run on data. No unit outside ALM has been read.
+Status: written on 17 December 2026 and accepted under D-451 at cd978ec. These are the rules in
+force for how the noise is taken out, the bar and the readout. Everything else stands as in
+`2026-12-17_map_areas_rules.md`. The change was made after ALM's own strengths were seen and before
+any unit outside ALM was read.
 
 ## What happened
 
@@ -16,6 +18,9 @@ trials in 80 sessions of 25 mice.
 | strength with a quarter | 0.08 (0.00 to 0.15) |
 | strength with all units, foretold from halves and quarters | 1.02 (-0.09 to 2.14) |
 | ratio of foretold to measured | 3.08 (-0.08 to 6.23) |
+
+ALM's strength is descriptive. Chen 2021's 1.17 comes from different units and another coordinate,
+so the two are not compared (D-451).
 
 Gate 1 asks for a ratio of 0.9 to 1.1, so it fails and the test stops. Gate 2 passes, since ALM's
 strength has an interval above zero.
@@ -36,7 +41,7 @@ Both reasons are faults in the design and not findings about the brain.
 The line therefore also gives too high a value for unlimited units, and the shares A and B cannot be
 trusted even where the gate would pass.
 
-## The proposed change
+## The change
 
 Only the way noise is taken out changes. The question, trials, units, areas, the run without the
 medulla and the rule of one test stay as approved.
@@ -66,9 +71,13 @@ above it.
 | wholly above 0, not wholly below 0.25 | reaches 0 | the lick follows the other areas, and ALM adds little |
 | anything else | anything | not settled |
 
+"The lick follows the other areas" is reported with a caveat: slow noise of ALM's own gives the same
+reading in about a quarter of simulated runs. It counts only if it holds in the run without the
+medulla (D-451).
+
 Gate 1 becomes a check with a known answer. ALM's units are split at random into two groups, and one
 plays the other areas. The groups hold the same state, so both S and T must be wholly below 0.25.
-Gate 2 stays, and gate 3 is repeated with the real unit counts.
+Gate 2 stays, and gate 3 is repeated with the real unit counts before any outside unit is read.
 
 This drops one part of D-448's regression. The slope is linear and leaves out the early position.
 The session's own rate of correct licks stays, since every covariance is taken within a session and
@@ -100,9 +109,3 @@ The approved version left the poor copy and the third of the drive unsettled in 
 reads both. It still cannot tell slow noise of ALM's own from a state that ALM lacks, and the units
 in this simulation share no noise beyond that. The mice may be less orderly, which is what the new
 gate 1 tests.
-
-## For Aarushi to settle
-
-1. Whether the change is accepted, with 0.25 as the new bar. It comes after ALM's own strengths were
-   seen, and before any unit outside ALM was read.
-2. Whether the linear slope may stand for D-448's strength as the readout.
