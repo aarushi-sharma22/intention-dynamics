@@ -316,11 +316,13 @@ def motor() -> int:
     agree, kurt, seen = np.zeros(n_layers), np.zeros(n_layers), 0
     digest = hashlib.sha256()
     kept: list[torch.Tensor] = []
+    raw: list[torch.Tensor] = []  # before the final cap, which rounds in the model's bfloat16
 
     def keep(_m: Any, _a: Any, out: Any) -> None:
         kept.append(wa._first(out)[0, SKIP:].float())
 
     hooks = [b.register_forward_hook(keep) for b in m.model.layers]
+    hooks.append(m.lm_head.register_forward_hook(lambda _m, _a, o: raw.append(o[0, SKIP:])))
     bos = [tok.bos_token_id]
     for _ in range(PASSAGES):
         text = fillers.neutral(tok, PASSAGE_TOKENS - 1, ("go", "reply"), rng, corpus)
@@ -328,7 +330,9 @@ def motor() -> int:
         ids = torch.tensor([bos + text], device=dev)
         with torch.no_grad():
             kept.clear()
-            top = m(input_ids=ids, use_cache=False).logits[0, SKIP:].argmax(-1)
+            raw.clear()
+            m(input_ids=ids, use_cache=False)
+            top = raw[0].argmax(-1)
             seen += len(top)
             for la, h in enumerate(kept):
                 x = h if la == n_layers - 1 else h @ maps[la].to(dev).float().T

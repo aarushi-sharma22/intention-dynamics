@@ -24,6 +24,7 @@ import torch
 from scipy import stats
 
 from intention.lm import instrument
+from intention.lm.existence_pass import capped
 
 Array = npt.NDArray[np.float64]
 Ints = npt.NDArray[np.int64]
@@ -78,10 +79,13 @@ def run(model: Any, ids: Sequence[int], slot: int, rows: int = 1, *,
         edit: Edit | None = None) -> tuple[torch.Tensor, torch.Tensor]:  # fmt: skip
     """The logits at the last token (rows x words) and the slot's state at every layer after any
     edit (rows x layers x width), in float32, for one episode repeated over ``rows``. ``masks`` is
-    b with the masks of the blocks up to it and after it."""
+    b with the masks of the blocks up to it and after it. The logits are taken before the model's
+    final cap, which is then applied in float32, as the audit does (`existence_pass.capped`). In the
+    model's own bfloat16 the cap moves a difference by up to 0.1."""
     dev, blocks = next(model.parameters()).device, model.model.layers
     states: list[torch.Tensor] = []
-    hooks = []
+    raw: list[torch.Tensor] = []
+    hooks = [model.lm_head.register_forward_hook(lambda _m, _a, o: raw.append(o[:, -1].float()))]
 
     def swap(layer: int) -> Any:
         def pre(_m: Any, args: Any, kwargs: dict[str, Any]) -> Any:
@@ -112,11 +116,11 @@ def run(model: Any, ids: Sequence[int], slot: int, rows: int = 1, *,
         hooks.append(block.register_forward_hook(after(la)))
     try:
         feed = torch.tensor([list(ids)], device=dev).expand(rows, -1)
-        out = model(input_ids=feed, use_cache=False, logits_to_keep=1)
+        model(input_ids=feed, use_cache=False, logits_to_keep=1)
     finally:
         for h in hooks:
             h.remove()
-    return out.logits[:, -1].float(), torch.stack(states, 1)
+    return capped(model, raw[0]), torch.stack(states, 1)
 
 
 def difference(logits: torch.Tensor, first: Sequence[int], second: Sequence[int]) -> torch.Tensor:
