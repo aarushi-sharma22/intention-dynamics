@@ -5,6 +5,8 @@ force for how the noise is taken out, the bar and the readout. Everything else s
 `2026-12-17_map_areas_rules.md`. The change was made after ALM's own strengths were seen and before
 any unit outside ALM was read.
 
+The test ran once on 17 December at 9b88688. Its result is in `reports/bio/areas/report.md`.
+
 ## What happened
 
 The rules approved under D-450 carry every strength to unlimited units along a straight line. Gate 1
