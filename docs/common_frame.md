@@ -124,7 +124,10 @@ Notes:
    layer can look back at the instruction.
 8. The map is the same at every token, but the state is not of fixed size. It is the growing record
    of all earlier tokens, and an earlier token can be read again. The strict iterated map needs a
-   limit on how far back each token can look.
+   limit on how far back each token can look. Where the model chooses the word itself, nothing is
+   blocked and both words stay in the prompt. The instruction is then not absent, and the choice
+   could be made afresh at the end. Part 2 of the specification adds an arm with the prompt hidden
+   for this reason.
 9. Geiping et al. 2025, arXiv 2502.05171, 3.5 billion parameters. The weights are public, under
    Apache 2.0, at huggingface.co/tomg-group-umd/huginn-0125. The embedded input enters the block
    again at every iteration. At a cue token the instruction is therefore present at every step, and
@@ -137,8 +140,8 @@ Notes:
     model's code and was checked on a tiny copy with random weights. Part 3 of the specification
     says what it leaves to test.
 
-The four runs proposed on the last four axes are in `docs/lm/2026-12-17_wait_axes_spec.md`. None has
-started.
+The runs proposed on the last four axes are in `docs/lm/2026-12-17_wait_axes_spec.md`. They are
+Parts 1 to 4, and a Part 5 that repeats Parts 1 and 2 on a model trained to hold. None has started.
 
 ## Mouse datasets
 

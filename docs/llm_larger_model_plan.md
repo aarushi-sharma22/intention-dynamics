@@ -7,7 +7,7 @@ Aarushi writes her approval with the card, the hourly price and the ceiling in h
 Marked on 17 December 2026 under Aarushi's request for D-457. This plan stays costed as written. It
 is the test of storage across input tokens at scale: whether a larger model keeps the cue in the
 filler, where the small ones do not. Along that axis a model does not update its own state, so the
-plan tests storage and not a wait. It comes second to the four runs proposed in
+plan tests storage and not a wait. It comes second to the runs proposed in
 `docs/lm/2026-12-17_wait_axes_spec.md`. Nothing in the rule, the steps, the hours or the prices
 changes.
 

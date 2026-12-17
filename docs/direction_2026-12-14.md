@@ -3,9 +3,10 @@
 Written under ruling D-423 of 14 December 2026, for a reader who cannot open the project's
 repository. It records a change in how the project works and why. Decisions are cited by their
 number in the project's decision ledger, for example D-131, and each is explained where it is cited.
-Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026. On
-17 December 2026, under Aarushi's request for D-457, section 2 gained a note on the words persistent
-state and goal, the definition of a wait, and the finite-time form of a stable set.
+Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026. On 17
+December 2026, under Aarushi's request for D-457, section 2 gained a note on the words persistent
+state and goal, the definition of a wait, the finite-time form of a stable set, and a paragraph on
+what makes a system hold.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -264,6 +265,20 @@ given as a fraction of the wait for a reason found in Wang and colleagues 2018 (
 monkeys produced longer intervals, the activity in medial frontal cortex followed the same path more
 slowly. That finding is for intervals the animal produces, and not yet for a delay it only waits
 out.
+
+### What makes a system hold
+
+Added on 17 December 2026 with the rest of this section. The mouse holds because training with water
+shaped its circuit to hold, and the water is absent during the delay. A language model's counterpart
+is its training signal, which is absent at test time. The pretrained model is tested as an untrained
+animal would be. The fine-tuned model is tested as the trained animal is. Neither is called a
+control. The law asks of both only whether what forms is a stable set that sets the response, and
+not where it came from.
+
+Sussillo and Barak 2013 (reference 24) ask the same question of trained recurrent networks. They
+look for the fixed and slow points that training has left, and read from the dynamics around them
+how the network does its task. The fly recordings here are a third case, since the flies were not
+trained on an instructed task.
 
 ### A stable set, in its finite-time form
 
@@ -651,7 +666,7 @@ proposed under D-449. It is not supported for the weak link. It stays open for t
 ## References
 
 Added under D-425, with reference 19 added under D-436, reference 20 under D-452 and references 21
-to 23 under the request for D-457. Only these references are cited. Each one that has not been read
+to 24 under the request for D-457. Only these references are cited. Each one that has not been read
 in full says so.
 
 1. Khona and Fiete 2022, attractor and integrator networks in the brain. doi
@@ -701,3 +716,5 @@ in full says so.
    part.
 23. Ganguli, Huh and Sompolinsky 2008, memory traces in dynamical systems. doi
     10.1073/pnas.0804451105. Cited from the abstract.
+24. Sussillo and Barak 2013, low-dimensional dynamics in trained recurrent networks. doi
+    10.1162/NECO_a_00409. Cited from the abstract.

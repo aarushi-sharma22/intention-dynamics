@@ -508,6 +508,128 @@
     "pass_800": 0.0,
     "pass_1600": 0.0
    }
+  ],
+  "choice": [
+   {
+    "preference": "mild",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 100.0,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 100.0,
+    "pass_800": 2.2,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 2.8
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 100.0,
+    "pass_800": 53.2,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 79.7
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 100.0,
+    "pass_800": 97.8,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 100.0,
+    "pass_800": 100.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 70.8,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 70.3,
+    "pass_800": 1.7,
+    "enough_pairs_1600": 99.9,
+    "pass_1600": 2.9
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 70.1,
+    "pass_800": 28.6,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 65.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 70.5,
+    "pass_800": 64.8,
+    "enough_pairs_1600": 99.7,
+    "pass_1600": 99.2
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 69.3,
+    "pass_800": 69.3,
+    "enough_pairs_1600": 99.9,
+    "pass_1600": 99.9
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 0.7,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 22.4,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 0.5,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 24.6,
+    "pass_1600": 0.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 0.8,
+    "pass_800": 0.2,
+    "enough_pairs_1600": 25.6,
+    "pass_1600": 12.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 0.7,
+    "pass_800": 0.6,
+    "enough_pairs_1600": 24.1,
+    "pass_1600": 23.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 0.5,
+    "pass_800": 0.5,
+    "enough_pairs_1600": 24.2,
+    "pass_1600": 24.2
+   }
   ]
  }
 }

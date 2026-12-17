@@ -171,6 +171,46 @@ def ceiling_gate(rng: np.random.Generator) -> list[dict[str, float]]:
     return out
 
 
+# two-sided 95% t quantiles by the number of pairs kept, from 15 to 20
+T_BY_PAIRS = np.array([2.1448, 2.1314, 2.1199, 2.1098, 2.1009, 2.0930])
+
+
+def choice_gates(rng: np.random.Generator) -> list[dict[str, float | str]]:
+    """The free-choice variant: are both words chosen often enough, and does the reading tell which.
+
+    A cell is one pair in one word order. It is kept if the rarer word is chosen at least 5 times,
+    a pair is kept if it has a kept cell, and 15 pairs are needed. The reading is judged by the hit
+    rate averaged over the two choices, less one half, with its lower end at or above 0.10.
+    """
+    out: list[dict[str, float | str]] = []
+    for name, beta in (("mild", 4.0), ("strong", 1.0), ("extreme", 0.3)):
+        for hit in (0.5, 0.6, 0.65, 0.7, 0.8):
+            row: dict[str, float | str] = {"preference": name, "hit_rate": hit}
+            for episodes in (800, 1600):
+                cell = episodes // (2 * PAIRS)
+                taste = rng.beta(beta, beta, size=(DRAWS, PAIRS, 2))
+                first = rng.binomial(cell, taste)
+                second = cell - first
+                kept = np.minimum(first, second) >= 5
+                rate = np.clip(rng.normal(hit, 0.05, size=(DRAWS, PAIRS, 1)), 0.0, 1.0)
+                hits_first = rng.binomial(first, rate) / np.maximum(first, 1)
+                hits_second = rng.binomial(second, rate) / np.maximum(second, 1)
+                excess = (hits_first + hits_second) / 2 - 0.5
+                cells = kept.sum(axis=2)
+                per_pair = np.where(kept, excess, 0.0).sum(axis=2) / np.maximum(cells, 1)
+                use = cells > 0
+                count = use.sum(axis=1)
+                enough = count >= 15
+                mean = np.where(use, per_pair, 0.0).sum(axis=1) / np.maximum(count, 1)
+                square = np.where(use, (per_pair - mean[:, None]) ** 2, 0.0).sum(axis=1)
+                sem = np.sqrt(square / np.maximum(count - 1, 1) / np.maximum(count, 1))
+                low = mean - T_BY_PAIRS[np.clip(count, 15, 20) - 15] * sem
+                row[f"enough_pairs_{episodes}"] = pct(enough)
+                row[f"pass_{episodes}"] = pct(enough & (low >= 0.10))
+            out.append(row)
+    return out
+
+
 def main(out: Path) -> None:
     rng = np.random.default_rng(SEED)
     gates: dict[str, Sequence[Mapping[str, float | str]]] = {
@@ -181,6 +221,7 @@ def main(out: Path) -> None:
         "push": push_gate(rng),
         "removal": removal_gate(rng),
         "ceiling": ceiling_gate(rng),
+        "choice": choice_gates(rng),
     }
     record = {"seed": SEED, "draws": DRAWS, "pairs": PAIRS, "percent_passing": gates}
     out.write_text(json.dumps(record, indent=1) + "\n")
