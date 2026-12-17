@@ -1,8 +1,9 @@
 # Daie 2021: does a small push leave the lick alone, and does a large one move it
 
-Status: a proposal written on 17 December 2026 for Aarushi to read. Nothing has been run on the
-data. No lick in this dataset has been set against a position or a push. The licks in every table
-here are simulated. Trial counts and push sizes come from the record of the D-265 scout.
+Status: written on 17 December 2026 and dropped the same day under D-453. The test does not run, and
+D-265's closing of the dataset stands. No lick in this dataset has been set against a position or a
+push. The licks in every table here are simulated. Trial counts and push sizes come from the record
+of the D-265 scout. The text below is the proposal as it was read.
 
 ## Recommendation
 

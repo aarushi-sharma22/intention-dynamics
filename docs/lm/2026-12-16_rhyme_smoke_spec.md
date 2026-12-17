@@ -94,6 +94,18 @@ This step shows that the goal can be read from the state. It does not show that 
 Each word of line 2 can still look back at line 1, and the words already written may carry the
 rhyme. The removals of step 7 test the first of these.
 
+## Step 3, a prediction it carries (added on 17 December under D-453)
+
+Step 3 pushes the state along the goal's directions by a set amount at a set place. Its rules are
+not written yet. They will test the model's prediction that an earlier push is undone more, since
+the state then has more tokens in which to return. A push of one size is therefore given at several
+places through line 2, and the share of rhymes it changes is read against the tokens that are left.
+A system that does not hold the goal gives no such change with place.
+
+The curve of rhymes against push size is reported but does not test the hold. In the two-well model
+at the mouse's fitted values that curve is graded, and a system with no stable set gives nearly the
+same one.
+
 ## What the papers say about these models
 
 1. Maar et al. find that "for all models however, steering worked on the pre-newline (last word)

@@ -1,8 +1,9 @@
 # DANDI 000363: is the lick tied more strongly to the state after the go cue
 
-Status: a proposal written on 17 December 2026 for Aarushi to read. Nothing has been run on the
-data. No spike after the go cue and no frame of video has been read for it. The numbers in every
-table come from simulated units and simulated licks.
+Status: rules written on 17 December 2026 and approved as written at de04029 under D-454. Since then
+only this status has changed. When they were approved, no spike after the go cue and no frame of
+video had been read for the test. The numbers in every table come from simulated units and simulated
+licks.
 
 ## The question
 
