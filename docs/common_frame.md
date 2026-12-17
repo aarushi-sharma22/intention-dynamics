@@ -107,8 +107,9 @@ Notes:
    a neutral picture in the wait to read the hidden state, and Barbosa and colleagues gave magnetic
    pulses between trials. None is in this project's hands.
 6. A token that has been read is not updated again by the model. It is stored, and later tokens can
-   look back at it. This row is recorded as tier 1 answered: retrieval, not holding, in Gemma 2 2B,
-   Qwen2.5-3B and Llama 3.2 3B. The evidence is not the same for the three. Gemma has the filler
+   look back at it. Under D-458 item 6 the row is recorded model by model. In Gemma 2 2B and Llama
+   3.2 3B it is retrieval, not holding. In Qwen2.5-3B holding is not shown. The evidence is not the
+   same for the three. Gemma has the filler
    audit, the gap sweep and the rhyme test. Llama has the rhyme test alone. Qwen has the filler
    audit alone, which shows that the cue does not reach the answer through the gap and does not by
    itself show retrieval. The rehearsal is the one result on the other side: with the whole

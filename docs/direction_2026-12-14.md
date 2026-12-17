@@ -446,7 +446,9 @@ The law, a hypothesis to be tested:
 
 Statement 6 is limited to that response. Information held without a stable set can still bias later
 behaviour, as Barbosa and colleagues report for traces left between trials in prefrontal cortex
-(reference 19).
+(reference 19). Under D-458 of 17 December 2026 its first test is Mamba, a language model whose
+recurrent state is expected to fade without a stable set. The prediction is written in Part 3 of
+`docs/lm/2026-12-17_wait_axes_spec.md` before any run.
 
 The law states what a stable set does, not what it looks like. Shape names are descriptions of the
 set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line

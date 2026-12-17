@@ -1,10 +1,11 @@
 # Runs on the axes that have a wait: a specification for the language models
 
-Status: a proposal of 17 December 2026, written under Aarushi's request for D-457 and extended the
-same day with her additions to it: the free-choice variant of Part 2, Part 5 and the order of the
-runs. Nothing in it has run, nothing has been downloaded, and nothing starts until she rules on each
-part by number. It is written for a reader who cannot open the project's repository. Decisions are
-cited by their number in the project's decision ledger.
+Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
+the same day under her ruling D-458. Part 1 is approved to run as written. No model has run for it
+at the time of this change, and nothing has been downloaded. Parts 2 to 5 are settled in their
+design where D-458 says so, and none of them starts until she approves it by number. It is written
+for a reader who cannot open the project's repository. Decisions are cited by their number in the
+project's decision ledger.
 
 ## Why these axes
 
@@ -232,6 +233,53 @@ check add 10 to 25 minutes. The copy task beside it adds another 80 minutes, so 
 3 hours in all. The range is half to twice. It runs on mains, and the rule task goes first, since
 the copy task is needed only as a comparison.
 
+### Precisions, written before any run
+
+Added on 17 December 2026 under D-458 item 7, while no model had run for this part. They fix what
+the text above leaves open. The first eight change no bar. The ninth reports a miss of tier 2 as not
+judged in some cases, and the tenth is a proposal.
+
+1. A lens reading counts only toward the answer. In the rule task the cue word fixes the answer, so
+   a lens that still reads the cue also tells the two answers apart, but it points the other way.
+   That does not pass the line.
+2. Each reading is centred on the mean of the other episodes of its pair and template. No answer is
+   used for this.
+3. The planted check takes the pair's own answer difference out of the states before it plants one.
+4. The copy task is read at the layers of the rule task's band, so that the two are compared at the
+   same places. Its own band is described.
+5. The random removal that sets tier 4's bar is a random move of the same size as the removal. A
+   random axis set to its mean is reported beside it.
+6. In tier 2 the gap between the two answers is counted at both ends in the noise units of layer b.
+7. The plain text is 100 passages of 128 tokens, read from position 16 on.
+8. The code is `src/intention/lm/wait_axes.py` and `scripts/lm/wait_axes_part1.py`. The episodes of
+   both halves were built and their hashes written to `prereg/lm_wait_axes_part1.json` before any
+   model ran. The held-out half is not opened.
+9. A simulation of tier 2 made after the ruling found a fault in its bar. A push of one noise unit
+   carries some episodes over the middle between the two answers. In a perfect stable set those move
+   by the whole gap, and they raise the mean share left. The table shows how often a perfect set
+   passes the half of the bar that pushes toward the other answer. The mean of a push that is
+   carried on whole never passes, so the bar can only err against a stable set. The bar stays as
+   approved. A miss is reported as "cannot be judged" where a perfect set would pass less than 80%
+   of the time at the separation that is measured, unless more of the push is left than a perfect
+   set leaves.
+10. Claude proposes the median over a pair's episodes in place of the mean, for every part. It
+    repairs the fault where the readings are quiet, and not where they are noisy. It is reported
+    beside the mean and decides nothing unless Aarushi rules so before the push is made.
+
+| distance between the two answers, in noise units | share left in a perfect set, mean | passes by the mean, quiet | passes by the median, quiet | passes by the mean, noisy | passes by the median, noisy |
+|---|---|---|---|---|---|
+| 1 | 0.38 | 100% | 100% | 83% | 70% |
+| 1.5 | 0.56 | 0% | 93% | 0% | 1% |
+| 2 | 0.68 | 0% | 95% | 0% | 0% |
+| 3 | 0.72 | 0% | 100% | 0% | 22% |
+| 4 | 0.54 | 0% | 100% | 0% | 100% |
+| 5 | 0.30 | 98% | 100% | 90% | 100% |
+| 6 | 0.13 | 100% | 100% | 100% | 100% |
+
+The table rests on 1,000 draws of 20 pairs with 40 episodes each. Quiet means a spread of 0.3 pushes
+between the episodes of one push, and noisy means 1. The numbers are in
+`reports/lm/wait_axes/tier2_crossing.json`.
+
 ### What it cannot show
 
 1. A share of the push lost across layers does not by itself show an attractor. Khona and Fiete
@@ -280,6 +328,10 @@ reading that agrees with the final word does not tell the two apart. Three readi
    so that a fixed taste for one word scores one half. This is the arm in which the instruction is
    absent, as the definition of a wait asks.
 
+Both arms are kept and reported side by side (D-458 item 1). In the open arm, where nothing is
+blocked, the removal at the first generated token is the test of drive. If the model makes its
+choice afresh at the end, the removal costs nothing there.
+
 ### Tiers in the free-choice variant
 
 | tier | bar |
@@ -287,7 +339,7 @@ reading that agrees with the final word does not tell the two apart. Three readi
 | 1 | the early reading calls the final word within a pair and an order, hit rate over the two choices less one half, lower end at or above 0.10, above the shuffle line and the planted bound. In the hidden arm the final word stays the chosen one, with the same 0.10 over chance |
 | 2 | the shared bar, with the push at the first generated token and the return read over the twenty words |
 | 3 | the shared bar of 20 points, in the open arm |
-| 4 | the shared bar, with the share of choices that stay the same in place of the share correct |
+| 4 | the shared bar, with the share of choices that stay the same in place of the share correct. The removal is made at the first generated token. In the open arm this is the test of drive |
 
 If the open arm passes tiers 3 and 4 and the hidden arm fails, the early state sets the response but
 the prompt is needed to keep it. That is reported in those words and not as holding.
@@ -320,7 +372,7 @@ decision held while the words are written, and does not prove one.
 ### The block, and a problem with it
 
 The request blocks attention from every generated token to the cue. Two things then follow from how
-the model works, and Aarushi has to choose between the arms below.
+the model works, and they give the arms below.
 
 1. The model's chat form closes the instruction with a few tokens after the cue. They have read the
    cue, and the generated tokens can still look back at them. That is a store that is read again.
@@ -335,8 +387,8 @@ the model works, and Aarushi has to choose between the arms below.
 | window | as handover, and each token reads only the last 8 tokens | the same with a state of fixed size, which is the strict iterated map |
 | floor | the closing tokens and all generated tokens are cut from the cue | chance |
 
-Tiers 1 to 4 are judged on the handover arm. The arm as requested and the window arm are reported
-beside it.
+Tiers 1 to 4 are judged on the handover arm, which closes the lookup of the tokens after the cue.
+Aarushi kept it under D-458 item 2. The arm as requested and the window arm are reported beside it.
 
 ### The leak check
 
@@ -370,8 +422,8 @@ beside it.
 
 Claude expects gate 3 to stop this part in the two small models. In the audit the same model kept at
 most 0.037 of margin through given filler, and in the rhyme test taking the cue away left 2.0% and
-2.6% of rhymes. A stop there is a result: these models do not pass the answer on through their own
-words. Llama runs only after Gemma's result is reported.
+2.6% of rhymes. A stop there is reported as a result (D-458 item 2): these models do not pass the
+answer on through their own words. Llama runs only after Gemma's result is reported.
 
 ### The prediction
 
@@ -420,6 +472,11 @@ The instructed variant takes about 1 hour 40 minutes, as above.
 
 ## Part 3. Mamba-1.4B across tokens
 
+Under D-458 item 5 this part is the test of statement 6 of the law: a persistent state without a
+stable set does not set the task's response at the end of the wait. Mamba is expected to have such a
+state, since its state fades by the same share whatever its size. The statement is put at risk
+here, because the recurrent state is the only way from the cue to the answer.
+
 ### The model
 
 1. state-spaces/mamba-1.4b-hf, 5.49 GB, 48 layers. Its page gives no licence. The original
@@ -459,11 +516,41 @@ The instructed variant takes about 1 hour 40 minutes, as above.
    from its own words. If both fail, neither holds. If Mamba passes tier 2, the reading above is
    wrong and the code is checked before anything is claimed.
 
+### The prediction, stated before the run
+
+Written on 17 December 2026, before any download.
+
+1. The law predicts that at the end of a gap of 64 tokens the coordinate can still be read, that a
+   push is not returned to one of two points, that the margin is not above chance by 0.10, and that
+   a push or a removal does not change the answers.
+2. Claude expects the first two to hold. Claude does not expect the last two to hold at every gap.
+   If the model answers correctly after the gap, its state has set the response, since nothing else
+   can carry the cue. A fading state may do so for as long as what is left is large beside the
+   noise. The gap at which the answer fails is therefore reported with the result.
+
+| what is found at a gap of 64 | what is said of statement 6 |
+|---|---|
+| no state can be read at the end of the gap | not tested |
+| a state, and tier 2 passes | not tested, since there is a stable set. The expectation in the section above was wrong |
+| a state, and tier 2 cannot be judged | not tested |
+| a state, no stable set, and the upper end of the margin below 0.10 | agrees with statement 6 |
+| a state, no stable set, the lower end of the margin at or above 0.10, and tier 3 or tier 4 passes | against statement 6. A state without a stable set set the response |
+| anything else | undecided |
+
 ### Gates, in order
 
+This order replaces the first one, which stopped the part when the margin at 64 tokens was not above
+0.10. That is the outcome the law predicts, so it can no longer be a gate.
+
 1. Accuracy at a gap of 0, lower end at or above 0.90.
-2. The margin at a gap of 64, lower end at or above 0.10, on 1,600 episodes.
-3. Tiers 1 to 4 at a gap of 64. The other gaps are described.
+2. The coordinate at the last token of a gap of 64, above the shuffle line and the planted bound.
+   For this part the first tier is read from the coordinate alone, without its bar on the margin.
+3. Tier 2, the push and the return, at a gap of 64.
+4. The response, on 1,600 episodes: the margin, then tiers 3 and 4. All are reported whatever the
+   margin is. The other gaps are described, with the margin and the coordinate at each.
+
+With a true margin of 0.03 and a spread of 0.05 between pairs, the upper end falls below 0.10 in 98%
+of 2,000 simulated runs. With 0.05 it does so in 81%, and with 0.10 in 2%.
 
 ### Time
 
@@ -566,6 +653,10 @@ points, and read how the network works from the dynamics around them.
    learn to read that store. So the block in training is the window arm of Part 2. The closing
    tokens and the first 4 tokens of the wait may read the cue. Every later token reads only the last
    8 tokens.
+   The model is tested with the same limit (D-458 item 3). The limit is part of what makes it the
+   trained counterpart: a mouse cannot look back at its instruction, and neither can this model, in
+   training or in the test. What is compared is therefore training together with the limit, and the
+   pretrained model is run with the limit too, so that the training is the only difference.
 2. The words of the wait must tell nothing about the answer. In training they are twenty words the
    pretrained model wrote for a different cue, with both words of the pair and their families
    masked.
@@ -605,13 +696,19 @@ would be that this training does not make this model hold across twenty words.
 ### The readouts
 
 Parts 1 and 2 run on the fine-tuned model as on the pretrained one, with the same episodes, bars and
-sizes of push in noise units. One thing has to be made again. The published lens belongs to the
-pretrained weights, so the word vectors are computed for the new weights by the project's own route.
+sizes of push in noise units. Both models are read with the lookback limit on, and the pretrained
+model's own arms of Parts 1 and 2 stay beside it. This has three consequences. In Part 2 with an
+instruction the window arm is the one that is judged here. In Part 2 with a free choice the prompt
+is out of reach after the first tokens, so this is the hidden arm. In Part 1 the readings at the
+slot do not change, since the slot reads itself alone, but the answer then has to pass through the
+words of the gap, because the last word is more than 8 tokens away from the slot. One thing has to
+be made again. The published lens belongs to the pretrained weights, so the word vectors are
+computed for the new weights by the project's own route.
 
 | reading | pretrained, the untrained counterpart | fine-tuned, the trained counterpart |
 |---|---|---|
 | accuracy with the cue in view |  |  |
-| margin under the training block at 5, 10 and 20 words |  |  |
+| margin under the lookback limit at 5, 10 and 20 words |  |  |
 | Part 1, tiers 1 to 4 |  |  |
 | Part 2 free choice, tiers 1 to 4 |  |  |
 | Part 2 instructed, tiers 1 to 4 |  |  |
@@ -644,7 +741,7 @@ download. The adapters take less than 0.1 GB.
 
 | order | run | time | download | what it waits for |
 |---|---|---|---|---|
-| 1 | Part 1, depth at the slot | about 3 hours | none | its ruling |
+| 1 | Part 1, depth at the slot | about 3 hours | none | nothing, approved by D-458 |
 | 2 | Part 2, free choice, Gemma | about 2 hours | none | its ruling |
 | 3 | Part 2, instructed, Gemma | about 1 hour 40 minutes | none | its ruling |
 | 4 | Part 5, training and Parts 1 and 2 again | 10 to 13 hours, in several runs | none | its ruling, and one on the length |
@@ -668,21 +765,26 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What Aarushi decides
+## What D-458 settled, and what is open
 
-1. Part 1 as written, or with changes, with the rule task as the main reading. Claude recommends it.
-2. The rule for the band: three layers in a row, half of the positions, and at least 4 layers.
-3. The free-choice variant, and the hidden arm beside it. Claude recommends both. Without the hidden
-   arm the instruction stays in view, so by the definition of a wait nothing would be shown as held.
-4. The arm on which the instructed variant is judged. Claude recommends the handover arm.
-5. Whether Part 2 runs in Llama if Gemma stops at a gate. Claude recommends that it does not.
-6. Part 5 with the window arm as the block in training, new word pairs, and the bar of 0.90.
-   Claude recommends all three.
-7. Whether Part 5 runs if Part 2 shows that the pretrained model holds already. Claude recommends
+Settled on 17 December 2026:
+
+1. Part 1 runs as written, with the rule task as the main reading.
+2. Part 2 keeps both free-choice arms. With an instruction it is judged on the handover arm, and a
+   stop at the margin gate is a result.
+3. Part 5 trains and tests with the lookback limit, on word pairs outside the 20.
+4. Part 3 is the test of statement 6.
+
+Open, for Aarushi:
+
+1. The median in place of the mean in tier 2, for every part. Claude recommends it.
+2. The new order of gates in Part 3, and the table of what is said of statement 6. Claude wrote both
+   as a consequence of item 5 of the ruling.
+3. Whether Part 2 runs in Llama if Gemma stops at a gate. Claude recommends that it does not.
+4. Whether Part 5 runs if Part 2 shows that the pretrained model holds already. Claude recommends
    yes, since the comparison is the point of it.
-8. Part 3's download and first step, in fifth place.
-9. Part 4's download, once there is room, in sixth place.
-10. The tag names and the order of scoring the held-out halves.
+5. The start of each of Parts 2 to 5, by number, with the downloads of Parts 3 and 4.
+6. The tag names and the order of scoring the held-out halves.
 
 ## Papers
 
