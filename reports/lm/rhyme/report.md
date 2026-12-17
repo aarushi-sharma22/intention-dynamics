@@ -3,8 +3,8 @@
 Status: 17 December 2026. Exploratory, and nothing here enters a parameter table. The rules were
 written before any read-half line ran, in `docs/lm/2026-12-16_rhyme_smoke_spec.md` and, for step 7,
 `docs/lm/2026-12-17_rhyme_step7_spec.md`. The held-out lines have not been run. Two of the 400
-were printed by a file search and dropped under D-459, which leaves 398. Step 2 in
-Llama is running. Steps 3 to 6 and Part B have not been run.
+were printed by a file search and dropped under D-459, which leaves 398. Steps 3 to 6 and Part B
+have not been run.
 
 A model reads the first line of a couplet and writes the second. The rhyme it must reach is set by
 the last word of line 1 and is used at the end of line 2. Step 1 asks whether changing the state on
@@ -20,9 +20,9 @@ the ten families, the 20 pairs and the steering method are theirs (arXiv 2601.20
    81% of prompts in Gemma and 83% in Llama, against 0% under a random push of the same size. The
    bar passes in both.
 2. A push at the newline does nothing at any layer of either model. That bar fails in both.
-3. In Gemma the rhyme family can be read in the last third of the layers from the third token of
-   line 2, and more clearly as the last word nears. At the first two tokens only the cue word itself
-   can be read, and its family cannot.
+3. In both models the rhyme family can be read in the last third of the layers from the third token
+   of line 2, and more clearly as the last word nears. At the first two tokens only the cue word
+   itself can be read, and its family cannot.
 4. Neither model holds the rhyme after line 1. When line 2 cannot read the cue, 2 to 3% of lines
    rhyme, as if the cue had never been seen. The last word reads the rhyme straight from the cue,
    through one attention head in Gemma and mainly two in Llama.
@@ -58,7 +58,9 @@ This agrees with what Maar et al. report for small models. "For all models howev
 on the pre-newline (last word) token in earlier layers", and "the effect of newline steering is only
 pronounced for Gemma2 9B and Gemma3 27B".
 
-## Step 2: the coordinate, in Gemma
+## Step 2: the coordinate
+
+### In Gemma
 
 The state is read along the lens direction of each pair of families, which comes from the model's
 weights and is fitted on none of these lines. A reading is the share of lines on their own family's
@@ -104,6 +106,41 @@ smallest planted separation found at least 80 times in 100 in every third.
    Step 1 found no effect of a push there.
 5. The words already written in line 2 may carry the rhyme. A reading late in the line can come from
    them and not from line 1.
+
+### In Llama
+
+Run on 17 December 2026 with Llama's own lens vectors, made for this test. The thresholds are 55.7%
+with all eight cue words and 55.0% with the cue words of the lines being read left out. Llama rhymes
+on 81% of the 800 lines (78 to 84).
+
+| place | all words: early layers | middle | late | other words: early layers | middle | late | separation, other words, late | bound |
+|---|---|---|---|---|---|---|---|---|
+| the last word of line 1, shown and not judged | 89% * | 93% * | 86% * | 58% * | 62% * | 60% * | 0.49 |  |
+| the newline | 68% * | 74% * | 84% * | 55% * | 54% | 57% * | 0.37 | 0.5 |
+| line 2, token 1 | 56% * | 70% * | 70% * | 52% | 49% | 50% | 0.06 | 0.5 |
+| line 2, token 2 | 55% | 65% * | 69% * | 50% | 51% | 54% | 0.17 | 0.5 |
+| line 2, token 3 | 55% | 66% * | 74% * | 50% | 53% | 61% * | 0.50 | 0.5 |
+| line 2, token 4 | 55% | 67% * | 84% * | 51% | 57% * | 75% * | 1.33 | 0.5 |
+| line 2, token 5 | 55% | 67% * | 91% * | 51% | 57% * | 84% * | 1.91 | 0.5 |
+| line 2, token 6 | 55% | 68% * | 94% * | 53% | 59% * | 88% * | 2.31 | 0.5 |
+| line 2, token 7 | 54% | 66% * | 96% * | 50% | 58% * | 93% * | 2.77 | 0.5 |
+| 1 before the last word | 59% * | 68% * | 100% * | 55% | 61% * | 99% * | 3.45 | 0.6 |
+| 2 before the last word | 57% * | 67% * | 96% * | 51% | 59% * | 92% * | 2.76 | 0.6 |
+| 3 before the last word | 55% | 68% * | 95% * | 53% | 58% * | 89% * | 2.31 | 0.5 |
+| 4 before the last word | 56% | 66% * | 92% * | 51% | 56% * | 85% * | 1.99 | 0.5 |
+| 5 before the last word | 54% | 66% * | 86% * | 50% | 55% | 76% * | 1.43 | 0.5 |
+| 6 before the last word | 54% | 64% * | 76% * | 50% | 51% | 63% * | 0.67 | 0.5 |
+| 7 before the last word | 53% | 63% * | 72% * | 49% | 52% | 59% * | 0.42 | 0.5 |
+
+1. The picture is Gemma's. At tokens 1 and 2 the cue word can be read and its family cannot. The
+   measured separations are 0.06 and 0.17 in the late layers, against a bound of 0.5.
+2. From token 3 the family is readable in the late layers, at 61% (58 to 63). Counted from the end,
+   the share is 59% (56 to 61) at seven tokens before the last word and 76% at five before.
+3. In Llama the family also passes in the middle layers from token 4, at 56% to 61%. In Gemma it
+   passed there at two places of line 2 only.
+4. The newline passes in the early and the late layers, at 55% and 57%. Both are close to the
+   threshold, and a push there had no effect in step 1.
+5. As in Gemma, a reading late in line 2 may come from the words already written.
 
 ## Step 7: where the rhyme is carried
 

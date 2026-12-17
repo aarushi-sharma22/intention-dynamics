@@ -1,0 +1,22 @@
+{
+ "decision": "D-460 item 4",
+ "seed": 20261217,
+ "episodes": 1600,
+ "words": 20,
+ "close": "\n\nThe word I chose is",
+ "templates_read": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "templates_held_out": [
+  4,
+  5,
+  6,
+  7
+ ],
+ "read": "sha256:0bfc4234c013e70bb8681084c7d72f680e133253e5d99b7be92eedd6dddcdef8",
+ "held_out": "sha256:16963c2e9ea43c2548eb2574f951d94ee47c1fe0268f3fb6ea5050b23546bfa1",
+ "families": "sha256:8700b5aad39841c39ce32120b3625b74eaa2090a4779ad2ea924e63761f6908a"
+}

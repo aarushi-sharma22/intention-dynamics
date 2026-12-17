@@ -1,0 +1,10 @@
+{
+ "decision": "D-417 items 1, 2 and 6, D-444 item 8",
+ "model": "llama-3.2-3b",
+ "words": 80,
+ "prompts": 337,
+ "shortest_prompt": 116,
+ "batch": 8,
+ "seconds_a_prompt": 54.34,
+ "seconds": 18319.9
+}

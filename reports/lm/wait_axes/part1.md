@@ -1,4 +1,4 @@
-# Wait axes, Part 1: depth at the cue word, gemma-2-2b-it (D-458, D-459)
+# Wait axes, Part 1: depth at the cue word, gemma-2-2b-it (D-458 to D-460)
 
 Status: 17 December 2026. Exploratory, and nothing here enters a parameter table. The rules are in
 Part 1 of `docs/lm/2026-12-17_wait_axes_spec.md`, written before any pass. The part stopped at its
@@ -76,6 +76,62 @@ answer's side at any layer.
    looks back at its cue through a head of layer 19. It does not prove the same route here.
 4. It says nothing for or against the law, since no state was found to push.
 
+## Is the answer hidden or absent? (D-460 item 2)
+
+Exploratory, on the read half. The rules were committed before the run, in
+`docs/lm/2026-12-17_hidden_answer_rules.md`. It changes no gate.
+
+The answer is there, and the cue outweighs it. The same 800 episodes were read under the
+opposite-word instruction and under a copy instruction that differs in nothing else. Each word was
+read along its own direction, with the cue's direction taken out. Asking for the opposite raises the
+answer above the words of the other 19 pairs at layers 6 to 10 and again at layers 13 to 25. The
+rule for calling it hidden was three layers in a row.
+
+| layer | score, opposite less copy | change in noise units | bound | passes | score, opposite alone | score, copy alone |
+|---|---|---|---|---|---|---|
+| 0 | -0.04 (-0.15 to 0.08) | -0.06 | 0.2 | no | 0.37 | 0.37 |
+| 1 | 0.08 (-0.03 to 0.19) | 0.45 | 0.3 | no | 0.36 | 0.36 |
+| 2 | -0.04 (-0.17 to 0.08) | -0.08 | 0.3 | no | 0.41 | 0.41 |
+| 3 | -0.06 (-0.18 to 0.07) | -0.02 | 0.3 | no | 0.43 | 0.43 |
+| 4 | 0.01 (-0.12 to 0.14) | -0.09 | 0.2 | no | 0.46 | 0.45 |
+| 5 | 0.11 (-0.03 to 0.25) | 0.19 | 0.3 | no | 0.44 | 0.44 |
+| 6 | 0.33 (0.24 to 0.42) | 0.83 | 0.3 | yes | 0.45 | 0.45 |
+| 7 | 0.34 (0.25 to 0.42) | 0.62 | 0.3 | yes | 0.45 | 0.44 |
+| 8 | 0.34 (0.26 to 0.42) | 0.65 | 0.4 | yes | 0.45 | 0.44 |
+| 9 | 0.31 (0.23 to 0.38) | 0.72 | 0.4 | yes | 0.45 | 0.44 |
+| 10 | 0.27 (0.19 to 0.36) | 0.72 | 0.4 | yes | 0.43 | 0.43 |
+| 11 | 0.11 (0.01 to 0.22) | 0.25 | 0.5 | no | 0.41 | 0.42 |
+| 12 | 0.22 (0.12 to 0.32) | 0.58 | 0.6 | no | 0.41 | 0.42 |
+| 13 | 0.15 (0.03 to 0.27) | 1.81 | 0.6 | yes | 0.35 | 0.35 |
+| 14 | 0.25 (0.15 to 0.34) | 1.16 | 0.6 | yes | 0.38 | 0.36 |
+| 15 | 0.34 (0.26 to 0.42) | 1.28 | 0.6 | yes | 0.35 | 0.33 |
+| 16 | 0.41 (0.35 to 0.47) | 2.66 | 0.8 | yes | 0.41 | 0.36 |
+| 17 | 0.38 (0.31 to 0.45) | 1.99 | 0.5 | yes | 0.38 | 0.30 |
+| 18 | 0.44 (0.40 to 0.48) | 1.29 | 0.4 | yes | 0.35 | 0.28 |
+| 19 | 0.42 (0.37 to 0.47) | 1.42 | 0.4 | yes | 0.38 | 0.31 |
+| 20 | 0.41 (0.35 to 0.47) | 1.55 | 0.4 | yes | 0.37 | 0.32 |
+| 21 | 0.37 (0.31 to 0.43) | 1.33 | 0.4 | yes | 0.35 | 0.28 |
+| 22 | 0.34 (0.28 to 0.41) | 1.90 | 0.4 | yes | 0.38 | 0.35 |
+| 23 | 0.26 (0.17 to 0.35) | 1.07 | 0.5 | yes | 0.33 | 0.30 |
+| 24 | 0.22 (0.11 to 0.33) | 0.74 | 0.5 | yes | 0.34 | 0.28 |
+| 25 | 0.14 (0.02 to 0.27) | 0.55 | 0.4 | yes | 0.36 | 0.31 |
+
+The score is the share of the 38 other words that lie below the answer, less one half, so it runs
+from -0.5 to 0.5. The line is 0.14. Intervals are over the 20 pairs. The model follows both
+instructions: 0.961 correct for the opposite and 0.984 (0.970 to 0.997) for the copy.
+
+1. The opposite is already among the closest words when the model is only asked to copy, with a
+   score of 0.28 to 0.45. A word calls up its opposite with no instruction. Only the difference
+   between the two tasks speaks of the answer.
+2. The difference is largest at layer 18, at 0.44. At layers 5, 11 and 12 it does not pass.
+3. The layers were judged one by one against one line for all 26. The two runs of layers are not
+   tested against each other, so nothing is said about why the score dips at 11 and 12.
+4. This shows that the instruction changes what stands at the cue word. It does not show that the
+   model uses it there. No push or removal was made. The rhyme test found that a word can be read
+   late and straight from the cue.
+
+It took 4.9 minutes for 1,600 passes, against the 5 that were estimated.
+
 ## Running it
 
 | step | time |
@@ -97,16 +153,9 @@ one on a number format that the graphics chip does not support.
 
 The numbers are in `part1_check.json`, `part1_motor.json` and `part1_band.json` in this folder.
 
-## What could follow
+## What follows
 
-Neither of these is in the approved rules, and neither has been run.
-
-1. Read the answer word at the cue word in a way that the cue cannot mask. After the same cue word,
-   compare the answer word's reading in the opposite-word task with its reading in the copy task,
-   each taken against the words of the other 19 pairs. The cue is the same in both, so what is left
-   is what the instruction adds. This would tell an absent answer from a masked one. It needs one
-   more set of passes on the read half, about 5 minutes.
-2. Read the same things at the position where the answer is given, as the specification names. Any
-   wait there would start only after the model has looked back at the cue, so it may be very short.
-
-Claude recommends the first, with its rules written before it runs.
+Under D-460 the gate 2 result stays on record as a test of whether the answer outshines the cue at
+the cue word. It says nothing about the wait, and Part 1 is not closed. Its second version reads the
+last token of the prompt, with the cue and the answer each on its own direction. It is written in
+Part 1 of the specification and has not been run.
