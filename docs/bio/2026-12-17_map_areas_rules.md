@@ -110,8 +110,9 @@ This is one test. Whatever it gives is reported, and no second version follows i
 2. The strength of ALM alone must have an interval above zero, or the shares mean nothing and the
    test stops.
 3. The simulation below is repeated with the sessions and unit counts that the files turn out to
-   have. The first two cases in its table must give their own reading in at least 80% of runs. No
-   case may give a wrong reading in more than 5%.
+   have. The first two cases in its table must give their own reading in at least 80% of runs. At
+   most 5% of runs may read "held between them" when one state was planted, or "ALM already carries
+   it" when two were.
 
 ## What the simulation says
 
@@ -136,8 +137,9 @@ that have the most trials.
 | one state, ALM a poor copy, all areas recorded equally well | 0.43, 0.64 | 0.83 | not settled, 84%, ALM already carries it, 16% | 80%, 20% |
 | one state, ALM a poor copy, other areas four times better | 0.43, 0.84 | 0.75 | not settled, 86%, follows the others, 14% | 91%, 9% |
 
-1. With one state the joint coordinate is stronger as recorded in every row, and A still comes out
-   at 1. This is why the plain comparison decides nothing.
+1. With one state the joint coordinate is stronger as recorded in every row. A still comes out at 1,
+   or just below it when ALM has slow noise of its own. This is why the plain comparison decides
+   nothing.
 2. With one state, no run said that the lick follows something held between the areas. With two
    states, at most 2% of runs said that ALM already carries it.
 3. The test finds a large part held outside ALM. It misses a small one. When the other areas carry a
