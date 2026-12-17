@@ -109,3 +109,19 @@ The approved version left the poor copy and the third of the drive unsettled in 
 reads both. It still cannot tell slow noise of ALM's own from a state that ALM lacks, and the units
 in this simulation share no noise beyond that. The mice may be less orderly, which is what the new
 gate 1 tests.
+
+## Details fixed before any outside spike is read
+
+1. Gate 1 passed at dbb8613, on ALM's units dealt into two groups. S was -0.18 (-0.42 to 0.05) and T
+   was -0.15 (-0.45 to 0.15). ALM's slope was 0.21 (0.15 to 0.28), so gate 2 passed too.
+2. Both values in gate 1 lie a little below zero, as they do in the simulation. This makes the test
+   slightly slower to say that the other areas add something.
+3. A session enters when the number of outside units recording on its trials is at least 40 at the
+   median trial. The trials stay ALM's. A unit's recording span runs from its first to its last
+   trial with a spike, as for ALM. Outside that span its rate is its mean over the trials it
+   records.
+4. The plain comparison is reported beside the result and is not read. It gives the slope of the
+   lick on the end position as recorded, for ALM, for the other areas and for the joint coordinate
+   of the approved rules.
+5. The description for each area alone is its number of units and its slope. It gives no S or T, so
+   it cannot serve as a second version of the test.

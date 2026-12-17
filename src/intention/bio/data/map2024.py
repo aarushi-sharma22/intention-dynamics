@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -343,6 +343,51 @@ def area_estimate(asset: Asset, areas: dict[str, str]) -> dict[str, Any]:
         "metadata_bytes": raw.bytes,
         "requests": raw.requests,
     }
+
+
+def unit_counts(
+    asset: Asset,
+    chosen: Callable[[h5py.File], npt.NDArray[np.int64]],
+    *,
+    ids: npt.NDArray[np.int64],
+    cut: npt.NDArray[np.float64],
+    bins: int,
+    bin_s: float,
+) -> dict[str, Any]:
+    """Streamed spike counts of the chosen units on the trials ``ids`` alone, in bins from ``cut``
+    seconds after each trial's start, with each unit's first and last trial holding a spike. A
+    unit's spikes are stored in one piece, so its slice is read whole. Spikes of any other trial
+    count for that span only and are dropped. No outcome, early-lick or lick column is opened."""
+    raw, f = open_asset(asset)
+    try:
+        rows = chosen(f)
+        trial = f["intervals/trials/id"][()].astype(np.int64)
+        start = f["intervals/trials/start_time"][()].astype(float)
+        stop = f["intervals/trials/stop_time"][()].astype(float)
+        ends = f["units/spike_times_index"][()].astype(np.int64)
+        firsts = np.concatenate([[0], ends[:-1]])
+        order = np.argsort(start, kind="stable")
+        place = np.full(trial.size, -1, dtype=np.int64)
+        where = {int(t): k for k, t in enumerate(trial.tolist())}
+        place[[where[int(t)] for t in ids.tolist()]] = np.arange(ids.size)
+        counts = np.zeros((rows.size, ids.size, bins), dtype=np.uint16)
+        span = np.full((rows.size, 2), -1, dtype=np.int64)
+        for k, r in enumerate(rows.tolist()):
+            times = f["units/spike_times"][firsts[r] : ends[r]].astype(float)
+            at = np.searchsorted(start[order], times, side="right") - 1
+            owner = np.where(at >= 0, order[np.clip(at, 0, None)], -1)
+            kept = (owner >= 0) & (times <= stop[np.clip(owner, 0, None)])
+            owner, times = owner[kept], times[kept]
+            if owner.size:
+                span[k] = trial[owner].min(), trial[owner].max()
+            mine = place[owner] >= 0
+            row, t = place[owner[mine]], times[mine] - start[owner[mine]]
+            b = np.floor((t - cut[row]) / bin_s + 1e-9).astype(np.int64)
+            inside = (b >= 0) & (b < bins)
+            np.add.at(counts[k], (row[inside], b[inside]), 1)
+    finally:
+        f.close()
+    return {"rows": rows, "counts": counts, "span": span, "bytes": raw.bytes}
 
 
 # --- the loader, blinded at load (D-203, D-200) ---------------------------------------------

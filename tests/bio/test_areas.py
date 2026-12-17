@@ -90,6 +90,26 @@ def test_a_session_without_training_trials_on_a_side_gives_nothing():
     assert areas.moments(bare, units, units + 60, np.random.default_rng(0), 1) is None
 
 
+def test_a_unit_that_stops_recording_is_filled_with_its_own_mean():
+    counts = np.arange(12, dtype=np.uint16).reshape(1, 4, 3)
+    present = np.array([[True, True, False, True]])
+    got = areas.recorded(counts, present, 0.5)
+    assert got[0, 0].tolist() == [0.0, 2.0, 4.0]
+    assert got[0, 2] == pytest.approx(got[0, [0, 1, 3]].mean(axis=0))
+
+
+def test_the_plain_slope_is_larger_for_the_joint_coordinate_of_one_state():
+    units = np.arange(60)
+    rows = []
+    for i in range(24):
+        got = areas.plain(planted(i), units, units + 60, np.random.default_rng(i))
+        assert got is not None
+        rows.append(got)
+    m = np.sum(rows, axis=0)
+    alm, others, joint = m[0] / m[1], m[2] / m[3], m[4] / m[5]
+    assert joint > max(alm, others)
+
+
 def test_leaving_out_mice_gives_the_known_interval_of_a_mean():
     x = np.array([1.0, 2.0, 4.0, 7.0])
 

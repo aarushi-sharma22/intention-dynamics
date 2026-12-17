@@ -4,8 +4,12 @@
     uv run python scripts/bio/map_areas.py known    # gates 1 and 2, ALM alone, files on disk
     uv run python scripts/bio/map_areas.py counts   # units in each area, streamed, no spike read
     uv run python scripts/bio/map_areas.py planted  # gate 3, simulated units at the real counts
+    uv run python scripts/bio/map_areas.py check    # the streamed counts against the store, on ALM
+    uv run python scripts/bio/map_areas.py spikes   # outside units' counts, about 4 GB streamed
+    uv run python scripts/bio/map_areas.py test     # the test, its second run, the description
 
-The stages that read spikes outside ALM follow once gate 3 is passed.
+``spikes`` runs only when gates 1 to 3 have passed. It keeps the counts of outside units in 50 ms
+bins on the test's own trials, under data/processed/map2024_areas/, and no source file.
 """
 
 from __future__ import annotations
@@ -13,7 +17,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from multiprocessing import Pool as Workers
 from pathlib import Path
@@ -36,6 +40,7 @@ from intention.bio.toy.routes import projection
 
 DATASET, WORKERS = "map2024", 2
 OUT = Path(__file__).resolve().parents[2] / "reports" / "bio" / "areas"
+KEPT = PROCESSED_ROOT / "map2024_areas"
 #: Gate 3's simulated state: Chen 2021's k and s of record, and the starting variance that the
 #: rules' simulation used, over the wait's 20 bins.
 K, S, START, BINS, RUNS, SPLITS = 3.375, 1.115, 0.35, 20, 100, 4
@@ -90,6 +95,19 @@ def session_rates(sid: str) -> areas.Rates:
         (starts >= span - bars.RAW.end_s - 1e-9) & inside,
         (starts >= sample + d399.SETTLE_S - 1e-9) & inside,
     )  # fmt: skip
+
+
+def trials_of(sid: str) -> tuple[Any, Any, int]:
+    """The session's trials in the test: their ids, where the bins start after each trial's start,
+    and the number of bins. They are the rows of ``session_rates``, in its order."""
+    s = read_session(PROCESSED_ROOT / DATASET / f"{sid}.npz")
+    span = sum(d399.SPANS[DATASET])
+    rows, _ = d399.ROWS[DATASET](s)
+    return (
+        s.trials["trial_id"][rows].astype(np.int64),
+        s.trials["t_go"][rows] - span,
+        round(span / bars.RAW.bin_s),
+    )
 
 
 def known_session(sid: str) -> tuple[str, Any]:
@@ -252,5 +270,156 @@ def planted() -> None:
     print("gate 3", out["gate_3"])
 
 
+def streamed(sid: str, chosen: Any) -> dict[str, Any]:
+    (asset,) = [a for a in map2024.assets() if a.session_id == sid]
+    ids, cut, bins = trials_of(sid)
+    got = map2024.unit_counts(asset, chosen, ids=ids, cut=cut, bins=bins, bin_s=bars.RAW.bin_s)
+    return got | {"ids": ids}
+
+
+def rates_of(got: Any) -> Any:
+    """Rates from streamed counts, and which units record on each trial."""
+    present = (got["ids"] >= got["span"][:, :1]) & (got["ids"] <= got["span"][:, 1:])
+    return areas.recorded(got["counts"], present, bars.RAW.bin_s), present
+
+
+def check() -> None:
+    """ALM's units read by the new reader against the rates that the store gives."""
+    for r in bars.read_layout()[DATASET]["sessions"][::40]:
+        sid = r["session"]
+        rates, _ = rates_of(streamed(sid, lambda f: map2024.alm_units(f)[0]))
+        kept = session_rates(sid).rates
+        print(sid, rates.shape, kept.shape, "largest difference", float(np.abs(rates - kept).max()))
+
+
+def label(f: Any) -> Any:
+    return map2024.area_units(f, areas.area_names())[0]
+
+
+def spikes_of(sid: str) -> tuple[str, int, float]:
+    t0 = time.time()
+    path = KEPT / f"{sid}.npz"
+    if path.is_file():
+        return sid, 0, 0.0
+    names: list[Any] = []
+
+    def chosen(f: Any) -> Any:
+        found = label(f)
+        names.append(found[found != ""])
+        return np.flatnonzero(found != "")
+
+    got = streamed(sid, chosen)
+    with (KEPT / f"{sid}.part").open("wb") as fh:
+        np.savez_compressed(fh, counts=got["counts"], span=got["span"], ids=got["ids"],
+                            unit=got["rows"], area=names[0])  # fmt: skip
+    (KEPT / f"{sid}.part").rename(path)
+    return sid, int(got["bytes"]), time.time() - t0
+
+
+def spikes() -> None:
+    """The outside units' counts on the test's trials, once the three gates have passed."""
+    gates = (
+        json.loads((OUT / "known.json").read_text()),
+        json.loads((OUT / "planted.json").read_text()),
+    )
+    if not (
+        gates[0]["gate_1_known_answer"] and gates[0]["gate_2_above_zero"] and gates[1]["gate_3"]
+    ):
+        raise SystemExit("a gate has not passed")
+    KEPT.mkdir(parents=True, exist_ok=True)
+    t0, total = time.time(), 0
+    names = [a["session"] for a in enough(areas.AREAS)]
+    with Workers(WORKERS) as pool:
+        for i, (sid, size, took) in enumerate(pool.imap_unordered(spikes_of, names), start=1):
+            total += size
+            done = f"{total / 1e9:.2f} GB in {time.time() - t0:.0f} s"
+            print(f"{i} of {len(names)} {sid} {size / 1e6:.0f} MB {took:.0f} s, {done}", flush=True)
+    kept = sum(p.stat().st_size for p in KEPT.glob("*.npz"))
+    out = {"sessions": len(names), "read_bytes": total, "kept_bytes": kept,
+           "seconds": round(time.time() - t0)}  # fmt: skip
+    (OUT / "spikes.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(out)
+
+
+def joined(sid: str) -> tuple[areas.Rates, int, Any, Any]:
+    """The session with its outside units after ALM's, the number of ALM units, and each outside
+    unit's area and whether it records on each trial."""
+    s = session_rates(sid)
+    with np.load(KEPT / f"{sid}.npz") as z:
+        got = {k: z[k] for k in z.files}
+    if not np.array_equal(got["ids"], trials_of(sid)[0]):
+        raise ValueError(f"{sid}: the trials differ")
+    rates, present = rates_of(got)
+    whole = np.concatenate([s.rates, rates])
+    return replace(s, rates=whole), s.rates.shape[0], got["area"], present
+
+
+def test_session(sid: str) -> dict[str, Any]:
+    """The session's moments and plain slopes for each run, and each area's own moments."""
+    s, n, where, present = joined(sid)
+    alm = np.arange(n)
+    out: dict[str, Any] = {"animal": s.animal, "session": sid, "trials": int(s.side.size)}
+    for k, (name, chosen) in enumerate((SETS | {a: (a,) for a in areas.AREAS}).items()):
+        mine = np.isin(where, chosen) & present.any(axis=1)
+        if np.median(present[mine].sum(axis=0)) < areas.MIN_UNITS:
+            continue
+        units = n + np.flatnonzero(mine)
+        rng = np.random.default_rng([451, 5, k, reading.seed_of(DATASET, sid, "units")])
+        got = areas.moments(s, alm, units, rng)
+        if got is None:
+            continue
+        out[name] = {"units": int(units.size), "moments": got}
+        if name in SETS:
+            out[name]["plain"] = areas.plain(s, alm, units, rng)
+    return out
+
+
+def plain_slopes(rows: list[Any], animals: list[str]) -> dict[str, list[float]]:
+    """The plain comparison, described and not read: slopes as recorded, over mice."""
+    m, names = np.array(rows), sorted(set(animals))
+    who = np.array([names.index(a) for a in animals])
+
+    def stat(out: int) -> Any:
+        t = m[who != out].sum(axis=0)
+        one, two, both = t[0] / t[1], t[2] / t[3], t[4] / t[5]
+        return np.array([one, two, both, both / one])
+
+    got = areas.over_mice(stat, len(names))
+    return {k: [float(g[i]) for g in got]
+            for i, k in enumerate(("alm", "others", "joint", "joint_over_alm"))}  # fmt: skip
+
+
+def test() -> None:
+    """The one test of D-451, its run without the medulla, and each area's description."""
+    with Workers(WORKERS) as pool:
+        rows = pool.map(test_session, [a["session"] for a in enough(areas.AREAS)], chunksize=1)
+    out: dict[str, Any] = {}
+    for which in SETS:
+        mine = [r for r in rows if which in r]
+        animals = [r["animal"] for r in mine]
+        got = areas.pooled([r[which]["moments"] for r in mine], animals)
+        if got.mice < areas.MIN_MICE:
+            raise SystemExit(f"{which}: {got.mice} mice, fewer than {areas.MIN_MICE}")
+        out[which] = record(got) | {
+            "reading": got.reading,
+            "trials": sum(r["trials"] for r in mine),
+            "units": sum(r[which]["units"] for r in mine),
+            "plain": plain_slopes([r[which]["plain"] for r in mine], animals),
+        }
+    out["each area, description"] = {}
+    for a in areas.AREAS:
+        mine = [r for r in rows if a in r]
+        got = areas.pooled([r[a]["moments"] for r in mine], [r["animal"] for r in mine])
+        out["each area, description"][a] = {
+            "slope": [float(x[1]) for x in (got.value, got.low, got.high)],
+            "sessions": got.sessions, "mice": got.mice, "units": sum(r[a]["units"] for r in mine),
+        }  # fmt: skip
+    (OUT / "test.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
+STAGES = {"known": known, "counts": counts, "planted": planted, "check": check,
+          "spikes": spikes, "test": test}  # fmt: skip
+
 if __name__ == "__main__":
-    {"known": known, "counts": counts, "planted": planted}[sys.argv[1]]()
+    STAGES[sys.argv[1]]()

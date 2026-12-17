@@ -69,6 +69,53 @@ def coordinate(s: Rates, units: Ints, train: Ints | None = None) -> Array | None
     return None if isinstance(got, str) else got[1][:, s.wait]
 
 
+def recorded(counts: npt.NDArray[np.uint16], present: Bools, bin_s: float) -> Array:
+    """Rates from counts, units x trials x bins. Where a unit does not record, its rate is its mean
+    in that bin over the trials it records, as for ALM's units."""
+    rates: Array = counts.astype(np.float64) / bin_s
+    for u in np.flatnonzero(~present.all(axis=1)):
+        mine = present[u]
+        rates[u, ~mine] = rates[u, mine].mean(axis=0) if mine.any() else 0.0
+    return rates
+
+
+def scatter(s: Rates, units: Ints, rng: np.random.Generator) -> float:
+    """The variance within a side at the end of the wait, on training trials that did not set the
+    axis: the axis from half of them and the variance on the other half, both ways round."""
+    rows = np.flatnonzero(s.train)
+    first = np.zeros(s.side.size, dtype=bool)
+    for sign in (1, -1):
+        mine = rng.permutation(rows[s.side[rows] == sign])
+        first[mine[: mine.size // 2]] = True
+    total = 0.0
+    for half in (first, ~first):
+        z = coordinate(s, units, rows[half[rows]])
+        if z is None:
+            return float("inf")
+        rest = rows[~half[rows]]
+        late = z[rest][:, -(z.shape[1] // 5) :].mean(axis=1)
+        total += shared(late, late, (s.side[rest] < 0).astype(np.int64))
+    return total / rows.size
+
+
+def plain(s: Rates, alm: Ints, others: Ints, rng: np.random.Generator) -> Array | None:
+    """The covariance with the lick and the variance of the end position as recorded, for ALM, the
+    other areas and the joint coordinate of the approved rules. The joint one is the mean of the
+    two, each by the inverse of its scatter on the training trials."""
+    one, two = coordinate(s, alm), coordinate(s, others)
+    if one is None or two is None:
+        return None
+    a, b = 1.0 / scatter(s, alm, rng), 1.0 / scatter(s, others, rng)
+    left = ~s.train
+    cell, lick = (s.side[left] < 0).astype(np.int64), s.correct[left].astype(np.float64)
+    out = []
+    for z in (one, two, (a * one + b * two) / (a + b)):
+        late = (s.toward * z)[left][:, -(z.shape[1] // 5) :].mean(axis=1)
+        spread = shared(late, late, cell)
+        out += [left.sum() * shared(late, lick, cell) / spread, float(left.sum())]
+    return np.array(out)
+
+
 def parts(n: int, pieces: int, rng: np.random.Generator) -> list[Ints]:
     """``n`` units dealt at random into ``pieces`` sets of nearly equal size."""
     return [np.sort(p).astype(np.int64) for p in np.array_split(rng.permutation(n), pieces)]
