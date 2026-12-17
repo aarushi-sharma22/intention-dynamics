@@ -204,6 +204,16 @@ therefore not shown to be held there.
 It agrees with Ma and Rui (arXiv 2605.07984), who write that all Llama-3 sizes up to 70B "condition
 on the last word token throughout generation". They did not test Gemma 2.
 
+Where this sits. Under the request for D-457 of 17 December, the project's table of systems lists
+every axis along which a system updates its own state. This test lies on the axis of input tokens
+for the cue, which is read on line 1 and looked up from line 2. A transformer does not update a word
+it has read, so that axis has no wait and cannot show holding. The result here is recorded there as
+retrieval and not holding, at the first tier, which asks whether a persistent state exists. Line 2
+is written by the model, so it also lies on the axis of generated tokens, where a wait is possible.
+There step 7 gives a partial answer. The words of line 2 carry at most 0.15 of the push, and the
+newline hands them nothing. It did not test whether line 2 could read the cue early and carry it on
+alone, which is what Part 2 of the specification of 17 December proposes. Nothing above changes.
+
 Limits. The patching reads the pick of the last word alone, on lines the model wrote with no push,
 so a plan that shapes the earlier words of line 2 would not show in it. The removals cover the whole
 of line 2 and give the same answer. Both hold for these two small models and this task.
