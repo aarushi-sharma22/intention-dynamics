@@ -1,11 +1,11 @@
 # Runs on the axes that have a wait: a specification for the language models
 
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
-the same day under her ruling D-458. Part 1 is approved to run as written. No model has run for it
-at the time of this change, and nothing has been downloaded. Parts 2 to 5 are settled in their
-design where D-458 says so, and none of them starts until she approves it by number. It is written
-for a reader who cannot open the project's repository. Decisions are cited by their number in the
-project's decision ledger.
+the same day under her rulings D-458 and D-459. Part 1 is approved to run as written. No model has
+run for it at the time of this change, and nothing has been downloaded. Parts 2 to 5 are settled in
+their design where the rulings say so, and none of them starts until she approves it by number. It
+is written for a reader who cannot open the project's repository. Decisions are cited by their
+number in the project's decision ledger.
 
 ## Why these axes
 
@@ -20,7 +20,7 @@ fourth model, Mamba, carries a recurrent state from word to word.
 |---|---|---|---|---|
 | 1 | gemma-2-2b-it | depth at the slot | a finite chain of layers | a push that is not undone within the band reaches the output |
 | 2 | gemma-2-2b-it, then Llama-3.2-3B-Instruct | the words it writes, first with a free choice and then with an instruction | the same network at every word | no ceiling, if the state is kept at all |
-| 3 | Mamba-1.4B | words, through a recurrent state | the same network at every word | slow fading, and no return to one of two points |
+| 3 | Mamba-1.4B | words, through a recurrent state | the same network at every word | slow fading, and no return to one of two points. This is predicted from one layer and tested across the stack |
 | 4 | Huginn, 3.5B | iterations of one block | the same block at every step | no ceiling, if the state is kept at all |
 | 5 | gemma-2-2b-it, fine-tuned to hold | the axes of Parts 1 and 2 | as in Parts 1 and 2 | training can form a state that the pretrained model does not have |
 
@@ -98,6 +98,8 @@ gives the return its null: no return means a share of about 1 left.
    gap, is then made as a positive control. It decides no bar.
 4. A removal sets the component to the midpoint of the pair's two answers, as the project's other
    removals do. The version that sets it to zero is reported beside it.
+5. The share left is the mean over a pair's episodes, except in Part 1, where the median decides
+   (D-459). The reason is in the precisions of Part 1.
 
 ### How often each gate passes
 
@@ -236,8 +238,8 @@ the copy task is needed only as a comparison.
 ### Precisions, written before any run
 
 Added on 17 December 2026 under D-458 item 7, while no model had run for this part. They fix what
-the text above leaves open. The first eight change no bar. The ninth reports a miss of tier 2 as not
-judged in some cases, and the tenth is a proposal.
+the text above leaves open. The first eight change no bar. The ninth describes a fault in the bar of
+tier 2, and the last two carry out D-459, ruled before any push.
 
 1. A lens reading counts only toward the answer. In the rule task the cue word fixes the answer, so
    a lens that still reads the cue also tells the two answers apart, but it points the other way.
@@ -258,13 +260,16 @@ judged in some cases, and the tenth is a proposal.
    carries some episodes over the middle between the two answers. In a perfect stable set those move
    by the whole gap, and they raise the mean share left. The table shows how often a perfect set
    passes the half of the bar that pushes toward the other answer. The mean of a push that is
-   carried on whole never passes, so the bar can only err against a stable set. The bar stays as
-   approved. A miss is reported as "cannot be judged" where a perfect set would pass less than 80%
-   of the time at the separation that is measured, unless more of the push is left than a perfect
-   set leaves.
-10. Claude proposes the median over a pair's episodes in place of the mean, for every part. It
-    repairs the fault where the readings are quiet, and not where they are noisy. It is reported
-    beside the mean and decides nothing unless Aarushi rules so before the push is made.
+   carried on whole never passes, so the mean errs against a stable set.
+10. Under D-459 item 1, ruled before any push was made, the median over each pair's episodes decides
+    tier 2 in this part. The mean is shown beside it. The median repairs the fault where the
+    readings are quiet, and not where they are noisy. A miss is reported as "cannot be judged" where
+    a perfect set would pass less than 80% of the time at the separation and the noise that are
+    measured, unless more of the push is left than a perfect set leaves.
+11. The share of episodes that return is reported as a derived number. Each episode is judged alone,
+    against itself without the push, and it returns if less than half of its push is left at layer
+    e. A median can pass when only six episodes in ten return, and this share then says six in ten.
+    The share that a perfect set would give at the measured separation stands beside it.
 
 | distance between the two answers, in noise units | share left in a perfect set, mean | passes by the mean, quiet | passes by the median, quiet | passes by the mean, noisy | passes by the median, noisy |
 |---|---|---|---|---|---|
@@ -473,9 +478,9 @@ The instructed variant takes about 1 hour 40 minutes, as above.
 ## Part 3. Mamba-1.4B across tokens
 
 Under D-458 item 5 this part is the test of statement 6 of the law: a persistent state without a
-stable set does not set the task's response at the end of the wait. Mamba is expected to have such a
-state, since its state fades by the same share whatever its size. The statement is put at risk
-here, because the recurrent state is the only way from the cue to the answer.
+stable set does not set the task's response at the end of the wait. Under D-459 item 2 the stable
+set is tested first and directly, by push and return across the full stack of 48 layers. Statement 6
+is read only if that test fails and the answers after the gap remain above chance.
 
 ### The model
 
@@ -495,62 +500,69 @@ here, because the recurrent state is the only way from the cue to the answer.
    tokens, with 0 beside them. No attention is blocked, since there is none.
 2. The coordinate is the fitted direction in the residual stream at filler positions (D-425). There
    is no published lens for this model.
-3. The push is added to the recurrent state after the fourth filler token. Its direction is the
-   difference between the two answers' mean states, since a vector from the residual stream has no
-   place in the state. Noise units are taken along that direction. The return is read over the rest
-   of the gap.
+3. The push is added after the fourth filler token to the recurrent state of all 48 layers at once.
+   Its direction is the difference between the two answers' mean states over the whole stack, since
+   a vector from the residual stream has no place in the state. Noise units are taken along that
+   direction. The return is read over the rest of the gap in two places: along the same direction in
+   the whole state, and in the coordinate of item 2 at the last layer.
 4. The removal sets that component to the midpoint at the same token.
 
-### What a pass or a fail says beside Part 2
+### The single-layer prediction
+
+It is recorded as a prediction and not as a finding (D-459 item 2).
 
 1. The code of the model updates each layer's state as a share of the old state plus a term from the
    input. The share depends on the input and not on the state. Within one layer a push then fades by
    the same share at every size, and the gap between the answers fades with it. With tiny random
    weights, pushes of 0.1, 1 and 3 faded alike to six decimals.
-2. The prediction is that tier 1 may pass and tier 2 fails, because the push and the gap shrink
-   together. The state would be a fading memory.
-3. Mamba applies the same network at every token, yet a pass of tier 2 is not expected. So the same
-   map at every step does not by itself give a stable set. The return has to come from the map being
-   nonlinear in its own state.
+2. If the whole stack did the same, the push and the gap would shrink together. A state could be
+   read and tier 2 would fail. The state would be a fading memory.
+3. The argument does not reach the stack. The input of every layer after the first depends on the
+   states of the layers below it, so the stack can be nonlinear in its own state, and a return is
+   possible. This is why the stack is pushed as a whole and the return is measured.
 4. If Part 2 passes tier 2 and Mamba does not, the difference lies in what the transformer reads
-   from its own words. If both fail, neither holds. If Mamba passes tier 2, the reading above is
-   wrong and the code is checked before anything is claimed.
+   from its own words. If both fail, neither holds. If Mamba passes tier 2, the single-layer
+   prediction does not carry over to the stack, and Mamba holds in the sense of the law.
 
 ### The prediction, stated before the run
 
 Written on 17 December 2026, before any download.
 
-1. The law predicts that at the end of a gap of 64 tokens the coordinate can still be read, that a
-   push is not returned to one of two points, that the margin is not above chance by 0.10, and that
-   a push or a removal does not change the answers.
-2. Claude expects the first two to hold. Claude does not expect the last two to hold at every gap.
-   If the model answers correctly after the gap, its state has set the response, since nothing else
-   can carry the cue. A fading state may do so for as long as what is left is large beside the
-   noise. The gap at which the answer fails is therefore reported with the result.
+1. The law predicts one of two things. Either the push is returned, and then there is a stable set
+   and the answers after the gap may be right. Or the push is not returned, and then the state does
+   not set the answers.
+2. Claude expects that the push is not returned, from the single-layer prediction, and that the
+   answers stay above chance at short gaps. The recurrent state is the only way from the cue to the
+   answer. A fading state may set the answer for as long as what is left is large beside the noise.
+   That would count against statement 6. The gap at which the answers fall to chance is reported.
 
-| what is found at a gap of 64 | what is said of statement 6 |
-|---|---|
-| no state can be read at the end of the gap | not tested |
-| a state, and tier 2 passes | not tested, since there is a stable set. The expectation in the section above was wrong |
-| a state, and tier 2 cannot be judged | not tested |
-| a state, no stable set, and the upper end of the margin below 0.10 | agrees with statement 6 |
-| a state, no stable set, the lower end of the margin at or above 0.10, and tier 3 or tier 4 passes | against statement 6. A state without a stable set set the response |
-| anything else | undecided |
+| the push and return at a gap of 64 | the answers after the gap | what is said of statement 6 |
+|---|---|---|
+| no state can be read at the end of the gap | any | not read |
+| passes | any | not read, since there is a stable set |
+| cannot be judged | any | not read |
+| does not pass | not above chance | not read. The margin is reported as a result |
+| does not pass | above chance, and tier 3 or tier 4 passes | against statement 6. A state without a stable set set the response |
+| does not pass | above chance, and neither tier 3 nor tier 4 passes | agrees with statement 6 for this coordinate. Another part of the state carried the answer |
 
-### Gates, in order
+Above chance means that the 95% interval of the margin lies above zero. Claude chose this reading of
+the ruling, and not the bar of 0.10. In this form the part can count against statement 6 more easily
+than for it, because answers at chance are not read as agreement. A state that has faded away would
+give the same.
 
-This order replaces the first one, which stopped the part when the margin at 64 tokens was not above
-0.10. That is the outcome the law predicts, so it can no longer be a gate.
+### The order
 
-1. Accuracy at a gap of 0, lower end at or above 0.90.
-2. The coordinate at the last token of a gap of 64, above the shuffle line and the planted bound.
-   For this part the first tier is read from the coordinate alone, without its bar on the margin.
-3. Tier 2, the push and the return, at a gap of 64.
-4. The response, on 1,600 episodes: the margin, then tiers 3 and 4. All are reported whatever the
-   margin is. The other gaps are described, with the margin and the coordinate at each.
+1. Gate: accuracy at a gap of 0, lower end at or above 0.90.
+2. Gate: the coordinate at the last token of a gap of 64, above the shuffle line and the planted
+   bound. For this part the first tier is read from the coordinate alone.
+3. The push and the return, tier 2, at a gap of 64. This is the direct test of the stable set.
+4. Result: the margin at 64 tokens, on 1,600 episodes. It stops nothing.
+5. Tiers 3 and 4, reported whatever the margin is, and read for statement 6 only as the table says.
+   The other gaps are described, with the margin and the coordinate at each.
 
-With a true margin of 0.03 and a spread of 0.05 between pairs, the upper end falls below 0.10 in 98%
-of 2,000 simulated runs. With 0.05 it does so in 81%, and with 0.10 in 2%.
+With a spread of 0.05 between pairs, the interval lies above zero in 82% of 2,000 simulated runs
+when the true margin is 0.05, in 40% when it is 0.03, and in 3% when it is zero. A small margin can
+therefore be missed, and the interval is given with the result.
 
 ### Time
 
@@ -766,21 +778,22 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What D-458 settled, and what is open
+## What D-458 and D-459 settled, and what is open
 
 Settled on 17 December 2026:
 
-1. Part 1 runs as written, with the rule task as the main reading.
+1. Part 1 runs as written, with the rule task as the main reading. The median decides its tier 2.
 2. Part 2 keeps both free-choice arms. With an instruction it is judged on the handover arm, and a
    stop at the margin gate is a result.
 3. Part 5 trains and tests with the lookback limit, on word pairs outside the 20.
-4. Part 3 is the test of statement 6.
+4. Part 3 is the test of statement 6, after a direct test of the stable set across the full stack.
+   Its margin at 64 tokens is a result and not a gate.
 
 Open, for Aarushi:
 
-1. The median in place of the mean in tier 2, for every part. Claude recommends it.
-2. The new order of gates in Part 3, and the table of what is said of statement 6. Claude wrote both
-   as a consequence of item 5 of the ruling.
+1. Whether the median also decides tier 2 in Parts 2 to 5. D-459 rules on Part 1 alone. Claude
+   recommends it, so that the parts can be compared.
+2. Whether "above chance" in Part 3 means above zero, as written, or above 0.10.
 3. Whether Part 2 runs in Llama if Gemma stops at a gate. Claude recommends that it does not.
 4. Whether Part 5 runs if Part 2 shows that the pretrained model holds already. Claude recommends
    yes, since the comparison is the point of it.
