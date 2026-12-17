@@ -4,6 +4,13 @@ Written under D-427 item 4, rewritten under D-429 for gemma-2-9b-it alone, and g
 of D-431 as step 3a. It is a plan and rents nothing. Nothing is rented, downloaded or run until
 Aarushi writes her approval with the card, the hourly price and the ceiling in her own words.
 
+Marked on 17 December 2026 under Aarushi's request for D-457. This plan stays costed as written. It
+is the test of storage across input tokens at scale: whether a larger model keeps the cue in the
+filler, where the small ones do not. Along that axis a model does not update its own state, so the
+plan tests storage and not a wait. It comes second to the runs proposed in
+`docs/lm/2026-12-17_wait_axes_spec.md`. Nothing in the rule, the steps, the hours or the prices
+changes.
+
 ## Why a larger model
 
 The task audit's selection rule was written before its run: below 10 points everywhere, the finding

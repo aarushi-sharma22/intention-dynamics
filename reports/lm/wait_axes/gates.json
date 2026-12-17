@@ -1,0 +1,635 @@
+{
+ "seed": 20261217,
+ "draws": 2000,
+ "pairs": 20,
+ "percent_passing": {
+  "accuracy": [
+   {
+    "truth": 0.9,
+    "pair_spread": 0.03,
+    "pass_800": 4.2,
+    "pass_1600": 3.2
+   },
+   {
+    "truth": 0.92,
+    "pair_spread": 0.03,
+    "pass_800": 40.4,
+    "pass_1600": 51.4
+   },
+   {
+    "truth": 0.93,
+    "pair_spread": 0.03,
+    "pass_800": 69.2,
+    "pass_1600": 82.9
+   },
+   {
+    "truth": 0.94,
+    "pair_spread": 0.03,
+    "pass_800": 90.0,
+    "pass_1600": 96.2
+   },
+   {
+    "truth": 0.95,
+    "pair_spread": 0.03,
+    "pass_800": 98.0,
+    "pass_1600": 99.8
+   },
+   {
+    "truth": 0.97,
+    "pair_spread": 0.03,
+    "pass_800": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "truth": 0.9,
+    "pair_spread": 0.06,
+    "pass_800": 5.0,
+    "pass_1600": 4.3
+   },
+   {
+    "truth": 0.92,
+    "pair_spread": 0.06,
+    "pass_800": 29.9,
+    "pass_1600": 31.3
+   },
+   {
+    "truth": 0.93,
+    "pair_spread": 0.06,
+    "pass_800": 47.4,
+    "pass_1600": 52.7
+   },
+   {
+    "truth": 0.94,
+    "pair_spread": 0.06,
+    "pass_800": 66.0,
+    "pass_1600": 72.7
+   },
+   {
+    "truth": 0.95,
+    "pair_spread": 0.06,
+    "pass_800": 80.8,
+    "pass_1600": 83.2
+   },
+   {
+    "truth": 0.97,
+    "pair_spread": 0.06,
+    "pass_800": 92.7,
+    "pass_1600": 93.8
+   }
+  ],
+  "margin": [
+   {
+    "truth": 0.0,
+    "pair_spread": 0.05,
+    "pass_800": 0.0,
+    "pass_1600": 0.0,
+    "pass_3200": 0.0
+   },
+   {
+    "truth": 0.1,
+    "pair_spread": 0.05,
+    "pass_800": 3.0,
+    "pass_1600": 2.1,
+    "pass_3200": 2.8
+   },
+   {
+    "truth": 0.13,
+    "pair_spread": 0.05,
+    "pass_800": 29.3,
+    "pass_1600": 40.6,
+    "pass_3200": 54.0
+   },
+   {
+    "truth": 0.15,
+    "pair_spread": 0.05,
+    "pass_800": 65.0,
+    "pass_1600": 83.4,
+    "pass_3200": 91.8
+   },
+   {
+    "truth": 0.2,
+    "pair_spread": 0.05,
+    "pass_800": 99.9,
+    "pass_1600": 100.0,
+    "pass_3200": 100.0
+   },
+   {
+    "truth": 0.3,
+    "pair_spread": 0.05,
+    "pass_800": 100.0,
+    "pass_1600": 100.0,
+    "pass_3200": 100.0
+   }
+  ],
+  "leak": [
+   {
+    "leak": 0.0,
+    "loose_800": 97.5,
+    "tight_800": 77.4,
+    "loose_1600": 97.9,
+    "tight_1600": 95.9,
+    "loose_3200": 97.4,
+    "tight_3200": 97.4
+   },
+   {
+    "leak": 0.02,
+    "loose_800": 83.8,
+    "tight_800": 32.4,
+    "loose_1600": 73.2,
+    "tight_1600": 49.8,
+    "loose_3200": 60.5,
+    "tight_3200": 56.5
+   },
+   {
+    "leak": 0.05,
+    "loose_800": 27.7,
+    "tight_800": 3.1,
+    "loose_1600": 7.8,
+    "tight_1600": 2.0,
+    "loose_3200": 1.0,
+    "tight_3200": 0.4
+   },
+   {
+    "leak": 0.1,
+    "loose_800": 0.1,
+    "tight_800": 0.0,
+    "loose_1600": 0.0,
+    "tight_1600": 0.0,
+    "loose_3200": 0.0,
+    "tight_3200": 0.0
+   }
+  ],
+  "return": [
+   {
+    "truth": "stable set, push gone",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 82.9,
+    "pass_spread0.4_noise2.0": 81.2
+   },
+   {
+    "truth": "stable set, push gone",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 100.0,
+    "pass_spread0.4_noise2.0": 97.4
+   },
+   {
+    "truth": "stable set, push gone",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 100.0,
+    "pass_spread0.4_noise2.0": 97.2
+   },
+   {
+    "truth": "stable set, a quarter left",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 83.0,
+    "pass_spread0.4_noise2.0": 24.6
+   },
+   {
+    "truth": "stable set, a quarter left",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 97.1,
+    "pass_spread0.4_noise2.0": 29.4
+   },
+   {
+    "truth": "stable set, a quarter left",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 97.4,
+    "pass_spread0.4_noise2.0": 30.4
+   },
+   {
+    "truth": "push half gone",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "push half gone",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.1
+   },
+   {
+    "truth": "push half gone",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 0.1,
+    "pass_spread0.4_noise2.0": 0.1
+   },
+   {
+    "truth": "push carried on",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "push carried on",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "push carried on",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both fade",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both fade",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both fade",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both half gone",
+    "gap_in_spreads": 0.5,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both half gone",
+    "gap_in_spreads": 1.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   },
+   {
+    "truth": "both half gone",
+    "gap_in_spreads": 2.0,
+    "pass_spread0.2_noise1.0": 0.0,
+    "pass_spread0.4_noise2.0": 0.0
+   }
+  ],
+  "push": [
+   {
+    "share_moved": 0.0,
+    "pass_spread0.05": 0.0,
+    "pass_spread0.15": 0.0
+   },
+   {
+    "share_moved": 0.1,
+    "pass_spread0.05": 0.0,
+    "pass_spread0.15": 0.7
+   },
+   {
+    "share_moved": 0.2,
+    "pass_spread0.05": 51.8,
+    "pass_spread0.15": 48.3
+   },
+   {
+    "share_moved": 0.25,
+    "pass_spread0.05": 99.6,
+    "pass_spread0.15": 91.8
+   },
+   {
+    "share_moved": 0.3,
+    "pass_spread0.05": 100.0,
+    "pass_spread0.15": 99.7
+   },
+   {
+    "share_moved": 0.4,
+    "pass_spread0.05": 100.0,
+    "pass_spread0.15": 100.0
+   }
+  ],
+  "removal": [
+   {
+    "margin": 0.1,
+    "drive": 0.0,
+    "pass_800": 2.3,
+    "pass_1600": 3.2,
+    "pass_3200": 2.9
+   },
+   {
+    "margin": 0.1,
+    "drive": 0.1,
+    "pass_800": 5.1,
+    "pass_1600": 7.5,
+    "pass_3200": 7.4
+   },
+   {
+    "margin": 0.1,
+    "drive": 0.2,
+    "pass_800": 10.3,
+    "pass_1600": 15.3,
+    "pass_3200": 19.4
+   },
+   {
+    "margin": 0.1,
+    "drive": 0.3,
+    "pass_800": 18.3,
+    "pass_1600": 27.8,
+    "pass_3200": 37.1
+   },
+   {
+    "margin": 0.2,
+    "drive": 0.0,
+    "pass_800": 2.5,
+    "pass_1600": 1.9,
+    "pass_3200": 3.1
+   },
+   {
+    "margin": 0.2,
+    "drive": 0.1,
+    "pass_800": 11.7,
+    "pass_1600": 15.7,
+    "pass_3200": 19.7
+   },
+   {
+    "margin": 0.2,
+    "drive": 0.2,
+    "pass_800": 30.6,
+    "pass_1600": 45.2,
+    "pass_3200": 57.9
+   },
+   {
+    "margin": 0.2,
+    "drive": 0.3,
+    "pass_800": 57.6,
+    "pass_1600": 76.7,
+    "pass_3200": 91.0
+   },
+   {
+    "margin": 0.45,
+    "drive": 0.0,
+    "pass_800": 2.1,
+    "pass_1600": 2.7,
+    "pass_3200": 3.1
+   },
+   {
+    "margin": 0.45,
+    "drive": 0.1,
+    "pass_800": 67.2,
+    "pass_1600": 78.5,
+    "pass_3200": 82.8
+   },
+   {
+    "margin": 0.45,
+    "drive": 0.2,
+    "pass_800": 98.9,
+    "pass_1600": 99.9,
+    "pass_3200": 100.0
+   },
+   {
+    "margin": 0.45,
+    "drive": 0.3,
+    "pass_800": 100.0,
+    "pass_1600": 100.0,
+    "pass_3200": 100.0
+   }
+  ],
+  "ceiling": [
+   {
+    "short_margin": 0.1,
+    "kept": 1.0,
+    "pass_800": 53.7,
+    "pass_1600": 72.0
+   },
+   {
+    "short_margin": 0.1,
+    "kept": 0.75,
+    "pass_800": 18.6,
+    "pass_1600": 23.1
+   },
+   {
+    "short_margin": 0.1,
+    "kept": 0.5,
+    "pass_800": 2.0,
+    "pass_1600": 3.0
+   },
+   {
+    "short_margin": 0.1,
+    "kept": 0.0,
+    "pass_800": 0.0,
+    "pass_1600": 0.0
+   },
+   {
+    "short_margin": 0.15,
+    "kept": 1.0,
+    "pass_800": 88.8,
+    "pass_1600": 97.2
+   },
+   {
+    "short_margin": 0.15,
+    "kept": 0.75,
+    "pass_800": 34.5,
+    "pass_1600": 48.4
+   },
+   {
+    "short_margin": 0.15,
+    "kept": 0.5,
+    "pass_800": 2.1,
+    "pass_1600": 1.8
+   },
+   {
+    "short_margin": 0.15,
+    "kept": 0.0,
+    "pass_800": 0.0,
+    "pass_1600": 0.0
+   },
+   {
+    "short_margin": 0.2,
+    "kept": 1.0,
+    "pass_800": 98.9,
+    "pass_1600": 100.0
+   },
+   {
+    "short_margin": 0.2,
+    "kept": 0.75,
+    "pass_800": 56.2,
+    "pass_1600": 72.0
+   },
+   {
+    "short_margin": 0.2,
+    "kept": 0.5,
+    "pass_800": 2.5,
+    "pass_1600": 2.7
+   },
+   {
+    "short_margin": 0.2,
+    "kept": 0.0,
+    "pass_800": 0.0,
+    "pass_1600": 0.0
+   },
+   {
+    "short_margin": 0.3,
+    "kept": 1.0,
+    "pass_800": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "short_margin": 0.3,
+    "kept": 0.75,
+    "pass_800": 91.6,
+    "pass_1600": 97.8
+   },
+   {
+    "short_margin": 0.3,
+    "kept": 0.5,
+    "pass_800": 2.6,
+    "pass_1600": 3.2
+   },
+   {
+    "short_margin": 0.3,
+    "kept": 0.0,
+    "pass_800": 0.0,
+    "pass_1600": 0.0
+   },
+   {
+    "short_margin": 0.45,
+    "kept": 1.0,
+    "pass_800": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "short_margin": 0.45,
+    "kept": 0.75,
+    "pass_800": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "short_margin": 0.45,
+    "kept": 0.5,
+    "pass_800": 3.1,
+    "pass_1600": 2.5
+   },
+   {
+    "short_margin": 0.45,
+    "kept": 0.0,
+    "pass_800": 0.0,
+    "pass_1600": 0.0
+   }
+  ],
+  "choice": [
+   {
+    "preference": "mild",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 100.0,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 100.0,
+    "pass_800": 2.2,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 2.8
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 100.0,
+    "pass_800": 53.2,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 79.7
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 100.0,
+    "pass_800": 97.8,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "preference": "mild",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 100.0,
+    "pass_800": 100.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 100.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 70.8,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 70.3,
+    "pass_800": 1.7,
+    "enough_pairs_1600": 99.9,
+    "pass_1600": 2.9
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 70.1,
+    "pass_800": 28.6,
+    "enough_pairs_1600": 100.0,
+    "pass_1600": 65.0
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 70.5,
+    "pass_800": 64.8,
+    "enough_pairs_1600": 99.7,
+    "pass_1600": 99.2
+   },
+   {
+    "preference": "strong",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 69.3,
+    "pass_800": 69.3,
+    "enough_pairs_1600": 99.9,
+    "pass_1600": 99.9
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.5,
+    "enough_pairs_800": 0.7,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 22.4,
+    "pass_1600": 0.0
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.6,
+    "enough_pairs_800": 0.5,
+    "pass_800": 0.0,
+    "enough_pairs_1600": 24.6,
+    "pass_1600": 0.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.65,
+    "enough_pairs_800": 0.8,
+    "pass_800": 0.2,
+    "enough_pairs_1600": 25.6,
+    "pass_1600": 12.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.7,
+    "enough_pairs_800": 0.7,
+    "pass_800": 0.6,
+    "enough_pairs_1600": 24.1,
+    "pass_1600": 23.3
+   },
+   {
+    "preference": "extreme",
+    "hit_rate": 0.8,
+    "enough_pairs_800": 0.5,
+    "pass_800": 0.5,
+    "enough_pairs_1600": 24.2,
+    "pass_1600": 24.2
+   }
+  ]
+ }
+}

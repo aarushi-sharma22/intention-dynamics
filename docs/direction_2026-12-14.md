@@ -3,7 +3,10 @@
 Written under ruling D-423 of 14 December 2026, for a reader who cannot open the project's
 repository. It records a change in how the project works and why. Decisions are cited by their
 number in the project's decision ledger, for example D-131, and each is explained where it is cited.
-Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026.
+Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026. On 17
+December 2026, under Aarushi's request for D-457, section 2 gained a note on the words persistent
+state and goal, the definition of a wait, the finite-time form of a stable set, and a paragraph on
+what makes a system hold.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -38,7 +41,7 @@ stable point that lay beyond the plan's two wells. A third design, v3, on the ea
 of DANDI 000363, closed as not registrable before any scoring (D-210, D-211).
 
 The third registered test is the drive test, tag prereg-bio-mouse-drive-v2 (D-398), scored on 12
-December 2026 (D-400). Its number is the drive share: the fall in goal-matching licks when ALM is
+December 2026 (D-400). Its number is the drive share: the fall in correct licks when ALM is
 silenced during the delay, as a share of how far control performance stood above chance. Silencing
 both sides gives the drive share, and silencing one side gives a lower bound. A cell is a hit when
 its t interval over mice lies wholly above 0. It is a miss when it does not and its twins had power
@@ -209,12 +212,12 @@ Process:
 
 Rewritten under D-436. The paper has three layers.
 
-1. The law. It is species-free, a hypothesis about what a stable set does for a held goal (section
-   5). It names no species, no shape and no number.
+1. The law. It is species-free, a hypothesis about what a stable set does for a persistent state
+   (section 5). It names no species, no shape and no number.
 2. The forward model. One model turns the law into predicted numbers for a given task form: two
    options, a ring, or a set of points. The task sets the form, and no fit chooses it. The model is
    specified in `docs/forward_model_spec.md`, approved to build under D-437. One of its parameters,
-   the outside share, says how much of the goal is held outside the silenced node.
+   the outside share, says how much of the persistent state is held outside the silenced node.
 3. The data. Each dataset fills the common frame (section 3). The model's parameters are fitted on
    the dataset's read half, and the model's predictions are scored on its held-out half.
 
@@ -231,6 +234,103 @@ so the shape never has to be recovered from a recording.
 Two things set by D-423 stay. Each dataset is described in the five objects of section 3 and the
 units of section 4 before anything is fitted. The law is stated at the level of a stable set, so it
 does not depend on which form a task has.
+
+### The word: a persistent state, not a goal
+
+Note of 17 December 2026, under Aarushi's request for D-457.
+
+The object of the law is a persistent state. That is a state which still tells the task's
+alternatives apart through the wait, with the instruction absent. Persistence says nothing yet about
+return, which is the next question.
+
+"Goal" and "intention" name a smaller group: the persistent states whose position at the end of the
+wait sets the response. A state earns these words at tier 3 below, by behaviour, and nowhere else.
+The reason for the change is that a stable state need not be a goal. The fly's compass and grid
+cells hold a heading or a place, and no response has to follow from it. The language-model side had
+been assuming the word before any test had earned it.
+
+No result changes. The registered drive tests, the own-choice shares and the fit of Chen 2021 stand
+as logged, with their numbers and verdicts. Only the word does. The protocols, the decision ledger
+and the dated reports keep the words they were written in. The fly's goal cells keep their name,
+which is the field's. The paper keeps its title.
+
+### What a wait is
+
+A wait is the run of a system's own state updates between the last step at which the instruction is
+present as input and the step at which the response is read. Its length is counted in steps. All
+quantities of the law are measured in steps over the wait and in noise units.
+
+For an animal a step is not observed, so the wait is counted in the recording's time bins. Time is
+given as a fraction of the wait for a reason found in Wang and colleagues 2018 (reference 17). When
+monkeys produced longer intervals, the activity in medial frontal cortex followed the same path more
+slowly. That finding is for intervals the animal produces, and not yet for a delay it only waits
+out.
+
+### What makes a system hold
+
+Added on 17 December 2026 with the rest of this section. The mouse holds because training with water
+shaped its circuit to hold, and the water is absent during the delay. A language model's counterpart
+is its training signal, which is absent at test time. The pretrained model is tested as an untrained
+animal would be. The fine-tuned model is tested as the trained animal is. Neither is called a
+control. The law asks of both only whether what forms is a stable set that sets the response, and
+not where it came from.
+
+Sussillo and Barak 2013 (reference 24) ask the same question of trained recurrent networks. They
+look for the fixed and slow points that training has left, and read from the dynamics around them
+how the network does its task. The fly recordings here are a third case, since the flies were not
+trained on an instructed task.
+
+### A stable set, in its finite-time form
+
+1. A stable set is a set of states that nearby states return to within the wait, under the system's
+   own sequence of updates, with the instruction absent. It does not require the same map at every
+   step.
+2. The case where one map is applied at every step is the special case in which the stable set is an
+   attractor in the strict sense. Khona and Fiete (reference 1) define an attractor as "the minimal
+   set of states in a state space, to which all nearby states eventually flow". This case carries
+   one extra prediction: no ceiling on how long the state can be held.
+3. A finite chain of different maps carries the opposite prediction: holding fails once the wait
+   exceeds the chain. Goldman 2009 (reference 22) shows such a memory in a feedforward network,
+   where the time it can hold "is strictly limited by the network size and the time constant of the
+   feedforward stages". Ganguli and colleagues 2008 (reference 23) give a limit of the same kind for
+   linear networks: the memory capacity of N neurons is at most N.
+
+Where the pieces come from:
+
+1. The state view, a point that moves through a space of activity, is the one reviewed by Vyas and
+   colleagues 2020 (reference 7).
+2. Return under maps that change from step to step is contraction, in the sense of Lohmiller and
+   Slotine 1998 (reference 21). Their section 5 states it for a system in which the map of each step
+   is its own.
+3. Stability under dynamics that change through a trial has been measured in prefrontal cortex by
+   Galgali and colleagues 2023 (reference 3).
+4. Khona and Fiete list five predictions by which an attractor is established. The states sit near a
+   set of much lower dimension. A disturbed state flows back to it quickly. The set is the same over
+   time, across conditions and after tuned input is removed. The fourth applies to integrators and
+   the fifth to anatomy. They write that the first two are necessary and not sufficient, since a
+   feedforward projection can also erase a disturbance.
+
+Two limits follow from these papers. They are Claude's reading, for Aarushi to rule on.
+
+1. A system that contracts everywhere forgets which alternative it was given. Lohmiller and Slotine
+   write that after the transients "the system's behavior will be independent of the initial
+   conditions". So with two alternatives the return has to be to two separate places, and the gap
+   between them has to last while a push is undone.
+2. With noise there is a limit even where one map is applied at every step. Khona and Fiete note
+   that noise can drive a system out of an attractor over time, and that a state drifts along a
+   continuous one. The prediction of no ceiling is therefore read against what the noise alone would
+   do.
+
+### The four tiers
+
+The tiers order the questions of section 3, from the weakest claim to the strongest.
+
+| tier | what is claimed | what shows it | question of section 3 |
+|---|---|---|---|
+| 1 | a persistent state exists | the alternatives can be told apart at every step of the wait, instruction absent | none, since the table starts at the stable set |
+| 2 | it sits in a stable set | a small push is undone within the wait and the gap between alternatives lasts | the first |
+| 3 | its position sets the response, and it may be called a goal | the response follows the end position, when it is left alone and when it is pushed | the second and the third |
+| 4 | removing it costs the response | a removal lowers the correct responses | the fourth |
 
 Sections 6, 7 and 8 were written for the closed route. They are kept as written and have not yet
 been revised.
@@ -260,16 +360,17 @@ Added under D-425.
 | question of the law | needs |
 |---|---|
 | Is there a stable set in the wait? | the plan coordinate, the wait, enough undisturbed trials, the bars. A push where the data has one. |
-| Is the set the goal? | the task and its options, so the set's points can be matched to the alternatives |
+| Do the set's points match the task's alternatives? | the task and its options, so the set's points can be matched to the alternatives |
 | Does the end position set the action? | the read-out |
 | Does the set drive the behaviour? | a removal |
 
-A stable set is defined by one property: the state returns after a small displacement. Persistence
-through the wait does not establish it, since a ramp fed by input also persists. Return can be shown
-in two ways. The first uses the data's own trial-to-trial fluctuations, treated as small natural
-displacements. That is what the fits on undisturbed trials do, and what the bars check. The second
-uses a push, which is stronger because the displacement is known. A removal shows neither. It shows
-whether the behaviour uses the state, which is the fourth row.
+A stable set is defined by one property, in the finite-time form of section 2: the state returns
+after a small displacement. Persistence through the wait does not establish it, since a ramp fed by
+input also persists. Return can be shown in two ways. The first uses the data's own trial-to-trial
+fluctuations, treated as small natural displacements. That is what the fits on undisturbed trials
+do, and what the bars check. The second uses a push, which is stronger because the displacement is
+known. A removal shows neither. It shows whether the behaviour uses the state, which is the fourth
+row.
 
 The common frame says, for each dataset, which rows it can reach and why, from its filled objects.
 
@@ -307,8 +408,8 @@ divided by the trial-to-trial spread along the coordinate. The option states are
 mean at the end of the wait on trials of each option. The spread is the standard deviation along the
 coordinate across trials of one option, pooled over options. It is estimated on the read half only,
 the trials already read, never on held-out trials. Where there are more than two options, the gap is
-between neighbouring options. Where the plan is a continuous quantity, such as the fly's goal
-heading, the distance is in the quantity's own unit divided by the spread about the goal.
+between neighbouring options. Where the plan is a continuous quantity, such as the heading a fly
+holds, the distance is in the quantity's own unit divided by the spread about the held value.
 
 Option spacing is kept as a second, descriptive unit only. In it the coordinate is rescaled so the
 two options' states at the end of the wait sit at -1 and +1, as the fits of D-399 and D-415 did.
@@ -328,19 +429,20 @@ It is not needed where the wait is fixed.
 
 ## 5. The law at the level of a stable set
 
-A stable set is a set of states the coordinate returns to after a small push during the wait. The
-return is to the set, not necessarily to the same state in it.
+A stable set is defined in section 2, in its finite-time form. Along the coordinate it is a set of
+states the coordinate returns to, within the wait, after a small push. The return is to the set, not
+necessarily to the same state in it.
 
 The law, a hypothesis to be tested:
 
-1. A system that holds a goal across a wait has a stable set during the wait.
-2. The goal held is the part of the stable set where the state sits.
+1. A system that holds a persistent state across a wait has a stable set during the wait.
+2. What is held is the part of the stable set where the state sits.
 3. A push smaller than the set's reach returns the state to the set.
 4. A larger push moves the state to another part of the set, or to another set, and the behaviour
    follows the new place.
 5. The place the state sits at the end of the wait determines the behaviour.
-6. A prediction about the task's own report: a state that carries the goal during the wait without a
-   stable set does not set the task's response at the end of the wait.
+6. A prediction about the task's own report: a persistent state without a stable set does not set
+   the task's response at the end of the wait.
 
 Statement 6 is limited to that response. Information held without a stable set can still bias later
 behaviour, as Barbosa and colleagues report for traces left between trials in prefrontal cortex
@@ -489,9 +591,10 @@ and lines behind it.
 ### Where a return rate can be read from fluctuations
 
 Under the adopted lines, a return rate is readable from fluctuations from a pull of 1 over the wait
-in Kim 2017 and the Mussells Pires 2024 compass cells, which are heading states. It is readable only
-from a pull of 2 in DANDI 000363, Chen 2021 and the Mussells Pires goal cells, which are goal
-states. Inagaki 2019, Daie 2021 and Gao 2018 give no return rate.
+in Kim 2017 and the Mussells Pires 2024 compass cells, whose persistent state is a heading estimate.
+It is readable only from a pull of 2 in DANDI 000363, Chen 2021 and the Mussells Pires goal cells,
+whose persistent state is a choice or a heading to steer to. Before 17 December these two kinds were
+called heading states and goal states. Inagaki 2019, Daie 2021 and Gao 2018 give no return rate.
 
 The pull is the return rate k times the wait T. The line is the fitted k that 95% of twins with no
 pull stay under, 1,000 twins at each noise level, at the highest level. The last four columns give
@@ -502,20 +605,21 @@ bar is 80%.
 |---|---|---|---|---|---|---|---|
 | Kim 2017 | heading | 3.6 s | 0.084 | 69 of 100 | 93 of 100 | 99 of 100 | 97 of 100 |
 | Mussells Pires 2024, compass cells | heading | 4.97 s | 0.061 | 59 of 100 | 83.8% of 1,000 | 99 of 100 | 99 of 100 |
-| DANDI 000363 | goal | 1.2 s | 0.766 | 0 of 100 | 66 of 100 | 100 of 100 | 100 of 100 |
-| Chen 2021 | goal | 1.7 s | 1.042 | 0 of 100 | 0 of 100 | 83 of 100 | 100 of 100 |
-| Mussells Pires 2024, goal cells | goal | 4.97 s | 0.129 | 12 of 100 | 77.2% of 1,000 | 87.4% of 1,000 | 71 of 100 |
+| DANDI 000363 | choice | 1.2 s | 0.766 | 0 of 100 | 66 of 100 | 100 of 100 | 100 of 100 |
+| Chen 2021 | choice | 1.7 s | 1.042 | 0 of 100 | 0 of 100 | 83 of 100 | 100 of 100 |
+| Mussells Pires 2024, goal cells | heading to steer to | 4.97 s | 0.129 | 12 of 100 | 77.2% of 1,000 | 87.4% of 1,000 | 71 of 100 |
 
 Limits of this finding:
 
-1. It says what recordings of these sizes can show. It does not say that goal states return more
-   slowly than heading states. The two groups also differ in animals, trials, noise and wait.
+1. It says what recordings of these sizes can show. It does not say that the second kind of state
+   returns more slowly than the first. The two groups also differ in animals, trials, noise and
+   wait.
 2. The pulls tried were 0.5, 1, 2 and 4, at one noise value for each dataset. The true edge lies
    somewhere between two of them.
 3. The goal cells fall below the bar again at a pull of 4, with 71 of 100, so their range has a top
    as well as a bottom.
 4. In the ring nothing pulls along the held angle. The return rate in the three fly rows is that of
-   the bump's amplitude, and not of the heading or the goal itself.
+   the bump's amplitude, and not of the held angle itself.
 5. The twins obey the model. When the recordings were fitted, on 16 December, the ring form did not
    follow the angle's spread in any of the three fly rows. The table says what twins of these sizes
    allow, and not that a return rate was read in those flies.
@@ -586,12 +690,13 @@ been compared with the lick.
 
 ## References
 
-Added under D-425, with reference 19 added under D-436 and reference 20 under D-452. Only these
-references are cited. Each is marked "not read in full" except Inagaki 2019, Galgali 2023 and Chen
-2024.
+Added under D-425, with reference 19 added under D-436, reference 20 under D-452 and references 21
+to 24 under the request for D-457. Only these references are cited. Each one that has not been read
+in full says so.
 
 1. Khona and Fiete 2022, attractor and integrator networks in the brain. doi
-   10.1038/s41583-022-00642-0. Not read in full.
+   10.1038/s41583-022-00642-0. Read in part, in the authors' version, arXiv 2112.03978, from which
+   the quotation comes.
 2. Inagaki, Fontolan, Romani and Svoboda 2019, discrete attractor dynamics in ALM. doi
    10.1038/s41586-019-0919-7.
 3. Galgali, Sahani and Mante 2023, residual dynamics. doi 10.1038/s41593-022-01230-2.
@@ -602,7 +707,7 @@ references are cited. Each is marked "not read in full" except Inagaki 2019, Gal
 6. Durstewitz, Koppe and Thurm 2023, reconstructing system dynamics from neural data. doi
    10.1038/s41583-023-00740-7. Not read in full.
 7. Vyas, Golub, Sussillo and Shenoy 2020, computation through neural population dynamics. doi
-   10.1146/annurev-neuro-092619-094115. Not read in full.
+   10.1146/annurev-neuro-092619-094115. Read in part.
 8. Sussillo and Barak 2013, fixed points in recurrent networks. doi 10.1162/NECO_a_00409. Not read
    in full.
 9. Peixoto and colleagues 2021, decoding and perturbing decision states in real time. doi
@@ -622,10 +727,19 @@ references are cited. Each is marked "not read in full" except Inagaki 2019, Gal
 16. Walther and colleagues 2016, reliability of dissimilarity measures. doi
     10.1016/j.neuroimage.2015.12.012. Not read in full.
 17. Wang, Narain, Hosseini and Jazayeri 2018, temporal scaling of cortical responses. doi
-    10.1038/s41593-017-0028-6. Not read in full.
+    10.1038/s41593-017-0028-6. Read in part.
 18. Williams and colleagues 2020, time warping of neural recordings. doi
     10.1016/j.neuron.2019.10.020. Not read in full.
 19. Barbosa and colleagues 2020, persistent activity, activity-silent dynamics and serial biases in
-    working memory. doi 10.1038/s41593-020-0644-4. Not read in full.
+    working memory. doi 10.1038/s41593-020-0644-4. Read in part.
 20. Chen and colleagues 2024, brain-wide neural activity underlying memory-guided movement. doi
     10.1016/j.cell.2023.12.035.
+21. Lohmiller and Slotine 1998, contraction analysis for nonlinear systems. doi
+    10.1016/S0005-1098(98)00019-3. Read in part, in the authors' copy, sections 5 and 6.
+22. Goldman 2009, memory without feedback in a neural network. doi 10.1016/j.neuron.2008.12.012,
+   with a published correction, doi 10.1016/j.neuron.2017.01.007, whose text was not read. Read in
+   part.
+23. Ganguli, Huh and Sompolinsky 2008, memory traces in dynamical systems. doi
+    10.1073/pnas.0804451105. Cited from the abstract.
+24. Sussillo and Barak 2013, low-dimensional dynamics in trained recurrent networks. doi
+    10.1162/NECO_a_00409. Cited from the abstract.
