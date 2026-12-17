@@ -14,6 +14,9 @@ and the end of line 2. The push site is then fixed in a dated change to the spec
 There are three readings: what happens when a place can no longer be read, when the cue is read, and
 which places and attention heads carry the rhyme to the last word.
 
+D-447 of the same day accepts the "never read" run of section 1 and the runs of section 2 as
+pre-registered at 5901f1e. Nothing below has changed since then.
+
 ## 1. The removals
 
 A removal takes one token out of what the tokens of line 2 can attend to, in every layer and every
