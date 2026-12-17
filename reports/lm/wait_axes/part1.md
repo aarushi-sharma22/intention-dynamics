@@ -1,4 +1,4 @@
-# Wait axes, Part 1: depth at the cue word, gemma-2-2b-it (D-458 to D-460)
+# Wait axes, Part 1: depth at the cue word, gemma-2-2b-it (D-458 to D-461)
 
 Status: 17 December 2026. Exploratory, and nothing here enters a parameter table. The rules are in
 Part 1 of `docs/lm/2026-12-17_wait_axes_spec.md`, written before any pass. The part stopped at its
@@ -157,5 +157,8 @@ The numbers are in `part1_check.json`, `part1_motor.json` and `part1_band.json` 
 
 Under D-460 the gate 2 result stays on record as a test of whether the answer outshines the cue at
 the cue word. It says nothing about the wait, and Part 1 is not closed. Its second version reads the
-last token of the prompt, with the cue and the answer each on its own direction. It is written in
-Part 1 of the specification and has not been run.
+last token of the prompt, with the cue and the answer each on its own direction. D-461 records
+the check above as exploratory, and as showing that the answer is present at the cue word and not
+that it is used there. It also sets gate 2 of the second version: at least four layers in a row at
+the slot, ending before layer 24, with the copy task taken off. The second version is approved, runs
+on mains power only, and has not been run.
