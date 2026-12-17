@@ -33,8 +33,8 @@ way, in a model that stays held out here.
 | never read | the cue, and the newline cannot read it either | the rate with no plan |
 | control | the token before the cue | whether a removal by itself breaks the line |
 
-1. In every condition but "never read", the newline itself still reads the cue. It may therefore take
-   up the goal and hold it. Only in "never read" does nothing after the cue see the cue.
+1. In every condition but "never read", the newline itself still reads the cue. It may therefore
+   take up the goal and hold it. Only in "never read" does nothing after the cue see the cue.
 2. All 800 read-half lines are used in every condition, with greedy decoding. Nothing is fitted.
 3. The rate is the share of lines whose second line rhymes with line 1. Its interval is over the 80
    cue words, drawn again within their families 10,000 times.

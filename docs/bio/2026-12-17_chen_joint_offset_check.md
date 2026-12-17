@@ -139,6 +139,27 @@ covariance are fitted again with the stable points moved, and the own-choice sha
 rate follow from that form. A valley with extent has a width, which this check does not fit. It
 would be recorded as the form to write next.
 
+## The simulated stage, run on 17 December
+
+All three conditions hold, so the check can go on to the read half. The run took 7.1 minutes and its
+numbers are in `reports/bio/forward/chen_joint.json`.
+
+| planted offset | k, s and O all back, of 100 | fitted k, middle 95% | fitted O, middle 95% |
+|---|---|---|---|
+| 0 | 100 | 3.38 to 4.49 | 0.00 to 0.03 |
+| 0.1 | 99 | 3.38 to 4.59 | 0.10 to 0.13 |
+| 0.2 | 97 | 3.20 to 6.50 | 0.19 to 0.23 |
+
+1. The line for an offset is 0.022. Above it, 5 in 100 datasets with no offset would show one.
+2. The line for k is 0.042 per s, the highest of the six. It was 1.042 without the covariance. With
+   no pull the covariance keeps growing with the spread, so a pull that is not there is seldom found.
+3. The fit returns k a little high, with a middle of about 4.0 for a planted 3.38, and O about 0.01
+   high.
+
+The data stage has been tried on simulated sessions only, one set with the offset in the recording
+and one with it in the state. It put the weight on the early position at -0.89 (-1.04 to -0.74) in
+the first and -0.03 (-0.10 to 0.05) in the second.
+
 ## What is Aarushi's to settle
 
 1. The reading of the sign in the table above. D-447's words give the read-out term to a weight of

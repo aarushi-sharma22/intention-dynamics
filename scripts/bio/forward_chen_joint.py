@@ -1,9 +1,11 @@
 """The third declared check on Chen 2021 (docs/bio/2026-12-17_chen_joint_offset_check.md, D-446,
-D-447). Both stages here use simulated data only.
+D-447). `lick`, `time` and `twins` use simulated data only. `data` opens the read half, and waits
+for Aarushi's word on how the sign of the lick test is recorded.
 
     uv run python scripts/bio/forward_chen_joint.py lick   # the lick test on each form
     uv run python scripts/bio/forward_chen_joint.py time   # seconds a simulated dataset
     uv run python scripts/bio/forward_chen_joint.py twins  # recovery and the two lines
+    uv run python scripts/bio/forward_chen_joint.py data   # the fit and the lick test
 """
 
 from __future__ import annotations
@@ -14,7 +16,10 @@ import time
 from multiprocessing import Pool
 from typing import Any
 
+import dynamics_fit as d399
 import forward_bars as mouse
+import forward_chen_offset as before
+import forward_chen_outputs as chen
 import numpy as np
 
 from intention.bio import forward_fit as ff
@@ -161,6 +166,71 @@ def stage(pool: Any) -> dict[str, Any]:
     return out
 
 
+def read_session(sid: str) -> tuple[ff.Session, dict[str, Any]] | None:
+    """A read-half session's part of the fit, and its trials for the lick test."""
+    got = mouse.positions(NAME, sid)
+    if got is None:
+        return None
+    part = ff.session_part(got["animal"], got["z"], got["side"], got["correct"], got["train"],
+                           "offset")  # fmt: skip
+    return None if part is None else (part, got)
+
+
+def lick_of_the_mice(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The two weights on the read half, with intervals over mice."""
+    n = [g["side"].size for g in rows]
+    y = np.concatenate([g["side"][:, None] * g["z"] for g in rows])
+    ok, train = (np.concatenate([g[key] for g in rows]) for key in ("correct", "train"))
+    cell = np.concatenate([2 * i + (g["side"] < 0) for i, g in enumerate(rows)]).astype(np.int64)
+    animals = sorted({g["animal"] for g in rows})
+    who = np.repeat([animals.index(g["animal"]) for g in rows], n)
+    end, early = fj.lick_weights(y, ok, train, cell)
+    pick = np.random.default_rng(447).multinomial(
+        len(animals), np.full(len(animals), 1 / len(animals)), mouse.RESAMPLES
+    )
+    drawn = np.array([fj.lick_weights(y, ok, train, cell, p[who].astype(float)) for p in pick])
+    return {"end": end, "early": early, "trials": len(y), "mice": len(animals),
+            "end_ci": np.percentile(drawn[:, 0], [2.5, 97.5]).tolist(),
+            "early_ci": np.percentile(drawn[:, 1], [2.5, 97.5]).tolist()}  # fmt: skip
+
+
+def data(pool: Any, held: dict[str, Any]) -> dict[str, Any]:
+    """The joint fit on the read half, its recovery, the two misses and the lick test."""
+    d, _ = layout()
+    got = [g for g in pool.map(read_session, d399.sessions(NAME), chunksize=1) if g is not None]
+    parts = [g[0] for g in got]
+    k, s, offset, first = fj.fit_parts(table(), parts, d["bin_s"])
+    total, fixed, weight, w = fj.measured(parts)
+    n = weight.size
+    pick = np.random.default_rng(0).multinomial(n, np.full(n, 1 / n), mouse.RESAMPLES)
+    span = d["bins"] * d["bin_s"]
+    boot = []
+    for p in pick:
+        curve = (p @ total) / (p @ weight)
+        one = table().fit(curve, float((p @ fixed) / (p @ weight)), w)
+        boot.append([one[0] / span, one[1] / np.sqrt(span), one[2], curve[0]])
+    draws = np.array(boot)
+    met = draws[np.isfinite(draws[:, 0])]
+    out: dict[str, Any] = {
+        "k": k, "s": s, "offset": offset, "first_bin": first, "resamples_met": len(met),
+        **{f"{name}_ci": np.percentile(met[:, j], [2.5, 97.5]).tolist()
+           for j, name in enumerate(("k", "s", "offset"))},
+        "recovery": recovered(many(pool, "data", (k, s, offset), 100), k, s, offset),
+    }  # fmt: skip
+    out["read"] = bool(k > held["k_line_highest"] and out["recovery"]["all_three"] >= BAR)
+    out["offset_present"] = bool(
+        out["read"] and offset > held["offset_line"]["line"] and out["offset_ci"][0] > 0
+    )
+    best = chen.whole(np.array([k, s, max(first - offset, 0.002)]))
+    state = np.column_stack([met[:, :2], np.maximum(met[:, 3] - met[:, 2], 0.002)])
+    every = pool.map(chen.whole, state, chunksize=10)
+    for key in ("correct", "own_choice"):
+        out[key] = {"value": best[key], "ci": chen.spread_of([e[key] for e in every])}
+    out["closes"] = before.closed(out["own_choice"]["ci"], out["correct"]["ci"])
+    out["lick"] = lick_of_the_mice([g[1] for g in got])
+    return out
+
+
 def timing() -> None:
     t = time.time()
     table()
@@ -177,8 +247,13 @@ def main(what: str) -> None:
         timing()
         return
     out = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    if what == "data" and not out.get("twins", {}).get("holds"):
+        raise SystemExit("the simulated stage has to hold first")
     with Pool(WORKERS) as pool:
-        out[what] = {"lick": lick, "twins": stage}[what](pool)
+        if what == "data":
+            out[what] = data(pool, out["twins"])
+        else:
+            out[what] = {"lick": lick, "twins": stage}[what](pool)
     OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
