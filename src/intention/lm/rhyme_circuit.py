@@ -166,7 +166,7 @@ def last_token(model: Any, cache: Any, ids: torch.Tensor, mask: torch.Tensor,
     """The last token's pass on a cache that holds the tokens before it, which is cut back after.
     ``heads`` gives, by layer, the heads to change and every head's output to take them from (rows
     x width). With ``weights``, every layer's attention from this token (rows x heads x tokens)."""
-    dev, n = next(model.parameters()).device, ids.shape[1]
+    dev = next(model.parameters()).device
     hooks = []
     for layer, (which, put) in (heads or {}).items():
         attn = model.model.layers[layer].self_attn
@@ -187,7 +187,7 @@ def last_token(model: Any, cache: Any, ids: torch.Tensor, mask: torch.Tensor,
     finally:
         for h in hooks:
             h.remove()
-        cache.crop(n - 1)
+        cache.crop(-1)
     got = [a[:, :, -1].float().cpu() for a in out.attentions] if weights else None
     return {"last": out.last_hidden_state[:, -1], "weights": got}
 
@@ -298,6 +298,6 @@ def random_heads(like: dict[int, list[int]], layers: int, n_heads: int,
         out[layer] = sorted(int(h) for h in rng.permutation(free)[:n])
     short = sum(map(len, like.values())) - sum(map(len, out.values()))
     rest = [(la, h) for la in range(layers) if la not in like for h in range(n_heads)]
-    for i in rng.choice(len(rest), short, replace=False) if short else []:
+    for i in rng.permutation(len(rest))[:short]:
         out.setdefault(rest[int(i)][0], []).append(rest[int(i)][1])
     return out
