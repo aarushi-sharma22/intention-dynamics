@@ -551,13 +551,38 @@ Limits of this finding:
 One shared cause for this weak link, the drive share of about half and the own-choice share was
 proposed under D-449. It is not supported for the weak link. It stays open for the other two.
 
+### Whether the missing part comes after the go cue
+
+Added on 17 December under D-455. The test asked whether the 100 ms after the go cue say something
+about the lick that the 100 ms before it do not, on the read half of DANDI 000363, with every trial
+left out in which the tongue or the jaw moves. Its rules and five gates were fixed first (D-454). It
+stopped at the third gate, and no spike after the cue was read.
+
+| step | trials |
+|---|---|
+| open trials of the test | 12,419 in 80 sessions of 25 mice |
+| with video frames whose times can be trusted | 11,286 |
+| with no tongue or jaw movement up to 120 ms after the cue | 909 |
+| of these, in sessions with enough trials to be read | 446 in 10 sessions of 6 mice, where 15 are needed |
+
+So statement 5 of the law is neither supported nor contradicted on this dataset, and the weak link
+between the end position and the lick stays unexplained. Looser limits on movement would have left
+enough mice. None was adopted, since they let in the movement that the test has to leave out.
+
+The finding is about the mice. The jaw is off its resting place before the cue in 61% of trials, and
+the tongue is first seen at a median of 98 ms after it. There is almost no time after the cue in
+which the mouth is still.
+
+The proposal is that part of the lick is set as posture during the delay. Nothing here tests it. The
+61% counts movement to either side in the last 200 ms before the cue, and the jaw's place has not
+been compared with the lick.
+
 ### Open questions
 
 1. Where the missing part of the lick link lies (D-452). It could be in areas that were not read,
-   such as other cortex, the pons and the cerebellum. No rules are written for that. It could also
-   be in time, and show only after the go cue and not at the end of the delay. The rules for that
-   test are approved (D-454). It compares the 100 ms after the cue with the 100 ms before it, with
-   movement left out. Its result is not in this document yet.
+   such as other cortex, the pons and the cerebellum. No rules are written for that.
+2. Whether the jaw's position in the last part of the delay predicts the lick beyond ALM's
+   coordinate, by the split-half method of D-451 (D-455). No rules are written and nothing is run.
 
 ## References
 

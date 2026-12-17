@@ -454,6 +454,14 @@ With little noise the time left hardly matters in the two-well form either, sinc
 settled in one well long before the cue. The change with time and the change with size therefore
 have to be read together.
 
+Settled by D-455:
+
+1. Whether the window after the go cue ties the state to the lick more strongly was asked on DANDI
+   000363 and not answered. Too few trials have a still mouth after the cue, so the test closed
+   before any spike there was read. Section 10 of the direction document holds the counts.
+2. Statement 5 of the law is neither supported nor contradicted by this, and no value in this spec
+   changes.
+
 Readings of q that are Claude's and open to change:
 
 1. What is left is q times the state's value before the light. The goal outside the node could also
