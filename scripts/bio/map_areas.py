@@ -3,6 +3,7 @@
 
     uv run python scripts/bio/map_areas.py known    # gates 1 and 2, ALM alone, files on disk
     uv run python scripts/bio/map_areas.py counts   # units in each area, streamed, no spike read
+    uv run python scripts/bio/map_areas.py planted  # gate 3, simulated units at the real counts
 
 The stages that read spikes outside ALM follow once gate 3 is passed.
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from dataclasses import dataclass
 from functools import partial
 from multiprocessing import Pool as Workers
 from pathlib import Path
@@ -34,6 +36,35 @@ from intention.bio.toy.routes import projection
 
 DATASET, WORKERS = "map2024", 2
 OUT = Path(__file__).resolve().parents[2] / "reports" / "bio" / "areas"
+#: Gate 3's simulated state: Chen 2021's k and s of record, and the starting variance that the
+#: rules' simulation used, over the wait's 20 bins.
+K, S, START, BINS, RUNS, SPLITS = 3.375, 1.115, 0.35, 20, 100, 4
+SETS = {"four areas": areas.AREAS, "without the medulla": areas.AREAS[:3]}
+
+
+@dataclass(frozen=True)
+class Case:
+    """One planted case: whether ALM and the other areas share one state, how much the lick follows
+    each, its own noise, how much a unit outside ALM carries beside one in ALM, and the variance of
+    slow noise that all ALM units share."""
+
+    one: bool
+    others: float = 0.0
+    lick: float = 1.3
+    carries: float = 1.0
+    own: float = 0.0
+
+
+CASES = {
+    "one state, units equally good": Case(one=True),
+    "two states, units equally good": Case(one=False, others=1.0, lick=0.3),
+    "one state, weaker tie to the lick": Case(one=True, lick=2.5),
+    "one state, other units worse": Case(one=True, carries=0.3),
+    "one state, slow noise of ALM's own": Case(one=True, own=0.1),
+    "two states, other units worse": Case(one=False, others=1.0, lick=0.3, carries=0.3),
+    "two states, weak tie to the lick": Case(one=False, others=1.0, lick=4.0),
+    "two states, others a third of the drive": Case(one=False, others=0.5, lick=0.8),
+}
 
 
 def session_rates(sid: str) -> areas.Rates:
@@ -124,5 +155,102 @@ def counts() -> None:
         )
 
 
+def enough(chosen: tuple[str, ...]) -> list[dict[str, Any]]:
+    """The sessions with enough units in the chosen areas: trials a side, reading noise, counts."""
+    rows = {r["session"]: r for r in json.loads((OUT / "counts.json").read_text())["sessions"]}
+    out = []
+    for a in bars.read_layout()[DATASET]["sessions"]:
+        n = sum(rows[a["session"]]["areas"][x] for x in chosen)
+        if n >= areas.MIN_UNITS:
+            out.append(a | {"alm": rows[a["session"]]["alm"], "others": n})
+    return out
+
+
+def state(n: int, rng: np.random.Generator) -> Any:
+    """The two-well state toward the instructed side, trials x bins."""
+    x = 1.0 + np.sqrt(START) * rng.standard_normal(n)
+    seen, h = [x], bars.RAW.bin_s / 10
+    for _ in range(BINS - 1):
+        for _ in range(10):
+            x = x + K / 2 * (x - x**3) * h + S * np.sqrt(h) * rng.standard_normal(n)
+        seen.append(x)
+    return np.stack(seen, axis=1)
+
+
+def planted_session(a: dict[str, Any], c: Case, rng: np.random.Generator) -> Any:
+    """One session's moments from simulated units. ALM's units together have the session's measured
+    reading noise, and a unit outside carries ``c.carries`` of what one in ALM does."""
+    side = np.repeat([1, -1], [a["right"], a["left"]]).astype(np.int8)
+    mine = state(side.size, rng)
+    theirs = mine if c.one else state(side.size, rng)
+    drive = mine[:, -1] + c.others * theirs[:, -1] + c.lick * rng.standard_normal(side.size)
+    correct = drive > 0
+    noise = max(a["r2"], 0.05)
+    own = np.sqrt(c.own) * rng.standard_normal((side.size, 1))
+    rates = []
+    for x, n, r2 in (
+        (mine + own, a["alm"], noise),
+        (theirs, a["others"], noise * a["alm"] / a["others"] / c.carries),
+    ):
+        gain = rng.standard_normal(n)
+        gain /= np.sqrt(r2 * (gain**2).sum())
+        rates.append(gain[:, None, None] * (side[:, None] * x) + rng.standard_normal((n, *x.shape)))
+    train = np.zeros(side.size, dtype=bool)
+    for k in (1, -1):
+        good = np.flatnonzero(correct & (side == k))
+        train[rng.choice(good, round(good.size * bars.RAW.train_fraction), replace=False)] = True
+    when = np.arange(BINS)
+    window, end = (round(w / bars.RAW.bin_s) for w in (bars.RAW.window_s, bars.RAW.end_s))
+    s = areas.Rates(
+        a["animal"], a["session"], np.concatenate(rates), side, correct, train,
+        when >= BINS - window, when >= BINS - end, when >= 0,
+    )  # fmt: skip
+    units = np.arange(a["alm"] + a["others"])
+    return areas.moments(s, units[: a["alm"]], units[a["alm"] :], rng, SPLITS)
+
+
+def planted_run(job: tuple[str, str, int]) -> tuple[float, float, float, str]:
+    """One simulated experiment: S, its interval, and the reading."""
+    which, name, i = job
+    rng = np.random.default_rng([451, 3, list(SETS).index(which), list(CASES).index(name), i])
+    rows = enough(SETS[which])
+    got = [(a["animal"], planted_session(a, CASES[name], rng)) for a in rows]
+    kept = [g for g in got if g[1] is not None]
+    r = areas.pooled([g[1] for g in kept], [g[0] for g in kept])
+    return float(r.value[2]), float(r.low[2]), float(r.high[2]), r.reading
+
+
+def planted() -> None:
+    """Gate 3 (D-451 item 3): the share of each reading on planted cases at the real counts."""
+    out: dict[str, Any] = {}
+    with Workers(WORKERS) as pool:
+        for which, chosen in SETS.items():
+            rows = enough(chosen)
+            out[which] = {"sessions": len(rows), "mice": len({a["animal"] for a in rows})}
+            for name in CASES:
+                t0 = time.time()
+                got = pool.map(planted_run, [(which, name, i) for i in range(RUNS)], chunksize=1)
+                tally = {k: sum(g[3] == k for g in got) / RUNS for k in sorted({g[3] for g in got})}
+                mid = np.median([g[:3] for g in got], axis=0)
+                out[which][name] = {"S": mid.tolist(), "readings": tally}
+                print(which, "|", name, "|", np.round(mid, 2), tally, round(time.time() - t0), "s",
+                      flush=True)  # fmt: skip
+    carries, between = (
+        "ALM already carries what the other areas carry",
+        "held between ALM and the other areas",
+    )
+    ok = True
+    for which in SETS:
+        for name, c in CASES.items():
+            tally = out[which][name]["readings"]
+            own, wrong = (carries, between) if c.one else (between, carries)
+            ok &= tally.get(wrong, 0.0) <= 0.05
+            if name.endswith("equally good"):
+                ok &= tally.get(own, 0.0) >= 0.80
+    out["gate_3"] = bool(ok)
+    (OUT / "planted.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print("gate 3", out["gate_3"])
+
+
 if __name__ == "__main__":
-    {"known": known, "counts": counts}[sys.argv[1]]()
+    {"known": known, "counts": counts, "planted": planted}[sys.argv[1]]()
