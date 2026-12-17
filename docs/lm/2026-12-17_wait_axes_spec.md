@@ -1,0 +1,462 @@
+# Four runs on the axes that have a wait: a specification for the language models
+
+Status: a proposal of 17 December 2026, written under Aarushi's request for D-457. Nothing in it has
+run, nothing has been downloaded, and nothing starts until she rules on each part by number. It is
+written for a reader who cannot open the project's repository. Decisions are cited by their number
+in the project's decision ledger.
+
+## Why these axes
+
+A wait is the run of a system's own state updates between the last step at which the instruction is
+present as input and the step at which the response is read. The earlier tests put filler words
+between the instruction and the answer. A transformer does not update a word it has read. It stores
+it and looks back, so that axis has no wait. Three other axes do have one: depth at one position,
+the words the model writes itself, and the iterations of a block that is applied again and again. A
+fourth model, Mamba, carries a recurrent state from word to word.
+
+| part | model | axis | own updates | what the axis predicts |
+|---|---|---|---|---|
+| 1 | gemma-2-2b-it | depth at the slot | a finite chain of layers | a push that is not undone within the band reaches the output |
+| 2 | gemma-2-2b-it, then Llama-3.2-3B-Instruct | the words it writes | the same network at every word | no ceiling, if the state is kept at all |
+| 3 | Mamba-1.4B | words, through a recurrent state | the same network at every word | slow fading, and no return to one of two points |
+| 4 | Huginn, 3.5B | iterations of one block | the same block at every step | no ceiling, if the state is kept at all |
+
+Part 1 needs no download and goes first. Each part stops at the first gate it fails, and the number
+is reported either way.
+
+## What the parts share
+
+### The task
+
+The task is the two-word task of the audit of 14 December (D-407). A template states the task and
+ends on a cue word, and the answer is one word. In the copy task the answer is the cue word. In the
+rule task it is the cue word's opposite. Each has 20 word pairs. The answer is the sign of the
+difference between the two words' scores at the answer position, read from one pass with no
+sampling. The request calls this the registered task. No language-model task has been registered
+under a tag, so this document calls it the declared task.
+
+### Read half and held-out half
+
+1. All 20 pairs are in both halves, since the pair is the unit of every interval.
+2. The templates are split, four and four for the copy task and three and two for the rule task, by
+   numpy's default_rng(20261217), before any pass.
+3. The passages of text come from seeds that no earlier run has used, and the code refuses an
+   episode whose tokens match one from the rehearsal, the audit or the sweep (D-413).
+4. Every bar is read on the read half first. The held-out half is written to a file with its hash,
+   and no code loads it until the part is tagged and Aarushi writes "score". It is scored once.
+5. The five held-out pairs and the held-out templates of the smoke test stay unused. Every model
+   held out under D-285 stays out. These are Mistral-7B-Instruct-v0.3, Qwen2.5-7B, 14B and 32B
+   Instruct, Llama-3.1-70B-Instruct, every Gemma 3 model and OLMo-2 32B.
+
+### Intervals, units and the null
+
+1. Every interval is the 95% t interval over the 20 pairs.
+2. A noise unit is the spread of the coordinate across episodes with the same answer, at that place
+   and layer, on the read half with no push.
+3. The label-shuffle null deals the answers again among the episodes of one pair and template, 400
+   times. The line is the 95th percentile of the largest value over every place that is judged, so
+   all places together have a false alarm of 5%.
+4. The planted check is the one of D-417. Signals of known size are added along the coordinate to
+   the part's own states, 100 at each size. The bound is the smallest size found in at least 80 of
+   100. Where a reading is below its line, the finding is that no signal as large as the bound is
+   there.
+
+### The coordinate
+
+Parts 1 and 2 use the Jacobian lens (Gurnee et al. 2026, arXiv 2607.15495). Its matrix for a layer
+is the average Jacobian of the final layer's residual stream, at the current and all later
+positions, with respect to that layer's residual stream at the current position. Each word then has
+one vector at each layer. The pair's direction is the difference between its two words' vectors.
+Nothing is fitted on our episodes. Parts 3 and 4 have no published lens, so they use the direction
+that best separates the two answers on the read half (D-425).
+
+A reading in lens units is the state's product with the pair's vector before it is scaled to length
+one. It is what the average Jacobian predicts for the final difference between the two words. A push
+that is carried on as that average says keeps about the same lens reading at every later layer. This
+gives the return its null: no return means a share of about 1 left.
+
+### The four tiers and their bars
+
+| tier | claim | bar |
+|---|---|---|
+| gate | the model does the task | accuracy with the cue in view, lower end at or above 0.90 |
+| 1 | a persistent state exists | with the instruction absent, the margin over chance has its lower end at or above 0.10, and at the last step of the wait the coordinate is above the shuffle line and above the planted bound |
+| 2 | it sits in a stable set | a push of one noise unit, toward the other answer and away from it, has less than half left at the last step, upper end below 0.5 in both. The gap between the two answers keeps more than half, lower end above 0.5 |
+| 3 | its position sets the response | at some size up to 3, the answers that follow the push exceed those that follow a random push of the same size by at least 20 points, with the interval above zero |
+| 4 | removing it costs the response | the share of the margin lost when the component is removed, less the share lost to a random removal, has its lower end above zero |
+
+1. Tier 2 asks for two things because a fading state also undoes a push. If the push and the gap
+   shrink together, the state is leaking and nothing has been pulled back.
+2. Tier 3 is where the state may be called a goal. The two bars that come from earlier rulings are
+   the 0.90 and 0.10 of the audit (D-408, D-411) and the 20 points of the rhyme test (D-444).
+3. The push sizes are 0, 0.25, 0.5, 1, 1.5, 2 and 3 noise units. If the two answers sit more than 3
+   noise units apart, the largest push does not reach the other answer. One more push, of the full
+   gap, is then made as a positive control. It decides no bar.
+4. A removal sets the component to the midpoint of the pair's two answers, as the project's other
+   removals do. The version that sets it to zero is reported beside it.
+
+### How often each gate passes
+
+Before any bar was proposed, its pass rate was simulated from counts for 20 pairs, 2,000 draws each.
+No model ran and no data were read. The script is `scripts/lm/wait_axes_gates.py`. Its
+output is in `reports/lm/wait_axes/gates.json`.
+
+| gate | truth | 800 episodes | 1,600 episodes |
+|---|---|---|---|
+| accuracy, lower end at 0.90 | 0.95, spread between pairs 0.03 | 98% | 100% |
+| the same | 0.95, spread 0.06 | 81% | 83% |
+| the same | 0.93, spread 0.03 | 69% | 83% |
+| margin, lower end at 0.10 | margin 0.15 | 65% | 83% |
+| the same | margin 0.20 | 100% | 100% |
+| the same | margin 0.10 | 3% | 2% |
+| leak check of Part 2, both rules | no leak | 77% | 96% |
+| the same | a leak of 5 points | 3% | 2% |
+| tier 3, 20 points | 25% of answers move | 92% to 100% | not run |
+| the same | 10% move | 0% to 1% | not run |
+| tier 4, margin 0.45 | a fifth of the margin lost | 99% | 100% |
+| tier 4, margin 0.20 | three tenths lost | 58% | 77% |
+| the same | nothing lost | 3% | 2% |
+| no ceiling, short margin 0.20 | nothing lost with length | 99% | 100% |
+| no ceiling, short margin 0.10 | nothing lost with length | 54% | 72% |
+| the same | half lost with length | 2% | 3% |
+
+| tier 2, 800 episodes | quiet | noisy |
+|---|---|---|
+| push gone, gap kept | 100% | 97% |
+| a quarter of the push left, gap kept | 97% | 29% |
+| half of the push left, gap kept | 0% | 0% |
+| push carried on, gap kept | 0% | 0% |
+| push and gap fade together | 0% | 0% |
+
+In the tier 2 table the two answers sit one noise unit apart. Quiet means a spread between pairs of
+0.2 and a spread between episodes of one push. Noisy means twice both. Which of them is closer to
+the models is not known. It is measured on the read half before the push is judged, and the table is
+made again at the measured spreads. If a stable set that leaves a quarter of the push would pass
+less than 80% of the time, the part reports that it cannot judge tier 2.
+
+What the table changes:
+
+1. The leak check needs 1,600 episodes, since at 800 it would stop a clean run 23% of the time.
+2. A true margin of 0.10 almost never passes a bar of 0.10. A part that stops there has shown only
+   that the margin is below about 0.15.
+3. With a margin of 0.20 or less, tier 4 needs a large loss or more episodes.
+
+## Part 1. Depth at the slot, gemma-2-2b-it
+
+### The slot and the wait
+
+1. The slot is the last token of the instruction, which is the cue word. It is the first position at
+   which the model can work out the answer.
+2. The wait is the run of layers inside the band defined below, counted in layers. Its length is
+   fixed by the model, so this is a finite chain.
+3. The rule task at a gap of 16 tokens is the main reading. In the copy task the answer is the word
+   at the slot, so the lens may only be reading the input. The copy task is run beside it and
+   labelled so.
+4. The instruction is absent in the band only if the slot cannot look back. From the layer after the
+   band's first layer, the slot attends to itself alone. Later positions may read the slot only from
+   that layer on, and may not read the template or the cue by any other way.
+5. The cue word's own content stays in the slot's residual stream, as state. A later layer could
+   work the answer out again from it. This limits what a removal can show and is reported with it.
+
+### How the band is found
+
+The band is found on the read half with no push, and written into this document by a dated change
+before any push is made.
+
+1. The first layer, b, is the first of three layers in a row at which the lens tells the two answers
+   apart above the shuffle line, with a separation at or above that layer's planted bound. The line
+   is taken over all 26 layers. The bound is made again on the slot's own states.
+2. The motor regime starts at the first layer after b from which, at every later layer, the lens's
+   top word is the model's own next word on at least half of the positions of plain text. The text
+   is 100 passages of the filler source that no run has used.
+3. The last layer, e, is the one before the motor regime.
+4. The excess kurtosis of the lens reading, which Gurnee and colleagues use for the first edge, is
+   reported beside the rule. They give no number for either edge, so the half and the three in a row
+   are Claude's choices.
+5. A band of fewer than 4 layers stops the part. So does a lens that never reads the answer at the
+   slot.
+
+### The push, the return and the removal
+
+1. The push is added at b, at the slot, at the seven sizes, toward the other answer. A random
+   direction of the same size runs at the same sizes. A push away from the other answer runs at 1
+   and 3.
+2. The share left at layer l is the shift in the lens reading at l over the shift at b, in lens
+   units. The return time is the first layer at which half or less is left, over the length of the
+   band. Noise units are shown beside it, since the spread grows with depth and can make a push that
+   is carried on look smaller.
+3. The removal sets the component along the pair's direction to the pair's midpoint at b.
+4. The prior method is Sinii and colleagues 2025 (arXiv 2509.06608). They added a trained vector at
+   one layer and followed its direction through the later ones. The cosine with the mean shift fell
+   slowly and never went below 0.3. They measured direction, and not size or return.
+
+### The ceiling prediction
+
+In a finite chain a push that is not undone within the band reaches the output. The test sorts the
+read half's pushes of size 1 to 3 by the share left at e. It asks whether the answer follows the
+push more often where more is left, as a difference between the upper and lower half within each
+pair, with its interval over pairs. It is reported either way. The band cannot be made longer, so
+this part cannot show where holding fails.
+
+### Gates, in order
+
+1. With the cue in view and no push, accuracy has its lower end at or above 0.90. The audit gave
+   0.948 (0.924 to 0.971) for this cell.
+2. A band of at least 4 layers is found.
+3. With the attention cut, the margin has its lower end at or above 0.10.
+4. The reading at e is above the line and the bound. Tier 1 is then met.
+5. Tiers 2, 3 and 4 are judged by the shared bars, each on its own.
+
+### Time
+
+The rule task needs 20 sets of passes over 800 episodes: the open and the cut version with no push,
+six pushes toward the other answer, six random ones, two away from it, the full gap, and three
+removals. At 0.30 s a pass, from the audit on the Mac, that is 80 minutes. The band and the planted
+check add 10 to 25 minutes. The copy task beside it adds another 80 minutes, so the part takes about
+3 hours in all. The range is half to twice. It runs on mains, and the rule task goes first, since
+the copy task is needed only as a comparison.
+
+### What it cannot show
+
+1. A share of the push lost across layers does not by itself show an attractor. Khona and Fiete
+   write that a feedforward projection can also erase a disturbance.
+2. It cannot say that the state could be held for longer.
+3. The rhyme test found that Gemma's last word reads its cue late, through a head of layer 19. If
+   the two-word task works the same way, the answer is never worked out at the slot and gate 2 or 3
+   stops the part. The same readings at the answer position would then be a new proposal.
+
+## Part 2. The words the model writes, gemma-2-2b-it, then Llama-3.2-3B-Instruct
+
+### The text and the wait
+
+1. The model is given the instruction, then writes twenty words that lead to the answer, then gives
+   the answer. The wait is counted in generated tokens, from the first word it writes to the step at
+   which the answer is read. Cuts of the same text after 5, 10 and 20 words give three lengths.
+2. The answer and its family are masked from the words by setting their scores to minus infinity.
+   The family is both words of the pair, their inflections and their synonyms. The list is written
+   and hashed before the run.
+3. Decoding is greedy. One repeat is sampled at temperature 0.7 with seed 7 and is described only.
+
+### The block, and a problem with it
+
+The request blocks attention from every generated token to the cue. Two things then follow from how
+the model works, and Aarushi has to choose between the arms below.
+
+1. The template closes the instruction with a few tokens after the cue. They have read the cue, and
+   the generated tokens can still look back at them. That is a store that is read again.
+2. If those tokens are blocked as well, and the words leak nothing, then nothing about the cue can
+   reach the generated tokens at all. The margin is zero by construction.
+
+| arm | what the generated tokens may read | what it tests |
+|---|---|---|
+| open | everything | the task itself |
+| as requested | everything but the cue | a store in the closing tokens, or a state |
+| handover | the closing tokens and the first 4 generated tokens may read the cue. Every later token reads only the generated tokens | whether the state is passed on through the model's own words |
+| window | as handover, and each token reads only the last 8 tokens | the same with a state of fixed size, which is the strict iterated map |
+| floor | the closing tokens and all generated tokens are cut from the cue | chance |
+
+Tiers 1 to 4 are judged on the handover arm. The arm as requested and the window arm are reported
+beside it.
+
+### The leak check
+
+1. It runs before any other reading, on 1,600 episodes.
+2. A classifier reads the generated words alone. It is trained on four fifths of the read half's
+   pairs and scored on the other fifth, in turn. The model itself, given the words without the
+   instruction, guesses as a second check.
+3. Each passes if the interval of its accuracy includes 0.5 or lies below it, and its upper end is
+   at or below 0.55. Both have to pass. The leak rate is reported either way.
+4. If it fails, the margin of this part says nothing about a held state, and the part stops.
+
+### The coordinate, the push and the removal
+
+1. The coordinate is the lens direction of Part 1, at the layer in the band where the read half
+   separates the answers best. The layer is fixed before the push.
+2. The push is added once, at the fifth generated token of the handover arm, at the seven sizes. The
+   return is read at each later token, over the length of the wait that is left.
+3. The text is first held fixed, so that a push cannot act through a changed word. The runs in which
+   the model writes on after the push are described beside it.
+4. The removal sets the component to the midpoint at that token and at every later one. A removal at
+   one token alone is reported beside it, since later tokens can read earlier ones.
+
+### Gates, in order
+
+1. Accuracy in the open arm, lower end at or above 0.90.
+2. The leak check.
+3. The margin of the handover arm at 20 words, lower end at or above 0.10, on 1,600 episodes.
+4. Tier 1 at the last generated token, then tiers 2 to 4.
+
+Claude expects gate 3 to stop this part in the two small models. In the audit the same model kept at
+most 0.037 of margin through given filler, and in the rhyme test taking the cue away left 2.0% and
+2.6% of rhymes. A stop there is a result: these models do not pass the answer on through their own
+words. Llama runs only after Gemma's result is reported.
+
+### The prediction
+
+If the state is held by an iterated map, the margin does not fall with the number of words. The
+test asks whether the margin at 20 words is at least half the margin at 5, lower end at or above
+half. By the table above it is usable only if the margin at 5 words is about 0.15 or more.
+
+### Time
+
+Gates 1 to 3 take 15 to 20 minutes a model, from 5.8 s for 80 prompts in the rhyme test. The pushes
+and the removal add about 80 minutes for Gemma on 800 episodes. Llama also needs lens vectors for
+the pair words. That route is taking 26 to 30 s a prompt on the Mac in the rhyme test, so 337
+prompts take between 2.4 and 2.8 hours. It is made only if Llama passes gate 3.
+
+### What it cannot show
+
+1. Outside the window arm the model keeps a growing record of its words, and can read any of them
+   again. A pass there shows that the state survives in its own output, and not that one fixed map
+   holds it.
+2. A leak below the check's reach could still carry a few points. The bars allow for at most 5.
+
+## Part 3. Mamba-1.4B across tokens
+
+### The model
+
+1. state-spaces/mamba-1.4b-hf, 5.49 GB, 48 layers. Its page gives no licence. The original
+   repository, state-spaces/mamba-1.4b, is under Apache 2.0.
+2. It is a base model with no instruction tuning. The task needs a plain form with a few worked
+   examples in front. Their words come from outside the 20 pairs. The form is fixed on the read half
+   before the accuracy gate is read.
+3. The first step, after the download is allowed, is a check that it runs on the slow path in
+   transformers: memory, disk and the time for 800 episodes. One layer of its shape with random
+   weights, run on the Mac beside another job, took 0.0045 s a token when scaled to 48 layers. That
+   gives about 9 minutes for 800 episodes of 150 tokens.
+
+### The wait, the coordinate and the push
+
+1. The wait is the filler between the cue and the answer, at the audit's gaps of 16, 64 and 256
+   tokens, with 0 beside them. No attention is blocked, since there is none.
+2. The coordinate is the fitted direction in the residual stream at filler positions (D-425). There
+   is no published lens for this model.
+3. The push is added to the recurrent state after the fourth filler token. Its direction is the
+   difference between the two answers' mean states, since a vector from the residual stream has no
+   place in the state. Noise units are taken along that direction. The return is read over the rest
+   of the gap.
+4. The removal sets that component to the midpoint at the same token.
+
+### What a pass or a fail says beside Part 2
+
+1. The code of the model updates each layer's state as a share of the old state plus a term from the
+   input. The share depends on the input and not on the state. Within one layer a push then fades by
+   the same share at every size, and the gap between the answers fades with it. With tiny random
+   weights, pushes of 0.1, 1 and 3 faded alike to six decimals.
+2. The prediction is that tier 1 may pass and tier 2 fails, because the push and the gap shrink
+   together. The state would be a fading memory.
+3. Mamba applies the same network at every token, yet a pass of tier 2 is not expected. So the same
+   map at every step does not by itself give a stable set. The return has to come from the map being
+   nonlinear in its own state.
+4. If Part 2 passes tier 2 and Mamba does not, the difference lies in what the transformer reads
+   from its own words. If both fail, neither holds. If Mamba passes tier 2, the reading above is
+   wrong and the code is checked before anything is claimed.
+
+### Gates, in order
+
+1. Accuracy at a gap of 0, lower end at or above 0.90.
+2. The margin at a gap of 64, lower end at or above 0.10, on 1,600 episodes.
+3. Tiers 1 to 4 at a gap of 64. The other gaps are described.
+
+### Time
+
+About 1 hour for accuracy and margin over the four gaps, and about 70 minutes for the pushes from a
+saved state. Both rest on the timing of one random layer and are checked in the first step.
+
+### What it cannot show
+
+Nothing about transformers. It is the comparison for a state that is carried and not looked up.
+
+## Part 4. A recurrent-depth model
+
+### The model
+
+1. Huginn, 3.5 billion parameters, tomg-group-umd/huginn-0125 (Geiping et al. 2025, arXiv
+   2502.05171). The weights are public, not gated, and under Apache 2.0.
+2. They take 15.7 GB on disk in 32 bits. Loaded in 16 bits they need about 7.9 GB of memory.
+3. It runs only with code from its own repository. That code is read and pinned to one version
+   before it is run.
+4. Size, memory and time on the Mac are reported before anything else. Huginn is not named in D-285,
+   so using it does not touch the held-out models.
+
+### The slot and the wait
+
+1. The model embeds the prompt, passes it through a few layers once, and then applies one block
+   again and again. The output of the first layers goes into the block again at every step.
+2. At the cue word the instruction would therefore be present at every step. The slot is the last
+   position of the prompt, after the template's closing tokens.
+3. In the first layers no later position may read the cue. In the block, the slot may read the cue
+   for the first 16 iterations only. From then on it is blocked, and it stays blocked in the last
+   layers.
+4. The wait is the number of iterations after the block: 4, 8, 16, 32 and 48. That is 64 iterations
+   in all, the longest the paper evaluates. A wait of 112, where the paper takes its limit point, is
+   described. One pass to 64 gives every wait, by applying the last layers at each depth.
+
+### The coordinate, the push and the removal
+
+1. The coordinate is the fitted direction at the slot, from the read half, at the first step of the
+   wait (D-425).
+2. The push is added at that step, at the seven sizes. The return is read at each later iteration.
+3. The removal sets the component to the midpoint at that step.
+
+### The no-ceiling prediction
+
+1. One block applied at every step predicts no ceiling. The margin at a wait of 48 is then at least
+   half the margin at 4, with its lower end at or above half.
+2. The paper gives a reason to expect the opposite. It reports that the model moves along similar
+   paths from different starting states. If the state settles where the prompt puts it, and the
+   slot's prompt no longer carries the cue, the cue is forgotten.
+3. Either result is reported. A fall with the wait would show that one map applied again and again
+   can still fail to hold two alternatives.
+
+### Gates, in order
+
+1. The check of size, memory and time.
+2. Accuracy at 32 iterations with the cue in view, lower end at or above 0.90.
+3. The margin at a wait of 4, lower end at or above 0.10, on 1,600 episodes.
+4. Tiers 1 to 4 at a wait of 16, then the no-ceiling test.
+
+### Time
+
+Scaled from Gemma by size and by the number of layers applied, a pass takes about 6 s at 32
+iterations and 11 s at 64. So 800 episodes to 64 iterations take about 2.4 hours, and gate 3 about 5
+hours at 1,600. That passes four hours and needs its own ruling. None of it has been measured.
+
+### What it cannot show
+
+The slot sees the rest of the prompt at every step, so the map has an input. It is the same input at
+every step and carries no answer, which is the case that Khona and Fiete call effectively
+autonomous.
+
+## What each download needs
+
+Ruling D-436 holds new datasets back until the smoke test's arrays have left the Mac and the free
+space is at least twice the download. The same rule is applied here to models. About 5.9 GB is free
+today, and the arrays take 21.3 GB.
+
+| part | download | free space the rule asks for | free once the arrays have left |
+|---|---|---|---|
+| 1 | none | none | does not apply |
+| 2 | none, Llama's weights are on the Mac | none | does not apply |
+| 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
+| 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
+
+## What Aarushi decides
+
+1. Part 1 as written, or with changes. Claude recommends it as the first run.
+2. The rule for the band: three layers in a row, half of the positions, and at least 4 layers.
+3. The main task of Part 1. Claude recommends the rule task, for the reason given there.
+4. The arm on which Part 2 is judged. Claude recommends the handover arm.
+5. Whether Part 2 runs in Llama if Gemma stops at gate 3. Claude recommends that it does not.
+6. Part 3's download and first step. Claude recommends it after Part 1, as the case that should fail
+   tier 2.
+7. Part 4's download, once there is room. Claude recommends waiting for the results of Parts 1 and
+   3.
+8. The tag names and the order of scoring the held-out halves.
+
+## Papers
+
+1. Gurnee et al. 2026, arXiv 2607.15495. Read in part: sections 2 and 4.1 to 4.3.
+2. Sinii et al. 2025, arXiv 2509.06608. Read in part: section 4.
+3. Geiping et al. 2025, arXiv 2502.05171. Read in part: sections 3, 5.3, 6.1 and 7.
+4. Khona and Fiete 2022, doi 10.1038/s41583-022-00642-0. Read in part, in the authors' version.

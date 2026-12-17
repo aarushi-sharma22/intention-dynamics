@@ -4,11 +4,13 @@ Written on 15 December 2026 under ruling D-436 item 2, and revised the same day 
 approved the build and ruled in a fifth parameter. It is for a reader who cannot open the project's
 repository. No data file was opened to write it. Section 8 says which choices D-437 settled and
 which readings of it are Claude's. Decisions are cited by their number in the project's decision
-ledger, and the datasets are those of the census and the common frame of 14 December 2026.
+ledger, and the datasets are those of the census and the common frame of 14 December 2026. On 17
+December, under Aarushi's request for D-457, the word goal was replaced by persistent state or
+state. No number, form or rule changed, and the fly's goal cells keep their name.
 
 The model is layer 2 of the paper's structure (the direction document, section 2). The law says what
-a stable set does for a held goal. The model turns that into numbers for a given task form. The data
-then say whether the numbers are right.
+a stable set does for a persistent state. The model turns that into numbers for a given task form.
+The data then say whether the numbers are right.
 
 ## 1. The model
 
@@ -45,7 +47,7 @@ does not say.
 | s | state noise | option spacing per root second | noise units per root second |
 | r | read-out noise in one bin | option spacing | noise units |
 | T | length of the wait | seconds, or tokens | the same |
-| q | outside share, the part of the goal held outside the silenced node that restores the state when the light ends | a share from 0 to 1 | the same |
+| q | outside share, the part of the persistent state held outside the silenced node that restores the state when the light ends | a share from 0 to 1 | the same |
 
 T is taken from the task and is never fitted. A value in option spacing becomes noise units when it
 is divided by the spread along the coordinate at the end of the wait, the unit of the direction
@@ -53,10 +55,10 @@ document's section 4. That spread is measured, so the change of unit adds no par
 
 The first version of this document had four parameters and found that a full removal then gives a
 drive share of 1, which no both-sides cell reaches. D-437 takes that as a finding about where the
-goal is held, and rules in q. Three rules hold for it.
+state is held, and rules in q. Three rules hold for it.
 
 1. q is never fitted to the drive share, or to any behaviour.
-2. Its estimate comes from the circuit: how much of the goal can still be read in the thalamus, the
+2. Its estimate comes from the circuit: how much of the state can still be read in the thalamus, the
    cerebellar nuclei and the other areas of 000363 while the anterior lateral motor cortex (ALM) is
    silenced.
 3. Until that estimate exists, every drive-share prediction is reported as a curve over q from 0 to
@@ -96,7 +98,7 @@ shorter. Where a formula exists it is given, and the simulation is checked again
 | return time over T | The time from the push's end until the pushed trials' mean is back half the way to the undisturbed mean, divided by T. The average over trials is the prediction (D-444). Where no trial nears the ridge, a small push gives ln 2/(kT), which is 0.69/(kT). A mean that is not back by the end of the wait is reported as beyond the wait. |
 | resistance to a push | 1-(P0-P(t))/(P0-1/n), with P(t) the correct share when a push of fixed size lands at time t, for ten times through the wait. It is 1 where the push costs nothing and 0 where it takes the report to chance. |
 | landing share, ring | The angle moved toward the site at the push's end, over the angle from the old place to the site. |
-| return share after a goal push, ring | The share of pushes after which the angle comes back within the dataset's own bound of the old place in the dataset's own window, read on as many frames as the recording could read. |
+| return share after a push on the held angle, ring | The share of pushes after which the angle comes back within the dataset's own bound of the old place in the dataset's own window, read on as many frames as the recording could read. |
 | error against the wait's length | 1-P0 at each wait the task uses, and its slope. |
 
 The last row is not in the ruling's list of outputs. It is here because D-198 measured that number
@@ -151,7 +153,7 @@ now because the measured values are already known.
 1. With q at 0 a full removal gives a drive share of 1. The state leaves the centre with nothing to
    favour either option, so half the released trials go each way. The three registered both-sides
    cells that may be read gave 0.503 (0.350 to 0.656), 0.442 (0.289 to 0.594) and 0.269 (0.133 to
-   0.404), and none of these intervals reaches 1. The finding is that the goal is not held in ALM
+   0.404), and none of these intervals reaches 1. The finding is that the state is not held in ALM
    alone, and q is the number that says how much is held elsewhere.
 2. The published results of Li 2016 point two ways. After light on one side the activity of the
    silenced side recovered. After light on both sides it did not, and behaviour was at 51.4% correct
@@ -165,8 +167,8 @@ now because the measured values are already known.
    its effect differs only through the spread built up by then and the time left to return.
 5. On the ring nothing pulls the angle back, so it returns to the old place only by wandering. In
    Mussells Pires 2024 the goal cells came back after 94% of 245 lights, with the settled phase a
-   median 0.1 degrees from the old goal. The rule gave 33% for a place chosen to mean nothing. The
-   ring may fall short of 94%. Only the simulation can say by how much.
+   median 0.1 degrees from the heading held before. The rule gave 33% for a place chosen to mean
+   nothing. The ring may fall short of 94%. Only the simulation can say by how much.
 6. The landing share on the ring equals the push's size, since no drift opposes it. It is a
    prediction only where the size comes from the design, which gives 1.
 
@@ -360,7 +362,7 @@ Settled by D-443:
 3. For a small push the average over trials comes half way back in 0.64 s (0.41 to 1.02) at Chen
    2021's values. ln 2 over k holds only close to a stable point, and at this noise some trials
    cross the ridge. The average over trials is the prediction.
-4. A pinned ring, with one well at the goal angle, would be a new model. It is not registered.
+4. A pinned ring, with one well at the held angle, would be a new model. It is not registered.
 
 Settled by D-444:
 
@@ -456,7 +458,7 @@ have to be read together.
 
 Readings of q that are Claude's and open to change:
 
-1. What is left is q times the state's value before the light. The goal outside the node could also
+1. What is left is q times the state's value before the light. The state outside the node could also
    be a fixed input that does not depend on where the state was.
 2. One side holds half of the node's part. A larger part on one side would be a sixth number.
 3. Light that leaves some activity in the node looks the same in behaviour as a larger q. In 000363

@@ -3,7 +3,9 @@
 Written under ruling D-423 item 3, for a reader who cannot open the project's repository. It is
 description only. Nothing was fitted to fill a cell, and no data file was opened to write it. The
 datasets are those of the census written the same day (docs/census.md). Decisions are cited by their
-number in the project's decision ledger.
+number in the project's decision ledger. On 17 December, under Aarushi's request for D-457, the word
+goal was replaced by persistent state or held heading, and two sections were added, the wait and the
+stable set, and the systems and their axes. No filled value changed.
 
 ## The frame, restated
 
@@ -38,12 +40,105 @@ Under D-425 each dataset gains two lines. One, under the plan coordinate, says w
 direction document is met: the coordinate's value at the end of the wait predicts the behaviour on
 held-out trials above chance. It is taken from the ledger only, and nothing was fitted to answer it.
 The other says which of the four questions of the law the dataset can reach: whether there is a
-stable set in the wait (row 1), whether the set is the goal (row 2), whether the end position sets
-the action (row 3), and whether the set drives the behaviour (row 4). Rows 2 and 3 need rule 3 met.
-Row 1 needs the twins to pass at the dataset's size, and the bars have not run.
+stable set in the wait (row 1), whether the set's points match the task's alternatives (row 2),
+whether the end position sets the action (row 3), and whether the set drives the behaviour (row 4).
+Rows 2 and 3 need rule 3 met. Row 1 needs the twins to pass at the dataset's size, and the bars have
+not run.
 
 The read half is the data already read under earlier decisions. Held-out, reserved and locked data
 never enter the frame, and a spread is never estimated on them.
+
+## The wait and the stable set
+
+Added on 17 December 2026 under Aarushi's request for D-457. The same wording, with its sources, is
+in section 2 of the direction document.
+
+1. A wait is the run of a system's own state updates between the last step at which the instruction
+   is present as input and the step at which the response is read. Its length is counted in steps.
+   All quantities of the law are measured in steps over the wait and in noise units.
+2. A stable set is a set of states that nearby states return to within the wait, under the system's
+   own sequence of updates, with the instruction absent. This is the finite-time form. It does not
+   require the same map at every step.
+3. The iterated-map case, where one map is applied at every step, is the special case in which the
+   stable set is an attractor in the strict sense. It carries one extra prediction: no ceiling on
+   how long the state can be held. A finite chain of different maps carries the opposite prediction:
+   holding fails once the wait exceeds the chain.
+4. The object is a persistent state. It is called a goal only where its position at the end of the
+   wait sets the response, which is earned at tier 3 by behaviour.
+
+The four tiers are these: a persistent state exists, it sits in a stable set, its position sets the
+response, and removing it costs the response. Tier 2 is row 1 of the question table below, tier 3 is
+rows 2 and 3, and tier 4 is row 4. Tier 1 comes before that table and has no row in it.
+
+## The systems and the axes along which they update
+
+Added on 17 December 2026 under the same request. A system can have a wait only along an axis on
+which it updates its own state. Each row is one such axis. The numbers in brackets point to the
+notes below.
+
+| system and axis | own updates | length variable | instruction absent | push tool | removal tool | iterated map or finite chain |
+|---|---|---|---|---|---|---|
+| Mouse, monkey, fish, fly: time [1] | milliseconds of recurrent activity | yes, by task | by design in the instructed tasks [2] | light or stimulation | light that silences | treated as an iterated map with input [3] |
+| Human: time [4] | milliseconds of recurrent activity | yes, by task | by design | none in hand, records only [5] | none in hand, records only [5] | treated as an iterated map with input [3] |
+| Transformer, across input tokens [6] | none, so there is no wait | does not apply | does not apply | does not apply | does not apply | neither |
+| Transformer, across depth at one position [7] | the layers of the band, from the first coherent content of the lens to the start of the motor regime | no, fixed by the model | only if the cue is blocked | a vector added to the residual stream | projection | finite chain |
+| Transformer, across generated tokens [8] | the model's own outputs, fed back | yes | if the cue is blocked and the answer masked from the words | a vector added to the residual stream | projection | iterated map |
+| Recurrent-depth transformer, across iterations [9] | one block applied again and again | yes, at test time | if the cue is blocked | a vector added to the state | projection | iterated map |
+| Mamba-1.4B, across tokens [10] | one token at a time through a recurrent state | yes | by construction | a vector added to the state | projection | iterated map |
+
+Notes:
+
+1. The census holds mouse, fly and monkey datasets. It holds no fish dataset, so nothing in this
+   project supports the word fish yet.
+2. In the mouse and monkey tasks the cue is over before the wait starts. The flies are different.
+   In Kim 2019 and Mussells Pires 2024 they fly or walk in closed loop with a scene or a bar in
+   view, and in the compass that input is always on. Only a dark stretch, as in Kim 2017's
+   bump-shifting trials, has no such input.
+3. Khona and Fiete 2022 (doi 10.1038/s41583-022-00642-0) allow this where the input does not change
+   in time and does not favour one state of the set over another. They then call the dynamics
+   effectively autonomous. Inputs that do favour a state have to be ruled out task by task.
+4. The records are Kaminski et al. 2017 (doi 10.1038/nn.4509, with a published correction, doi
+   10.1038/nn0817-1189d), Wolff et al. 2017 (doi 10.1038/nn.4546), Barbosa et al. 2020 (doi
+   10.1038/s41593-020-0644-4) and Daume et al. 2025 (doi 10.1101/2025.08.20.671301, a preprint). No
+   data are in hand. The census has the row.
+5. The records do hold interventions. Daume and colleagues stimulated the hippocampus in the wait,
+   for 2 s at 50 Hz. Answers became slower and less accurate, and the activity moved away from its
+   attractor. That works as a removal and not as a push of known size. Wolff and colleagues flashed
+   a neutral picture in the wait to read the hidden state, and Barbosa and colleagues gave magnetic
+   pulses between trials. None is in this project's hands.
+6. A token that has been read is not updated again by the model. It is stored, and later tokens can
+   look back at it. This row is recorded as tier 1 answered: retrieval, not holding, in Gemma 2 2B,
+   Qwen2.5-3B and Llama 3.2 3B. The evidence is not the same for the three. Gemma has the filler
+   audit, the gap sweep and the rhyme test. Llama has the rhyme test alone. Qwen has the filler
+   audit alone, which shows that the cue does not reach the answer through the gap and does not by
+   itself show retrieval. The rehearsal is the one result on the other side: with the whole
+   instruction and its separator blocked after a gap of 256 tokens, Gemma answered correctly 6.5
+   points above chance (4.8 to 8.2) and Qwen 1.4 points (0.2 to 2.5).
+7. The lens is the average Jacobian of the final layer's residual stream, at the current and all
+   later positions, with respect to layer l's residual stream at the current position (Gurnee et al.
+   2026, arXiv 2607.15495). In their models the band runs from about 38 to about 92 in a hundred of
+   the depth. After it comes the motor regime, where the lens shows the next word and no longer an
+   intermediate result. Their models were Claude Sonnet 4.5, Haiku 4.5, Opus 4.5 and Opus 4.6, and
+   they give no numerical rule for either edge. The edges have to be found for each open model by a
+   rule written before any run. The cue also has to be blocked at the slot's own layers, since each
+   layer can look back at the instruction.
+8. The map is the same at every token, but the state is not of fixed size. It is the growing record
+   of all earlier tokens, and an earlier token can be read again. The strict iterated map needs a
+   limit on how far back each token can look.
+9. Geiping et al. 2025, arXiv 2502.05171, 3.5 billion parameters. The weights are public, under
+   Apache 2.0, at huggingface.co/tomg-group-umd/huginn-0125. The embedded input enters the block
+   again at every iteration. At a cue token the instruction is therefore present at every step, and
+   it is absent only at a later position whose own input has been kept from reading the cue.
+10. Instruction absent by construction means that the model has no attention and cannot look back.
+    Given the token, the update of one layer's state is linear in that state. In one layer a push
+    therefore fades by the same share whatever its size, and by the same share as the gap between
+    the alternatives. With the same words fed in, the stack can keep two alternatives apart by
+    fading slowly, and not by pulling the state back to one of two points. This is read from the
+    model's code and was checked on a tiny copy with random weights. Part 3 of the specification
+    says what it leaves to test.
+
+The four runs proposed on the last four axes are in `docs/lm/2026-12-17_wait_axes_spec.md`. None has
+started.
 
 ## Mouse datasets
 
@@ -292,8 +387,8 @@ Reading and units:
 ## Fly datasets
 
 The fly's plan coordinate is an angle on a ring, not a position between two options. Its distance
-unit is the angle from the reference, the goal or a lit site, divided by the trial-to-trial spread
-of the angle about that reference. Where a dataset has no discrete options, option spacing is
+unit is the angle from the reference, the held heading or a lit site, divided by the trial-to-trial
+spread of the angle about that reference. Where a dataset has no discrete options, option spacing is
 replaced by the angle the task sets, a push's size or the gap between two lit sites, and that
 replacement is said in the row.
 
@@ -310,8 +405,9 @@ Status: held and partly locked.
    angle on a ring of 16 wedges, and 4 to 9 sites are lit per protocol.
 2. Plan coordinate. The compass bump's phase, from the population vector over the 16 regions of
    interest, read on raw fluorescence, relative to the lit site or to the bump's place before the
-   light. No goal cell is recorded, so the coordinate is the heading estimate and not a goal. Rule
-   3: not yet shown. No behaviour is scored against the bump outside the locked behaviour subset.
+   light. No goal cell is recorded, so the coordinate is the fly's heading estimate, and no response
+   is tied to it. Rule 3: not yet shown. No behaviour is scored against the bump outside the locked
+   behaviour subset.
 3. Scale. The phase's distance from the site in degrees, over the spread of the phase across trials
    at a fixed time after the light. Option spacing is replaced by the push's size, the angle from
    the bump's place before the light to the site.
@@ -324,9 +420,8 @@ Status: held and partly locked.
    M1. Removal: none. Flies without CsChrimson serve as a sham.
 
 Rows of the question table it can reach (D-425): 1, with a push, the light at a site, read along the
-ring and across it in the amplitude, if the twins pass at its size. Not 2, since it has no goal and
-no options. Not 3, since its
-read-out sits in the locked subset. Not 4, since it has no removal.
+ring and across it in the amplitude, if the twins pass at its size. Not 2, since it has no options
+to match. Not 3, since its read-out sits in the locked subset. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -365,7 +460,7 @@ Status: held and partly locked.
 
 Rows of the question table it can reach (D-425): 1, with a push, the training light, if the twins
 pass at its size. Not 2 or 3,
-since it has no goal and no scored read-out. Not 4, since it has no removal.
+since it has no options to match and no scored read-out. Not 4, since it has no removal.
 
 Reading and units:
 
@@ -385,39 +480,41 @@ Reading and units:
 Status: held.
 
 1. Task and options. Menotaxis. The fly walks in closed loop with a bar and holds a heading of its
-   own choosing in bouts. The goal is an angle, with no discrete options.
+   own choosing in bouts. The held heading, which the paper calls the goal, is an angle, with no
+   discrete options.
 2. Plan coordinate. The goal cells' (FC2) bump phase, by population vector over the fan-shaped
-   body's columns, less the goal. The goal is the bar's circular mean over the walking samples of
-   the bout that ended before the moment. The compass cells' (EPG) phase, by the authors' Fourier
-   phase, is read beside it in different flies. Rule 3: not yet shown. The goal cells' own-choice
-   reading was undecided, and the fly's own-choice share on undisturbed moments was closed as not
-   testable (D-389 item 7).
-3. Scale. The phase's distance from the goal in degrees, over the spread of the phase about the goal
-   across stretches. Option spacing is replaced by the gap between the two lit sites, whose held
+   body's columns, less the held heading. The held heading is the bar's circular mean over the
+   walking samples of the bout that ended before the moment. The compass cells' (EPG) phase, by the
+   authors' Fourier phase, is read beside it in different flies. Rule 3: not yet shown. The goal
+   cells' own-choice reading was undecided, and the fly's own-choice share on undisturbed moments
+   was closed as not testable (D-389 item 7).
+3. Scale. The phase's distance from the held heading in degrees, over the spread of the phase about
+   it across stretches. Option spacing is replaced by the gap between the two lit sites, whose held
    headings differ by 166 degrees on average in the paper's Fig. 2.
-4. Read-out. The fly's steering. It turns so the bar sits at its goal heading, and a light on the
+4. Read-out. The fly's steering. It turns so the bar sits at its held heading, and a light on the
    goal cells at a site moves the heading it holds (the paper's Fig. 2c to g).
 5. Interventions. Push: a CsChrimson light on the goal cells at 5 columns, 30.1 s at about 50 mW, 10
    lights per recording, 60 s apart. Visual push: bar jumps of 90 degrees either way for 1.99 s,
-   which move the compass and the heading but not the goal. Removal: none in the files held.
+   which move the compass and the heading the fly faces but not the heading it holds. Removal: none
+   in the files held.
 
 Rows of the question table it can reach (D-425): 1, with two pushes, the goal-cell light and the bar
-jumps, if the twins pass at its size. 2 and 3 wait on rule 3, though its goal is defined from the
-bout before, so row 2 has what it needs once rule 3 is met. Not 4, since the files
-hold no removal.
+jumps, if the twins pass at its size. 2 and 3 wait on rule 3, though its held heading is defined
+from the bout before, so row 2 has what it needs once rule 3 is met. Not 4, since the files hold no
+removal.
 
 Reading and units:
 
 - The coordinate is read frame by frame at 5.03 Hz, the population vector for the goal cells (D-266)
-  and the Fourier phase for the compass cells (D-267), moved into the goal's frame.
+  and the Fourier phase for the compass cells (D-267), moved into the held heading's frame.
 - All 90 recordings are read, and none is reserved. The read half for the spread is the fit half
   already used, odd-numbered jumps and lights (D-381). The spread would be the phase's standard
-  deviation about the goal across stretches of one fly, pooled over flies, with D-266's read noise
-  and drift beside it.
-- Return time. After a goal-cell light the phase returned to the old goal in 230 of 245 classed
-  lights (D-266), so a return time can be read on the lights. After a bar jump it is the heading's
-  return toward the goal. The wait is the 60 s between lights, or a bout, 21 to 813 s. The fitted
-  time constant would come from undisturbed closed-loop moments.
+  deviation about the held heading across stretches of one fly, pooled over flies, with D-266's read
+  noise and drift beside it.
+- Return time. After a goal-cell light the phase returned to the heading held before in 230 of 245
+  classed lights (D-266), so a return time can be read on the lights. After a bar jump it is the
+  heading's return toward the held heading. The wait is the 60 s between lights, or a bout, 21 to
+  813 s. The fitted time constant would come from undisturbed closed-loop moments.
 - Clock: the end of the light for its return, and the jump's onset for jumps, since each push is a
   defined event. Bout start for undisturbed stretches.
 - Time warping: not needed for event windows, since lights last 30.1 s and jumps 1.99 s. Bouts vary
@@ -431,8 +528,8 @@ Status: not available. Filled from the paper only.
 1. Task and options. Closed-loop walking with a bar. The fly holds a heading and the bar jumps by 90
    or 180 degrees. The heading is an angle, with no discrete options.
 2. Plan coordinate. The compass cells' phase over 18 glomeruli in the protocerebral bridge. No goal
-   cell is recorded. The paper's stand-in for the goal is the heading before a jump, the mean over
-   the 10 s before it. Rule 3: not yet shown. Nothing is held.
+   cell is recorded. The paper's stand-in for the held heading is the heading before a jump, the
+   mean over the 10 s before it. Rule 3: not yet shown. Nothing is held.
 3. Scale. The heading's distance from the pre-jump heading, over its spread across jumps. Option
    spacing is replaced by the jump's size.
 4. Read-out. The fly's steering, turning to bring the bar back to the heading it held before the
@@ -459,8 +556,8 @@ Status: not available. Filled from the paper only.
 1. Task and options. Closed-loop walking with one stripe, two stripes or a scene, and darkness, with
    cue shifts and gain changes. The bump's position over 16 wedges is an angle, with no discrete
    options.
-2. Plan coordinate. The population vector of the 16 wedges. No goal is recorded, so the coordinate
-   is the heading held in darkness. Rule 3: not yet shown. Nothing is held.
+2. Plan coordinate. The population vector of the 16 wedges. No heading to steer to is recorded, so
+   the coordinate is the heading held in darkness. Rule 3: not yet shown. Nothing is held.
 3. Scale. The bump's change in position over a standing epoch, over its spread across epochs. Option
    spacing is replaced by the cue shift, 60 or 120 degrees.
 4. Read-out. Cannot be filled. No behaviour reads the held heading in this task.
@@ -484,18 +581,18 @@ Reading and units:
 
 Status: not downloaded.
 
-1. Task and options. Flies learn a goal heading under laser punishment in a visual arena, in naive,
-   training and probe phases. The heading is an angle. The count of punished and safe zones cannot
-   be filled, since the full text was not available.
-2. Plan coordinate. The compass cells' population vector over 32 wedges. The goal cannot be read,
-   since the imaged flies were never trained. Rule 3: not yet shown. Nothing is held.
-3. Scale. Cannot be filled for the goal, for the same reason.
+1. Task and options. Flies learn a heading to hold under laser punishment in a visual arena, in
+   naive, training and probe phases. The heading is an angle. The count of punished and safe zones
+   cannot be filled, since the full text was not available.
+2. Plan coordinate. The compass cells' population vector over 32 wedges. The held heading cannot be
+   read, since the imaged flies were never trained. Rule 3: not yet shown. Nothing is held.
+3. Scale. Cannot be filled for the held heading, for the same reason.
 4. Read-out. The fly's flight heading relative to the punished zones, in behaviour flies only.
 5. Interventions. Push: none on the imaged cells. Removal: Kir silencing of two cell types in
    behaviour flies only. Parameters cannot be filled.
 
-Rows of the question table it can reach (D-425): none. Nothing is held, and the imaged flies carry
-no goal.
+Rows of the question table it can reach (D-425): none. Nothing is held, and the imaged flies learned
+no heading to hold.
 
 Reading and units: the spread, return time, wait and fitted time constant cannot be filled, since
 nothing is held and phase lengths are not in the documents read. Clock: scene jump onset in the
@@ -556,7 +653,7 @@ Clock: cue onset. Time warping: cannot be filled without the delay length.
 
 ## The questions each dataset can reach (D-425)
 
-| dataset | rule 3 | row 1, a stable set | row 2, the set is the goal | row 3, the end sets the action | row 4, the set drives behaviour |
+| dataset | rule 3 | row 1, a stable set | row 2, the set matches the alternatives | row 3, the end sets the action | row 4, the set drives behaviour |
 |---|---|---|---|---|---|
 | Inagaki 2019 | met (D-390) | no, k cannot be read (D-441) | yes | yes | yes, as a lower bound |
 | Chen 2021 | met (D-390) | if the twins pass, fluctuations only | yes | yes | yes |
@@ -565,8 +662,8 @@ Clock: cue onset. Time warping: cannot be filled without the delay length.
 | Finkelstein 2021 | not yet shown | if the twins pass, with a push | waits on rule 3 | waits on rule 3 | no, no removal |
 | Guo 2017 | not yet shown | no, coordinate not read | no | no | locked |
 | Daie 2021 | not yet shown | no, the return cannot be read (D-441) | waits on rule 3 | waits on rule 3 | no, no removal |
-| Kim 2017 | not yet shown | if the twins pass, with a push | no, no goal | no, read-out locked | no, no removal |
-| Kim 2019 | not yet shown | if the twins pass, with a push | no, no goal | no, no read-out | no, no removal |
+| Kim 2017 | not yet shown | if the twins pass, with a push | no, no options | no, read-out locked | no, no removal |
+| Kim 2019 | not yet shown | if the twins pass, with a push | no, no options | no, no read-out | no, no removal |
 | Mussells Pires 2024 | not yet shown | if the twins pass, with two pushes | waits on rule 3 | waits on rule 3 | no, no removal |
 | Green 2019 | not yet shown | no data | no data | no data | no data |
 | Seelig 2015 | not yet shown | no data | no data | no data | no data |
@@ -587,10 +684,10 @@ Clock: cue onset. Time warping: cannot be filled without the delay length.
 | Daie 2021 | held and partly locked | D-265 axis, left ALM imaging | yes, control trials | delay start | no | two-photon group stimulation | none |
 | Kim 2017 | held and partly locked | compass bump phase | yes, 54 read sessions | light's end | no | light at a site, bar jumps | none |
 | Kim 2019 | held and partly locked | compass offset to the scene | yes, 104 read sessions | end of training | no | training light | none |
-| Mussells Pires 2024 | held | goal-cell phase less the goal | yes, fit half of lights and jumps | light's end, jump onset, bout start | no for events, yes for bouts aligned at both ends | goal-cell light, bar jumps | none |
+| Mussells Pires 2024 | held | goal-cell phase less the held heading | yes, fit half of lights and jumps | light's end, jump onset, bout start | no for events, yes for bouts aligned at both ends | goal-cell light, bar jumps | none |
 | Green 2019 | not available | compass phase | cannot be filled | jump onset | no | P-EN activation, bar jumps | compass-cell silencing |
 | Seelig 2015 | not available | compass bump position | cannot be filled | standing epoch start, cue shift | yes for epochs aligned at both ends | cue shifts, gain changes | none |
-| Dan 2024 | not downloaded | compass position, goal not readable | cannot be filled | scene jump onset | cannot be filled | none on imaged cells | silencing in behaviour flies only |
+| Dan 2024 | not downloaded | compass position, held heading not readable | cannot be filled | scene jump onset | cannot be filled | none on imaged cells | silencing in behaviour flies only |
 | Panichello 2024 | not downloaded | decoded cue angle on 8 locations | cannot be filled | cue onset | no to 1.4 s, yes to align at the go cue | none | none |
 | CRCNS pfc-3 | not downloaded | cannot be filled on single trials | cannot be filled | cue onset | cannot be filled | none | none |
 
@@ -606,8 +703,8 @@ Clock: cue onset. Time warping: cannot be filled without the delay length.
    a cue shift is not the task's measure.
 7. Green 2019, Seelig 2015, Dan 2024, Panichello 2024 and CRCNS pfc-3, spread: nothing is held to
    estimate it on.
-8. Dan 2024: the goal, the scale, the options count, the wait and the warping flag, since the imaged
-   flies were never trained and the full text was not available.
+8. Dan 2024: the held heading, the scale, the options count, the wait and the warping flag, since
+   the imaged flies were never trained and the full text was not available.
 9. Panichello 2024, return time: the task has no push.
 10. CRCNS pfc-3, coordinate and scale: one electrode a session gives no population read on a single
     trial. Its wait and warping flag: no source that names its origin states the delay.
