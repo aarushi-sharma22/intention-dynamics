@@ -19,9 +19,9 @@ strongly than ALM alone, on the read half.
 Chen et al. 2024, the paper of this dataset, reports that the choice coordinate fluctuates together
 across areas on single trials: "In many area pairs, especially during the late delay epoch, pCD
 choice was highly correlated across brain areas"
-([10.1016/j.cell.2023.12.035](https://doi.org/10.1016/j.cell.2023.12.035)). Finding such a correlation
-would not be new. The paper compares areas one at a time, at equal numbers of units. A comparison of
-ALM alone with ALM and the other areas together was not found in it.
+([10.1016/j.cell.2023.12.035](https://doi.org/10.1016/j.cell.2023.12.035)). Finding such a
+correlation would not be new. The paper compares areas one at a time, at equal numbers of units. A
+comparison of ALM alone with ALM and the other areas together was not found in it.
 
 Pereira-Obilinovic et al. 2025
 ([10.1101/2025.11.20.689599](https://doi.org/10.1101/2025.11.20.689599)) fit a network model to the
@@ -29,9 +29,9 @@ same recordings, from ALM and two motor nuclei of the thalamus. They ask which d
 activity change the choice when they are pushed in the model. A comparison of how well ALM alone and
 ALM with the thalamus predict the lick was not found in it.
 
-D-436 item 4 asks for a 2026 preprint on the same question and deposit to be cited with what differs.
-Searches on 17 December did not find one, and the preprint above is dated November 2025. This
-paragraph stays open until Aarushi names it, and the test does not run before then.
+D-436 item 4 asks for a 2026 preprint on the same question and deposit to be cited with what
+differs. Searches on 17 December did not find one, and the preprint above is dated November 2025.
+This paragraph stays open until Aarushi names it, and the test does not run before then.
 
 ## Why the plain comparison is not enough
 
@@ -40,9 +40,9 @@ simulation, adding outside units raises the strength in every case, also where A
 areas carry exactly the same state. The plain comparison is reported, since it is the question as
 asked, but it decides nothing.
 
-The test therefore compares what each coordinate would reach with unlimited units. If the areas share
-one state, ALM alone then reaches the same strength as all of them together. If the other areas hold
-something that ALM does not, ALM alone stays below.
+The test therefore compares what each coordinate would reach with unlimited units. If the areas
+share one state, ALM alone then reaches the same strength as all of them together. If the other
+areas hold something that ALM does not, ALM alone stays below.
 
 ## The rules
 
@@ -58,8 +58,8 @@ stay closed.
 1. ALM units follow D-203: good units in the secondary motor area on a probe aimed at ALM.
 2. Outside units are good units in the same session whose atlas label lies in the striatum, the
    thalamus, the midbrain or the medulla.
-3. Other units on the ALM probes are in neither set, such as those in orbital cortex. They lie next to
-   ALM, and an error in the label would put ALM units among the outside ones.
+3. Other units on the ALM probes are in neither set, such as those in orbital cortex. They lie next
+   to ALM, and an error in the label would put ALM units among the outside ones.
 4. A session enters when at least 40 outside units record on its trials, the limit already used for
    ALM. The test is not read with fewer than 15 mice.
 
@@ -78,9 +78,9 @@ stay closed.
 1. The strength is the weight on the end position in D-448's regression. The lick to the instructed
    side is explained by the position in the last fifth of the wait, the position in the first fifth,
    and the session's own rate of correct licks on that side.
-2. The strength is measured with all units and with random halves of the units, 20 splits. The inverse
-   of the strength falls in a straight line with one over the number of units, so the value for
-   unlimited units is one over (2 / strength with all units, less 1 / strength with half).
+2. The strength is measured with all units and with random halves of the units, 20 splits. The
+   inverse of the strength falls in a straight line with one over the number of units, so the value
+   for unlimited units is one over (2 / strength with all units, less 1 / strength with half).
 3. For the joint coordinate, both sets are halved at the same time and the weights are kept.
 
 ### Readings
@@ -105,13 +105,13 @@ This is one test. Whatever it gives is reported, and no second version follows i
 ### What must hold first
 
 1. The straight line in rule 2 of "Strength" is checked on ALM alone, with data already on disk and
-   before any outside unit is read. The strength with all units is predicted from halves and quarters.
-   The ratio of predicted to measured must lie between 0.9 and 1.1, or the test stops.
-2. The strength of ALM alone must have an interval above zero, or the shares mean nothing and the test
-   stops.
-3. The simulation below is repeated with the sessions and unit counts that the files turn out to have.
-   The first two cases in its table must give their own reading in at least 80% of runs. No case may
-   give a wrong reading in more than 5%.
+   before any outside unit is read. The strength with all units is predicted from halves and
+   quarters. The ratio of predicted to measured must lie between 0.9 and 1.1, or the test stops.
+2. The strength of ALM alone must have an interval above zero, or the shares mean nothing and the
+   test stops.
+3. The simulation below is repeated with the sessions and unit counts that the files turn out to
+   have. The first two cases in its table must give their own reading in at least 80% of runs. No
+   case may give a wrong reading in more than 5%.
 
 ## What the simulation says
 
@@ -133,14 +133,17 @@ that have the most trials.
 | two states, noisier lick | 0.48, 0.97 | 0.48 | held between them, 100% | 99% |
 | two states, other areas read worse | 0.81, 1.29 | 0.53 | held between them, 49%, ALM lacks something, 51% | 30%, 70% |
 | two states, other areas with a third of the drive | 0.90, 1.12 | 0.81 | not settled, 97% | 96% |
+| one state, ALM a poor copy, all areas recorded equally well | 0.43, 0.64 | 0.83 | not settled, 84%, ALM already carries it, 16% | 80%, 20% |
 | one state, ALM a poor copy, other areas four times better | 0.43, 0.84 | 0.75 | not settled, 86%, follows the others, 14% | 91%, 9% |
 
 1. With one state the joint coordinate is stronger as recorded in every row, and A still comes out
    at 1. This is why the plain comparison decides nothing.
-2. No case gave a wrong reading in more than 2% of runs.
+2. With one state, no run said that the lick follows something held between the areas. With two
+   states, at most 2% of runs said that ALM already carries it.
 3. The test finds a large part held outside ALM. It misses a small one. When the other areas carry a
-   third of the drive it ends as not settled, and so it does in most runs when ALM holds a poor copy
-   of a state that the others hold well.
+   third of the drive it ends as not settled. When ALM holds a poor copy of a state that the others
+   hold well, most runs end as not settled too, and up to 20% say that ALM already carries it. A
+   result of "ALM already carries it" therefore means to within a fifth, and no closer.
 4. An earlier draft had one reading for every B that was not wholly below 0.8. When the other areas
    were read worse it gave the wrong one in 51% of runs, so that row was split in two.
 5. Noise is added to each coordinate here, and units are not simulated. The straight line over the
@@ -151,18 +154,18 @@ that have the most trials.
 1. The test says where the lick can be predicted from, not what causes it.
 2. Small movements of the jaw or tongue during the wait could reach the other areas before ALM. The
    files hold video tracking, and this test does not use it.
-3. The delay here is 1.2 s, and these are not Chen 2021's mice. A result here makes the explanation of
-   Chen's weak link more or less likely. It does not settle it.
+3. The delay here is 1.2 s, and these are not Chen 2021's mice. A result here makes the explanation
+   of Chen's weak link more or less likely. It does not settle it.
 4. It gives no value for q, the share of the goal held outside ALM. How readings from several areas
    would combine into q still needs its own rule (section 8 of the model spec).
 
 ## The proposal behind the question
 
 Recorded as a proposal and not as a finding (D-449): three results share one cause, a state held
-across areas. They are the drive share of about half, the own-choice share below the model's, and the
-weak link from the end position to the lick. This test bears on the third alone. "ALM already carries
-what the other areas carry" would count against the proposal for these four areas. The first reading
-in the table would support it, and the third would support it in part.
+across areas. They are the drive share of about half, the own-choice share below the model's, and
+the weak link from the end position to the lick. This test bears on the third alone. "ALM already
+carries what the other areas carry" would count against the proposal for these four areas. The first
+reading in the table would support it, and the third would support it in part.
 
 ## Description beside the test
 
@@ -190,7 +193,7 @@ card for 000363 gains a section on the other areas after the unit counts.
 ## For Aarushi to settle
 
 1. The 0.8 in the readings.
-2. The four areas as the outside set, with the neighbours of ALM left out and the medulla tested both
-   ways.
+2. The four areas as the outside set, with the neighbours of ALM left out and the medulla tested
+   both ways.
 3. The title or DOI of the 2026 preprint.
 4. Whether the disk is clear, or whether streaming with less than 0.3 GB kept may go ahead as it is.
