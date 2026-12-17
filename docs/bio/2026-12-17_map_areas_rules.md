@@ -1,8 +1,8 @@
 # DANDI 000363: does ALM with other areas predict the lick better than ALM alone
 
-Status: rules written on 17 December 2026 under D-449 item 4, for Aarushi's reading. No unit outside
-ALM has been read, and no code for this test exists in the repository. The numbers under "What the
-simulation says" come from simulated data.
+Status: rules written on 17 December 2026 under D-449 item 4 and approved as written at 9496897
+under D-450. Since then only this status, the preprint's record and the list at the end have
+changed. The numbers under "What the simulation says" come from simulated data.
 
 ## The question
 
@@ -29,9 +29,13 @@ same recordings, from ALM and two motor nuclei of the thalamus. They ask which d
 activity change the choice when they are pushed in the model. A comparison of how well ALM alone and
 ALM with the thalamus predict the lick was not found in it.
 
-D-436 item 4 asks for a 2026 preprint on the same question and deposit to be cited with what
-differs. Searches on 17 December did not find one, and the preprint above is dated November 2025.
-This paragraph stays open until Aarushi names it, and the test does not run before then.
+The preprint that D-436 item 4 asks for is Yang 2026, "Form, Timing, and Behavioral Matching of the
+Population Response to ALM Photoinhibition"
+([10.21203/rs.3.rs-11447300/v1](https://doi.org/10.21203/rs.3.rs-11447300/v1)), Research Square,
+posted on 22 October 2026 under CC BY 4.0 and not peer reviewed. It reanalyses these recordings in
+the same five areas. It asks how the population responds to the light on ALM, with the choice axis
+fitted on control trials. It does not ask whether ALM with the other areas predicts the lick better
+than ALM alone. Only its abstract and record were read.
 
 ## Why the plain comparison is not enough
 
@@ -192,10 +196,12 @@ D-436 asks that the smoke test's arrays leave the Mac before new data is taken, 
 and a census row come before anything is read beyond file structure and counts. Both apply here. The
 card for 000363 gains a section on the other areas after the unit counts.
 
-## For Aarushi to settle
+## Settled by D-450
 
-1. The 0.8 in the readings.
-2. The four areas as the outside set, with the neighbours of ALM left out and the medulla tested
-   both ways.
-3. The title or DOI of the 2026 preprint.
-4. Whether the disk is clear, or whether streaming with less than 0.3 GB kept may go ahead as it is.
+1. The 0.8 in the readings is a convention. It was set from the simulations before the data were
+   opened.
+2. The outside set is the striatum, the thalamus, the midbrain and the medulla. The neighbours of
+   ALM on its probes are left out, and the medulla is tested both ways.
+3. The spikes are streamed on mains, with no file saved and less than 0.3 GB kept.
+4. The data card's section on the other areas is written after the unit counts and before any spike
+   is read.
