@@ -100,7 +100,7 @@ Step 3 pushes the state along the goal's directions by a set amount at a set pla
 not written yet. They will test the model's prediction that an earlier push is undone more, since
 the state then has more tokens in which to return. A push of one size is therefore given at several
 places through line 2, and the share of rhymes it changes is read against the tokens that are left.
-A system that does not hold the goal gives no such change with place.
+In the model, a system with no stable set gives the same effect at every place.
 
 The curve of rhymes against push size is reported but does not test the hold. In the two-well model
 at the mouse's fitted values that curve is graded, and a system with no stable set gives nearly the
