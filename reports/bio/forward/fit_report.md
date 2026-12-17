@@ -391,8 +391,9 @@ fitted to behaviour.
    interval ends at 81.8% and the rule asks for 82.0% as well. By the draft's table the offset is
    reported and the misses stand as the form's limit.
 4. The two fits give values of k whose intervals do not meet, and they follow the spread curve
-   equally well. k in Chen 2021 therefore depends on whether an offset is in the model. D-447 keeps
-   the values of D-443. The top of the joint interval is also close to the top of the search, 10.67.
+   equally well. k of record stays at 3.38 per s (D-449). The joint fit stands beside it, and k
+   cannot be read without settling where the offset sits. The top of the joint interval is also
+   close to the top of the search, 10.67.
 
 ### The lick test
 
@@ -418,3 +419,6 @@ the moved stable points and reaches below 0.18, the bound for extent.
 3. The own-choice miss may have the same source. If the lick sometimes does not follow this
    coordinate, error trials end nearer the instructed side than the model says, whatever the shape
    of the valley. This is a reading made after the result and nothing here tests it.
+
+D-449 closes this line: it is the last declared check on the two misses, and both stand as limits of
+the two-well form read from ALM alone.
