@@ -259,39 +259,39 @@ fields:
   basis: The event counts per trial against the trials table, and the scout's reading of S2.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_JawTracking/data
   units: '-'
-  meaning: The side camera's tracked jaw position, three columns per frame. Not read here.
-  source: inferred
-  basis: Its name and its shape. The column meanings are not stated in the files read.
+  meaning: The side camera's tracked jaw position, the columns x, y and the tracker's likelihood, one row per frame. Not read by the loader. Read for the go-cue test (D-454).
+  source: documented
+  basis: The series' own description attribute, which names the three columns.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_JawTracking/timestamps
   units: s
-  meaning: Each frame's time for the jaw tracking. Only its first value is read here.
+  meaning: Each frame's time for the jaw tracking. It is computed and not measured, as the trial's start plus the frame's number times 3.4 ms. Only its first value is read by the loader.
   source: documented
   basis: NWB schema, TimeSeries timestamps.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_NoseTracking/data
   units: '-'
-  meaning: The side camera's tracked nose position, three columns per frame. Not read here.
-  source: inferred
-  basis: Its name and its shape. The column meanings are not stated in the files read.
+  meaning: The side camera's tracked nose position, the columns x, y and the tracker's likelihood, one row per frame. Not read by the loader. Read for the go-cue test (D-454).
+  source: documented
+  basis: The series' own description attribute, which names the three columns.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_NoseTracking/timestamps
   units: s
-  meaning: Each frame's time for the nose tracking. Only its first value is read here.
+  meaning: Each frame's time for the nose tracking. It is computed and not measured, as the trial's start plus the frame's number times 3.4 ms. Only its first value is read by the loader.
   source: documented
   basis: NWB schema, TimeSeries timestamps.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_TongueTracking/data
   units: '-'
-  meaning: The side camera's tracked tongue position, three columns per frame. Not read here.
-  source: inferred
-  basis: Its name and its shape. The column meanings are not stated in the files read.
+  meaning: The side camera's tracked tongue position, the columns x, y and the tracker's likelihood, one row per frame. Not read by the loader. Read for the go-cue test (D-454).
+  source: documented
+  basis: The series' own description attribute, which names the three columns.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_TongueTracking/timestamps
   units: s
-  meaning: Each frame's time for the tongue tracking. Only its first value is read here.
+  meaning: Each frame's time for the tongue tracking. It is computed and not measured, as the trial's start plus the frame's number times 3.4 ms. Only its first value is read by the loader.
   source: documented
   basis: NWB schema, TimeSeries timestamps.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_WhiskerTracking_whisker/data
   units: '-'
   meaning: The side camera's tracked whisker position, three columns per frame. Not read here.
-  source: inferred
-  basis: Its name and its shape. The column meanings are not stated in the files read.
+  source: documented
+  basis: The series' own description attribute, which names the three columns.
 - path: acquisition/BehavioralTimeSeries/Camera0_side_WhiskerTracking_whisker/timestamps
   units: s
   meaning: Each frame's time for the whisker tracking. Only its first value is read here.

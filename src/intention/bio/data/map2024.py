@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -388,6 +389,96 @@ def unit_counts(
     finally:
         f.close()
     return {"rows": rows, "counts": counts, "span": span, "bytes": raw.bytes}
+
+
+# --- the side camera's tracking, for the go-cue test (D-454) ---------------------------------
+
+PARTS = ("jaw", "nose", "tongue")
+#: The stored time of a trial's frame is the trial's start plus its number times this step.
+FRAME_S = 0.0034
+#: How far a trial's last frame may lie from its trial-end event.
+FRAME_END_S = 0.010
+
+
+def _series(part: str) -> str:
+    return f"acquisition/BehavioralTimeSeries/Camera0_side_{part.capitalize()}Tracking"
+
+
+def frame_blocks(
+    times: npt.NDArray[np.float64],
+    start: npt.NDArray[np.float64],
+    end: npt.NDArray[np.float64],
+) -> tuple[npt.NDArray[np.int64], npt.NDArray[np.int64]]:
+    """Each trial's first frame and number of frames, -1 and 0 where its block does not begin at
+    the trial's start or does not end at its trial-end event."""
+    step = np.diff(times)
+    first = np.concatenate([[0], np.flatnonzero(np.abs(step - FRAME_S) > 1e-5) + 1])
+    size = np.diff(np.concatenate([first, [times.size]]))
+    which = np.abs(times[first][:, None] - start[None, :]).argmin(axis=0)
+    last = times[first[which]] + (size[which] - 1) * FRAME_S
+    good = np.abs(times[first[which]] - start) < 1e-3
+    good &= np.abs(last - end) < FRAME_END_S
+    return np.where(good, first[which], -1), np.where(good, size[which], 0)
+
+
+def tracked(
+    asset: Asset,
+    *,
+    ids: npt.NDArray[np.int64],
+    go: npt.NDArray[np.float64],
+    spans: dict[str, tuple[float, float] | None],
+    threads: int = 8,
+) -> dict[str, Any]:
+    """The frames of the trials ``ids`` alone, for each part of ``spans`` from and to these times
+    about the go cue, or the whole trial for None. ``go`` is the cue in seconds from the trial's
+    start. Each trial's frames are fetched by their own byte range, so no frame of another trial is
+    transferred. Per part a list over trials of the first frame's time from the cue and the frames,
+    x, y and likelihood, or None where the trial's frames are not to be trusted."""
+    raw, f = open_asset(asset, block=1 << 20)
+    try:
+        trial = f["intervals/trials/id"][()].astype(np.int64)
+        start = f["intervals/trials/start_time"][()].astype(float)
+        ends = np.sort(_events(f, "trialend_start_times"))
+        after = np.append(ends, np.inf)[np.searchsorted(ends, start)]
+        first, size = frame_blocks(f[f"{_series('jaw')}/timestamps"][()], start, after)
+        places = {}
+        for part in spans:
+            data = f[f"{_series(part)}/data"]
+            named = f"('{part}_x', '{part}_y', '{part}_likelihood')"
+            if named not in _text(f[_series(part)].attrs["description"]):
+                raise ValueError(f"{asset.session_id}: the {part} columns are not {named}")
+            if data.chunks is not None or data.dtype != np.dtype("<f8") or f.userblock_size:
+                raise ValueError(f"{asset.session_id}: the {part} frames are not in one piece")
+            places[part] = int(data.id.get_offset())
+    finally:
+        f.close()
+    where = {int(t): k for k, t in enumerate(trial.tolist())}
+    rows = [where[int(t)] for t in ids.tolist()]
+    http = requests.Session()
+    http.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=threads, max_retries=3))
+
+    def fetch(job: tuple[str, int]) -> tuple[float, npt.NDArray[np.float64]] | None:
+        part, k = job
+        r, span = rows[k], spans[part]
+        if first[r] < 0:
+            return None
+        lo, hi = 0, int(size[r])
+        if span is not None:
+            lo = max(lo, int(np.ceil((go[k] + span[0]) / FRAME_S - 1e-6)))
+            hi = min(hi, int(np.floor((go[k] + span[1]) / FRAME_S + 1e-6)) + 1)
+        a = places[part] + 24 * (int(first[r]) + lo)
+        b = places[part] + 24 * (int(first[r]) + hi) - 1
+        got = http.get(asset.url, headers={"Range": f"bytes={a}-{b}"}, timeout=120)
+        if got.status_code != 206 or len(got.content) != b - a + 1:
+            raise OSError(f"range request answered {got.status_code}")
+        return lo * FRAME_S - float(go[k]), np.frombuffer(got.content, "<f8").reshape(-1, 3)
+
+    jobs = [(part, k) for part in spans for k in range(len(rows))]
+    with ThreadPoolExecutor(threads) as pool:
+        got = list(pool.map(fetch, jobs))
+    out: dict[str, Any] = {p: got[i * len(rows) : (i + 1) * len(rows)] for i, p in enumerate(spans)}
+    frames = sum(g[1].nbytes for g in got if g is not None)
+    return out | {"bytes": raw.bytes + frames, "untrusted": int((first[rows] < 0).sum())}
 
 
 # --- the loader, blinded at load (D-203, D-200) ---------------------------------------------
