@@ -655,8 +655,9 @@ points, and read how the network works from the dynamics around them.
    8 tokens.
    The model is tested with the same limit (D-458 item 3). The limit is part of what makes it the
    trained counterpart: a mouse cannot look back at its instruction, and neither can this model, in
-   training or in the test. What is compared is therefore training together with the limit, and the
-   pretrained model is run with the limit too, so that the training is the only difference.
+   training or in the test. The trained counterpart is thus the training and the limit together. The
+   pretrained model is run with the limit as well, so that one comparison differs in the training
+   alone.
 2. The words of the wait must tell nothing about the answer. In training they are twenty words the
    pretrained model wrote for a different cue, with both words of the pair and their families
    masked.
