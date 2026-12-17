@@ -44,8 +44,8 @@ so 7% is far too few.
 
 1,133 trials have frames whose times cannot be trusted, nearly all in six sessions. In four sessions
 the camera ran at half the rate while the stored times assume the full rate. In one the frames do
-not fit their trials' lengths, and in one only 7 trials have frames. They do not decide the gate. If every
-session with such a trial had remained, 14 mice would be left.
+not fit their trials' lengths, and in one only 7 trials have frames. They do not decide the gate. If
+every session with such a trial had remained, 14 mice would be left.
 
 This check on the frame times was added before any tracked position was read. It is not in the
 approved rules, and it is described in the data card.

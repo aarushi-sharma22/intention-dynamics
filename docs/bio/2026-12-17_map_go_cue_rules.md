@@ -5,9 +5,24 @@ only this status has changed. When they were approved, no spike after the go cue
 video had been read for the test. The numbers in every table come from simulated units and simulated
 licks.
 
-The gates ran on 17 December. Gate 3 failed, with 6 mice left where 15 are needed, so the test
-stopped and no spike after the cue was read (`reports/bio/go_cue/report.md`). One sentence below is
-wrong: the files do say what the three tracking columns are, in each series' description.
+The gates ran on 17 December. Gate 3 failed, with 6 mice left where 15 are needed, and D-455 closed
+the test there. No spike after the cue was read (`reports/bio/go_cue/report.md`). None of the looser
+movement rules described in the report is adopted.
+
+Two notes on the text below. The files do say what the three tracking columns are, in each series'
+description, so the first point under "What must hold first" is wrong on that. And one check was
+added before any tracked position was read, and stands as part of the rules under D-455. A trial is
+used only when its frames begin at its start and end within 10 ms of its trial-end event. It left
+out 1,133 trials, all but 11 of them in six sessions:
+
+| session | mouse | trials left out | what is wrong |
+|---|---|---|---|
+| `sub-440959_ses-20190224T133648` | SC011 | 145 of 145 | filmed at half the rate |
+| `sub-440959_ses-20190225T142613` | SC011 | 169 of 169 | filmed at half the rate |
+| `sub-442571_ses-20190227T134351` | SC022 | 154 of 154 | filmed at half the rate |
+| `sub-442571_ses-20190228T140832` | SC022 | 149 of 149 | filmed at half the rate |
+| `sub-455219_ses-20190807T134913` | SC026 | 342 of 364 | frames do not fit the trials' lengths |
+| `sub-484676_ses-20210413T112028` | SC066 | 163 of 165 | frames for 7 trials only |
 
 ## The question
 
