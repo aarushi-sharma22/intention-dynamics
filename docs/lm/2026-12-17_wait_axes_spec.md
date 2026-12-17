@@ -242,8 +242,8 @@ the copy task is needed only as a comparison.
 The request blocks attention from every generated token to the cue. Two things then follow from how
 the model works, and Aarushi has to choose between the arms below.
 
-1. The template closes the instruction with a few tokens after the cue. They have read the cue, and
-   the generated tokens can still look back at them. That is a store that is read again.
+1. The model's chat form closes the instruction with a few tokens after the cue. They have read the
+   cue, and the generated tokens can still look back at them. That is a store that is read again.
 2. If those tokens are blocked as well, and the words leak nothing, then nothing about the cue can
    reach the generated tokens at all. The margin is zero by construction.
 
@@ -261,9 +261,11 @@ beside it.
 ### The leak check
 
 1. It runs before any other reading, on 1,600 episodes.
-2. A classifier reads the generated words alone. It is trained on four fifths of the read half's
-   pairs and scored on the other fifth, in turn. The model itself, given the words without the
-   instruction, guesses as a second check.
+2. A classifier reads the generated words alone. It guesses which of the pair's two words is the
+   answer. It is fitted on the read half within each pair and scored on a template it was not fitted
+   on, each template in turn, since words that give away one pair's answer say nothing about
+   another's. As a second check the model itself guesses, given the words without the instruction.
+   It knows what words mean, which a small classifier does not.
 3. Each passes if the interval of its accuracy includes 0.5 or lies below it, and its upper end is
    at or below 0.55. Both have to pass. The leak rate is reported either way.
 4. If it fails, the margin of this part says nothing about a held state, and the part stops.
