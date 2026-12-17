@@ -207,6 +207,10 @@ tagged and Aarushi writes "score". Prediction cells are blank where no k is read
 | Inagaki 2019, recovery after the light | 0.471 s (0.417 to 0.525, one standard error), 0.24 of T | reproduction (D-222) | | time from the end of full light power to 80% of control, after a partial removal, not after a push |
 | Daie 2021, return time after a push | not measurable | exploratory (D-265) | | every pushed landing sat within one read sigma of a resting mean at its first clean frame |
 
+The predictions for Chen 2021 use k of 3.38 per second (1.47 to 6.10). A second fit, which lets each
+trial have a fixed offset of its own, gives 8.52 (6.51 to 10.60) with an offset variance of 0.194.
+The two do not overlap, and k cannot be read without settling where the offset sits (D-449).
+
 Left out, with the reason:
 
 1. Finkelstein 2021, since it enters no measurement for want of a licence.
@@ -391,6 +395,20 @@ Settled by D-447 and D-448:
    The weight is 0.24 (0.11 to 0.39), which is not settled.
 6. A valley with extent is not part of this model. Flat valleys simulated with no fit give an
    own-choice share of 0.69 to 0.79 and 78 to 84% correct. Their spread grows less than the mice's.
+
+Settled by D-449:
+
+1. Chen 2021's k of record stays at 3.38 per second. The joint fit, with k of 8.52 and an offset
+   variance of 0.194, is shown beside it. The two do not overlap, and k cannot be read without
+   settling where the offset sits.
+2. The joint fit was the last declared check on the own-choice share and the correct rate. Both
+   misses stand as limits of the two-well form read from ALM alone.
+3. A new question is open: whether a coordinate read from ALM together with the other areas recorded
+   in DANDI 000363 predicts the lick more strongly than ALM alone. Its rules are written before any
+   area beyond ALM is processed.
+4. Three results may share one cause, a state held across areas: the drive share of about half, the
+   own-choice share below the model's, and the weak link from the end position to the lick. This is
+   a proposal and not a finding.
 
 Readings of q that are Claude's and open to change:
 
