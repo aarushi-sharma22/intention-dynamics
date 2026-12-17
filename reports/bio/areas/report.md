@@ -35,9 +35,16 @@ D-449 recorded a proposal that three results share one cause, a state held acros
 weak link from the end position to the lick, this result counts against it: the striatum, the
 thalamus, the midbrain and the medulla do not hold a lick signal that ALM lacks.
 
-It does not rule out that these areas hold a copy of what ALM holds. A copy would add nothing here,
-and it could still carry the goal while ALM is silenced. So the result leaves the drive share of
-about half open. It says nothing direct about the own-choice share either.
+It does not rule out that these areas hold a copy of what ALM holds, since a copy would add nothing
+here. Chen et al. 2024 found that "maintenance of choice-related activity in these areas required
+input from ALM" ([10.1016/j.cell.2023.12.035](https://doi.org/10.1016/j.cell.2023.12.035)), which
+fits a copy. The same finding makes a copy a weak explanation of the drive share of about half,
+since it should fade while ALM is silenced. An earlier version of this report said that a copy could
+carry the goal through the silencing. That sentence is withdrawn.
+
+Under D-452 the proposal is recorded as not supported for the weak link, and as open for the drive
+share and the own-choice share. Where the missing part of the link lies is a new open question. It
+could be in areas that were not read, or in time, after the go cue. It has no rules yet.
 
 ## What to keep in mind
 
