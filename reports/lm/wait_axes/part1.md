@@ -160,5 +160,5 @@ the cue word. It says nothing about the wait, and Part 1 is not closed. Its seco
 last token of the prompt, with the cue and the answer each on its own direction. D-461 records
 the check above as exploratory, and as showing that the answer is present at the cue word and not
 that it is used there. It also sets gate 2 of the second version: at least four layers in a row at
-the slot, ending before layer 24, with the copy task taken off. The second version is approved, runs
-on mains power only, and has not been run.
+the slot, ending before layer 24, with the copy task taken off. The results of the
+second version are in `part1_v2.md`.
