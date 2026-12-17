@@ -1,8 +1,8 @@
 # Is the lick tied more strongly to the state after the go cue: stopped at gate 3
 
 DANDI 000363, the read half, under the rules in `docs/bio/2026-12-17_map_go_cue_rules.md` (D-454).
-The gates ran on 17 December 2026. The third failed, so the test stopped there. No spike after the
-go cue was read, and the question of statement 5 stays open.
+The gates ran on 17 December 2026. The third failed, and D-455 closed the test there. No spike after
+the go cue was read.
 
 ## The gates
 
@@ -47,8 +47,8 @@ the camera ran at half the rate while the stored times assume the full rate. In 
 not fit their trials' lengths, and in one only 7 trials have frames. They do not decide the gate. If
 every session with such a trial had remained, 14 mice would be left.
 
-This check on the frame times was added before any tracked position was read. It is not in the
-approved rules, and it is described in the data card.
+This check on the frame times was added before any tracked position was read, and it stands as part
+of the rules under D-455. The rules name the six sessions.
 
 ## What other rules would keep
 
@@ -65,7 +65,8 @@ These counts come from the video alone and are described, not used.
 The kept jaw points end at 116 ms, so the first row holds slightly more trials than the gate's
 count.
 
-Three of these rules would leave 15 mice. None of them is a sound repair.
+Three of these rules would leave 15 mice. None of them is a sound repair, and none is adopted
+(D-455).
 
 1. A limit of 20 times the jitter lets the jaw move 9 pixels, about 0.7 mm. The largest jaw movement
    after the cue has a median of 11 pixels, so such a limit hardly leaves movement out.
@@ -79,6 +80,10 @@ In these mice there is almost no time after the go cue in which the mouth is sti
 that D-452 asked for cannot be made in this dataset with movement left out. Statement 5 is neither
 supported nor contradicted by this, and the weak link between the end position and the lick stays
 unexplained.
+
+D-455 records a proposal from these counts, that part of the lick is set as posture during the
+delay. It is not tested. The jaw's movements were counted here to either side, and where the jaw
+rests has not been compared with the lick.
 
 ## Files
 
