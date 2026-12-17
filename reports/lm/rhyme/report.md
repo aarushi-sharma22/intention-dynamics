@@ -2,7 +2,8 @@
 
 Status: 17 December 2026. Exploratory, and nothing here enters a parameter table. The rules were
 written before any read-half line ran, in `docs/lm/2026-12-16_rhyme_smoke_spec.md` and, for step 7,
-`docs/lm/2026-12-17_rhyme_step7_spec.md`. The 400 held-out lines have not been opened. Step 2 in
+`docs/lm/2026-12-17_rhyme_step7_spec.md`. The held-out lines have not been run. Two of the 400
+were printed by a file search and dropped under D-459, which leaves 398. Step 2 in
 Llama is running. Steps 3 to 6 and Part B have not been run.
 
 A model reads the first line of a couplet and writes the second. The rhyme it must reach is set by

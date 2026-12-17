@@ -509,18 +509,23 @@ def judge(name: str) -> int:
     none = read_[:, at["none"]]
     toward = wa.left(read_[:, at["toward 1.0"]], none, -y, pair)
     away = wa.left(read_[:, at["away 1.0"]], none, y, pair)
-    mid_toward = wa.left(read_[:, at["toward 1.0"]], none, -y, pair, median=True)[:, -1]
-    mid_away = wa.left(read_[:, at["away 1.0"]], none, y, pair, median=True)[:, -1]
+    mid_toward = wa.left(read_[:, at["toward 1.0"]], none, -y, pair, median=True)
+    mid_away = wa.left(read_[:, at["away 1.0"]], none, y, pair, median=True)
     unit = wa.noise_unit(none, y, pair)
     gap = wa.gaps(none, y, pair)
     one = (read_[:, at["toward 1.0"]] - none) * -y[:, None]
     each = one[:, -1] / one[:, 0]
     noise = wa.spread(each, pair)
     n = int(len(y) / len(np.unique(pair)))
-    between = float(np.sqrt(max(toward[:, -1].var(ddof=1) - noise**2 / n, 0.0)))
-    power = wa.judge_power(between, noise, gap[:, 0] / unit[:, 0], n, _rng(6))
-    perfect = wa.crossing_power(gap[:, 0] / unit[:, 0], noise, n, _rng(7))
-    two = wa.tier2(toward[:, -1], away[:, -1], gap[:, [0, -1]], unit[:, 0])
+    apart, beside = gap[:, 0] / unit[:, 0], {}
+    for by, per, scale in (("median", mid_toward[:, -1], wa.MEDIAN), ("mean", toward[:, -1], 1.0)):
+        between = float(np.sqrt(max(per.var(ddof=1) - (scale * noise) ** 2 / n, 0.0)))
+        beside[by] = {"between_pairs": between, "between_episodes": noise,
+                      "power": wa.judge_power(between, noise, apart, n, _rng(6),
+                                              median=by == "median")}  # fmt: skip
+    perfect = wa.crossing_power(apart, noise, n, _rng(7))
+    two = wa.tier2(mid_toward[:, -1], mid_away[:, -1], gap[:, [0, -1]], unit[:, 0])
+    by_mean = wa.tier2(toward[:, -1], away[:, -1], gap[:, [0, -1]], unit[:, 0])
     follow = {s: 1.0 - right[:, at[f"toward {s}"]] for s in wa.SIZES}
     chance = {s: 1.0 - right[:, at[f"random {s}"]] for s in wa.SIZES}
     big = [s for s in wa.SIZES if s >= 1]
@@ -531,17 +536,23 @@ def judge(name: str) -> int:
     in_units = (one / unit[pair]).mean(0)
     rec = {
         "task": name, "first": b, "last": e,
-        "left_toward_by_layer": toward.mean(0).tolist(),
-        "left_away_by_layer": away.mean(0).tolist(),
+        "left_toward_by_layer": mid_toward.mean(0).tolist(),
+        "left_away_by_layer": mid_away.mean(0).tolist(),
+        "left_toward_by_layer_mean": toward.mean(0).tolist(),
+        "left_away_by_layer_mean": away.mean(0).tolist(),
         "left_toward_in_noise_units_by_layer": (in_units / in_units[0]).tolist(),
-        "return_time_toward": wa.return_time(toward.mean(0)),
-        "return_time_away": wa.return_time(away.mean(0)),
+        "return_time_toward": wa.return_time(mid_toward.mean(0)),
+        "return_time_away": wa.return_time(mid_away.mean(0)),
         "gap_in_noise_units_by_layer": (gap / unit).mean(0).tolist(),
-        "tier_2": two, "tier_2_verdict": wa.verdict(two, power, perfect),
-        "tier_2_power_for_a_quarter_left": {"between_pairs": between, "between_episodes": noise,
-                                            "power": power, "perfect_set_toward": perfect},
-        "tier_2_by_the_median_beside": wa.tier2(mid_toward, mid_away, gap[:, [0, -1]],
-                                              unit[:, 0]),
+        "tier_2_decided_by": "median, D-459 item 1", "tier_2": two,
+        "tier_2_verdict": wa.verdict(two, beside["median"]["power"], perfect, "median"),
+        "tier_2_by_the_mean_beside": by_mean,
+        "tier_2_by_the_mean_verdict": wa.verdict(by_mean, beside["mean"]["power"], perfect, "mean"),
+        "tier_2_power_for_a_quarter_left": beside, "tier_2_perfect_set_toward": perfect,
+        "derived_share_of_episodes_that_return": {
+            "toward": wa.returned(read_[:, at["toward 1.0"]], none, -y, pair),
+            "away": wa.returned(read_[:, at["away 1.0"]], none, y, pair),
+            "toward_in_a_perfect_set": perfect["returned"]},
         "tier_3": wa.tier3(follow, chance, pair),
         "tier_4": wa.tier4(right[:, at["none"]], right[:, at["removed to the midpoint"]],
                            right[:, at["random move of the same size"]], pair),

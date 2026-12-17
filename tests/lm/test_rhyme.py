@@ -17,15 +17,24 @@ DIC = rhyme.parse_dictionary(
 )
 
 
+def _sha(obj: object) -> str:
+    return hashlib.sha256(rhyme.canonical(obj).encode("utf-8")).hexdigest()
+
+
 def test_the_lines_are_the_declared_ones_and_the_held_out_lines_share_no_cue_word() -> None:
     lines = rhyme.read_lines()
     assert len(lines) == 800
     assert all(x.text.endswith(" " + x.word) for x in lines)
     held = json.loads((rhyme.REPO / "prereg" / "lm_rhyme_held_out.json").read_text("utf-8"))
-    got = hashlib.sha256(rhyme.canonical(held).encode("utf-8")).hexdigest()
-    assert got == rhyme.HELD_OUT_SHA256
     assert not {w for v in held.values() for w in v} & {x.word for x in lines}
-    assert sum(len(t) for v in held.values() for t in v.values()) == 400
+    assert sum(len(t) for v in held.values() for t in v.values()) == 398
+    # two lines were dropped under D-459, and with them put back the file is the declared one
+    gone = json.loads((rhyme.REPO / "prereg" / "lm_rhyme_held_out_dropped.json").read_text("utf-8"))
+    assert gone["after"] == "sha256:" + _sha(held)
+    for x in reversed(gone["lines"]):
+        held[x["family"]][x["word"]].insert(x["place"], x["line"])
+    assert gone["before"] == "sha256:" + _sha(held)
+    assert _sha(held) == rhyme.HELD_OUT_SHA256
 
 
 def test_the_pairs_are_the_papers() -> None:

@@ -215,11 +215,13 @@ def test_a_miss_is_held_against_a_stable_set_only_where_one_would_have_passed() 
     near = wa.crossing_power(np.full(PAIRS, 3.0), 0.3, 40, rng)
     far = wa.crossing_power(np.full(PAIRS, 6.0), 0.3, 40, rng)
 
-    def says(toward: float, gap: np.ndarray, perfect: dict[str, Any]) -> str:
+    def says(toward: float, gap: np.ndarray, perfect: dict[str, Any], by: str = "mean") -> str:
         a = rng.normal(0.1, 0.05, PAIRS)
-        return wa.verdict(wa.tier2(rng.normal(toward, 0.05, PAIRS), a, gap, unit), 0.99, perfect)
+        got = wa.tier2(rng.normal(toward, 0.05, PAIRS), a, gap, unit)
+        return wa.verdict(got, 0.99, perfect, by)
 
     assert says(0.72, wide, near) == "cannot be judged"
+    assert says(0.72, wide, near, "median") == "does not pass"
     assert says(0.72, 2 * wide, far) == "does not pass"
     assert says(1.0, wide, near) == "does not pass"
     assert says(0.1, wide, near) == "passes"
@@ -231,3 +233,15 @@ def test_a_minority_that_crossed_is_not_counted_as_noise() -> None:
     pair = np.repeat(np.arange(PAIRS), 40)
     x = rng.normal(0, 0.3, 800) + 3.0 * (rng.random(800) < 0.2)
     assert wa.spread(x, pair) < 0.5 < x.std()
+
+
+def test_the_share_of_episodes_that_return_is_judged_one_episode_at_a_time() -> None:
+    """Six in ten return in every pair. By the median all of them do, and this share says six."""
+    pair = np.repeat(np.arange(PAIRS), 10)
+    none = np.random.default_rng(0).normal(0, 5, (200, 2))
+    last = np.where(np.arange(200) % 10 < 6, 0.1, 1.0)
+    push = none + np.column_stack([np.ones(200), last])
+    assert wa.left(push, none, np.ones(200), pair, median=True)[:, 1] == pytest.approx(0.1)
+    assert wa.returned(push, none, np.ones(200), pair)["value"] == pytest.approx(0.6)
+    perfect = wa.crossing_power(np.full(PAIRS, 3.0), 0.0, 40, np.random.default_rng(0))
+    assert perfect["returned"] == pytest.approx(0.758, abs=0.01)

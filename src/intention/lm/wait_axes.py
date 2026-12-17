@@ -31,6 +31,8 @@ Bools = npt.NDArray[np.bool_]
 
 SIZES = (0.25, 0.5, 1.0, 1.5, 2.0, 3.0)
 AWAY = (1.0, 3.0)
+#: The spread of a median over that of a mean, for a normal sample.
+MEDIAN = float(np.sqrt(np.pi / 2))
 
 
 # --- the attention cut ---------------------------------------------------------------------------
@@ -259,8 +261,9 @@ def stat(per: Array) -> dict[str, Any]:
 def left(push: Array, none: Array, sign: Array, pair: Ints, *, median: bool = False) -> Array:
     """The share of the push left at each layer (pairs x layers), from readings whose first layer is
     where the push was made: the mean shift in the push's direction over its mean at that layer.
-    The median is reported beside it, since a push of one spread carries some episodes over the
-    middle, and in a stable set those move by the whole gap (see ``crossing_power``)."""
+    With ``median`` the middle is the median over the pair's episodes, which decides tier 2 in
+    Part 1 (D-459). A push of one spread carries some episodes over the middle, and in a stable set
+    those move by the whole gap, which the mean takes in (see ``crossing_power``)."""
     shift = (push - none) * sign[:, None]
     middle = np.median if median else np.mean
     per = np.stack([np.asarray(middle(shift[pair == p], axis=0)) for p in np.unique(pair)])
@@ -325,11 +328,12 @@ def ceiling(share_left: Mapping[float, Array], follow: Mapping[float, Array],
 
 
 def judge_power(between: float, noise: float, gap: Array, n: int, rng: np.random.Generator,  # noqa: PLR0917
-                draws: int = 2000) -> float:  # fmt: skip
+                draws: int = 2000, *, median: bool = False) -> float:  # fmt: skip
     """How often tier 2 would pass for a stable set that leaves a quarter of the push and keeps the
     gap, at the spreads measured on the read half: ``between`` pairs and ``noise`` between the
     episodes of one push, in pushes, with each pair's gap in noise units, ``n`` episodes a pair."""
     k, ok = len(gap), np.ones(draws, dtype=bool)
+    noise = noise * MEDIAN if median else noise
     q = float(stats.t.ppf(0.975, k - 1)) / np.sqrt(k)
     for _ in range(2):
         r = rng.normal(0.25, between, (draws, k)) + rng.normal(0, noise / np.sqrt(n), (draws, k))
@@ -348,15 +352,17 @@ def crossing_power(gap: Array, noise: float, n: int, rng: np.random.Generator,
     left, by the mean and by the median over a pair's episodes. The set has two points, ``gap``
     noise units apart in each pair, and every state goes to the nearer one. ``noise`` is the spread
     between the episodes of one push, in pushes. ``left`` holds the mean share such a set leaves and
-    the share it exceeds in 1 of 40 draws."""
+    the share it exceeds in 1 of 40 draws, for each of the two, and ``returned`` the share of its
+    episodes that keep less than half of the push."""
     k = len(gap)
     q = float(stats.t.ppf(0.975, k - 1)) / np.sqrt(k)
     half = gap[None, :, None] / 2
     x = half + rng.standard_normal((draws, k, n))
     moved = np.where((x > 0) & (x <= 1), 2 * half, 0.0) + rng.normal(0, noise, x.shape)
-    left_ = moved.mean((1, 2))
-    out: dict[str, Any] = {"left": [float(left_.mean()), float(np.quantile(left_, 0.975))]}
+    out: dict[str, Any] = {"left": {}, "returned": float((moved < 0.5).mean())}
     for name, per in (("mean", moved.mean(2)), ("median", np.median(moved, axis=2))):
+        all_ = per.mean(1)
+        out["left"][name] = [float(all_.mean()), float(np.quantile(all_, 0.975))]
         out[name] = float(np.mean(per.mean(1) + q * per.std(1, ddof=1) < 0.5))
     return out
 
@@ -370,14 +376,22 @@ def spread(values: Array, pair: Ints) -> float:
     return float(1.4826 * np.mean(per))
 
 
-def verdict(got: Mapping[str, Any], power: float, perfect: Mapping[str, Any]) -> str:
-    """Tier 2 in words. A pass is a pass. A miss counts against a stable set only where a stable set
+def returned(push: Array, none: Array, sign: Array, pair: Ints) -> dict[str, Any]:
+    """The share of episodes that return, each judged alone: less than half of its own push is left
+    at the last layer. Each episode is compared with itself without the push."""
+    shift = (push - none) * sign[:, None]
+    return stat(by_pair((shift[:, -1] < 0.5 * shift[:, 0]).astype(float), pair))
+
+
+def verdict(got: Mapping[str, Any], power: float, perfect: Mapping[str, Any], by: str) -> str:
+    """Tier 2 in words, by the ``mean`` or the ``median`` that ``got`` and ``power`` rest on.
+    A pass is a pass. A miss counts against a stable set only where a stable set
     would have passed, or where more of the push is left than a perfect set leaves."""
     if got["passes"]:
         return "passes"
-    over = got["left_toward"]["interval"][0] > max(0.5, perfect["left"][1])
+    over = got["left_toward"]["interval"][0] > max(0.5, perfect["left"][by][1])
     over |= got["left_away"]["interval"][0] > 0.5
     faded = got["gap_less_half_interval"][1] < 0
-    if over or faded or min(power, perfect["mean"]) >= 0.8:
+    if over or faded or min(power, perfect[by]) >= 0.8:
         return "does not pass"
     return "cannot be judged"

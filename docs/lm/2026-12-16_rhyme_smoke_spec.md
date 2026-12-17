@@ -32,7 +32,11 @@ before the split was drawn.
 | part | cue words a family | lines | use |
 |---|---|---|---|
 | read half | 8 | 800 | steps 1 and 2 |
-| held out | 4 | 400 | closed until Aarushi writes "score" |
+| held out | 4 | 398, and 400 until 17 December | closed until Aarushi writes "score" |
+
+Two held-out lines were dropped on 17 December 2026 under D-459. A file search had printed them to
+Claude. No model has run on them. The two lines, their places and the hash before and after are in
+`prereg/lm_rhyme_held_out_dropped.json`. The cue words bite and wit keep nine lines each.
 
 The draw is numpy's default_rng(20261216). The held-out lines end in words that the read half never
 uses. They are in `prereg/lm_rhyme_held_out.json`, and no code loads them apart from a test that
