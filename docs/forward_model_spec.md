@@ -371,8 +371,26 @@ Settled by D-445:
    remains fits as well with no pull as with a strong one, and k came back in 0 of 100 twins. The
    misses are not closed, and they stand.
 2. The part that lasts is 0.242 (0.207 to 0.282) in the mice, against 0.124 (0.118 to 0.131) in
-   twins of the fitted model. Trials differ from each other for longer than the model allows. A
-   fixed offset for each trial would do this, and none is shown.
+   twins of the fitted model. Trials differ from each other for longer than the model allows, and
+   D-447 records this as a finding. The comparison of the first and last fifths cannot tell a fixed
+   offset from one that changes slowly.
+
+Settled by D-447 and D-448:
+
+1. Chen 2021's k and s stay at the values of D-443. The refit of D-445 is not accepted.
+2. A third declared check fitted k, s and the variance of an offset for each trial together, to the
+   spread and to the covariance of the first and last fifths. k is 8.52 (6.51 to 10.60), s is 1.14
+   (1.10 to 1.27) and the offset's variance is 0.194 (0.154 to 0.237). All three came back in 100 of
+   100 twins. An offset is present by the check's rule, and the note in D-445's item 2 still holds.
+3. Both misses stay with the offset in the model. The own-choice share is 0.83 (0.81 to 0.85) and
+   the correct rate 78% (73 to 82).
+4. k depends on whether the model has an offset. The two fits follow the spread curve equally well
+   and their intervals for k do not meet.
+5. The test of where the offset sits asks whether a trial's early position predicts the lick beyond
+   its end position. Its four outcomes were fixed on simulated data before the read half was opened.
+   The weight is 0.24 (0.11 to 0.39), which is not settled.
+6. A valley with extent is not part of this model. Flat valleys simulated with no fit give an
+   own-choice share of 0.69 to 0.79 and 78 to 84% correct. Their spread grows less than the mice's.
 
 Readings of q that are Claude's and open to change:
 
