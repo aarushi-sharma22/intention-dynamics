@@ -2,8 +2,9 @@
 (docs/bio/2026-12-17_map_areas_rules.md and _split_half.md, D-449 to D-451).
 
     uv run python scripts/bio/map_areas.py known    # gates 1 and 2, ALM alone, files on disk
+    uv run python scripts/bio/map_areas.py counts   # units in each area, streamed, no spike read
 
-The stages that read outside ALM follow once these gates are passed.
+The stages that read spikes outside ALM follow once gate 3 is passed.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from functools import partial
 from multiprocessing import Pool as Workers
 from pathlib import Path
 from typing import Any
@@ -22,6 +24,7 @@ import dynamics_fit as d399
 import forward_bars as bars
 
 from intention.bio import areas
+from intention.bio.data import map2024
 from intention.bio.data.format import read_session
 from intention.bio.data.registry import PROCESSED_ROOT
 from intention.bio.fit import analysis_set, reading
@@ -95,5 +98,31 @@ def known() -> None:
     print(json.dumps(out, indent=1))
 
 
+def counts() -> None:
+    """The good units of each area in the test's sessions, from labels and the spike index."""
+    t0 = time.time()
+    wanted = {r["session"] for r in bars.read_layout()[DATASET]["sessions"]}
+    files = [a for a in map2024.assets() if a.session_id in wanted]
+    with Workers(WORKERS) as pool:
+        one = partial(map2024.area_estimate, areas=areas.area_names())
+        rows = pool.map(one, files, chunksize=1)
+    outside = np.array([sum(r["areas"].values()) for r in rows])
+    out = {
+        "version": map2024.VERSION,
+        "read_bytes": sum(r["read_bytes"] for r in rows),
+        "metadata_bytes": sum(r["metadata_bytes"] for r in rows),
+        "seconds": round(time.time() - t0),
+        "sessions": rows,
+    }
+    (OUT / "counts.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print({k: v for k, v in out.items() if k != "sessions"})
+    print(len(rows), "sessions,", int((outside >= areas.MIN_UNITS).sum()), "with enough units")
+    for a in areas.AREAS:
+        n = np.array([r["areas"][a] for r in rows])
+        print(
+            a, int(n.sum()), "units,", int((n > 0).sum()), "sessions, median", np.median(n[n > 0])
+        )
+
+
 if __name__ == "__main__":
-    {"known": known}[sys.argv[1]]()
+    {"known": known, "counts": counts}[sys.argv[1]]()

@@ -300,6 +300,51 @@ def spike_estimate(asset: Asset, protocols: tuple[str, ...] = ("early",)) -> dic
     }
 
 
+# --- units outside ALM (D-449 to D-451) ------------------------------------------------------
+
+
+def area_units(f: h5py.File, areas: dict[str, str]) -> tuple[npt.NDArray[Any], dict[str, int]]:
+    """Each unit's area, empty when it is not a good unit in one of ``areas``, a map from atlas
+    names, and the count of good units under each atlas name outside them. No spike is read."""
+    units = f["units"]
+    good = np.array([_text(v) == GOOD for v in units["classification"][()]])
+    names = [_text(v) for v in units["anno_name"][()]]
+    found = np.array([areas.get(n, "") if g else "" for n, g in zip(names, good, strict=True)])
+    rest: dict[str, int] = {}
+    for n, g, a in zip(names, good, found, strict=True):
+        if g and not a:
+            rest[n] = rest.get(n, 0) + 1
+    return found, rest
+
+
+def area_estimate(asset: Asset, areas: dict[str, str]) -> dict[str, Any]:
+    """The good units in each area, and what reading their spikes would transfer, from the units
+    table's labels and the spike index alone."""
+    raw, f = open_asset(asset)
+    try:
+        found, rest = area_units(f, areas)
+        alm, _ = alm_units(f)
+        ends = f["units/spike_times_index"][()].astype(np.int64)
+        offset = int(f["units/spike_times"].id.get_offset())
+    finally:
+        f.close()
+    starts = np.concatenate([[0], ends[:-1]])
+    touched: set[int] = set()
+    for r in np.flatnonzero((found != "") & (ends > starts)).tolist():
+        first = (offset + 8 * starts[r]) // raw.block
+        touched.update(range(first, (offset + 8 * ends[r] - 1) // raw.block + 1))
+    return {
+        "session": asset.session_id,
+        "areas": {a: int((found == a).sum()) for a in sorted(set(areas.values()))},
+        "alm": int(alm.size),
+        "elsewhere": rest,
+        "spikes": int((ends - starts)[found != ""].sum()),
+        "read_bytes": len(touched) * raw.block,
+        "metadata_bytes": raw.bytes,
+        "requests": raw.requests,
+    }
+
+
 # --- the loader, blinded at load (D-203, D-200) ---------------------------------------------
 
 LOADER_VERSION = "1"
