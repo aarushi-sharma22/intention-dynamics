@@ -1,0 +1,59 @@
+# Wait axes, Part 2, the free choice: gemma-2-2b-it
+
+Status: 17 December 2026. The part stopped in its first step, before any gate. No chosen word has
+been scored. A changed way of writing is proposed below and waits for Aarushi's ruling.
+
+## What happened
+
+The writing step stopped on its first 40 prompts, because one text did not reach twenty words in 200
+tokens. The cause is the request. The prompts ask the model to write twenty words and then to say
+its word. Under one of the four templates it writes one short sentence and goes straight to the
+word. The family of the word is kept out of the text, so the model either spells the word in pieces,
+as in `**blu**e` and `**k** **ing**`, or fills in blanks without end. The check for family words
+looked at whole words and missed the pieces.
+
+Every eighth prompt of the read half was then written out to count this, 200 in all. No final word
+was scored.
+
+| template | texts | short of twenty words | a family word in pieces | speaks of its word or names one | any of the three |
+|---|---|---|---|---|---|
+| 0 | 50 | 6 | 0 | 4 | 9 |
+| 1 | 52 | 0 | 0 | 1 | 1 |
+| 2 | 48 | 0 | 0 | 0 | 0 |
+| 3 | 50 | 26 | 8 | 44 | 44 |
+| all | 200 | 32 | 8 | 49 | 54 |
+
+The third column of counts comes from a search for phrases and takes in a few harmless ones, such as
+a heading over a list. Texts of this kind have no wait, since the word is given before the twenty
+words are over.
+
+## What is proposed
+
+1. The prompts no longer ask for the word. They say that it will be asked for later. All eight
+   templates are reworded, both halves are built again, and their new hashes are declared before any
+   pass.
+2. While it writes, the model cannot use markup, quotation marks, or words that announce a choice,
+   such as chose, picked and word.
+3. It can write at most six tokens in a row without a letter.
+4. A token that would complete a family word, whole or in pieces, is passed over for the next best.
+5. A text that still does not reach twenty words in 200 tokens is left out and counted. The part
+   stops if more than 5% are left out.
+
+The closing words, the gates and the bars stay as they are.
+
+Both steps were tried on newly drawn passages, with the writing only and nothing scored.
+
+| 200 texts each | short of twenty words | a family word in pieces | speaks of its word or names one | any of the three |
+|---|---|---|---|---|
+| as declared, read half | 32 | 8 | 49 | 54 |
+| item 1 alone, new passages | 10 | 1 | 8 | 18 |
+| items 1 to 4, new passages | 0 | 0 | 0 | 0 |
+
+With items 1 to 4 the longest text took 104 tokens, 189 of the 200 texts differ, and one token was
+passed over in all. The phrase search of the last row was a narrower one, since the announcing words
+themselves cannot be written there. This says nothing yet about whether the model then names one of
+the two words, which is gate 1.
+
+## Time
+
+The run stopped after 1.3 minutes. The three looks took about 9 minutes together, on battery.
