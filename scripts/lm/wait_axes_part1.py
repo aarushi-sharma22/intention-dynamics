@@ -292,7 +292,9 @@ def read() -> int:
     for name in TASKS:
         t0 = time.time()
         rows, frm = _read_half(tok, name, corpus), _frame(tok, name)
-        w = torch.tensor(pair_vectors(name), device=next(m.parameters()).device)
+        w = torch.tensor(
+            pair_vectors(name), dtype=torch.float32, device=next(m.parameters()).device
+        )
         diff = np.empty(len(rows))
         reading = np.empty((len(rows), w.shape[1]))
         for i, r in enumerate(rows):
@@ -394,7 +396,7 @@ def cut(name: str) -> int:
     t0, (b, e) = time.time(), _band()
     m, corpus, tok = _model(), fillers.load_corpus(), _tok()
     rows, frm = _read_half(tok, name, corpus), _frame(tok, name)
-    w = torch.tensor(pair_vectors(name), device=next(m.parameters()).device)
+    w = torch.tensor(pair_vectors(name), dtype=torch.float32, device=next(m.parameters()).device)
     diff = np.empty(len(rows))
     reading = np.empty((len(rows), w.shape[1]))
     at_b = np.empty((len(rows), w.shape[2]), dtype=np.float32)
@@ -475,7 +477,7 @@ def push(name: str) -> int:
     dev = next(m.parameters()).device
     rows, frm = _read_half(tok, name, corpus), _frame(tok, name)
     ed = edits(name, b, dict(np.load(DATA / f"{name}_cut.npz")))
-    w = torch.tensor(pair_vectors(name), device=dev)
+    w = torch.tensor(pair_vectors(name), dtype=torch.float32, device=dev)
     diff = np.empty((len(rows), len(ROWS)))
     reading = np.empty((len(rows), len(ROWS), w.shape[1]))
     for i, r in enumerate(rows):
