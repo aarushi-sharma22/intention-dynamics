@@ -1,7 +1,8 @@
 # Wait axes, Part 2, the free choice: gemma-2-2b-it
 
 Status: 17 December 2026. The part stopped in its first step, before any gate. No chosen word has
-been scored. A changed way of writing is proposed below and waits for Aarushi's ruling.
+been scored. D-463 adopted the changed way of writing that is proposed below, and both halves were
+built again and declared before the writing started again.
 
 ## What happened
 
@@ -41,7 +42,8 @@ words are over.
 
 The closing words, the gates and the bars stay as they are.
 
-Both steps were tried on newly drawn passages, with the writing only and nothing scored.
+Both steps were tried on newly drawn passages, with the writing only and nothing scored. D-463
+records these passages as drawn fresh, and not as outside both halves, since that was not checked.
 
 | 200 texts each | short of twenty words | a family word in pieces | speaks of its word or names one | any of the three |
 |---|---|---|---|---|
