@@ -410,6 +410,17 @@ Settled by D-449:
    own-choice share below the model's, and the weak link from the end position to the lick. This is
    a proposal and not a finding.
 
+Settled by D-450 to D-452:
+
+1. The question of D-449 item 3 is answered on the read half of DANDI 000363. The striatum, the
+   thalamus, the midbrain and the medulla add nothing about the lick that ALM lacks. What they add
+   is -0.19 (-0.33 to -0.04) of ALM's slope, against a bar of 0.25, and the reading is the same
+   without the medulla.
+2. The proposal of D-449 item 4 is not supported for the weak link from the end position to the
+   lick. It stays open for the drive share and the own-choice share.
+3. The test gives no value for q. Section 10 of the direction document holds the finding, its limits
+   and the question that stays open.
+
 Readings of q that are Claude's and open to change:
 
 1. What is left is q times the state's value before the light. The goal outside the node could also
