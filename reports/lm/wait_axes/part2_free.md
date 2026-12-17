@@ -56,4 +56,4 @@ the two words, which is gate 1.
 
 ## Time
 
-The run stopped after 1.3 minutes. The three looks took about 9 minutes together, on battery.
+The run stopped after 1.3 minutes. The three looks took about 12 minutes together, on battery.
