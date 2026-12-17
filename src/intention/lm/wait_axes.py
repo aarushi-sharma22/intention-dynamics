@@ -452,3 +452,121 @@ def deal_answers(partner: Ints, rng: np.random.Generator) -> Ints:
     out = np.empty_like(partner)
     out[first], out[partner[first]] = partner[first[to]], first[to]
     return out
+
+
+def _score(change: Array, partner: Ints, answer: Ints) -> Array:
+    scaled, others = lifted(np.nan_to_num(change), partner)
+    return rank_score(scaled, others, answer)
+
+
+def answer_reading(q: Array, gram: Array, cue: Ints, partner: Ints,  # noqa: PLR0917
+                   rng: np.random.Generator, draws: int = 1000,
+                   plants: int = 100) -> dict[str, Any]:  # fmt: skip
+    """Whether each layer reads the answer on its own direction, the copy task taken off (D-460,
+    D-461). ``q`` is the states' products with the words' vectors under the opposite-word and the
+    copy instruction (2 x episodes x layers x words), ``cue`` each episode's cue word and
+    ``partner`` each word's answer."""
+    k, n = len(partner), np.arange(len(partner))
+    read = [own(q[t], gram, cue) for t in (0, 1)]
+    mean = [np.stack([r[cue == c].mean(0) for c in range(k)]) for r in read]
+    noise = np.stack([read[0][cue == c][:, :, partner[c]].std(0, ddof=1) for c in range(k)])
+    change = mean[0] - mean[1]
+    real = _score(change, partner, partner)
+    null = [_score(change, partner, deal_answers(partner, rng)).mean(0) for _ in range(draws)]
+    line_ = float(np.quantile(np.max(null, axis=1), 0.95))
+    norm = gram / np.sqrt(np.einsum("lww,lvv->lwv", gram, gram))
+    found = []
+    for size in SEPARATIONS:
+        hit = np.zeros(change.shape[1])
+        for _ in range(plants):
+            to, x = deal_answers(partner, rng), change.copy()
+            for c in range(k):
+                to_cue, a = norm[:, :, c], to[c]
+                part = norm[:, :, a] - to_cue * norm[:, a, c][:, None]
+                scale = (1 - to_cue**2) * (1 - norm[:, a, c] ** 2)[:, None]
+                x[c] += size * noise[c][:, None] * part / np.sqrt(np.maximum(scale, 1e-12))
+            hit += _score(x, partner, to).mean(0) > line_
+        found.append(hit / plants)
+    ok = np.array(found) >= 0.8
+    bound = [next((s for j, s in enumerate(SEPARATIONS) if ok[j:, la].all()), None)
+             for la in range(ok.shape[1])]  # fmt: skip
+    centre = np.stack([change[~np.isin(n, (c, partner[c])), :, partner[c]].mean(0) for c in n])
+    size_ = ((change[n, :, partner] - centre) / noise).mean(0)
+    passes = [bool(r > line_ and b is not None and z >= b)
+              for r, b, z in zip(real.mean(0), bound, size_, strict=True)]  # fmt: skip
+    alone = [_score(m, partner, partner) for m in mean]
+    per = real[partner > n] / 2 + real[partner[partner > n]] / 2
+    return {"line": line_, "score": real.mean(0).tolist(), "change_in_noise_units": size_.tolist(),
+            "bound": bound, "passes": passes, "score_opposite_alone": alone[0].mean(0).tolist(),
+            "score_copy_alone": alone[1].mean(0).tolist(),
+            "interval_by_layer": [t_interval(x) for x in per.T]}  # fmt: skip
+
+
+# --- the second version of Part 1, at the prompt's last token (D-460 item 3) ---------------------
+
+
+def slot_masks(length: int, dtype: torch.dtype,
+               device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:  # fmt: skip
+    """The masks for a slot at the last token: the usual one up to b, and after b the slot reads
+    itself alone. Nothing comes after the slot, so no other token matters from there."""
+    causal = instrument.causal_mask(length, dtype, device)
+    return causal, instrument.blocked(causal, np.array([length - 1]), (0, length - 1))
+
+
+def run_of_layers(passes: Sequence[bool], before: int, least: int = 4) -> dict[str, Any]:
+    """The longest run of passing layers that ends before layer ``before``, the later of two that
+    are equally long. It stands if it has ``least`` layers."""
+    best, first = (0, 0), None
+    for la in range(before + 1):
+        on = la < before and passes[la]
+        if on and first is None:
+            first = la
+        if not on and first is not None:
+            best, first = max(best, (la - first, first)), None
+    size, b = best
+    if not size:
+        return {"first": None, "last": None, "layers": 0, "stands": False}
+    return {"first": b, "last": b + size - 1, "layers": size, "stands": size >= least}
+
+
+def overlap(gram: Array, word: Ints, other: Ints) -> Array:
+    """How much of the other word's reading is taken out of a word's own (words x layers)."""
+    return np.asarray((gram[:, word, other] / gram[:, other, other]).T)
+
+
+def share_of_carried(word: Array, other: Array, part: Array) -> Array:
+    """The share of a push left on a word's own direction, by episode and layer. ``word`` and
+    ``other`` are the shifts of the two words' lens readings, whose first layer is where the push
+    was made, and ``part`` is their ``overlap``. A push that is carried on as the lens says keeps
+    both shifts, which is a share of 1 at every layer even where the two words' overlap changes."""
+    return np.asarray((word - part * other) / (word[:, :1] - part * other[:, :1]))
+
+
+@dataclass(frozen=True)
+class TwoWords:
+    """The own directions of every word at one layer, against its partner, and the readings of the
+    episodes on the two words of their pair (first, second)."""
+
+    own: Array  # words x width, length one
+    step: Array  # words x width, moves the word's own reading by one and its partner's by none
+    now: Array  # episodes x 2
+    unit: Array  # pairs x 2, the spread among episodes with the same answer
+    ends: Array  # pairs x answer (first, second) x 2, the class means
+
+    def move(self, by: Array, pair: Ints) -> Array:
+        """The vector that moves each episode's two own readings by ``by`` (episodes x 2)."""
+        two = np.stack([2 * pair, 2 * pair + 1], 1)
+        return np.asarray(np.einsum("ik,ikw->iw", by, self.step[two]))
+
+
+def two_words(vec: Array, states: Array, y: Array, pair: Ints) -> TwoWords:
+    """``vec`` holds the words' vectors at the layer, each pair's two words next to each other."""
+    other = vec[np.arange(len(vec)) ^ 1]
+    share_ = np.einsum("kw,kw->k", vec, other) / np.einsum("kw,kw->k", other, other)
+    own_ = vec - share_[:, None] * other
+    length = np.linalg.norm(own_, axis=1)[:, None]
+    now = np.einsum("iw,ikw->ik", states, (own_ / length)[np.stack([2 * pair, 2 * pair + 1], 1)])
+    parts = [[now[(pair == p) & (y == s)] for s in (1, -1)] for p in range(len(vec) // 2)]
+    unit = np.array([np.sqrt(np.mean([c.var(0, ddof=1) for c in two], axis=0)) for two in parts])
+    ends = np.array([[c.mean(0) for c in two] for two in parts])
+    return TwoWords(own_ / length, vec / length, now, unit, ends)

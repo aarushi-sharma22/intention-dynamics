@@ -273,3 +273,64 @@ def test_the_rank_score_finds_a_lifted_answer_and_no_other() -> None:
     assert not np.any(to == np.arange(40))
     assert sorted(to) == list(range(40))
     assert abs(wa.rank_score(scaled, others, to).mean(0)[1]) < 0.15
+
+
+def test_a_slot_at_the_end_reads_itself_alone_after_the_cut(tiny: Any) -> None:
+    def masks(b: int) -> tuple[int, torch.Tensor, torch.Tensor]:
+        return (b, *wa.slot_masks(10, torch.float32, torch.device("cpu")))
+
+    a, b = _ids(20), [2, *range(30, 38), 13]  # nothing in common but the last token and the start
+    assert torch.equal(wa.run(tiny, a, 9, masks=masks(-1))[0],
+                       wa.run(tiny, b, 9, masks=masks(-1))[0])  # fmt: skip
+    plain, cut = wa.run(tiny, a, 9), wa.run(tiny, a, 9, masks=masks(2))
+    assert torch.allclose(plain[1][0, :3], cut[1][0, :3], atol=1e-6)
+    assert not torch.allclose(plain[1][0, 3], cut[1][0, 3])
+    assert torch.allclose(wa.run(tiny, a, 9, masks=masks(5))[0], plain[0], atol=1e-6)
+
+
+def test_the_band_is_the_longest_run_before_the_motor_regime() -> None:
+    passes = [False, True, True, True, True, False, *[True] * 8, False, True]
+    assert wa.run_of_layers(passes, 16) == {"first": 6, "last": 13, "layers": 8, "stands": True}
+    assert wa.run_of_layers(passes, 10)["first"] == 6  # four and four, so the later one
+    assert wa.run_of_layers(passes, 9) == {"first": 1, "last": 4, "layers": 4, "stands": True}
+    assert not wa.run_of_layers([True] * 3 + [False] * 5, 8)["stands"]
+    assert wa.run_of_layers([False] * 5, 5)["first"] is None
+
+
+def test_a_move_changes_one_own_reading_and_leaves_the_other() -> None:
+    rng = np.random.default_rng(0)
+    vec = rng.normal(size=(40, 24)) + 1.0
+    pair, y = np.repeat(np.arange(20), 8), np.tile([1.0, -1.0], 80)
+    h = rng.normal(size=(160, 24))
+    f = wa.two_words(vec, h, y, pair)
+    by = np.tile([0.7, 0.0], (160, 1))
+    after = wa.two_words(vec, h + f.move(by, pair), y, pair).now
+    assert np.allclose(after - f.now, by)
+    back = f.ends.mean(1)[pair] - f.now
+    assert np.allclose(wa.two_words(vec, h + f.move(back, pair), y, pair).now, f.ends.mean(1)[pair])
+
+
+def test_a_carried_push_keeps_its_whole_share_while_the_words_overlap_changes() -> None:
+    rng = np.random.default_rng(0)
+    layers = 5
+    word, other = np.full((6, layers), -2.0), np.full((6, layers), 3.0)
+    part = rng.uniform(0.2, 0.8, (6, layers))
+    assert np.allclose(wa.share_of_carried(word, other, part), 1.0)
+    fade = np.linspace(1, 0.2, layers)
+    flat = np.full((6, layers), 0.5)
+    assert np.allclose(wa.share_of_carried(word * fade, other * fade, flat), fade)
+
+
+def test_the_answer_is_found_when_the_cue_stands_above_it() -> None:
+    """The cue is far stronger, and the copy task calls up the opposite as well."""
+    rng = np.random.default_rng(0)
+    partner, cue = np.arange(40) ^ 1, np.repeat(np.arange(40), 12)
+    vec = rng.normal(size=(40, 3, 60))
+    vec += 0.3 * vec[partner]
+    gram = np.einsum("wld,vld->lwv", vec, vec)
+    h = rng.normal(size=(2, len(cue), 3, 60)) + vec[cue][None] + 0.1 * vec[partner[cue]][None]
+    h[0, :, 1] += 0.2 * vec[partner[cue], 1]
+    q = np.einsum("tnld,wld->tnlw", h, vec)
+    got = wa.answer_reading(q, gram, cue, partner, rng, draws=100, plants=30)
+    assert got["passes"] == [False, True, False]
+    assert got["score_copy_alone"][1] > 0.1

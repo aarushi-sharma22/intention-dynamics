@@ -70,74 +70,18 @@ def passes() -> int:
 def judge() -> int:
     got, vec = dict(np.load(p1.DATA / "hidden.npz")), _vectors().astype(np.float64)
     gram = np.einsum("wld,vld->lwv", vec, vec)
-    cue, k, rng = got["cue"], len(WORDS), p1._rng(9)
-    read = np.stack([wa.own(got["q"][t], gram, cue) for t in (0, 1)])
-    mean = np.stack([[read[t][cue == c].mean(0) for c in range(k)] for t in (0, 1)])
-    noise = np.stack([read[0][cue == c][:, :, PARTNER[c]].std(0, ddof=1) for c in range(k)])
-    change = mean[0] - mean[1]
-
-    def score(x: np.ndarray, answer: np.ndarray) -> np.ndarray:
-        scaled, others = wa.lifted(np.nan_to_num(x), PARTNER)
-        return np.asarray(wa.rank_score(scaled, others, answer))
-
-    real = score(change, PARTNER)
-    null = [score(change, wa.deal_answers(PARTNER, rng)).mean(0) for _ in range(DRAWS)]
-    line = float(np.quantile(np.max(null, axis=1), 0.95))
-    found: Any = []
-    norm = gram / np.sqrt(np.einsum("lww,lvv->lwv", gram, gram))
-    for size in wa.SEPARATIONS:
-        hit = np.zeros(change.shape[1])
-        for _ in range(PLANTS):
-            to = wa.deal_answers(PARTNER, rng)
-            x = change.copy()
-            for c in range(k):
-                a, n = to[c], norm
-                part = n[:, :, a] - n[:, :, c] * n[:, a, c][:, None]
-                part = part / np.sqrt(
-                    np.maximum((1 - n[:, :, c] ** 2) * (1 - n[:, a, c] ** 2)[:, None], 1e-12)
-                )
-                x[c] += size * noise[c][:, None] * part
-            hit += score(x, to).mean(0) > line
-        found.append(hit / PLANTS)
-    ok = np.array(found) >= 0.8
-    bound = [next((s for j, s in enumerate(wa.SEPARATIONS) if ok[j:, la].all()), None)
-             for la in range(ok.shape[1])]  # fmt: skip
-    centre = np.stack([change[~np.isin(np.arange(k), (c, PARTNER[c])), :, PARTNER[c]].mean(0)
-                       for c in range(k)])  # fmt: skip
-    size_ = ((change[np.arange(k), :, PARTNER] - centre) / noise).mean(0)
-    ahead = real.mean(0) > line
-    ok_ = [
-        bool(p and b is not None and z >= b) for p, b, z in zip(ahead, bound, size_, strict=True)
-    ]
-    row = max((len(s) for s in "".join("x" if p else " " for p in ok_).split()), default=0)
+    rec: dict[str, Any] = wa.answer_reading(got["q"], gram, got["cue"], PARTNER, p1._rng(9),
+                                            DRAWS, PLANTS)  # fmt: skip
+    ok = rec["passes"]
+    row = max((len(s) for s in "".join("x" if p else " " for p in ok).split()), default=0)
     acc = [wa.stat(wa.by_pair(got["right"][t], got["pair"])) for t in (0, 1)]
-    said = (
-        "hidden" if row >= 3 else ("absent as far as this can tell" if not any(ok_) else "unclear")
-    )
+    said = "hidden" if row >= 3 else ("unclear" if any(ok) else "absent as far as this can tell")
     if acc[1]["interval"][0] < 0.9:
         said = "unclear, the copy instruction is not followed"
-    rec = {
-        "decision": "D-460 item 2", "exploratory": True, "said": said,
-        "accuracy": {"opposite": acc[0], "copy": acc[1]}, "line": line,
-        "score": real.mean(0).tolist(), "change_in_noise_units": size_.tolist(), "bound": bound,
-        "passes": ok_, "score_opposite_alone": score(mean[0], PARTNER).mean(0).tolist(),
-        "score_copy_alone": score(mean[1], PARTNER).mean(0).tolist(),
-        "interval_by_layer": [wa.stat(real[:, la].reshape(-1, 2).mean(1))["interval"]
-                              for la in range(real.shape[1])],
-    }  # fmt: skip
+    rec |= {"decision": "D-460 item 2", "exploratory": True, "said": said,
+            "accuracy": {"opposite": acc[0], "copy": acc[1]}}  # fmt: skip
     p1._write(p1.OUT / "part1_hidden.json", rec)
-    print(said, "line", round(line, 3), {t: a["value"] for t, a in rec["accuracy"].items()})
-    for la in range(26):
-        print(
-            la,
-            round(rec["score"][la], 3),
-            round(size_[la], 2),
-            bound[la],
-            ok_[la],
-            "alone",
-            round(rec["score_opposite_alone"][la], 2),
-            round(rec["score_copy_alone"][la], 2),
-        )
+    print(said, "line", round(rec["line"], 3), "layers", [la for la, p in enumerate(ok) if p])
     return 0
 
 
