@@ -239,7 +239,7 @@ the copy task is needed only as a comparison.
 
 Added on 17 December 2026 under D-458 item 7, while no model had run for this part. They fix what
 the text above leaves open. The first eight change no bar. The ninth describes a fault in the bar of
-tier 2, and the last two carry out D-459, ruled before any push.
+tier 2, the next two carry out D-459, ruled before any push, and the last is about power.
 
 1. A lens reading counts only toward the answer. In the rule task the cue word fixes the answer, so
    a lens that still reads the cue also tells the two answers apart, but it points the other way.
@@ -270,6 +270,9 @@ tier 2, and the last two carry out D-459, ruled before any push.
     against itself without the push, and it returns if less than half of its push is left at layer
     e. A median can pass when only six episodes in ten return, and this share then says six in ten.
     The share that a perfect set would give at the measured separation stands beside it.
+12. The part may run on battery, and it pauses while the battery is below 20%. Aarushi allowed this
+    on 17 December 2026, in place of the mains power that D-458 item 7 asked for. Pauses are taken
+    out of the timing that is reported against the 3 hours.
 
 | distance between the two answers, in noise units | share left in a perfect set, mean | passes by the mean, quiet | passes by the median, quiet | passes by the mean, noisy | passes by the median, noisy |
 |---|---|---|---|---|---|
