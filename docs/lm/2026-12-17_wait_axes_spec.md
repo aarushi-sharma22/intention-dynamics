@@ -1,12 +1,12 @@
 # Runs on the axes that have a wait: a specification for the language models
 
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
-the same day under her rulings D-458 to D-463. The first version of Part 1 ran that evening and
-stopped at its second gate. Its second version is written below and is approved. Its gates 1 and 2
-have passed, and the cut and the pushes have not run. Part 2 with a free choice is approved to run,
-and stopped while writing, before any gate. Parts 3 to 5 and the instructed
-half of Part 2 wait for her approval by number. The document is written for a reader who cannot open
-the project's repository. Decisions are cited by their number in the project's decision ledger.
+under her rulings D-458 to D-465. The first version of Part 1 stopped at its second gate. Its second
+version ran on 17 and 18 December on the read half and is the record for gemma-2-2b-it on the depth
+axis (D-465). Part 2 with a free choice stopped at its first gate, and the gate is read again under
+D-464. Parts 3 to 5 and the instructed half of Part 2 wait for her approval by number. The document
+is written for a reader who cannot open the project's repository. Decisions are cited by their
+number in the project's decision ledger.
 
 ## Why these axes
 
@@ -392,6 +392,27 @@ The cut after layer 13 may thus come before the model has fetched most of the an
 fail for that reason. D-463 item 2 lets the cut move to the first layer from 13 to 20 that
 passes, which was fixed before any cut was made.
 
+### Results on the read half, 18 December 2026 (D-465)
+
+The cut was tried after layers 13, 14 and 15. The margins were 0.02 (-0.01 to 0.04), 0.15 (0.08 to
+0.21) and 0.20 (0.13 to 0.27), so the cut is after layer 15 and the wait runs from 15 to 23. Gate 4
+passes at all nine layers. The numbers are in `reports/lm/wait_axes/part1_v2.md` on the working
+branch of #251.
+
+| tier | result |
+|---|---|
+| 1, a persistent state at the slot | passes |
+| 2, a stable set | does not pass. A median of 0.85 (0.72 to 0.99) of a push of one noise unit is left at layer 23. 14% of episodes return, against 85% for a perfect stable set, and the test finds a quarter left with power 0.92 |
+| 3, the answer follows the push | passes at 2 and 3 noise units, 0.22 and 0.33 above a random push. At 1 noise unit 0.10, against the bar of 0.20 |
+| 4, the answer needs the state | passes. The removal takes the whole margin, against 0.03 for a random move |
+
+1. On this axis the state is carried, not returned (D-465 item 2). Derived from the share left, and
+   labelled so: a push loses about 15% over 8 layers, a return rate near zero per layer. The share
+   left falls to 0.77 at layer 17 and rises to 0.85 by layer 23, so one rate summarizes it.
+2. Statement 6 of the law as written, that a persistent state without a stable set does not set the
+   task's response, is recorded as falsified on a deterministic feedforward wait (D-465 item 3).
+3. The run took 38 minutes, against under 1 hour estimated. The held-out half stays closed.
+
 ## Part 2. The words the model writes, gemma-2-2b-it, then Llama-3.2-3B-Instruct
 
 Two variants run. In the first the model chooses the word itself. In the second the instruction sets
@@ -411,6 +432,8 @@ intermediate tokens can solve problems that one that answers at once cannot.
 3. Both words of the pair and their families are masked from the twenty words, as in the instructed
    variant. No attention is blocked.
 4. Decoding is greedy, with one sampled repeat at temperature 0.7, seed 7, that is described only.
+   Under D-465 item 4 the sampled repeat is the test of the amended statement 6, since sampling
+   adds noise to the wait. Its bars are written before it runs.
 5. There is no right answer, so the gate on accuracy is replaced by two others. The final word is
    one of the two on at least 90% of episodes, lower end. In at least 15 of the 20 pairs the rarer
    word is chosen at least 5 times in one of the two orders, and only such cells are read.
@@ -493,6 +516,14 @@ left out and counted, and the part stops if more than 5% are left out. Both halv
 and declared, with the lists of masked words, before any pass. The closing words, the gates and the
 bars are unchanged. The passages of the trial are recorded as drawn fresh, and not as outside both
 halves.
+
+The second writing ran on 17 and 18 December. All 1,600 texts reached twenty words. Gate 1 failed:
+the next word after the closing words was one of the two in 0.3% of episodes. Gate 2 passed, with 19
+of 20 pairs and the first-shown word chosen in 63% of episodes (D-464 item 3). Under D-464 the top
+token at the response was then counted. In 99.5% of texts it has no letter. It is bold type in 826
+texts, a colon in 407 and a quotation mark in 359. Gate 1 is therefore read again on the same 1,600
+texts, as an apparatus fix made after the result: the model goes on past tokens without a letter,
+and the readout is the first token that begins a word. Gate 3 runs only if gate 1 then passes.
 
 The natural case is a rhyme that a model sets itself. Lindsey and colleagues 2025 found, in Claude
 3.5 Haiku, features for planned end words on the newline before the line is written. Putting in a
@@ -618,7 +649,10 @@ The instructed variant takes about 1 hour 40 minutes, as above.
 ## Part 3. Mamba-1.4B across tokens
 
 Under D-458 item 5 this part is the test of statement 6 of the law: a persistent state without a
-stable set does not set the task's response at the end of the wait. Under D-459 item 2 the stable
+stable set does not set the task's response at the end of the wait. Under D-465 statement 6 as
+written is falsified on the depth axis of Part 1, and this part tests the amended statement: in a
+system whose wait adds noise, a state that carries the goal without a stable set does not set the
+task's response. Its bars are written before the run. Under D-459 item 2 the stable
 set is tested first and directly, by push and return across the full stack of 48 layers. Statement 6
 is read only if that test fails and the answers after the gap remain above chance.
 
@@ -919,7 +953,7 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What D-458 to D-463 settled, and what is open
+## What D-458 to D-465 settled, and what is open
 
 Settled on 17 December 2026:
 
@@ -935,6 +969,11 @@ Settled on 17 December 2026:
    mains (D-462).
 6. Part 1's cut is the first layer from 13 to 20 that passes gate 3, and Part 2 writes under the
    changed prompts and masks (D-463).
+7. Gate 1 of Part 2 with a free choice is read past tokens without a letter, since 99.5% of the top
+   tokens are markup or punctuation. Gate 2 is recorded at 19 of 20 pairs (D-464).
+8. Part 1's second version is the record for gemma-2-2b-it on the depth axis. The state is carried,
+   not returned. Statement 6 as written is falsified there, and the amended statement is a proposal,
+   to be tested on Part 2's sampled repeat and on Part 3 with bars written first (D-465).
 
 Open, for Aarushi:
 
@@ -947,6 +986,11 @@ Open, for Aarushi:
 5. The start of the instructed half of Part 2 and of Parts 3 to 5, by number, with the downloads of
    Parts 3 and 4.
 6. The tag names and the order of scoring the held-out halves.
+7. The bars for the amended statement 6 on Part 2's sampled repeat and on Part 3. Claude drafts
+   them before either run.
+8. Where the noise in Part 3's wait comes from. As written, Mamba reads filler text that is given to
+   it and samples nothing, so its wait adds no noise of its own. The filler differs between
+   episodes, which is noise in the input and not in the state's own updates.
 
 ## Papers
 
