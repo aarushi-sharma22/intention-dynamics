@@ -1,8 +1,9 @@
 # The runs with noise: bars simulated before any run
 
 Status: drafted on 18 December 2026 under D-467, changed under D-468 and settled under D-469 on the
-same day. Run A started on mains after both its halves were declared, run B starts on mains after
-it, and run C waits for Part 3. The simulations are in
+same day. Run A ran after both its halves were declared and stopped at gate 1 (D-472). Run B's
+deciding size ran next and its result is recorded under D-473. Its other sizes run on mains only,
+and run C waits for Part 3. The simulations are in
 `scripts/lm/noise_runs_sim.py`, with 2,000 twins for each number, and their output is in
 `reports/lm/wait_axes/noise_runs_sim.json`. The twins take their numbers from the recorded result
 of Part 1's second version. The document is written for a reader who cannot open the project's
@@ -132,6 +133,17 @@ The carried state, as measured in Part 1:
 | tier 4 | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
 | margin | 0.198 | 0.195 | 0.183 | 0.169 | 0.168 | 0.151 | 0.123 |
 
+Beside it, run B as measured at 0.75 of the gap, the deciding size, with the two shortfalls against
+the twins marked (D-473 items 3 and 4):
+
+| at 0.75 of the gap | twins of the carried state | run B, measured | against the twins |
+|---|---|---|---|
+| tier 1 | passes in 100% | passes, a score of 0.39 against a line of 0.18 | as the twins |
+| tier 2 | passes in 0% | fails, 0.84 of a push left toward and 0.85 away | as the twins |
+| tier 3 | passes in 100% | fails, at most 0.181 more than random against a bar of 0.20 | shortfall |
+| tier 4 | passes in 100% | passes, the removal takes the whole margin, 0.02 for a random move | as the twins |
+| margin | 0.168 | 0.125 (0.084 to 0.166) | shortfall |
+
 Tier 2 in other worlds, quiet and noisy:
 
 | world | 0 | 0.25 | 0.5 | 0.73 | 0.75 | 1 | 1.5 |
@@ -176,6 +188,55 @@ Part 1's pushes took 26 minutes for 800 episodes. With the copy task under noise
 about 28 minutes, so the five sizes take about 2 hours 20 minutes. The whole-state row, the control
 and the check add about 15 minutes. The estimate is 2 hours 35 minutes on mains (D-469 item 3),
 with a range of 2 to 3.5 hours.
+
+### Result at the deciding size
+
+Run B's check with the model passed on 18 December 2026: at size 0 its 40 episodes gave Part 1's
+scores and readings exactly (D-472 item 3). The size of 0.75 of the gap ran first, off mains, and
+took 48 minutes against about 28 on mains. The judge was run on that size's file alone before the
+other sizes ran, and its output is in `reports/lm/wait_axes/run_b_decides.json`. The judge's draws
+are fixed, so the full run gives the same numbers for this size.
+
+At 0.75 of the gap, 3.21 noise units, the table of the bars says against both clauses (D-473
+item 1):
+
+1. Tier 1 passes, with a score of 0.39 against a line of 0.18.
+2. Tier 2 fails. Of a push of one noise unit, 0.84 is left toward the other answer and 0.85 away,
+   at a power of 0.94. The limit at a narrowing gap stands beside it: the gap on the line narrows
+   from 3.5 noise units at layer 15 to 1.8 at layer 19, and a true stable set narrowing in this way
+   passes about 46% of the time.
+3. Tier 3 fails at every push size.
+4. Tier 4 passes. The removal to the midpoint takes the whole margin, against 0.02 for a random
+   move of the same size.
+5. The margin is 0.125 (0.084 to 0.166), against 0.20 at noise 0.
+
+The amendment of D-466 is recorded as not supported at 0.75 of the gap on Gemma's depth axis. A
+state without a stable set was held and set the response under noise at the mouse's ratio (D-473
+item 2).
+
+A new finding, not explained (D-473 item 3). Under noise the pushes move the answers about half as
+much as at noise 0 and no longer reach tier 3's bar of 0.20. At noise 0, pushes of 2 and 3 units
+moved 0.22 and 0.33 more answers than random pushes. At 0.75 of the gap they moved 0.12 and 0.18,
+with every size above zero. Fewer answers follow and random pushes flip more, since noise alone
+lowers correct answers from 0.70 to 0.625. The twins predicted tier 3 passing at this size.
+
+| push, noise units | 0.25 | 0.5 | 1 | 1.5 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| noise 0, answers that follow the push | 0.329 | 0.347 | 0.407 | 0.475 | 0.525 | 0.634 |
+| noise 0, answers that follow a random push | 0.302 | 0.305 | 0.304 | 0.301 | 0.302 | 0.304 |
+| noise 0, more than random | 0.026 | 0.043 | 0.104 | 0.174 | 0.223, passes | 0.330, passes |
+| 0.75 of the gap, answers that follow the push | 0.401 | 0.410 | 0.435 | 0.463 | 0.500 | 0.561 |
+| 0.75 of the gap, answers that follow a random push | 0.380 | 0.379 | 0.380 | 0.384 | 0.383 | 0.380 |
+| 0.75 of the gap, more than random | 0.021 | 0.031 | 0.055 | 0.079 | 0.118 | 0.181 |
+
+The margin fell faster than the twins predicted, 0.125 measured against 0.17 simulated (D-473 item
+4). Both shortfalls are marked beside the twins' table above.
+
+The law's wording does not change until the remaining sizes have run on mains. The question the
+sweep answers is where a carried state fails, set against the mouse's 0.73 (D-473 item 5). The
+remaining sizes run on mains only, under a guard that holds the run whenever the Mac is off mains
+(D-472 item 2, D-473 item 6). The size of 0.25 had begun off mains at 16:55, before that ruling,
+and was held from 17:10.
 
 ## Run C, Mamba's state
 
