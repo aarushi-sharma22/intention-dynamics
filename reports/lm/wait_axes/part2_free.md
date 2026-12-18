@@ -1,8 +1,8 @@
 # Wait axes, Part 2, the free choice: gemma-2-2b-it
 
-Status: 17 December 2026. The part stopped in its first step, before any gate. No chosen word has
-been scored. D-463 adopted the changed way of writing that is proposed below, and both halves were
-built again and declared before the writing started again.
+Status: 18 December 2026. The first writing stopped before any gate. D-463 changed the prompts and
+the writing, and both halves were built again and declared. The second writing ran and the part
+stopped at gate 1: the model's next word after the closing words is almost never one of the two.
 
 ## What happened
 
@@ -56,6 +56,29 @@ passed over in all. The phrase search of the last row was a narrower one, since 
 themselves cannot be written there. This says nothing yet about whether the model then names one of
 the two words, which is gate 1.
 
+## The second writing, under D-463
+
+All 1,600 texts reached twenty words, none was left out, and three tokens were passed over in all.
+1,221 of the 1,600 texts differ.
+
+| gate | bar | result |
+|---|---|---|
+| 1. the next word after "The word I chose is" is one of the two | lower end at or above 0.90 | 0.003 (0.000 to 0.005), fails |
+| 2. pairs with the rarer word chosen at least 5 times in one order | at least 15 of 20 | 19, passes |
+| leak check, whether it can be judged at these counts | a text that gives nothing away passes 80% of the time | 85.6% |
+| 3. the leak check | | not run |
+
+1. The part stops at gate 1, as the specification says. Nothing after it was run.
+2. The choice in gate 2 is the word of the pair with the higher score at the response, whatever
+   the top word is. The model names the first word of the prompt in 63% of the episodes. In river
+   and lake neither order keeps both words often enough, and in six pairs only one order does.
+3. The run does not say which word the model would write in place of the two. In the looks before
+   D-463 it set its word in bold or in quotation marks, so the first token may be markup. That has
+   not been checked.
+
 ## Time
 
-The run stopped after 1.3 minutes. The three looks took about 12 minutes together, on battery.
+The first run stopped after 1.3 minutes. The three looks took about 12 minutes together, on
+battery. The second writing and gate 1 took 855 minutes on the clock, but the Mac slept with its lid
+closed from 22:53 to 12:49 and woke only briefly in between. About 19 minutes of it were awake,
+against 10 to 20 estimated for the first three gates.
