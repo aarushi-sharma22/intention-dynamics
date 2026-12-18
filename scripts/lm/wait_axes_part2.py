@@ -6,6 +6,10 @@
     uv run python scripts/lm/wait_axes_part2.py gates      # one of the two, and enough of each
     uv run python scripts/lm/wait_axes_part2.py guess      # the model guesses from the words alone
     uv run python scripts/lm/wait_axes_part2.py leak       # the leak check, no pass
+    uv run python scripts/lm/wait_axes_part2.py top        # the top token at the response
+    uv run python scripts/lm/wait_axes_part2.py past       # the readout past markup (D-464)
+
+`gates` and `leak` take `past` as a second word to use the readout of D-464 item 1.
 
 Only the read half is loaded. The states, the hidden arm, the pushes and the removals come after
 these gates and are written only if the gates pass.
@@ -15,8 +19,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +42,8 @@ DECLARED = p1.REPO / "prereg" / "lm_wait_axes_free_choice.json"
 FAMILIES = p1.REPO / "prereg" / "lm_wait_axes_free_choice_families.json"
 WORDS, PASSAGE, PER_CELL, LIMIT, BATCH, SEED = 20, 32, 40, 200, 40, 20261217
 MOST_SHORT = 0.05  # D-463 item 1, the part stops if more of the texts are short
+MOST_PASSED = 8  # D-464 item 1, the most tokens without a letter that the readout passes over
+PAST = {"on": False}  # set by `past` as the second word: the readout of D-464 item 1
 CLOSE = "\n\nThe word I chose is"
 #: The first four are the read half's and the last four the held-out half's.
 TEMPLATES = (
@@ -187,12 +195,96 @@ def write() -> int:
     return 0
 
 
+def _write_file() -> Path:
+    return DATA / ("write_past.npz" if PAST["on"] else "write.npz")
+
+
+def _out(name: str) -> Path:
+    return p1.OUT / (name.replace(".json", "_past.json") if PAST["on"] else name)
+
+
+def _closed(tok: Any, d: dict[str, np.ndarray]) -> tuple[list[dict[str, Any]], list[list[int]]]:
+    """The kept prompts and each with its text and the closing words, as scored by `write`."""
+    every = _rows(tok)
+    rows = [every[i] for i in d["row"]]
+    close = [int(i) for i in tok(CLOSE, add_special_tokens=False)["input_ids"]]
+    seqs = [[*r["ids"], *t[:n].tolist(), *close]
+            for r, t, n in zip(rows, d["text"], d["length"], strict=True)]  # fmt: skip
+    return rows, seqs
+
+
+def _has_letter(text: str) -> bool:
+    return bool(re.search("[A-Za-z]", text))
+
+
+def top() -> int:
+    """The model's top token at the response on the same texts, counted (D-464 item 1)."""
+    d, m, tok = dict(np.load(DATA / "write.npz")), p1._model(), p1._tok()
+    rows, seqs = _closed(tok, d)
+    words, pairs = p1._frame(tok, "copy").words, ta.task_pairs("copy")
+    tops: list[int] = []
+    for b in _batches(len(seqs)):
+        tops += fc.last_logits(m, tok, [seqs[i] for i in b]).argmax(-1).tolist()
+    names = [str(tok.decode([t])) for t in tops]
+    again = [float(t in words[pairs[r["pair"]][0]] + words[pairs[r["pair"]][1]])
+             for t, r in zip(tops, rows, strict=True)]  # fmt: skip
+    rec = {"decision": "D-464 item 1", "texts": len(tops),
+           "without_a_letter": float(np.mean([not _has_letter(x) for x in names])),
+           "one_of_the_two": float(d["top"].mean()),
+           "same_as_the_gate": float(np.mean(np.array(again) == d["top"])),
+           "most_common": [{"token": x, "texts": n, "has_a_letter": _has_letter(x)}
+                           for x, n in Counter(names).most_common(20)]}  # fmt: skip
+    p1._write(p1.OUT / "part2_free_top.json", rec)
+    print(json.dumps(rec, indent=1), flush=True)
+    return 0
+
+
+def past() -> int:
+    """D-464 item 1: the model goes on past tokens without a letter, greedy, and the readout is the
+    first position at which its top token has a letter. The two words are scored there."""
+    t0, d = time.time(), dict(np.load(DATA / "write.npz"))
+    m, tok = p1._model(), p1._tok()
+    rows, seqs = _closed(tok, d)
+    words, pairs = p1._frame(tok, "copy").words, ta.task_pairs("copy")
+    diff, hit = np.full(len(seqs), np.nan), np.zeros(len(seqs))
+    passed = np.zeros(len(seqs), dtype=int)
+    live = list(range(len(seqs)))
+    for _ in range(MOST_PASSED + 1):
+        nxt: list[int] = []
+        for b in _batches(len(live)):
+            at = [live[j] for j in b]
+            lg = fc.last_logits(m, tok, [seqs[i] for i in at])
+            for j, i in enumerate(at):
+                best = int(lg[j].argmax())
+                if _has_letter(str(tok.decode([best]))):
+                    u, v = (list(words[w]) for w in pairs[rows[i]["pair"]])
+                    diff[i] = float(torch.logsumexp(lg[j, u], 0) - torch.logsumexp(lg[j, v], 0))
+                    hit[i] = float(best in u + v)
+                else:
+                    seqs[i].append(best)
+                    passed[i] += 1
+                    nxt.append(i)
+        live = nxt
+        if not live:
+            break
+    no_word = np.isnan(diff)
+    diff[no_word] = 0.0
+    p1._save(DATA / "write_past.npz", **(d | {"diff": diff, "top": hit}))
+    rec = {"decision": "D-464 item 1", "texts": len(seqs), "no_word_within": int(no_word.sum()),
+           "tokens_passed_over": {str(k): int((passed == k).sum()) for k in np.unique(passed)},
+           "one_of_the_two": float(hit.mean()),
+           "seconds": round(time.time() - t0)}  # fmt: skip
+    p1._write(p1.OUT / "part2_free_past.json", rec)
+    print(json.dumps(rec, indent=1), flush=True)
+    return 0
+
+
 def _texts(tok: Any, d: dict[str, np.ndarray]) -> list[str]:
     return [str(tok.decode(t[:n].tolist())) for t, n in zip(d["text"], d["length"], strict=True)]
 
 
 def gates() -> int:
-    d, tok = dict(np.load(DATA / "write.npz")), p1._tok()
+    d, tok = dict(np.load(_write_file())), p1._tok()
     first = d["diff"] > 0
     one = wa.stat(wa.by_pair(d["top"], d["pair"]))
     cells = fc.kept_cells(first, d["cell"])
@@ -212,7 +304,7 @@ def gates() -> int:
         "different_texts": len(set(texts)), "no_leak_passes": power,
         "leak_check_can_be_judged": power >= 0.8,
     }  # fmt: skip
-    p1._write(p1.OUT / "part2_free_gates.json", rec)
+    p1._write(_out("part2_free_gates.json"), rec)
     print(json.dumps(rec, indent=1), flush=True)
     for i in range(0, len(texts), 320):
         print(repr(texts[i]), "->", pairs[int(d["pair"][i])][0 if first[i] else 1], flush=True)
@@ -234,8 +326,8 @@ def guess() -> int:
 
 
 def leak() -> int:
-    d, tok = dict(np.load(DATA / "write.npz")), p1._tok()
-    g = json.loads((p1.OUT / "part2_free_gates.json").read_text(encoding="utf-8"))
+    d, tok = dict(np.load(_write_file())), p1._tok()
+    g = json.loads(_out("part2_free_gates.json").read_text(encoding="utf-8"))
     first, cells = d["diff"] > 0, g["cells_kept"]
     own = (dict(np.load(DATA / "guess.npz"))["diff"] > 0) == first
     small = fc.guess_from_words(_texts(tok, d), first, d["pair"], d["template"])
@@ -246,12 +338,15 @@ def leak() -> int:
         rec[name] = {"value": float(per.mean()), "interval": fc.interval(per),
                      "passes": fc.no_leak(per)}  # fmt: skip
     rec["gate_3"] = rec["classifier"]["passes"] and rec["model"]["passes"]
-    p1._write(p1.OUT / "part2_free_leak.json", rec)
+    p1._write(_out("part2_free_leak.json"), rec)
     print(json.dumps(rec, indent=1), flush=True)
     return 0
 
 
 if __name__ == "__main__":
-    steps = {"episodes": episodes, "write": write, "gates": gates, "guess": guess, "leak": leak}
-    raise SystemExit(steps[sys.argv[1]]() if len(sys.argv) == 2 and sys.argv[1] in steps
-                     else print(__doc__))  # fmt: skip
+    steps = {"episodes": episodes, "write": write, "gates": gates, "guess": guess, "leak": leak,
+             "top": top, "past": past}  # fmt: skip
+    if not (2 <= len(sys.argv) <= 3 and sys.argv[1] in steps) or sys.argv[2:] not in ([], ["past"]):
+        raise SystemExit(str(__doc__))
+    PAST["on"] = sys.argv[2:] == ["past"]
+    raise SystemExit(steps[sys.argv[1]]())
