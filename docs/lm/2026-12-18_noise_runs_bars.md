@@ -78,6 +78,28 @@ other sizes describe the curve (D-469 item 2).
    top size the noise measured along the own directions must be within 5% of its declared size. The
    random plane must move the own readings by less than 0.05 noise units.
 
+### Precisions, written before it runs
+
+1. At layer 15 the push or the removal is made first and that layer's noise is added after it, so
+   that a removal lands on the midpoint before the noise of the wait acts on it.
+2. Each layer's noise is in that layer's own noise units, taken from the readings of Part 1's cut
+   with no push. At layer 15 they equal Part 1's units to within 0.000001.
+3. One episode's draws are the same in every row and at every size, scaled to the size. The copy
+   task gets draws of its own, of the same size.
+4. The control's random plane is drawn at right angles to the pair's two word vectors, so that it
+   moves no own reading, and its noise has the lengths of the plane's.
+5. The whole-state row adds at each layer a normal draw in every direction, with the spread that the
+   plane's noise has along one own direction, the mean of the pair's two units. At 0.75 of the gap a
+   layer's draw has a length of about 80 against about 2.7 in the plane. It is read with no push,
+   with a push of one noise unit toward and away, with the removal and with its random move.
+6. The deciding size runs first, then 0.25, 0.5, 1 and 1.5, then the whole-state row, the control
+   and the judging. Run B starts when run A ends, off mains while the battery is above 20% (D-471).
+7. Checked before the run, without the model: the judging code gives Part 1's tiers 2 to 4 exactly
+   from Part 1's file, and tier 1 its gate 4. The plane's noise moves each own reading by its draw
+   to within 0.00000000000001, and the random plane moves none. The draws have a spread of 1.006.
+   The check with the model comes first in the run: at size 0, 40 episodes must give Part 1's scores
+   and readings to within 0.001, or run B stops.
+
 ### Gates and tiers
 
 The gates of Part 1's second version stand as passed. At each size the tiers are read as in Part 1:
