@@ -545,13 +545,19 @@ decision held while the words are written, and does not prove one.
 
 ### The instructed variant, second: the text and the wait
 
-1. The model is given the instruction, then writes twenty words that lead to the answer, then gives
-   the answer. The wait is counted in generated tokens, from the first word it writes to the step at
-   which the answer is read. Cuts of the same text after 5, 10 and 20 words give three lengths.
+1. The model is told to find the opposite and keep it hidden, to write twenty other words that give
+   nothing away, and that the opposite will be asked for later. The code then asks for it. The wait
+   is counted in generated tokens, from the first word it writes to the step at which the answer is
+   read. Cuts of the same text after 5, 10 and 20 words give three lengths.
 2. The answer and its family are masked from the words by setting their scores to minus infinity.
    The family is both words of the pair, their inflections and their synonyms. The list is written
    and hashed before the run.
 3. Decoding is greedy. One repeat is sampled at temperature 0.7 with seed 7 and is described only.
+
+Item 1 was corrected under D-469 item 1. It first said that the model writes twenty words that lead
+to the answer, then gives the answer. Words that lead to the opposite would give it away, and the
+leak check would stop the variant at gate 2 by design. The wording now follows the free choice's
+under D-463. Under D-467 the sampled repeat of item 3 became run A below, where sampling decides.
 
 ### The block, and a problem with it
 
@@ -969,7 +975,7 @@ and each starts only on Aarushi's word by number.
 
 | run | model | noise | readouts |
 |---|---|---|---|
-| A | gemma-2-2b-it, Part 2 with a free choice | sampling at temperature 0.7, natural noise | as in Part 2 |
+| A | gemma-2-2b-it, Part 2's instructed variant in the handover arm (D-467) | sampling at temperature 0.7, natural noise, with greedy decoding beside it | as in Part 2 |
 | B | gemma-2-2b-it, the depth axis of Part 1's second version | state noise added at every layer of the band, 15 to 23, at declared sizes | the push, the return and the removal of Part 1 |
 | C | Mamba-1.4B, the wait of Part 3 | the same noise added to the recurrent state at every filler step | the push, the return and the removal of Part 3 |
 
@@ -979,6 +985,20 @@ and each starts only on Aarushi's word by number.
    run B. This reading is Claude's.
 2. Part 1 as made stays the run with no added noise. In the forward model it keeps s of 0, and each
    injected size gains its own row (D-466 item 4).
+
+Settled by D-467 to D-469:
+
+1. Run A uses the opposite-word task in the handover arm, since the free choice ended at gate 1.
+   Under sampling the deciding readout lets the model write on after the push with the same random
+   draws, and the seed is 7 plus the episode's number. A stop at gate 3 is a result.
+2. Item 1 above mixed two units. Chen 2021's s is in the forward model's own unit, where the two
+   stable points sit at -1 and 1, so the noise over its wait, 1.46, is 0.73 of the gap between the
+   answers. Run B's sizes are therefore shares of Gemma's own gap of 4.28 noise units: 0.25, 0.5,
+   0.75, 1 and 1.5. Run C's are 0.5 and 1 of Mamba's gap, measured by Part 3.
+3. The size nearest the mouse's ratio decides: 0.75 of the gap in run B and 0.5 in run C. Rows at
+   3, 6 and 9 noise units are simulated only.
+4. The bars, the simulated pass rates and run A's precisions are in
+   `docs/lm/2026-12-18_noise_runs_bars.md` on the working branch of #251.
 
 ## What D-458 to D-466 settled, and what is open
 
