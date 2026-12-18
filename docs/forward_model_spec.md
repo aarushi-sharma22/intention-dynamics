@@ -6,7 +6,8 @@ repository. No data file was opened to write it. Section 8 says which choices D-
 which readings of it are Claude's. Decisions are cited by their number in the project's decision
 ledger, and the datasets are those of the census and the common frame of 14 December 2026. On 17
 December, under Aarushi's request for D-457, the word goal was replaced by persistent state or
-state. No number, form or rule changed, and the fly's goal cells keep their name.
+state. No number, form or rule changed, and the fly's goal cells keep their name. On 18 December,
+under D-465 and D-466, section 8 gained a row for a language model on the depth axis.
 
 The model is layer 2 of the paper's structure (the direction document, section 2). The law says what
 a stable set does for a persistent state. The model turns that into numbers for a given task form.
@@ -43,7 +44,7 @@ does not say.
 
 | parameter | meaning | unit as fitted | unit as reported |
 |---|---|---|---|
-| k | return rate, one over the time constant | per second, or per token | the same |
+| k | return rate, one over the time constant | per second, per token, or per layer | the same |
 | s | state noise | option spacing per root second | noise units per root second |
 | r | read-out noise in one bin | option spacing | noise units |
 | T | length of the wait | seconds, or tokens | the same |
@@ -463,6 +464,25 @@ Settled by D-455:
    before any spike there was read. Section 10 of the direction document holds the counts.
 2. Statement 5 of the law is neither supported nor contradicted by this, and no value in this spec
    changes.
+
+Settled by D-465:
+
+1. On the depth axis of gemma-2-2b-it, layers 15 to 23 at the last token of the prompt, s is 0. The
+   layers are deterministic and add no noise to the state.
+2. Its return rate is derived from the share of a push left at layer 23, a median of 0.85 (0.72 to
+   0.99) after 8 layers. As minus the log of that share over 8, it is 0.02 per layer (0.001 to
+   0.04), near zero. No form was fitted. The share falls to 0.77 two layers after the push and rises
+   again, so one rate summarizes it.
+
+| system | axis | k | s | how it was found |
+|---|---|---|---|---|
+| mouse, ALM, Chen 2021 | time over the delay | 3.38 per second (1.47 to 6.10) | 1.12 (0.99 to 1.27) noise units per root second | fitted to the spread, D-443 |
+| gemma-2-2b-it | depth, layers 15 to 23 | 0.02 per layer (0.001 to 0.04) | 0 | derived from push and return on the read half, D-465 |
+
+The two rates are in different units, a second and a layer, and are not compared by size. What the
+row records is that the language model's state is carried with almost no pull and no noise, where
+the mouse's is fitted as pulled back against noise. Under D-466 item 4 the row keeps s of 0 for the
+run as made, and the runs with noise injected at declared sizes each add a row.
 
 Readings of q that are Claude's and open to change:
 
