@@ -2,8 +2,8 @@
 
 Status: drafted on 18 December 2026 under D-467, changed under D-468 and settled under D-469 on the
 same day. Run A ran after both its halves were declared and stopped at gate 1 (D-472). Run B's
-deciding size ran next and its result is recorded under D-473. Its other sizes run under D-474,
-and run C waits for Part 3. The simulations are in
+deciding size ran next and its result is recorded under D-473. Its other sizes ran by 22:25 under
+D-472 to D-474 and are reported in `reports/lm/wait_axes/run_b.md`. Run C waits for Part 3. The simulations are in
 `scripts/lm/noise_runs_sim.py`, with 2,000 twins for each number, and their output is in
 `reports/lm/wait_axes/noise_runs_sim.json`. The twins take their numbers from the recorded result
 of Part 1's second version. The document is written for a reader who cannot open the project's
@@ -237,6 +237,8 @@ sweep answers is where a carried state fails, set against the mouse's 0.73 (D-47
 remaining sizes run on mains only, under a guard that holds the run whenever the Mac is off mains
 (D-472 item 2, D-473 item 6). The size of 0.25 had begun off mains at 16:55, before that ruling,
 and was held from 17:10. Under D-474 the rest runs off mains again while the battery is above 20%.
+All sizes had run by 22:25, and the full record, with every size beside the twins, is in
+`reports/lm/wait_axes/run_b.md`.
 
 ## Run C, Mamba's state
 
