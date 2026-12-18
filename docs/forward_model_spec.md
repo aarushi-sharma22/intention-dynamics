@@ -7,7 +7,7 @@ which readings of it are Claude's. Decisions are cited by their number in the pr
 ledger, and the datasets are those of the census and the common frame of 14 December 2026. On 17
 December, under Aarushi's request for D-457, the word goal was replaced by persistent state or
 state. No number, form or rule changed, and the fly's goal cells keep their name. On 18 December,
-under D-465, section 8 gained a row for a language model on the depth axis.
+under D-465 and D-466, section 8 gained a row for a language model on the depth axis.
 
 The model is layer 2 of the paper's structure (the direction document, section 2). The law says what
 a stable set does for a persistent state. The model turns that into numbers for a given task form.
@@ -481,7 +481,8 @@ Settled by D-465:
 
 The two rates are in different units, a second and a layer, and are not compared by size. What the
 row records is that the language model's state is carried with almost no pull and no noise, where
-the mouse's is pulled back against noise.
+the mouse's is fitted as pulled back against noise. Under D-466 item 4 the row keeps s of 0 for the
+run as made, and the runs with noise injected at declared sizes each add a row.
 
 Readings of q that are Claude's and open to change:
 

@@ -1,7 +1,7 @@
 # Runs on the axes that have a wait: a specification for the language models
 
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
-under her rulings D-458 to D-465. The first version of Part 1 stopped at its second gate. Its second
+under her rulings D-458 to D-466. The first version of Part 1 stopped at its second gate. Its second
 version ran on 17 and 18 December on the read half and is the record for gemma-2-2b-it on the depth
 axis (D-465). Part 2 with a free choice stopped at its first gate, and the gate is read again under
 D-464. Parts 3 to 5 and the instructed half of Part 2 wait for her approval by number. The document
@@ -409,8 +409,10 @@ branch of #251.
 1. On this axis the state is carried, not returned (D-465 item 2). Derived from the share left, and
    labelled so: a push loses about 15% over 8 layers, a return rate near zero per layer. The share
    left falls to 0.77 at layer 17 and rises to 0.85 by layer 23, so one rate summarizes it.
-2. Statement 6 of the law as written, that a persistent state without a stable set does not set the
-   task's response, is recorded as falsified on a deterministic feedforward wait (D-465 item 3).
+2. Statements 1 and 6 of the law as written are recorded as falsified on a deterministic
+   feedforward wait (D-465 item 3, D-466 item 1). Statement 1 says that a system holding a
+   persistent state across a wait has a stable set, and statement 6 that a persistent state without
+   one does not set the task's response.
 3. The run took 38 minutes, against under 1 hour estimated. The held-out half stays closed.
 
 ## Part 2. The words the model writes, gemma-2-2b-it, then Llama-3.2-3B-Instruct
@@ -432,8 +434,8 @@ intermediate tokens can solve problems that one that answers at once cannot.
 3. Both words of the pair and their families are masked from the twenty words, as in the instructed
    variant. No attention is blocked.
 4. Decoding is greedy, with one sampled repeat at temperature 0.7, seed 7, that is described only.
-   Under D-465 item 4 the sampled repeat is the test of the amended statement 6, since sampling
-   adds noise to the wait. Its bars are written before it runs.
+   Under D-466 item 3 the sampled repeat is one of the three tests of the amended statement, since
+   sampling adds noise to the wait. Its bars are written before it runs.
 5. There is no right answer, so the gate on accuracy is replaced by two others. The final word is
    one of the two on at least 90% of episodes, lower end. In at least 15 of the 20 pairs the rarer
    word is chosen at least 5 times in one of the two orders, and only such cells are read.
@@ -649,10 +651,9 @@ The instructed variant takes about 1 hour 40 minutes, as above.
 ## Part 3. Mamba-1.4B across tokens
 
 Under D-458 item 5 this part is the test of statement 6 of the law: a persistent state without a
-stable set does not set the task's response at the end of the wait. Under D-465 statement 6 as
-written is falsified on the depth axis of Part 1, and this part tests the amended statement: in a
-system whose wait adds noise, a state that carries the goal without a stable set does not set the
-task's response. Its bars are written before the run. Under D-459 item 2 the stable
+stable set does not set the task's response at the end of the wait. Under D-466 item 3 this
+part, as specified, stays the deterministic test of the statements as written. The amended statement
+is tested by the runs with noise below Part 5. Under D-459 item 2 the stable
 set is tested first and directly, by push and return across the full stack of 48 layers. Statement 6
 is read only if that test fails and the answers after the gap remain above chance.
 
@@ -953,7 +954,27 @@ today, and the arrays take 21.3 GB.
 | 3 | 5.49 GB | 11.0 GB | about 27 GB, enough |
 | 4 | 15.7 GB | 31.4 GB | about 27 GB, too little |
 
-## What D-458 to D-465 settled, and what is open
+## Tests of the amended statement, with noise (D-466)
+
+Under D-466 one amendment covers statements 1 and 6, as a proposal: where the wait adds noise, a
+system that holds a persistent state across the wait has a stable set, and a state without one does
+not set the response. Three runs test it. Each has its bars written and simulated before it runs,
+and each starts only on Aarushi's word by number.
+
+| run | model | noise | readouts |
+|---|---|---|---|
+| A | gemma-2-2b-it, Part 2 with a free choice | sampling at temperature 0.7, natural noise | as in Part 2 |
+| B | gemma-2-2b-it, the depth axis of Part 1's second version | state noise added at every layer of the band, 15 to 23, at declared sizes | the push, the return and the removal of Part 1 |
+| C | Mamba-1.4B, the wait of Part 3 | the same noise added to the recurrent state at every filler step | the push, the return and the removal of Part 3 |
+
+1. The sizes are in noise units and go up to Chen 2021's s over its wait. Its s is 1.12 noise units
+   per root second and its delay is 1.7 s, so the noise over the wait is about 1.46 noise units.
+   Spread over n steps it is 1.46 over the root of n at each step, about 0.49 for the 9 layers of
+   run B. This reading is Claude's.
+2. Part 1 as made stays the run with no added noise. In the forward model it keeps s of 0, and each
+   injected size gains its own row (D-466 item 4).
+
+## What D-458 to D-466 settled, and what is open
 
 Settled on 17 December 2026:
 
@@ -972,8 +993,10 @@ Settled on 17 December 2026:
 7. Gate 1 of Part 2 with a free choice is read past tokens without a letter, since 99.5% of the top
    tokens are markup or punctuation. Gate 2 is recorded at 19 of 20 pairs (D-464).
 8. Part 1's second version is the record for gemma-2-2b-it on the depth axis. The state is carried,
-   not returned. Statement 6 as written is falsified there, and the amended statement is a proposal,
-   to be tested on Part 2's sampled repeat and on Part 3 with bars written first (D-465).
+   not returned (D-465).
+9. Statements 1 and 6 as written are falsified there. One amendment covers both, as a proposal. It
+   is tested by three runs with noise, each with bars written first, and Part 3 stays the
+   deterministic test (D-466).
 
 Open, for Aarushi:
 
@@ -986,11 +1009,8 @@ Open, for Aarushi:
 5. The start of the instructed half of Part 2 and of Parts 3 to 5, by number, with the downloads of
    Parts 3 and 4.
 6. The tag names and the order of scoring the held-out halves.
-7. The bars for the amended statement 6 on Part 2's sampled repeat and on Part 3. Claude drafts
-   them before either run.
-8. Where the noise in Part 3's wait comes from. As written, Mamba reads filler text that is given to
-   it and samples nothing, so its wait adds no noise of its own. The filler differs between
-   episodes, which is noise in the input and not in the state's own updates.
+7. The bars of the three runs with noise, which Claude drafts and simulates before each, and the
+   start of each by number.
 
 ## Papers
 

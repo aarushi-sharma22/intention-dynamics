@@ -6,8 +6,8 @@ number in the project's decision ledger, for example D-131, and each is explaine
 Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 December 2026. On 17
 December 2026, under Aarushi's request for D-457, section 2 gained a note on the words persistent
 state and goal, the definition of a wait, the finite-time form of a stable set, and a paragraph on
-what makes a system hold. On 18 December 2026, under D-465, section 5 gained a note beside statement
-6 and section 10 a finding on the depth axis of a language model.
+what makes a system hold. On 18 December 2026, under D-465 and D-466, section 5 gained a note beside
+statements 1 and 6 and section 10 a finding on the depth axis of a language model.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -451,17 +451,18 @@ behaviour, as Barbosa and colleagues report for traces left between trials in pr
 recurrent state is predicted to fade without a stable set. That is tested first, by push and return.
 The predictions are written in Part 3 of `docs/lm/2026-12-17_wait_axes_spec.md` before any run.
 
-Under D-465 of 18 December 2026, statement 6 as written is recorded as falsified on a deterministic
-feedforward wait. Across layers 15 to 23 of gemma-2-2b-it a persistent state without a stable set
-set the response: a push was carried on and not undone, the answer followed larger pushes, and the
-answer needed the state. This was read on the read half, and the held-out half stays closed. Section
-10 holds the numbers.
+Under D-465 and D-466 of 18 December 2026, statements 1 and 6 as written are recorded as falsified
+on a deterministic feedforward wait. Across layers 15 to 23 of gemma-2-2b-it a persistent state was
+held without a stable set and set the response: a push was carried on and not undone, the answer
+followed larger pushes, and the answer needed the state. This was read on the readable half, and the
+held-out half stays closed. Section 10 holds the numbers.
 
-A proposal, recorded as such under D-465 item 4: stability is required where the wait adds noise.
-Statement 6 would then read "in a system whose wait adds noise, a state that carries the goal
-without a stable set does not set the task's response". It is tested on the sampled repeat of Part
-2, at temperature 0.7, which is a wait with noise, and on Part 3. Its bars are written before those
-runs.
+One amendment covers both statements, recorded as a proposal under D-466 item 1: where the wait adds
+noise, a system that holds a persistent state across the wait has a stable set, and a state without
+one does not set the response. It is tested by three runs, each with bars written before it: the
+sampled repeat of Part 2 at temperature 0.7, which is natural noise, noise injected into Gemma's
+state at every layer of the band on the depth axis, and the same injection into Mamba's state at
+every filler step. Part 3 as specified stays the deterministic test of the statements as written.
 
 The law states what a stable set does, not what it looks like. Shape names are descriptions of the
 set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line
@@ -710,12 +711,15 @@ from layer 15 to layer 23.
 2. Derived, not fitted: a push loses about 15% over 8 layers, a return rate near zero per layer.
 3. Pushes of 2 and 3 noise units move the answer, by 0.22 and 0.33 above a random push of the same
    size. Removing the state takes away the whole margin, against 0.03 for a random move.
-4. Statement 6 as written is falsified here (section 5). The wait across depth is feedforward and
-   adds no noise of its own.
+4. Statements 1 and 6 as written are falsified here (section 5). The wait across depth is
+   feedforward and adds no noise of its own.
 
-A draft sentence for the paper, under D-465 item 6. In the mouse, the persistent state that sets the
-lick is a stable set. In a 2B transformer across depth, the persistent state that sets the answer is
-not. The difference matches recurrence and noise in the wait.
+A draft sentence for the paper, under D-465 item 6 as changed by D-466 item 2. In the mouse, the
+persistent state that sets the lick is fitted as a stable set. In a 2B transformer across depth, the
+persistent state that sets the answer is not. The difference matches recurrence and noise in the
+wait. The mouse's evidence is a return rate fitted from fluctuations in Chen 2021 that passed its
+recovery check. No push has been seen to return in the mouse, and DANDI 000363 fails the recovery
+check.
 
 ### Open questions
 
