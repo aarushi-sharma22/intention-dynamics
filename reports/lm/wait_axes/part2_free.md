@@ -72,9 +72,27 @@ All 1,600 texts reached twenty words, none was left out, and three tokens were p
 2. The choice in gate 2 is the word of the pair with the higher score at the response, whatever
    the top word is. The model names the first word of the prompt in 63% of the episodes. In river
    and lake neither order keeps both words often enough, and in six pairs only one order does.
-3. The run does not say which word the model would write in place of the two. In the looks before
-   D-463 it set its word in bold or in quotation marks, so the first token may be markup. That has
-   not been checked.
+3. The run did not say which word the model would write in place of the two. The table below says
+   it.
+
+## The top token at the response (D-464)
+
+Under D-464 item 1 the model's top token after the closing words was counted on the same 1,600
+texts. Where it is one of the two words, it agrees with gate 1 in all 1,600.
+
+| top token | texts |
+|---|---|
+| a space and two asterisks, the start of bold type | 826 |
+| a colon | 407 |
+| a space and a double quotation mark | 357 |
+| a space and a single quotation mark | 2 |
+| one of the two words | 4 |
+| another word | 4 |
+
+In 99.5% of texts the top token has no letter. The model sets its word in bold or in quotation
+marks, or adds a colon first. Under D-464 gate 1 is therefore read again, as an apparatus fix made
+after the result: the model goes on past the tokens without a letter, and the readout is the first
+token that begins a word.
 
 ## Time
 

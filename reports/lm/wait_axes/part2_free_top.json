@@ -1,0 +1,59 @@
+{
+ "decision": "D-464 item 1",
+ "texts": 1600,
+ "without_a_letter": 0.995,
+ "one_of_the_two": 0.0025,
+ "same_as_the_gate": 1.0,
+ "most_common": [
+  {
+   "token": " **",
+   "texts": 826,
+   "has_a_letter": false
+  },
+  {
+   "token": ":",
+   "texts": 407,
+   "has_a_letter": false
+  },
+  {
+   "token": " \"",
+   "texts": 357,
+   "has_a_letter": false
+  },
+  {
+   "token": " a",
+   "texts": 3,
+   "has_a_letter": true
+  },
+  {
+   "token": " '",
+   "texts": 2,
+   "has_a_letter": false
+  },
+  {
+   "token": " blue",
+   "texts": 1,
+   "has_a_letter": true
+  },
+  {
+   "token": " silver",
+   "texts": 1,
+   "has_a_letter": true
+  },
+  {
+   "token": " lake",
+   "texts": 1,
+   "has_a_letter": true
+  },
+  {
+   "token": " sequential",
+   "texts": 1,
+   "has_a_letter": true
+  },
+  {
+   "token": " slow",
+   "texts": 1,
+   "has_a_letter": true
+  }
+ ]
+}
