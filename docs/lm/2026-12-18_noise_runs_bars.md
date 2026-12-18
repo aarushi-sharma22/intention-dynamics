@@ -1,7 +1,8 @@
 # The runs with noise: bars simulated before any run
 
-Status: drafted on 18 December 2026 under D-467 and changed under D-468 on the same day. Run A may
-start on mains, run B starts on mains after it, and run C waits for Part 3. The simulations are in
+Status: drafted on 18 December 2026 under D-467, changed under D-468 and settled under D-469 on the
+same day. Run A started on mains after both its halves were declared, run B starts on mains after
+it, and run C waits for Part 3. The simulations are in
 `scripts/lm/noise_runs_sim.py`, with 2,000 twins for each number, and their output is in
 `reports/lm/wait_axes/noise_runs_sim.json`. The twins take their numbers from the recorded result
 of Part 1's second version. The document is written for a reader who cannot open the project's
@@ -29,10 +30,8 @@ The same table says what each run means for the amendment, at each noise size.
 | passes | fails | tier 3 or tier 4 passes | against both clauses |
 | passes | fails | neither passes | against the first clause, and agrees with the second |
 
-Which size decides in runs B and C is open (see the last section). The D-467 draft read the verdict
-at the mouse's noise. With the sizes of D-468 the size nearest the mouse's ratio of 0.73 is 0.75 in
-run B and 0.5 in run C. Claude proposes that those decide and that the other sizes describe the
-curve.
+The size nearest the mouse's ratio of 0.73 decides: 0.75 of the gap in run B and 0.5 in run C. The
+other sizes describe the curve (D-469 item 2).
 
 ## The sizes
 
@@ -47,9 +46,8 @@ curve.
    directions at layer 15, where the band's pushes are made: 4.28 noise units (3.52 to 5.04).
    Run B's sizes are 0.25, 0.5, 0.75, 1 and 1.5 of it, that is 1.07, 2.14, 3.21, 4.28 and 6.42
    noise units over the whole band. The mouse's ratio falls at 3.12 and is marked on every table.
-4. The absolute sizes of 3, 6 and 9 noise units stay as description (D-468 item 2). Claude reads
-   this as rows of the twins that are shown and not run. Two of them lie next to the run sizes of
-   0.75 and 1.5 of the gap.
+4. The absolute sizes of 3, 6 and 9 noise units are simulated only and not run (D-468 item 2, D-469
+   item 2). Two of them lie next to the run sizes of 0.75 and 1.5 of the gap.
 5. Spread over n steps, each step adds a normal draw with a spread of the size over the root of n.
    Noise and pushes are in Part 1's noise units, measured with no noise added, so that a push has
    the same length at every size.
@@ -143,19 +141,19 @@ The absolute sizes, described, for the carried state:
    point where a carried state stops setting the answer lies between 1.4 and 2.1 times the gap. The
    twins rest on Gemma's fitted width. Where the answer depends on the coordinate alone the width is
    smaller and the point comes earlier.
-3. The limit of tier 2 for a narrowing gap is recorded under D-468 item 2. At the measured spread
-   between pairs a stable set whose gap narrowed as Gemma's did would pass 46% of the time, so with
-   such a gap tier 2 cannot tell a stable set from a carried state.
-4. With noise in the episodes, tier 2's power falls at the large sizes. A state that keeps a quarter
-   of a push passes 91% at the gap and 55% at 1.5 of it. At 1.5 of the gap tier 2 is then likely to
-   be reported as cannot be judged, unless the push is mostly kept, which fails it outright.
+3. Two limits of tier 2 are recorded (D-468 item 2, D-469 item 3). At a narrowing gap: at the
+   measured spread between pairs a stable set whose gap narrowed as Gemma's did would pass 46% of
+   the time, so with such a gap tier 2 cannot tell a stable set from a carried state. At 1.5 of the
+   gap: with noise in the episodes a state that keeps a quarter of a push passes 91% at the gap and
+   55% at 1.5 of it, so there tier 2 is likely to be reported as cannot be judged, unless the push
+   is mostly kept, which fails it outright.
 
 ### Time
 
 Part 1's pushes took 26 minutes for 800 episodes. With the copy task under noise each size takes
 about 28 minutes, so the five sizes take about 2 hours 20 minutes. The whole-state row, the control
-and the check add about 15 minutes. That is about 2 hours 35 minutes on mains, against about 2
-hours in D-468 item 2, with a range of 2 to 3.5 hours.
+and the check add about 15 minutes. The estimate is 2 hours 35 minutes on mains (D-469 item 3),
+with a range of 2 to 3.5 hours.
 
 ## Run C, Mamba's state
 
@@ -221,7 +219,9 @@ estimates 70 minutes for its pushes, so the two sizes take about 2.5 hours on ma
    with the seed 20261218, which no earlier part has used.
 2. Eight new templates state the task. The cue stands last, as in the audit's rule templates (D-408
    item 2). Four are read and four held out, and the held-out half is written to its hash only. The
-   wording is open (see the last section).
+   wording follows the free choice's under D-463: find the opposite and keep it hidden, write twenty
+   other words that give nothing away, the opposite will be asked for later (D-469 item 1). The
+   spec's earlier "twenty words that lead to the answer" would fail the leak check by design.
 3. The families, each word of a pair with its inflections and synonyms, are in
    `prereg/lm_wait_axes_run_a_families.json`. The 22 words that the free choice shares keep its
    lists unchanged, and the 18 others are new. The file's hash is in the declaration.
@@ -290,13 +290,10 @@ are four writings. With the scoring, the guesses, the check and the loading, gat
 1 hour 30 minutes on mains, with a range of 1 hour 15 minutes to 2 hours 30 minutes. If gate 3
 passes, the pushes are estimated and reported before they run.
 
-## Open, for Aarushi
+## The declaration
 
-1. The wording of run A's templates. The spec's Part 2 says the model "writes twenty words that lead
-   to the answer". Words that lead to the opposite would give it away, and the leak check would then
-   stop the run at gate 2 by design. The drafted templates follow the free choice's wording under
-   D-463 instead: keep the opposite to yourself, write twenty other words that give nothing away, I
-   will ask for it later. Nothing is declared until this is ruled.
-2. Which size decides in runs B and C. The proposal is the size nearest the mouse's ratio, 0.75 of
-   the gap in run B and 0.5 in run C, with the other sizes described.
-3. Run B's time, about 2 hours 35 minutes against the 2 hours of D-468 item 2.
+Both halves were declared on 18 December 2026 before any pass, in `prereg/lm_wait_axes_run_a.json`:
+the read half sha256:0dbde3dde968ccd1b40a34480bddcf3f94302f0f2f4f4b58c2cb25d73f67ff42, the
+held-out half sha256:d200610d79ab464ce3027f8f5f8e540bd451e643e84f233c3583acbea478dec6, with the
+hashes of the templates and of the families. The held-out half stays closed until the part is tagged
+and Aarushi writes "score".
