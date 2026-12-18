@@ -3,8 +3,9 @@
 Status: drafted on 18 December 2026 under D-467, changed under D-468 and settled under D-469 on the
 same day. Run A ran after both its halves were declared and stopped at gate 1 (D-472). Run B's
 deciding size ran next and its result is recorded under D-473. Its other sizes ran by 22:25 under
-D-472 to D-474 and are reported in `reports/lm/wait_axes/run_b.md`. Run C waits for Part 3. The simulations are in
-`scripts/lm/noise_runs_sim.py`, with 2,000 twins for each number, and their output is in
+D-472 to D-474 and are reported in `reports/lm/wait_axes/run_b.md`. Run C waits for Part 3. The
+simulations are in `scripts/lm/noise_runs_sim.py`, with 2,000 twins for each number, and their
+output is in
 `reports/lm/wait_axes/noise_runs_sim.json`. The twins take their numbers from the recorded result
 of Part 1's second version. The document is written for a reader who cannot open the project's
 repository. Decisions are cited by their number in the project's decision ledger.
