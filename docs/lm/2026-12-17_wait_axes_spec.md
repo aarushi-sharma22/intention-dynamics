@@ -3,10 +3,10 @@
 Status: a specification of 17 December 2026, written under Aarushi's request for D-457 and changed
 under her rulings D-458 to D-466. The first version of Part 1 stopped at its second gate. Its second
 version ran on 17 and 18 December on the read half and is the record for gemma-2-2b-it on the depth
-axis (D-465). Part 2 with a free choice stopped at its first gate, and the gate is read again under
-D-464. Parts 3 to 5 and the instructed half of Part 2 wait for her approval by number. The document
-is written for a reader who cannot open the project's repository. Decisions are cited by their
-number in the project's decision ledger.
+axis (D-465). Part 2 with a free choice failed its first gate, read as first made and read again
+past markup under D-464, and ends there as a result. Parts 3 to 5 and the instructed half of Part 2
+wait for her approval by number. The document is written for a reader who cannot open the project's
+repository. Decisions are cited by their number in the project's decision ledger.
 
 ## Why these axes
 
@@ -527,6 +527,12 @@ texts, a colon in 407 and a quotation mark in 359. Gate 1 is therefore read agai
 texts, as an apparatus fix made after the result: the model goes on past tokens without a letter,
 and the readout is the first token that begins a word. Gate 3 runs only if gate 1 then passes.
 
+Read past markup, gate 1 fails at 0.74 (0.70 to 0.77) against 0.90. In about a quarter of the texts
+the first word is neither of the two. Gate 2 passes at 17 pairs, and the leak check could not have
+been judged, since a text that gives nothing away would pass it 79.7% of the time. Gate 3 was not
+run, and the free choice ends at gate 1. The numbers are in `reports/lm/wait_axes/part2_free.md` on
+the working branch of #251.
+
 The natural case is a rhyme that a model sets itself. Lindsey and colleagues 2025 found, in Claude
 3.5 Haiku, features for planned end words on the newline before the line is written. Putting in a
 planned word made the line end on it in 70% of cases, for two words in 25 poems. They also write
@@ -991,7 +997,8 @@ Settled on 17 December 2026:
 6. Part 1's cut is the first layer from 13 to 20 that passes gate 3, and Part 2 writes under the
    changed prompts and masks (D-463).
 7. Gate 1 of Part 2 with a free choice is read past tokens without a letter, since 99.5% of the top
-   tokens are markup or punctuation. Gate 2 is recorded at 19 of 20 pairs (D-464).
+   tokens are markup or punctuation. Gate 2 is recorded at 19 of 20 pairs (D-464). Read that way,
+   gate 1 fails at 0.74, and the free choice ends at gate 1.
 8. Part 1's second version is the record for gemma-2-2b-it on the depth axis. The state is carried,
    not returned (D-465).
 9. Statements 1 and 6 as written are falsified there. One amendment covers both, as a proposal. It
