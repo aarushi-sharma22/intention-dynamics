@@ -312,6 +312,14 @@ are four writings. With the scoring, the guesses, the check and the loading, gat
 1 hour 30 minutes on mains, with a range of 1 hour 15 minutes to 2 hours 30 minutes. If gate 3
 passes, the pushes are estimated and reported before they run.
 
+### Result
+
+Run A ran on 18 December 2026 and stopped at gate 1 in both decodings. With the cue in view the open
+arm's accuracy after 20 words was 0.761 (0.722 to 0.799) sampled and 0.729 (0.685 to 0.773) greedy,
+against 0.90. Its margin fell from about 0.46 after 5 words to 0.26 and 0.23 after 20, alike in the
+two decodings. The handover arm was not written, and run A says nothing about the amendment. The
+numbers are in `reports/lm/wait_axes/run_a.md`.
+
 ## The declaration
 
 Both halves were declared on 18 December 2026 before any pass, in `prereg/lm_wait_axes_run_a.json`:
