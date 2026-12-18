@@ -1000,6 +1000,50 @@ Settled by D-467 to D-469:
 4. The bars, the simulated pass rates and run A's precisions are in
    `docs/lm/2026-12-18_noise_runs_bars.md` on the working branch of #251.
 
+Settled by D-472 to D-475:
+
+1. Run A stopped at gate 1 under both decodings. The opposite is kept at 5 words (0.96 to 0.97) and
+   largely lost by 20 with nothing blocked, so the loss is not from sampling. Run A says nothing
+   about the amendment (D-472 item 1).
+2. Run B's sweep is the record (D-475 item 1). At every size from 0.25 to 1.5 of the gap a state is
+   held, keeps about 0.85 of a push, and sets the answer. The margin falls from 0.195 to 0.085
+   (0.045 to 0.125). Tier 3 passes at 0.25 and 0.5 and fails from 0.75. The margin sits below the
+   twins' prediction at every size above 0.25, recorded as a limit of the twins. Noise of 1.5 of the
+   gap off the pair's plane leaves the margin at 0.196, and noise in the whole state at 0.75 lowers
+   it to 0.098.
+3. At the deciding size, 0.75 of the gap, tier 1 passes, tier 2 fails with the limit at a narrowing
+   gap beside it, tier 3 fails at every push size and tier 4 passes (D-473 item 1). Under noise the
+   pushes move the answers about half as much as at noise 0 and no longer reach tier 3's bar of
+   0.20. This is recorded as a finding not explained (D-473 item 3).
+4. The D-466 amendment is recorded as not supported on Gemma's depth axis at the deciding size, 0.75
+   of the gap, and the sizes described from 0.25 to 1.5 read the same way, against both clauses at
+   each (D-475 item 2).
+5. Two further sizes, 2 and 3 of the gap, run on mains as description only, to locate where a
+   carried state stops setting the answer, with no bar and no verdict (D-475 item 3).
+6. Run B took 3 hours 48 minutes against 2 hours 35 minutes estimated, 3 hours 28 minutes of it off
+   mains (D-475 item 5). The reports are `reports/lm/wait_axes/run_a.md` and
+   `reports/lm/wait_axes/run_b.md` on the working branch of #251.
+
+Proposed under D-475 item 4. This awaits a ruling on section 5 of the direction and is not written
+into the law:
+
+1. Statements 1, 3 and 6 move from statements of the law to a prediction about substrate.
+2. The law keeps as its statements that a system holding a persistent state across a wait has such
+   a state readable during the wait, that its position at the end of the wait sets the response,
+   that a push large enough to move it moves the response, and that removing it costs the response.
+3. Statement 2 is rewritten as "the content held is the position of the persistent state", and
+   statement 4 as "a push large enough to move the state moves the response".
+4. The prediction beside the law: a recurrent system holds through a stable set, a feedforward chain
+   holds by carrying until its length runs out, and the two differ in how a push is handled, which
+   tier 2 measures.
+
+Recorded beside the proposal, the full-gap push in run B:
+
+| share of the gap | 0 | 0.25 | 0.5 | 0.75 | 1 | 1.5 |
+|---|---|---|---|---|---|---|
+| right with no push | 0.700 | 0.695 | 0.650 | 0.625 | 0.608 | 0.585 |
+| right after a full-gap push | 0.265 | 0.300 | 0.350 | 0.384 | 0.396 | 0.433 |
+
 ## What D-458 to D-466 settled, and what is open
 
 Settled on 17 December 2026:
