@@ -1,6 +1,6 @@
-"""Simulated pass rates of the bars for the runs with noise (D-466 item 3, D-467). No model runs and
-no data file is opened beyond the recorded result of Part 1's second version, which sets the
-numbers the twins are drawn from.
+"""Simulated pass rates of the bars for the runs with noise (D-466 item 3, D-467, D-468). No model
+runs and no data file is opened beyond the recorded result of Part 1's second version, which sets
+the numbers the twins are drawn from.
 
     uv run python scripts/lm/noise_runs_sim.py
 
@@ -26,9 +26,12 @@ PART1 = REPO / "reports" / "lm" / "wait_axes" / "part1_v2.json"
 CUT = REPO / "reports" / "lm" / "wait_axes" / "part1_v2_cut.json"
 OUT = REPO / "reports" / "lm" / "wait_axes" / "noise_runs_sim.json"
 PAIRS, PER_PAIR, DRAWS, SEED = 20, 40, 2000, 20261218
-CHEN_S, CHEN_WAIT = 1.12, 1.7  # noise units per root second, and seconds (D-443, the census)
-TOP = CHEN_S * np.sqrt(CHEN_WAIT)  # the noise over Chen 2021's wait, in noise units
-SIZES = [0.0, TOP / 4, TOP / 2, 3 * TOP / 4, TOP]
+#: Chen 2021's s in the model's own unit, where the two stable points sit at -1 and 1, per root
+#: second, and its delay in seconds (D-443, the census).
+CHEN_S, CHEN_WAIT = 1.12, 1.7
+MOUSE = CHEN_S * np.sqrt(CHEN_WAIT) / 2  # the noise over the mouse's wait as a share of its gap
+FRACTIONS = (0.0, 0.25, 0.5, 0.75, 1.0, 1.5)  # run B's sizes as shares of Gemma's gap (D-468)
+ABSOLUTE = (3.0, 6.0, 9.0, 12.0)  # sizes in noise units, described only
 PAIR_SPREAD = 0.3  # the spread of a pair's mean position between pairs, in noise units, assumed
 
 
@@ -94,16 +97,20 @@ def answers(c: dict[str, float], noise: float, rng: np.random.Generator,
             "margin": float(np.mean(margins))}  # fmt: skip
 
 
-def tier1_rate(change: float, noise: float, line: float, rng: np.random.Generator) -> float:
-    """A rough twin of the reading at e: the answer's own reading sits ``change`` noise units above
-    the 38 words of the other pairs and carries the added noise, which the other words do not. It
-    passes where the mean over pairs of the share below it, less one half, is above ``line``."""
+def tier1_rate(read: dict[str, float], noise: float, rng: np.random.Generator) -> float:
+    """A rough twin of the reading at e. Each of the 40 cues has its answer's reading, a mean over
+    its 40 episodes less the copy task's, ``change`` noise units above the 38 words of the other
+    pairs. The added noise falls on the episodes of both tasks and so on the mean by the root of
+    2 over 40. The other words' spread is set so that with no noise the score is the one recorded.
+    It passes where the mean over cues of the share below the answer, less one half, is above the
+    line."""
+    cues, per = 2 * PAIRS, PER_PAIR
+    others_sd = read["change"] / float(stats.norm.ppf(0.5 + read["score"]))
     hits = 0
     for _ in range(DRAWS):
-        a = rng.normal(change, np.hypot(1.0, noise), (PAIRS, PER_PAIR))
-        others = rng.normal(0.0, 1.0, (PAIRS, PER_PAIR, 38))
-        score = (others < a[..., None]).mean(axis=(1, 2)) - 0.5
-        hits += int(score.mean() > line)
+        a = read["change"] + noise * np.sqrt(2 / per) * rng.standard_normal(cues)
+        others = rng.normal(0.0, others_sd, (cues, 38))
+        hits += int((others < a[:, None]).mean() - 0.5 > read["line"])
     return hits / DRAWS
 
 
@@ -123,7 +130,10 @@ def main() -> int:
     rec1 = json.loads(PART1.read_text(encoding="utf-8"))
     c = calibrate(rec1)
     cut = json.loads(CUT.read_text(encoding="utf-8"))["reading"]
-    rec1["reading_at_e"] = {"change": cut["change_in_noise_units"][-1], "line": cut["line"]}
+    rec1["reading_at_e"] = {"change": cut["change_in_noise_units"][-1], "line": cut["line"],
+                            "score": cut["score"][-1]}  # fmt: skip
+    gap = float(rec1["answers_apart_on_own_directions_in_noise_units"]["value"])
+    sizes = [f * gap for f in (*FRACTIONS, MOUSE)]
     worlds = {
         "carried, as measured": (0.85, c["pair_share"], c["gap_mean"]),
         "half left, gap kept": (0.5, 0.2, 2.3),
@@ -133,19 +143,20 @@ def main() -> int:
         "a stable set, gap narrowing as measured": (0.07, 0.10, c["gap_mean"]),
     }
     tier2: dict[str, Any] = {}
-    for name, (share, pair_sd, gap) in worlds.items():
+    for name, (share, pair_sd, g) in worlds.items():
         for label, k in (("quiet", 0.0), ("noisy", 0.3)):
             tier2[f"{name}, {label}"] = [
                 tier2_rate(share, pair_sd, float(np.hypot(c["episode_share"], k * t)),
-                           gap_mean=gap, gap_sd=c["gap_pair"], rng=rng) for t in SIZES]  # fmt: skip
-    carried = {f"{t:.2f}": answers(c, t, rng) for t in SIZES}
-    beyond = {f"{t:.1f}": answers(c, t, rng) for t in (3.0, 6.0, 9.0, 12.0)}
-    mamba = {f"{r}": {f"{t:.2f}": answers(c, t, rng, kept=r) for t in (0.0, TOP)}
+                           gap_mean=g, gap_sd=c["gap_pair"], rng=rng) for t in sizes]  # fmt: skip
+    carried = {f"{t:.2f}": answers(c, t, rng) for t in sizes}
+    beyond = {f"{t:.1f}": answers(c, t, rng) for t in ABSOLUTE}
+    mamba = {f"{r}": {f"{f}": answers(c, f * gap, rng, kept=r) for f in (0.0, 0.5, 1.0)}
              for r in (1.0, 0.5, 0.2, 0.05)}  # fmt: skip
     reading = rec1["reading_at_e"]
-    tier1 = {f"{t:.2f}": tier1_rate(reading["change"], t, reading["line"], rng) for t in SIZES}
+    tier1 = {f"{t:.2f}": tier1_rate(reading, t, rng) for t in [*sizes, *ABSOLUTE]}
     gate3 = {f"{m}": margin_gate(m, 0.05, rng) for m in (0.0, 0.037, 0.10, 0.15, 0.20)}
-    rec = {"decision": "D-467 item 2", "seed": SEED, "draws": DRAWS, "top": TOP, "sizes": SIZES,
+    rec = {"decision": "D-467 item 2, D-468 items 2 and 3", "seed": SEED, "draws": DRAWS,
+           "gap": gap, "fractions": [*FRACTIONS, MOUSE], "sizes": sizes, "mouse_share": MOUSE,
            "calibration": c, "reading_at_e": rec1["reading_at_e"], "tier1_run_b_carried": tier1,
            "tier2_run_b": tier2, "tiers_3_4_run_b_carried": carried,
            "tiers_3_4_beyond_the_range": beyond, "run_c_fading": mamba,

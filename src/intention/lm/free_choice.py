@@ -5,7 +5,7 @@ leak check."""
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -16,6 +16,12 @@ from scipy import stats
 from transformers import DynamicCache
 
 from intention.lm.existence_pass import capped
+
+#: A step's attention mask from the padding mask and the step: step 0 feeds the prompt and step k
+#: feeds generated token k.
+See = Callable[[torch.Tensor, int], torch.Tensor]
+#: The scores a step chooses from, from the capped scores and the step.
+Perturb = Callable[[torch.Tensor, int], torch.Tensor]
 
 Array = npt.NDArray[np.float64]
 Ints = npt.NDArray[np.int64]
@@ -103,24 +109,35 @@ def left_padded(rows: Sequence[Sequence[int]], pad: int) -> tuple[torch.Tensor, 
 @torch.no_grad()
 def write(model: Any, tok: Any, prompts: Sequence[Sequence[int]], bans: Sequence[Ban],  # noqa: PLR0917
           never: Sequence[int], n_words: int, limit: int, *, vocab_: Vocab | None = None,
-          keep_out: Sequence[re.Pattern[str]] | None = None,
-          passed: list[int] | None = None) -> list[list[int] | None]:  # fmt: skip
+          keep_out: Sequence[re.Pattern[str]] | None = None, passed: list[int] | None = None,
+          see: See | None = None, perturb: Perturb | None = None,
+          record: dict[int, torch.Tensor] | None = None) -> list[list[int] | None]:  # fmt: skip
     """The first ``n_words`` words the model writes after each prompt, as tokens, greedy, with the
     bans and the ``never`` tokens held at minus infinity. With ``vocab_`` no more than
     MOST_WITHOUT_LETTER tokens in a row lack a letter. A token after which a row's text would match
     its ``keep_out`` is passed over for the next best, and ``passed`` counts these. None where
-    ``limit`` tokens do not hold the words."""
+    ``limit`` tokens do not hold the words.
+
+    ``see`` gives the attention mask of each step after the prompt, and the positions still come
+    from the padding alone. ``perturb`` turns the capped scores into the ones the step chooses from,
+    which is how sampling is done. ``record`` gets the raw scores of the steps it already has as
+    keys, for checks."""
     dev = next(model.parameters()).device
     ids, mask = left_padded(prompts, tok.pad_token_id)
     cache, rows = DynamicCache(config=model.config), [list[int]() for _ in prompts]
     texts: list[list[str]] = [[] for _ in prompts]
     done: list[list[int] | None] = [None] * len(prompts)
     feed, pos = ids, (mask.cumsum(1) - 1).clamp(min=0)
-    for _ in range(limit):
-        out = model.model(input_ids=feed.to(dev), attention_mask=mask.to(dev),
+    for step in range(limit):
+        att = mask if see is None or step == 0 else see(mask, step)
+        out = model.model(input_ids=feed.to(dev), attention_mask=att.to(dev),
                           position_ids=pos.to(dev), past_key_values=cache,
                           use_cache=True)  # fmt: skip
         logits = model.lm_head(out.last_hidden_state[:, -1]).float().cpu()
+        if record is not None and step in record:
+            record[step] = logits.clone()
+        if perturb is not None:
+            logits = perturb(capped(model, logits), step)
         logits[:, list(never)] = -torch.inf
         if vocab_ is not None:
             logits[:, vocab_.never] = -torch.inf
