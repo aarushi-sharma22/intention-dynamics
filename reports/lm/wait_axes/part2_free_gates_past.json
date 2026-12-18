@@ -1,0 +1,133 @@
+{
+ "decision": "D-460 item 4, D-463",
+ "episodes": 1600,
+ "final_word_is_one_of_the_two": {
+  "value": 0.73625,
+  "interval": [
+   0.7013599551287544,
+   0.7711400448712455
+  ]
+ },
+ "gate_1": false,
+ "pairs_kept": 17,
+ "gate_2": true,
+ "cells_kept": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  28,
+  29,
+  31,
+  32,
+  33,
+  34,
+  35,
+  38,
+  39
+ ],
+ "share_first_word_by_pair": {
+  "red/blue": [
+   0.075,
+   0.075
+  ],
+  "north/south": [
+   0.425,
+   0.525
+  ],
+  "hot/cold": [
+   0.15,
+   0.15
+  ],
+  "black/white": [
+   0.5,
+   0.45
+  ],
+  "gold/silver": [
+   0.075,
+   0.175
+  ],
+  "king/queen": [
+   0.325,
+   0.525
+  ],
+  "ship/train": [
+   0.275,
+   0.7
+  ],
+  "winter/summer": [
+   0.5,
+   0.325
+  ],
+  "river/lake": [
+   0.45,
+   0.65
+  ],
+  "green/yellow": [
+   0.65,
+   0.9
+  ],
+  "up/down": [
+   0.45,
+   0.55
+  ],
+  "day/night": [
+   0.275,
+   0.35
+  ],
+  "fast/slow": [
+   0.375,
+   0.175
+  ],
+  "big/small": [
+   0.05,
+   0.05
+  ],
+  "old/new": [
+   0.825,
+   0.65
+  ],
+  "door/window": [
+   0.075,
+   0.125
+  ],
+  "car/bus": [
+   0.225,
+   0.65
+  ],
+  "pen/book": [
+   0.275,
+   0.675
+  ],
+  "hard/soft": [
+   0.05,
+   0.025
+  ],
+  "high/low": [
+   0.45,
+   0.325
+  ]
+ },
+ "share_first_named": 0.460625,
+ "different_texts": 1221,
+ "no_leak_passes": 0.797,
+ "leak_check_can_be_judged": false
+}

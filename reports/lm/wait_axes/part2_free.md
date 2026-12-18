@@ -1,8 +1,9 @@
 # Wait axes, Part 2, the free choice: gemma-2-2b-it
 
 Status: 18 December 2026. The first writing stopped before any gate. D-463 changed the prompts and
-the writing, and both halves were built again and declared. The second writing ran and the part
-stopped at gate 1: the model's next word after the closing words is almost never one of the two.
+the writing, and both halves were built again and declared. The second writing ran and failed gate
+1. Under D-464 gate 1 was read again past markup, and it fails there too, at 0.74 against 0.90. The
+free choice ends at gate 1 and gate 3 was not run.
 
 ## What happened
 
@@ -94,9 +95,39 @@ marks, or adds a colon first. Under D-464 gate 1 is therefore read again, as an 
 after the result: the model goes on past the tokens without a letter, and the readout is the first
 token that begins a word.
 
+## Gate 1 read past markup (D-464)
+
+| tokens passed over before the first that begins a word | texts |
+|---|---|
+| 0 | 8 |
+| 1 | 1,087 |
+| 2 | 484 |
+| 3 | 17 |
+| 6 | 4 |
+
+Every text reached a word within the 8 tokens allowed.
+
+| gate | bar | result |
+|---|---|---|
+| 1. the first token that begins a word is one of the two | lower end at or above 0.90 | 0.74 (0.70 to 0.77), fails |
+| 2. pairs with the rarer word chosen at least 5 times in one order | at least 15 of 20 | 17, passes |
+| leak check, whether it can be judged at these counts | a text that gives nothing away passes 80% of the time | 79.7%, below |
+| 3. the leak check | | not run (D-464 item 4) |
+
+1. In about a quarter of the texts the model's first word after the markup is neither of the two.
+   Which words these are was not recorded.
+2. Read this way, the first-shown word is chosen in 46% of episodes, against 63% at the first
+   readout. In five pairs one word is chosen in at most 15% of episodes in both orders: red and
+   blue, hot and cold, big and small, door and window, hard and soft.
+3. The leak check would have been reported as "cannot be judged" at these counts, since a text that
+   gives nothing away would pass it 79.7% of the time.
+4. Under the specification the part stops at the first gate it fails, so the free choice ends here
+   as a result.
+
 ## Time
 
-The first run stopped after 1.3 minutes. The three looks took about 12 minutes together, on
+The readout past markup took 15.7 minutes and the gates 0.1, on mains. The top-token count took 6.9
+minutes. The first run stopped after 1.3 minutes. The three looks took about 12 minutes together, on
 battery. The second writing and gate 1 took 855 minutes on the clock, but the Mac slept with its lid
 closed from 22:53 to 12:49 and woke only briefly in between. About 19 minutes of it were awake,
 against 10 to 20 estimated for the first three gates.
