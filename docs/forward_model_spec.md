@@ -474,15 +474,34 @@ Settled by D-465:
    0.04), near zero. No form was fitted. The share falls to 0.77 two layers after the push and rises
    again, so one rate summarizes it.
 
-| system | axis | k | s | how it was found |
-|---|---|---|---|---|
-| mouse, ALM, Chen 2021 | time over the delay | 3.38 per second (1.47 to 6.10) | 1.12 (0.99 to 1.27) noise units per root second | fitted to the spread, D-443 |
-| gemma-2-2b-it | depth, layers 15 to 23 | 0.02 per layer (0.001 to 0.04) | 0 | derived from push and return on the read half, D-465 |
+| system | axis | k | s | noise over the wait, as a share of the gap | how it was found |
+|---|---|---|---|---|---|
+| mouse, ALM, Chen 2021 | time over the delay | 3.38 per second (1.47 to 6.10) | 1.12 (0.99 to 1.27) per root second, in the unit where the stable points sit at -1 and 1 | 0.73 (0.65 to 0.83) | fitted to the spread, D-443 |
+| gemma-2-2b-it | depth, layers 15 to 23 | 0.02 per layer (0.001 to 0.04) | 0 | 0, against a gap of 4.28 noise units | derived from push and return on the read half, D-465 |
 
 The two rates are in different units, a second and a layer, and are not compared by size. What the
 row records is that the language model's state is carried with almost no pull and no noise, where
 the mouse's is fitted as pulled back against noise. Under D-466 item 4 the row keeps s of 0 for the
 run as made, and the runs with noise injected at declared sizes each add a row.
+
+Settled by D-468:
+
+1. The reason is recorded beside both rows (D-468 item 4). A carried state fails when the noise
+   accumulated over the wait approaches the gap between the two answers. The mouse sits near that
+   point, and Gemma's depth, as run, sits far below it.
+2. The numbers behind the column. In the mouse the stable points sit at -1 and 1, so the gap is 2.
+   The noise over Chen 2021's delay of 1.7 s is 1.12 times the root of 1.7, 1.46, which is 0.73 of
+   the gap. Gemma's layers add no noise, so its share is 0. Its gap is the distance between the two
+   answers' mean states at layer 15, 4.28 noise units (3.52 to 5.04).
+3. In the twins of run B, which rest on Gemma's fitted width, a carried state still sets the answer
+   by tier 3 in 99% of twins with noise equal to the gap, in 74% at 1.4 times it, in 8% at 2.1 times
+   and in 0.3% at 2.8 times. Tier 4 holds longer. In these twins the point where a carried state
+   loses the answer lies between about 1.4 and 2.1 times the gap. Where the answer depends on the
+   coordinate alone it comes earlier. Run B measures it in Gemma at 0.25 to 1.5 of the gap. The bars
+   are in `docs/lm/2026-12-18_noise_runs_bars.md` on the working branch of #251.
+4. The unit of Chen 2021's s in the row is corrected. The fit gives s in the model's own unit, where
+   the stable points sit at -1 and 1, as the fit report on the working branch of #251 states, and
+   not in noise units. The value is unchanged.
 
 Readings of q that are Claude's and open to change:
 
