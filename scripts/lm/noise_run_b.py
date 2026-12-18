@@ -8,6 +8,8 @@ second version (D-466 item 3, D-468 item 2, D-469 items 2 and 3, D-471,
     uv run python scripts/lm/noise_run_b.py control    # the top size in a random plane
     uv run python scripts/lm/noise_run_b.py judge      # the tiers at every size, no pass
     uv run python scripts/lm/noise_run_b.py all        # every step, the deciding size first
+    uv run python scripts/lm/noise_run_b.py more I     # size I of MORE, 2 and 3 of the gap (D-475)
+    uv run python scripts/lm/noise_run_b.py described  # those sizes' numbers, with no bar
 
 The noise is added at the output of each layer of the band, 15 to 23, after the push at 15. It moves
 the two own readings of the episode's pair by independent normal draws, each with a spread of a
@@ -38,6 +40,7 @@ from intention.lm.existence_pass import capped
 DATA = p1.REPO / "data" / "lm_wait_axes" / "run_b"
 SHARES = (0.25, 0.5, 0.75, 1.0, 1.5)  # D-468 item 2, of Gemma's gap at the push layer
 DECIDES = 0.75  # D-469 item 2, the share nearest the mouse's 0.73
+MORE = (2.0, 3.0)  # D-475 item 3, description only, with no bar and no verdict
 WHOLE_AT = 0.75  # the whole-state row, description only
 SEED = 20261219
 CHECK = 40
@@ -259,11 +262,19 @@ def check() -> int:
     return 0 if rec["passes"] else 3
 
 
-def push(k: int) -> int:
+def _push(share: float) -> int:
     t0, s = time.time(), _setup()
-    p1._save(DATA / f"push_{SHARES[k]}.npz", **_sweep(s, v2.ROWS, SHARES[k], "plane"))
-    p1._say("push", SHARES[k], "done", round(time.time() - t0), "s")
+    p1._save(DATA / f"push_{share}.npz", **_sweep(s, v2.ROWS, share, "plane"))
+    p1._say("push", share, "done", round(time.time() - t0), "s")
     return 0
+
+
+def push(k: int) -> int:
+    return _push(SHARES[k])
+
+
+def more(k: int) -> int:
+    return _push(MORE[k])
 
 
 def whole() -> int:
@@ -399,12 +410,41 @@ def every_step() -> int:
     return judge()
 
 
+def _plain(x: Any) -> Any:
+    """The numbers alone, with every pass and verdict taken off (D-475 item 3)."""
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items() if k not in {"passes", "verdict"}}
+    return x
+
+
+def described() -> int:
+    """The sizes of MORE, judged as the others are and then stripped of every bar."""
+    b, e = v2._cut()
+    gram, gap = v2._gram()[1], _gap()
+    rec: dict[str, Any] = {"decision": "D-475 item 3, description only, no bar and no verdict",
+                           "first": b, "last": e, "gap_in_noise_units": gap,
+                           "sizes": {}}  # fmt: skip
+    for share in MORE:
+        path = DATA / f"push_{share}.npz"
+        if not path.exists():
+            continue
+        got = dict(np.load(path))
+        one = _judge_one(got, gram, b, e) | {"tier_1": _tier1(got, gram, b, e),
+                                             "noise_units": share * gap}  # fmt: skip
+        rec["sizes"][str(share)] = _plain(one)
+    p1._write(p1.OUT / "run_b_more.json", rec)
+    print(json.dumps(rec, indent=1), flush=True)
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     steps = {"check": check, "whole": whole, "control": control, "judge": judge,
-             "all": every_step}  # fmt: skip
+             "all": every_step, "described": described}  # fmt: skip
     if len(a) == 1 and a[0] in steps:
         raise SystemExit(steps[a[0]]())
     if len(a) == 2 and a[0] == "push" and a[1].isdigit() and int(a[1]) < len(SHARES):
         raise SystemExit(push(int(a[1])))
+    if len(a) == 2 and a[0] == "more" and a[1].isdigit() and int(a[1]) < len(MORE):
+        raise SystemExit(more(int(a[1])))
     raise SystemExit(str(__doc__))
