@@ -7,6 +7,8 @@ and then off mains above 20% (D-472 to D-474). The run was held twice off mains,
 for 2 hours 19 minutes, and the times below leave the holds out. At every size from 0.25 to 1.5 of
 the gap the table of the bars says against both clauses. The numbers are in `run_b.json`, and the
 0.75 entry there is the same, number for number, as the one judged alone in `run_b_decides.json`.
+Two further sizes, 2 and 3 of the gap, ran on 19 December as description only (D-475 item 3) and
+are at the end.
 
 ## The check before any noise
 
@@ -99,3 +101,50 @@ the end, and the guard did not reach its floor of 20%.
 | the whole-state row | 9.4 | off mains |
 | the control | 5.8 | off mains |
 | the judge | under 1 | off mains |
+
+## Sizes 2 and 3 of the gap, described only
+
+Under D-475 item 3 two further sizes ran on mains on 19 December 2026, with
+`scripts/lm/noise_run_b.py` at a8ca634, to locate where a carried state stops setting the answer.
+They are description only, with no bar and no verdict. The judge is the one used at the other sizes,
+and its numbers are in `run_b_more.json` with every pass and verdict taken off. The column at 1.5 of
+the gap is repeated from above.
+
+| share of the gap | 1.5 | 2 | 3 |
+|---|---|---|---|
+| noise units | 6.42 | 8.56 | 12.84 |
+| tier 1, score, with its line | 0.338, line 0.176 | 0.292, line 0.175 | 0.209, line 0.174 |
+| tier 2, share of a push left, toward and away | 0.84 and 0.86 | 0.85 and 0.84 | 0.84 and 0.84 |
+| tier 3, pushes of 1, 2 and 3 units, more than random | 0.045, 0.079, 0.114 | 0.036, 0.065, 0.086 | 0.016, 0.033, 0.054 |
+| tier 4, margin lost to the removal | 0.81 | 0.77 | 0.59 |
+| tier 4, margin lost to a random move | 0.00 | 0.03 | 0.07 |
+| tier 4, the removal less the random move | 0.53 to 1.09 | 0.49 to 0.97 | 0.28 to 0.76 |
+| margin | 0.085 (0.045 to 0.125) | 0.075 (0.037 to 0.113) | 0.055 (0.017 to 0.093) |
+| right with no push | 0.585 | 0.575 | 0.555 |
+| right after a full-gap push | 0.433 | 0.458 | 0.471 |
+
+The twins of a carried state were simulated at 9 and 12 noise units, 2.1 and 2.8 of the gap, the
+sizes nearest these two:
+
+| | twins | measured |
+|---|---|---|
+| margin near 2 of the gap | 0.097 at 9 noise units | 0.075 at 8.56 |
+| margin near 3 of the gap | 0.078 at 12 noise units | 0.055 at 12.84 |
+
+What they show, as description:
+
+1. At 2 and 3 times the gap the state is still carried. About 0.84 of a push is left at layer 23,
+   as at every smaller size.
+2. The margin keeps falling, to 0.075 at 2 times the gap and 0.055 at 3 times, and its interval
+   stays above zero at both. Moving the state to the midpoint still costs more of the margin than a
+   random move, by 0.28 to 0.76 at 3 times the gap. The size where the margin reaches zero lies
+   beyond the sizes run. The twins of a carried state put the point where it stops setting the
+   answer between 1.4 and 2.1 times the gap.
+3. The pushes move fewer answers as the noise grows. At 3 times the gap a push of 3 units moves
+   0.054 more answers than a random push, against 0.330 with no noise. A full-gap push moves the
+   share right from 0.555 to 0.471, against 0.700 to 0.265 with no noise.
+4. The tier 1 score falls toward its line, to 0.209 against 0.174 at 3 times the gap.
+5. The margin stays below the twins' at the nearest simulated sizes, as at every size above 0.25.
+
+The two sizes took 55.6 minutes on mains against an estimate of about 1 hour: 27.7 minutes each
+and 0.2 for the judge.
