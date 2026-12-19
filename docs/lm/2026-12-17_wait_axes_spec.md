@@ -1056,6 +1056,9 @@ Settled by D-476:
 4. The proposal below stands as a proposal awaiting a ruling. Mamba, Part 3, is its next test and
    waits for the arrays to leave the Mac.
 
+Ruled under D-487 of 19 December 2026: the proposal below was adopted, in the wording of the draft
+of section 5 further down.
+
 Proposed under D-475 item 4. This awaits a ruling on section 5 of the direction and is not written
 into the law:
 
@@ -1115,11 +1118,13 @@ Open, for Aarushi:
 7. The bars of the three runs with noise, which Claude drafts and simulates before each, and the
    start of each by number.
 
-## A draft of section 5, held until the ruling after Part 3
+## A draft of section 5, adopted under D-487
 
-Written under D-477 of 19 December 2026 from the proposal of D-475 item 4. It awaits the ruling
-after Part 3 and is not written into section 5 of `docs/direction_2026-12-14.md`, whose six
-statements stand.
+Written under D-477 of 19 December 2026 from the proposal of D-475 item 4, and held until the
+ruling after Part 3. Under D-487 of the same day it was written into section 5 of
+`docs/direction_2026-12-14.md` word for word. There the prediction's last sentence is replaced by
+the record of the mouse, Gemma and Mamba, a sentence on the readable halves is added, and the six
+earlier statements are kept as a record.
 
 The law, a hypothesis to be tested:
 

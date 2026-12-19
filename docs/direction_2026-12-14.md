@@ -9,7 +9,9 @@ state and goal, the definition of a wait, the finite-time form of a stable set, 
 what makes a system hold. On 18 December 2026, under D-465 and D-466, section 5 gained a note beside
 statements 1 and 6 and section 10 a finding on the depth axis of a language model. On 19 December
 2026, under D-477, section 5's paragraph on the amendment was brought up to date with the runs, and
-under D-483 and D-486 of the same day section 5 gained a paragraph on Mamba's three forms.
+under D-483 and D-486 of the same day section 5 gained a paragraph on Mamba's three forms. Under
+D-487 of the same day section 5 took the law drafted under D-477, with a prediction about substrate
+beside it, and kept the earlier six statements as a record.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -430,13 +432,51 @@ trials of different lengths on one clock. It is needed where the wait's length v
 trials fitted together, so that a fixed time after one event falls at different points of the wait.
 It is not needed where the wait is fixed.
 
-## 5. The law at the level of a stable set
+## 5. The law, and beside it a prediction about substrate
 
 A stable set is defined in section 2, in its finite-time form. Along the coordinate it is a set of
 states the coordinate returns to, within the wait, after a small push. The return is to the set, not
 necessarily to the same state in it.
 
-The law, a hypothesis to be tested:
+Under D-487 of 19 December 2026 the law takes the wording drafted under D-477 item 2, word for
+word. The law, a hypothesis to be tested:
+
+1. A system that holds a persistent state across a wait has that state readable along the
+   coordinate during the wait.
+2. The content held is the position of the persistent state.
+3. The position of the state at the end of the wait sets the response.
+4. A push large enough to move the state moves the response.
+5. Removing the state costs the response.
+
+These statements were written after the readable halves of Part 1 and run B were seen. Their first
+tests are the held-out halves, on 'score', and the parts not yet run.
+
+Beside the law, a prediction about substrate, to be tested: a recurrent system holds through a
+stable set, so that a push within the set's reach is undone within the wait. A feedforward chain
+holds by carrying the state, so that a push is not undone and holding ends when the chain does.
+Which a system does is measured by the return after a push, tier 2 of the frame. On record, the
+mouse (Chen 2021, ALM) is fitted as the first kind, with k of 3.38 per second from the data's
+fluctuations and its push return an untested prediction (D-443). Gemma 2 2B across depth is
+measured as the second (D-465, D-475). Mamba-1.4B gives no reading (D-479, D-483, D-486). Part 3's
+outcome table maps to the prediction as set down under D-477 item 3. Part 4, Huginn, is the next
+language-model test of the recurrent arm, and its mapping is written in the same form in its spec
+before it runs.
+
+The prediction about substrate states what a stable set does, not what it looks like. Shape names
+are descriptions of the set in a given dataset. Two stable points, one stable point, three stable
+points, a ring and a line are all stable sets. A ring or a line is a set along which a push is not
+undone, while a push off it is.
+
+One consequence follows for measurement. Along a single coordinate, a line of neutral stability and
+a flat floor with no stable set look the same, since neither undoes a push along the coordinate.
+They differ only in whether a push off the line returns, which needs a second direction read across
+the set. The bars proposal of section 6 is specified with this in mind.
+
+### The earlier form of the law, and the record that led to the present one
+
+From D-436 to D-487 the law had the six statements below. Statements 1, 3 and 6 became the
+prediction about substrate, and statements 2 and 4 were reworded (D-487). The dated paragraphs that
+follow, and sections 2 and 10, number the statements as in this earlier form.
 
 1. A system that holds a persistent state across a wait has a stable set during the wait.
 2. What is held is the part of the stable set where the state sits.
@@ -487,16 +527,6 @@ with no run, since Mamba's gap over the wait was never measured. The ruling on s
 without a recurrent language model. Part 4, Huginn, a model of 3.5 billion parameters that repeats
 one block in depth, is the next test of the recurrent arm. The results are in
 `reports/lm/wait_axes/part3.md`, `part3b.md` and `part3c.md` on the working branch of #251.
-
-The law states what a stable set does, not what it looks like. Shape names are descriptions of the
-set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line
-are all stable sets. A ring or a line is a set along which a push is not undone, while a push off it
-is.
-
-One consequence follows for measurement. Along a single coordinate, a line of neutral stability and
-a flat floor with no stable set look the same, since neither undoes a push along the coordinate.
-They differ only in whether a push off the line returns, which needs a second direction read across
-the set. The bars proposal of section 6 is specified with this in mind.
 
 ## 6. Bars before fits
 
