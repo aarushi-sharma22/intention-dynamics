@@ -1,0 +1,51 @@
+{
+ "repo": "tomg-group-umd/huginn-0125",
+ "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "disk_bytes": 15645609096,
+ "parameters": 3564976800,
+ "load_s": 30.4,
+ "loading": {
+  "missing_keys": [],
+  "unexpected_keys": [],
+  "mismatched_keys": [],
+  "error_msgs": [],
+  "head_tied_to_embedding": true
+ },
+ "gpu_gb_after_load": 8.23,
+ "config": {
+  "n_layers_in_prelude": 2,
+  "n_layers_in_recurrent_block": 4,
+  "n_layers_in_coda": 2,
+  "mean_recurrence": 32,
+  "n_embd": 5280,
+  "test_time_noise": 0,
+  "state_init": "like-init"
+ },
+ "length": 64,
+ "seconds_per_pass": {
+  "batch 1, 32 iterations": 6.08,
+  "batch 1, 64 iterations": 12.04,
+  "batch 8, 32 iterations": 34.24,
+  "batch 8, 64 iterations": 68.73
+ },
+ "seconds_per_episode_at_64": 8.59,
+ "starting_state": {
+  "32": {
+   "same_seed_max_difference": 0.0,
+   "two_seeds_max_difference": 0.1875,
+   "zero_start_against_seed_1": 0.15625,
+   "logit_spread": 1.319868803024292,
+   "same_top_token_two_seeds": true
+  },
+  "64": {
+   "same_seed_max_difference": 0.0,
+   "two_seeds_max_difference": 0.1875,
+   "zero_start_against_seed_1": 0.1875,
+   "logit_spread": 1.3196288347244263,
+   "same_top_token_two_seeds": true
+  }
+ },
+ "gpu_gb_peak": 8.32,
+ "process_peak_gb": 7.66,
+ "wall_s": 233.4
+}
