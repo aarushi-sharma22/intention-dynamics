@@ -32,27 +32,27 @@ table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 <section><h2>1. The stable point call misses both wells even when nothing is noisy</h2>
 <div class="fig"><div class="key"><span><i style="background:var(--a)"></i>Two wells planted, curve crosses zero twice</span><span><i style="background:var(--mute)"></i>Flat floor planted, curve crosses zero twice</span><span><i style="background:var(--b)"></i>Two wells planted, both wells called</span></div>
 <div id="f1"></div><p class="barnote">Dashed line: the 80% bar for two wells found as two. Mouse, 200 trials. 1,000 twins a shape at the real noise level, 200 a shape elsewhere.</p></div>
-<div class="read"><p><b>How to read it.</b> Each group is one level of noise, from none at the top to the real level at the bottom. A twin with two planted wells should give a curve that crosses zero twice, so the blue bar should be long. The registered call then has to accept both crossings, which is the orange bar.</p>
+<div class="read"><p>How to read it. Each group is one level of noise, from none at the top to the real level at the bottom. A twin with two planted wells should give a curve that crosses zero twice, so the blue bar should be long. The registered call then has to accept both crossings, which is the orange bar.</p>
 <p>The orange bar is zero in every group, the top one included. The call looks at the bins right beside each crossing, where the drift is close to zero, so it did not pass this bar at any level tried.</p>
 <p>The blue and grey bars in the bottom group are close together. At the real noise level the curve itself hardly tells two wells from a flat floor. A call can only pick from the crossings, so no call could have reached 80% there.</p></div>
 <details><summary>Numbers</summary><div class="scroll" id="t1"></div></details></section>
 
 <section><h2>2. The fly's drift signs start to come right, but far too slowly</h2>
 <div class="fig"><svg id="f2" role="img" aria-label="Share of bins with the right drift sign against the number of stretches"></svg></div>
-<div class="read"><p><b>How to read it.</b> Left to right is more data, and each step doubles the stretches. Up is the share of bins whose drift points the planted way with its 95% interval clear of zero. The 4 bins beside a well are left out, since the drift there is near zero. The flat floor has no right way, so its line shows what chance gives, about 2.5%.</p>
+<div class="read"><p>How to read it. Left to right is more data, and each step doubles the stretches. Up is the share of bins whose drift points the planted way with its 95% interval clear of zero. The 4 bins beside a well are left out, since the drift there is near zero. The flat floor has no right way, so its line shows what chance gives, about 2.5%.</p>
 <p>The two-well line leaves chance and reaches 10% at 4,096 stretches. The registered test still found two wells as two in none of 1,000 twins at every count, so the fly's condition is reported as above 4,096. The bars on each point are 95% intervals over the 1,000 twins.</p></div>
 <details><summary>Numbers</summary><div class="scroll" id="t2"></div></details></section>
 
 <section><h2>3. With the cue blocked, Gemma 2B answers at chance at every gap</h2>
 <div class="fig"><svg id="f3" role="img" aria-label="Cue blocked margin against the gap in tokens"></svg></div>
-<div class="read"><p><b>How to read it.</b> Left to right is the number of filler tokens between the cue and the question. Up is the margin, the accuracy above chance in percentage points when only the first few filler tokens may read the cue. The dashed line is the 10 point margin the task rule asks for.</p>
+<div class="read"><p>How to read it. Left to right is the number of filler tokens between the cue and the question. Up is the margin, the accuracy above chance in percentage points when only the first few filler tokens may read the cue. The dashed line is the 10 point margin the task rule asks for.</p>
 <p>Gap 0, set apart on the left, is the leak check. Nothing after the cue and its separator can read the cue there, and its margin is exactly 0, so the block holds. From gap 1 on every margin is between -1.0 and 0.8 points and every interval includes zero. There is no height at gap 1 to fall from, so the model has no decay length on this task.</p>
 <p>The sweep did not measure the accuracy without the block on these episodes. The audit's figure is 95.2% at gap 16.</p></div>
 <details><summary>Numbers</summary><div class="scroll" id="t3"></div></details></section>
 
 <section><h2>4. The lens finds a planted plan from a separation of 0.5 upward</h2>
 <div class="fig"><div class="key"><span><i style="background:var(--s1)"></i>Early layers</span><span><i style="background:var(--s2)"></i>Middle layers</span><span><i style="background:var(--s3)"></i>Late layers</span><span><i style="background:var(--b)"></i>Random direction, best third</span></div><svg id="f4" role="img" aria-label="Planted plans found out of 100 against separation, by third of the layers"></svg></div>
-<div class="read"><p><b>How to read it.</b> A plan of known strength is planted in Gemma 2B's states, 100 times at each strength, and the instrument tries to find it. Left to right is the strength, as the distance between the two plans in standard deviations. Up is how many of the 100 were found. The three blue lines are the early, middle and late layers.</p>
+<div class="read"><p>How to read it. A plan of known strength is planted in Gemma 2B's states, 100 times at each strength, and the instrument tries to find it. Left to right is the strength, as the distance between the two plans in standard deviations. Up is how many of the 100 were found. The three blue lines are the early, middle and late layers.</p>
 <p>All three lines clear the bar of 80 at 0.5, so a plan weaker than that could be missed. The orange line plants along one random direction and shows the best of the three thirds. It stays at 9 or below, so the lens sees only plans that lie along words the model can say.</p></div>
 <details><summary>Numbers</summary><div class="scroll" id="t4"></div></details></section>
 <div id="tip" hidden></div></main>
