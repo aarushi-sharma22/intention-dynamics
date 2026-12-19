@@ -17,6 +17,8 @@ Steps:
     gate1     gate 1 on the read half with the new form, once (D-481)
     steps_check  the stepped path against one pass, before gate 2 (D-482)
     gate2     gate 2 on the read half's rule episodes at a gap of 64
+    control   after gate 2 was read: the readout one token after the cue
+    trace     after gate 2 was read: the cue's trace in the saved states
 """
 
 from __future__ import annotations
@@ -430,6 +432,79 @@ def gate2() -> int:
     return 0
 
 
+# --- described after gate 2 was read -------------------------------------------------------------
+
+
+@torch.no_grad()
+def control() -> int:
+    """An apparatus check written after gate 2 was read: the same readout one token after the cue,
+    the line break that ends the instruction, where the cue should read at every layer."""
+    tok, corpus, t0 = p3._tok(), fillers.load_corpus(), time.time()
+    examples, _ = screen(write=False)
+    rows = p3.read_half(tok, "rule", corpus)
+    m = p3._model()
+    states = np.zeros((len(rows), LAYERS, m.config.hidden_size), dtype=np.float32)
+    for t in p1.split("rule")[0]:
+        base = _base(m, prefix(tok, "rule", t, examples, corpus))
+        mine = [i for i, r in enumerate(rows) if r["template"] == t]
+        for k in range(0, len(mine), STEP_BATCH):
+            part = mine[k : k + STEP_BATCH]
+            ids = np.array([_suffix(tok, rows[i], 0) for i in part])
+            hidden, _ = _walk(m, _spread(base, len(part)), ids)
+            states[part] = hidden.numpy()
+    lab = labels(rows)
+    reading = crossfit(states, lab["y"], lab["pair"], lab["twin"])
+    got = wa.read_layers(reading, lab["y"], lab["pair"], lab["cell"], lab["twin"], _rng(5))
+    rec = {
+        "decision": "D-482",
+        "what": "apparatus check after gate 2 was read, the readout one token after the cue",
+        "layers_passing": int(sum(got["passes"])),
+        "line": got["line"],
+        "by_layer": {k: got[k] for k in ("share", "separation", "bound", "passes")},
+        "minutes": round((time.time() - t0) / 60, 1),
+    }
+    p1._write(OUT / "part3b_gate2_control.json", rec)
+    p1._say("control", rec["layers_passing"], "layers pass", rec["minutes"])
+    return 0
+
+
+def trace() -> int:
+    """Described after gate 2 was read, from its saved states with no model run: for each twin,
+    the state with the first word's answer less the state with the second's, at each layer. Its
+    length beside the states' mean length, and the mean cosine between twins of one pair beside
+    the mean cosine between twins of different pairs."""
+    tok, corpus = p3._tok(), fillers.load_corpus()
+    rows = p3.read_half(tok, "rule", corpus)
+    lab = labels(rows)
+    states = np.load(p3.DATA / "part3b_gate2_states.npy")
+    y, pair, twin = lab["y"], lab["pair"], lab["twin"]
+    diff, of = [], []
+    for t in np.unique(twin):
+        r = np.flatnonzero(twin == t)
+        diff.append(states[r[y[r] > 0][0]].astype(np.float64) - states[r[y[r] < 0][0]])
+        of.append(pair[r[0]])
+    d, pr = np.array(diff), np.array(of)
+    size = (np.linalg.norm(d, axis=2) / np.linalg.norm(states, axis=2).mean(0)).mean(0)
+    u = d / np.linalg.norm(d, axis=2, keepdims=True)
+    same = pr[:, None] == pr[None, :]
+    np.fill_diagonal(same, False)
+    other = pr[:, None] != pr[None, :]
+    within, across = [], []
+    for la in range(LAYERS):
+        c = u[:, la] @ u[:, la].T
+        within.append(float(c[same].mean()))
+        across.append(float(c[other].mean()))
+    rec = {
+        "decision": "D-482",
+        "what": "described after gate 2 was read, from its saved states",
+        "change_over_length_by_layer": size.tolist(),
+        "cosine_within_pair_by_layer": within,
+        "cosine_across_pairs_by_layer": across,
+    }
+    p1._write(OUT / "part3b_gate2_trace.json", rec)
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     steps = {
@@ -438,6 +513,8 @@ if __name__ == "__main__":
         "gate1": gate1,
         "steps_check": steps_check,
         "gate2": gate2,
+        "control": control,
+        "trace": trace,
     }
     if len(a) == 1 and a[0] in steps:
         raise SystemExit(steps[a[0]]())

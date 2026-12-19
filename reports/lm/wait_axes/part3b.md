@@ -1,8 +1,8 @@
-# Part 3b, Mamba-1.4B: gate 1 on the read half with the new form
+# Part 3b, Mamba-1.4B: gates 1 and 2 on the read half with the new form
 
-Status: run on 19 December 2026 under D-481, once, on Part 3's read half. The form, the pilot's
-numbers and the rule that the rule task decides were committed at b20a4e1 before the pass, in
-`docs/lm/2026-12-19_part3b_spec.md`. The held-out half was not opened. The numbers are in
+Status: gate 1 run on 19 December 2026 under D-481, once, on Part 3's read half, and gate 2
+under D-482. The form, the pilot's numbers and the rule that the rule task decides were committed
+at b20a4e1 before the pass, in `docs/lm/2026-12-19_part3b_spec.md`. The held-out half was not opened. The numbers are in
 `part3b_gate1.json` beside this file, and the pilot's in `part3b_pilot.json`.
 
 ## Gate 1
@@ -31,6 +31,46 @@ leans away from the cue in 64% of its episodes. The two readings cannot be told 
 task's answers. In both, the answer depends on which word was the cue, and that dependence is what
 the later steps test across the wait.
 
+## Gate 2
+
+Gate 2 was run on 19 December 2026 under D-482, with its precisions in
+`docs/lm/2026-12-19_part3b_precisions.md` committed at e5152e9 and the check of the stepped path
+committed at 467db39, both before the run. The check found the stepped path within 0.00019 of one
+pass in the scores and within 0.0000033 of a state's length at every layer. The numbers are in
+`part3b_gate2.json`.
+
+| at the last token of a gap of 64 | value |
+|---|---|
+| layers that pass, of 48 | none |
+| largest share, at layer 30 | 0.028 |
+| shuffle line over the 48 layers | 0.051 |
+| separation, in noise units, over the layers | 0.009 to 0.108 |
+| planted bound, over the layers | 0.3 to 0.4 |
+| last layer: share, separation, bound | 0.001, 0.013, 0.4 |
+
+Gate 2 fails. Part 3b stops there, and the stop is a result. It is the first row of both of Part
+3's outcome tables, no state can be read at the end of the gap. Statement 6 is not read, and
+nothing is said of the prediction about substrate. D-479 item 4 covers a stop at gate 1 only, so
+this is not recorded as the model being unable to do the task. The margin at 64 and the steps after
+it were not run.
+
+## Described after gate 2 was read
+
+These two readings were written after gate 2 was read. They decide nothing. Their numbers are in
+`part3b_gate2_control.json` and `part3b_gate2_trace.json`.
+
+1. The same readout one token after the cue, on the line break that ends the instruction, passes
+   at all 48 layers. Every episode reads toward its answer, and the separations are 2.4 to 15.9
+   noise units against a line of 0.033. The readout finds a state where there is one. Between one
+   token and 64 tokens after the cue, the separation falls from at least 2.4 noise units to at
+   most 0.11.
+2. The two episodes of a twin have the same text except the cue. At the end of the gap their states
+   differ by 0.08% to 1.6% of a state's length, by layer. Within a pair these differences point
+   the same way more than chance: their mean cosine is 0.06 to 0.25 by layer, against 0.002 to
+   0.008 between twins of different pairs. A trace of the cue is therefore left at 64 tokens and is
+   consistent within a pair. It is small beside the spread that the passages give across twins,
+   which is what the noise unit counts, and the gate's reading does not see it.
+
 ## Time
 
 | run | minutes | estimate |
@@ -40,5 +80,8 @@ the later steps test across the wait.
 | pilot, first run, stopped after swapping | about 30 | 12 |
 | pilot | 7.2 | 12 |
 | Part 3b, gate 1 | 11.8 | 12 |
+| Part 3b, check of the stepped path | about 1 | 2 |
+| Part 3b, gate 2 | 7.7 | 11 |
+| Part 3b, readout one token after the cue | 2.3 | none given |
 
 Part 3's runs were on battery and the others on mains.
