@@ -19,6 +19,7 @@ Steps:
     gate2     gate 2 on the read half's rule episodes at a gap of 64
     control   after gate 2 was read: the readout one token after the cue
     trace     after gate 2 was read: the cue's trace in the saved states
+    margin    the margin at 64 as description, under D-483 item 3
 """
 
 from __future__ import annotations
@@ -505,6 +506,63 @@ def trace() -> int:
     return 0
 
 
+@torch.no_grad()
+def margin() -> int:
+    """Described under D-483 item 3, deciding nothing: the margin at a gap of 64 on the read half's
+    800 rule episodes, the share right less 0.5 with the t interval over the 20 pairs, beside its
+    random line, the 95th percentile of the margin over 400 dealings of the answers within each
+    pair and template. Above chance means the interval lies above zero, as the spec reads it."""
+    tok, corpus, t0 = p3._tok(), fillers.load_corpus(), time.time()
+    examples, _ = screen(write=False)
+    rows = p3.read_half(tok, "rule", corpus)
+    pairs = ta.task_pairs("rule")
+    go = p3._ids(tok, p3.GO)
+    m = p3._model()
+    diff = np.zeros(len(rows))
+    for t in p1.split("rule")[0]:
+        base = _base(m, prefix(tok, "rule", t, examples, corpus))
+        mine = [i for i, r in enumerate(rows) if r["template"] == t]
+        for k in range(0, len(mine), STEP_BATCH):
+            part = mine[k : k + STEP_BATCH]
+            ids = np.array([_suffix(tok, rows[i], GAP) + go for i in part])
+            _, scores = _walk(m, _spread(base, len(part)), ids)
+            for j, i in enumerate(part):
+                w = pairs[rows[i]["pair"]]
+                first, second = p3.first_token(tok, w[0]), p3.first_token(tok, w[1])
+                diff[i] = float(scores[j, first] - scores[j, second])
+            p1._say("template", t, "episodes", k + len(part), "of", len(mine))
+    lab = labels(rows)
+    y, pair = lab["y"], lab["pair"]
+    right = ((diff > 0) == (y > 0)).astype(float)
+    got = wa.stat(wa.by_pair(right, pair) - 0.5)
+    dealt = wa.dealt(y, lab["cell"], _rng(6), 400)
+    null = ((diff[:, None] > 0) == (dealt > 0)).mean(0) - 0.5
+    above = got["interval"][0] > 0
+    rec = {
+        "decision": "D-483",
+        "what": "described after Part 3b stopped at gate 2, deciding nothing",
+        "gap": GAP,
+        "episodes": len(rows),
+        "margin": got,
+        "random_line": float(np.quantile(null, 0.95)),
+        "above_chance": bool(above),
+        "margin_by_pair": (wa.by_pair(right, pair) - 0.5).tolist(),
+        "gate_1_accuracy_at_gap_0": 1.0,
+        "proposal": (
+            "the answers still follow the cue at 64, so the cue is held in a form the fitted "
+            "coordinate does not read"
+            if above
+            else "the answers no longer follow the cue at 64, so Mamba-1.4B does not hold the cue "
+            "across the gap"
+        ),
+        "minutes": round((time.time() - t0) / 60, 1),
+    }
+    np.save(p3.DATA / "part3b_margin64_scores.npy", diff)
+    p1._write(OUT / "part3b_margin64.json", rec)
+    p1._say("margin", got, "line", rec["random_line"], rec["minutes"])
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     steps = {
@@ -515,6 +573,7 @@ if __name__ == "__main__":
         "gate2": gate2,
         "control": control,
         "trace": trace,
+        "margin": margin,
     }
     if len(a) == 1 and a[0] in steps:
         raise SystemExit(steps[a[0]]())

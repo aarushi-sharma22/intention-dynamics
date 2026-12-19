@@ -55,3 +55,24 @@ project's decision ledger.
 The check takes about 2 minutes. Gate 2 steps about 90 tokens for each of 800 episodes, in batches
 of up to 100 within a template, at about 0.78 seconds a step for a batch of 100. That is about 11
 minutes on mains.
+
+## The margin at 64, described under D-483 item 3
+
+Written on 19 December 2026 after Part 3b stopped at gate 2 and before the margin is run. It
+decides nothing.
+
+1. The 800 rule episodes of the read half are run as in gate 2, from the copied state of their
+   template's examples, one token at a time through the instruction, a line break, the passage's
+   first 64 tokens and the go line. The answer is the score of the pair's first word less its
+   second at the token after "Reply:", as at gate 1.
+2. The margin is the share of episodes answered right less 0.5, by pair, with the 95% t interval
+   over the 20 pairs. It is reported beside gate 1's accuracy of 1.000 at a gap of 0.
+3. The random line is the 95th percentile of the margin over 400 dealings of the answers within
+   each pair and template, with seed 20261220 and key 6.
+4. Above chance means that the margin's interval lies above zero, as the spec reads it for Part 3.
+   If it is, the report carries the sentence, as a proposal: the answers still follow the cue at
+   64, so the cue is held in a form the fitted coordinate does not read. If not, it carries: the
+   answers no longer follow the cue at 64, so Mamba-1.4B does not hold the cue across the gap.
+   Beside the second sentence the report adds that the worked examples carry passages of at most
+   16 tokens, so a passage of 64 tokens is also longer than any the form shows.
+5. It takes about 12 minutes on mains, about 95 steps for each episode in batches of up to 100.
