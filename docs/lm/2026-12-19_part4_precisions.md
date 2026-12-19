@@ -155,7 +155,9 @@ asks.
    episodes, as description. It tells a failure of the model from a failure of the mask on the
    first layers, and it decides nothing (D-491 item 2).
 3. Gate 2 runs on mains, about 1.4 hours on the digit text (D-491 item 4). Its time is estimated
-   again on the real prompts and recorded before it starts (D-490 item 3).
+   again on the real prompts and recorded before it starts (D-490 item 3). Timed on 64 episodes of
+   the read half, in 8 batches spread over the lengths, with no score read, it takes 3.3 s an
+   episode, 1.45 hours for the read half. The record is `reports/lm/wait_axes/part4_estimate.json`.
 
 ## Gate 3
 
@@ -166,5 +168,7 @@ asks.
    (D-490 item 4). They write the scores at waits of 8, 16, 32 and 48, and the slot's state after
    iterations 16, 17, 20, 24, 32, 48 and 64, to the data folder. None of these is read until gate
    4's ruling. Otherwise gate 3 runs to 20 iterations alone.
-3. Gate 3 to 64 iterations takes about 2.8 hours on the digit text (D-491 item 4). It runs on
-   mains and waits for gate 2's result.
+3. Gate 3 to 64 iterations takes about 2.8 hours on the digit text (D-491 item 4). Timed in the
+   same way, with the states kept, it takes 6.6 s an episode, 2.95 hours for the read half. That is
+   under 4 hours, so gate 3 runs to 64 iterations under D-490 item 4. It runs on mains and waits for
+   gate 2's result.
