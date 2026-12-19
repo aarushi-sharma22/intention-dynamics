@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twins, fly grid and gap sweep</title>
+<meta name="claude:search" content="Four figures from the runs of 14 and 15 December, each with a plain guide to reading it. They cover the planted mouse twins, the fly grid, the gap sweep on Gemma 2B and the lens check. White page with line and bar charts, and a table of numbers under each one.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12181d);--ink:light-dark(#14181c,#eef1f3);--mute:light-dark(#57616a,#a5b0b9);--rule:light-dark(#d8dee2,#34404a);--panel:light-dark(#eef3f6,#1b242b);--a:light-dark(#1f6fb5,#62aceb);--b:light-dark(#c9540f,#f08c4b);--s1:light-dark(#0f3f6b,#b9dcfa);--s2:light-dark(#2f7fc4,#62aceb);--s3:light-dark(#6fa9d8,#2f7bbd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:auto;padding:36px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(22px,3.2vw,29px)}
+p{max-width:68ch;margin:12px 0}.lead{font-size:18px}.mute{color:var(--mute);font-size:14px}
+section{border-top:1px solid var(--rule);margin-top:40px;padding-top:26px}
+.fig{margin:18px 0 8px}.read{background:var(--panel);padding:14px 18px;margin-top:14px}.read p{margin:6px 0}
+svg{display:block;width:100%;height:340px;overflow:visible}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg .lab{fill:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:0 0 10px}.key i{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+.row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-top:1px solid var(--rule);align-items:center}
+.row:first-child{border-top:0}.bars{position:relative;display:grid;gap:4px}.bar{display:flex;align-items:center;gap:8px;height:20px;font-size:13px}
+.bar i{display:block;height:16px;border-radius:0 3px 3px 0;min-width:2px}.bars::after{content:"";position:absolute;left:calc(80% * .86);top:-12px;bottom:-12px;border-left:2px dashed var(--ink)}
+.barnote{font-size:13px;color:var(--mute);margin:4px 0 0}
+details{margin-top:12px}summary{cursor:pointer;min-height:32px;font-size:14px;font-weight:600}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:4px 14px 4px 0;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 10px;max-width:260px;border-radius:3px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}svg{height:300px}}
+</style></head><body><main>
+<h1>The two-well bar failed, the fly needs more than 4,096 stretches, and Gemma 2B passes no cue along</h1>
+<p class="lead">Four figures from the runs of 14 and 15 December 2026. All use planted twins or fresh episodes. No held-out data was opened. Hover or tap a mark for its numbers. Each figure has its table below it.</p>
+
+<section><h2>1. The stable point call misses both wells even when nothing is noisy</h2>
+<div class="fig"><div class="key"><span><i style="background:var(--a)"></i>Two wells planted, curve crosses zero twice</span><span><i style="background:var(--mute)"></i>Flat floor planted, curve crosses zero twice</span><span><i style="background:var(--b)"></i>Two wells planted, both wells called</span></div>
+<div id="f1"></div><p class="barnote">Dashed line: the 80% bar for two wells found as two. Mouse, 200 trials. 1,000 twins a shape at the real noise level, 200 a shape elsewhere.</p></div>
+<div class="read"><p><b>How to read it.</b> Each group is one level of noise, from none at the top to the real level at the bottom. A twin with two planted wells should give a curve that crosses zero twice, so the blue bar should be long. The registered call then has to accept both crossings, which is the orange bar.</p>
+<p>The orange bar is zero in every group, the top one included. The call looks at the bins right beside each crossing, where the drift is close to zero, so it did not pass this bar at any level tried.</p>
+<p>The blue and grey bars in the bottom group are close together. At the real noise level the curve itself hardly tells two wells from a flat floor. A call can only pick from the crossings, so no call could have reached 80% there.</p></div>
+<details><summary>Numbers</summary><div class="scroll" id="t1"></div></details></section>
+
+<section><h2>2. The fly's drift signs start to come right, but far too slowly</h2>
+<div class="fig"><svg id="f2" role="img" aria-label="Share of bins with the right drift sign against the number of stretches"></svg></div>
+<div class="read"><p><b>How to read it.</b> Left to right is more data, and each step doubles the stretches. Up is the share of bins whose drift points the planted way with its 95% interval clear of zero. The 4 bins beside a well are left out, since the drift there is near zero. The flat floor has no right way, so its line shows what chance gives, about 2.5%.</p>
+<p>The two-well line leaves chance and reaches 10% at 4,096 stretches. The registered test still found two wells as two in none of 1,000 twins at every count, so the fly's condition is reported as above 4,096. The bars on each point are 95% intervals over the 1,000 twins.</p></div>
+<details><summary>Numbers</summary><div class="scroll" id="t2"></div></details></section>
+
+<section><h2>3. With the cue blocked, Gemma 2B answers at chance at every gap</h2>
+<div class="fig"><svg id="f3" role="img" aria-label="Cue blocked margin against the gap in tokens"></svg></div>
+<div class="read"><p><b>How to read it.</b> Left to right is the number of filler tokens between the cue and the question. Up is the margin, the accuracy above chance in percentage points when only the first few filler tokens may read the cue. The dashed line is the 10 point margin the task rule asks for.</p>
+<p>Gap 0, set apart on the left, is the leak check. Nothing after the cue and its separator can read the cue there, and its margin is exactly 0, so the block holds. From gap 1 on every margin is between -1.0 and 0.8 points and every interval includes zero. There is no height at gap 1 to fall from, so the model has no decay length on this task.</p>
+<p>The sweep did not measure the accuracy without the block on these episodes. The audit's figure is 95.2% at gap 16.</p></div>
+<details><summary>Numbers</summary><div class="scroll" id="t3"></div></details></section>
+
+<section><h2>4. The lens finds a planted plan from a separation of 0.5 upward</h2>
+<div class="fig"><div class="key"><span><i style="background:var(--s1)"></i>Early layers</span><span><i style="background:var(--s2)"></i>Middle layers</span><span><i style="background:var(--s3)"></i>Late layers</span><span><i style="background:var(--b)"></i>Random direction, best third</span></div><svg id="f4" role="img" aria-label="Planted plans found out of 100 against separation, by third of the layers"></svg></div>
+<div class="read"><p><b>How to read it.</b> A plan of known strength is planted in Gemma 2B's states, 100 times at each strength, and the instrument tries to find it. Left to right is the strength, as the distance between the two plans in standard deviations. Up is how many of the 100 were found. The three blue lines are the early, middle and late layers.</p>
+<p>All three lines clear the bar of 80 at 0.5, so a plan weaker than that could be missed. The orange line plants along one random direction and shows the best of the three thirds. It stays at 9 or below, so the lens sees only plans that lie along words the model can say.</p></div>
+<details><summary>Numbers</summary><div class="scroll" id="t4"></div></details></section>
+<div id="tip" hidden></div></main>
+<script>{
+const D={"fly":{"two":[[128,3.22,2.92,3.52,1000],[256,3.69,3.36,4.02,1000],[512,3.96,3.61,4.3,1000],[1024,5.14,4.76,5.53,1000],[2048,6.39,5.96,6.82,1000],[4096,10.01,9.49,10.54,1000]],"flat":[[128,2.41,2.14,2.67,1000],[256,2.42,2.17,2.67,1000],[512,2.57,2.29,2.85,1000],[1024,2.51,2.25,2.78,1000],[2048,2.41,2.16,2.66,1000],[4096,2.58,2.3,2.86,1000]]},"sweep":[[0,0.0,0.0,0.0],[1,-1.0,-2.1,0.1],[2,-0.5,-1.61,0.61],[4,0.12,-1.22,1.47],[8,0.75,-0.33,1.83],[12,0.12,-0.84,1.09],[16,0.5,-0.4,1.4],[24,0.25,-0.4,0.9],[32,0.38,-0.05,0.8],[48,0.5,-0.11,1.11],[64,-0.37,-1.06,0.31],[128,-0.25,-1.0,0.5],[256,0.0,-0.38,0.38]],"sep":[0.1,0.2,0.3,0.4,0.5,0.6,0.8,1.0,2.0,4.0,8.0,16.0],"lens":[[10,9,4],[39,26,21],[83,59,47],[94,88,64],[100,98,89],[100,100,95],[100,100,100],[100,100,100],[100,100,100],[100,100,100],[100,100,100],[100,100,100]],"rand":[[0,4,1],[0,2,0],[2,0,2],[1,1,4],[0,2,4],[2,2,2],[0,2,2],[0,2,2],[2,0,1],[1,3,5],[1,3,2],[5,8,9]],"mouse":[["True state, no readout",99.5,[97.25,99.99],23.0,[17.36,29.46],0,200],["60 units, 100 times the spikes",39.5,[32.68,46.64],7.5,[4.26,12.07],0,200],["60 units, 10 times the spikes",25.5,[19.61,32.13],18.5,[13.37,24.59],0,200],["60 units, the real noise level",17.2,[14.91,19.68],13.200000000000001,[11.16,15.46],0,1000]]};const $=s=>document.querySelector(s),tip=$('#tip');
+const f=(x,n=1)=>(+x).toFixed(n);
+const table=(h,r)=>'<table><thead><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+r.map(q=>'<tr>'+q.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+$('#f1').innerHTML=D.mouse.map(m=>{const b=(v,c,t)=>`<div class="bar" data-t="${t}"><i style="width:${v*.86}%;background:${c}"></i>${f(v)}%</div>`;
+return `<div class="row"><div>${m[0]}</div><div class="bars">${b(m[1],'var(--a)',`${m[0]}. Two wells, crosses twice: ${f(m[1])}% (${f(m[2][0])} to ${f(m[2][1])})`)}${b(m[3],'var(--mute)',`${m[0]}. Flat floor, crosses twice: ${f(m[3])}% (${f(m[4][0])} to ${f(m[4][1])})`)}${b(0,'var(--b)',`${m[0]}. Both wells called: 0 of ${m[6]} twins`)}</div></div>`}).join('');
+$('#t1').innerHTML=table(['Readout','Two wells, crosses twice','95% interval','Flat, crosses twice','95% interval','Both wells called'],D.mouse.map(m=>[m[0],f(m[1])+'%',m[2].map(x=>f(x)).join(' to '),f(m[3])+'%',m[4].map(x=>f(x)).join(' to '),'0 of '+m[6].toLocaleString('en')]));
+$('#t2').innerHTML=table(['Stretches','Two wells','95% interval','Flat floor','95% interval','Two found as two'],D.fly.two.map((r,i)=>{const q=D.fly.flat[i];return[r[0].toLocaleString('en'),f(r[1])+'%',f(r[2])+' to '+f(r[3]),f(q[1])+'%',f(q[2])+' to '+f(q[3]),'0 of 1,000']}));
+$('#t3').innerHTML=table(['Gap','Margin, points','95% interval'],D.sweep.map(r=>[r[0],f(r[1],2),f(r[2],2)+' to '+f(r[3],2)]));
+$('#t4').innerHTML=table(['Separation','Early layers','Middle','Late','Random, best third'],D.sep.map((s,i)=>[s,...D.lens[i],Math.max(...D.rand[i])]));
+function chart(id,o){const el=$(id);const draw=()=>{const W=el.clientWidth,H=el.clientHeight,L=46,R=o.right||16,T=26,B=46,n=o.x.length;
+const gap=o.split?1:0,X=i=>L+14+(W-L-R-28)*((i+(gap&&i>0?.6:0))/(n-1+(gap?.6:0))),Y=v=>T+(H-T-B)*(1-(v-o.y[0])/(o.y[1]-o.y[0]));let s='';
+for(const t of o.ticks)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${t}${o.unit||''}</text>`;
+s+=`<text x="0" y="12">${o.ylab}</text><text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">${o.xlab}</text>`;
+const every=W<520&&n>8?2:1;o.x.forEach((v,i)=>{if((i%every)===0)s+=`<text x="${X(i)}" y="${H-B+20}" text-anchor="middle">${v.toLocaleString('en')}</text>`});
+if(o.bar)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.bar[0])}" y2="${Y(o.bar[0])}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+6}" y="${Y(o.bar[0])-7}" class="lab">${o.bar[1]}</text>`;
+for(const q of o.s){const a=q.from||0;s+=`<polyline fill="none" stroke="${q.c}" stroke-width="2" points="${q.v.map((v,i)=>i>=a?X(i)+','+Y(v[0]):'').join(' ')}"/>`;
+q.v.forEach((v,i)=>{if(v.length>1)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(v[1])}" y2="${Y(v[2])}" stroke="${q.c}" stroke-width="2"/>`;
+s+=`<circle cx="${X(i)}" cy="${Y(v[0])}" r="4.5" fill="${q.c}" stroke="var(--bg)" stroke-width="1.5"/><circle cx="${X(i)}" cy="${Y(v[0])}" r="14" fill="transparent" data-t="${q.n}, ${o.xn} ${o.x[i].toLocaleString('en')}: ${f(v[0],o.d)}${o.u2}${v.length>1?` (${f(v[1],o.d)} to ${f(v[2],o.d)})`:''}"/>`});
+if(q.at!=null){const i=q.at;s+=`<text class="lab" x="${X(i)+(q.dx||0)}" y="${Y(q.v[i][0])+(q.dy||-12)}" text-anchor="${q.an||'end'}">${q.n}</text>`}}
+el.innerHTML=s};const ro=new ResizeObserver(draw);ro.observe(el)}
+const P=a=>a.map(r=>[r[1],r[2],r[3]]);
+chart('#f2',{x:D.fly.two.map(r=>r[0]),y:[0,12],ticks:[0,3,6,9,12],unit:'%',ylab:'Bins with the right drift sign',xlab:'Stretches in the twin',xn:'stretches',d:1,u2:'%',s:[{n:'Two wells',c:'var(--a)',v:P(D.fly.two),at:4,dx:-4,dy:-20},{n:'Flat floor, chance',c:'var(--mute)',v:P(D.fly.flat),at:5,dx:8,dy:26}]});
+chart('#f3',{x:D.sweep.map(r=>r[0]),y:[-4,12],ticks:[-4,0,4,8,12],ylab:'Margin, percentage points above chance',xlab:'Gap in filler tokens, with gap 0 the leak check',xn:'gap',d:2,u2:' points',split:1,bar:[10,'10 point margin the rule asks for'],s:[{n:'Margin',c:'var(--a)',v:P(D.sweep),from:1}]});
+const t=k=>D.lens.slice(0,8).map(r=>[r[k]]);
+chart('#f4',{x:D.sep.slice(0,8),y:[0,100],ticks:[0,20,40,60,80,100],ylab:'Planted plans found, of 100',xlab:'Separation in standard deviations',xn:'separation',d:0,u2:' of 100',bar:[80,'Bar, 80'],s:[{n:'Early layers',c:'var(--s1)',v:t(0)},{n:'Middle',c:'var(--s2)',v:t(1)},{n:'Late',c:'var(--s3)',v:t(2)},{n:'Random direction, best third',c:'var(--b)',v:D.rand.slice(0,8).map(r=>[Math.max(...r)])}]});
+const show=e=>{const q=e.target.closest&&e.target.closest('[data-t]');if(!q){tip.hidden=true;return}tip.textContent=q.dataset.t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+12))+'px';tip.style.top=Math.max(8,e.clientY-r.height-12)+'px'};
+addEventListener('pointermove',show);addEventListener('pointerdown',show);
+}</script></body></html>
