@@ -15,10 +15,13 @@ Steps:
     screen    the candidate pairs, the first eight kept as examples and the next eight for the pilot
     pilot     both forms on the pilot pairs at a gap of 0
     gate1     gate 1 on the read half with the new form, once (D-481)
+    steps_check  the stepped path against one pass, before gate 2 (D-482)
+    gate2     gate 2 on the read half's rule episodes at a gap of 64
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import sys
 import time
@@ -26,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 
 from intention.lm import fillers
 from intention.lm import wait_axes as wa
@@ -277,9 +281,164 @@ def gate1() -> int:
     return 0
 
 
+# --- gate 2 ------------------------------------------------------------------------------------
+
+GAP = 64
+LAYERS = 48
+STEP_BATCH = 100
+
+
+def _base(m: Any, ids: list[int]) -> Any:
+    """The cache after one pass over a template's worked examples, for one row."""
+    return m(input_ids=torch.tensor([ids], device=p3.dev), use_cache=True).cache_params
+
+
+def _spread(base: Any, rows: int) -> Any:
+    """A copy of a one-row cache for ``rows`` rows."""
+    cache = copy.deepcopy(base)
+    idx = torch.zeros(rows, dtype=torch.long, device=p3.dev)
+    for layer in cache.layers:
+        layer.reorder_cache(idx)
+    return cache
+
+
+def _suffix(tok: Any, row: dict[str, Any], gap: int) -> list[int]:
+    """The episode after the worked examples, up to the last token of the gap."""
+    ins = p3._instruction("rule", row["template"], tuple(row["order"]), row["chosen"])
+    return p3._ids(tok, ins) + p3._ids(tok, "\n") + list(row["passage"][:gap])
+
+
+@torch.no_grad()
+def _walk(m: Any, cache: Any, ids: np.ndarray) -> tuple[torch.Tensor, torch.Tensor]:
+    """One token at a time through ``ids`` (rows x tokens) from ``cache``. The residual stream
+    after each of the 48 layers at the last token (rows x 48 x width) and the scores there."""
+    for i in range(ids.shape[1]):
+        last = i == ids.shape[1] - 1
+        out = m(
+            input_ids=torch.tensor(ids[:, i : i + 1], device=p3.dev),
+            cache_params=cache,
+            use_cache=True,
+            output_hidden_states=last,
+        )
+    states = torch.stack(out.hidden_states[:LAYERS], 1)[:, :, -1].float().cpu()
+    return states, out.logits[:, -1].float().cpu()
+
+
+@torch.no_grad()
+def steps_check() -> int:
+    """The path gate 2 takes, a template's examples run once and the episode stepped one token at a
+    time, against one pass over the whole text, on two episodes of each read-half template."""
+    tok, corpus = p3._tok(), fillers.load_corpus()
+    examples, _ = screen(write=False)
+    rows = p3.read_half(tok, "rule", corpus)
+    m = p3._model()
+    rec: dict[str, Any] = {"decision": "D-482", "gap": GAP, "templates": {}}
+    worst_logit, worst_state = 0.0, 0.0
+    for t in p1.split("rule")[0]:
+        head = prefix(tok, "rule", t, examples, corpus)
+        mine = [r for r in rows if r["template"] == t][:2]
+        ids = np.array([_suffix(tok, r, GAP) for r in mine])
+        whole = torch.tensor([head + list(x) for x in ids], device=p3.dev)
+        out = m(input_ids=whole, use_cache=False, output_hidden_states=True)
+        h_one = torch.stack(out.hidden_states[:LAYERS], 1)[:, :, -1].float().cpu()
+        l_one = out.logits[:, -1].float().cpu()
+        h_step, l_step = _walk(m, _spread(_base(m, head), len(mine)), ids)
+        d_logit = float((l_one - l_step).abs().max())
+        d_state = float(((h_one - h_step).norm(dim=-1) / h_one.norm(dim=-1)).max())
+        worst_logit, worst_state = max(worst_logit, d_logit), max(worst_state, d_state)
+        rec["templates"][str(t)] = {"tokens": whole.shape[1], "logits": d_logit, "states": d_state}
+        p1._say("template", t, "logits", d_logit, "states, relative", d_state)
+    rec["largest_logit_difference"] = worst_logit
+    rec["largest_relative_state_difference"] = worst_state
+    rec["agree"] = worst_logit < 1e-3 and worst_state < 1e-3
+    p1._write(OUT / "part3b_steps_check.json", rec)
+    return 0
+
+
+def crossfit(states: np.ndarray, y: np.ndarray, pair: np.ndarray, twin: np.ndarray) -> np.ndarray:
+    """Each episode's reading at each layer (episodes x layers): its state's product with the
+    difference between the mean states of its pair's two answers, scaled to length one, fitted on
+    the pair's other twins, so that no reading uses its own episode's answer."""
+    out = np.zeros(states.shape[:2])
+    for p in np.unique(pair):
+        rows = np.flatnonzero(pair == p)
+        x, yy, tw = states[rows].astype(np.float64), y[rows], twin[rows]
+        for t in np.unique(tw):
+            held, kept = tw == t, tw != t
+            d = x[kept & (yy > 0)].mean(0) - x[kept & (yy < 0)].mean(0)
+            d /= np.linalg.norm(d, axis=1, keepdims=True)
+            out[rows[held]] = np.einsum("nld,ld->nl", x[held], d)
+    return out
+
+
+def labels(rows: list[dict[str, Any]]) -> dict[str, np.ndarray]:
+    pairs = ta.task_pairs("rule")
+    return {
+        "y": np.array([1.0 if r["correct"] == pairs[r["pair"]][0] else -1.0 for r in rows]),
+        "pair": np.array([r["pair"] for r in rows]),
+        "cell": np.array([r["pair"] * 10 + r["template"] for r in rows]),
+        "twin": np.array([r["twin"] for r in rows]),
+    }
+
+
+@torch.no_grad()
+def gate2() -> int:
+    """Gate 2 on the read half's 800 rule episodes: the coordinate at the last token of a gap of
+    64, at each of the 48 layers, above the shuffle line and the planted bound."""
+    tok, corpus, t0 = p3._tok(), fillers.load_corpus(), time.time()
+    check = json.loads((OUT / "part3b_steps_check.json").read_text(encoding="utf-8"))
+    if not check["agree"]:
+        raise SystemExit("the stepped path does not agree with one pass, see the precisions")
+    examples, _ = screen(write=False)
+    rows = p3.read_half(tok, "rule", corpus)
+    m = p3._model()
+    states = np.zeros((len(rows), LAYERS, m.config.hidden_size), dtype=np.float32)
+    for t in p1.split("rule")[0]:
+        base = _base(m, prefix(tok, "rule", t, examples, corpus))
+        mine = [i for i, r in enumerate(rows) if r["template"] == t]
+        for k in range(0, len(mine), STEP_BATCH):
+            part = mine[k : k + STEP_BATCH]
+            ids = np.array([_suffix(tok, rows[i], GAP) for i in part])
+            hidden, _ = _walk(m, _spread(base, len(part)), ids)
+            states[part] = hidden.numpy()
+            p1._say("template", t, "episodes", k + len(part), "of", len(mine))
+    np.save(p3.DATA / "part3b_gate2_states.npy", states)
+    lab = labels(rows)
+    reading = crossfit(states, lab["y"], lab["pair"], lab["twin"])
+    got = wa.read_layers(reading, lab["y"], lab["pair"], lab["cell"], lab["twin"], _rng(5))
+    passing = [i + 1 for i, ok in enumerate(got["passes"]) if ok]
+    rec: dict[str, Any] = {
+        "decision": "D-482",
+        "gap": GAP,
+        "episodes": len(rows),
+        "passes": bool(passing),
+        "layers_passing": passing,
+        "last_layer": {
+            "share": got["share"][-1],
+            "separation": got["separation"][-1],
+            "bound": got["bound"][-1],
+            "passes": got["passes"][-1],
+        },
+        "line": got["line"],
+        "by_layer": {k: got[k] for k in ("share", "separation", "bound", "passes")},
+        "found": got["found"],
+        "separations": got["separations"],
+        "minutes": round((time.time() - t0) / 60, 1),
+    }
+    p1._write(OUT / "part3b_gate2.json", rec)
+    p1._say("gate 2", "passes" if passing else "fails", passing, rec["minutes"])
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    steps = {"screen": lambda: (screen(), 0)[1], "pilot": pilot, "gate1": gate1}
+    steps = {
+        "screen": lambda: (screen(), 0)[1],
+        "pilot": pilot,
+        "gate1": gate1,
+        "steps_check": steps_check,
+        "gate2": gate2,
+    }
     if len(a) == 1 and a[0] in steps:
         raise SystemExit(steps[a[0]]())
     raise SystemExit(str(__doc__))
