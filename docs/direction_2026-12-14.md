@@ -8,7 +8,8 @@ December 2026, under Aarushi's request for D-457, section 2 gained a note on the
 state and goal, the definition of a wait, the finite-time form of a stable set, and a paragraph on
 what makes a system hold. On 18 December 2026, under D-465 and D-466, section 5 gained a note beside
 statements 1 and 6 and section 10 a finding on the depth axis of a language model. On 19 December
-2026, under D-477, section 5's paragraph on the amendment was brought up to date with the runs.
+2026, under D-477, section 5's paragraph on the amendment was brought up to date with the runs, and
+under D-483 and D-486 of the same day section 5 gained a paragraph on Mamba's three forms.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -472,6 +473,20 @@ sizes from 0.25 to 1.5 of the gap read the same way. Sizes 2 and 3 of the gap we
 verdict, and the margin stays above zero through 3 times the gap. Run C waits for Part 3. The bars
 are in `docs/lm/2026-12-18_noise_runs_bars.md` and the results in `reports/lm/wait_axes/run_b.md`,
 both on the working branch of #251.
+
+Under D-479 to D-486 of 19 December 2026, Mamba-1.4B gave no test of statement 6. Part 3 stopped at
+gate 1, since the model favoured the other word of the pair in both tasks. Its one second attempt,
+Part 3b, passed gate 1 in the rule task at 1.000 and stopped at gate 2: at the end of a gap of 64
+tokens the cue could not be read at any of the 48 layers, though it read at every layer one token
+after the cue. The push and return were not run, so statement 6 is not read and the prediction
+about substrate gets nothing from Mamba. Described after the stop, the margin at 64 is below
+chance, -0.050 (-0.085 to -0.015), with the answers favouring the cue word itself. A third form,
+Part 3c, whose worked examples carry passages as long as the gap, passed gate 1 at 0.982 and
+stopped at gate 2 the same way, which closes the form question (D-485, D-486). Run C is closed
+with no run, since Mamba's gap over the wait was never measured. The ruling on section 5 proceeds
+without a recurrent language model. Part 4, Huginn, a model of 3.5 billion parameters that repeats
+one block in depth, is the next test of the recurrent arm. The results are in
+`reports/lm/wait_axes/part3.md`, `part3b.md` and `part3c.md` on the working branch of #251.
 
 The law states what a stable set does, not what it looks like. Shape names are descriptions of the
 set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line
