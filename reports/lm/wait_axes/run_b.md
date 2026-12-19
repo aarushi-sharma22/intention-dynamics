@@ -8,7 +8,8 @@ for 2 hours 19 minutes, and the times below leave the holds out. At every size f
 the gap the table of the bars says against both clauses. The numbers are in `run_b.json`, and the
 0.75 entry there is the same, number for number, as the one judged alone in `run_b_decides.json`.
 Two further sizes, 2 and 3 of the gap, ran on 19 December as description only (D-475 item 3) and
-are at the end.
+are at the end. An earlier version of this report set the twins' range beside the margin's zero
+without saying that the range rests on tier 3. It was corrected under D-476.
 
 ## The check before any noise
 
@@ -80,8 +81,9 @@ push away.
    direction at 0.75 of the gap lowers the margin to 0.098, below the 0.125 of the pair's plane
    alone at that size.
 5. Up to 1.5 of the gap the state still sets the answer on this axis: tier 4 passes and the margin
-   is above zero. The point where a carried state stops setting the answer lies beyond the sizes
-   run. The twins put it between 1.4 and 2.1 times the gap.
+   is above zero. The twins' range of 1.4 to 2.1 times the gap is where tier 3 stops passing in
+   twins, with tier 4 holding longer. Measured, tier 3 stops passing between 0.5 and 0.75 of the
+   gap, earlier than the twins (D-476 item 2).
 
 ## Time
 
@@ -137,9 +139,11 @@ What they show, as description:
    as at every smaller size.
 2. The margin keeps falling, to 0.075 at 2 times the gap and 0.055 at 3 times, and its interval
    stays above zero at both. Moving the state to the midpoint still costs more of the margin than a
-   random move, by 0.28 to 0.76 at 3 times the gap. The size where the margin reaches zero lies
-   beyond the sizes run. The twins of a carried state put the point where it stops setting the
-   answer between 1.4 and 2.1 times the gap.
+   random move, by 0.28 to 0.76 at 3 times the gap. The margin's zero lies beyond the sweep. The
+   twins' range of 1.4 to 2.1 times the gap rests on tier 3 and is not the margin's zero: the
+   twins' margin also stays above zero at 2.8 of the gap, at 0.078, with tier 4 passing in 82% of
+   twins. By tier 3 the measured answers stop clearing the bar between 0.5 and 0.75 of the gap,
+   earlier than the twins (D-476 item 2).
 3. The pushes move fewer answers as the noise grows. At 3 times the gap a push of 3 units moves
    0.054 more answers than a random push, against 0.330 with no noise. A full-gap push moves the
    share right from 0.555 to 0.471, against 0.700 to 0.265 with no noise.
