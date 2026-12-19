@@ -4,13 +4,19 @@ again and again in depth.
 Steps:
     check     size, memory and time on the Mac, the first gate of Part 4, before anything else
     driver    the model run part by part with masks, against its own forward, on the same text
+    episodes  both halves of the rule task, built and declared before any pass (D-491 item 2)
+    estimate  the time of gates 2 and 3 on the read half's prompts, no score read (D-490 item 3)
+    gate2     accuracy after 32 iterations with the cue in view, on the read half
 
-The model runs with the code of its own repository, read and pinned to REVISION before it ran.
-Nothing here reads a task episode. The check uses a counting sequence of digits as its text.
+The model runs with the code of its own repository, read and pinned to REVISION before it ran. The
+check and the driver use a counting sequence of digits as their text. Only the read half is loaded.
+The held-out half is built and written once, with its hash, and nothing here opens it. The
+precisions are in `docs/lm/2026-12-19_part4_precisions.md`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import resource
@@ -19,22 +25,46 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 from transformers import PreTrainedTokenizerFast
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
 
+from intention.lm import fillers, task
 from intention.lm import huginn as hg
+from intention.lm import wait_axes as wa
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task_audit as ta
+import wait_axes_part1 as p1
 
 REPO = "tomg-group-umd/huginn-0125"
 REVISION = "bb6621b65e90b6a4b9b29ef88dc83866d450470c"  # pragma: allowlist secret
-OUT = Path(__file__).resolve().parents[2] / "reports" / "lm" / "wait_axes"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "reports" / "lm" / "wait_axes"
+DATA = ROOT / "data" / "lm_wait_axes" / "part4"
+DECLARED = ROOT / "prereg" / "lm_wait_axes_part4.json"
+PRECISIONS = "docs/lm/2026-12-19_part4_precisions.md"
+TASK, SEED, GAP, PER_PAIR, HELD_SEED, BATCH = "rule", 20261221, 16, 80, 1_000_000, 8
+GATE2_STEPS, GATE2_BAR = 32, ta.GATE_AT
+#: The six spellings of Part 1. A pair is scored on those that are one token for both words.
+FORMS = (
+    ("lower", lambda w: w),
+    ("capitalised", str.capitalize),
+    ("upper", str.upper),
+    ("space lower", lambda w: " " + w),
+    ("space capitalised", lambda w: " " + w.capitalize()),
+    ("space upper", lambda w: " " + w.upper()),
+)
 TEXT = " ".join(str(n) for n in range(1, 200))
 LENGTH = 64
 STEPS = (32, 64)
 BATCHES = (1, 8)
+
+
+def load_tokenizer() -> Any:
+    """The tokenizer by its standard class, which its configuration names (D-490 item 1)."""
+    return PreTrainedTokenizerFast.from_pretrained(REPO, revision=REVISION, token=False)
 
 
 def load() -> tuple[Any, Any, dict[str, Any]]:
@@ -45,7 +75,7 @@ def load() -> tuple[Any, Any, dict[str, Any]]:
     loads. The repository's file is not changed. Missing and unexpected weights are returned.
     The tokenizer is loaded by its standard class, which its configuration names (D-490 item 1).
     """
-    tok = PreTrainedTokenizerFast.from_pretrained(REPO, revision=REVISION, token=False)
+    tok = load_tokenizer()
     cls: Any = get_class_from_dynamic_module(
         "raven_modeling_minimal.RavenForCausalLM", REPO, revision=REVISION, token=False
     )
@@ -233,14 +263,224 @@ def driver() -> dict[str, Any]:
     return out
 
 
+# --- the episodes --------------------------------------------------------------------------------
+
+
+def _tokens(tok: Any, text: str) -> list[int]:
+    return list(tok(text, add_special_tokens=False)["input_ids"])
+
+
+def frame(tok: Any) -> tuple[task.Frame, dict[str, list[str]]]:
+    """Huginn's chat template around the message, and each word's scored tokens: a pair is scored
+    on the spellings that are one token for both its words after the blank line (D-491 item 1)."""
+    text = tok.apply_chat_template(
+        [{"role": "user", "content": task.MARK}], tokenize=False, add_generation_prompt=True
+    )
+    if text.count(task.MARK) != 1:
+        raise SystemExit("the chat template does not hold the message once")
+    pre, post = text.split(task.MARK)
+    base = _tokens(tok, text)
+
+    def one(form: str) -> int | None:
+        got = _tokens(tok, text + form)
+        return got[-1] if got[: len(base)] == base and len(got) == len(base) + 1 else None
+
+    words: dict[str, list[int]] = {}
+    kept: dict[str, list[str]] = {}
+    for a, b in ta.task_pairs(TASK):
+        names = []
+        for name, spell in FORMS:
+            x, y = one(spell(a)), one(spell(b))
+            if x is not None and y is not None and x != y:
+                names.append(name)
+                words.setdefault(a, []).append(x)
+                words.setdefault(b, []).append(y)
+        if not names:
+            raise SystemExit(f"no spelling of {a} and {b} is one token for both")
+        kept[f"{a} {b}"] = names
+    scored = {w: tuple(dict.fromkeys(v)) for w, v in words.items()}
+    return task.Frame(tuple(_tokens(tok, pre)), tuple(_tokens(tok, post)), scored), kept
+
+
+def build(tok: Any, frm: task.Frame, half: int, corpus: fillers.Corpus) -> list[dict[str, Any]]:
+    """A half's 1,600 episodes, as in Part 1: for each pair 40 twins, each a template and a passage
+    of 16 tokens, with each word as the cue. Each episode's seed is its number in the half, with
+    HELD_SEED added in the held-out half."""
+    rng = np.random.default_rng([SEED, 1, half])
+    temps_all, use = ta.templates(TASK), p1.split(TASK)[half]
+    out: list[dict[str, Any]] = []
+    for p_i, pair in enumerate(ta.task_pairs(TASK)):
+        temps = rng.permutation(np.resize(np.asarray(use), PER_PAIR // 2))
+        for k, t_raw in enumerate(temps):
+            t = int(t_raw)
+            fill = fillers.filler("transcript", tok, GAP, pair, rng=rng, corpus=corpus)
+            for chosen in pair:
+                ep = task.build(tok, frm, template=temps_all[t], template_index=t, pair=pair,
+                                order=pair, chosen=chosen, filler_ids=fill,
+                                kind="transcript")  # fmt: skip
+                word = ta.cue_word_span(tok, ep, temps_all[t])
+                if word[1] != ep.cue[1]:
+                    raise SystemExit("the cue word is not the last token of the instruction")
+                out.append({"ids": list(ep.ids), "word": list(word), "pair": p_i,
+                            "twin": p_i * 100 + k, "template": t, "chosen": chosen,
+                            "correct": ep.other, "seed": len(out) + half * HELD_SEED})  # fmt: skip
+    return out
+
+
+def fingerprint(rows: list[dict[str, Any]]) -> str:
+    return "sha256:" + hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+def episodes() -> dict[str, Any]:
+    tok, corpus = load_tokenizer(), fillers.load_corpus()
+    frm, kept = frame(tok)
+    halves = [build(tok, frm, half, corpus) for half in (0, 1)]
+    lengths = [len(r["ids"]) for r in halves[0]]
+    rec: dict[str, Any] = {
+        "decision": "D-489, D-490, D-491",
+        "model": REPO,
+        "revision": REVISION,
+        "precisions": PRECISIONS,
+        "task": TASK,
+        "seed": SEED,
+        "gap": GAP,
+        "scored_spellings": kept,
+        "earlier_runs": "no earlier run used this tokenizer, so no episode can "
+        "match one of theirs token for token",
+        "read": {
+            "templates": p1.split(TASK)[0],
+            "episodes": len(halves[0]),
+            "fingerprint": fingerprint(halves[0]),
+            "prompt_tokens": [min(lengths), max(lengths)],
+        },
+        "held_out": {
+            "templates": p1.split(TASK)[1],
+            "episodes": len(halves[1]),
+            "fingerprint": fingerprint(halves[1]),
+        },
+    }
+    if DECLARED.exists():
+        old = json.loads(DECLARED.read_text(encoding="utf-8"))
+        if any(old[k] != rec[k] for k in ("read", "held_out", "scored_spellings")):
+            raise SystemExit("the episodes are not the declared ones")
+        return {"matches_the_declared_episodes": True}
+    path = DATA / "held_out.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(halves[1], sort_keys=True), encoding="utf-8")
+    rec["held_out_file"] = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    DECLARED.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return rec
+
+
+def read_half() -> tuple[Any, task.Frame, list[dict[str, Any]]]:
+    tok, corpus = load_tokenizer(), fillers.load_corpus()
+    frm, _ = frame(tok)
+    rows = build(tok, frm, 0, corpus)
+    want = json.loads(DECLARED.read_text(encoding="utf-8"))["read"]["fingerprint"]
+    if fingerprint(rows) != want:
+        raise SystemExit("the read half is not the declared one")
+    return tok, frm, rows
+
+
+def batches(rows: list[dict[str, Any]]) -> list[list[int]]:
+    """Batches of BATCH episodes of near lengths, in a fixed order."""
+    order = sorted(range(len(rows)), key=lambda i: (len(rows[i]["ids"]), i))
+    return [order[k : k + BATCH] for k in range(0, len(order), BATCH)]
+
+
+def passes(model: Any, rows: list[dict[str, Any]], part: list[int], reads: tuple[int, ...], *,
+           arm: str, keep: tuple[int, ...] = ()) -> dict[str, dict[int, torch.Tensor]]:  # fmt: skip
+    """One batch in an arm: "open" has the first layers masked and the block and the last layers
+    causal throughout. "cut" adds the slot's cut from the 17th iteration on."""
+    dev = torch.device("mps")
+    width = max(len(rows[i]["ids"]) for i in part)
+    ids = torch.full((len(part), width), int(model.config.pad_token_id), dtype=torch.long)
+    for j, i in enumerate(part):
+        ids[j, : len(rows[i]["ids"])] = torch.tensor(rows[i]["ids"])
+    slot = torch.tensor([len(rows[i]["ids"]) - 1 for i in part], device=dev)
+    span = torch.tensor([rows[i]["word"] for i in part], device=dev)
+    m = hg.masks(slot, span, width)
+    state = hg.start(model, [len(rows[i]["ids"]) for i in part], [rows[i]["seed"] for i in part],
+                     width)  # fmt: skip
+    cut = m["cut"] if arm == "cut" else None
+    return hg.run(model, ids.to(dev), slot, state, reads, prelude=m["prelude"],
+                  block=lambda k: cut if k >= hg.OPEN_STEPS else None,
+                  coda=lambda n: cut if n > hg.OPEN_STEPS else None, keep=keep)  # fmt: skip
+
+
+def estimate() -> dict[str, Any]:
+    """Times a sample of the read half's batches in gate 2's arm and in gate 3's arm to 64
+    iterations, spread over the lengths. No score is read."""
+    _, _, rows = read_half()
+    _, model, _ = load()
+    hg.dense_attention(model)
+    all_b = batches(rows)
+    sample = all_b[:: max(1, len(all_b) // 8)][:8]
+    passes(model, rows, sample[0], (4,), arm="open")
+    out: dict[str, Any] = {"decision": "D-490 item 3, D-491 item 4", "batches_timed": len(sample)}
+    for name, reads, arm, keep in (
+        ("gate 2", (GATE2_STEPS,), "open", ()),
+        ("gate 3 to 64", (20, 24, 32, 48, 64), "cut", (16, 17, 20, 24, 32, 48, 64)),
+    ):
+        torch.mps.synchronize()
+        t = time.time()
+        for part in sample:
+            passes(model, rows, part, reads, arm=arm, keep=keep)
+        torch.mps.synchronize()
+        per = (time.time() - t) / sum(len(p) for p in sample)
+        out[name] = {"seconds_per_episode": round(per, 2),
+                     "hours_for_the_read_half": round(per * len(rows) / 3600, 2)}  # fmt: skip
+    return out
+
+
+def gate2() -> dict[str, Any]:
+    """Accuracy after 32 iterations with the cue in view. Done batches are kept in a partial file
+    so that a stopped run starts again where it stopped."""
+    _, frm, rows = read_half()
+    _, model, _ = load()
+    hg.dense_attention(model)
+    t0 = time.time()
+    partial = DATA / "gate2_partial.npz"
+    diff = np.full(len(rows), np.nan)
+    if partial.exists():
+        diff = np.load(partial)["diff"]
+    all_b = batches(rows)
+    for k, part in enumerate(all_b):
+        if not np.isnan(diff[part]).any():
+            continue
+        logits = passes(model, rows, part, (GATE2_STEPS,), arm="open")["scores"][GATE2_STEPS]
+        for j, i in enumerate(part):
+            a, b = ta.task_pairs(TASK)[rows[i]["pair"]]
+            diff[i] = float(wa.difference(logits[j : j + 1], frm.words[a], frm.words[b])[0])
+        if k % 20 == 19 or k == len(all_b) - 1:
+            np.savez(partial, diff=diff)
+            print(time.strftime("%H:%M:%S"), "batch", k + 1, "of", len(all_b), flush=True)
+    pair = np.array([r["pair"] for r in rows])
+    first = np.array([r["correct"] == ta.task_pairs(TASK)[r["pair"]][0] for r in rows])
+    right = ((diff > 0) == first).astype(float)
+    acc = wa.stat(wa.by_pair(right, pair))
+    np.savez(DATA / "gate2.npz", diff=diff, right=right, pair=pair)
+    return {
+        "decision": "D-490 item 3, D-491 items 2 and 4",
+        "iterations": GATE2_STEPS,
+        "episodes": len(rows),
+        "accuracy": acc,
+        "passes": acc["interval"][0] >= GATE2_BAR,
+        "bar": "lower end at or above 0.90",
+        "wall_s": round(time.time() - t0, 1),
+    }
+
+
 def main() -> None:
     step = sys.argv[1]
-    steps = {"check": check, "driver": driver}
+    steps = {"check": check, "driver": driver, "episodes": episodes, "estimate": estimate,
+             "gate2": gate2}  # fmt: skip
     if step not in steps:
         raise SystemExit(f"unknown step {step}")
     out = steps[step]()
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"part4_{step}.json").write_text(json.dumps(out, indent=1) + "\n")
+    if step != "episodes":  # its record is the declaration in prereg
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / f"part4_{step}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
 
