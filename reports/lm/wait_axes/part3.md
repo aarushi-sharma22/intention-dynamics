@@ -37,9 +37,12 @@ The copy task's accuracy lies far below chance. The answer is the sign of the sc
 the pair less the other, so the model favours the word that was not the cue in 95% of the copy
 episodes and in 86% of the rule episodes. After the gate was read, four copy texts and four rule
 texts were decoded with the model's six top words to rule out a fault in the code. The texts read
-as the precisions state, the labels are right, and in each copy text the top word is the other word
-of the pair. The model gives the other word of the pair in both tasks, which the rule task asks for
-and the copy task does not.
+as the precisions state and the labels are right. In three of the four copy texts the top word is
+the other word of the pair. In the fourth it is rich, an answer of the worked examples, with the
+other word second and the cue fifth. In all four rule texts the top word is the right one. The
+model's score favours the other word of the pair in both tasks, which the rule task asks for and the
+copy task does not. The 95% and 86% are read from the sign of the two words' scores, not from the
+model's top word, which may be neither.
 
 ## What it means
 
