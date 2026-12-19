@@ -47,6 +47,22 @@ range, badge its standing, row the decision that produced it, src the file that 
 {"id":"lm_acc","label":"Correct answers with the cue visible, 16 tokens of filler text","v":0.952,"badge":"exploratory","row":"D-428","src":"docs/lm_task_audit_finding.md","ci":[0.938,0.967],"scale":"share","set":"gemma-2-2b-it","sp":"lm","grp":"margin","dp":[3,3]},
 {"id":"lm_g","label":"Accuracy above chance with the cue blocked, first exploratory round","v":6.5,"badge":"exploratory","row":"D-405","src":"docs/direction_2026-12-14.md","ci":[4.8,8.2],"unit":"percentage points","set":"gemma-2-2b-it","sp":"lm","grp":"margin","dp":[1,1]},
 {"id":"lm_q","label":"Accuracy above chance with the cue blocked, first exploratory round","v":1.4,"badge":"exploratory","row":"D-405","src":"docs/direction_2026-12-14.md","ci":[0.2,2.5],"unit":"percentage points","set":"Qwen2.5-3B-Instruct","sp":"lm","grp":"margin","dp":[1,1]},
+{"id":"g_acc","label":"Correct answers with the cue in view","v":0.961,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.947,0.976],"scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[3,3]},
+{"id":"g_cut","label":"Accuracy above chance when the last token reads only itself from layer 16 on","v":20,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[13,27],"unit":"percentage points","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[0,0]},
+{"id":"g_left","label":"Share of a push of one noise unit at layer 15 left at layer 23, median over pairs","v":0.85,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.72,0.99],"note":"A perfect stable set would leave 0.05 to 0.08","scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_ret","label":"Episodes in which the push is undone","v":0.14,"badge":"derived","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.04,0.23],"note":"A perfect stable set gives 0.85","scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_p1","label":"Answers that follow a push of 1 noise unit, less those after a random push","v":0.10,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.06,0.14],"note":"Below the bar of 0.20","scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_p2","label":"Answers that follow a push of 2 noise units, less those after a random push","v":0.22,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.14,0.30],"note":"Bar of 0.20 met","scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_p3","label":"Answers that follow a push of 3 noise units, less those after a random push","v":0.33,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.23,0.43],"note":"Bar of 0.20 met","scale":"share","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_rm","label":"Margin lost when the state is set midway between the two answers, less that lost after a random move","v":1.11,"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.68,1.54],"note":"The removal takes 1.14 of the margin and a random move of the same size 0.03","set":"gemma-2-2b-it, across depth","sp":"lm","grp":"depth","dp":[2,2]},
+{"id":"g_layers","label":"Share of a push of one noise unit at layer 15 left at each layer up to 23, median over pairs","v":[[15,1.0],[16,0.95],[17,0.77],[18,0.78],[19,0.78],[20,0.75],[21,0.77],[22,0.81],[23,0.85]],"badge":"exploratory","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","set":"gemma-2-2b-it, across depth","dp":[2,2]},
+{"id":"g_set","label":"Share of the push a perfect stable set would leave at layer 23, median over pairs","v":null,"badge":"derived","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","ci":[0.05,0.08],"show":"range","set":"gemma-2-2b-it, across depth","dp":[2,2]},
+{"id":"mb_g1","label":"Correct answers in the rule task with the cue in view, Part 3b","v":1.0,"badge":"exploratory","row":"D-483","src":"reports/lm/wait_axes/part3b.md","scale":"share","set":"Mamba-1.4B","sp":"lm","grp":"mamba","dp":[3,3]},
+{"id":"mb_g2","label":"Separation of the two cues at the end of a gap of 64 tokens, Part 3b","v":null,"badge":"exploratory","row":"D-483","src":"reports/lm/wait_axes/part3b.md","ci":[0.009,0.108],"unit":"noise units","note":"Range over the 48 layers, against planted bounds of 0.3 to 0.4, so no layer passes. One token after the cue it is 2.4 to 15.9","show":"range","set":"Mamba-1.4B","sp":"lm","grp":"mamba","dp":[3,3]},
+{"id":"mb_g2c","label":"The same with worked examples as long as the gap, Part 3c","v":null,"badge":"exploratory","row":"D-486","src":"reports/lm/wait_axes/part3c.md","ci":[0.008,0.105],"unit":"noise units","note":"Range over the 48 layers, against planted bounds of 0.3 to 0.5, so no layer passes","show":"range","set":"Mamba-1.4B","sp":"lm","grp":"mamba","dp":[3,3]},
+{"id":"k_gemma","label":"Return rate (k), derived from the share of a push left after 8 layers","v":0.02,"badge":"derived","row":"D-465","src":"docs/forward_model_spec.md","ci":[0.001,0.04],"unit":"per layer","set":"gemma-2-2b-it, across depth","dp":[2,3]},
+{"id":"s_gemma","label":"Random fluctuation (s)","v":0,"badge":"derived","row":"D-465","src":"docs/forward_model_spec.md","note":"The layers are deterministic and add no noise","set":"gemma-2-2b-it, across depth","dp":[0,0]},
+{"id":"T_gemma","label":"Length of the wait, layers 15 to 23","v":8,"badge":"derived","row":"D-465","src":"reports/lm/wait_axes/part1_v2.md","unit":"layers","set":"gemma-2-2b-it, across depth","dp":[0,0]},
 {"id":"cal_lens","label":"Smallest signal detected, direction from the model's weights","v":0.5,"badge":"exploratory","row":"D-417","src":"reports/lm/existence/jlens_check_gemma-2-2b.json","unit":"times the variability","note":"100, 98 and 89 of 100 artificial signals found in the three thirds of the layers","set":"gemma-2-2b-it","sp":"lm","grp":"cal","dp":[1,1]},
 {"id":"cal_mean","label":"Smallest signal detected, direction estimated from trials","v":4,"badge":"exploratory","row":"D-413","src":"reports/lm/existence/bound_gemma-2-2b.json","unit":"times the variability","note":"The same in Qwen2.5-3B-Instruct","set":"gemma-2-2b-it","sp":"lm","grp":"cal","dp":[0,0]},
 {"id":"cal_lens_curve","label":"Artificial signals found, out of 100, in the least sensitive third of the layers, direction from the model's weights","v":[[0.1,4],[0.2,21],[0.3,47],[0.4,64],[0.5,89],[0.6,95],[0.8,100],[1.0,100],[2.0,100],[4.0,100],[8.0,100],[16.0,100]],"badge":"exploratory","row":"D-417","src":"reports/lm/existence/jlens_check_gemma-2-2b.json","show":"curve","set":"gemma-2-2b-it","sp":"lm","grp":"cal","dp":[0,0]},
@@ -63,8 +79,6 @@ range, badge its standing, row the decision that produced it, src the file that 
 {"id":"pan_T","label":"Length of the wait","v":null,"badge":"derived","row":"D-423","src":"docs/census.md","ci":[1.4,1.6],"unit":"s","note":"Range of the task","show":"range","set":"Panichello 2024","sp":"monkey","dp":[1,1]},
 {"id":"T_daie","label":"Length of the wait","v":3,"badge":"derived","row":"D-425","src":"docs/common_frame.md","unit":"s","set":"Daie 2021","sp":"mouse","dp":[0,0]},
 {"id":"sold_n","label":"Locations to choose among","v":4,"badge":"derived","row":"D-437","src":"docs/forward_model_spec.md","set":"Soldado-Magraner 2025","sp":"monkey","dp":[0,0]},
-{"id":"gap_n","label":"Length of the filler text in the diagram","v":16,"badge":"derived","row":"D-407","src":"docs/lm_task_audit_finding.md","unit":"tokens","set":"Search over task versions","sp":"lm","dp":[0,0]},
-{"id":"win_n","label":"First filler tokens that can still read the cue, second condition","v":8,"badge":"derived","row":"D-407","src":"docs/lm_task_audit_finding.md","unit":"tokens","set":"Search over task versions","sp":"lm","dp":[0,0]},
 {"id":"bin_ms","label":"Width of one time bin of the recording","v":50,"badge":"derived","row":"D-437","src":"docs/forward_model_spec.md","unit":"ms","set":"The model","dp":[0,0]},
 {"id":"ci_pct","label":"Coverage of the intervals","v":95,"badge":"derived","row":"D-423","src":"docs/direction_2026-12-14.md","unit":"%","set":"All datasets","dp":[0,0]},
 {"id":"T_k17","label":"Time in darkness after a light pulse","v":null,"badge":"derived","row":"D-425","src":"docs/common_frame.md","ci":[4.4,4.6],"unit":"s","note":"Range over trials","show":"range","set":"Kim 2017","sp":"fly","dp":[1,1]},
@@ -202,6 +216,11 @@ input[type=range]{width:100%;margin:0;accent-color:#1a1a1a;height:22px}
 .law li{counter-increment:l;display:grid;grid-template-columns:1.4rem minmax(0,1fr);font-family:var(--serif)}
 .law li::before{content:counter(l) ".";font-family:var(--sans);font-weight:600}
 .law button{font-family:var(--sans);margin-top:.35rem;padding:.15rem .6rem}
+.lawpair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1rem 2rem}
+.beside{border-left:2px solid var(--rule);padding-left:1.2rem;min-width:0}
+.beside p{margin:0 0 .6rem}
+.beside button{font-family:var(--sans);padding:.15rem .6rem}
+@media (max-width:900px){.lawpair{grid-template-columns:minmax(0,1fr)}.beside{border-left:0;border-top:2px solid var(--rule);padding:1rem 0 0}}
 svg{display:block;font-family:var(--sans);font-size:15px;max-width:100%}
 svg text{fill:#1a1a1a}
 /* tables */
@@ -253,7 +272,7 @@ details .plate{margin-top:.6rem}
 <main>
 <section class="screen" id="s-law" hidden>
   <p class="figtitle">Figure 1. Holding a goal across a wait.</p>
-  <p class="figsub">Animals often choose an action well before they carry it out. We ask how the goal is held in between, and whether one account can describe this in several species and in language models. Our hypothesis is that activity settles into a stable state that represents the goal, and that it returns to this state after a small disturbance.</p>
+  <p class="figsub">Animals often choose an action well before they carry it out. We ask how the goal is held in between, and whether one account can describe this in several species and in language models. Our hypothesis is that the substrate sets how the goal is held. A recurrent system holds it in a stable state and returns to that state after a small disturbance. A feedforward chain carries it forward without undoing a disturbance, as an exploratory test found across the layers of the language model Gemma 2 2B.</p>
   <div class="plate">
     <div class="lab">
       <div style="min-width:0">
@@ -303,15 +322,22 @@ details .plate{margin-top:.6rem}
   <div class="legend">
     <p style="margin:0 0 .9rem">The surface is the landscape of the model, with a valley at each stable state, and the ball is the activity on one trial. <span id="read-form"></span> The option nearest to the ball at the end of the wait is the one chosen. The lower plot shows the same trial over time, the values that would be recorded every <span data-v="bin_ms"></span>, and the averages over all simulated trials. Measurement noise affects the recorded values but not the choice.</p>
     <p style="margin:0 0 .9rem">The activity x follows dx = f(x) dt + s dW, where f draws x toward the stable states with strength k and s is the size of the random fluctuations. Silencing in this figure removes the goal entirely. Figure 3 allows part of it to be held in other brain areas.</p>
-    <p style="margin:0"><i>The law, a hypothesis to be tested.</i> The coordinate is one number, read from the recording at each moment of the wait, that says which option the subject is headed for. A stable set is a set of states the coordinate returns to after a small push during the wait. The return is to the set, not necessarily to the same state in it.</p>
-    <ol class="law">
-      <li><span>A system that holds a goal across a wait has a stable set during the wait.</span></li>
-      <li><span>The goal held is the part of the stable set where the state sits.</span></li>
-      <li><span>A push smaller than the set's reach returns the state to the set.<br><button type="button" data-preset="small">Small push</button></span></li>
-      <li><span>A larger push moves the state to another part of the set, or to another set, and the behaviour follows the new place.<br><button type="button" data-preset="large">Larger push</button></span></li>
-      <li><span>The place the state sits at the end of the wait determines the behaviour.</span></li>
-      <li><span>A prediction about the task's own report: a state that carries the goal during the wait without a stable set does not set the task's response at the end of the wait.</span></li>
-    </ol>
+    <div class="lawpair">
+      <div>
+        <p style="margin:0"><i>The law, a hypothesis to be tested.</i> The coordinate is one number, read from the recording at each moment of the wait, that says which option the subject is headed for.</p>
+        <ol class="law">
+          <li><span>A system that holds a persistent state across a wait has that state readable along the coordinate during the wait.</span></li>
+          <li><span>The content held is the position of the persistent state.</span></li>
+          <li><span>The position of the state at the end of the wait sets the response.</span></li>
+          <li><span>A push large enough to move the state moves the response.<br><button type="button" data-preset="large">Larger push</button></span></li>
+          <li><span>Removing the state costs the response.</span></li>
+        </ol>
+      </div>
+      <div class="beside">
+        <p><i>Beside the law, a prediction about substrate, to be tested.</i> A stable set is a set of states the coordinate returns to after a small push during the wait. The return is to the set, not necessarily to the same state in it.</p>
+        <p>A recurrent system holds through a stable set, so that a push within the set's reach is undone within the wait. A feedforward chain holds by carrying the state, so that a push is not undone and holding ends when the chain does. Which a system does is measured by the return after a push.<br><button type="button" data-preset="small">Small push</button></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -353,24 +379,30 @@ details .plate{margin-top:.6rem}
 
 <section class="screen" id="s-transformer" hidden>
   <p class="figtitle">Figure 4. The same question in a language model.</p>
-  <p class="figsub">The prompt names two words and a cue selects one of them. Filler text follows, then a signal to answer. When the positions after the filler text cannot read the cue, the answer can draw only on what the filler text has carried, much as an animal must carry a goal across a wait.</p>
+  <p class="figsub">In gemma-2-2b-it the wait runs across depth. The prompt names two words and a cue word, and the answer is the other word of the pair. From layer 16 on, the last token of the prompt reads only itself, so layers 16 to 23 can use only the state it holds at layer 15. Filler text between the cue and the answer gives no wait of this kind, because a transformer does not update a word it has read but looks back to it.</p>
   <div class="plate">
-    <div class="buttons" style="justify-content:space-between;margin-bottom:.6rem">
-      <fieldset class="seg" id="blocks"><legend>Which positions are prevented from reading the cue</legend></fieldset>
-      <button type="button" id="strip-play">Replay</button>
+    <div class="two">
+      <div>
+        <div id="depth"></div>
+        <div class="keys" id="depth-keys"></div>
+      </div>
+      <div>
+        <h3>Push and return</h3>
+        <p>A push of one noise unit toward the other answer was made at layer 15 and read at every layer up to 23. About three quarters of it is left from layer 17 on, and a median of <span data-n="g_left"></span> at layer 23, where a perfect stable set would leave <span data-v="g_set"></span>. The push is carried and not undone, the second kind in the prediction beside the law.</p>
+        <h3>The answer follows the state</h3>
+        <p>Pushes of 2 and 3 noise units change the answer more often than random pushes of the same size, by <span data-n="g_p2"></span> and <span data-n="g_p3"></span>. Setting the state midway between the two answers takes away the whole margin. These readings are exploratory, on half of the word pairs. The other half stays closed until it is scored.</p>
+      </div>
     </div>
-    <div class="scroll"><div id="strip" style="min-width:760px"></div></div>
-    <p class="small" id="strip-note" style="margin-top:.5rem"></p>
   </div>
   <div class="plate">
     <div class="half">
       <div>
         <h3>Signal</h3>
-        <p>In the mouse, the signal is the direction in firing rates that separates the two licks. In the language model, it is the direction in the model's activity, at each layer, that separates the two words. This direction is computed from the model's weights with the Jacobian lens (arXiv 2607.15495), without using any trial of the task.</p>
-        <h3>Detection limit</h3>
-        <p>We added artificial signals of known size to the activity of gemma-2-2b during the filler text and tested whether they could be recovered. Signals were detected from a size of <span data-n="cal_lens"></span> along the direction computed from the weights, and from a size of <span data-n="cal_mean"></span> along a direction estimated from trials. Sizes are in units of the variability of the activity.</p>
-        <h3>Search for a suitable task</h3>
-        <p>No version of the task in Qwen2.5-3B-Instruct or gemma-2-2b-it met the criteria for a registered test.</p>
+        <p>In the mouse, the signal is the direction in firing rates that separates the two licks. In gemma-2-2b-it, it is the direction of each answer word at each layer, computed from the model's weights with the Jacobian lens (arXiv 2607.15495), without using any trial of the task. Mamba-1.4B has no published lens, so its direction is fitted to separate the two cues.</p>
+        <h3>A recurrent model</h3>
+        <p>Mamba-1.4B carries a recurrent state from word to word, so its wait runs across the words of a gap. It did the rule task with the cue in view, but at the end of a gap of 64 tokens the cue could not be read at any of its 48 layers, though it could one token after the cue. No push was made, so Mamba gives no reading for the prediction. Huginn, a model that applies one block again and again in depth, is the next test.</p>
+        <h3>Earlier tests with filler text</h3>
+        <p>No version of the filler-text task in Qwen2.5-3B-Instruct or gemma-2-2b-it met the criteria for a registered test. For those tests we added artificial signals of known size to the activity of gemma-2-2b during the filler text and tested whether they could be recovered. Signals were detected from a size of <span data-n="cal_lens"></span> along the direction computed from the weights, and from a size of <span data-n="cal_mean"></span> along a direction estimated from trials. Sizes are in units of the variability of the activity.</p>
       </div>
       <div><div id="cal"></div><div class="keys" id="cal-keys"></div></div>
     </div>
@@ -378,7 +410,7 @@ details .plate{margin-top:.6rem}
   <div class="plate">
     <div class="scroll"><table><thead><tr><th>Model</th><th>Measurement</th><th>Value</th><th>Status</th></tr></thead><tbody id="lm-rows"></tbody></table></div>
   </div>
-  <p class="legend">Solid lines connect the cue to the positions that can read it, and broken lines mark positions that are blocked at every layer. Each box of filler text is one token, a word or part of a word. In the detection plot, each point is the number of signals recovered out of one hundred in the least sensitive third of the layers.</p>
+  <p class="legend">In the first plot, each point is the median over the 20 word pairs of the share of the push left at that layer, and the bar at layer 23 is its interval. The grey band is what a perfect stable set would leave at layer 23, and the dashed line is the bar for a return there. In the detection plot, each point is the number of signals recovered out of one hundred in the least sensitive third of the layers.</p>
 </section>
 
 <section class="screen" id="s-claim" hidden>
@@ -386,12 +418,13 @@ details .plate{margin-top:.6rem}
   <div class="plate" style="margin-top:.8rem">
     <p class="claim">We propose that one form of model, with parameters specific to each species, accounts for the measurements in every species.</p>
     <p>The claim has not yet been tested. The model has been fitted to one mouse dataset, Chen 2021, and the form used for the fly does not describe the fly recordings.</p>
+    <p>In the mouse, the persistent state that sets the lick is fitted as a stable set. In a 2B transformer across depth, the persistent state that sets the answer is not. The difference matches recurrence and noise in the wait. <span class="tag t-exploratory">exploratory</span></p>
   </div>
   <div class="plate">
     <h3>What the data can address</h3>
     <div class="scroll"><table class="matrix"><thead id="m-head"></thead><tbody id="m-body"></tbody></table></div>
   </div>
-  <p class="legend">Entries state whether the available data can address each question. Stability can be shown by a return after a push or from natural fluctuations. Silencing shows whether behaviour depends on the activity.</p>
+  <p class="legend">Entries state whether the available data can address each question. Stability can be shown by a return after a push or from natural fluctuations. Silencing shows whether behaviour depends on the activity. In the language models, setting the state midway between the two answers takes the place of silencing.</p>
 </section>
 </main>
 
@@ -931,20 +964,22 @@ const SPECIES = {
     ['No data yet', 'Panichello 2024 could address this.'], ['Cannot be tested', 'No silencing in Panichello 2024.']] },
   zebrafish: { name: 'Zebrafish', five: [none, none, none, none, none], ask: [['pending', ''], ['pending', ''], ['pending', ''], ['pending', '']] },
   lm: { name: 'Language model', five: [
-    'A prompt names two words and a cue selects one of them. After a stretch of filler text, the model answers with one word.',
-    'Activity during the filler text along the direction that separates the two words, computed from the model\'s weights.',
+    'A prompt names two words and a cue word. In the rule task the answer is the other word of the pair, and in the copy task it is the cue word. The model answers with one word. In gemma-2-2b-it the wait runs across layers 15 to 23, and in Mamba-1.4B across a gap of 64 tokens.',
+    'In gemma-2-2b-it, the activity at the last token of the prompt along the direction of each answer word, at each layer, computed from the model\'s weights. In Mamba-1.4B, the recurrent state at each of its 48 layers along a direction fitted to separate the two cues.',
     'Separation between the two words divided by the variability of the activity.',
     'The word to which the model gives the higher score.',
-    'Later positions are blocked from reading the cue, the counterpart of silencing. No push has been tried, since it requires a model that holds the goal through the filler text.'],
+    'In gemma-2-2b-it, a push at layer 15 along the line between the two answers, or the state set midway between them, which takes the place of silencing. In Mamba-1.4B nothing was disturbed, because the cue could not be read at the end of the gap.'],
   ask: [
-    ['Not yet answered', 'No version of the task gave a testable effect in the two small models. A larger model, gemma-2-9b-it, is next.'],
-    ['Not yet answered', 'As for the first question.'], ['Not yet answered', 'As for the first question.'], ['Not yet measured', 'Requires a model that carries the answer through the filler text.']] },
+    ['Tested, not found', 'In gemma-2-2b-it, a push at layer 15 was carried to layer 23 and not undone. A median of 0.85 of it was left, where a perfect stable set would leave 0.05 to 0.08. Exploratory.'],
+    ['No stable states found', 'The answer can be read from the carried state at every layer from 15 to 23.'],
+    ['Yes, for larger pushes', 'Pushes of 2 and 3 noise units moved the answers 0.22 and 0.33 more than random pushes, against a bar of 0.20. A push of 1 noise unit did not.'],
+    ['Depends on the state', 'Setting the state midway between the two answers takes away the whole margin, against 0.03 for a random move.']] },
 };
 const OBJECTS = ['Task', 'Signal', 'Unit', 'Behaviour', 'Disturbance'];
 const GROUPS = {
   drive: 'Proportion of above-chance performance lost when the area is silenced', own: 'Shift of activity toward the chosen side on error trials (a check that the signal tracks the choice)',
   time: 'Timing and errors', store: 'Registered tests of a model with one stable state per option (two-state model), neither of which passed', push: 'Response to a push by light', hold: 'Stability of the signal under a shift of the visual scene',
-  margin: 'Accuracy of the answers', cal: 'Detection limit',
+  depth: 'The wait across depth', mamba: 'The wait across the words of a gap, in a recurrent model', margin: 'Earlier tests with filler text', cal: 'Detection limit',
 };
 const fill = t => t.replace(/\{(\w+)\}/g, (_, id) => `<span class="num">${text(D[id])}</span>`);
 function showSpecies(key) {
@@ -959,7 +994,7 @@ function showSpecies(key) {
     for (const g in GROUPS) {
       const part = rows.filter(d => d.grp === g); if (!part.length) continue;
       out += `<tr><th class="group" colspan="${shares ? 5 : 4}">${GROUPS[g]}</th></tr>`;
-      out += part.map(d => `<tr><td class="nowrap">${d.set}</td><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="v">${value(d)}</td>${shares ? `<td>${strip(d)}</td>` : ''}<td>${tag(d.badge)}</td></tr>`).join('');
+      out += part.map(d => `<tr><td class="nowrap">${d.set}</td><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="v">${value(d)}</td>${shares ? `<td class="nowrap" style="min-width:180px">${strip(d)}</td>` : ''}<td>${tag(d.badge)}</td></tr>`).join('');
     }
     out += '</tbody></table></div>';
   }
@@ -968,7 +1003,9 @@ function showSpecies(key) {
 segment($('species'), 'sp', Object.entries(SPECIES).map(([k, s]) => [k, s.name]), showSpecies);
 showSpecies('mouse');
 $('m-head').innerHTML = `<tr><th>Species</th>${QUESTIONS.map(q => `<th>${q}</th>`).join('')}</tr>`;
-$('m-body').innerHTML = Object.entries(SPECIES).map(([k, s]) => `<tr><th>${s.name}</th>${s.ask.map(([a, b], i) =>
+const MAMBA = [['No reading', 'The cue could not be read at the end of a gap of 64 tokens at any of the 48 layers, so no push was made.'], ...[1, 2, 3].map(() => ['No reading', 'As for the first question.'])];
+const MATRIX = [...Object.entries(SPECIES).map(([k, s]) => [k, k === 'lm' ? 'gemma-2-2b-it, across depth' : s.name, s.ask]), ['mamba', 'Mamba-1.4B', MAMBA]];
+$('m-body').innerHTML = MATRIX.map(([k, name, ask]) => `<tr><th>${name}</th>${ask.map(([a, b], i) =>
   `<td><span class="state">${a === 'pending' ? tag('pending') : a}</span>${b}${k === 'mouse' && i === 3 ? `<br>Loss: <span class="num">${['chen_std_both', 'chen_rev_both', 'map_late_both'].map(id => fix(V(id), 3)).join(', ')}</span> ${tag('registered')}` : ''}</td>`).join('')}</tr>`).join('');
 
 /* ---------- figure 3 ---------- */
@@ -1024,7 +1061,7 @@ const SETS = {
   k19: ['Kim 2019', 'Any direction', null, has('Kim 2019', d => d.grp === 'push')],
   pan: ['Panichello 2024', 'Eight locations', 'pan_T', []],
   sold: ['Soldado-Magraner 2025', 'Four locations', null, []],
-  lm: ['Language model', 'Two options', null, ['lm_gap1']],
+  lm: ['gemma-2-2b-it, across depth', 'Two options', 'T_gemma', ['g_left', 'g_p1', 'g_p2', 'g_p3', 'g_rm']],
 };
 const NO_K = {
   map: 'Only {rec_map} of one hundred simulated datasets with the fitted values gave both k and s back, against a requirement of {rec_bar}. No prediction that needs k is therefore given.',
@@ -1033,7 +1070,7 @@ const NO_K = {
   mp: 'In the model nothing pulls the direction itself, so its spread can only grow. In these recordings the spread tends to fall during the wait, for compass cells and for goal cells, so the model does not describe them.',
   k17: 'The fit ran to the limit of its search. The model gives the direction and the strength of the signal the same random fluctuation, which these recordings do not support.',
 };
-const WHY = { chen: 'k and s were fitted to the growth of the spread between trials without silencing. They passed the test set for the fit, since all of one hundred simulated datasets with these values gave both back, against a requirement of {rec_bar}.' };
+const WHY = { lm: 'k is derived and not fitted. It is minus the logarithm of the median share of a push left at layer 23, over the 8 layers of the wait. s is 0 because the layers are deterministic and add no noise to the state. A rate per layer and a rate per second cannot be compared by size.', chen: 'k and s were fitted to the growth of the spread between trials without silencing. They passed the test set for the fit, since all of one hundred simulated datasets with these values gave both back, against a requirement of {rec_bar}.' };
 const got = id => `${value(D[id])} ${tag(D[id].badge)}`, shut = words => `<span class="blank">${words}</span> ${tag('exploratory')}`;
 const FITTED = {
   chen: [got('k_chen'), got('s_chen'), got('r_chen')],
@@ -1041,12 +1078,13 @@ const FITTED = {
   ina: [null, null, got('r_ina')],
   mp: [shut('no value'), shut('no value'), `${got('r_epg')}<br><span class="small">compass cells</span><br>${got('r_fc2')}<br><span class="small">goal cells</span>`],
   k17: [shut('cannot be read'), shut('no value'), got('r_k17')],
+  lm: [got('k_gemma'), got('s_gemma'), '<span class="blank">not estimated</span>'],
 };
 const AFTER = { chen: 'Each predicted loss is the range over all shares held elsewhere. The measured values in this table were known before the fit, so their predictions are comparisons and not forecasts. The model does not match the shift on error trials in any of the four tasks, where activity moves less far toward the chosen side than predicted. It also makes too many errors, with {pc_model} of trials correct against {pc_std} and {pc_rev} in the mice. Both differences remained when the average time course of each session was removed before the fit, so they are a limit of the model with two stable states. No push was made in Chen 2021, so the recovery time is an untested prediction.' };
 const NOT = { mp_hold_epg: 1, mp_hold_fc2: 1, mp_land0: 1, k17_land0: 1 };
 function showSet(key) {
   const [name, form, T, ids] = SETS[key], pend = `<span class="blank">not yet fitted</span> ${tag('pending')}`, gap = key === 'lm';
-  const fitted = [['Strength of the pull (k)', pend], ['Random fluctuation (s)', pend], ['Measurement noise (r)', pend], ['Length of the wait (T)', T ? `${value(D[T])} ${tag(D[T].badge)}` : gap ? 'the length of the filler text, in tokens' : '<span class="blank">no single wait</span>'], ['Share of the goal held elsewhere', `<span class="blank">${['chen', 'map', 'ina'].includes(key) ? 'to be estimated' : 'not yet estimated'}</span> ${tag('pending')}`]];
+  const fitted = [['Strength of the pull (k)', pend], ['Random fluctuation (s)', pend], ['Measurement noise (r)', pend], ['Length of the wait (T)', T ? `${value(D[T])} ${tag(D[T].badge)}` : '<span class="blank">no single wait</span>'], ['Share of the goal held elsewhere', `<span class="blank">${['chen', 'map', 'ina'].includes(key) ? 'to be estimated' : 'not yet estimated'}</span> ${tag('pending')}`]];
   if (key === 'sold') fitted[3][1] = '<span class="blank">not yet read</span>';
   if (NO_K[key]) fitted[0][1] = '<span class="blank">cannot be read</span>';
   (FITTED[key] || []).forEach((words, i) => { if (words) fitted[i][1] = words; });
@@ -1054,9 +1092,8 @@ function showSet(key) {
   out += '<div class="scroll" style="margin-top:.9rem"><table><thead><tr><th>Measurement</th><th>Predicted</th><th>Measured</th><th>Status</th></tr></thead><tbody>';
   if (!ids.length) out += `<tr><td>All measurements</td><td class="blank">${PLAN}</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`;
   out += ids.map(id => { const d = D[id], early = id === 'map_early_both';
-    const said = early ? 'not compared, purpose of the early light unknown' : gap ? 'not yet fitted' : NOT[id] ? 'no prediction' : NO_K[key] ? 'none without k' : key === 'chen' ? got(d.grp === 'own' ? 'own_model' : id.endsWith('_both') ? 'loss_chen2' : 'loss_chen1') : PLAN;
+    const said = early ? 'not compared, purpose of the early light unknown' : gap ? (id === 'g_left' ? 'k is derived from this value' : 'no prediction') : NOT[id] ? 'no prediction' : NO_K[key] ? 'none without k' : key === 'chen' ? got(d.grp === 'own' ? 'own_model' : id.endsWith('_both') ? 'loss_chen2' : 'loss_chen1') : PLAN;
     return `<tr><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="${said.startsWith('<') ? 'v' : 'blank'}">${said}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`; }).join('');
-  if (gap) out += ['Shift toward the chosen word on error trials', 'Performance lost when the cue is blocked', 'Recovery time after a push', 'Resistance to a push'].map(n => `<tr><td>${n}</td><td class="blank">not yet fitted</td><td class="blank">not yet measured</td><td>${tag('pending')}</td></tr>`).join('');
   if (key === 'chen') out += `<tr><td>Recovery time after a small push, average over trials<br><span class="small">${D.ret_chen.note}</span></td><td class="v">${got('ret_chen')}</td><td class="blank">not measured</td><td>${tag('simulated')}</td></tr>`;
   $('set-body').innerHTML = out + '</tbody></table></div>' + (AFTER[key] ? `<p class="small" style="margin-top:.5rem">${fill(AFTER[key])}</p>` : '');
 }
@@ -1064,53 +1101,24 @@ segment($('sets'), 'set', Object.entries(SETS).map(([k, s]) => [k, s[0]]), showS
 showSet('chen');
 
 /* ---------- figure 4 ---------- */
-const BLOCKS = {
-  after: ['Those after the filler text', 'The answer can draw only on what the filler text has carried.', i => i < V('gap_n')],
-  window: ['All but the first filler tokens', `Only the first ${V('win_n')} filler tokens can read the cue. The criteria for selecting a task apply to this condition.`, i => i < V('win_n')],
-  floor: ['All later positions', 'No position can read the cue, so the answer should be at chance.', () => false],
-  none: ['None', 'Every position can read the cue.', () => true],
-};
-let mode = 'after', stripAt = 0, stripDraw = null;
-function drawStrip() {
-  const host = $('strip'); if (!host.clientWidth) return;
-  host.textContent = '';
-  const w = Math.max(760, host.clientWidth), h = 306, N = V('gap_n'), y = 190, box = 34;
-  const svg = node('svg', { width: w, height: h, role: 'img', 'aria-label': 'The prompt as a row of boxes: task text, cue, filler text, go signal, answer. Lines run back to the cue from the positions that can read it.' }, host);
-  const textW = Math.min(200, w * 0.17), cueW = 60, goW = 50, ansW = 78, pad = 6, cell = (w - 10 - textW - cueW - goW - ansW - pad * (N + 3)) / N;
-  let x = 4; const put = (width, words, fill, ink) => {
-    const g = node('g', {}, svg); node('rect', { x, y, width, height: box, fill, stroke: INK, rx: 2 }, g);
-    if (words) node('text', { x: x + width / 2, y: y + 22, 'text-anchor': 'middle', style: `fill:${ink || INK}` }, g, words);
-    const at = { g, x: x + width / 2, l: x, r: x + width }; x += width + pad; return at;
-  };
-  put(textW, 'task text', '#f4f4f1'); const cue = put(cueW, 'cue', BLUE, '#fff');
-  const cells = Array.from({ length: N }, () => put(cell, '', '#ececf3')); const go = put(goW, 'go', '#f4f4f1'), ans = put(ansW, 'answer', ORANGE, '#fff');
-  const all = [...cells, go, ans];
-  node('path', { d: `M${cells[0].l} ${y + box + 8}v7H${cells[N - 1].r}v-7`, fill: 'none', stroke: INK }, svg);
-  node('text', { x: (cells[0].l + cells[N - 1].r) / 2, y: y + box + 34, 'text-anchor': 'middle' }, svg, `filler text, drawn with ${N} tokens`);
-  const arcs = all.map((c, i) => {
-    const open = BLOCKS[mode][2](i), g = node('g', { opacity: 0 }, svg), top = y - 30 - (c.x - cue.x) / (ans.x - cue.x) * 138, mx = (c.x + cue.x) / 2;
-    if (open) node('path', { d: `M${c.x} ${y - 2}Q${mx} ${2 * top - y + 2} ${cue.x} ${y - 2}`, fill: 'none', stroke: BLUE, 'stroke-width': i >= N ? 2.4 : 1.4 }, g);
-    else {
-      const f = t => [(1 - t) ** 2 * c.x + 2 * t * (1 - t) * mx + t * t * cue.x, (1 - t) ** 2 * (y - 2) + 2 * t * (1 - t) * (2 * top - y + 2) + t * t * (y - 2)], cut = i >= N ? 0.3 : 0.12;
-      const p = Array.from({ length: 13 }, (_, j) => f(cut * j / 12)), [ex, ey] = f(cut);
-      node('path', { d: line(p), fill: 'none', stroke: RED, 'stroke-width': i >= N ? 2.4 : 1.4, 'stroke-dasharray': '5 4' }, g);
-      node('path', { d: `M${ex - 5} ${ey - 5}l10 10m0 -10l-10 10`, stroke: RED, 'stroke-width': 2 }, g);
-    }
-    return g;
+function drawDepth() {
+  const host = $('depth'); if (!host.clientWidth) return;
+  const pts = V('g_layers'), a = axes(host, { h: 340, x: [14.5, 23.5], y: [0, 1.05], xt: pts.map(p => p[0]), yt: [0, 0.25, 0.5, 0.75, 1].map(v => [v, String(v)]), xl: 'layer', yl: 'share of the push left', label: 'Share of a push made at layer 15 that is left at each layer up to 23, median over pairs. It stays between 0.75 and 0.95 and does not fall toward the grey band near zero that a stable set would reach.' });
+  node('line', { x1: a.X(14.5), x2: a.X(23.5), y1: a.Y(0.5), y2: a.Y(0.5), stroke: INK, 'stroke-dasharray': '4 4' }, a.back);
+  node('text', { x: a.X(14.7), y: a.Y(0.5) - 7 }, a.back, 'bar for a return at layer 23, below 0.5');
+  const [s0, s1] = D.g_set.ci, set = node('g', {}, a.back);
+  node('title', {}, set, `a perfect stable set would leave ${text(D.g_set)}`);
+  node('rect', { x: a.X(22.65), width: a.X(23.35) - a.X(22.65), y: a.Y(s1) - 3, height: a.Y(s0) - a.Y(s1) + 6, fill: GREY }, set);
+  node('text', { x: a.X(22.5), y: a.Y(s1) + 2, 'text-anchor': 'end' }, set, 'a perfect stable set');
+  const [c0, c1] = D.g_left.ci;
+  node('line', { x1: a.X(23), x2: a.X(23), y1: a.Y(c0), y2: a.Y(c1), stroke: BLUE, 'stroke-width': 2 }, a.fore);
+  node('path', { d: line(pts.map(p => [a.X(p[0]), a.Y(p[1])])), fill: 'none', stroke: BLUE, 'stroke-width': 2 }, a.fore);
+  pts.forEach(p => {
+    const g = node('g', {}, a.fore); node('title', {}, g, `${fix(p[1], 2)} of the push left at layer ${p[0]}${p[0] === 23 ? `, interval ${fix(c0, 2)} to ${fix(c1, 2)}` : ''}`);
+    node('circle', { cx: a.X(p[0]), cy: a.Y(p[1]), r: 4.5, fill: BLUE, stroke: '#fff', 'stroke-width': 1.5 }, g); node('circle', { cx: a.X(p[0]), cy: a.Y(p[1]), r: 12, fill: 'transparent' }, g);
   });
-  const back = node('g', { opacity: 0 }, svg);
-  node('path', { d: `M${ans.x} ${y + box + 4}V${y + box + 52}H${cells[N - 1].x}V${y + box + 44}`, fill: 'none', stroke: INK, 'stroke-dasharray': '2 3' }, back);
-  node('text', { x: ans.r, y: y + box + 72, 'text-anchor': 'end' }, back, 'the answer can always read the filler text');
-  const mark = node('rect', { y: y - 4, height: box + 8, fill: 'none', stroke: INK, 'stroke-width': 3, rx: 3 }, svg);
-  stripDraw = () => {
-    const i = Math.min(all.length - 1, Math.floor(stripAt)); arcs.forEach((g, j) => g.setAttribute('opacity', j <= i && stripAt >= 0 ? (j === i || j >= N ? 1 : 0.5) : 0));
-    const c = stripAt < 0 ? cue : all[i]; mark.setAttribute('x', c.l - 3); mark.setAttribute('width', c.r - c.l + 6); back.setAttribute('opacity', i >= N + 1 ? 1 : 0);
-  };
-  stripDraw(); $('strip-note').textContent = BLOCKS[mode][1];
 }
-const playStrip = () => { stripAt = calm ? 99 : -2; if (stripDraw) stripDraw(); };
-segment($('blocks'), 'block', Object.entries(BLOCKS).map(([k, b]) => [k, b[0]]), k => { mode = k; drawStrip(); playStrip(); });
-$('strip-play').onclick = playStrip;
+$('depth-keys').innerHTML = `<span style="--c:${BLUE}">push toward the other answer, median over 20 pairs ${tag('exploratory')}</span><span style="--c:${GREY}">a perfect stable set ${tag('derived')}</span>`;
 function drawCal() {
   const host = $('cal'); if (!host.clientWidth) return;
   const a = axes(host, { h: 380, log: true, x: [0.09, 18], y: [0, 104], xt: [0.1, 0.5, 1, 4, 16], yt: [0, 20, 40, 60, 80, 100].map(v => [v, String(v)]), xl: 'size of the added signal, relative to the variability', yl: 'signals found, out of 100', label: 'Artificial signals found against their size, for the direction from the model\'s weights and for the direction estimated from trials.' });
@@ -1125,8 +1133,8 @@ function drawCal() {
   }
 }
 $('cal-keys').innerHTML = `<span style="--c:${BLUE}">direction from the model's weights ${tag('exploratory')}</span><span style="--c:${ORANGE}">direction estimated from trials ${tag('exploratory')}</span>`;
-$('lm-rows').innerHTML = ['lm_acc', 'lm_gap1', 'lm_g', 'lm_q'].map(id => D[id]).map(d => `<tr><td class="nowrap">${d.set}</td><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`).join('')
-  + `<tr><td class="nowrap">gemma-2-9b-it</td><td>The same search in a larger model</td><td class="blank">not yet run</td><td>${tag('pending')}</td></tr>`;
+const LM_ROWS = [['gemma-2-2b-it, the wait across depth', ['g_acc', 'g_cut', 'g_left', 'g_ret', 'g_p1', 'g_p2', 'g_p3', 'g_rm']], ['Mamba-1.4B, the wait across the words of a gap', ['mb_g1', 'mb_g2', 'mb_g2c']], ['Earlier tests with filler text', ['lm_acc', 'lm_gap1', 'lm_g', 'lm_q']]];
+$('lm-rows').innerHTML = LM_ROWS.map(([g, ids]) => `<tr><th class="group" colspan="4">${g}</th></tr>` + ids.map(id => D[id]).map(d => `<tr><td class="nowrap">${d.set}</td><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td class="v">${value(d)}</td><td>${tag(d.badge)}</td></tr>`).join('')).join('');
 
 /* ---------- the footer's tables ---------- */
 $('trace-rows').innerHTML = ALL.filter(d => !d.id.startsWith('py_')).map(d => `<tr><td>${d.label}${d.note ? `<br><span class="small">${d.note}</span>` : ''}</td><td>${d.set || ''}</td><td>${value(d)}</td><td>${tag(d.badge)}</td><td class="nowrap">${d.row}</td><td class="small">${d.src}</td></tr>`).join('');
@@ -1152,12 +1160,12 @@ function parity() {
 /* ---------- moving between figures ---------- */
 const SCREENS = ['law', 'frame', 'data', 'transformer', 'claim'];
 let now = '';
-const redraw = () => ({ law: drawTrace, data: drawQ, transformer: () => { drawStrip(); drawCal(); } })[now]?.();
+const redraw = () => ({ law: drawTrace, data: drawQ, transformer: () => { drawDepth(); drawCal(); } })[now]?.();
 function show() {
   const want = location.hash.slice(1), name = SCREENS.includes(want) ? want : 'law'; if (name === now) return; now = name;
   SCREENS.forEach(s => { $('s-' + s).hidden = s !== name; });
   document.querySelectorAll('nav a').forEach(a => (a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  scrollTo(0, 0); redraw(); if (name === 'transformer') playStrip();
+  scrollTo(0, 0); redraw();
 }
 addEventListener('hashchange', show);
 addEventListener('keydown', e => {
@@ -1171,7 +1179,6 @@ let before = performance.now();
 requestAnimationFrame(function frame(t) {
   const dt = Math.min(0.05, (t - before) / 1000); before = t;
   if (now === 'law') { tick(dt); scene3d.draw(dt); }
-  if (now === 'transformer' && stripDraw && stripAt < V('gap_n') + 2) { stripAt += dt * 4; stripDraw(); }
   requestAnimationFrame(frame);
 });
 </script>
