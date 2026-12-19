@@ -14,6 +14,7 @@ second form is tried without Aarushi's word.
 Steps:
     screen    the candidate pairs, the first eight kept as examples and the next eight for the pilot
     pilot     both forms on the pilot pairs at a gap of 0
+    gate1     gate 1 on the read half with the new form, once (D-481)
 """
 
 from __future__ import annotations
@@ -220,9 +221,65 @@ def pilot() -> int:
     return 0
 
 
+def gate1() -> int:
+    """Gate 1 on the read half at a gap of 0 with the new form, once (D-481). The episodes are Part
+    3's read half. The rule task decides: if it fails, Part 3b stops and Mamba-1.4B is recorded as
+    unable to do the task (D-479 item 4), whatever the copy task gives."""
+    tok, corpus, t0 = p3._tok(), fillers.load_corpus(), time.time()
+    examples, _ = screen(write=False)
+    m = p3._model()
+    rec: dict[str, Any] = {
+        "decision": "D-481",
+        "gap": 0,
+        "bar": "lower end at or above 0.90",
+        "tasks": {},
+    }
+    for name in p3.TASKS:
+        rows = p3.read_half(tok, name, corpus)
+        heads = {t: prefix(tok, name, t, examples, corpus) for t in p1.split(name)[0]}
+        pairs = ta.task_pairs(name)
+        seqs: list[list[int]] = []
+        tokens: list[tuple[int, int]] = []
+        keys: dict[tuple[Any, ...], int] = {}
+        for r in rows:
+            key = (r["template"], tuple(r["order"]), r["chosen"])
+            if key not in keys:
+                keys[key] = len(seqs)
+                pair = pairs[r["pair"]]
+                seqs.append(p3.sequence(tok, name, r, 0, heads))
+                tokens.append((p3.first_token(tok, pair[0]), p3.first_token(tok, pair[1])))
+        p3.BATCH = max(1, TOKENS_PER_BATCH // max(map(len, seqs)))
+        diff = p3.answers(m, seqs, tokens)
+        got = np.array([diff[keys[(r["template"], tuple(r["order"]), r["chosen"])]] for r in rows])
+        y = np.array([1.0 if r["correct"] == pairs[r["pair"]][0] else -1.0 for r in rows])
+        right = ((got > 0) == (y > 0)).astype(float)
+        groups = np.array([r["pair"] for r in rows])
+        per = wa.by_pair(right, groups)
+        acc = wa.stat(per)
+        rec["tasks"][name] = {
+            "accuracy": acc,
+            "passes": acc["interval"][0] >= 0.90,
+            "distinct_prompts": len(seqs),
+            "episodes": len(rows),
+            "accuracy_by_pair": [float(v) for v in per],
+            "prompt_tokens": [min(map(len, seqs)), max(map(len, seqs))],
+        }
+        p1._say(name, "accuracy", round(acc["value"], 3), acc["interval"], "prompts", len(seqs))
+    rule_passes = rec["tasks"]["rule"]["passes"]
+    rec["outcome"] = (
+        "the rule task passes and Part 3b goes on"
+        if rule_passes
+        else "the rule task fails, Part 3b stops and Mamba-1.4B is unable to do the task (D-479)"
+    )
+    rec["minutes"] = round((time.time() - t0) / 60, 1)
+    p1._write(OUT / "part3b_gate1.json", rec)
+    p1._say(rec["outcome"], rec["minutes"])
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    steps = {"screen": lambda: (screen(), 0)[1], "pilot": pilot}
+    steps = {"screen": lambda: (screen(), 0)[1], "pilot": pilot, "gate1": gate1}
     if len(a) == 1 and a[0] in steps:
         raise SystemExit(steps[a[0]]())
     raise SystemExit(str(__doc__))
