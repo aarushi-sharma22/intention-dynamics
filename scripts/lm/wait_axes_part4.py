@@ -3,6 +3,7 @@ again and again in depth.
 
 Steps:
     check     size, memory and time on the Mac, the first gate of Part 4, before anything else
+    driver    the model run part by part with masks, against its own forward, on the same text
 
 The model runs with the code of its own repository, read and pinned to REVISION before it ran.
 Nothing here reads a task episode. The check uses a counting sequence of digits as its text.
@@ -19,8 +20,10 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from transformers import AutoTokenizer
+from transformers import PreTrainedTokenizerFast
 from transformers.dynamic_module_utils import get_class_from_dynamic_module
+
+from intention.lm import huginn as hg
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task_audit as ta
@@ -40,8 +43,9 @@ def load() -> tuple[Any, Any, dict[str, Any]]:
     The repository's code declares its tied weights as a list, the form of transformers 4.44.
     Transformers 5 reads a mapping, so the class is given the same tie in that form before it
     loads. The repository's file is not changed. Missing and unexpected weights are returned.
+    The tokenizer is loaded by its standard class, which its configuration names (D-490 item 1).
     """
-    tok = AutoTokenizer.from_pretrained(REPO, revision=REVISION, token=False)
+    tok = PreTrainedTokenizerFast.from_pretrained(REPO, revision=REVISION, token=False)
     cls: Any = get_class_from_dynamic_module(
         "raven_modeling_minimal.RavenForCausalLM", REPO, revision=REVISION, token=False
     )
@@ -151,13 +155,92 @@ def check() -> dict[str, Any]:
     return out
 
 
+def _most(a: torch.Tensor, b: torch.Tensor) -> float:
+    return float((a - b).abs().max())
+
+
+def driver() -> dict[str, Any]:
+    """The part by part run against the repository's forward, on the digit text. The cue is a
+    stand-in span of three positions, changed to other digits where the test needs it."""
+    _screened()
+    t0 = time.time()
+    tok, model, _ = load()
+    hg.dense_attention(model)
+    dev = torch.device("mps")
+    text = _ids(tok)[0]
+    width, short, cue = LENGTH, LENGTH - 5, (20, 23)
+    other = text.clone()
+    other[cue[0] : cue[1]] = text[cue[0] + 30 : cue[1] + 30]
+    if torch.equal(other[cue[0] : cue[1]], text[cue[0] : cue[1]]):
+        raise SystemExit("the changed cue is the same")
+    pad = int(model.config.pad_token_id)
+
+    def batch(rows: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        ids = torch.full((len(rows), width), pad, dtype=torch.long)
+        for i, r in enumerate(rows):
+            ids[i, : len(r)] = r
+        slot = torch.tensor([len(r) - 1 for r in rows])
+        span = torch.tensor([cue] * len(rows))
+        return ids.to(dev), slot.to(dev), span.to(dev)
+
+    def go(rows: list[torch.Tensor], seeds: list[int], reads: tuple[int, ...], arm: str,
+           cut_from: int = hg.OPEN_STEPS) -> dict[int, torch.Tensor]:  # fmt: skip
+        ids, slot, span = batch(rows)
+        st = hg.start(model, [len(r) for r in rows], seeds, width)
+        m = hg.masks(slot, span, width) if arm != "none" else {"prelude": None, "cut": None}
+        if arm == "causal":
+            m = hg.masks(slot, torch.full_like(span, width), width)
+        return hg.run(model, ids, slot, st, reads, prelude=m["prelude"],
+                      block=lambda k: m["cut"] if k >= cut_from else None,
+                      coda=lambda n: m["cut"] if n > cut_from else None)["scores"]  # fmt: skip
+
+    out: dict[str, Any] = {"repo": REPO, "revision": REVISION, "length": width, "cue": list(cue)}
+    st = hg.start(model, [width], [1], width)
+    with torch.no_grad():
+        ref = model(input_ids=text[None].to(dev), input_states=st.to(dev), num_steps=32)
+    ref_last = ref.logits[:, -1].float().cpu()
+    plain = go([text], [1], (32,), "none")[32]
+    causal = go([text], [1], (32,), "causal", cut_from=0)[32]
+    alone = go([text[:short]], [2], (20, 32), "masked")
+    padded = go([text[:short], text], [2, 1], (20, 32), "masked")
+    deep = go([text], [1], (32, 64), "masked")
+    never = [go([t], [1], (20,), "masked", cut_from=0)[20] for t in (text, other)]
+    seen = [go([t], [1], (20,), "masked")[20] for t in (text, other)]
+    out["max_difference"] = {
+        "forward_against_driver_no_mask": _most(ref_last, plain),
+        "causal_dense_mask_against_no_mask": _most(plain, causal),
+        "alone_against_padded_in_a_batch_at_20": _most(alone[20], padded[20][:1]),
+        "alone_against_padded_in_a_batch_at_32": _most(alone[32], padded[32][:1]),
+        "read_at_32_in_a_run_to_64_against_a_run_to_32": _most(
+            deep[32], go([text], [1], (32,), "masked")[32]
+        ),
+        "cue_changed_never_read_by_the_slot": _most(never[0], never[1]),
+        "cue_changed_read_for_16_iterations": _most(seen[0], seen[1]),
+    }
+    out["logit_spread"] = float(plain.std())
+    times = {}
+    rows = [text] * 8
+    for arm in ("none", "masked"):
+        for n in STEPS:
+            torch.mps.synchronize()
+            t = time.time()
+            go(rows, list(range(8)), (n,), arm)
+            torch.mps.synchronize()
+            times[f"{arm}, batch 8, {n} iterations, per episode"] = round((time.time() - t) / 8, 2)
+    out["seconds"] = times
+    out["gpu_gb_peak"] = round(torch.mps.driver_allocated_memory() / 1e9, 2)
+    out["wall_s"] = round(time.time() - t0, 1)
+    return out
+
+
 def main() -> None:
     step = sys.argv[1]
-    if step != "check":
+    steps = {"check": check, "driver": driver}
+    if step not in steps:
         raise SystemExit(f"unknown step {step}")
-    out = check()
+    out = steps[step]()
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "part4_check.json").write_text(json.dumps(out, indent=1) + "\n")
+    (OUT / f"part4_{step}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
 
