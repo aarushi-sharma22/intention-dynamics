@@ -1024,6 +1024,23 @@ Settled by D-472 to D-475:
    mains (D-475 item 5). The reports are `reports/lm/wait_axes/run_a.md` and
    `reports/lm/wait_axes/run_b.md` on the working branch of #251.
 
+Settled by D-476:
+
+1. Sizes 2 and 3 of the gap are recorded as description only. About 0.84 of a push is left at layer
+   23 at both. The margin is 0.075 (0.037 to 0.113) and 0.055 (0.017 to 0.093), the removal still
+   costs more than a random move, a push of 3 units moves 0.086 and 0.054 more answers than random,
+   and the tier 1 score is 0.209 against a line of 0.174 at 3 times the gap.
+2. On Gemma's depth axis the margin stays above zero, and the removal costs more than a random move,
+   through 3 times the gap, so the margin's zero lies beyond the sweep. By tier 3, the criterion
+   behind the twins' range of 1.4 to 2.1, the answers stop clearing the bar between 0.5 and 0.75 of
+   the gap, earlier than the twins. The twins' margin is higher than measured at every size above
+   0.25. This is recorded as a limit of the twins' noise model, with the proposal, not a finding,
+   that the chain loses more of its margin to injected noise than the random-walk accumulation the
+   twins assumed, while the share of a push it carries, about 0.84, does not change with the noise.
+3. The sweep ends at 3 times the gap, with no further sizes.
+4. The proposal below stands as a proposal awaiting a ruling. Mamba, Part 3, is its next test and
+   waits for the arrays to leave the Mac.
+
 Proposed under D-475 item 4. This awaits a ruling on section 5 of the direction and is not written
 into the law:
 
