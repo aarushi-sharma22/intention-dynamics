@@ -817,6 +817,70 @@ Nothing about transformers. It is the comparison for a state that is carried and
 3. Either result is reported. A fall with the wait would show that one map applied again and again
    can still fail to hold two alternatives.
 
+### What each outcome says for the prediction about substrate
+
+Written under D-487 item 4 on 19 December 2026, before any download, in the form set down for Part
+3 under D-477 item 3, with the changes of D-488 of the same day.
+
+1. Huginn applies one block again and again, so it is a recurrent system in depth. The prediction
+   about substrate in section 5 of the direction document says that it holds through a stable set,
+   so that a push within the set's reach is undone within the wait.
+2. The push is made at the first step of the wait and judged at a wait of 16, where gate 4 reads
+   tiers 1 to 4. Tier 2 asks that the gap between the two answers is kept as well as that the push
+   is undone. A block that draws every state to one point, as the paper's similar paths might, so
+   fails tier 2 and is not read as a stable set.
+3. Above chance means that the 95% interval of the margin at a wait of 16 lies above zero, as in
+   Part 3. It is read on the same episodes as the tiers and is separate from gate 3, which is read
+   at a wait of 4.
+
+| the push and return at a wait of 16 | the answers after the wait | what is said of the prediction about substrate |
+|---|---|---|
+| gate 1, 2 or 3 stops the part | not read | nothing |
+| no state can be read at a wait of 16 | any | nothing |
+| passes | the margin at 48 at or above half the margin at 4, lower end at or above half | supports it, with no ceiling seen |
+| passes | the margin at 48 below half the margin at 4, upper end below half | supports it at a wait of 16, and is against the no-ceiling prediction. Recorded as a set that holds and then drifts |
+| passes | the margin at 48 with an interval that meets neither | supports it at a wait of 16, with the ceiling not judged |
+| cannot be judged | any | nothing |
+| does not pass | not above chance | nothing |
+| does not pass | above chance, and tier 3 or tier 4 passes | against "recurrence alone gives a stable set" |
+| does not pass | above chance, and neither tier 3 nor tier 4 passes | nothing |
+
+The five rows that say nothing are those in which the part stops, the coordinate cannot be judged,
+or the coordinate does not set the response. The first row is added to Part 3's six, so that a stop
+at a gate is read in the table too. Cannot be judged has the meaning given with the tier 2 table of
+the shared section: a stable set that leaves a quarter of the push would pass less than 80% of the
+time at the measured spreads.
+
+Under D-488 item 1 the no-ceiling test splits the row in which the push is undone. Its bar is the
+one of this part's no-ceiling prediction above. That prediction is this part's own, from section 2
+of the direction document, where one map applied at every step predicts no ceiling. It is not a
+clause of the prediction about substrate, which speaks of a return within the wait. A miss of the
+bar alone is not read as a drift, since with a short margin of 0.10 and nothing lost the bar passes
+in only 54% of runs at 800 episodes and 72% at 1,600.
+
+### What each outcome says for the five statements of the law
+
+Written under D-488 item 2 on 19 December 2026, before any download. The statements are those of
+section 5 of the direction document. Statements 3 to 5 are read only where tier 1 passes, since
+otherwise there is no state to push or remove. Where a gate stops the part, no statement is read.
+
+| statement | read by | if it passes | if it fails |
+|---|---|---|---|
+| 1. A system that holds a persistent state across a wait has that state readable along the coordinate during the wait | tier 1 at a wait of 16: the margin over chance, and the coordinate above the shuffle line and the planted bound | supports it: the answers are held across the wait and the state is readable along the coordinate | if the margin passes and the coordinate does not, against it for a state as large as the planted bound. A smaller state is not ruled out. If the margin fails, the system does not hold at 16 and statement 1 is not read |
+| 2. The content held is the position of the persistent state | tier 1's separation of the two answers along the coordinate, together with statement 1. It has no reading of its own here | supports it together with statement 1: the two answers sit at separate positions | as for statement 1. Below the planted bound a failure says nothing |
+| 3. The position of the state at the end of the wait sets the response | tier 3, the same reading as statement 4, as the frame states | supports it: moving the position moves the answers more than a random push of the same size | against it for this coordinate. Another part of the state may set the answer |
+| 4. A push large enough to move the state moves the response | tier 3 across the push sizes, up to 3 noise units, the same reading as statement 3 | supports it: a push large enough moved the answers | against it for pushes up to 3 noise units along this coordinate |
+| 5. Removing the state costs the response | tier 4 | supports it: removing the state costs more of the margin than a random removal | against it for this coordinate. The margin survives the removal, so it is carried elsewhere |
+
+Statements 3 and 4 share one reading, so a pass or a failure of tier 3 counts for both. The table
+says so in each of their rows.
+
+Beside the table, described and not judged (D-488 item 3), statement 3 is also read with no push.
+Within each pair and answer, the rate of the other answer is compared between the episodes whose
+position at the end of the wait lies above the median, toward the other answer, and those below it.
+It is reported with its interval over the 20 pairs, with no bar and no verdict, as the counterpart
+of the mouse's end-position reading (D-444).
+
 ### Gates, in order
 
 1. The check of size, memory and time.
