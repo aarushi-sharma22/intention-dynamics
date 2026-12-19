@@ -817,6 +817,43 @@ Nothing about transformers. It is the comparison for a state that is carried and
 3. Either result is reported. A fall with the wait would show that one map applied again and again
    can still fail to hold two alternatives.
 
+### What each outcome says for the prediction about substrate
+
+Written under D-487 item 4 on 19 December 2026, before any download, in the form set down for Part
+3 under D-477 item 3.
+
+1. Huginn applies one block again and again, so it is a recurrent system in depth. The prediction
+   about substrate in section 5 of the direction document says that it holds through a stable set,
+   so that a push within the set's reach is undone within the wait.
+2. The push is made at the first step of the wait and judged at a wait of 16, where gate 4 reads
+   tiers 1 to 4. Tier 2 asks that the gap between the two answers is kept as well as that the push
+   is undone. A block that draws every state to one point, as the paper's similar paths might, so
+   fails tier 2 and is not read as a stable set.
+3. Above chance means that the 95% interval of the margin at a wait of 16 lies above zero, as in
+   Part 3. It is read on the same episodes as the tiers and is separate from gate 3, which is read
+   at a wait of 4.
+
+| the push and return at a wait of 16 | the answers after the wait | what is said of the prediction about substrate |
+|---|---|---|
+| gate 1, 2 or 3 stops the part | not read | nothing |
+| no state can be read at a wait of 16 | any | nothing |
+| passes | any | supports it |
+| cannot be judged | any | nothing |
+| does not pass | not above chance | nothing |
+| does not pass | above chance, and tier 3 or tier 4 passes | against "recurrence alone gives a stable set" |
+| does not pass | above chance, and neither tier 3 nor tier 4 passes | nothing |
+
+The five rows that say nothing are those in which the part stops, the coordinate cannot be judged,
+or the coordinate does not set the response. The first row is added to Part 3's six, so that a stop
+at a gate is read in the table too. Cannot be judged has the meaning given with the tier 2 table of
+the shared section: a stable set that leaves a quarter of the push would pass less than 80% of the
+time at the measured spreads.
+
+The no-ceiling test is reported beside the table and is not read in it. This is Claude's choice, for
+Aarushi to rule on. The prediction speaks of a return within the wait. A push that is undone at 16,
+with a margin at 48 below half the margin at 4, would show a set that holds for a while and then
+loses one of the two alternatives, and the table does not say how that reads.
+
 ### Gates, in order
 
 1. The check of size, memory and time.
