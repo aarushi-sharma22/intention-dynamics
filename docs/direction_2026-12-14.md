@@ -7,7 +7,8 @@ Section 2 was rewritten, and statement 6 of the law reworded, under D-436 of 15 
 December 2026, under Aarushi's request for D-457, section 2 gained a note on the words persistent
 state and goal, the definition of a wait, the finite-time form of a stable set, and a paragraph on
 what makes a system hold. On 18 December 2026, under D-465 and D-466, section 5 gained a note beside
-statements 1 and 6 and section 10 a finding on the depth axis of a language model.
+statements 1 and 6 and section 10 a finding on the depth axis of a language model. On 19 December
+2026, under D-477, section 5's paragraph on the amendment was brought up to date with the runs.
 
 The project asks whether a system that must hold a choice across a wait holds it in a state with
 stable dynamics, and whether one description fits mice, flies and language models. The mouse data
@@ -463,6 +464,14 @@ one does not set the response. It is tested by three runs, each with bars writte
 sampled repeat of Part 2 at temperature 0.7, which is natural noise, noise injected into Gemma's
 state at every layer of the band on the depth axis, and the same injection into Mamba's state at
 every filler step. Part 3 as specified stays the deterministic test of the statements as written.
+
+Under D-477 of 19 December 2026 the three runs stand as follows. Run A stopped at gate 1 under both
+decodings and says nothing about the amendment. Run B read against both of the amendment's clauses
+at the deciding size, noise of 0.75 of the gap between the two answers' states, and the described
+sizes from 0.25 to 1.5 of the gap read the same way. Sizes 2 and 3 of the gap were described with no
+verdict, and the margin stays above zero through 3 times the gap. Run C waits for Part 3. The bars
+are in `docs/lm/2026-12-18_noise_runs_bars.md` and the results in `reports/lm/wait_axes/run_b.md`,
+both on the working branch of #251.
 
 The law states what a stable set does, not what it looks like. Shape names are descriptions of the
 set in a given dataset. Two stable points, one stable point, three stable points, a ring and a line

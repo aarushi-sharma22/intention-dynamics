@@ -731,6 +731,21 @@ the ruling, and not the bar of 0.10. In this form the part can count against sta
 than for it, because answers at chance are not read as agreement. A state that has faded away would
 give the same.
 
+Added under D-477 of 19 December 2026, before any download. The same six outcomes are read for the
+prediction about substrate in the draft of section 5 below:
+
+| the push and return at a gap of 64 | the answers after the gap | what is said of the prediction about substrate |
+|---|---|---|
+| no state can be read at the end of the gap | any | nothing |
+| passes | any | supports it |
+| cannot be judged | any | nothing |
+| does not pass | not above chance | nothing |
+| does not pass | above chance, and tier 3 or tier 4 passes | against "recurrence alone gives a stable set" |
+| does not pass | above chance, and neither tier 3 nor tier 4 passes | nothing |
+
+The four rows that say nothing are those in which the coordinate either cannot be judged or does not
+set the response.
+
 ### The order
 
 1. Gate: accuracy at a gap of 0, lower end at or above 0.90.
@@ -1018,6 +1033,29 @@ Open, for Aarushi:
 6. The tag names and the order of scoring the held-out halves.
 7. The bars of the three runs with noise, which Claude drafts and simulates before each, and the
    start of each by number.
+
+## A draft of section 5, held until the ruling after Part 3
+
+Written under D-477 of 19 December 2026 from the proposal of D-475 item 4. It awaits the ruling
+after Part 3 and is not written into section 5 of `docs/direction_2026-12-14.md`, whose six
+statements stand.
+
+The law, a hypothesis to be tested:
+
+1. A system that holds a persistent state across a wait has that state readable along the
+   coordinate during the wait.
+2. The content held is the position of the persistent state.
+3. The position of the state at the end of the wait sets the response.
+4. A push large enough to move the state moves the response.
+5. Removing the state costs the response.
+
+Beside the law, a prediction about substrate, to be tested: a recurrent system holds through a
+stable set, so that a push within the set's reach is undone within the wait. A feedforward chain
+holds by carrying the state, so that a push is not undone and holding ends when the chain does.
+Which a system does is measured by the return after a push, tier 2 of the frame. The mouse (Chen
+2021) is fitted as the first kind. Gemma 2 2B across depth is measured as the second. Mamba, a
+recurrent model whose equations predict fading without return, is the test of whether recurrence
+alone gives a stable set.
 
 ## Papers
 
