@@ -37,6 +37,9 @@ import wait_axes_part3 as p3
 OUT = p3.OUT
 SEED = 20261220
 EXAMPLES = 8
+#: Batches of 10 texts of about 420 tokens overflow the GPU's memory, so a batch holds at most
+#: this many tokens. The size of a batch does not change the scores.
+TOKENS_PER_BATCH = 1500
 #: Pairs for the worked examples and the pilot, tried in this order. Rejected pairs are counted and
 #: not named, since a reason could name a held-out word.
 CANDIDATES = (
@@ -196,6 +199,7 @@ def pilot() -> int:
                             )
                             y.append(1.0 if right == pair[0] else -1.0)
                             group.append(p_i)
+            p3.BATCH = max(1, TOKENS_PER_BATCH // max(map(len, seqs)))
             got = p3.answers(m, seqs, tokens)
             hit = ((got > 0) == (np.array(y) > 0)).astype(float)
             per = wa.by_pair(hit, np.array(group))
