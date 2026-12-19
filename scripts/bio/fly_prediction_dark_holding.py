@@ -19,7 +19,8 @@ trial's first 0.5 s, at 2, 5, 10 and 14 s, against free drift's and the fitted e
 
 Writes reports/bio/fly_prediction/dark_holding.json.gz.
 
-    python -I scripts/bio/fly_prediction_dark_holding.py KIM2017_DIR KIM2019_PLASTICITY_PUB
+    python -I scripts/bio/fly_prediction_dark_holding.py \
+        kim2017=KIM2017_DIR kim2019=KIM2019_PLASTICITY_PUB
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fly_prediction as fp
 import m5_readers as rd
+import named_datasets as nd
 import scout_kim2017_step4 as k17
 import scout_kim2019_step4 as k19
 
@@ -52,6 +54,12 @@ AT_S = (2.0, 5.0, 10.0, 14.0)
 VE = "visual environments"
 K19_DATA = ("data", "plasticity_pub", "processed_data_sImageTimeStack")
 K19_BEH = {"time": 0, "Xpos": 2, "L_R": 6}
+
+
+#: The fly datasets D-365 named. A run names its own, each as NAME=ROOT, and fails on any other
+#: (D-389 item 1).
+NAMED = ("kim2017", "kim2019")
+RULING = "D-365"
 
 
 def loop_r(heads: list[np.ndarray], lrs: list[np.ndarray]) -> float:
@@ -162,9 +170,9 @@ def one(name: str, rd_out: dict[str, Any], rng: Any) -> dict[str, Any]:
     return out
 
 
-def summarise(flies: dict[str, Any]) -> dict[str, Any]:
+def summarise(flies: dict[str, Any], names: tuple[str, ...] = NAMED) -> dict[str, Any]:
     out = {}
-    for ds in ("kim2017", "kim2019"):
+    for ds in names:
         fs = [f for k, f in flies.items() if k.startswith(ds)]
         fit = [f for f in fs if f["k_interval_2_5_97_5"][0] is not None]
         ks = [f["fit"]["k"] for f in fit]
@@ -188,7 +196,11 @@ def summarise(flies: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     warnings.filterwarnings("ignore")
-    k17_root, k19_root = Path(argv[1]), Path(argv[2])
+    pairs = [a.split("=", 1) for a in argv[1:]]
+    if any(len(x) != 2 for x in pairs):
+        raise nd.UnnamedDatasetError("name each dataset with its root, as NAME=ROOT")
+    names = nd.check(tuple(x[0] for x in pairs), NAMED, RULING)
+    roots = {x[0]: Path(x[1]) for x in pairs}
     git = ["git", "-C", str(REPO)]
     commit = subprocess.run(
         [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True
@@ -202,22 +214,24 @@ def main(argv: list[str]) -> int:
     t0 = time.time()
     rng = np.random.default_rng(SEED)
     flies: dict[str, Any] = {}
-    inv17 = json.loads((REPO / "reports/bio/kim2017_scout/inventory.json").read_text())
-    z = zipfile.ZipFile(k17_root / "01._visual_environments.zip")
-    for s in sorted(x["session"] for x in inv17["sessions"] if x["protocol"] == VE):
-        flies[f"kim2017|{s}"] = one(s, k17_fly(z, s), rng)
-    inv19 = json.loads((REPO / "reports/bio/kim2019_scout/inventory.json").read_text())
-    rows = sorted(
-        (x for x in inv19["sessions"] if x["experiment"] == "CsChrimson"),
-        key=lambda x: (x["group"], x["session"]),
-    )
-    for x in rows:
-        f = one(x["session"], k19_fly(k19_root.joinpath(*K19_DATA, x["file"])), rng)
-        flies[f"kim2019|{x['session']}"] = f | {"group": x["group"]}
+    if "kim2017" in roots:
+        inv17 = json.loads((REPO / "reports/bio/kim2017_scout/inventory.json").read_text())
+        z = zipfile.ZipFile(roots["kim2017"] / "01._visual_environments.zip")
+        for s in sorted(x["session"] for x in inv17["sessions"] if x["protocol"] == VE):
+            flies[f"kim2017|{s}"] = one(s, k17_fly(z, s), rng)
+    if "kim2019" in roots:
+        inv19 = json.loads((REPO / "reports/bio/kim2019_scout/inventory.json").read_text())
+        rows = sorted(
+            (x for x in inv19["sessions"] if x["experiment"] == "CsChrimson"),
+            key=lambda x: (x["group"], x["session"]),
+        )
+        for x in rows:
+            f = one(x["session"], k19_fly(roots["kim2019"].joinpath(*K19_DATA, x["file"])), rng)
+            flies[f"kim2019|{x['session']}"] = f | {"group": x["group"]}
     res = {
         "label": "exploratory, flies already read, D-365",
         "row_k": fp.ROW_K,
-        "summary": summarise(flies),
+        "summary": summarise(flies, names),
         "flies": flies,
         "commit": commit,
         "tree_clean": not dirty,

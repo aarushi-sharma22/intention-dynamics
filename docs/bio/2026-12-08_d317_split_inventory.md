@@ -90,7 +90,10 @@ What sets each status, in short. The per-animal and per-session tables give the 
 - DANDI 000121. One of monkey JenkinsC's files was read in part by range requests (the macaque
   note's S2). Reggie is unread.
 - CRCNS pfc-3. Four monkeys, ADR, BEN, ELV and SCR, named in the macaque note, recorded before and
-  after training. Only its `SummaryDatabase.xlsx` is held, not read, so its sessions are not listed.
+  after training. Only its `SummaryDatabase.xlsx` is held. Corrected on 11 December 2026 under
+  D-378: the spreadsheet was read for neuron and session counts by the macaque note's second
+  addendum (D-244), so it is counted, not unread. It holds no signal and no outcome, and its
+  sessions are still not listed here. The generated split reports keep the earlier wording.
 - Kim 2017. Five protocols were read in D-273 step 4. Unread are visual shifting (M5's, 10 flies),
   behaviour under bump shifting (K's, 10 flies), two sites lit at once (10 flies) and dose-response
   (9 flies, 8 of them the two-site flies). The last two hold 11 flies.

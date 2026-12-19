@@ -1,0 +1,2179 @@
+{
+ "ruling": "D-398 item 1",
+ "sessions": {
+  "BAYLORGC100_2020_01_14": {
+   "shape": [
+    291,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    291,
+    8
+   ],
+   "trials_per_chunk": 291,
+   "trials": 291,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC100_2020_01_15": {
+   "shape": [
+    351,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    351,
+    8
+   ],
+   "trials_per_chunk": 351,
+   "trials": 351,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC100_2020_01_17": {
+   "shape": [
+    330,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    330,
+    8
+   ],
+   "trials_per_chunk": 330,
+   "trials": 330,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC100_2020_01_20": {
+   "shape": [
+    329,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    329,
+    8
+   ],
+   "trials_per_chunk": 329,
+   "trials": 329,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC100_2020_01_21": {
+   "shape": [
+    376,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    376,
+    8
+   ],
+   "trials_per_chunk": 376,
+   "trials": 376,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC12_2018_04_03": {
+   "shape": [
+    534,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    534,
+    8
+   ],
+   "trials_per_chunk": 534,
+   "trials": 534,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC12_2018_04_04": {
+   "shape": [
+    559,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    559,
+    8
+   ],
+   "trials_per_chunk": 559,
+   "trials": 559,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC12_2018_04_05": {
+   "shape": [
+    408,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    408,
+    8
+   ],
+   "trials_per_chunk": 408,
+   "trials": 408,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC12_2018_04_06": {
+   "shape": [
+    557,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    557,
+    8
+   ],
+   "trials_per_chunk": 557,
+   "trials": 557,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC13_2018_04_23": {
+   "shape": [
+    450,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    450,
+    8
+   ],
+   "trials_per_chunk": 450,
+   "trials": 450,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC13_2018_04_25": {
+   "shape": [
+    538,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    538,
+    8
+   ],
+   "trials_per_chunk": 538,
+   "trials": 538,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC15_2018_05_07": {
+   "shape": [
+    491,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    491,
+    8
+   ],
+   "trials_per_chunk": 491,
+   "trials": 491,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC15_2018_05_08": {
+   "shape": [
+    560,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    560,
+    8
+   ],
+   "trials_per_chunk": 560,
+   "trials": 560,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC15_2018_05_09": {
+   "shape": [
+    518,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    518,
+    8
+   ],
+   "trials_per_chunk": 518,
+   "trials": 518,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC15_2018_05_10": {
+   "shape": [
+    488,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    488,
+    8
+   ],
+   "trials_per_chunk": 488,
+   "trials": 488,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC15_2018_05_11": {
+   "shape": [
+    532,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    532,
+    8
+   ],
+   "trials_per_chunk": 532,
+   "trials": 532,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC17_2018_06_08": {
+   "shape": [
+    470,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    470,
+    8
+   ],
+   "trials_per_chunk": 470,
+   "trials": 470,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC17_2018_06_11": {
+   "shape": [
+    476,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    476,
+    8
+   ],
+   "trials_per_chunk": 476,
+   "trials": 476,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC18_2018_05_31": {
+   "shape": [
+    541,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    541,
+    8
+   ],
+   "trials_per_chunk": 541,
+   "trials": 541,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC19_2018_06_20": {
+   "shape": [
+    470,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    470,
+    8
+   ],
+   "trials_per_chunk": 470,
+   "trials": 470,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC19_2018_06_21": {
+   "shape": [
+    370,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    370,
+    8
+   ],
+   "trials_per_chunk": 370,
+   "trials": 370,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC19_2018_06_22": {
+   "shape": [
+    523,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    523,
+    8
+   ],
+   "trials_per_chunk": 523,
+   "trials": 523,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC21_2018_07_18": {
+   "shape": [
+    531,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    531,
+    8
+   ],
+   "trials_per_chunk": 531,
+   "trials": 531,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC21_2018_07_19": {
+   "shape": [
+    519,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    519,
+    8
+   ],
+   "trials_per_chunk": 519,
+   "trials": 519,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC21_2018_07_20": {
+   "shape": [
+    544,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    544,
+    8
+   ],
+   "trials_per_chunk": 544,
+   "trials": 544,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC22_2018_07_25": {
+   "shape": [
+    444,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    444,
+    8
+   ],
+   "trials_per_chunk": 444,
+   "trials": 444,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC22_2018_07_27": {
+   "shape": [
+    472,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    472,
+    8
+   ],
+   "trials_per_chunk": 472,
+   "trials": 472,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC22_2018_07_28": {
+   "shape": [
+    527,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    527,
+    8
+   ],
+   "trials_per_chunk": 527,
+   "trials": 527,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC25_2018_09_17": {
+   "shape": [
+    520,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    520,
+    8
+   ],
+   "trials_per_chunk": 520,
+   "trials": 520,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC25_2018_09_21": {
+   "shape": [
+    419,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    419,
+    8
+   ],
+   "trials_per_chunk": 419,
+   "trials": 419,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC26_2018_10_24": {
+   "shape": [
+    493,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    493,
+    8
+   ],
+   "trials_per_chunk": 493,
+   "trials": 493,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC26_2018_10_25": {
+   "shape": [
+    477,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    477,
+    8
+   ],
+   "trials_per_chunk": 477,
+   "trials": 477,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC26_2018_10_26": {
+   "shape": [
+    527,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    527,
+    8
+   ],
+   "trials_per_chunk": 527,
+   "trials": 527,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC4_2018_03_20": {
+   "shape": [
+    530,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    530,
+    8
+   ],
+   "trials_per_chunk": 530,
+   "trials": 530,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC4_2018_03_21": {
+   "shape": [
+    557,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    557,
+    8
+   ],
+   "trials_per_chunk": 557,
+   "trials": 557,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC4_2018_03_22": {
+   "shape": [
+    552,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    552,
+    8
+   ],
+   "trials_per_chunk": 552,
+   "trials": 552,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC4_2018_03_23": {
+   "shape": [
+    569,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    569,
+    8
+   ],
+   "trials_per_chunk": 569,
+   "trials": 569,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC4_2018_03_25": {
+   "shape": [
+    527,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    527,
+    8
+   ],
+   "trials_per_chunk": 527,
+   "trials": 527,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC50_2018_12_06": {
+   "shape": [
+    531,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    531,
+    8
+   ],
+   "trials_per_chunk": 531,
+   "trials": 531,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC50_2018_12_07": {
+   "shape": [
+    688,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    688,
+    8
+   ],
+   "trials_per_chunk": 688,
+   "trials": 688,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC50_2018_12_11": {
+   "shape": [
+    870,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    870,
+    8
+   ],
+   "trials_per_chunk": 870,
+   "trials": 870,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC50_2018_12_13": {
+   "shape": [
+    648,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    648,
+    8
+   ],
+   "trials_per_chunk": 648,
+   "trials": 648,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC61_2019_02_21": {
+   "shape": [
+    373,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    373,
+    8
+   ],
+   "trials_per_chunk": 373,
+   "trials": 373,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC61_2019_02_23": {
+   "shape": [
+    312,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    312,
+    8
+   ],
+   "trials_per_chunk": 312,
+   "trials": 312,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC69_2019_04_22": {
+   "shape": [
+    508,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    508,
+    8
+   ],
+   "trials_per_chunk": 508,
+   "trials": 508,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC71_2019_04_26": {
+   "shape": [
+    482,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    482,
+    8
+   ],
+   "trials_per_chunk": 482,
+   "trials": 482,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC71_2019_04_29": {
+   "shape": [
+    645,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    645,
+    8
+   ],
+   "trials_per_chunk": 645,
+   "trials": 645,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC71_2019_05_01": {
+   "shape": [
+    529,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    529,
+    8
+   ],
+   "trials_per_chunk": 529,
+   "trials": 529,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC72_2019_05_10": {
+   "shape": [
+    427,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    427,
+    8
+   ],
+   "trials_per_chunk": 427,
+   "trials": 427,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC72_2019_05_14": {
+   "shape": [
+    581,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    581,
+    8
+   ],
+   "trials_per_chunk": 581,
+   "trials": 581,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC72_2019_05_15": {
+   "shape": [
+    528,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    528,
+    8
+   ],
+   "trials_per_chunk": 528,
+   "trials": 528,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC74_2019_06_20": {
+   "shape": [
+    579,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    579,
+    8
+   ],
+   "trials_per_chunk": 579,
+   "trials": 579,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC74_2019_06_21": {
+   "shape": [
+    502,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    502,
+    8
+   ],
+   "trials_per_chunk": 502,
+   "trials": 502,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC74_2019_06_22": {
+   "shape": [
+    519,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    519,
+    8
+   ],
+   "trials_per_chunk": 519,
+   "trials": 519,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC74_2019_06_25": {
+   "shape": [
+    704,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    704,
+    8
+   ],
+   "trials_per_chunk": 704,
+   "trials": 704,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC74_2019_06_26": {
+   "shape": [
+    540,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    540,
+    8
+   ],
+   "trials_per_chunk": 540,
+   "trials": 540,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC75_2019_06_08": {
+   "shape": [
+    478,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    478,
+    8
+   ],
+   "trials_per_chunk": 478,
+   "trials": 478,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC75_2019_06_09": {
+   "shape": [
+    446,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    446,
+    8
+   ],
+   "trials_per_chunk": 446,
+   "trials": 446,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC75_2019_06_10": {
+   "shape": [
+    485,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    485,
+    8
+   ],
+   "trials_per_chunk": 485,
+   "trials": 485,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC78_2019_07_01": {
+   "shape": [
+    258,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    258,
+    8
+   ],
+   "trials_per_chunk": 258,
+   "trials": 258,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC78_2019_07_03": {
+   "shape": [
+    247,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    247,
+    8
+   ],
+   "trials_per_chunk": 247,
+   "trials": 247,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC78_2019_07_04": {
+   "shape": [
+    218,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    218,
+    8
+   ],
+   "trials_per_chunk": 218,
+   "trials": 218,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC79_2019_06_12": {
+   "shape": [
+    521,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    521,
+    8
+   ],
+   "trials_per_chunk": 521,
+   "trials": 521,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC79_2019_06_14": {
+   "shape": [
+    548,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    548,
+    8
+   ],
+   "trials_per_chunk": 548,
+   "trials": 548,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC79_2019_06_15": {
+   "shape": [
+    473,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    473,
+    8
+   ],
+   "trials_per_chunk": 473,
+   "trials": 473,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC79_2019_06_18": {
+   "shape": [
+    545,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    545,
+    8
+   ],
+   "trials_per_chunk": 545,
+   "trials": 545,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC79_2019_06_20": {
+   "shape": [
+    493,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    493,
+    8
+   ],
+   "trials_per_chunk": 493,
+   "trials": 493,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_07": {
+   "shape": [
+    591,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    591,
+    8
+   ],
+   "trials_per_chunk": 591,
+   "trials": 591,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_08": {
+   "shape": [
+    529,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    529,
+    8
+   ],
+   "trials_per_chunk": 529,
+   "trials": 529,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_10": {
+   "shape": [
+    629,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    629,
+    8
+   ],
+   "trials_per_chunk": 629,
+   "trials": 629,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_11": {
+   "shape": [
+    602,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    602,
+    8
+   ],
+   "trials_per_chunk": 602,
+   "trials": 602,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_12": {
+   "shape": [
+    514,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    514,
+    8
+   ],
+   "trials_per_chunk": 514,
+   "trials": 514,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC80_2019_07_13": {
+   "shape": [
+    573,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    573,
+    8
+   ],
+   "trials_per_chunk": 573,
+   "trials": 573,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC81_2019_09_16": {
+   "shape": [
+    552,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    552,
+    8
+   ],
+   "trials_per_chunk": 552,
+   "trials": 552,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC81_2019_09_17": {
+   "shape": [
+    425,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    425,
+    8
+   ],
+   "trials_per_chunk": 425,
+   "trials": 425,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC81_2019_09_18": {
+   "shape": [
+    407,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    407,
+    8
+   ],
+   "trials_per_chunk": 407,
+   "trials": 407,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC81_2019_09_20": {
+   "shape": [
+    445,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    445,
+    8
+   ],
+   "trials_per_chunk": 445,
+   "trials": 445,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC83_2019_08_14": {
+   "shape": [
+    749,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    749,
+    8
+   ],
+   "trials_per_chunk": 749,
+   "trials": 749,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC83_2019_08_15": {
+   "shape": [
+    586,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    586,
+    8
+   ],
+   "trials_per_chunk": 586,
+   "trials": 586,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC83_2019_08_16": {
+   "shape": [
+    761,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    761,
+    8
+   ],
+   "trials_per_chunk": 761,
+   "trials": 761,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC83_2019_08_19": {
+   "shape": [
+    693,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    693,
+    8
+   ],
+   "trials_per_chunk": 693,
+   "trials": 693,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC83_2019_08_22": {
+   "shape": [
+    635,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    635,
+    8
+   ],
+   "trials_per_chunk": 635,
+   "trials": 635,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_16": {
+   "shape": [
+    596,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    596,
+    8
+   ],
+   "trials_per_chunk": 596,
+   "trials": 596,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_17": {
+   "shape": [
+    494,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    494,
+    8
+   ],
+   "trials_per_chunk": 494,
+   "trials": 494,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_18": {
+   "shape": [
+    544,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    544,
+    8
+   ],
+   "trials_per_chunk": 544,
+   "trials": 544,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_19": {
+   "shape": [
+    571,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    571,
+    8
+   ],
+   "trials_per_chunk": 571,
+   "trials": 571,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_23": {
+   "shape": [
+    563,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    563,
+    8
+   ],
+   "trials_per_chunk": 563,
+   "trials": 563,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC84_2019_07_24": {
+   "shape": [
+    659,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    659,
+    8
+   ],
+   "trials_per_chunk": 659,
+   "trials": 659,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC85_2019_08_02": {
+   "shape": [
+    525,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    525,
+    8
+   ],
+   "trials_per_chunk": 525,
+   "trials": 525,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC85_2019_08_03": {
+   "shape": [
+    641,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    641,
+    8
+   ],
+   "trials_per_chunk": 641,
+   "trials": 641,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC85_2019_08_05": {
+   "shape": [
+    511,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    511,
+    8
+   ],
+   "trials_per_chunk": 511,
+   "trials": 511,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC85_2019_08_08": {
+   "shape": [
+    511,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    511,
+    8
+   ],
+   "trials_per_chunk": 511,
+   "trials": 511,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC86_2019_07_25": {
+   "shape": [
+    460,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    460,
+    8
+   ],
+   "trials_per_chunk": 460,
+   "trials": 460,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC86_2019_07_26": {
+   "shape": [
+    362,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    362,
+    8
+   ],
+   "trials_per_chunk": 362,
+   "trials": 362,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC86_2019_07_27": {
+   "shape": [
+    284,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    284,
+    8
+   ],
+   "trials_per_chunk": 284,
+   "trials": 284,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC86_2019_07_31": {
+   "shape": [
+    478,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    478,
+    8
+   ],
+   "trials_per_chunk": 478,
+   "trials": 478,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC86_2019_08_01": {
+   "shape": [
+    480,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    480,
+    8
+   ],
+   "trials_per_chunk": 480,
+   "trials": 480,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC87_2019_09_09": {
+   "shape": [
+    453,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    453,
+    8
+   ],
+   "trials_per_chunk": 453,
+   "trials": 453,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC87_2019_09_10": {
+   "shape": [
+    790,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    790,
+    8
+   ],
+   "trials_per_chunk": 790,
+   "trials": 790,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC87_2019_09_12": {
+   "shape": [
+    568,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    568,
+    8
+   ],
+   "trials_per_chunk": 568,
+   "trials": 568,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC87_2019_09_13": {
+   "shape": [
+    569,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    569,
+    8
+   ],
+   "trials_per_chunk": 569,
+   "trials": 569,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC88_2019_08_26": {
+   "shape": [
+    548,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    548,
+    8
+   ],
+   "trials_per_chunk": 548,
+   "trials": 548,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC88_2019_08_27": {
+   "shape": [
+    590,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    590,
+    8
+   ],
+   "trials_per_chunk": 590,
+   "trials": 590,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC89_2019_09_26": {
+   "shape": [
+    531,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    531,
+    8
+   ],
+   "trials_per_chunk": 531,
+   "trials": 531,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC89_2019_09_27": {
+   "shape": [
+    476,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    476,
+    8
+   ],
+   "trials_per_chunk": 476,
+   "trials": 476,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC89_2019_09_30": {
+   "shape": [
+    571,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    571,
+    8
+   ],
+   "trials_per_chunk": 571,
+   "trials": 571,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC90_2019_11_18": {
+   "shape": [
+    813,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    813,
+    8
+   ],
+   "trials_per_chunk": 813,
+   "trials": 813,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC90_2019_11_20": {
+   "shape": [
+    730,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    730,
+    8
+   ],
+   "trials_per_chunk": 730,
+   "trials": 730,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC90_2019_11_21": {
+   "shape": [
+    639,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    639,
+    8
+   ],
+   "trials_per_chunk": 639,
+   "trials": 639,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC91_2019_10_02": {
+   "shape": [
+    592,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    592,
+    8
+   ],
+   "trials_per_chunk": 592,
+   "trials": 592,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC91_2019_10_03": {
+   "shape": [
+    611,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    611,
+    8
+   ],
+   "trials_per_chunk": 611,
+   "trials": 611,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC92_2019_11_05": {
+   "shape": [
+    708,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    708,
+    8
+   ],
+   "trials_per_chunk": 708,
+   "trials": 708,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC92_2019_11_06": {
+   "shape": [
+    637,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    637,
+    8
+   ],
+   "trials_per_chunk": 637,
+   "trials": 637,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC93_2019_11_27": {
+   "shape": [
+    586,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    586,
+    8
+   ],
+   "trials_per_chunk": 586,
+   "trials": 586,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC93_2019_11_28": {
+   "shape": [
+    489,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    489,
+    8
+   ],
+   "trials_per_chunk": 489,
+   "trials": 489,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC93_2019_11_29": {
+   "shape": [
+    695,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    695,
+    8
+   ],
+   "trials_per_chunk": 695,
+   "trials": 695,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC93_2019_12_02": {
+   "shape": [
+    436,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    436,
+    8
+   ],
+   "trials_per_chunk": 436,
+   "trials": 436,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC94_2019_12_04": {
+   "shape": [
+    467,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    467,
+    8
+   ],
+   "trials_per_chunk": 467,
+   "trials": 467,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC94_2019_12_05": {
+   "shape": [
+    277,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    277,
+    8
+   ],
+   "trials_per_chunk": 277,
+   "trials": 277,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC94_2019_12_06": {
+   "shape": [
+    529,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    529,
+    8
+   ],
+   "trials_per_chunk": 529,
+   "trials": 529,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC95_2019_12_13": {
+   "shape": [
+    369,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    369,
+    8
+   ],
+   "trials_per_chunk": 369,
+   "trials": 369,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC95_2019_12_16": {
+   "shape": [
+    260,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    260,
+    8
+   ],
+   "trials_per_chunk": 260,
+   "trials": 260,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC95_2019_12_19": {
+   "shape": [
+    207,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    207,
+    8
+   ],
+   "trials_per_chunk": 207,
+   "trials": 207,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC96_2020_01_23": {
+   "shape": [
+    363,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    363,
+    8
+   ],
+   "trials_per_chunk": 363,
+   "trials": 363,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC96_2020_01_24": {
+   "shape": [
+    345,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    345,
+    8
+   ],
+   "trials_per_chunk": 345,
+   "trials": 345,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC96_2020_01_27": {
+   "shape": [
+    295,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    295,
+    8
+   ],
+   "trials_per_chunk": 295,
+   "trials": 295,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC96_2020_01_28": {
+   "shape": [
+    325,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    325,
+    8
+   ],
+   "trials_per_chunk": 325,
+   "trials": 325,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC96_2020_01_30": {
+   "shape": [
+    267,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    267,
+    8
+   ],
+   "trials_per_chunk": 267,
+   "trials": 267,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC98_2019_12_23": {
+   "shape": [
+    328,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    328,
+    8
+   ],
+   "trials_per_chunk": 328,
+   "trials": 328,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC98_2019_12_25": {
+   "shape": [
+    375,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    375,
+    8
+   ],
+   "trials_per_chunk": 375,
+   "trials": 375,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC98_2019_12_26": {
+   "shape": [
+    314,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    314,
+    8
+   ],
+   "trials_per_chunk": 314,
+   "trials": 314,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC99_2019_12_26": {
+   "shape": [
+    384,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    384,
+    8
+   ],
+   "trials_per_chunk": 384,
+   "trials": 384,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC99_2019_12_27": {
+   "shape": [
+    400,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    400,
+    8
+   ],
+   "trials_per_chunk": 400,
+   "trials": 400,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC99_2019_12_31": {
+   "shape": [
+    375,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    375,
+    8
+   ],
+   "trials_per_chunk": 375,
+   "trials": 375,
+   "compression": "gzip",
+   "shuffle": false
+  },
+  "BAYLORGC99_2020_01_01": {
+   "shape": [
+    325,
+    8
+   ],
+   "dtype": "float64",
+   "layout": "chunked",
+   "chunks": [
+    325,
+    8
+   ],
+   "trials_per_chunk": 325,
+   "trials": 325,
+   "compression": "gzip",
+   "shuffle": false
+  }
+ },
+ "summary": {
+  "sessions": 135,
+  "layout": {
+   "chunked": 135
+  },
+  "compression": {
+   "gzip": 135
+  },
+  "trials_per_chunk": [
+   207,
+   870
+  ],
+  "chunk_holds_every_trial": 135
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "decision": "D-464 item 1",
+ "texts": 1600,
+ "no_word_within": 0,
+ "tokens_passed_over": {
+  "0": 8,
+  "1": 1087,
+  "2": 484,
+  "3": 17,
+  "6": 4
+ },
+ "one_of_the_two": 0.73625,
+ "seconds": 935
+}

@@ -1,0 +1,10 @@
+{
+ "decision": "D-468 item 1",
+ "decoding": "sampled",
+ "arm": "open",
+ "texts": 1600,
+ "short": 0,
+ "stops": false,
+ "tokens_passed_over": 55,
+ "minutes": 19.9
+}

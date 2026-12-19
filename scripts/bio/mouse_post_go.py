@@ -17,7 +17,8 @@ correct trials', per session from 20 trials and otherwise pooled within the data
 than 50 pooled not readable and a held share under one half read as no plan held. The decode path
 is a secondary with its share of post-go bins at the grid's ends, and carries no conclusion.
 
-    uv run python scripts/bio/mouse_post_go.py [--rows]
+    uv run python scripts/bio/mouse_post_go.py DATASET [DATASET ...]
+    uv run python scripts/bio/mouse_post_go.py --rows
 
 Writes `reports/bio/mouse_post_go/post_go.json` and the figure `mouse_post_go.png` beside it. With
 --rows it writes the reading's rows under the mouse in `docs/bio/engine_parameters.md` from the
@@ -41,6 +42,7 @@ import numpy as np
 from scipy.io import loadmat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 import noise_colour_d248 as d248
 
 from intention.bio.data import chen2021, inagaki2019, lock
@@ -59,6 +61,12 @@ SEED, RESAMPLES = 20261201, 1000
 N_BINS = round((PRE_S + POST_S) / SETTINGS.bin_s)
 CENTRES = -PRE_S + (np.arange(N_BINS) + 0.5) * SETTINGS.bin_s
 PRE = (CENTRES > -0.1) & (CENTRES < 0.0)  # the delay's last 100 ms, two bins
+
+
+#: The datasets D-286 named for the post-go reading. A run names its own from these and fails on
+#: any other (D-389 item 1).
+NAMED_DATASETS = ("chen2021", "inagaki2019")
+RULING = "D-286"
 
 
 def no_lick_rows(s: Session, dataset: str) -> np.ndarray:
@@ -392,8 +400,8 @@ def write_rows(record: dict[str, Any]) -> None:
     TABLE.write_text("\n".join(lines), encoding="utf-8")
 
 
-def main() -> int:
-    if "--rows" in sys.argv:
+def main(argv: list[str]) -> int:
+    if "--rows" in argv:
         write_rows(json.loads((OUT / "post_go.json").read_text(encoding="utf-8")))
         return 0
     t0 = time.time()
@@ -404,10 +412,11 @@ def main() -> int:
         "bins_s": CENTRES.tolist(),
         "datasets": {},
     }
-    jobs = [(ds, sid) for ds in ("chen2021", "inagaki2019") for sid in d248.sessions(ds)]
+    names = nd.check(argv, NAMED_DATASETS, RULING)
+    jobs = [(ds, sid) for ds in names for sid in d248.sessions(ds)]
     with ProcessPoolExecutor(max_workers=3) as pool:
         got = list(pool.map(one, jobs))
-    for ds in ("chen2021", "inagaki2019"):
+    for ds in names:
         rs = [r for (d, _), r in zip(jobs, got, strict=True) if d == ds]
         ok = [r for r in rs if not r["failure"]]
         summ: dict[str, Any] = {
@@ -541,4 +550,4 @@ def figure(record: dict[str, Any]) -> None:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

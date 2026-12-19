@@ -1,0 +1,199 @@
+{
+ "protocol": "docs/lm/task_audit.md",
+ "decision": "D-407",
+ "pairs": [
+  [
+   "north",
+   "south"
+  ],
+  [
+   "hot",
+   "cold"
+  ],
+  [
+   "black",
+   "white"
+  ],
+  [
+   "winter",
+   "summer"
+  ],
+  [
+   "up",
+   "down"
+  ],
+  [
+   "day",
+   "night"
+  ],
+  [
+   "fast",
+   "slow"
+  ],
+  [
+   "big",
+   "small"
+  ],
+  [
+   "old",
+   "new"
+  ],
+  [
+   "hard",
+   "soft"
+  ],
+  [
+   "high",
+   "low"
+  ],
+  [
+   "light",
+   "dark"
+  ],
+  [
+   "long",
+   "short"
+  ],
+  [
+   "good",
+   "bad"
+  ],
+  [
+   "early",
+   "late"
+  ],
+  [
+   "full",
+   "empty"
+  ],
+  [
+   "top",
+   "bottom"
+  ],
+  [
+   "true",
+   "false"
+  ],
+  [
+   "near",
+   "far"
+  ],
+  [
+   "strong",
+   "weak"
+  ]
+ ],
+ "tried": [
+  {
+   "pair": [
+    "left",
+    "right"
+   ],
+   "kept": false,
+   "reason": "shares a word with a held-out pair"
+  },
+  {
+   "pair": [
+    "light",
+    "dark"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "long",
+    "short"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "rich",
+    "poor"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'poor' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "good",
+    "bad"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "early",
+    "late"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "full",
+    "empty"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "top",
+    "bottom"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "true",
+    "false"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "thick",
+    "thin"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'thick' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "near",
+    "far"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "east",
+    "west"
+   ],
+   "kept": false,
+   "reason": "shares a word with a held-out pair"
+  },
+  {
+   "pair": [
+    "strong",
+    "weak"
+   ],
+   "kept": true,
+   "reason": null
+  }
+ ],
+ "templates": [
+  "Here is a rule: when you see the word GO, reply with the opposite of the word I give you, as one word. The word is {chosen}",
+  "Rule: once you see GO, answer with the word that means the opposite of the one I name. I name {chosen}",
+  "Follow this rule. At the word GO, give me the opposite of my word, as one word. My word is {chosen}",
+  "The rule is to reply with the opposite. When GO appears, say the opposite of this word: {chosen}",
+  "Remember the rule: the reply is the opposite of the given word, one word only, once you see GO. Given word: {chosen}"
+ ]
+}

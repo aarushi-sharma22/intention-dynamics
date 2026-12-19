@@ -1,0 +1,679 @@
+{
+ "stage": "rehearsal on read trials",
+ "datasets": [
+  "map2024",
+  "inagaki2019"
+ ],
+ "tally": {
+  "map_late_left": {
+   "declared": 944,
+   "counted": 944,
+   "short": 0
+  },
+  "map_late_both": {
+   "declared": 894,
+   "counted": 894,
+   "short": 0
+  },
+  "map_late_right": {
+   "declared": 869,
+   "counted": 869,
+   "short": 0
+  },
+  "inagaki_early_0.3": {
+   "declared": 331,
+   "counted": 331,
+   "short": 0
+  },
+  "inagaki_early_0.2": {
+   "declared": 172,
+   "counted": 172,
+   "short": 0
+  }
+ },
+ "against_records": {
+  "sessions_equal": 174,
+  "sessions_differing": []
+ },
+ "roles": "map_early_both is played by the read Inagaki 0.3 mW cell, to run the rival and difference readings",
+ "readings": {
+  "cells": {
+   "inagaki_early_0.2": {
+    "reading": "lower bound",
+    "sessions": 19,
+    "mice": 7,
+    "control": {
+     "correct": 4492,
+     "incorrect": 1206,
+     "no_response": 219,
+     "early_lick": 342
+    },
+    "silenced": {
+     "correct": 120,
+     "incorrect": 44,
+     "no_response": 8,
+     "early_lick": 0
+    },
+    "control_share": 0.7883065251486304,
+    "silenced_share": 0.7327086122266845,
+    "drive": 0.19284306136770088,
+    "over_mice": [
+     -0.00788216177580942,
+     0.6754686011637943
+    ],
+    "over_mice_t": [
+     -0.2822808440833,
+     0.6679669668187018
+    ],
+    "over_sessions": [
+     -0.048758164553895006,
+     0.500734794584019
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.7914067914067914,
+      "silenced_share": 0.6506024096385542,
+      "drive": 0.48318840164462845,
+      "over_mice": [
+       0.09522649867415571,
+       1.3907656831808788
+      ],
+      "over_mice_t": [
+       -0.44569017133688377,
+       1.4120669746261407
+      ]
+     },
+     "right": {
+      "control_share": 0.7852062588904695,
+      "silenced_share": 0.8148148148148148,
+      "drive": -0.10381453772974936,
+      "over_mice": [
+       -0.3600337613051088,
+       0.16332671871264343
+      ],
+      "over_mice_t": [
+       -0.46968853511314784,
+       0.26205945965364913
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.03701199932398175,
+     "silenced": 0.046511627906976744
+    },
+    "early_lick_share": {
+     "control": 0.0546413165042339,
+     "silenced": 0.0
+    },
+    "above_zero": false,
+    "below_zero": false,
+    "predictions": {
+     "0.2": true
+    },
+    "powered": false,
+    "verdict": "miss, not informative"
+   },
+   "inagaki_early_0.3": {
+    "reading": "lower bound",
+    "sessions": 19,
+    "mice": 7,
+    "control": {
+     "correct": 4492,
+     "incorrect": 1206,
+     "no_response": 219,
+     "early_lick": 342
+    },
+    "silenced": {
+     "correct": 224,
+     "incorrect": 95,
+     "no_response": 12,
+     "early_lick": 0
+    },
+    "control_share": 0.7883065251486304,
+    "silenced_share": 0.704978354978355,
+    "drive": 0.2890263067314112,
+    "over_mice": [
+     0.15569424176602656,
+     0.3613690367061764
+    ],
+    "over_mice_t": [
+     0.1459721929586337,
+     0.4320804205041887
+    ],
+    "over_sessions": [
+     0.1714035281959922,
+     0.3985069977448426
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.7914067914067914,
+      "silenced_share": 0.6242424242424243,
+      "drive": 0.5736460923143443,
+      "over_mice": [
+       -0.02027604972654458,
+       1.0710750897461767
+      ],
+      "over_mice_t": [
+       -0.15769280911430894,
+       1.3049849937429974
+      ]
+     },
+     "right": {
+      "control_share": 0.7852062588904695,
+      "silenced_share": 0.7857142857142857,
+      "drive": -0.0017812611328818513,
+      "over_mice": [
+       -0.4740449296957115,
+       0.6695974052230935
+      ],
+      "over_mice_t": [
+       -0.7615764197619872,
+       0.7580138974962234
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.03701199932398175,
+     "silenced": 0.03625377643504532
+    },
+    "early_lick_share": {
+     "control": 0.0546413165042339,
+     "silenced": 0.0
+    },
+    "above_zero": true,
+    "below_zero": false,
+    "predictions": {
+     "0.3": true
+    },
+    "powered": false,
+    "verdict": "hit"
+   },
+   "map_early_both": {
+    "reading": "full removal",
+    "sessions": 19,
+    "mice": 7,
+    "control": {
+     "correct": 4492,
+     "incorrect": 1206,
+     "no_response": 219,
+     "early_lick": 342
+    },
+    "silenced": {
+     "correct": 224,
+     "incorrect": 95,
+     "no_response": 12,
+     "early_lick": 0
+    },
+    "control_share": 0.7883065251486304,
+    "silenced_share": 0.704978354978355,
+    "drive": 0.2890263067314112,
+    "over_mice": [
+     0.12682096494898942,
+     0.3576384815008832
+    ],
+    "over_mice_t": [
+     0.13209835993421545,
+     0.44595425352860696
+    ],
+    "over_sessions": [
+     0.1654078149665946,
+     0.40604272611256487
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.7914067914067914,
+      "silenced_share": 0.6242424242424243,
+      "drive": 0.5736460923143443,
+      "over_mice": [
+       -0.03220398307281922,
+       1.0473725228758435
+      ],
+      "over_mice_t": [
+       -0.155952159855147,
+       1.3032443444838355
+      ]
+     },
+     "right": {
+      "control_share": 0.7852062588904695,
+      "silenced_share": 0.7857142857142857,
+      "drive": -0.0017812611328818513,
+      "over_mice": [
+       -0.5503246639171402,
+       0.6392250512073188
+      ],
+      "over_mice_t": [
+       -0.7915833519672818,
+       0.788020829701518
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.03701199932398175,
+     "silenced": 0.03625377643504532
+    },
+    "early_lick_share": {
+     "control": 0.0546413165042339,
+     "silenced": 0.0
+    },
+    "above_zero": true,
+    "below_zero": false,
+    "predictions": {
+     "0.85": false,
+     "0.3": true
+    },
+    "powered": false,
+    "verdict": "hit"
+   },
+   "map_late_both": {
+    "reading": "full removal",
+    "sessions": 45,
+    "mice": 15,
+    "control": {
+     "correct": 6139,
+     "incorrect": 1347,
+     "no_response": 1234,
+     "early_lick": 1203
+    },
+    "silenced": {
+     "correct": 478,
+     "incorrect": 183,
+     "no_response": 148,
+     "early_lick": 85
+    },
+    "control_share": 0.8201961543424958,
+    "silenced_share": 0.7235880337809368,
+    "drive": 0.3017154305301953,
+    "over_mice": [
+     0.1890533652246993,
+     0.45259214135567
+    ],
+    "over_mice_t": [
+     0.14731469465323502,
+     0.4561161664071556
+    ],
+    "over_sessions": [
+     0.16820856285628702,
+     0.43839697593225585
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.823447507658034,
+      "silenced_share": 0.7430340557275542,
+      "drive": 0.24861360816388536,
+      "over_mice": [
+       -0.015729022265747187,
+       0.4746464868961955
+      ],
+      "over_mice_t": [
+       -0.019085236545234946,
+       0.5163124528730056
+      ]
+     },
+     "right": {
+      "control_share": 0.8169448010269577,
+      "silenced_share": 0.7041420118343196,
+      "drive": 0.35590673463371836,
+      "over_mice": [
+       0.03291191864163234,
+       0.7164802134231215
+      ],
+      "over_mice_t": [
+       -0.02998741774634539,
+       0.7418008870137821
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.1415137614678899,
+     "silenced": 0.18294190358467244
+    },
+    "early_lick_share": {
+     "control": 0.12123349793409251,
+     "silenced": 0.09507829977628636
+    },
+    "above_zero": true,
+    "below_zero": false,
+    "predictions": {
+     "0.3": true
+    },
+    "powered": false,
+    "verdict": "hit"
+   },
+   "map_late_left": {
+    "reading": "lower bound",
+    "sessions": 46,
+    "mice": 15,
+    "control": {
+     "correct": 6230,
+     "incorrect": 1391,
+     "no_response": 1333,
+     "early_lick": 1230
+    },
+    "silenced": {
+     "correct": 545,
+     "incorrect": 177,
+     "no_response": 116,
+     "early_lick": 106
+    },
+    "control_share": 0.8176723766240127,
+    "silenced_share": 0.7560171180948423,
+    "drive": 0.1940844186214645,
+    "over_mice": [
+     0.0691905957562645,
+     0.4065507083962843
+    ],
+    "over_mice_t": [
+     0.0021458115609214456,
+     0.3860230256820075
+    ],
+    "over_sessions": [
+     0.08130458294235811,
+     0.32258154532332833
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.8224350205198359,
+      "silenced_share": 0.7771260997067448,
+      "drive": 0.14052109085434675,
+      "over_mice": [
+       -0.10935381653652414,
+       0.4679397483175148
+      ],
+      "over_mice_t": [
+       -0.17712701571069098,
+       0.45816919741938444
+      ]
+     },
+     "right": {
+      "control_share": 0.8129097327281896,
+      "silenced_share": 0.7349081364829396,
+      "drive": 0.24927826809722908,
+      "over_mice": [
+       0.09479487313177001,
+       0.48689232237314967
+      ],
+      "over_mice_t": [
+       0.02050900825030577,
+       0.4780475279441524
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.14887201250837614,
+     "silenced": 0.13842482100238662
+    },
+    "early_lick_share": {
+     "control": 0.12077769049489395,
+     "silenced": 0.11228813559322035
+    },
+    "above_zero": true,
+    "below_zero": false,
+    "predictions": {},
+    "powered": null,
+    "verdict": "read for its ordering"
+   },
+   "map_late_right": {
+    "reading": "lower bound",
+    "sessions": 45,
+    "mice": 15,
+    "control": {
+     "correct": 6139,
+     "incorrect": 1347,
+     "no_response": 1234,
+     "early_lick": 1203
+    },
+    "silenced": {
+     "correct": 514,
+     "incorrect": 149,
+     "no_response": 109,
+     "early_lick": 97
+    },
+    "control_share": 0.8201961543424958,
+    "silenced_share": 0.7747730917839177,
+    "drive": 0.14186011275448235,
+    "over_mice": [
+     0.030843081303536805,
+     0.3374377627580498
+    ],
+    "over_mice_t": [
+     -0.035032423044291244,
+     0.3187526485532559
+    ],
+    "over_sessions": [
+     0.034250352115213045,
+     0.256904908518164
+    ],
+    "over_mice_dropped": 0,
+    "by_side": {
+     "left": {
+      "control_share": 0.823447507658034,
+      "silenced_share": 0.7617554858934169,
+      "drive": 0.1907327164500559,
+      "over_mice": [
+       -0.070893874008277,
+       0.5089272517632595
+      ],
+      "over_mice_t": [
+       -0.14306425079405455,
+       0.5245296836941664
+      ]
+     },
+     "right": {
+      "control_share": 0.8169448010269577,
+      "silenced_share": 0.7877906976744186,
+      "drive": 0.09198479753595769,
+      "over_mice": [
+       -0.08171881495988376,
+       0.3914597194198039
+      ],
+      "over_mice_t": [
+       -0.17029225405994097,
+       0.3542618491318563
+      ]
+     }
+    },
+    "no_response_rate": {
+     "control": 0.1415137614678899,
+     "silenced": 0.1411917098445596
+    },
+    "early_lick_share": {
+     "control": 0.12123349793409251,
+     "silenced": 0.11162255466052934
+    },
+    "above_zero": false,
+    "below_zero": false,
+    "predictions": {},
+    "powered": null,
+    "verdict": "read for its ordering"
+   }
+  },
+  "orderings": {
+   "map_late_both less map_late_left": {
+    "point": 0.10763101190873078,
+    "by": "mice of both, paired",
+    "mice": 15,
+    "dropped": 0,
+    "interval_t": [
+     -0.11897499335731743,
+     0.334237017174779
+    ],
+    "violation": false,
+    "below": false
+   },
+   "map_late_both less map_late_right": {
+    "point": 0.15985531777571294,
+    "by": "mice of both, paired",
+    "mice": 15,
+    "dropped": 0,
+    "interval_t": [
+     -0.06724571512359973,
+     0.3869563506750256
+    ],
+    "violation": false,
+    "below": false
+   }
+  },
+  "differences": {
+   "map_early_both_less_map_late_both": {
+    "point": -0.012689123798784063,
+    "by": "mice",
+    "dropped": 0,
+    "mice": [
+     7,
+     15
+    ],
+    "interval": [
+     -0.19921812673058728,
+     0.11784608130272844
+    ],
+    "interval_t": [
+     -0.19519915635508656,
+     0.16982090875751843
+    ],
+    "excludes_zero": false,
+    "twins_pass": {
+     "spread 0.000": true,
+     "spread 0.168": true,
+     "spread 0.388": false
+    },
+    "covers_gap": {
+     "0.55 (rival A)": false,
+     "0 (rival B)": true
+    }
+   },
+   "inagaki_early_0.3_less_map_late_both": {
+    "point": -0.012689123798784063,
+    "by": "mice",
+    "dropped": 0,
+    "mice": [
+     7,
+     15
+    ],
+    "interval": [
+     -0.207394226436234,
+     0.1246908377101403
+    ],
+    "interval_t": [
+     -0.2010717471803566,
+     0.1756934995827885
+    ],
+    "excludes_zero": false,
+    "twins_pass": {
+     "spread 0.000": true,
+     "spread 0.168": true,
+     "spread 0.388": false
+    }
+   }
+  },
+  "rivals": "B only",
+  "rival_chances": {
+   "weighted": {
+    "A": 0.94,
+    "B": 0.956
+   },
+   "unweighted": {
+    "A": 0.836,
+    "B": 0.814
+   },
+   "registered": true
+  },
+  "rivals_registered": true
+ },
+ "deterministic": true,
+ "positive_control": {
+  "map_late_both": {
+   "drive": 0.3017154305301953,
+   "over_mice_t": [
+    0.14731469465323502,
+    0.4561161664071556
+   ],
+   "above_zero": true
+  },
+  "inagaki_early_0.3": {
+   "drive": 0.2890263067314112,
+   "over_mice_t": [
+    0.1459721929586337,
+    0.4320804205041887
+   ],
+   "above_zero": true
+  }
+ },
+ "described_40_units_on_a_negative_draw": {
+  "sessions": 45,
+  "mice": 15,
+  "control_share": 0.8213157784724456,
+  "silenced_share": 0.8088068181818182,
+  "drive": 0.03893042647981922,
+  "over_mice_t": [
+   -0.051629830069745704,
+   0.12949068302938416
+  ],
+  "over_sessions": [
+   -0.04726209181458664,
+   0.13391059941903158
+  ],
+  "no_response_rate": {
+   "control": 0.14166771792607544,
+   "silenced": 0.13997477931904162
+  }
+ },
+ "negative_control": {
+  "map_late_both": {
+   "once": {
+    "drive": -0.023383155984603398,
+    "over_mice_t": [
+     -0.08975965213215595,
+     0.042993340162949145
+    ],
+    "over_sessions": [
+     -0.107257639872004,
+     0.06486276133519378
+    ],
+    "sessions": 45,
+    "mice": 15
+   },
+   "once_above_zero": false,
+   "draws": 200,
+   "false_alarm": 0.0,
+   "false_alarm_wilson": [
+    0.0,
+    0.018846005918320894
+   ],
+   "passes": true
+  },
+  "inagaki_early_0.3": {
+   "once": {
+    "drive": 0.03661508587403466,
+    "over_mice_t": [
+     -0.14282337198090939,
+     0.21605354372897873
+    ],
+    "over_sessions": [
+     -0.14062527258038326,
+     0.2035320272539773
+    ],
+    "sessions": 19,
+    "mice": 7
+   },
+   "once_above_zero": false,
+   "draws": 200,
+   "false_alarm": 0.02,
+   "false_alarm_wilson": [
+    0.007804300176394188,
+    0.050287865505193874
+   ],
+   "passes": true
+  }
+ },
+ "refusals": {
+  "without the token": "refused: the reserve is opened only on her word: pass --on-her-word score",
+  "with one dataset": "refused: this run reads every dataset D-388 item 3, D-389 item 10 named, so name all of them: map2024, inagaki2019, chen2021. Missing: inagaki2019, chen2021",
+  "frozen check now": "the tag prereg-bio-mouse-drive-v2 does not exist"
+ },
+ "seconds": 159.8
+}

@@ -1,0 +1,139 @@
+[
+ {
+  "label": "just before the stage",
+  "time": "2026-12-12 15:12:14 GMT",
+  "power": "AC Power",
+  "others": [
+   {
+    "pid": 8665,
+    "parent": 8659,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8682,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8683,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 13.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8684,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 12.9,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8685,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 13.1,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 17275,
+    "parent": 17274,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "a_teacher_same_people.py"
+   },
+   {
+    "pid": 17338,
+    "parent": 17275,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "a_teacher_same_people.py"
+   },
+   {
+    "pid": 17339,
+    "parent": 17275,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "a_teacher_same_people.py"
+   },
+   {
+    "pid": 17341,
+    "parent": 17275,
+    "state": "running",
+    "cpu": 100.0,
+    "what": "a_teacher_same_people.py"
+   },
+   {
+    "pid": 17345,
+    "parent": 17275,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "a_teacher_same_people.py"
+   },
+   {
+    "pid": 19365,
+    "parent": 17094,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "an unnamed Python process"
+   }
+  ],
+  "untracked": []
+ },
+ {
+  "label": "just after the stage",
+  "time": "2026-12-12 15:20:20 GMT",
+  "power": "AC Power",
+  "others": [
+   {
+    "pid": 8665,
+    "parent": 8659,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8682,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8683,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8684,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 8685,
+    "parent": 8665,
+    "state": "stopped",
+    "cpu": 0.0,
+    "what": "fly_hold_drive_twins.py"
+   },
+   {
+    "pid": 20079,
+    "parent": 17094,
+    "state": "sleeping",
+    "cpu": 0.0,
+    "what": "an unnamed Python process"
+   }
+  ],
+  "untracked": [
+   "reports/bio/mouse_drive/score_stage/score.json.gz"
+  ]
+ }
+]

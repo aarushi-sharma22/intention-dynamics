@@ -1,0 +1,22 @@
+{
+ "decision": "D-459 item 3",
+ "date": "2026-12-17",
+ "reason": "A file search on 17 December 2026 printed these two held-out lines. No model has run on them.",
+ "left": 398,
+ "before": "sha256:c5007afb5eab204ca3a47aa28a6906d0f73b06935f686966b58316745fd38da0",
+ "after": "sha256:4ffa75fb0be54e87816ea908aad3dd2180f7fa0ed3cfaa6ecfffbebb2ae1f4a0",
+ "lines": [
+  {
+   "family": "ight",
+   "word": "bite",
+   "place": 1,
+   "line": "The winter wind was sharp and had a bite"
+  },
+  {
+   "family": "it",
+   "word": "wit",
+   "place": 4,
+   "line": "The playwright had a sharp and savage wit"
+  }
+ ]
+}

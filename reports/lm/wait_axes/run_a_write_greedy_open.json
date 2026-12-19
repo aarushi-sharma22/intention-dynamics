@@ -1,0 +1,10 @@
+{
+ "decision": "D-468 item 1",
+ "decoding": "greedy",
+ "arm": "open",
+ "texts": 1600,
+ "short": 0,
+ "stops": false,
+ "tokens_passed_over": 53,
+ "minutes": 18.0
+}

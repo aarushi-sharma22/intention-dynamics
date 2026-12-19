@@ -469,6 +469,30 @@ def trial_columns(trials: Trials, trace: dict[int, Any]) -> tuple[dict[str, list
     return cols, why
 
 
+def _declared_rows(
+    f: h5py.File, wanted: Iterable[int]
+) -> tuple[npt.NDArray[np.int64], list[str], npt.NDArray[np.bool_]]:
+    """The ids of the declared trials, the names of trialTypeMat's rows and the declared trials'
+    columns alone, read from the file by those columns (D-397): no other trial's column is
+    returned. Only this module uses it, which a test checks."""
+    obj = f["obj"]
+    ids = np.asarray(obj["trialIds"][()]).ravel().astype(np.int64)
+    n = ids.size
+    names = [str(x) for x in text(f, obj["trialTypeStr"])]
+    keep = sorted({int(t) for t in wanted})
+    cols = np.flatnonzero(np.isin(ids, keep))
+    if cols.size != len(keep) or sorted(ids[cols].tolist()) != keep:
+        raise ChenError(f"{len(keep)} trial ids declared, {cols.size} columns found for them")
+    stored = obj["trialTypeMat"]
+    if stored.shape == (n, len(names)):  # h5py reads MATLAB's transpose, as in _trial_rows
+        rows = np.asarray(stored[cols, :]).astype(bool).T
+    elif stored.shape == (len(names), n):
+        rows = np.asarray(stored[:, cols]).astype(bool)
+    else:
+        raise ChenError(f"trialTypeMat is {stored.shape}, not {len(names)} x {n}")
+    return ids[cols], names, rows
+
+
 def _outcomes_of(
     ids: npt.NDArray[np.int64],
     names: list[str],
@@ -476,13 +500,18 @@ def _outcomes_of(
     wanted: Iterable[int],
 ) -> dict[int, tuple[str, str]]:
     """Each wanted trial id -> its ``outcome`` and ``lick_side_actual`` by li2016's C2, CH2's
-    blinding not applied. Only this module uses it, which a test checks."""
-    keep = {int(t) for t in wanted}
+    blinding not applied. It decodes the columns it is given, and refuses before decoding any
+    unless they are the wanted trials exactly, one column each (D-397). Only this module uses
+    it, which a test checks."""
+    keep = sorted({int(t) for t in wanted})
+    if rows.shape[1] != ids.size or sorted(ids.tolist()) != keep:
+        raise ChenError(f"{rows.shape[1]} trials given to decode, {len(keep)} declared (D-397)")
     unblinded = _outcomes(names, rows, np.zeros(ids.size, dtype=bool))
+    if len(unblinded) != len(keep):
+        raise ChenError(f"{len(unblinded)} trials decoded, {len(keep)} declared (D-397)")
     return {
         int(t): (outcome, actual)
         for t, (outcome, _, actual) in zip(ids.tolist(), unblinded, strict=True)
-        if int(t) in keep
     }
 
 
@@ -495,13 +524,16 @@ def _unblinded_outcomes(
 ) -> dict[int, tuple[str, str]]:
     """The one exception to CH2, for the v2 held-out lock (D-157): the outcome and
     lick_side_actual of each of ``trial_ids``, read from the verified raw session file named by
-    its manifest path. Only ``intention.bio.data.lock.listed_outcomes`` calls it, with the score
-    half's trial ids, which a test checks. It is not called on real data before scoring."""
+    its manifest path, at those trials' columns alone (D-397). The checksum check reads the raw
+    bytes and decodes nothing. Only ``intention.bio.data.lock.listed_outcomes`` calls it, with
+    a protocol's declared trials, which a test checks. It is not called on real data before
+    scoring."""
     paths = source_paths(relative)
     require_verified(paths, manifest_path=manifest_path, raw_root=raw_root)
+    wanted = sorted({int(t) for t in trial_ids})
     with h5py.File(raw_root / relative, "r") as f:
-        ids, names, rows = _trial_rows(f)
-    return _outcomes_of(ids, names, rows, trial_ids)
+        ids, names, rows = _declared_rows(f, wanted)
+    return _outcomes_of(ids, names, rows, wanted)
 
 
 def load_session(

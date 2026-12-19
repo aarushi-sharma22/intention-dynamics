@@ -1,0 +1,2356 @@
+{
+ "version": "0.230822.0128",
+ "read_bytes": 3957194752,
+ "metadata_bytes": 117899264,
+ "seconds": 164,
+ "sessions": [
+  {
+   "session": "sub-440956_ses-20190207T120657",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 68,
+    "thalamus": 0
+   },
+   "alm": 91,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 25,
+    "Orbital area, lateral part, layer 5": 83,
+    "Orbital area, ventrolateral part, layer 5": 28,
+    "Orbital area, ventrolateral part, layer 6a": 6,
+    "Orbital area, lateral part, layer 6a": 50,
+    "Frontal pole, layer 6a": 8,
+    "Secondary motor area, layer 6a": 27,
+    "Secondary motor area, layer 5": 50,
+    "Secondary motor area, layer 2/3": 12,
+    "Agranular insular area, dorsal part, layer 6a": 5,
+    "Secondary motor area, layer 1": 2,
+    "Pallidum": 9,
+    "Primary motor area, Layer 6a": 9,
+    "Primary motor area, Layer 5": 23,
+    "Primary motor area, Layer 2/3": 21,
+    "Primary somatosensory area, upper limb, layer 6a": 4,
+    "Primary somatosensory area, upper limb, layer 5": 11,
+    "Primary somatosensory area, upper limb, layer 4": 12,
+    "Primary somatosensory area, upper limb, layer 2/3": 5,
+    "Primary somatosensory area, upper limb, layer 6b": 1
+   },
+   "spikes": 984766,
+   "read_bytes": 10551296,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-440956_ses-20190208T133600",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 67,
+    "thalamus": 0
+   },
+   "alm": 83,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 5": 50,
+    "Orbital area, medial part, layer 5": 9,
+    "Orbital area, medial part, layer 6a": 12,
+    "Prelimbic area, layer 6a": 4,
+    "Secondary motor area, layer 5": 55,
+    "Secondary motor area, layer 2/3": 18,
+    "Orbital area, lateral part, layer 5": 33,
+    "Orbital area, lateral part, layer 6a": 10,
+    "Orbital area, ventrolateral part, layer 6a": 17,
+    "Frontal pole, layer 6a": 6,
+    "Secondary motor area, layer 6a": 6,
+    "Secondary motor area, layer 1": 4,
+    "Primary somatosensory area, upper limb, layer 6a": 16,
+    "Primary somatosensory area, upper limb, layer 5": 7,
+    "Primary somatosensory area, lower limb, layer 5": 15,
+    "Primary motor area, Layer 6b": 1,
+    "Bed nuclei of the stria terminalis": 3,
+    "Pallidum": 4,
+    "Primary motor area, Layer 6a": 13,
+    "Primary motor area, Layer 5": 22,
+    "Primary motor area, Layer 2/3": 3
+   },
+   "spikes": 371396,
+   "read_bytes": 5505024,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-440956_ses-20190210T155629",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 55,
+    "thalamus": 45
+   },
+   "alm": 75,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 5": 77,
+    "Orbital area, medial part, layer 5": 24,
+    "Orbital area, medial part, layer 6a": 37,
+    "Prelimbic area, layer 6a": 31,
+    "Prelimbic area, layer 5": 1,
+    "Anterior cingulate area, dorsal part, layer 5": 1,
+    "Secondary motor area, layer 5": 54,
+    "Secondary motor area, layer 2/3": 7,
+    "Orbital area, lateral part, layer 2/3": 5,
+    "Orbital area, lateral part, layer 5": 29,
+    "Orbital area, ventrolateral part, layer 6a": 5,
+    "Orbital area, lateral part, layer 6a": 43,
+    "Frontal pole, layer 6a": 2,
+    "Secondary motor area, layer 6a": 14,
+    "Primary somatosensory area, lower limb, layer 6a": 8,
+    "Primary somatosensory area, lower limb, layer 5": 8,
+    "Primary somatosensory area, lower limb, layer 4": 1,
+    "Globus pallidus, external segment": 66,
+    "Primary somatosensory area, upper limb, layer 6a": 14,
+    "Primary somatosensory area, upper limb, layer 5": 14,
+    "Primary somatosensory area, upper limb, layer 4": 11
+   },
+   "spikes": 1720338,
+   "read_bytes": 16580608,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-440957_ses-20190211T143614",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 69,
+    "thalamus": 0
+   },
+   "alm": 107,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 57,
+    "Orbital area, lateral part, layer 5": 102,
+    "Orbital area, lateral part, layer 6a": 44,
+    "Frontal pole, layer 6a": 5,
+    "Secondary motor area, layer 6a": 36,
+    "Secondary motor area, layer 5": 49,
+    "Secondary motor area, layer 2/3": 21,
+    "Olfactory areas": 2,
+    "Secondary motor area, layer 1": 1,
+    "Pallidum": 2,
+    "Globus pallidus, external segment": 42,
+    "Primary somatosensory area, upper limb, layer 6b": 5,
+    "Primary somatosensory area, upper limb, layer 6a": 39,
+    "Primary somatosensory area, upper limb, layer 5": 45,
+    "Primary somatosensory area, upper limb, layer 4": 7
+   },
+   "spikes": 2988582,
+   "read_bytes": 26869760,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-440957_ses-20190212T153751",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 103,
+    "thalamus": 0
+   },
+   "alm": 152,
+   "elsewhere": {
+    "Olfactory areas": 12,
+    "Orbital area, ventrolateral part, layer 2/3": 39,
+    "Orbital area, ventrolateral part, layer 5": 81,
+    "Orbital area, ventrolateral part, layer 6a": 50,
+    "Frontal pole, layer 6a": 11,
+    "Secondary motor area, layer 6a": 30,
+    "Secondary motor area, layer 5": 71,
+    "Secondary motor area, layer 2/3": 33,
+    "Secondary motor area, layer 1": 18,
+    "Prelimbic area, layer 6b": 1,
+    "Prelimbic area, layer 6a": 5,
+    "Primary motor area, Layer 6a": 8,
+    "Primary motor area, Layer 5": 11,
+    "Primary motor area, Layer 2/3": 14,
+    "Primary somatosensory area, upper limb, layer 6b": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 7,
+    "Primary somatosensory area, upper limb, layer 5": 10
+   },
+   "spikes": 2488192,
+   "read_bytes": 24313856,
+   "metadata_bytes": 1441792,
+   "requests": 21
+  },
+  {
+   "session": "sub-440957_ses-20190213T145027",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 49,
+    "thalamus": 0
+   },
+   "alm": 44,
+   "elsewhere": {
+    "Dorsal peduncular area": 1,
+    "Olfactory areas": 1,
+    "Prelimbic area, layer 6b": 2,
+    "Prelimbic area, layer 6a": 9,
+    "Anterior cingulate area, dorsal part, layer 6a": 2,
+    "Secondary motor area, layer 6a": 2,
+    "Secondary motor area, layer 5": 40,
+    "Secondary motor area, layer 2/3": 2,
+    "Bed nuclei of the stria terminalis": 15,
+    "Primary motor area, Layer 6a": 12,
+    "Primary motor area, Layer 5": 28,
+    "Primary motor area, Layer 2/3": 7,
+    "Globus pallidus, external segment": 19,
+    "Primary somatosensory area, upper limb, layer 4": 3
+   },
+   "spikes": 2078665,
+   "read_bytes": 19267584,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-440958_ses-20190214T123412",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 48,
+    "thalamus": 0
+   },
+   "alm": 52,
+   "elsewhere": {
+    "Olfactory areas": 29,
+    "Orbital area, ventrolateral part, layer 2/3": 33,
+    "Orbital area, ventrolateral part, layer 6a": 25,
+    "Prelimbic area, layer 6a": 1,
+    "Secondary motor area, layer 5": 43,
+    "Secondary motor area, layer 2/3": 8,
+    "Orbital area, ventrolateral part, layer 1": 4,
+    "Orbital area, ventrolateral part, layer 5": 36,
+    "Frontal pole, layer 6a": 13,
+    "Secondary motor area, layer 1": 1,
+    "Bed nuclei of the stria terminalis": 24,
+    "Primary motor area, Layer 6a": 28,
+    "Primary motor area, Layer 5": 40,
+    "Primary motor area, Layer 2/3": 9
+   },
+   "spikes": 858135,
+   "read_bytes": 9175040,
+   "metadata_bytes": 1507328,
+   "requests": 22
+  },
+  {
+   "session": "sub-440958_ses-20190215T141028",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 36,
+    "thalamus": 0
+   },
+   "alm": 89,
+   "elsewhere": {
+    "Orbital area, medial part, layer 5": 52,
+    "Orbital area, ventrolateral part, layer 5": 68,
+    "Orbital area, medial part, layer 6a": 74,
+    "Prelimbic area, layer 6a": 33,
+    "Anterior cingulate area, dorsal part, layer 6a": 1,
+    "Anterior cingulate area, dorsal part, layer 5": 10,
+    "Secondary motor area, layer 5": 75,
+    "Secondary motor area, layer 2/3": 11,
+    "Secondary motor area, layer 1": 3,
+    "Triangular nucleus of septum": 2,
+    "Primary motor area, Layer 5": 2,
+    "Primary motor area, Layer 2/3": 23,
+    "Bed nuclei of the stria terminalis": 8,
+    "Pallidum": 6,
+    "Primary somatosensory area, upper limb, layer 6a": 8,
+    "Primary somatosensory area, upper limb, layer 5": 18,
+    "Primary somatosensory area, upper limb, layer 4": 2
+   },
+   "spikes": 789413,
+   "read_bytes": 7864320,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-440958_ses-20190217T154414",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 47,
+    "thalamus": 0
+   },
+   "alm": 79,
+   "elsewhere": {
+    "Olfactory areas": 13,
+    "Orbital area, ventrolateral part, layer 1": 2,
+    "Orbital area, lateral part, layer 1": 1,
+    "Orbital area, ventrolateral part, layer 2/3": 13,
+    "Orbital area, ventrolateral part, layer 5": 12,
+    "Orbital area, ventrolateral part, layer 6a": 18,
+    "Orbital area, lateral part, layer 6a": 17,
+    "Frontal pole, layer 6a": 6,
+    "Secondary motor area, layer 6a": 12,
+    "Secondary motor area, layer 5": 49,
+    "Secondary motor area, layer 2/3": 18,
+    "Orbital area, lateral part, layer 5": 27,
+    "Orbital area, lateral part, layer 6b": 10,
+    "Bed nuclei of the stria terminalis": 41,
+    "Primary motor area, Layer 6a": 1,
+    "Primary somatosensory area, lower limb, layer 6a": 1,
+    "Primary somatosensory area, lower limb, layer 5": 24,
+    "Primary somatosensory area, lower limb, layer 4": 10,
+    "Primary somatosensory area, lower limb, layer 2/3": 11,
+    "Pallidum": 7,
+    "Primary somatosensory area, upper limb, layer 6b": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 7,
+    "Primary somatosensory area, upper limb, layer 5": 15,
+    "Primary somatosensory area, upper limb, layer 4": 3,
+    "Primary somatosensory area, upper limb, layer 2/3": 1
+   },
+   "spikes": 892398,
+   "read_bytes": 9699328,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-440959_ses-20190221T140717",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 8,
+    "striatum": 0,
+    "thalamus": 106
+   },
+   "alm": 45,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 29,
+    "Olfactory areas": 5,
+    "Orbital area, lateral part, layer 1": 9,
+    "Orbital area, lateral part, layer 2/3": 8,
+    "Orbital area, lateral part, layer 5": 60,
+    "Frontal pole, layer 5": 19,
+    "Secondary motor area, layer 5": 31,
+    "Secondary motor area, layer 2/3": 12,
+    "Secondary motor area, layer 1": 2,
+    "Field CA3": 9,
+    "Dentate gyrus, granule cell layer": 4,
+    "Dentate gyrus, molecular layer": 9,
+    "Field CA1": 17,
+    "Postsubiculum": 55
+   },
+   "spikes": 2170707,
+   "read_bytes": 21102592,
+   "metadata_bytes": 1376256,
+   "requests": 19
+  },
+  {
+   "session": "sub-440959_ses-20190223T173853",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 96,
+    "striatum": 0,
+    "thalamus": 113
+   },
+   "alm": 47,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 64,
+    "Orbital area, ventrolateral part, layer 1": 17,
+    "Orbital area, ventrolateral part, layer 2/3": 61,
+    "Orbital area, ventrolateral part, layer 5": 64,
+    "Secondary motor area, layer 5": 37,
+    "Olfactory areas": 8,
+    "Orbital area, ventrolateral part, layer 6a": 10,
+    "Frontal pole, layer 6a": 9,
+    "Frontal pole, layer 5": 2,
+    "Secondary motor area, layer 2/3": 10,
+    "Pons": 20,
+    "Retrosplenial area, ventral part, layer 2/3": 4,
+    "Retrosplenial area, ventral part, layer 5": 3,
+    "Paraventricular hypothalamic nucleus, descending division": 4,
+    "Zona incerta": 3,
+    "Field CA3": 8,
+    "Field CA2": 4
+   },
+   "spikes": 4401963,
+   "read_bytes": 43843584,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-440959_ses-20190224T133648",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 66,
+    "striatum": 0,
+    "thalamus": 156
+   },
+   "alm": 48,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 19,
+    "Olfactory areas": 2,
+    "Orbital area, ventrolateral part, layer 1": 6,
+    "Orbital area, ventrolateral part, layer 5": 41,
+    "Frontal pole, layer 5": 20,
+    "Secondary motor area, layer 5": 39,
+    "Secondary motor area, layer 2/3": 9,
+    "Nucleus of the lateral lemniscus": 6,
+    "Pons": 5,
+    "Retrosplenial area, ventral part, layer 1": 7,
+    "Field CA3": 9,
+    "Dentate gyrus, molecular layer": 1,
+    "Field CA1": 10
+   },
+   "spikes": 5620550,
+   "read_bytes": 52953088,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-440959_ses-20190225T142613",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 102,
+    "striatum": 0,
+    "thalamus": 121
+   },
+   "alm": 44,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 14,
+    "Orbital area, lateral part, layer 5": 23,
+    "Orbital area, ventrolateral part, layer 5": 20,
+    "Orbital area, ventrolateral part, layer 6a": 46,
+    "Frontal pole, layer 6a": 4,
+    "Secondary motor area, layer 6a": 15,
+    "Secondary motor area, layer 5": 23,
+    "Secondary motor area, layer 2/3": 6,
+    "Field CA3": 4,
+    "Field CA2": 2,
+    "Field CA1": 1,
+    "Primary somatosensory area, lower limb, layer 6a": 9,
+    "Primary somatosensory area, lower limb, layer 6b": 1
+   },
+   "spikes": 4499689,
+   "read_bytes": 45875200,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-441666_ses-20190513T144253",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 120,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 47,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 27,
+    "Olfactory areas": 2,
+    "Orbital area, ventrolateral part, layer 2/3": 5,
+    "Orbital area, ventrolateral part, layer 5": 48,
+    "Orbital area, lateral part, layer 5": 24,
+    "Frontal pole, layer 5": 15,
+    "Secondary motor area, layer 5": 32,
+    "Secondary motor area, layer 2/3": 15,
+    "Retrosplenial area, ventral part, layer 2/3": 6,
+    "Retrosplenial area, ventral part, layer 6a": 3,
+    "Retrosplenial area, ventral part, layer 1": 1,
+    "Retrosplenial area, ventral part, layer 5": 2
+   },
+   "spikes": 5762166,
+   "read_bytes": 52297728,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-441666_ses-20190514T154424",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 101,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 57,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 3,
+    "Orbital area, lateral part, layer 1": 1,
+    "Orbital area, lateral part, layer 5": 36,
+    "Frontal pole, layer 5": 8,
+    "Secondary motor area, layer 5": 27,
+    "Secondary motor area, layer 2/3": 28,
+    "Secondary motor area, layer 1": 2,
+    "Taenia tecta, dorsal part": 7,
+    "Olfactory areas": 2,
+    "Orbital area, ventrolateral part, layer 5": 20,
+    "Orbital area, medial part, layer 6a": 3,
+    "Prelimbic area, layer 6a": 1,
+    "Orbital area, ventrolateral part, layer 1": 1,
+    "Postsubiculum": 25,
+    "Retrosplenial area, ventral part, layer 5": 14,
+    "Retrosplenial area, ventral part, layer 6a": 7,
+    "Retrosplenial area, ventral part, layer 1": 2,
+    "posteromedial visual area, layer 6a": 2
+   },
+   "spikes": 5914045,
+   "read_bytes": 52756480,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-441666_ses-20190515T153723",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 163,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 50,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 18,
+    "Olfactory areas": 17,
+    "Orbital area, ventrolateral part, layer 1": 6,
+    "Orbital area, ventrolateral part, layer 5": 11,
+    "Orbital area, ventrolateral part, layer 6a": 31,
+    "Orbital area, lateral part, layer 6a": 4,
+    "Frontal pole, layer 6a": 3,
+    "Secondary motor area, layer 6a": 3,
+    "Secondary motor area, layer 5": 28,
+    "Secondary motor area, layer 2/3": 16,
+    "Secondary motor area, layer 1": 3,
+    "Orbital area, ventrolateral part, layer 2/3": 1,
+    "Retrosplenial area, ventral part, layer 5": 3,
+    "Retrosplenial area, ventral part, layer 6a": 7
+   },
+   "spikes": 9846165,
+   "read_bytes": 86638592,
+   "metadata_bytes": 1638400,
+   "requests": 23
+  },
+  {
+   "session": "sub-441666_ses-20190516T152922",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 175,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 78,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 33,
+    "Orbital area, lateral part, layer 5": 4,
+    "Orbital area, ventrolateral part, layer 5": 54,
+    "Orbital area, ventrolateral part, layer 6a": 51,
+    "Frontal pole, layer 6a": 3,
+    "Secondary motor area, layer 6a": 5,
+    "Secondary motor area, layer 5": 48,
+    "Secondary motor area, layer 2/3": 23,
+    "Secondary motor area, layer 1": 2,
+    "Orbital area, lateral part, layer 6a": 1,
+    "Orbital area, ventrolateral part, layer 2/3": 56,
+    "Orbital area, medial part, layer 6a": 30,
+    "Prelimbic area, layer 6a": 7,
+    "Postsubiculum": 8,
+    "Retrosplenial area, ventral part, layer 6a": 1
+   },
+   "spikes": 6619830,
+   "read_bytes": 61014016,
+   "metadata_bytes": 1703936,
+   "requests": 24
+  },
+  {
+   "session": "sub-441666_ses-20190517T150543",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 122,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 42,
+   "elsewhere": {
+    "Olfactory areas": 15,
+    "Orbital area, lateral part, layer 5": 12,
+    "Orbital area, lateral part, layer 6a": 7,
+    "Secondary motor area, layer 6a": 5,
+    "Secondary motor area, layer 5": 23,
+    "Secondary motor area, layer 2/3": 14,
+    "Orbital area, ventrolateral part, layer 2/3": 29,
+    "Orbital area, ventrolateral part, layer 5": 10,
+    "Orbital area, ventrolateral part, layer 6a": 30,
+    "Frontal pole, layer 6a": 3,
+    "Prelimbic area, layer 6a": 2,
+    "Retrosplenial area, ventral part, layer 1": 3,
+    "Retrosplenial area, ventral part, layer 5": 3
+   },
+   "spikes": 7552886,
+   "read_bytes": 66387968,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-442571_ses-20190227T134351",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 95,
+    "thalamus": 0
+   },
+   "alm": 47,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 5": 21,
+    "Frontal pole, layer 5": 40,
+    "Secondary motor area, layer 5": 15,
+    "Secondary motor area, layer 2/3": 24,
+    "Secondary motor area, layer 1": 8,
+    "Anterior olfactory nucleus": 16,
+    "Orbital area, ventrolateral part, layer 5": 2,
+    "Substantia innominata": 18,
+    "Pallidum": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 24,
+    "Primary somatosensory area, upper limb, layer 5": 14,
+    "Primary somatosensory area, mouth, layer 6b": 1
+   },
+   "spikes": 1835864,
+   "read_bytes": 19070976,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-442571_ses-20190228T140832",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 169,
+    "thalamus": 0
+   },
+   "alm": 83,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 47,
+    "Orbital area, lateral part, layer 1": 1,
+    "Orbital area, lateral part, layer 2/3": 28,
+    "Orbital area, lateral part, layer 5": 65,
+    "Frontal pole, layer 5": 41,
+    "Secondary motor area, layer 5": 41,
+    "Secondary motor area, layer 2/3": 37,
+    "Secondary motor area, layer 1": 5,
+    "Olfactory areas": 7,
+    "Orbital area, ventrolateral part, layer 2/3": 3,
+    "Orbital area, ventrolateral part, layer 5": 74,
+    "Orbital area, ventrolateral part, layer 1": 2,
+    "Substantia innominata": 58,
+    "Globus pallidus, external segment": 1,
+    "Primary motor area, Layer 6a": 6,
+    "Primary motor area, Layer 5": 3,
+    "Primary somatosensory area, upper limb, layer 6b": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 14
+   },
+   "spikes": 2670423,
+   "read_bytes": 28311552,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-442571_ses-20190301T140324",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 106,
+    "thalamus": 0
+   },
+   "alm": 90,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 21,
+    "Olfactory areas": 5,
+    "Orbital area, lateral part, layer 2/3": 6,
+    "Orbital area, lateral part, layer 5": 55,
+    "Frontal pole, layer 5": 28,
+    "Secondary motor area, layer 5": 40,
+    "Secondary motor area, layer 2/3": 37,
+    "Secondary motor area, layer 1": 13,
+    "Orbital area, ventrolateral part, layer 2/3": 6,
+    "Orbital area, ventrolateral part, layer 5": 23,
+    "Substantia innominata": 20,
+    "Pallidum": 21,
+    "Globus pallidus, external segment": 1,
+    "Primary somatosensory area, upper limb, layer 6b": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 32,
+    "Primary somatosensory area, upper limb, layer 5": 4,
+    "Primary motor area, Layer 6a": 11,
+    "Primary motor area, Layer 5": 2,
+    "Primary motor area, Layer 6b": 1
+   },
+   "spikes": 927657,
+   "read_bytes": 10878976,
+   "metadata_bytes": 1310720,
+   "requests": 20
+  },
+  {
+   "session": "sub-442571_ses-20190302T150148",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 93,
+    "thalamus": 0
+   },
+   "alm": 82,
+   "elsewhere": {
+    "Olfactory areas": 28,
+    "Piriform area": 7,
+    "Orbital area, lateral part, layer 1": 3,
+    "Orbital area, lateral part, layer 2/3": 3,
+    "Orbital area, lateral part, layer 5": 33,
+    "Orbital area, lateral part, layer 6a": 8,
+    "Frontal pole, layer 5": 5,
+    "Secondary motor area, layer 5": 49,
+    "Secondary motor area, layer 2/3": 30,
+    "Secondary motor area, layer 1": 2,
+    "Orbital area, ventrolateral part, layer 2/3": 24,
+    "Orbital area, ventrolateral part, layer 5": 15,
+    "Orbital area, ventrolateral part, layer 6a": 8,
+    "Frontal pole, layer 6a": 7,
+    "Secondary motor area, layer 6a": 1,
+    "Lateral hypothalamic area": 11,
+    "Substantia innominata": 29,
+    "Pallidum": 5,
+    "Globus pallidus, external segment": 55,
+    "Primary somatosensory area, upper limb, layer 6a": 3,
+    "Primary motor area, Layer 6a": 6
+   },
+   "spikes": 2117311,
+   "read_bytes": 20905984,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-442571_ses-20190303T144606",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 98,
+    "thalamus": 0
+   },
+   "alm": 53,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 13,
+    "Orbital area, lateral part, layer 2/3": 11,
+    "Orbital area, lateral part, layer 5": 90,
+    "Frontal pole, layer 5": 44,
+    "Secondary motor area, layer 5": 18,
+    "Secondary motor area, layer 2/3": 32,
+    "Secondary motor area, layer 1": 3,
+    "Orbital area, lateral part, layer 1": 1,
+    "Olfactory areas": 2,
+    "Lateral hypothalamic area": 10,
+    "Hypothalamus": 14,
+    "Pallidum": 41,
+    "Primary motor area, Layer 6a": 18,
+    "Primary motor area, Layer 5": 13,
+    "Lateral preoptic area": 8,
+    "Substantia innominata": 20
+   },
+   "spikes": 1926998,
+   "read_bytes": 19791872,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-449141_ses-20190530T173316",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 172,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 98,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 107,
+    "Orbital area, lateral part, layer 5": 3,
+    "Frontal pole, layer 5": 43,
+    "Secondary motor area, layer 5": 40,
+    "Secondary motor area, layer 2/3": 44,
+    "Secondary motor area, layer 1": 14,
+    "Orbital area, ventrolateral part, layer 1": 15,
+    "Orbital area, ventrolateral part, layer 2/3": 31,
+    "Orbital area, ventrolateral part, layer 5": 66,
+    "Olfactory areas": 1,
+    "Tegmental reticular nucleus": 3,
+    "Pons": 2,
+    "Pontine reticular nucleus": 3,
+    "Postsubiculum": 1,
+    "Retrosplenial area, ventral part, layer 5": 4,
+    "Retrosplenial area, ventral part, layer 6a": 1,
+    "Retrosplenial area, ventral part, layer 1": 3
+   },
+   "spikes": 8334816,
+   "read_bytes": 74448896,
+   "metadata_bytes": 1769472,
+   "requests": 27
+  },
+  {
+   "session": "sub-449141_ses-20190531T161406",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 106,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 71,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 112,
+    "Orbital area, ventrolateral part, layer 1": 9,
+    "Orbital area, ventrolateral part, layer 2/3": 74,
+    "Orbital area, ventrolateral part, layer 5": 49,
+    "Orbital area, lateral part, layer 5": 26,
+    "Frontal pole, layer 5": 35,
+    "Secondary motor area, layer 5": 59,
+    "Secondary motor area, layer 2/3": 10,
+    "Prelimbic area, layer 5": 1,
+    "Secondary motor area, layer 1": 2,
+    "Olfactory areas": 2,
+    "Postsubiculum": 5,
+    "Pontine reticular nucleus": 9
+   },
+   "spikes": 6146620,
+   "read_bytes": 54067200,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-449141_ses-20190601T175411",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 132,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 97,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 125,
+    "Orbital area, ventrolateral part, layer 1": 23,
+    "Orbital area, ventrolateral part, layer 2/3": 44,
+    "Orbital area, ventrolateral part, layer 5": 71,
+    "Orbital area, lateral part, layer 6a": 13,
+    "Frontal pole, layer 6a": 4,
+    "Frontal pole, layer 5": 18,
+    "Secondary motor area, layer 5": 64,
+    "Secondary motor area, layer 2/3": 25,
+    "Secondary motor area, layer 1": 8,
+    "Olfactory areas": 2,
+    "Pontine reticular nucleus": 41,
+    "Pons": 1
+   },
+   "spikes": 5176843,
+   "read_bytes": 46727168,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-449141_ses-20190602T155210",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 88,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 71,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 104,
+    "Orbital area, ventrolateral part, layer 2/3": 43,
+    "Orbital area, ventrolateral part, layer 5": 107,
+    "Orbital area, lateral part, layer 5": 7,
+    "Orbital area, lateral part, layer 6a": 2,
+    "Frontal pole, layer 5": 24,
+    "Secondary motor area, layer 5": 52,
+    "Secondary motor area, layer 2/3": 19,
+    "Olfactory areas": 8,
+    "Orbital area, ventrolateral part, layer 1": 19,
+    "Prelimbic area, layer 5": 4,
+    "Pontine reticular nucleus": 55,
+    "Tegmental reticular nucleus": 1
+   },
+   "spikes": 3749612,
+   "read_bytes": 33947648,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-455219_ses-20190807T134913",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 45,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 79,
+   "elsewhere": {
+    "Olfactory areas": 8,
+    "Orbital area, lateral part, layer 2/3": 33,
+    "Orbital area, ventrolateral part, layer 2/3": 48,
+    "Orbital area, ventrolateral part, layer 5": 174,
+    "Orbital area, ventrolateral part, layer 6a": 13,
+    "Frontal pole, layer 5": 42,
+    "Secondary motor area, layer 5": 54,
+    "Secondary motor area, layer 2/3": 20,
+    "Secondary motor area, layer 1": 5,
+    "Pontine reticular nucleus": 21
+   },
+   "spikes": 1640600,
+   "read_bytes": 14942208,
+   "metadata_bytes": 1179648,
+   "requests": 18
+  },
+  {
+   "session": "sub-455219_ses-20190808T140448",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 59,
+    "striatum": 0,
+    "thalamus": 128
+   },
+   "alm": 82,
+   "elsewhere": {
+    "Olfactory areas": 11,
+    "Orbital area, ventrolateral part, layer 2/3": 49,
+    "Orbital area, lateral part, layer 2/3": 15,
+    "Orbital area, ventrolateral part, layer 5": 147,
+    "Frontal pole, layer 5": 51,
+    "Secondary motor area, layer 5": 53,
+    "Secondary motor area, layer 2/3": 26,
+    "Secondary motor area, layer 1": 3,
+    "Anterior olfactory nucleus": 1,
+    "Posterior hypothalamic nucleus": 4,
+    "Hypothalamus": 3,
+    "Dentate gyrus, granule cell layer": 3,
+    "Dentate gyrus, molecular layer": 3,
+    "Field CA1": 20,
+    "Pontine reticular nucleus": 23
+   },
+   "spikes": 7697289,
+   "read_bytes": 68485120,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-456772_ses-20191119T115109",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 25,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 42,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 16,
+    "Secondary motor area, layer 5": 26,
+    "Frontal pole, layer 6a": 3,
+    "Postsubiculum": 12,
+    "Subiculum": 24
+   },
+   "spikes": 430230,
+   "read_bytes": 4849664,
+   "metadata_bytes": 1179648,
+   "requests": 18
+  },
+  {
+   "session": "sub-456772_ses-20191120T115527",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 98,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 117,
+   "elsewhere": {
+    "Secondary motor area, layer 5": 92,
+    "Secondary motor area, layer 2/3": 20,
+    "Secondary motor area, layer 6a": 5,
+    "Frontal pole, layer 6a": 2
+   },
+   "spikes": 4091480,
+   "read_bytes": 37027840,
+   "metadata_bytes": 1114112,
+   "requests": 17
+  },
+  {
+   "session": "sub-456772_ses-20191120T130334",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 123,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 71,
+   "elsewhere": {
+    "Secondary motor area, layer 5": 59,
+    "Secondary motor area, layer 2/3": 7,
+    "Secondary motor area, layer 6a": 5
+   },
+   "spikes": 5990900,
+   "read_bytes": 51838976,
+   "metadata_bytes": 1179648,
+   "requests": 18
+  },
+  {
+   "session": "sub-456772_ses-20191122T134226",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 278
+   },
+   "alm": 59,
+   "elsewhere": {
+    "Frontal pole, layer 5": 6,
+    "Secondary motor area, layer 5": 47,
+    "Secondary motor area, layer 6a": 9,
+    "Secondary motor area, layer 2/3": 3
+   },
+   "spikes": 3823713,
+   "read_bytes": 38928384,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-456772_ses-20191122T144855",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 372
+   },
+   "alm": 95,
+   "elsewhere": {
+    "Frontal pole, layer 5": 10,
+    "Secondary motor area, layer 5": 81,
+    "Secondary motor area, layer 2/3": 13,
+    "Secondary motor area, layer 6a": 1
+   },
+   "spikes": 7152874,
+   "read_bytes": 68354048,
+   "metadata_bytes": 1310720,
+   "requests": 20
+  },
+  {
+   "session": "sub-456772_ses-20191123T135013",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 128,
+    "thalamus": 0
+   },
+   "alm": 67,
+   "elsewhere": {
+    "Orbital area, medial part, layer 5": 3,
+    "Orbital area, ventrolateral part, layer 5": 62,
+    "Orbital area, ventrolateral part, layer 6a": 49,
+    "Orbital area, medial part, layer 6a": 6,
+    "Frontal pole, layer 6a": 7,
+    "Prelimbic area, layer 6a": 10,
+    "Secondary motor area, layer 6a": 15,
+    "Secondary motor area, layer 5": 45,
+    "Secondary motor area, layer 2/3": 7
+   },
+   "spikes": 1149894,
+   "read_bytes": 12517376,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-456772_ses-20191123T145127",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 254,
+    "thalamus": 0
+   },
+   "alm": 47,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 5": 53,
+    "Orbital area, ventrolateral part, layer 6a": 55,
+    "Orbital area, medial part, layer 6a": 13,
+    "Frontal pole, layer 6a": 10,
+    "Prelimbic area, layer 6a": 10,
+    "Secondary motor area, layer 6a": 12,
+    "Secondary motor area, layer 5": 28,
+    "Secondary motor area, layer 2/3": 7
+   },
+   "spikes": 3802548,
+   "read_bytes": 35192832,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-456774_ses-20191021T142044",
+   "areas": {
+    "medulla": 89,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 48,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 105,
+    "Olfactory areas": 38,
+    "Orbital area, lateral part, layer 1": 9,
+    "Orbital area, lateral part, layer 2/3": 23,
+    "Orbital area, lateral part, layer 5": 59,
+    "Orbital area, ventrolateral part, layer 5": 29,
+    "Frontal pole, layer 5": 38,
+    "Secondary motor area, layer 5": 36,
+    "Secondary motor area, layer 2/3": 10,
+    "Orbital area, ventrolateral part, layer 1": 3,
+    "Orbital area, ventrolateral part, layer 2/3": 51,
+    "Secondary motor area, layer 1": 2,
+    "Frontal pole, layer 2/3": 1,
+    "Fastigial nucleus": 1,
+    "Cerebellum": 1,
+    "Lobules IV-V": 37
+   },
+   "spikes": 3594788,
+   "read_bytes": 32833536,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-456774_ses-20191022T133136",
+   "areas": {
+    "medulla": 191,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 85,
+   "elsewhere": {
+    "Secondary motor area, layer 5": 79,
+    "Secondary motor area, layer 6a": 6,
+    "Frontal pole, layer 5": 3
+   },
+   "spikes": 10650920,
+   "read_bytes": 93323264,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-460432_ses-20191217T123303",
+   "areas": {
+    "medulla": 62,
+    "midbrain": 8,
+    "striatum": 0,
+    "thalamus": 76
+   },
+   "alm": 64,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 10,
+    "Secondary motor area, layer 5": 53,
+    "Secondary motor area, layer 2/3": 1,
+    "Frontal pole, layer 5": 18,
+    "Orbital area, lateral part, layer 5": 17,
+    "Zona incerta": 12,
+    "Fields of Forel": 2
+   },
+   "spikes": 4923783,
+   "read_bytes": 44105728,
+   "metadata_bytes": 1179648,
+   "requests": 17
+  },
+  {
+   "session": "sub-460434_ses-20191112T114755",
+   "areas": {
+    "medulla": 30,
+    "midbrain": 2,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 112,
+   "elsewhere": {
+    "Secondary motor area, layer 6b": 1,
+    "Secondary motor area, layer 6a": 60,
+    "Secondary motor area, layer 5": 51,
+    "Frontal pole, layer 6a": 2,
+    "Frontal pole, layer 5": 7,
+    "Pontine reticular nucleus": 2,
+    "Pons": 1
+   },
+   "spikes": 2152516,
+   "read_bytes": 18939904,
+   "metadata_bytes": 1048576,
+   "requests": 16
+  },
+  {
+   "session": "sub-460434_ses-20191113T135640",
+   "areas": {
+    "medulla": 48,
+    "midbrain": 21,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 53,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 35,
+    "Frontal pole, layer 6a": 9,
+    "Orbital area, lateral part, layer 5": 1,
+    "Frontal pole, layer 5": 10,
+    "Secondary motor area, layer 5": 18,
+    "Orbital area, ventrolateral part, layer 6a": 1,
+    "Pons": 7
+   },
+   "spikes": 3252664,
+   "read_bytes": 29032448,
+   "metadata_bytes": 1245184,
+   "requests": 19
+  },
+  {
+   "session": "sub-460436_ses-20200107T111633",
+   "areas": {
+    "medulla": 58,
+    "midbrain": 88,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 81,
+   "elsewhere": {
+    "Agranular insular area, dorsal part, layer 6a": 5,
+    "Secondary motor area, layer 6a": 81,
+    "Orbital area, lateral part, layer 6a": 35,
+    "Orbital area, lateral part, layer 5": 58,
+    "Frontal pole, layer 6a": 22,
+    "Frontal pole, layer 5": 18
+   },
+   "spikes": 7514932,
+   "read_bytes": 65142784,
+   "metadata_bytes": 1245184,
+   "requests": 19
+  },
+  {
+   "session": "sub-460436_ses-20200109T111437",
+   "areas": {
+    "medulla": 84,
+    "midbrain": 95,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 81,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 5": 1,
+    "Orbital area, ventrolateral part, layer 6a": 28,
+    "Frontal pole, layer 6a": 17,
+    "Frontal pole, layer 5": 9,
+    "Secondary motor area, layer 5": 6,
+    "Secondary motor area, layer 6a": 72,
+    "Orbital area, lateral part, layer 6a": 8,
+    "Secondary motor area, layer 6b": 3
+   },
+   "spikes": 8067982,
+   "read_bytes": 69664768,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-460436_ses-20200110T142717",
+   "areas": {
+    "medulla": 67,
+    "midbrain": 95,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 48,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 6a": 19,
+    "Orbital area, medial part, layer 6a": 5,
+    "Frontal pole, layer 6a": 10,
+    "Prelimbic area, layer 6a": 20,
+    "Prelimbic area, layer 5": 5,
+    "Secondary motor area, layer 6a": 46,
+    "Secondary motor area, layer 5": 2
+   },
+   "spikes": 8728287,
+   "read_bytes": 74579968,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-479121_ses-20200923T151145",
+   "areas": {
+    "medulla": 116,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 77,
+   "elsewhere": {
+    "Piriform area": 1,
+    "Olfactory areas": 6,
+    "Orbital area, lateral part, layer 1": 16,
+    "Orbital area, lateral part, layer 2/3": 53,
+    "Orbital area, lateral part, layer 5": 63,
+    "Orbital area, lateral part, layer 6a": 56,
+    "Frontal pole, layer 6a": 12,
+    "Secondary motor area, layer 6a": 3,
+    "Secondary motor area, layer 5": 37,
+    "Secondary motor area, layer 2/3": 37,
+    "Orbital area, ventrolateral part, layer 5": 11,
+    "Orbital area, ventrolateral part, layer 6a": 2,
+    "Uvula (IX)": 42,
+    "Copula pyramidis": 35,
+    "Paramedian lobule": 16,
+    "Crus 1": 17,
+    "Nodulus (X)": 5,
+    "Pyramus (VIII)": 8,
+    "Declive (VI)": 1
+   },
+   "spikes": 4824798,
+   "read_bytes": 43712512,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-479121_ses-20200925T153348",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 95,
+    "striatum": 0,
+    "thalamus": 0
+   },
+   "alm": 51,
+   "elsewhere": {
+    "Olfactory areas": 25,
+    "Orbital area, lateral part, layer 2/3": 28,
+    "Orbital area, lateral part, layer 5": 31,
+    "Orbital area, lateral part, layer 6a": 18,
+    "Frontal pole, layer 6a": 5,
+    "Secondary motor area, layer 6a": 13,
+    "Secondary motor area, layer 5": 36,
+    "Orbital area, medial part, layer 6a": 9,
+    "Orbital area, ventrolateral part, layer 6a": 53,
+    "Secondary motor area, layer 2/3": 2,
+    "Postsubiculum": 5,
+    "Retrosplenial area, ventral part, layer 2/3": 1,
+    "Retrosplenial area, ventral part, layer 1": 1
+   },
+   "spikes": 4935110,
+   "read_bytes": 43515904,
+   "metadata_bytes": 1179648,
+   "requests": 18
+  },
+  {
+   "session": "sub-480133_ses-20201226T121710",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 6,
+    "striatum": 30,
+    "thalamus": 186
+   },
+   "alm": 55,
+   "elsewhere": {
+    "Secondary motor area, layer 6b": 3,
+    "Secondary motor area, layer 6a": 26,
+    "Secondary motor area, layer 5": 25,
+    "Secondary motor area, layer 2/3": 1,
+    "Posterior amygdalar nucleus": 12,
+    "Hippocampal formation": 4,
+    "Field CA3": 39,
+    "Zona incerta": 11,
+    "Dentate gyrus, granule cell layer": 9,
+    "Dentate gyrus, polymorph layer": 4,
+    "Field CA1": 2,
+    "Pallidum": 2,
+    "Globus pallidus, internal segment": 10,
+    "Field CA2": 1
+   },
+   "spikes": 7434969,
+   "read_bytes": 68616192,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-480133_ses-20201230T112558",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 2,
+    "thalamus": 352
+   },
+   "alm": 81,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 23,
+    "Secondary motor area, layer 5": 41,
+    "Secondary motor area, layer 2/3": 17,
+    "Olfactory areas": 5,
+    "Orbital area, lateral part, layer 5": 62,
+    "Orbital area, lateral part, layer 6a": 23,
+    "Agranular insular area, dorsal part, layer 6a": 14,
+    "Subthalamic nucleus": 10,
+    "Zona incerta": 28,
+    "Dentate gyrus, molecular layer": 2,
+    "Dentate gyrus, granule cell layer": 9,
+    "Dentate gyrus, polymorph layer": 16,
+    "Field CA1": 29,
+    "Field CA3": 6
+   },
+   "spikes": 8686962,
+   "read_bytes": 83755008,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-480134_ses-20210110T134005",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 59,
+    "thalamus": 0
+   },
+   "alm": 132,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 13,
+    "Secondary motor area, layer 5": 119,
+    "Primary motor area, Layer 6a": 2,
+    "Primary motor area, Layer 5": 10,
+    "Basolateral amygdalar nucleus, anterior part": 29,
+    "Cortical subplate": 4,
+    "Piriform area": 70,
+    "Endopiriform nucleus, ventral part": 174
+   },
+   "spikes": 913065,
+   "read_bytes": 9306112,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-480134_ses-20210111T122809",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 214,
+    "thalamus": 0
+   },
+   "alm": 196,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 86,
+    "Secondary motor area, layer 5": 110,
+    "Primary motor area, Layer 6a": 5,
+    "Primary motor area, Layer 5": 14,
+    "Basomedial amygdalar nucleus, anterior part": 18,
+    "Cortical subplate": 37,
+    "Endopiriform nucleus, ventral part": 11
+   },
+   "spikes": 2341340,
+   "read_bytes": 23461888,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-480134_ses-20210113T125455",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 388
+   },
+   "alm": 129,
+   "elsewhere": {
+    "Endopiriform nucleus, dorsal part": 10,
+    "Olfactory areas": 22,
+    "Piriform area": 28,
+    "Orbital area, lateral part, layer 2/3": 46,
+    "Orbital area, lateral part, layer 5": 63,
+    "Orbital area, lateral part, layer 6a": 30,
+    "Secondary motor area, layer 6a": 40,
+    "Frontal pole, layer 6a": 1,
+    "Secondary motor area, layer 5": 74,
+    "Secondary motor area, layer 2/3": 14,
+    "Agranular insular area, dorsal part, layer 6a": 1,
+    "Secondary motor area, layer 1": 1,
+    "Dentate gyrus, granule cell layer": 4,
+    "Dentate gyrus, molecular layer": 9,
+    "Field CA1": 15,
+    "Posterior hypothalamic nucleus": 3
+   },
+   "spikes": 10116960,
+   "read_bytes": 95485952,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-480135_ses-20210225T155426",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 1,
+    "thalamus": 282
+   },
+   "alm": 109,
+   "elsewhere": {
+    "Olfactory areas": 17,
+    "Orbital area, lateral part, layer 5": 87,
+    "Orbital area, lateral part, layer 2/3": 6,
+    "Orbital area, lateral part, layer 6a": 74,
+    "Frontal pole, layer 6a": 36,
+    "Secondary motor area, layer 6a": 24,
+    "Secondary motor area, layer 5": 70,
+    "Secondary motor area, layer 2/3": 14,
+    "Secondary motor area, layer 1": 1,
+    "Orbital area, ventrolateral part, layer 6a": 18
+   },
+   "spikes": 3930631,
+   "read_bytes": 40370176,
+   "metadata_bytes": 1376256,
+   "requests": 20
+  },
+  {
+   "session": "sub-480135_ses-20210226T161028",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 354
+   },
+   "alm": 70,
+   "elsewhere": {
+    "Olfactory areas": 38,
+    "Piriform area": 11,
+    "Orbital area, lateral part, layer 1": 21,
+    "Orbital area, lateral part, layer 2/3": 70,
+    "Orbital area, lateral part, layer 5": 105,
+    "Orbital area, lateral part, layer 6a": 1,
+    "Frontal pole, layer 5": 35,
+    "Secondary motor area, layer 5": 47,
+    "Secondary motor area, layer 2/3": 23,
+    "Anterior olfactory nucleus": 28
+   },
+   "spikes": 7261277,
+   "read_bytes": 71041024,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-480135_ses-20210227T131716",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 12,
+    "thalamus": 338
+   },
+   "alm": 138,
+   "elsewhere": {
+    "Olfactory areas": 51,
+    "Agranular insular area, ventral part, layer 5": 2,
+    "Orbital area, lateral part, layer 5": 106,
+    "Orbital area, lateral part, layer 6a": 12,
+    "Agranular insular area, dorsal part, layer 6a": 9,
+    "Secondary motor area, layer 6a": 6,
+    "Secondary motor area, layer 5": 73,
+    "Secondary motor area, layer 2/3": 59,
+    "Endopiriform nucleus, dorsal part": 1,
+    "Piriform area": 27,
+    "Orbital area, lateral part, layer 1": 21,
+    "Orbital area, lateral part, layer 2/3": 26,
+    "Frontal pole, layer 5": 22
+   },
+   "spikes": 5576613,
+   "read_bytes": 55508992,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-480135_ses-20210301T144130",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 48,
+    "striatum": 44,
+    "thalamus": 14
+   },
+   "alm": 100,
+   "elsewhere": {
+    "Olfactory areas": 34,
+    "Orbital area, lateral part, layer 5": 155,
+    "Orbital area, lateral part, layer 6a": 45,
+    "Agranular insular area, dorsal part, layer 6a": 14,
+    "Secondary motor area, layer 6a": 41,
+    "Secondary motor area, layer 5": 46,
+    "Secondary motor area, layer 2/3": 13,
+    "Endopiriform nucleus, dorsal part": 27,
+    "Cortical subplate": 3,
+    "Agranular insular area, ventral part, layer 6a": 11,
+    "Piriform area": 9,
+    "Agranular insular area, posterior part, layer 5": 18,
+    "Claustrum": 8,
+    "Agranular insular area, ventral part, layer 5": 6,
+    "Agranular insular area, dorsal part, layer 5": 2
+   },
+   "spikes": 2585701,
+   "read_bytes": 24182784,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-480135_ses-20210302T140243",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 74,
+    "striatum": 99,
+    "thalamus": 0
+   },
+   "alm": 65,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 33,
+    "Olfactory areas": 19,
+    "Orbital area, lateral part, layer 1": 20,
+    "Orbital area, lateral part, layer 2/3": 12,
+    "Frontal pole, layer 5": 8,
+    "Secondary motor area, layer 5": 48,
+    "Secondary motor area, layer 2/3": 15,
+    "Orbital area, lateral part, layer 5": 52,
+    "Orbital area, lateral part, layer 6a": 43,
+    "Frontal pole, layer 6a": 10,
+    "Secondary motor area, layer 6a": 2,
+    "Endopiriform nucleus, dorsal part": 3,
+    "Claustrum": 5,
+    "Agranular insular area, posterior part, layer 2/3": 15,
+    "Agranular insular area, posterior part, layer 5": 29,
+    "Agranular insular area, posterior part, layer 6a": 6,
+    "Gustatory areas, layer 6a": 9
+   },
+   "spikes": 2234980,
+   "read_bytes": 22544384,
+   "metadata_bytes": 1310720,
+   "requests": 20
+  },
+  {
+   "session": "sub-480135_ses-20210303T161010",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 66,
+    "striatum": 79,
+    "thalamus": 0
+   },
+   "alm": 59,
+   "elsewhere": {
+    "Agranular insular area, dorsal part, layer 6b": 2,
+    "Secondary motor area, layer 6a": 32,
+    "Secondary motor area, layer 5": 27,
+    "Orbital area, lateral part, layer 6b": 3,
+    "Agranular insular area, dorsal part, layer 6a": 27,
+    "Agranular insular area, ventral part, layer 5": 5,
+    "Agranular insular area, dorsal part, layer 5": 11,
+    "Claustrum": 3,
+    "Gustatory areas, layer 6a": 2
+   },
+   "spikes": 3391000,
+   "read_bytes": 31719424,
+   "metadata_bytes": 1245184,
+   "requests": 19
+  },
+  {
+   "session": "sub-480927_ses-20210221T130859",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 46,
+    "striatum": 0,
+    "thalamus": 190
+   },
+   "alm": 73,
+   "elsewhere": {
+    "Anterior olfactory nucleus": 13,
+    "Olfactory areas": 7,
+    "Orbital area, lateral part, layer 5": 52,
+    "Orbital area, lateral part, layer 6a": 12,
+    "Secondary motor area, layer 6a": 23,
+    "Secondary motor area, layer 5": 45,
+    "Secondary motor area, layer 2/3": 5,
+    "Pallidum": 1,
+    "Field CA3": 5,
+    "Field CA2": 2,
+    "Field CA1": 18,
+    "Retrosplenial area, lateral agranular part, layer 6b": 1,
+    "Piriform area": 54,
+    "Agranular insular area, posterior part, layer 6a": 14,
+    "Claustrum": 6,
+    "Gustatory areas, layer 6a": 18,
+    "Visceral area, layer 6a": 1,
+    "Supplemental somatosensory area, layer 6a": 51,
+    "Primary somatosensory area, mouth, layer 6a": 9,
+    "Primary somatosensory area, nose, layer 5": 25,
+    "Primary somatosensory area, nose, layer 4": 22,
+    "Primary somatosensory area, nose, layer 2/3": 19,
+    "Lateral hypothalamic area": 10,
+    "Hypothalamus": 4,
+    "Zona incerta": 10,
+    "Fields of Forel": 1,
+    "Retrosplenial area, ventral part, layer 2/3": 7,
+    "Retrosplenial area, ventral part, layer 5": 17
+   },
+   "spikes": 9497950,
+   "read_bytes": 84672512,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-480927_ses-20210225T115002",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 9,
+    "striatum": 20,
+    "thalamus": 50
+   },
+   "alm": 53,
+   "elsewhere": {
+    "Pallidum": 11,
+    "Globus pallidus, external segment": 7,
+    "Anterior olfactory nucleus": 4,
+    "Orbital area, lateral part, layer 2/3": 4,
+    "Orbital area, lateral part, layer 5": 9,
+    "Agranular insular area, dorsal part, layer 5": 14,
+    "Secondary motor area, layer 5": 53,
+    "Zona incerta": 25,
+    "Dentate gyrus, molecular layer": 2,
+    "Piriform area": 54,
+    "Agranular insular area, ventral part, layer 2/3": 13,
+    "Agranular insular area, ventral part, layer 5": 13,
+    "Agranular insular area, dorsal part, layer 6a": 1,
+    "Gustatory areas, layer 6a": 20,
+    "Primary somatosensory area, mouth, layer 6a": 39,
+    "Primary somatosensory area, mouth, layer 5": 18
+   },
+   "spikes": 2025510,
+   "read_bytes": 19529728,
+   "metadata_bytes": 1245184,
+   "requests": 19
+  },
+  {
+   "session": "sub-480928_ses-20210126T134951",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 491
+   },
+   "alm": 44,
+   "elsewhere": {
+    "Piriform area": 4,
+    "Anterior olfactory nucleus": 8,
+    "Orbital area, lateral part, layer 5": 20,
+    "Agranular insular area, dorsal part, layer 5": 16,
+    "Secondary motor area, layer 5": 34,
+    "Secondary motor area, layer 2/3": 10,
+    "Orbital area, lateral part, layer 2/3": 4,
+    "Zona incerta": 21,
+    "Field CA3": 1,
+    "Dentate gyrus, granule cell layer": 4,
+    "Dentate gyrus, molecular layer": 17,
+    "Posterior hypothalamic nucleus": 1,
+    "Field CA1": 18,
+    "Retrosplenial area, ventral part, layer 6b": 1
+   },
+   "spikes": 11417279,
+   "read_bytes": 106102784,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-480928_ses-20210127T140737",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 401
+   },
+   "alm": 96,
+   "elsewhere": {
+    "Piriform area": 5,
+    "Agranular insular area, ventral part, layer 2/3": 12,
+    "Agranular insular area, ventral part, layer 5": 2,
+    "Agranular insular area, dorsal part, layer 5": 36,
+    "Secondary motor area, layer 5": 57,
+    "Secondary motor area, layer 2/3": 39,
+    "Anterior olfactory nucleus": 70,
+    "Orbital area, ventrolateral part, layer 2/3": 6,
+    "Orbital area, ventrolateral part, layer 5": 6,
+    "Orbital area, lateral part, layer 5": 13,
+    "Frontal pole, layer 5": 8,
+    "Dentate gyrus, polymorph layer": 4,
+    "Dentate gyrus, granule cell layer": 6,
+    "Dentate gyrus, molecular layer": 13,
+    "Field CA1": 44,
+    "Field CA3": 8,
+    "Retrosplenial area, ventral part, layer 6a": 1
+   },
+   "spikes": 7935755,
+   "read_bytes": 78446592,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-480928_ses-20210128T133949",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 492
+   },
+   "alm": 84,
+   "elsewhere": {
+    "Piriform area": 59,
+    "Olfactory areas": 35,
+    "Orbital area, lateral part, layer 2/3": 24,
+    "Orbital area, lateral part, layer 5": 33,
+    "Orbital area, lateral part, layer 6a": 26,
+    "Secondary motor area, layer 6a": 31,
+    "Secondary motor area, layer 5": 42,
+    "Anterior olfactory nucleus": 48,
+    "Orbital area, lateral part, layer 1": 1,
+    "Orbital area, ventrolateral part, layer 2/3": 7,
+    "Orbital area, ventrolateral part, layer 5": 36,
+    "Orbital area, ventrolateral part, layer 6a": 26,
+    "Frontal pole, layer 6a": 2,
+    "Secondary motor area, layer 2/3": 11,
+    "Zona incerta": 1,
+    "Dentate gyrus, molecular layer": 8,
+    "Field CA3": 5,
+    "Field CA2": 2,
+    "Field CA1": 33,
+    "Primary somatosensory area, trunk, layer 6a": 1
+   },
+   "spikes": 14651575,
+   "read_bytes": 133955584,
+   "metadata_bytes": 1572864,
+   "requests": 23
+  },
+  {
+   "session": "sub-480928_ses-20210129T132207",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 0,
+    "thalamus": 462
+   },
+   "alm": 54,
+   "elsewhere": {
+    "Piriform area": 83,
+    "Agranular insular area, ventral part, layer 2/3": 1,
+    "Orbital area, lateral part, layer 5": 21,
+    "Orbital area, lateral part, layer 6a": 15,
+    "Agranular insular area, dorsal part, layer 6a": 5,
+    "Secondary motor area, layer 6a": 22,
+    "Secondary motor area, layer 5": 31,
+    "Secondary motor area, layer 2/3": 1,
+    "Olfactory areas": 25,
+    "Orbital area, lateral part, layer 2/3": 14,
+    "Frontal pole, layer 6a": 1,
+    "Dentate gyrus, granule cell layer": 1,
+    "Field CA1": 18,
+    "Field CA3": 9,
+    "Zona incerta": 3,
+    "Primary somatosensory area, lower limb, layer 6a": 12
+   },
+   "spikes": 14117282,
+   "read_bytes": 129630208,
+   "metadata_bytes": 1703936,
+   "requests": 26
+  },
+  {
+   "session": "sub-480928_ses-20210130T135022",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 52,
+    "thalamus": 0
+   },
+   "alm": 100,
+   "elsewhere": {
+    "Piriform area": 199,
+    "Olfactory areas": 33,
+    "Anterior olfactory nucleus": 63,
+    "Orbital area, lateral part, layer 1": 3,
+    "Orbital area, lateral part, layer 5": 113,
+    "Frontal pole, layer 5": 9,
+    "Secondary motor area, layer 5": 58,
+    "Secondary motor area, layer 2/3": 14,
+    "Secondary motor area, layer 1": 2,
+    "Orbital area, lateral part, layer 2/3": 5,
+    "Orbital area, lateral part, layer 6a": 31,
+    "Agranular insular area, dorsal part, layer 6a": 12,
+    "Secondary motor area, layer 6a": 26,
+    "Endopiriform nucleus, ventral part": 212,
+    "Cortical subplate": 12,
+    "Basolateral amygdalar nucleus, anterior part": 6
+   },
+   "spikes": 707014,
+   "read_bytes": 7471104,
+   "metadata_bytes": 1703936,
+   "requests": 26
+  },
+  {
+   "session": "sub-484672_ses-20210324T143423",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 3,
+    "striatum": 1,
+    "thalamus": 162
+   },
+   "alm": 49,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 12,
+    "Secondary motor area, layer 5": 28,
+    "Secondary motor area, layer 2/3": 9
+   },
+   "spikes": 2596753,
+   "read_bytes": 28246016,
+   "metadata_bytes": 1310720,
+   "requests": 19
+  },
+  {
+   "session": "sub-484673_ses-20210428T133442",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 16,
+    "striatum": 147,
+    "thalamus": 194
+   },
+   "alm": 47,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 5": 43,
+    "Orbital area, lateral part, layer 6a": 56,
+    "Frontal pole, layer 6a": 6,
+    "Secondary motor area, layer 6a": 13,
+    "Secondary motor area, layer 5": 24,
+    "Secondary motor area, layer 2/3": 9,
+    "Secondary motor area, layer 1": 1,
+    "Lateral amygdalar nucleus": 30,
+    "Supplemental somatosensory area, layer 6b": 6,
+    "Supplemental somatosensory area, layer 6a": 25,
+    "Supplemental somatosensory area, layer 5": 33,
+    "Zona incerta": 10,
+    "Fields of Forel": 2,
+    "Subiculum": 16,
+    "Hippocampal formation": 2
+   },
+   "spikes": 8316787,
+   "read_bytes": 77332480,
+   "metadata_bytes": 1703936,
+   "requests": 26
+  },
+  {
+   "session": "sub-484673_ses-20210429T131158",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 27,
+    "striatum": 0,
+    "thalamus": 57
+   },
+   "alm": 57,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 5": 12,
+    "Orbital area, lateral part, layer 6a": 38,
+    "Agranular insular area, dorsal part, layer 6a": 12,
+    "Secondary motor area, layer 6a": 25,
+    "Secondary motor area, layer 5": 13,
+    "Secondary motor area, layer 2/3": 17,
+    "Secondary motor area, layer 1": 2,
+    "Dentate gyrus, molecular layer": 3,
+    "Field CA1": 10,
+    "Agranular insular area, posterior part, layer 6a": 8,
+    "Visceral area, layer 6a": 89,
+    "Supplemental somatosensory area, layer 6a": 96,
+    "Supplemental somatosensory area, layer 5": 33,
+    "Supplemental somatosensory area, layer 4": 22,
+    "Zona incerta": 10,
+    "Subiculum": 21,
+    "Postsubiculum": 2
+   },
+   "spikes": 2972171,
+   "read_bytes": 27852800,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-484673_ses-20210504T121957",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 8,
+    "striatum": 81,
+    "thalamus": 1
+   },
+   "alm": 74,
+   "elsewhere": {
+    "Primary somatosensory area, upper limb, layer 6a": 5,
+    "Olfactory areas": 2,
+    "Orbital area, lateral part, layer 1": 12,
+    "Orbital area, ventrolateral part, layer 1": 1,
+    "Orbital area, ventrolateral part, layer 5": 46,
+    "Frontal pole, layer 5": 32,
+    "Secondary motor area, layer 5": 46,
+    "Secondary motor area, layer 2/3": 26,
+    "Secondary motor area, layer 1": 2,
+    "Anterior olfactory nucleus": 1,
+    "Orbital area, ventrolateral part, layer 2/3": 1,
+    "Parasubthalamic nucleus": 1,
+    "Zona incerta": 7,
+    "Fields of Forel": 2,
+    "Subiculum": 10,
+    "Primary somatosensory area, barrel field, layer 6a": 1
+   },
+   "spikes": 1413048,
+   "read_bytes": 14614528,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-484673_ses-20210508T132858",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 0,
+    "striatum": 82,
+    "thalamus": 62
+   },
+   "alm": 106,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 1,
+    "Orbital area, lateral part, layer 5": 33,
+    "Orbital area, lateral part, layer 6a": 24,
+    "Frontal pole, layer 6a": 24,
+    "Secondary motor area, layer 6a": 43,
+    "Secondary motor area, layer 5": 50,
+    "Secondary motor area, layer 2/3": 13,
+    "Dentate gyrus, molecular layer": 7,
+    "Field CA1": 8,
+    "Retrosplenial area, dorsal part, layer 6b": 1,
+    "Retrosplenial area, dorsal part, layer 6a": 6,
+    "Retrosplenial area, dorsal part, layer 5": 3,
+    "Retrosplenial area, dorsal part, layer 2/3": 5,
+    "Globus pallidus, external segment": 28
+   },
+   "spikes": 3575888,
+   "read_bytes": 34340864,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-484674_ses-20210506T174036",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 115,
+    "striatum": 132,
+    "thalamus": 0
+   },
+   "alm": 73,
+   "elsewhere": {
+    "Cortical subplate": 1,
+    "Primary somatosensory area, upper limb, layer 6b": 1,
+    "Primary somatosensory area, upper limb, layer 6a": 15,
+    "Orbital area, ventrolateral part, layer 5": 58,
+    "Orbital area, ventrolateral part, layer 6a": 53,
+    "Orbital area, medial part, layer 6a": 19,
+    "Prelimbic area, layer 6a": 12,
+    "Secondary motor area, layer 6a": 31,
+    "Secondary motor area, layer 5": 36,
+    "Secondary motor area, layer 2/3": 6,
+    "Endopiriform nucleus, dorsal part": 46,
+    "Lateral amygdalar nucleus": 3,
+    "Supplemental somatosensory area, layer 6b": 10,
+    "Supplemental somatosensory area, layer 6a": 95,
+    "Supplemental somatosensory area, layer 5": 4,
+    "Primary somatosensory area, barrel field, layer 5": 1
+   },
+   "spikes": 6192028,
+   "read_bytes": 58720256,
+   "metadata_bytes": 1769472,
+   "requests": 25
+  },
+  {
+   "session": "sub-484675_ses-20210323T164459",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 48,
+    "striatum": 147,
+    "thalamus": 0
+   },
+   "alm": 45,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 5": 1,
+    "Orbital area, lateral part, layer 6a": 16,
+    "Secondary motor area, layer 6a": 11,
+    "Secondary motor area, layer 5": 23,
+    "Secondary motor area, layer 2/3": 11,
+    "Dorsal auditory area, layer 6b": 1,
+    "Dorsal auditory area, layer 6a": 20,
+    "Supplemental somatosensory area, layer 6a": 5,
+    "Supplemental somatosensory area, layer 5": 26,
+    "Supplemental somatosensory area, layer 4": 8,
+    "Endopiriform nucleus, dorsal part": 7,
+    "Agranular insular area, posterior part, layer 6a": 1
+   },
+   "spikes": 3659440,
+   "read_bytes": 34340864,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-484676_ses-20210413T112028",
+   "areas": {
+    "medulla": 47,
+    "midbrain": 109,
+    "striatum": 0,
+    "thalamus": 101
+   },
+   "alm": 68,
+   "elsewhere": {
+    "Orbital area, lateral part, layer 2/3": 4,
+    "Orbital area, lateral part, layer 5": 58,
+    "Orbital area, ventrolateral part, layer 5": 29,
+    "Orbital area, ventrolateral part, layer 6a": 22,
+    "Orbital area, lateral part, layer 6a": 12,
+    "Frontal pole, layer 6a": 11,
+    "Secondary motor area, layer 6a": 9,
+    "Secondary motor area, layer 5": 52,
+    "Secondary motor area, layer 2/3": 7,
+    "Postsubiculum": 19,
+    "Cerebellum": 2,
+    "Lobule III": 55
+   },
+   "spikes": 12693383,
+   "read_bytes": 112656384,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-484676_ses-20210414T121243",
+   "areas": {
+    "medulla": 56,
+    "midbrain": 50,
+    "striatum": 0,
+    "thalamus": 81
+   },
+   "alm": 52,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 5": 94,
+    "Orbital area, ventrolateral part, layer 6a": 64,
+    "Frontal pole, layer 6a": 17,
+    "Secondary motor area, layer 6a": 1,
+    "Secondary motor area, layer 5": 43,
+    "Secondary motor area, layer 2/3": 8,
+    "Postsubiculum": 4,
+    "Retrosplenial area, ventral part, layer 2/3": 1,
+    "Retrosplenial area, ventral part, layer 5": 1,
+    "posteromedial visual area, layer 6a": 3,
+    "posteromedial visual area, layer 5": 6,
+    "Cerebellum": 1,
+    "Interposed nucleus": 13,
+    "Lobules IV-V": 30
+   },
+   "spikes": 14464781,
+   "read_bytes": 123600896,
+   "metadata_bytes": 1572864,
+   "requests": 24
+  },
+  {
+   "session": "sub-484676_ses-20210415T121842",
+   "areas": {
+    "medulla": 17,
+    "midbrain": 83,
+    "striatum": 55,
+    "thalamus": 0
+   },
+   "alm": 56,
+   "elsewhere": {
+    "Orbital area, ventrolateral part, layer 6a": 7,
+    "Orbital area, medial part, layer 6a": 25,
+    "Prelimbic area, layer 6a": 11,
+    "Secondary motor area, layer 6a": 12,
+    "Secondary motor area, layer 5": 27,
+    "Secondary motor area, layer 2/3": 14,
+    "Secondary motor area, layer 1": 3,
+    "Globus pallidus, external segment": 29,
+    "Primary somatosensory area, upper limb, layer 6a": 1,
+    "Postsubiculum": 17,
+    "Interposed nucleus": 1
+   },
+   "spikes": 8685321,
+   "read_bytes": 75825152,
+   "metadata_bytes": 1376256,
+   "requests": 21
+  },
+  {
+   "session": "sub-484676_ses-20210416T140326",
+   "areas": {
+    "medulla": 0,
+    "midbrain": 59,
+    "striatum": 35,
+    "thalamus": 0
+   },
+   "alm": 105,
+   "elsewhere": {
+    "Anterior cingulate area, dorsal part, layer 6b": 2,
+    "Anterior cingulate area, dorsal part, layer 6a": 3,
+    "Secondary motor area, layer 6a": 33,
+    "Secondary motor area, layer 5": 55,
+    "Secondary motor area, layer 2/3": 17,
+    "Pallidum": 2,
+    "Globus pallidus, external segment": 48,
+    "Postsubiculum": 11,
+    "Primary visual area, layer 6b": 1,
+    "Koelliker-Fuse subnucleus": 1,
+    "Lobules IV-V": 15,
+    "Simple lobule": 35
+   },
+   "spikes": 5975311,
+   "read_bytes": 51118080,
+   "metadata_bytes": 1507328,
+   "requests": 23
+  },
+  {
+   "session": "sub-484676_ses-20210419T130102",
+   "areas": {
+    "medulla": 64,
+    "midbrain": 67,
+    "striatum": 106,
+    "thalamus": 0
+   },
+   "alm": 46,
+   "elsewhere": {
+    "Primary somatosensory area, mouth, layer 6b": 2,
+    "Primary somatosensory area, mouth, layer 6a": 10,
+    "Primary somatosensory area, upper limb, layer 6a": 22,
+    "Primary somatosensory area, upper limb, layer 5": 4,
+    "Orbital area, ventrolateral part, layer 6a": 77,
+    "Frontal pole, layer 6a": 8,
+    "Prelimbic area, layer 6a": 7,
+    "Secondary motor area, layer 6a": 14,
+    "Secondary motor area, layer 5": 24,
+    "Secondary motor area, layer 2/3": 8,
+    "Pons": 1,
+    "Parabrachial nucleus": 4,
+    "Lobule III": 56,
+    "Lobule II": 12,
+    "Lobules IV-V": 22,
+    "Simple lobule": 22
+   },
+   "spikes": 7923592,
+   "read_bytes": 70057984,
+   "metadata_bytes": 1638400,
+   "requests": 24
+  },
+  {
+   "session": "sub-484676_ses-20210420T130906",
+   "areas": {
+    "medulla": 84,
+    "midbrain": 95,
+    "striatum": 55,
+    "thalamus": 0
+   },
+   "alm": 53,
+   "elsewhere": {
+    "Primary somatosensory area, upper limb, layer 6a": 46,
+    "Primary somatosensory area, upper limb, layer 5": 2,
+    "Prelimbic area, layer 6b": 1,
+    "Prelimbic area, layer 6a": 1,
+    "Secondary motor area, layer 6a": 12,
+    "Secondary motor area, layer 5": 35,
+    "Secondary motor area, layer 2/3": 5,
+    "Secondary motor area, layer 1": 1,
+    "Pons": 4,
+    "Locus ceruleus": 4,
+    "Parabrachial nucleus": 10,
+    "Lobule II": 22,
+    "Lobule III": 6,
+    "Subiculum": 13,
+    "Lobules IV-V": 32,
+    "Simple lobule": 9
+   },
+   "spikes": 9287525,
+   "read_bytes": 83427328,
+   "metadata_bytes": 1638400,
+   "requests": 25
+  },
+  {
+   "session": "sub-484676_ses-20210421T141806",
+   "areas": {
+    "medulla": 46,
+    "midbrain": 72,
+    "striatum": 113,
+    "thalamus": 10
+   },
+   "alm": 73,
+   "elsewhere": {
+    "Secondary motor area, layer 6a": 26,
+    "Secondary motor area, layer 5": 41,
+    "Secondary motor area, layer 2/3": 6,
+    "Cerebellum": 7,
+    "Lobules IV-V": 3,
+    "Postsubiculum": 15
+   },
+   "spikes": 10870432,
+   "read_bytes": 96665600,
+   "metadata_bytes": 1441792,
+   "requests": 22
+  },
+  {
+   "session": "sub-484677_ses-20210414T153241",
+   "areas": {
+    "medulla": 67,
+    "midbrain": 86,
+    "striatum": 20,
+    "thalamus": 0
+   },
+   "alm": 65,
+   "elsewhere": {
+    "Prelimbic area, layer 6b": 6,
+    "Prelimbic area, layer 6a": 17,
+    "Anterior cingulate area, dorsal part, layer 6a": 5,
+    "Secondary motor area, layer 6a": 20,
+    "Secondary motor area, layer 5": 33,
+    "Secondary motor area, layer 2/3": 11,
+    "Secondary motor area, layer 1": 1,
+    "Globus pallidus, internal segment": 1,
+    "Pallidum": 10,
+    "Globus pallidus, external segment": 17,
+    "Fastigial nucleus": 9,
+    "Cerebellum": 5,
+    "Lobules IV-V": 53,
+    "Interposed nucleus": 1,
+    "Simple lobule": 28
+   },
+   "spikes": 8992903,
+   "read_bytes": 79036416,
+   "metadata_bytes": 1507328,
+   "requests": 22
+  },
+  {
+   "session": "sub-484677_ses-20210418T132006",
+   "areas": {
+    "medulla": 111,
+    "midbrain": 60,
+    "striatum": 131,
+    "thalamus": 0
+   },
+   "alm": 40,
+   "elsewhere": {
+    "Primary somatosensory area, upper limb, layer 6a": 2,
+    "Olfactory areas": 70,
+    "Orbital area, lateral part, layer 1": 15,
+    "Orbital area, lateral part, layer 2/3": 15,
+    "Orbital area, ventrolateral part, layer 2/3": 29,
+    "Orbital area, ventrolateral part, layer 5": 54,
+    "Orbital area, ventrolateral part, layer 6a": 11,
+    "Orbital area, lateral part, layer 6a": 3,
+    "Orbital area, lateral part, layer 5": 2,
+    "Frontal pole, layer 5": 19,
+    "Secondary motor area, layer 5": 30,
+    "Secondary motor area, layer 2/3": 7,
+    "Secondary motor area, layer 1": 3,
+    "Pons": 3,
+    "Cerebellum": 6,
+    "Lobule II": 8,
+    "Lobule III": 62,
+    "Lobules IV-V": 68,
+    "Postsubiculum": 17,
+    "Retrosplenial area, ventral part, layer 2/3": 3,
+    "Retrosplenial area, ventral part, layer 5": 3,
+    "Interposed nucleus": 2,
+    "Simple lobule": 53
+   },
+   "spikes": 15749320,
+   "read_bytes": 135725056,
+   "metadata_bytes": 1900544,
+   "requests": 29
+  }
+ ]
+}
