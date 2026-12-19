@@ -72,6 +72,32 @@ These two readings were written after gate 2 was read. They decide nothing. Thei
    consistent within a pair. It is small beside the spread that the passages give across twins,
    which is what the noise unit counts, and the gate's reading does not see it.
 
+## The margin at 64, described under D-483 item 3
+
+Run on 19 December 2026 after Part 3b stopped at gate 2, with its precisions committed at dd26ee2
+before the run. It decides nothing. The numbers are in `part3b_margin64.json`.
+
+| on the read half's 800 rule episodes | value |
+|---|---|
+| accuracy at a gap of 0 (gate 1) | 1.000 |
+| margin at a gap of 64 | -0.050 (-0.085 to -0.015) |
+| random line, 95th percentile of 400 dealings | 0.025 |
+| 2.5th percentile of the same dealings | -0.033 |
+| pairs with a margin above zero | 3 of 20 |
+
+The margin's interval does not lie above zero, so under D-483 item 3 the report carries the second
+sentence, written before the run as a proposal: the answers no longer follow the cue at 64, so
+Mamba-1.4B does not hold the cue across the gap.
+
+Two facts stand beside it. First, the interval lies wholly below zero, and none of the 400 dealings
+went as low as -0.050. The answers still depend on the cue at 64 tokens, but in 55% of the
+episodes the score favours the cue word itself over its opposite. Mamba has no attention, so
+anything of a word 64 tokens back that reaches the answer has passed through its recurrent state.
+The result therefore does not support the second half of the sentence. What is lost by 64 tokens is
+the rule's answer, the cue's opposite, while some of the cue is still carried. Second, as the
+precisions set down before the run, the worked examples carry passages of at most 16 tokens, so a
+passage of 64 tokens is also longer than any the form shows.
+
 ## Time
 
 | run | minutes | estimate |
@@ -84,5 +110,6 @@ These two readings were written after gate 2 was read. They decide nothing. Thei
 | Part 3b, check of the stepped path | about 1 | 2 |
 | Part 3b, gate 2 | 7.7 | 11 |
 | Part 3b, readout one token after the cue | 2.3 | none given |
+| Part 3b, margin at 64 | 8.1 | 12 |
 
 Part 3's runs were on battery and the others on mains.
