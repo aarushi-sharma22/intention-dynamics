@@ -1,0 +1,77 @@
+{
+ "decision": "D-485",
+ "gap": 0,
+ "bar": "lower end at or above 0.90",
+ "tasks": {
+  "rule": {
+   "accuracy": {
+    "value": 0.9824999999999999,
+    "interval": [
+     0.9458720790478545,
+     1.0191279209521453
+    ]
+   },
+   "passes": true,
+   "distinct_texts": 120,
+   "episodes": 800,
+   "accuracy_by_pair": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.65,
+    1.0
+   ]
+  },
+  "copy": {
+   "accuracy": {
+    "value": 0.5974999999999999,
+    "interval": [
+     0.5133070282488135,
+     0.6816929717511864
+    ]
+   },
+   "passes": false,
+   "distinct_texts": 316,
+   "episodes": 800,
+   "accuracy_by_pair": [
+    0.55,
+    0.825,
+    0.825,
+    0.65,
+    0.425,
+    0.5,
+    0.45,
+    0.825,
+    0.475,
+    0.45,
+    0.75,
+    0.825,
+    0.55,
+    0.65,
+    0.65,
+    0.35,
+    0.325,
+    0.325,
+    0.75,
+    0.8
+   ]
+  }
+ },
+ "outcome": "the rule task passes and Part 3c goes on to gate 2",
+ "minutes": 1.8
+}
