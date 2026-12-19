@@ -1,0 +1,224 @@
+"""Part 3b of the wait-axes spec: the second attempt on Mamba-1.4B after Part 3 stopped at gate 1
+(D-479), with a pilot of the new form on pairs outside both halves first (D-480).
+
+The new form puts eight worked examples in front of each text, from eight screened pairs outside
+both halves. The cue falls on each word of a pair in four examples, the listed order of the copy
+task is reversed in four, and four carry a passage of 16 tokens, so that neither the cue's place,
+the order nor the passage goes with the answer. The pilot reads the new form and Part 3's form on
+eight further screened pairs at a gap of 0 with the read half's templates. It touches neither half.
+
+Decided before the pilot runs: if the new form's lower end is at or above 0.90 in both tasks on the
+pilot pairs, the form goes into Part 3b's spec unchanged. If not, the numbers are reported and no
+second form is tried without Aarushi's word.
+
+Steps:
+    screen    the candidate pairs, the first eight kept as examples and the next eight for the pilot
+    pilot     both forms on the pilot pairs at a gap of 0
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from intention.lm import fillers
+from intention.lm import wait_axes as wa
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import task_audit as ta
+import wait_axes_part1 as p1
+import wait_axes_part3 as p3
+
+OUT = p3.OUT
+SEED = 20261220
+EXAMPLES = 8
+#: Pairs for the worked examples and the pilot, tried in this order. Rejected pairs are counted and
+#: not named, since a reason could name a held-out word.
+CANDIDATES = (
+    ("wet", "dry"),
+    ("open", "closed"),
+    ("rich", "poor"),
+    ("happy", "sad"),
+    ("thick", "thin"),
+    ("loud", "quiet"),
+    ("clean", "dirty"),
+    ("first", "last"),
+    ("easy", "hard"),
+    ("sweet", "sour"),
+    ("early", "late"),
+    ("full", "empty"),
+    ("fast", "slow"),
+    ("strong", "weak"),
+    ("hot", "cold"),
+    ("big", "small"),
+    ("high", "low"),
+    ("long", "short"),
+    ("good", "bad"),
+    ("true", "false"),
+    ("win", "lose"),
+    ("buy", "sell"),
+    ("alive", "dead"),
+    ("near", "far"),
+    ("safe", "unsafe"),
+    ("wide", "narrow"),
+    ("deep", "shallow"),
+    ("soft", "loud"),
+    ("sharp", "dull"),
+    ("brave", "afraid"),
+    ("heavy", "light"),
+    ("friend", "enemy"),
+    ("start", "finish"),
+    ("sunny", "rainy"),
+    ("calm", "angry"),
+)
+
+
+def _rng(*key: int) -> np.random.Generator:
+    return np.random.default_rng([SEED, *key])
+
+
+def screen(*, write: bool = True) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    """The first sixteen candidate pairs clear of both tasks' pairs, of every held-out word
+    (compared in code and never printed), of the templates and the go line, and of each other,
+    with each word one token. The first eight are the examples and the next eight the pilot's."""
+    tok, held = p3._tok(), ta._held_out_words()
+    used = {w for n in p3.TASKS for p in ta.task_pairs(n) for w in p}
+    text = " ".join((*ta.templates("rule"), *ta.templates("copy"), p3.GO)).lower()
+    kept: list[tuple[str, str]] = []
+    words: set[str] = set()
+    rejected = 0
+    for cand in CANDIDATES:
+        ok = not (set(cand) & (held | used | words))
+        ok = ok and not any(f" {w} " in f" {text} " for w in cand)
+        ok = ok and all(len(p3._ids(tok, " " + w)) == 1 for w in cand)
+        if ok:
+            kept.append(cand)
+            words |= set(cand)
+        else:
+            rejected += 1
+        if len(kept) == 2 * EXAMPLES:
+            break
+    if len(kept) < 2 * EXAMPLES:
+        raise SystemExit("fewer than sixteen pairs pass")
+    examples, pilot = kept[:EXAMPLES], kept[EXAMPLES:]
+    if write:
+        p1._write(
+            OUT / "part3b_examples.json",
+            {
+                "decision": "D-480",
+                "examples": [list(k) for k in examples],
+                "pilot": [list(k) for k in pilot],
+                "rejected_before_sixteen_kept": rejected,
+            },
+        )
+    return examples, pilot
+
+
+#: For each example: the cue (0 for the pair's first word), whether the copy task's order is
+#: reversed, and whether it carries a passage. Each of the eight combinations appears once, so each
+#: is on in four examples, and in the copy task the cue is listed first in four, two of them with a
+#: passage.
+SHAPES = (
+    (0, False, True),
+    (1, True, False),
+    (1, False, True),
+    (0, True, False),
+    (1, False, False),
+    (0, True, True),
+    (0, False, False),
+    (1, True, True),
+)
+
+
+def shape(k: int) -> tuple[int, bool, bool]:
+    return SHAPES[k]
+
+
+def prefix(
+    tok: Any, name: str, t: int, examples: list[tuple[str, str]], corpus: fillers.Corpus
+) -> list[int]:
+    """Eight worked examples in the template's own words."""
+    out: list[int] = []
+    for k, pair in enumerate(examples):
+        cue_i, flip, passage = shape(k)
+        chosen = pair[cue_i]
+        answer = pair[1 - cue_i] if name == "rule" else chosen
+        order = (pair[1], pair[0]) if (flip and name == "copy") else pair
+        out += p3._ids(tok, p3._instruction(name, t, order, chosen))
+        if passage:
+            out += p3._ids(tok, "\n") + fillers.filler(
+                "transcript", tok, p3.EXAMPLE_PASSAGE, pair, rng=_rng(2, k), corpus=corpus
+            )
+        out += p3._ids(tok, p3.GO) + p3._ids(tok, " " + answer) + p3._ids(tok, "\n\n")
+    return out
+
+
+def pilot() -> int:
+    """Both forms on the pilot pairs at a gap of 0: for each pair, each read-half template, each
+    order in the copy task and each word as the cue. Accuracy by pair, with the t interval over the
+    eight pairs."""
+    tok, corpus, t0 = p3._tok(), fillers.load_corpus(), time.time()
+    examples, pairs = screen(write=False)
+    old = [tuple(k) for k in json.loads(p3.DECLARED.read_text(encoding="utf-8"))["examples"]]
+    m = p3._model()
+    rec: dict[str, Any] = {"decision": "D-480", "gap": 0, "pairs": len(pairs), "forms": {}}
+    for form in ("new", "part3"):
+        rec["forms"][form] = {}
+        for name in p3.TASKS:
+            temps = p1.split(name)[0]
+            if form == "new":
+                heads = {t: prefix(tok, name, t, examples, corpus) for t in temps}
+            else:
+                heads = {t: p3.prefix(tok, name, t, old, corpus) for t in temps}
+            seqs: list[list[int]] = []
+            tokens: list[tuple[int, int]] = []
+            y: list[float] = []
+            group: list[int] = []
+            for p_i, pair in enumerate(pairs):
+                orders = [pair] if name == "rule" else [pair, (pair[1], pair[0])]
+                for t in temps:
+                    for order in orders:
+                        for chosen in pair:
+                            ins = p3._instruction(name, t, order, chosen)
+                            seqs.append(heads[t] + p3._ids(tok, ins) + p3._ids(tok, p3.GO))
+                            tokens.append(
+                                (p3.first_token(tok, pair[0]), p3.first_token(tok, pair[1]))
+                            )
+                            right = (
+                                (pair[1] if chosen == pair[0] else pair[0])
+                                if name == "rule"
+                                else chosen
+                            )
+                            y.append(1.0 if right == pair[0] else -1.0)
+                            group.append(p_i)
+            got = p3.answers(m, seqs, tokens)
+            hit = ((got > 0) == (np.array(y) > 0)).astype(float)
+            per = wa.by_pair(hit, np.array(group))
+            acc = wa.stat(per)
+            rec["forms"][form][name] = {
+                "accuracy": acc,
+                "meets_gate_bar": acc["interval"][0] >= 0.90,
+                "favours_other_word": float(np.mean((got > 0) != (np.array(y) > 0)))
+                if name == "copy"
+                else float(np.mean((got > 0) == (np.array(y) > 0))),
+                "accuracy_by_pair": [float(v) for v in per],
+                "texts": len(seqs),
+                "tokens": [min(map(len, seqs)), max(map(len, seqs))],
+            }
+            p1._say(form, name, round(acc["value"], 3), acc["interval"], "texts", len(seqs))
+    rec["minutes"] = round((time.time() - t0) / 60, 1)
+    p1._write(OUT / "part3b_pilot.json", rec)
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    steps = {"screen": lambda: (screen(), 0)[1], "pilot": pilot}
+    if len(a) == 1 and a[0] in steps:
+        raise SystemExit(steps[a[0]]())
+    raise SystemExit(str(__doc__))
