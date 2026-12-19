@@ -2,7 +2,8 @@
 
 Status: gate 1 run on 19 December 2026 under D-481, once, on Part 3's read half, and gate 2
 under D-482. The form, the pilot's numbers and the rule that the rule task decides were committed
-at b20a4e1 before the pass, in `docs/lm/2026-12-19_part3b_spec.md`. The held-out half was not opened. The numbers are in
+at b20a4e1 before the pass, in `docs/lm/2026-12-19_part3b_spec.md`. The held-out half was not
+opened. The numbers are in
 `part3b_gate1.json` beside this file, and the pilot's in `part3b_pilot.json`.
 
 ## Gate 1
