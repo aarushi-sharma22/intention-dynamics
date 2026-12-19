@@ -7,6 +7,7 @@ Steps:
     episodes  both halves of the rule task, built and declared before any pass (D-491 item 2)
     estimate  the time of gates 2 and 3 on the read half's prompts, no score read (D-490 item 3)
     gate2     accuracy after 32 iterations with the cue in view, on the read half
+    plain     after a failed gate 2, the model with no mask on 160 episodes, as description
 
 The model runs with the code of its own repository, read and pinned to REVISION before it ran. The
 check and the driver use a counting sequence of digits as their text. Only the read half is loaded.
@@ -391,7 +392,7 @@ def batches(rows: list[dict[str, Any]]) -> list[list[int]]:
 def passes(model: Any, rows: list[dict[str, Any]], part: list[int], reads: tuple[int, ...], *,
            arm: str, keep: tuple[int, ...] = ()) -> dict[str, dict[int, torch.Tensor]]:  # fmt: skip
     """One batch in an arm: "open" has the first layers masked and the block and the last layers
-    causal throughout. "cut" adds the slot's cut from the 17th iteration on."""
+    causal throughout. "cut" adds the slot's cut from the 17th iteration on. "plain" has no mask."""
     dev = torch.device("mps")
     width = max(len(rows[i]["ids"]) for i in part)
     ids = torch.full((len(part), width), int(model.config.pad_token_id), dtype=torch.long)
@@ -403,7 +404,8 @@ def passes(model: Any, rows: list[dict[str, Any]], part: list[int], reads: tuple
     state = hg.start(model, [len(rows[i]["ids"]) for i in part], [rows[i]["seed"] for i in part],
                      width)  # fmt: skip
     cut = m["cut"] if arm == "cut" else None
-    return hg.run(model, ids.to(dev), slot, state, reads, prelude=m["prelude"],
+    prelude = None if arm == "plain" else m["prelude"]
+    return hg.run(model, ids.to(dev), slot, state, reads, prelude=prelude,
                   block=lambda k: cut if k >= hg.OPEN_STEPS else None,
                   coda=lambda n: cut if n > hg.OPEN_STEPS else None, keep=keep)  # fmt: skip
 
@@ -471,10 +473,45 @@ def gate2() -> dict[str, Any]:
     }
 
 
+def plain() -> dict[str, Any]:
+    """After a failed gate 2, the model with no mask on the first four twins of each pair, 160
+    episodes, as description (D-491 item 2), beside the masked arm's answers on the same episodes.
+    The top word at the slot is counted as the cue, the answer or another token, never shown."""
+    _, frm, rows = read_half()
+    _, model, _ = load()
+    hg.dense_attention(model)
+    t0 = time.time()
+    idx = [i for i, r in enumerate(rows) if r["twin"] % 100 < 4]
+    sub = [rows[i] for i in idx]
+    diff = np.full(len(sub), np.nan)
+    top = {"cue": 0, "answer": 0, "other": 0}
+    for part in batches(sub):
+        logits = passes(model, sub, part, (GATE2_STEPS,), arm="plain")["scores"][GATE2_STEPS]
+        for j, i in enumerate(part):
+            a, b = ta.task_pairs(TASK)[sub[i]["pair"]]
+            diff[i] = float(wa.difference(logits[j : j + 1], frm.words[a], frm.words[b])[0])
+            best = int(logits[j].argmax())
+            kind = "cue" if best in frm.words[sub[i]["chosen"]] else "other"
+            top["answer" if best in frm.words[sub[i]["correct"]] else kind] += 1
+    pair = np.array([r["pair"] for r in sub])
+    first = np.array([r["correct"] == ta.task_pairs(TASK)[r["pair"]][0] for r in sub])
+    right = ((diff > 0) == first).astype(float)
+    masked = np.load(DATA / "gate2.npz")["right"][idx]
+    return {
+        "decision": "D-491 item 2, description only",
+        "iterations": GATE2_STEPS,
+        "episodes": len(sub),
+        "accuracy_no_mask": wa.stat(wa.by_pair(right, pair)),
+        "accuracy_masked_first_layers_same_episodes": wa.stat(wa.by_pair(masked, pair)),
+        "top_token_at_the_slot_no_mask": top,
+        "wall_s": round(time.time() - t0, 1),
+    }
+
+
 def main() -> None:
     step = sys.argv[1]
     steps = {"check": check, "driver": driver, "episodes": episodes, "estimate": estimate,
-             "gate2": gate2}  # fmt: skip
+             "gate2": gate2, "plain": plain}  # fmt: skip
     if step not in steps:
         raise SystemExit(f"unknown step {step}")
     out = steps[step]()
