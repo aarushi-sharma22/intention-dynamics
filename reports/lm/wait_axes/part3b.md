@@ -85,18 +85,21 @@ before the run. It decides nothing. The numbers are in `part3b_margin64.json`.
 | 2.5th percentile of the same dealings | -0.033 |
 | pairs with a margin above zero | 3 of 20 |
 
-The margin's interval does not lie above zero, so under D-483 item 3 the report carries the second
-sentence, written before the run as a proposal: the answers no longer follow the cue at 64, so
-Mamba-1.4B does not hold the cue across the gap.
+The margin's interval does not lie above zero. The second sentence of D-483 item 3 was written for
+a result at chance and does not fit one below it, so under D-484 it is replaced with: "The answers
+no longer follow the rule at 64. They fall below chance, toward the cue word itself (margin -0.050,
+-0.085 to -0.015, against a random line of 0.025, the cue word favoured in 55% of episodes).
+Something that depends on the cue therefore reaches the answer through the recurrent state, while
+the rule's answer, the opposite word, is not produced above chance. Read as a proposal: a trace of
+the cue is carried across the gap and the rule is not applied to it."
 
 Two facts stand beside it. First, the interval lies wholly below zero, and none of the 400 dealings
-went as low as -0.050. The answers still depend on the cue at 64 tokens, but in 55% of the
-episodes the score favours the cue word itself over its opposite. Mamba has no attention, so
-anything of a word 64 tokens back that reaches the answer has passed through its recurrent state.
-The result therefore does not support the second half of the sentence. What is lost by 64 tokens is
-the rule's answer, the cue's opposite, while some of the cue is still carried. Second, as the
-precisions set down before the run, the worked examples carry passages of at most 16 tokens, so a
-passage of 64 tokens is also longer than any the form shows.
+went as low as -0.050. Mamba has no attention, so anything of a word 64 tokens back that reaches
+the answer has passed through its recurrent state. Second, a limit of the form: the worked examples
+carry passages of at most 16 tokens and the test gap is 64, so Part 3b cannot tell a loss of the
+state from a loss of the task frame (D-484 item 2). Part 3c read the form with passages of 64 tokens
+and stopped at gate 2 in the same way, and the form question is closed (D-486). Its report is
+`part3c.md` beside this file.
 
 ## Time
 
