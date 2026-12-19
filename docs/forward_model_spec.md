@@ -474,15 +474,70 @@ Settled by D-465:
    0.04), near zero. No form was fitted. The share falls to 0.77 two layers after the push and rises
    again, so one rate summarizes it.
 
-| system | axis | k | s | how it was found |
-|---|---|---|---|---|
-| mouse, ALM, Chen 2021 | time over the delay | 3.38 per second (1.47 to 6.10) | 1.12 (0.99 to 1.27) noise units per root second | fitted to the spread, D-443 |
-| gemma-2-2b-it | depth, layers 15 to 23 | 0.02 per layer (0.001 to 0.04) | 0 | derived from push and return on the read half, D-465 |
+| system | axis | k | s | noise over the wait, as a share of the gap | how it was found |
+|---|---|---|---|---|---|
+| mouse, ALM, Chen 2021 | time over the delay | 3.38 per second (1.47 to 6.10) | 1.12 (0.99 to 1.27) per root second, in the unit where the stable points sit at -1 and 1 | 0.73 (0.65 to 0.83) | fitted to the spread, D-443 |
+| gemma-2-2b-it | depth, layers 15 to 23 | 0.02 per layer (0.001 to 0.04) | 0 | 0, against a gap of 4.28 noise units | derived from push and return on the read half, D-465 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.003 to 0.04) | 0.36 noise units per root layer, injected | 0.25 | derived from push and return with noise at a declared size, D-475 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.003 to 0.04) | 0.71 noise units per root layer, injected | 0.5 | derived from push and return with noise at a declared size, D-475 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.004 to 0.04) | 1.07 noise units per root layer, injected | 0.75 | derived from push and return with noise at a declared size, D-475 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.002 to 0.04) | 1.43 noise units per root layer, injected | 1 | derived from push and return with noise at a declared size, D-475 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.003 to 0.04) | 2.14 noise units per root layer, injected | 1.5 | derived from push and return with noise at a declared size, D-475 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.002 to 0.04) | 2.85 noise units per root layer, injected | 2, described only | derived from push and return with noise at a declared size, D-476 |
+| gemma-2-2b-it, run B | depth, layers 15 to 23 | 0.02 per layer (0.003 to 0.04) | 4.28 noise units per root layer, injected | 3, described only | derived from push and return with noise at a declared size, D-476 |
 
 The two rates are in different units, a second and a layer, and are not compared by size. What the
 row records is that the language model's state is carried with almost no pull and no noise, where
 the mouse's is fitted as pulled back against noise. Under D-466 item 4 the row keeps s of 0 for the
 run as made, and the runs with noise injected at declared sizes each add a row.
+
+Settled by D-468:
+
+1. The reason is recorded beside both rows (D-468 item 4). A carried state fails when the noise
+   accumulated over the wait approaches the gap between the two answers. The mouse sits near that
+   point, and Gemma's depth, as run, sits far below it.
+2. The numbers behind the column. In the mouse the stable points sit at -1 and 1, so the gap is 2.
+   The noise over Chen 2021's delay of 1.7 s is 1.12 times the root of 1.7, 1.46, which is 0.73 of
+   the gap. Gemma's layers add no noise, so its share is 0. Its gap is the distance between the two
+   answers' mean states at layer 15, 4.28 noise units (3.52 to 5.04).
+3. In the twins of run B, which rest on Gemma's fitted width, a carried state still sets the answer
+   by tier 3 in 99% of twins with noise equal to the gap, in 74% at 1.4 times it, in 8% at 2.1 times
+   and in 0.3% at 2.8 times. Tier 4 holds longer. In these twins the point where a carried state
+   loses the answer lies between about 1.4 and 2.1 times the gap. Where the answer depends on the
+   coordinate alone it comes earlier. Run B measures it in Gemma at 0.25 to 1.5 of the gap. The bars
+   are in `docs/lm/2026-12-18_noise_runs_bars.md` on the working branch of #251.
+4. The unit of Chen 2021's s in the row is corrected. The fit gives s in the model's own unit, where
+   the stable points sit at -1 and 1, as the fit report on the working branch of #251 states, and
+   not in noise units. The value is unchanged.
+
+Recorded under D-473 to D-476:
+
+1. Run B adds a row for each injected size (D-466 item 4). At every size from 0.25 to 3 of the gap
+   the share of a push left at layer 23 stays near 0.85, so the derived return rate stays near 0.02
+   per layer, as with no noise. The state is carried at every size and does not return (D-475 item
+   1).
+2. At each of these sizes a state is held and sets the answer. The margin falls from 0.195 at 0.25
+   of the gap to 0.085 (0.045 to 0.125) at 1.5. With noise equal to the gap it is 0.107 (0.066 to
+   0.149). The answers stop clearing tier 3's bar between 0.5 and 0.75 of the gap, which brackets
+   the mouse's 0.73.
+3. The margin sits below the twins' prediction at every size above 0.25, recorded as a limit of the
+   twins (D-475 item 1). At 0.75 of the gap the twins gave 0.168 and run B measured 0.125 (D-473
+   item 4).
+4. Two further sizes, 2 and 3 of the gap, ran on mains as description only, with no bar and no
+   verdict (D-475 item 3, D-476 item 1). About 0.84 of a push is left at layer 23 at both. The
+   margin is 0.075 (0.037 to 0.113) and 0.055 (0.017 to 0.093), and the removal still costs more
+   than a random move, so the margin's zero lies beyond the sweep, which ends at 3 times the gap
+   (D-476 items 2 and 3).
+5. The twins' range of 1.4 to 2.1 times the gap, in item 3 of the list settled by D-468, rests on
+   tier 3 and is not the margin's zero. By tier 3 the measured answers stop clearing the bar between
+   0.5 and 0.75 of the gap, earlier than the twins, and the twins' margin is higher than measured at
+   every size above 0.25. This is recorded as a limit of the twins' noise model, with the proposal,
+   not a finding, that the chain loses more of its margin to injected noise than the random-walk
+   accumulation the twins assumed, while the share of a push it carries, about 0.84, does not
+   change with the noise (D-476 item 2).
+6. Run B took 3 hours 48 minutes against 2 hours 35 minutes estimated, 3 hours 28 minutes of it off
+   mains (D-475 item 5). Sizes 2 and 3 took 55.6 minutes on mains. The report is
+   `reports/lm/wait_axes/run_b.md` on the working branch of #251.
 
 Readings of q that are Claude's and open to change:
 

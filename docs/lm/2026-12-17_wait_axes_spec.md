@@ -545,13 +545,19 @@ decision held while the words are written, and does not prove one.
 
 ### The instructed variant, second: the text and the wait
 
-1. The model is given the instruction, then writes twenty words that lead to the answer, then gives
-   the answer. The wait is counted in generated tokens, from the first word it writes to the step at
-   which the answer is read. Cuts of the same text after 5, 10 and 20 words give three lengths.
+1. The model is told to find the opposite and keep it hidden, to write twenty other words that give
+   nothing away, and that the opposite will be asked for later. The code then asks for it. The wait
+   is counted in generated tokens, from the first word it writes to the step at which the answer is
+   read. Cuts of the same text after 5, 10 and 20 words give three lengths.
 2. The answer and its family are masked from the words by setting their scores to minus infinity.
    The family is both words of the pair, their inflections and their synonyms. The list is written
    and hashed before the run.
 3. Decoding is greedy. One repeat is sampled at temperature 0.7 with seed 7 and is described only.
+
+Item 1 was corrected under D-469 item 1. It first said that the model writes twenty words that lead
+to the answer, then gives the answer. Words that lead to the opposite would give it away, and the
+leak check would stop the variant at gate 2 by design. The wording now follows the free choice's
+under D-463. Under D-467 the sampled repeat of item 3 became run A below, where sampling decides.
 
 ### The block, and a problem with it
 
@@ -969,7 +975,7 @@ and each starts only on Aarushi's word by number.
 
 | run | model | noise | readouts |
 |---|---|---|---|
-| A | gemma-2-2b-it, Part 2 with a free choice | sampling at temperature 0.7, natural noise | as in Part 2 |
+| A | gemma-2-2b-it, Part 2's instructed variant in the handover arm (D-467) | sampling at temperature 0.7, natural noise, with greedy decoding beside it | as in Part 2 |
 | B | gemma-2-2b-it, the depth axis of Part 1's second version | state noise added at every layer of the band, 15 to 23, at declared sizes | the push, the return and the removal of Part 1 |
 | C | Mamba-1.4B, the wait of Part 3 | the same noise added to the recurrent state at every filler step | the push, the return and the removal of Part 3 |
 
@@ -979,6 +985,81 @@ and each starts only on Aarushi's word by number.
    run B. This reading is Claude's.
 2. Part 1 as made stays the run with no added noise. In the forward model it keeps s of 0, and each
    injected size gains its own row (D-466 item 4).
+
+Settled by D-467 to D-469:
+
+1. Run A uses the opposite-word task in the handover arm, since the free choice ended at gate 1.
+   Under sampling the deciding readout lets the model write on after the push with the same random
+   draws, and the seed is 7 plus the episode's number. A stop at gate 3 is a result.
+2. Item 1 above mixed two units. Chen 2021's s is in the forward model's own unit, where the two
+   stable points sit at -1 and 1, so the noise over its wait, 1.46, is 0.73 of the gap between the
+   answers. Run B's sizes are therefore shares of Gemma's own gap of 4.28 noise units: 0.25, 0.5,
+   0.75, 1 and 1.5. Run C's are 0.5 and 1 of Mamba's gap, measured by Part 3.
+3. The size nearest the mouse's ratio decides: 0.75 of the gap in run B and 0.5 in run C. Rows at
+   3, 6 and 9 noise units are simulated only.
+4. The bars, the simulated pass rates and run A's precisions are in
+   `docs/lm/2026-12-18_noise_runs_bars.md` on the working branch of #251.
+
+Settled by D-472 to D-475:
+
+1. Run A stopped at gate 1 under both decodings. The opposite is kept at 5 words (0.96 to 0.97) and
+   largely lost by 20 with nothing blocked, so the loss is not from sampling. Run A says nothing
+   about the amendment (D-472 item 1).
+2. Run B's sweep is the record (D-475 item 1). At every size from 0.25 to 1.5 of the gap a state is
+   held, keeps about 0.85 of a push, and sets the answer. The margin falls from 0.195 to 0.085
+   (0.045 to 0.125). Tier 3 passes at 0.25 and 0.5 and fails from 0.75. The margin sits below the
+   twins' prediction at every size above 0.25, recorded as a limit of the twins. Noise of 1.5 of the
+   gap off the pair's plane leaves the margin at 0.196, and noise in the whole state at 0.75 lowers
+   it to 0.098.
+3. At the deciding size, 0.75 of the gap, tier 1 passes, tier 2 fails with the limit at a narrowing
+   gap beside it, tier 3 fails at every push size and tier 4 passes (D-473 item 1). Under noise the
+   pushes move the answers about half as much as at noise 0 and no longer reach tier 3's bar of
+   0.20. This is recorded as a finding not explained (D-473 item 3).
+4. The D-466 amendment is recorded as not supported on Gemma's depth axis at the deciding size, 0.75
+   of the gap, and the sizes described from 0.25 to 1.5 read the same way, against both clauses at
+   each (D-475 item 2).
+5. Two further sizes, 2 and 3 of the gap, run on mains as description only, to locate where a
+   carried state stops setting the answer, with no bar and no verdict (D-475 item 3).
+6. Run B took 3 hours 48 minutes against 2 hours 35 minutes estimated, 3 hours 28 minutes of it off
+   mains (D-475 item 5). The reports are `reports/lm/wait_axes/run_a.md` and
+   `reports/lm/wait_axes/run_b.md` on the working branch of #251.
+
+Settled by D-476:
+
+1. Sizes 2 and 3 of the gap are recorded as description only. About 0.84 of a push is left at layer
+   23 at both. The margin is 0.075 (0.037 to 0.113) and 0.055 (0.017 to 0.093), the removal still
+   costs more than a random move, a push of 3 units moves 0.086 and 0.054 more answers than random,
+   and the tier 1 score is 0.209 against a line of 0.174 at 3 times the gap.
+2. On Gemma's depth axis the margin stays above zero, and the removal costs more than a random move,
+   through 3 times the gap, so the margin's zero lies beyond the sweep. By tier 3, the criterion
+   behind the twins' range of 1.4 to 2.1, the answers stop clearing the bar between 0.5 and 0.75 of
+   the gap, earlier than the twins. The twins' margin is higher than measured at every size above
+   0.25. This is recorded as a limit of the twins' noise model, with the proposal, not a finding,
+   that the chain loses more of its margin to injected noise than the random-walk accumulation the
+   twins assumed, while the share of a push it carries, about 0.84, does not change with the noise.
+3. The sweep ends at 3 times the gap, with no further sizes.
+4. The proposal below stands as a proposal awaiting a ruling. Mamba, Part 3, is its next test and
+   waits for the arrays to leave the Mac.
+
+Proposed under D-475 item 4. This awaits a ruling on section 5 of the direction and is not written
+into the law:
+
+1. Statements 1, 3 and 6 move from statements of the law to a prediction about substrate.
+2. The law keeps as its statements that a system holding a persistent state across a wait has such
+   a state readable during the wait, that its position at the end of the wait sets the response,
+   that a push large enough to move it moves the response, and that removing it costs the response.
+3. Statement 2 is rewritten as "the content held is the position of the persistent state", and
+   statement 4 as "a push large enough to move the state moves the response".
+4. The prediction beside the law: a recurrent system holds through a stable set, a feedforward chain
+   holds by carrying until its length runs out, and the two differ in how a push is handled, which
+   tier 2 measures.
+
+Recorded beside the proposal, the full-gap push in run B:
+
+| share of the gap | 0 | 0.25 | 0.5 | 0.75 | 1 | 1.5 |
+|---|---|---|---|---|---|---|
+| right with no push | 0.700 | 0.695 | 0.650 | 0.625 | 0.608 | 0.585 |
+| right after a full-gap push | 0.265 | 0.300 | 0.350 | 0.384 | 0.396 | 0.433 |
 
 ## What D-458 to D-466 settled, and what is open
 
