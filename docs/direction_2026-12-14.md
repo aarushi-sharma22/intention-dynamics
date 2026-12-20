@@ -462,6 +462,11 @@ outcome table maps to the prediction as set down under D-477 item 3. Part 4, Hug
 language-model test of the recurrent arm, and its mapping is written in the same form in its spec
 before it runs.
 
+In the field's names, carrying is one refinement pass with no return (Csordás, Manning and Potts
+2025, arXiv 2505.13898, Lad, Lee, Gurnee and Tegmark 2024, arXiv 2406.19384, and Sun, Pickett, Nain
+and Jones 2025, doi 10.1609/aaai.v39i24.34708), and a stable set is a fixed point or cycle that the
+state returns to (Blayney et al. 2026, arXiv 2604.11791, on Huginn).
+
 The prediction about substrate states what a stable set does, not what it looks like. Shape names
 are descriptions of the set in a given dataset. Two stable points, one stable point, three stable
 points, a ring and a line are all stable sets. A ring or a line is a set along which a push is not

@@ -76,15 +76,15 @@ Added on 17 December 2026 under the same request. A system can have a wait only 
 which it updates its own state. Each row is one such axis. The numbers in brackets point to the
 notes below.
 
-| system and axis | own updates | length variable | instruction absent | push tool | removal tool | iterated map or finite chain |
-|---|---|---|---|---|---|---|
-| Mouse, monkey, fish, fly: time [1] | milliseconds of recurrent activity | yes, by task | by design in the instructed tasks [2] | light or stimulation | light that silences | treated as an iterated map with input [3] |
-| Human: time [4] | milliseconds of recurrent activity | yes, by task | by design | none in hand, records only [5] | none in hand, records only [5] | treated as an iterated map with input [3] |
-| Transformer, across input tokens [6] | none, so there is no wait | does not apply | does not apply | does not apply | does not apply | neither |
-| Transformer, across depth at one position [7] | the layers of the band, from the first coherent content of the lens to the start of the motor regime | no, fixed by the model | only if the cue is blocked | a vector added to the residual stream | projection | finite chain |
-| Transformer, across generated tokens [8] | the model's own outputs, fed back | yes | if the cue is blocked and the answer masked from the words | a vector added to the residual stream | projection | iterated map |
-| Recurrent-depth transformer, across iterations [9] | one block applied again and again | yes, at test time | if the cue is blocked | a vector added to the state | projection | iterated map |
-| Mamba-1.4B, across tokens [10] | one token at a time through a recurrent state | yes | by construction | a vector added to the state | projection | iterated map |
+| system and axis | name in machine learning, and in the brain [11] | own updates | length variable | instruction absent | push tool | removal tool | iterated map or finite chain |
+|---|---|---|---|---|---|---|---|
+| Mouse, monkey, fish, fly: time [1] | in the brain, the delay-period hold | milliseconds of recurrent activity | yes, by task | by design in the instructed tasks [2] | light or stimulation | light that silences | treated as an iterated map with input [3] |
+| Human: time [4] | in the brain, the delay-period hold | milliseconds of recurrent activity | yes, by task | by design | none in hand, records only [5] | none in hand, records only [5] | treated as an iterated map with input [3] |
+| Transformer, across input tokens [6] | none, since there is no wait | none, so there is no wait | does not apply | does not apply | does not apply | does not apply | neither |
+| Transformer, across depth at one position [7] | refinement across layers. In the brain, recurrent refinement within one stimulus | the layers of the band, from the first coherent content of the lens to the start of the motor regime | no, fixed by the model | only if the cue is blocked | a vector added to the residual stream | projection | finite chain |
+| Transformer, across generated tokens [8] | autoregressive generation. In the brain, the delay-period hold | the model's own outputs, fed back | yes | if the cue is blocked and the answer masked from the words | a vector added to the residual stream | projection | iterated map |
+| Recurrent-depth transformer, across iterations [9] | looping, or recurrent depth. In the brain, the delay-period hold | one block applied again and again | yes, at test time | if the cue is blocked | a vector added to the state | projection | iterated map |
+| Mamba-1.4B, across tokens [10] | the hidden state of a state space model. In the brain, the delay-period hold | one token at a time through a recurrent state | yes | by construction | a vector added to the state | projection | iterated map |
 
 Notes:
 
@@ -140,6 +140,11 @@ Notes:
     fading slowly, and not by pulling the state back to one of two points. This is read from the
     model's code and was checked on a tiny copy with random weights. Part 3 of the specification
     says what it leaves to test.
+11. Added on 20 December 2026 under D-494 item 6. The first column keeps the frame's own name. For
+    depth, Raugel et al. 2025 (arXiv 2512.01591) and Goldstein et al. 2025 (doi
+    10.1038/s41467-025-65518-0) find that the order of a language model's layers follows the order
+    in time of the brain's responses to language. Neither tests a hold over a delay, so the
+    counterpart given for the token and loop axes is this project's own reading.
 
 The runs proposed on the last four axes are in `docs/lm/2026-12-17_wait_axes_spec.md`. They are
 Parts 1 to 4, and a Part 5 that repeats Parts 1 and 2 on a model trained to hold. None has started.
