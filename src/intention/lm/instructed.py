@@ -14,7 +14,8 @@ by token and a run with a push can reuse the draws of the run without it (D-468 
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -103,32 +104,66 @@ def allowed(rows: Sequence[Sequence[int]], row_blocks: Sequence[Sequence[Block]]
     return out
 
 
-@torch.no_grad()
-def last_logits(model: Any, tok: Any, rows: Sequence[Sequence[int]],
-                row_blocks: Sequence[Sequence[Block]]) -> torch.Tensor:  # fmt: skip
-    """The capped scores at each row's last token, in float32, under the rows' blocks. The mask
-    is put in place of the model's own at every layer, as Part 1 does."""
-    dev, layers = next(model.parameters()).device, model.model.layers
-    ids, mask = fc.left_padded(rows, tok.pad_token_id)
-    dtype = next(model.parameters()).dtype
-    see = allowed(rows, row_blocks)
-    add = torch.zeros(see.shape, dtype=dtype).masked_fill(~see, torch.finfo(dtype).min)
-    add = add[:, None].to(dev)
+@contextmanager
+def _under(model: Any, see: torch.Tensor) -> Iterator[None]:
+    """Puts the mask ``see`` in place of the model's own at every layer, as Part 1 does."""
+    first = next(model.parameters())
+    add = torch.zeros(see.shape, dtype=first.dtype).masked_fill(~see, torch.finfo(first.dtype).min)
+    add = add[:, None].to(first.device)
 
     def swap(_m: Any, args: Any, kwargs: dict[str, Any]) -> Any:
         kwargs["attention_mask"] = add
         return args, kwargs
 
-    hooks = [la.register_forward_pre_hook(swap, with_kwargs=True) for la in layers]
+    hooks = [la.register_forward_pre_hook(swap, with_kwargs=True) for la in model.model.layers]
     try:
-        out = model.model(input_ids=ids.to(dev), attention_mask=mask.to(dev),
-                          position_ids=(mask.cumsum(1) - 1).clamp(min=0).to(dev),
-                          use_cache=False)  # fmt: skip
+        yield
     finally:
         for h in hooks:
             h.remove()
-    raw: torch.Tensor = model.lm_head(out.last_hidden_state[:, -1]).float()
+
+
+def _last(model: Any, tok: Any, rows: Sequence[Sequence[int]],
+          row_blocks: Sequence[Sequence[Block]]) -> torch.Tensor:  # fmt: skip
+    """One pass under the rows' blocks. The final state at each row's last token."""
+    dev = next(model.parameters()).device
+    ids, mask = fc.left_padded(rows, tok.pad_token_id)
+    with _under(model, allowed(rows, row_blocks)):
+        out = model.model(input_ids=ids.to(dev), attention_mask=mask.to(dev),
+                          position_ids=(mask.cumsum(1) - 1).clamp(min=0).to(dev),
+                          use_cache=False)  # fmt: skip
+    last: torch.Tensor = out.last_hidden_state[:, -1]
+    return last
+
+
+@torch.no_grad()
+def last_logits(model: Any, tok: Any, rows: Sequence[Sequence[int]],
+                row_blocks: Sequence[Sequence[Block]]) -> torch.Tensor:  # fmt: skip
+    """The capped scores at each row's last token, in float32, under the rows' blocks."""
+    raw: torch.Tensor = model.lm_head(_last(model, tok, rows, row_blocks)).float()
     return capped(model, raw).cpu()
+
+
+@torch.no_grad()
+def readings(model: Any, tok: Any, rows: Sequence[Sequence[int]],  # noqa: PLR0917
+             row_blocks: Sequence[Sequence[Block]], layers: Sequence[int],
+             vectors: np.ndarray) -> np.ndarray:  # fmt: skip
+    """Each row's state at its last token, as each of ``layers`` leaves it, times the row's own
+    vector at that layer (``vectors``, rows x layers x width). Rows x layers, in float64."""
+    got: list[torch.Tensor] = []
+
+    def keep(_m: Any, _a: Any, output: Any) -> None:
+        h = output if torch.is_tensor(output) else output[0]
+        got.append(h[:, -1].float().cpu())
+
+    hooks = [model.model.layers[la].register_forward_hook(keep) for la in layers]
+    try:
+        _last(model, tok, rows, row_blocks)
+    finally:
+        for h in hooks:
+            h.remove()
+    states = torch.stack(got, 1).numpy().astype(np.float64)
+    return np.asarray(np.einsum("ilw,ilw->il", states, np.asarray(vectors, dtype=np.float64)))
 
 
 def by_pair_answers(hit: np.ndarray, first: np.ndarray, pair: np.ndarray) -> np.ndarray:

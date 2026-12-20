@@ -258,3 +258,85 @@ def guess_from_words(texts: Sequence[str], first: npt.NDArray[np.bool_], pair: I
             tie = np.isclose(score, 0.0)
             hit[here[~fit]] = np.where(tie, 0.5, ((score > 0) == y[~fit]).astype(float))
     return hit
+
+
+# --- the early reading, tier 1 (Part 2b, D-498) ---------------------------------------------------
+
+
+def called(reading: Array, first: npt.NDArray[np.bool_], cell: Ints, template: Ints) -> Array:
+    """Whether the reading calls the choice, by layer (episodes x layers). It calls the first word
+    where it lies above the midpoint of the two choices' means, taken in the same pair and word
+    order on the other templates. nan where those lack a choice."""
+    hit = np.full(reading.shape, np.nan)
+    for c in np.unique(cell):
+        here = np.flatnonzero(cell == c)
+        for t in np.unique(template[here]):
+            held, fit = here[template[here] == t], here[template[here] != t]
+            a, b = fit[first[fit]], fit[~first[fit]]
+            if len(a) and len(b):
+                at = (reading[a].mean(0) + reading[b].mean(0)) / 2
+                hit[held] = (reading[held] > at) == first[held, None]
+    return hit
+
+
+def called_by_pair(reading: Array, first: npt.NDArray[np.bool_], cell: Ints,  # noqa: PLR0917
+                   template: Ints, pair: Ints, cells: Sequence[int]) -> Array:  # fmt: skip
+    """The rate at which the reading calls the choice, averaged over the two choices in each kept
+    cell and then over a pair's cells (pairs x layers). An episode that cannot be called counts one
+    half."""
+    hit = called(reading, first, cell, template)
+    hit = np.where(np.isnan(hit), 0.5, hit)
+    return np.stack([balanced(hit[:, la], first, cell, pair, cells)
+                     for la in range(reading.shape[1])], axis=1)  # fmt: skip
+
+
+def early(reading: Array, first: npt.NDArray[np.bool_], cell: Ints, template: Ints,  # noqa: PLR0917
+          pair: Ints, cells: Sequence[int], rng: np.random.Generator, *,
+          draws: int = 400, plants: int = 100,
+          sizes: Sequence[float] = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0, 4.0),
+          ) -> dict[str, Any]:  # fmt: skip
+    """Tier 1 of the free choice at the first generated token. The layer is the one that calls the
+    choice best. It passes where the hit rate less one half has its lower end at or above 0.10, the
+    rate is above the line, the 95th percentile over choices dealt again within a pair, order and
+    template of the best layer's rate, and the separation of the two choices in noise units is at or
+    above the planted bound, the smallest size from which at least 80 in 100 plants are found."""
+    use = np.isin(cell, list(cells))
+    x, f, c, t, p = reading[use], first[use], cell[use], template[use], pair[use]
+    group = c * 100 + t
+
+    def deal() -> npt.NDArray[np.bool_]:
+        out = f.copy()
+        for g in np.unique(group):
+            rows = np.flatnonzero(group == g)
+            out[rows] = rng.permuted(out[rows])
+        return out
+
+    def rate(values: Array, y: npt.NDArray[np.bool_]) -> Array:
+        got: Array = called_by_pair(values, y, c, t, p, cells).mean(0)
+        return got
+
+    per = called_by_pair(x, f, c, t, p, cells)
+    best = int(per.mean(0).argmax())
+    line = float(np.quantile([rate(x, deal()).max() for _ in range(draws)], 0.95))
+    one = x[:, [best]]
+    gap = {k: float(one[(c == k) & f].mean() - one[(c == k) & ~f].mean()) for k in cells}
+    bare = one[:, 0] - np.array([(0.5 if y else -0.5) * gap[int(k)]
+                                 for y, k in zip(f, c, strict=True)])  # fmt: skip
+    unit = {k: float(bare[c == k].std(ddof=2)) for k in cells}
+    size = np.array([unit[int(k)] for k in c])
+    separation = float(np.mean([gap[k] / unit[k] for k in cells]))
+    found = []
+    for s in sizes:
+        n = 0
+        for _ in range(plants):
+            y = deal()
+            n += int(rate((bare + np.where(y, 0.5, -0.5) * s * size)[:, None], y)[0] > line)
+        found.append(n)
+    good = [s for i, s in enumerate(sizes) if all(n >= 0.8 * plants for n in found[i:])]
+    bound = good[0] if good else float("inf")
+    low, high = interval(per[:, best] - 0.5)
+    value = float(per[:, best].mean())
+    return {"layer": best, "rate": value, "rate_by_layer": per.mean(0).tolist(),
+            "over_half": [low, high], "line": line, "separation": separation,
+            "sizes": list(sizes), "found": found, "bound": bound,
+            "passes": bool(low >= 0.10 and value > line and separation >= bound)}  # fmt: skip

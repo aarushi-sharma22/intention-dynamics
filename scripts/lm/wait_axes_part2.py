@@ -43,6 +43,7 @@ FAMILIES = p1.REPO / "prereg" / "lm_wait_axes_free_choice_families.json"
 WORDS, PASSAGE, PER_CELL, LIMIT, BATCH, SEED = 20, 32, 40, 200, 40, 20261217
 MOST_SHORT = 0.05  # D-463 item 1, the part stops if more of the texts are short
 MOST_PASSED = 8  # D-464 item 1, the most tokens without a letter that the readout passes over
+SHOW = {"on": True}  # whether `gates` prints a few of the texts
 PAST = {"on": False}  # set by `past` as the second word: the readout of D-464 item 1
 CLOSE = "\n\nThe word I chose is"
 #: The first four are the read half's and the last four the held-out half's.
@@ -248,6 +249,7 @@ def past() -> int:
     words, pairs = p1._frame(tok, "copy").words, ta.task_pairs("copy")
     diff, hit = np.full(len(seqs), np.nan), np.zeros(len(seqs))
     passed = np.zeros(len(seqs), dtype=int)
+    word = np.full(len(seqs), -1)
     live = list(range(len(seqs)))
     for _ in range(MOST_PASSED + 1):
         nxt: list[int] = []
@@ -259,7 +261,7 @@ def past() -> int:
                 if _has_letter(str(tok.decode([best]))):
                     u, v = (list(words[w]) for w in pairs[rows[i]["pair"]])
                     diff[i] = float(torch.logsumexp(lg[j, u], 0) - torch.logsumexp(lg[j, v], 0))
-                    hit[i] = float(best in u + v)
+                    hit[i], word[i] = float(best in u + v), best
                 else:
                     seqs[i].append(best)
                     passed[i] += 1
@@ -269,7 +271,7 @@ def past() -> int:
             break
     no_word = np.isnan(diff)
     diff[no_word] = 0.0
-    p1._save(DATA / "write_past.npz", **(d | {"diff": diff, "top": hit}))
+    p1._save(DATA / "write_past.npz", **(d | {"diff": diff, "top": hit, "word": word}))
     rec = {"decision": "D-464 item 1", "texts": len(seqs), "no_word_within": int(no_word.sum()),
            "tokens_passed_over": {str(k): int((passed == k).sum()) for k in np.unique(passed)},
            "one_of_the_two": float(hit.mean()),
@@ -306,7 +308,7 @@ def gates() -> int:
     }  # fmt: skip
     p1._write(_out("part2_free_gates.json"), rec)
     print(json.dumps(rec, indent=1), flush=True)
-    for i in range(0, len(texts), 320):
+    for i in range(0, len(texts) if SHOW["on"] else 0, 320):
         print(repr(texts[i]), "->", pairs[int(d["pair"][i])][0 if first[i] else 1], flush=True)
     go_on = rec["gate_1"] and rec["gate_2"] and rec["leak_check_can_be_judged"]
     return 0 if go_on else 3  # the part stops at the first gate it fails

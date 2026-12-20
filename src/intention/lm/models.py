@@ -33,6 +33,13 @@ MODELS: dict[str, ModelRef] = {
         "299a8560bedf22ed1c72a8a11e7dce4a7f9f51f8",  # pragma: allowlist secret
         "gemma",
     ),
+    # D-429's candidate, not read by gate zero. It needs more memory than the Mac's GPU has.
+    "gemma-2-9b": ModelRef(
+        "gemma-2-9b",
+        "google/gemma-2-9b-it",
+        "11c9b309abf73637e4b6f9a3fa1e92e615547819",  # pragma: allowlist secret
+        "gemma",
+    ),
     "llama-3.2-3b": ModelRef(
         "llama-3.2-3b",
         "meta-llama/Llama-3.2-3B-Instruct",

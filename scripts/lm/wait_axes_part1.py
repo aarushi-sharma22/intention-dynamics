@@ -213,9 +213,10 @@ def vectors() -> int:
     c = np.stack([cot[w] for w in words], axis=1)
     per = [maps[la].float().numpy().astype(np.float64).T @ c for la in range(n_layers - 1)]
     vec = np.transpose(np.stack([*per, c]), (2, 0, 1)).astype(np.float32)
-    old = ej._load_vectors(REPO / "data" / "lm_existence" / MODEL / "jlens_vectors.npz")
-    worst = max(float(np.abs(vec[i] - old[w]).max() / np.abs(old[w]).max())
-                for i, w in enumerate(words) if w in old)  # fmt: skip
+    earlier = REPO / "data" / "lm_existence" / MODEL / "jlens_vectors.npz"
+    old = ej._load_vectors(earlier) if earlier.exists() else {}
+    worst = max([0.0, *(float(np.abs(vec[i] - old[w]).max() / np.abs(old[w]).max())
+                for i, w in enumerate(words) if w in old)])  # fmt: skip
     _save(DATA / "vectors.npz", words=np.array(words), vectors=vec)
     _say("vectors", vec.shape, "largest difference from the earlier ones", worst)
     return 0
@@ -239,6 +240,8 @@ def _model() -> Any:
     m.eval()  # type: ignore[no-untyped-call]
     for p in m.parameters():
         p.requires_grad_(False)
+    if torch.cuda.is_available():
+        return m.to("cuda")  # type: ignore[arg-type]
     return m.to("mps" if torch.backends.mps.is_available() else "cpu")  # type: ignore[arg-type]
 
 

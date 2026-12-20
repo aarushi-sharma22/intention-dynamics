@@ -150,3 +150,46 @@ def test_no_more_than_six_tokens_in_a_row_lack_a_letter(tiny: Any) -> None:
         for t in g:
             run = 0 if letter[t] else run + 1
             assert run <= fc.MOST_WITHOUT_LETTER
+
+
+def _choices(gap: float, seed: int = 0) -> tuple[Any, ...]:
+    """20 pairs, two orders, 40 passages over four templates, and a reading at three layers whose
+    second layer sets the two choices ``gap`` noise units apart."""
+    rng = np.random.default_rng(seed)
+    cell = np.repeat(np.arange(40), 40)
+    template = np.tile(np.arange(4), 400)
+    first = rng.random(1600) < 0.5
+    reading = rng.standard_normal((1600, 3)) + 5.0 * cell[:, None]
+    reading[:, 1] += np.where(first, 0.5, -0.5) * gap
+    return reading, first, cell, template, cell // 2, list(range(40))
+
+
+def _early(gap: float, sizes: tuple[float, ...]) -> dict[str, Any]:
+    reading, first, cell, template, pair, cells = _choices(gap)
+    rng = np.random.default_rng(1)
+    return fc.early(
+        reading, first, cell, template, pair, cells, rng, draws=40, plants=10, sizes=sizes
+    )
+
+
+def test_the_early_reading_finds_the_choice_and_its_layer() -> None:
+    got = _early(1.5, (0.1, 1.0))
+    assert got["layer"] == 1
+    assert got["passes"]
+    assert abs(got["rate"] - 0.77) < 0.03  # the rate of two unit normals 1.5 apart
+    assert abs(got["separation"] - 1.5) < 0.15
+    assert got["bound"] == 1.0
+
+
+def test_the_early_reading_does_not_pass_where_there_is_no_choice_to_read() -> None:
+    got = _early(0.0, (1.0,))
+    assert not got["passes"]
+    assert got["over_half"][0] < 0.10
+
+
+def test_the_early_reading_calls_nothing_from_a_taste_for_one_word() -> None:
+    reading, first, cell, template, _pair, _cells = _choices(0.0)
+    first[:] = template == 0
+    hit = fc.called(reading, first, cell, template)
+    assert np.isnan(hit[template == 0]).all()  # the other templates lack the first word
+    assert not np.isnan(hit[template == 1]).any()

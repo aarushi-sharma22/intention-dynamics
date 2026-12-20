@@ -63,6 +63,12 @@ PUBLISHED = {
         GEMMA_LENS_SHA256,
         "2ae64b40af4400724bf82ffa342ae2d9b88e46d6",  # pragma: allowlist secret
     ),
+    "gemma-2-9b": (
+        "gemma-2-9b-it/gemma-2-9b-it_jacobian_lens.pt",
+        "dcc03a24e76205098bd89bc8f2f627c2"  # pragma: allowlist secret
+        "fe869d516ac31911bb2ab991e5c124a9",  # pragma: allowlist secret
+        "2ae64b40af4400724bf82ffa342ae2d9b88e46d6",  # pragma: allowlist secret
+    ),
 }
 #: D-417 item 4 with Claude's grid: phase 0's separations and D-413's together.
 SEPARATIONS = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0, 4.0, 8.0, 16.0)
