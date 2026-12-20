@@ -1,6 +1,6 @@
 """Part 5b's fine-tune of Huginn on the rule task (`docs/lm/2026-12-20_part5b_spec.md`).
 
-It runs on the Mac, in blocks under 4 hours, on mains alone (D-499 item 1).
+It runs on the Mac, in blocks under 4 hours (D-499 item 1), on mains or on battery (D-502).
 
     uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
     uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
@@ -9,21 +9,24 @@ It runs on the Mac, in blocks under 4 hours, on mains alone (D-499 item 1).
 
 `step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
 weights away. `block` goes on from the last saved step and refuses to run once a check has stopped
-the training. It saves every 500 episodes, and stops there if the Mac has left mains or if a pair
-has been dropped. After a drop the data are declared again, and `block` goes on only if the episodes
-trained on so far are unchanged. If they are not, training has used the dropped pair and starts
-again from the beginning (D-500), with the earlier weights and record set aside by `again`. After
-a drop among the 30 stopping pairs training does not start again. `reread` reads every earlier check
-again on the new set, from the weights saved at it, and keeps the earlier reading beside it, and
-`block` refuses until that is done (D-501). Part 4's halves are not loaded here.
+the training. It saves every 500 episodes, and stops there if a pair has been dropped. Off mains
+with less than 30% of charge it saves and waits, and goes on once the Mac is on mains. After a drop
+the data are declared again, and `block` goes on only if the episodes trained on so far are
+unchanged. If they are not, training has used the dropped pair and starts again from the beginning
+(D-500), with the earlier weights and record set aside by `again`. After a drop among the 30
+stopping pairs training does not start again. `reread` reads every earlier check again on the new
+set, from the weights saved at it, and keeps the earlier reading beside it, and `block` refuses
+until that is done (D-501). Part 4's halves are not loaded here.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +41,9 @@ from intention.lm import huginn_train as ht
 
 SEED, RANK, RATE, CLIP = data.SEED, 16, 1e-4, 1.0
 BLOCK, LIMIT, BAR, SAVE = 2000, 12_000, 0.95, 500
+FLOOR = 30  # the least charge, in percent, at which it goes on without mains
 WEIGHTS = data.DATA
+WAITED: list[float] = []  # the seconds of each wait for mains
 SIZE = 2 * data.PER_BATCH
 
 
@@ -79,12 +84,36 @@ def declared() -> dict[str, str]:
 
 
 def may_go_on(began: dict[str, str] | None = None) -> None:
-    """D-499 item 1 and D-500."""
+    """D-500 and D-502."""
     if began is not None and declared() != began:
         raise SystemExit("a pair was dropped, and the episodes were declared again")
+    hold()
+
+
+def low() -> bool:
+    """Whether the Mac is off mains with less charge than FLOOR."""
     power = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=True)
-    if "AC Power" not in power.stdout:
-        raise SystemExit("the Mac is not on mains")
+    charge = re.search(r"(\d+)%", power.stdout)
+    return "AC Power" not in power.stdout and charge is not None and int(charge[1]) < FLOOR
+
+
+def hold(keep: Callable[[], None] | None = None) -> None:
+    """Off mains and low on charge, saves through `keep` and waits until the Mac is on mains."""
+    if not low():
+        return
+    t = time.monotonic()
+    if keep is not None:
+        keep()
+    print(time.strftime("%H:%M:%S"), f"paused below {FLOOR}% off mains", flush=True)
+    while low():
+        time.sleep(30)
+    WAITED.append(time.monotonic() - t)
+    print(time.strftime("%H:%M:%S"), "going on", flush=True)
+
+
+def clock() -> float:
+    """Seconds that leave out the waits for mains and any sleep of the Mac."""
+    return time.monotonic() - sum(WAITED)
 
 
 def ready() -> tuple[Any, dict[str, torch.nn.Parameter], torch.optim.Optimizer]:
@@ -117,6 +146,7 @@ def check(model: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
     right = top = 0
     with torch.no_grad():
         for k in range(0, len(rows), SIZE):
+            hold()
             part = rows[k : k + SIZE]
             got = scores(model, part, part[0]["wait"]).cpu()
             for j, r in enumerate(part):
@@ -234,7 +264,11 @@ def block() -> dict[str, Any]:
         torch.save(kept | more, to.with_suffix(".new"))
         to.with_suffix(".new").replace(to)
 
-    t = time.time()
+    def keep() -> None:
+        save(partial, after=done, at=here, log=log, trained=trained + clock() - t,
+             trained_on=p4.fingerprint(every[: done + here]))  # fmt: skip
+
+    t, here = clock(), at
     for k in range(at, len(rows), SIZE):
         part = rows[k : k + SIZE]
         log.append(one_step(model, weights, opt, part, part[0]["wait"]))
@@ -243,14 +277,14 @@ def block() -> dict[str, Any]:
             last = [x for x, _ in log[-25:]]
             print(time.strftime("%H:%M:%S"), done + here, "loss", round(sum(last) / len(last), 3),
                   flush=True)  # fmt: skip
-        if here % SAVE < SIZE and here < len(rows):
-            save(partial, after=done, at=here, log=log, trained=trained + time.time() - t,
-                 trained_on=p4.fingerprint(every[: done + here]))  # fmt: skip
+        if here % SAVE < SIZE or here == len(rows):
+            keep()
             may_go_on(began)
-    trained += time.time() - t
+        hold(keep)
+    trained += clock() - t
     done += len(rows)
     save(WEIGHTS / f"weights_{done}.pt")
-    t = time.time()
+    t = clock()
     checked = check(model, stop_rows)
     rec["blocks"].append(
         {
@@ -261,7 +295,8 @@ def block() -> dict[str, Any]:
             "steps_held_to_the_limit": sum(g > CLIP for _, g in log),
             "training_s": round(trained, 1),
             "check": checked,
-            "check_s": round(time.time() - t, 1),
+            "check_s": round(clock() - t, 1),
+            "paused_s": round(sum(WAITED), 1),
         }
     )  # fmt: skip
     rec["trained_on"], rec["stop_episodes"] = p4.fingerprint(every[:done]), began["stop"]
