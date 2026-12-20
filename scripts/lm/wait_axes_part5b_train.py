@@ -1,0 +1,181 @@
+"""Part 5b's fine-tune of Huginn on the rule task (`docs/lm/2026-12-20_part5b_spec.md`).
+
+No training starts before Aarushi has chosen the place (D-498 item 1).
+
+    uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
+    uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
+
+`step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
+weights away. `block` goes on from the last saved block and refuses to run once a check has stopped
+the training. The stop check reads the 30 pairs set aside. Part 4's halves are not loaded here.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wait_axes_part4 as p4
+import wait_axes_part5b_data as data
+
+from intention.lm import huginn as hg
+from intention.lm import huginn_train as ht
+
+SEED, RANK, RATE, CLIP = data.SEED, 16, 1e-4, 1.0
+BLOCK, LIMIT, BAR = 2000, 12_000, 0.95
+SIZE = 2 * data.PER_BATCH
+
+
+def episodes(name: str) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = json.loads((data.DATA / f"{name}.json").read_text("utf-8"))
+    want = json.loads(data.DECLARED.read_text(encoding="utf-8"))["fingerprints"][name]
+    if p4.fingerprint(rows) != want:
+        raise SystemExit(f"the {name} episodes are not the declared ones")
+    return rows
+
+
+def scores(model: Any, part: list[dict[str, Any]], wait: int) -> torch.Tensor:
+    """The slot's scores for one batch at a wait, under the cut."""
+    dev = model.transformer.wte.weight.device
+    lengths = [len(r["ids"]) for r in part]
+    ids = torch.full((len(part), max(lengths)), int(model.config.pad_token_id), dtype=torch.long)
+    for j, r in enumerate(part):
+        ids[j, : lengths[j]] = torch.tensor(r["ids"])
+    state = hg.start(model, lengths, [r["seed"] for r in part], max(lengths))
+    return ht.scores_at(
+        model,
+        ids.to(dev),
+        torch.tensor(lengths, device=dev) - 1,
+        torch.tensor([r["word"] for r in part], device=dev),
+        state,
+        hg.OPEN_STEPS + wait,
+    )
+
+
+def ready() -> tuple[Any, dict[str, torch.nn.Parameter], torch.optim.Optimizer]:
+    _, model, _ = p4.load()
+    hg.dense_attention(model)
+    weights = ht.add_low_rank(model, RANK, SEED)
+    return model, weights, torch.optim.AdamW(weights.values(), lr=RATE)
+
+
+def one_step(model: Any, weights: dict[str, torch.nn.Parameter], opt: torch.optim.Optimizer,
+             part: list[dict[str, Any]], wait: int) -> tuple[float, float]:  # fmt: skip
+    """One step on the answer token's loss. Returns the loss and the gradient's size before it is
+    held to CLIP, and stops if either is not a number."""
+    opt.zero_grad(set_to_none=True)
+    got = scores(model, part, wait)
+    loss = torch.nn.functional.cross_entropy(
+        got, torch.tensor([r["answer"] for r in part], device=got.device)
+    )
+    loss.backward()  # type: ignore[no-untyped-call]
+    size = torch.nn.utils.clip_grad_norm_(weights.values(), CLIP)
+    if not (torch.isfinite(loss) and torch.isfinite(size)):
+        raise SystemExit("the loss or the gradient is not a number")
+    opt.step()
+    return float(loss.detach()), float(size)
+
+
+def check(model: Any) -> dict[str, Any]:
+    """The share of the 240 stop episodes in which the answer scores above the cue word, at the
+    waits drawn for them."""
+    rows = episodes("stop")
+    right = top = 0
+    with torch.no_grad():
+        for k in range(0, len(rows), SIZE):
+            part = rows[k : k + SIZE]
+            got = scores(model, part, part[0]["wait"]).cpu()
+            for j, r in enumerate(part):
+                right += int(got[j, r["answer"]] > got[j, r["other"]])
+                top += int(got[j].argmax()) == r["answer"]
+    return {"episodes": len(rows), "correct": right / len(rows), "answer_is_top": top / len(rows)}
+
+
+def step() -> dict[str, Any]:
+    rows = episodes("train")
+    model, weights, opt = ready()
+    part = max((rows[k : k + SIZE] for k in range(0, len(rows), SIZE)),
+               key=lambda b: max(len(r["ids"]) for r in b))  # fmt: skip
+    took = []
+    for _ in range(2):
+        torch.mps.synchronize()
+        t = time.time()
+        one_step(model, weights, opt, part, data.WAITS[1])
+        torch.mps.synchronize()
+        took.append(time.time() - t)
+    return {
+        "decision": "D-497 item 1, D-498 item 1",
+        "gate": 1,
+        "weights_trained": sum(p.numel() for p in weights.values()),
+        "wait": data.WAITS[1],
+        "seconds_a_step": [round(t, 1) for t in took],
+        "seconds_an_episode": round(took[1] / SIZE, 2),
+        "gpu_gb_held": round(torch.mps.driver_allocated_memory() / 1e9, 2),
+        "gpu_gb_allowed": round(torch.mps.recommended_max_memory() / 1e9, 2),
+        "weights_thrown_away": True,
+    }
+
+
+def block() -> dict[str, Any]:
+    record = p4.OUT / "part5b_training.json"
+    rec: dict[str, Any] = (
+        json.loads(record.read_text(encoding="utf-8"))
+        if record.exists()
+        else {"decision": "D-497 item 1, D-498 item 1", "seed": SEED, "blocks": []}
+    )
+    done = BLOCK * len(rec["blocks"])
+    said = ht.stops([b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT)
+    if said:
+        raise SystemExit(f"the training has stopped: {said}")
+    rows = episodes("train")[done : done + BLOCK]
+    model, weights, opt = ready()
+    if done:
+        old = torch.load(data.DATA / f"weights_{done}.pt", map_location="cpu", weights_only=True)
+        for what, p in weights.items():
+            p.data.copy_(old["weights"][what])
+        opt.load_state_dict(old["optimiser"])
+    t0, log = time.time(), []
+    for k in range(0, len(rows), SIZE):
+        part = rows[k : k + SIZE]
+        log.append(one_step(model, weights, opt, part, part[0]["wait"]))
+        if k // SIZE % 25 == 24:
+            last = [x for x, _ in log[-25:]]
+            print(time.strftime("%H:%M:%S"), done + k + SIZE, "loss", round(sum(last) / 25, 3),
+                  flush=True)  # fmt: skip
+    trained = time.time() - t0
+    done += len(rows)
+    path = data.DATA / f"weights_{done}.pt"
+    torch.save({"weights": {k: p.detach().cpu() for k, p in weights.items()},
+                "optimiser": opt.state_dict()}, path)  # fmt: skip
+    rec["blocks"].append(
+        {
+            "episodes": done,
+            "loss_by_50_steps": [round(sum(x for x, _ in log[i : i + 50]) / len(log[i : i + 50]), 4)
+                                 for i in range(0, len(log), 50)],
+            "gradient_size_largest": round(max(g for _, g in log), 2),
+            "steps_held_to_the_limit": sum(g > CLIP for _, g in log),
+            "training_s": round(trained, 1),
+            "check": check(model),
+            "block_s": round(time.time() - t0, 1),
+        }
+    )  # fmt: skip
+    rec["said"] = ht.stops(
+        [b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT
+    )
+    return rec
+
+
+if __name__ == "__main__":
+    steps = {"step": step, "block": block}
+    if len(sys.argv) != 2 or sys.argv[1] not in steps:
+        raise SystemExit(str(__doc__))
+    result = steps[sys.argv[1]]()
+    name = {"step": "part5b_gate1.json", "block": "part5b_training.json"}[sys.argv[1]]
+    (p4.OUT / name).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(result, indent=1), flush=True)
