@@ -570,3 +570,28 @@ def two_words(vec: Array, states: Array, y: Array, pair: Ints) -> TwoWords:
     unit = np.array([np.sqrt(np.mean([c.var(0, ddof=1) for c in two], axis=0)) for two in parts])
     ends = np.array([[c.mean(0) for c in two] for two in parts])
     return TwoWords(own_ / length, vec / length, now, unit, ends)
+
+
+# --- the refinement check (D-494 item 3) ---------------------------------------------------------
+
+
+def planes(vec: Array) -> Array:
+    """An orthonormal basis of the plane of each pair's two vectors (pairs x width x 2). ``vec``
+    holds the words' vectors at one layer, each pair's two words next to each other."""
+    two = vec.reshape(len(vec) // 2, 2, vec.shape[1])
+    return np.asarray(np.linalg.qr(two.transpose(0, 2, 1))[0])
+
+
+def plane_cosine(position: Array, step: Array, basis: Array, pair: Ints) -> tuple[Array, Array]:
+    """The cosine between each episode's position and the step a layer adds to it (both episodes x
+    width), after both are projected onto the plane of the episode's pair, and the step's length
+    over the position's there."""
+    at = basis[pair]
+    x = np.einsum("iw,iwk->ik", position, at)
+    z = np.einsum("iw,iwk->ik", step, at)
+    size_x, size_z = np.linalg.norm(x, axis=1), np.linalg.norm(z, axis=1)
+    return np.asarray((x * z).sum(1) / (size_x * size_z)), np.asarray(size_z / size_x)
+
+
+def by_pair_median(values: Array, pair: Ints) -> Array:
+    return np.array([np.median(values[pair == p]) for p in np.unique(pair)])

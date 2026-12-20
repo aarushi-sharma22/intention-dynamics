@@ -334,3 +334,21 @@ def test_the_answer_is_found_when_the_cue_stands_above_it() -> None:
     got = wa.answer_reading(q, gram, cue, partner, rng, draws=100, plants=30)
     assert got["passes"] == [False, True, False]
     assert got["score_copy_alone"][1] > 0.1
+
+
+def test_the_plane_cosine_tells_a_strengthening_step_from_a_restoring_one() -> None:
+    rng = np.random.default_rng(0)
+    vec, pair = rng.normal(size=(8, 30)), np.repeat(np.arange(4), 5)
+    basis = wa.planes(vec)
+    assert np.allclose(np.einsum("pwk,pwj->pkj", basis, basis), np.eye(2))
+    x = rng.normal(size=(20, 30))
+    off = rng.normal(size=(20, 30))  # whatever lies outside the plane changes nothing
+    off -= np.einsum("iwk,ivk,iv->iw", basis[pair], basis[pair], off)
+    for share, want in ((0.3, 1.0), (-0.3, -1.0)):
+        cos, size = wa.plane_cosine(x, share * x + 9 * off, basis, pair)
+        assert np.allclose(cos, want)
+        assert np.allclose(size, 0.3)
+    u, v = vec[2 * pair], vec[2 * pair + 1]
+    turned = v - (u * v).sum(1, keepdims=True) / (u * u).sum(1, keepdims=True) * u
+    assert np.allclose(wa.plane_cosine(u, turned, basis, pair)[0], 0.0)
+    assert np.allclose(wa.by_pair_median(np.arange(20.0), pair), [2, 7, 12, 17])

@@ -44,10 +44,10 @@ withheld in code.
 
 ## What it means
 
-Part 4b stops at its pilot, as the spec says, and gates 2 and 3 were not run. This was the one second
-attempt allowed for Part 4 (D-493), so the hold across Huginn's loops stays untested. The stop is a
-result about this model on this task: after eight worked examples it still does not give the
-opposites of common words in the form asked. It says nothing for or against the prediction about
+Part 4b stops at its pilot, as the spec says, and gates 2 and 3 were not run. This was the one
+second attempt allowed for Part 4 (D-493), so the hold across Huginn's loops stays untested. The
+stop is a result about this model on this task: after eight worked examples it still does not give
+the opposites of common words in the form asked. It says nothing for or against the prediction about
 substrate, and no statement of the law is read.
 
 ## Time
