@@ -458,9 +458,14 @@ Which a system does is measured by the return after a push, tier 2 of the frame.
 mouse (Chen 2021, ALM) is fitted as the first kind, with k of 3.38 per second from the data's
 fluctuations and its push return an untested prediction (D-443). Gemma 2 2B across depth is
 measured as the second (D-465, D-475). Mamba-1.4B gives no reading (D-479, D-483, D-486). Part 3's
-outcome table maps to the prediction as set down under D-477 item 3. Part 4, Huginn, is the next
-language-model test of the recurrent arm, and its mapping is written in the same form in its spec
-before it runs.
+outcome table maps to the prediction as set down under D-477 item 3. Part 4 is closed after two
+forms with no reading from Huginn-0125 (D-496). The recurrent arm of the prediction is therefore
+untested in language models.
+
+In the field's names, carrying is one refinement pass with no return (Csordás, Manning and Potts
+2025, arXiv 2505.13898, Lad, Lee, Gurnee and Tegmark 2024, arXiv 2406.19384, and Sun, Pickett, Nain
+and Jones 2025, doi 10.1609/aaai.v39i24.34708), and a stable set is a fixed point or cycle that the
+state returns to (Blayney et al. 2026, arXiv 2604.11791, on Huginn).
 
 The prediction about substrate states what a stable set does, not what it looks like. Shape names
 are descriptions of the set in a given dataset. Two stable points, one stable point, three stable
@@ -527,6 +532,12 @@ with no run, since Mamba's gap over the wait was never measured. The ruling on s
 without a recurrent language model. Part 4, Huginn, a model of 3.5 billion parameters that repeats
 one block in depth, is the next test of the recurrent arm. The results are in
 `reports/lm/wait_axes/part3.md`, `part3b.md` and `part3c.md` on the working branch of #251.
+
+Under D-496 of 20 December 2026 Part 4 is closed with no reading. Both of its forms stopped before
+the state was read, because the model did not do the rule task. The first was right in 0.249 (0.184
+to 0.314) of 1,600 episodes. The second, with eight worked examples in front, was right in 0.458
+(0.238 to 0.679) of 48 pilot texts. The bar was a lower end of 0.90 each time. The results are in
+`reports/lm/wait_axes/part4.md` and `part4b.md` on the working branch of #251.
 
 ## 6. Bars before fits
 
