@@ -1,6 +1,7 @@
 # A self-repair comparison: is a recalled fact put back where a plan is not
 
-Status: draft of 20 December 2026 under D-494 item 4, for Aarushi's ruling. Nothing here has been
+Status: draft of 20 December 2026 under D-494 item 4, with the second arm and the declared
+comparison as ruled in D-496 item 3. It waits for a ruling before any run. Nothing here has been
 run, and no model has been loaded for it. The document is written for a reader who cannot open the
 project's repository. Decisions are cited by their number in the project's decision ledger.
 
@@ -67,14 +68,32 @@ Two things have to differ.
 2. Part 1 tried the cut at each layer of its band in order and took the first that passed, which was
    15. Here the first layer tried is 15 if the band reaches that far down, then 16 to 20 in order.
    When 15 passes, both tasks have the same eight layers between the push and the reading. When a
-   later layer passes, the plan's return share is read again from its stored arrays at the same
-   number of layers after its push, and the comparison uses that value beside the 0.14.
+   later layer passes, the probe has fewer. The declared comparison stays with the 0.14. The plan's
+   share at the same number of layers after its push is then shown beside it as description, from
+   its stored arrays.
+
+## The two arms
+
+| arm | what the slot reads | tasks | standing |
+|---|---|---|---|
+| cut | the prompt up to the layer of the cut, then itself alone | the probe. The plan's values are Part 1's, already on record | the declared comparison, cut against cut |
+| prompt in view | the whole prompt at every layer | the probe and the plan, on their read halves | description, decides nothing |
+
+1. The cut closes the best known route of self-repair, since no later attention head can fetch the
+   answer again from the prompt. What is left is repair by the feedforward parts and the
+   normalisation. The arm with the prompt in view leaves that route open.
+2. It has five rows for each task: no push, a push of 1 unit toward the other answer, a random push
+   of the same size, the removal, and a random move of the removal's size. Each is made at the layer
+   of that task's cut, with the units measured under the cut, so the pushes are the same in both
+   arms.
+3. It reports the return share and the share of the removal left at layer 23 for each task, beside
+   the same numbers under the cut. The plan has never been pushed with its prompt in view.
 
 ## The declared comparison
 
-The value is the probe's return share less the plan's, 0.14. Both are means over 20 pairs, and the
-interval is Welch's 95% interval for two independent sets of pairs. The plan's values by pair are in
-the stored record and have a spread of 0.20 between pairs.
+The comparison is cut against cut. The value is the probe's return share less the plan's, 0.14. Both
+are means over 20 pairs, and the interval is Welch's 95% interval for two independent sets of pairs.
+The plan's values by pair are in the stored record and have a spread of 0.20 between pairs.
 
 | interval for the difference | reading |
 |---|---|
@@ -95,34 +114,29 @@ and the stop is the result.
 ## Beside it, as description
 
 1. The same difference for pushes away, where the plan's share is 0.13.
-2. The share of the removal left at layer 23, for both tasks. Self-repair is usually measured after
+2. The arm with the prompt in view, for both tasks, as set out above.
+3. The share of the removal left at layer 23, for both tasks. Self-repair is usually measured after
    a removal and not after a push. The plan's value can be read from its stored arrays. It has not
    been computed.
-3. The return share at each layer after the push.
+4. The return share at each layer after the push.
 
 ## Points for the ruling
 
-1. The cut closes the best known route of self-repair. After the cut the slot reads only itself, so
-   no later attention head can fetch the answer again from the prompt. What is left is repair by the
-   feedforward parts and the normalisation. The same push and removal as Part 1 means the same cut.
-   I propose a second arm with the prompt in view throughout, for both tasks, as description: no
-   push, a push of 1 unit toward, its random twin, the removal and its random twin. The plan has
-   never been pushed with its prompt in view. Without this arm, a low share for the fact would not
-   show that the model lacks self-repair.
-2. A word's opposite is recalled too. The two tasks differ in what is recalled and not in whether
+1. A word's opposite is recalled too. The two tasks differ in what is recalled and not in whether
    anything is. A probe that is further from the rule task would need no instruction, a plain
    sentence such as "Lyon is a city in". That changes the form as well as the relation, so I
    propose the instructed form above.
-3. The noise unit is each task's own. Four cities a country may spread the probe's states more than
+2. The noise unit is each task's own. Four cities a country may spread the probe's states more than
    one cue word spreads the plan's, and then a push of one unit is larger. The distance between the
    answers in noise units is reported beside each share.
-4. The margin of 0.20 for calling two shares equal is my choice, from the spread above.
+3. The margin of 0.20 for calling two shares equal is my choice, from the spread above.
 
 ## Time
 
 From Part 1's times on mains: the countries' lens vectors about 2 minutes, the two instructions 4.5,
 the cut 3 to 10, the pushes 26 and the judging under 1, about 45 minutes in all. The arm with the
-prompt in view would add about 7 minutes for each task. Every run is on mains.
+prompt in view adds about 7 minutes for each task, which makes it about an hour. Every run is on
+mains.
 
 ## The pairs and their cities
 

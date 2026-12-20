@@ -5,6 +5,11 @@ code and its test were committed at c2c2681 before the run. The rules are in
 `docs/lm/2026-12-20_refinement_spec.md` and the numbers in `refine.json` beside this file. The
 held-out half was not opened.
 
+Under D-496 the declared reading is recorded with the next pair's plane beside it as its control.
+The control shows that the declared measure is not specific to the plan from layer 18 on. The
+reading with the midpoint taken out is description and decides nothing. No sentence about refinement
+goes into the paper from this check until its numbers are reviewed.
+
 ## The check before the cosines
 
 The run repeats two arms of Part 1's second version. Their lens readings correlate with the stored
