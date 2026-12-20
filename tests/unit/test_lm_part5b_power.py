@@ -1,4 +1,4 @@
-"""Part 5b's training goes on without mains and waits when the charge is low (D-502)."""
+"""Part 5b's runs go on only on mains, and save and wait while the Mac is off mains (D-504)."""
 
 from __future__ import annotations
 
@@ -21,14 +21,14 @@ def said(source: str, charge: int) -> SimpleNamespace:
 @pytest.mark.parametrize(
     ("source", "charge", "low"),
     [
-        ("Battery Power", 100, False),
-        ("Battery Power", 30, False),
-        ("Battery Power", 29, True),
+        ("Battery Power", 100, True),
+        ("Battery Power", 30, True),
         ("Battery Power", 5, True),
         ("AC Power", 5, False),
+        ("AC Power", 100, False),
     ],
 )
-def test_low_only_off_mains_and_below_the_floor(
+def test_low_whenever_off_mains(
     monkeypatch: pytest.MonkeyPatch, source: str, charge: int, low: bool
 ) -> None:
     monkeypatch.setattr(tr.subprocess, "run", lambda *a, **k: said(source, charge))
@@ -50,10 +50,10 @@ def test_it_saves_once_then_waits_for_mains(monkeypatch: pytest.MonkeyPatch) -> 
     assert tr.clock() == before
 
 
-def test_with_enough_charge_nothing_is_saved_or_waited_for(
+def test_on_mains_nothing_is_saved_or_waited_for(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(tr, "WAITED", [])
-    monkeypatch.setattr(tr.subprocess, "run", lambda *a, **k: said("Battery Power", 64))
+    monkeypatch.setattr(tr.subprocess, "run", lambda *a, **k: said("AC Power", 64))
     tr.hold(lambda: pytest.fail("it saved"))
     assert tr.WAITED == []

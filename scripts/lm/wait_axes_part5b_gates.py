@@ -7,7 +7,7 @@ They are Part 4's gates, on its read half, in its full passes and its batches, s
 has one batch layout in both arms (D-499 item 2). `gate2` runs once the training has reached its
 bar, and `gate3` once gate 2 has passed. Gate 3 runs to 64 iterations in the same passes. Its later
 waits and the slot's states go to the data folder and are not read before gate 4's ruling (D-490
-item 4). Both run on mains or on battery and wait below 30% of charge (D-503). Each keeps what it
+item 4). Both run on mains alone and wait while the Mac is off mains (D-504). Each keeps what it
 has done, so a stopped run goes on from there, and refuses to run again once its record exists.
 """
 

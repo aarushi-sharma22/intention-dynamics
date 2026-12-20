@@ -1,6 +1,6 @@
 """Part 5b's fine-tune of Huginn on the rule task (`docs/lm/2026-12-20_part5b_spec.md`).
 
-It runs on the Mac, in blocks under 4 hours (D-499 item 1), on mains or on battery (D-502).
+It runs on the Mac, in blocks under 4 hours (D-499 item 1), on mains alone (D-504).
 
     uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
     uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
@@ -10,7 +10,7 @@ It runs on the Mac, in blocks under 4 hours (D-499 item 1), on mains or on batte
 `step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
 weights away. `block` goes on from the last saved step and refuses to run once a check has stopped
 the training. It saves every 500 episodes, and stops there if a pair has been dropped. Off mains
-with less than 30% of charge it saves and waits, and goes on once the Mac is on mains. After a drop
+it saves and waits, and goes on once the Mac is on mains again. After a drop
 the data are declared again, and `block` goes on only if the episodes trained on so far are
 unchanged. If they are not, training has used the dropped pair and starts again from the beginning
 (D-500), with the earlier weights and record set aside by `again`. After a drop among the 30
@@ -22,7 +22,6 @@ until that is done (D-501). Part 4's halves are not loaded here.
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 import time
@@ -41,7 +40,6 @@ from intention.lm import huginn_train as ht
 
 SEED, RANK, RATE, CLIP = data.SEED, 16, 1e-4, 1.0
 BLOCK, LIMIT, BAR, SAVE = 2000, 12_000, 0.95, 500
-FLOOR = 30  # the least charge, in percent, at which it goes on without mains
 WEIGHTS = data.DATA
 WAITED: list[float] = []  # the seconds of each wait for mains
 SIZE = 2 * data.PER_BATCH
@@ -84,27 +82,26 @@ def declared() -> dict[str, str]:
 
 
 def may_go_on(began: dict[str, str] | None = None) -> None:
-    """D-500 and D-502."""
+    """D-500 and D-504."""
     if began is not None and declared() != began:
         raise SystemExit("a pair was dropped, and the episodes were declared again")
     hold()
 
 
 def low() -> bool:
-    """Whether the Mac is off mains with less charge than FLOOR."""
+    """Whether the Mac is off mains. Under D-504, which ended D-502 and D-503, runs need mains."""
     power = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=True)
-    charge = re.search(r"(\d+)%", power.stdout)
-    return "AC Power" not in power.stdout and charge is not None and int(charge[1]) < FLOOR
+    return "AC Power" not in power.stdout
 
 
 def hold(keep: Callable[[], None] | None = None) -> None:
-    """Off mains and low on charge, saves through `keep` and waits until the Mac is on mains."""
+    """Off mains, saves through `keep` and waits until the Mac is on mains again."""
     if not low():
         return
     t = time.monotonic()
     if keep is not None:
         keep()
-    print(time.strftime("%H:%M:%S"), f"paused below {FLOOR}% off mains", flush=True)
+    print(time.strftime("%H:%M:%S"), "paused off mains", flush=True)
     while low():
         time.sleep(30)
     WAITED.append(time.monotonic() - t)
