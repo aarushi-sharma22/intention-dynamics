@@ -5,15 +5,17 @@ It runs on the Mac, in blocks under 4 hours, on mains alone (D-499 item 1).
     uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
     uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
     uv run python scripts/lm/wait_axes_part5b_train.py again   # sets a training aside, after a drop
+    uv run python scripts/lm/wait_axes_part5b_train.py reread  # the checks on a new stopping set
 
 `step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
 weights away. `block` goes on from the last saved step and refuses to run once a check has stopped
 the training. It saves every 500 episodes, and stops there if the Mac has left mains or if a pair
 has been dropped. After a drop the data are declared again, and `block` goes on only if the episodes
 trained on so far are unchanged. If they are not, training has used the dropped pair and starts
-again from the beginning (D-500), with the earlier weights and record set aside by `again`. The
-stop check reads the 30 pairs set aside, in the same batches every time. Part 4's halves are not
-loaded here.
+again from the beginning (D-500), with the earlier weights and record set aside by `again`. After
+a drop among the 30 stopping pairs training does not start again. `reread` reads every earlier check
+again on the new set, from the weights saved at it, and keeps the earlier reading beside it, and
+`block` refuses until that is done (D-501). Part 4's halves are not loaded here.
 """
 
 from __future__ import annotations
@@ -109,10 +111,9 @@ def one_step(model: Any, weights: dict[str, torch.nn.Parameter], opt: torch.opti
     return float(loss.detach()), float(size)
 
 
-def check(model: Any) -> dict[str, Any]:
+def check(model: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
     """The share of the 240 stop episodes in which the answer scores above the cue word, at the
-    waits drawn for them."""
-    rows = episodes("stop")
+    waits drawn for them, in the same batches every time."""
     right = top = 0
     with torch.no_grad():
         for k in range(0, len(rows), SIZE):
@@ -164,25 +165,56 @@ def saved(rec: dict[str, Any], done: int, every: list[dict[str, Any]], began: di
         old = torch.load(WEIGHTS / f"weights_{done}.pt", map_location="cpu", weights_only=True)
     if seen is not None and p4.fingerprint(every[: done + at]) != seen:
         raise SystemExit("training has used a dropped pair, so it starts again: run `again` first")
-    if rec["blocks"] and rec["stop_episodes"] != began["stop"]:
-        raise SystemExit("a stop pair was dropped, so the earlier checks have to be read again")
     return at, old
 
 
-def block() -> dict[str, Any]:
-    record = p4.OUT / "part5b_training.json"
-    rec: dict[str, Any] = (
-        json.loads(record.read_text(encoding="utf-8"))
-        if record.exists()
-        else {"decision": "D-498 item 1, D-499", "seed": SEED, "blocks": []}
-    )
-    done = BLOCK * len(rec["blocks"])
-    said = ht.stops([b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT)
-    if said:
-        raise SystemExit(f"the training has stopped: {said}")
-    began = declared()
+def record() -> dict[str, Any]:
+    path = p4.OUT / "part5b_training.json"
+    if not path.exists():
+        return {"decision": "D-498 item 1, D-499 to D-501", "seed": SEED, "blocks": []}
+    rec: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return rec
+
+
+def says(rec: dict[str, Any]) -> str | None:
+    shares = [b["check"]["correct"] for b in rec["blocks"]]
+    return ht.stops(shares, BLOCK * len(shares), bar=BAR, limit=LIMIT)
+
+
+def put(weights: dict[str, torch.nn.Parameter], old: dict[str, Any]) -> None:
+    for what, p in weights.items():
+        p.data.copy_(old["weights"][what])
+
+
+def reread() -> dict[str, Any]:
+    """D-501: every check again on the newly declared stopping set, each from its own weights."""
+    rec, began = record(), declared()
+    if not rec["blocks"] or rec["stop_episodes"] == began["stop"]:
+        raise SystemExit("the checks were read on the declared stopping set")
     may_go_on(began)
-    every = episodes("train")
+    saved(rec, BLOCK * len(rec["blocks"]), episodes("train"), began)
+    rows = episodes("stop")
+    model, weights, _ = ready()
+    for b in rec["blocks"]:
+        path = WEIGHTS / f"weights_{b['episodes']}.pt"
+        put(weights, torch.load(path, map_location="cpu", weights_only=True))
+        earlier = b["check"] | {"stop_episodes": rec["stop_episodes"]}
+        b["earlier_checks"] = [*b.get("earlier_checks", []), earlier]
+        b["check"] = check(model, rows)
+    rec["stop_episodes"] = began["stop"]
+    rec["said"] = says(rec)
+    return rec
+
+
+def block() -> dict[str, Any]:
+    rec, began = record(), declared()
+    if rec["blocks"] and rec["stop_episodes"] != began["stop"]:
+        raise SystemExit("the stopping set was declared again: run `reread` first")
+    if said := says(rec):
+        raise SystemExit(f"the training has stopped: {said}")
+    done = BLOCK * len(rec["blocks"])
+    may_go_on(began)
+    every, stop_rows = episodes("train"), episodes("stop")
     rows = every[done : done + BLOCK]
     partial = WEIGHTS / "weights_partial.pt"
     at, old = saved(rec, done, every, began)
@@ -190,8 +222,7 @@ def block() -> dict[str, Any]:
     log: list[tuple[float, float]] = []
     trained = 0.0
     if old is not None:
-        for what, p in weights.items():
-            p.data.copy_(old["weights"][what])
+        put(weights, old)
         opt.load_state_dict(old["optimiser"])
         if at:
             log, trained = [tuple(x) for x in old["log"]], old["trained"]
@@ -220,7 +251,7 @@ def block() -> dict[str, Any]:
     done += len(rows)
     save(WEIGHTS / f"weights_{done}.pt")
     t = time.time()
-    checked = check(model)
+    checked = check(model, stop_rows)
     rec["blocks"].append(
         {
             "episodes": done,
@@ -234,9 +265,7 @@ def block() -> dict[str, Any]:
         }
     )  # fmt: skip
     rec["trained_on"], rec["stop_episodes"] = p4.fingerprint(every[:done]), began["stop"]
-    rec["said"] = ht.stops(
-        [b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT
-    )
+    rec["said"] = says(rec)
     return rec
 
 
@@ -254,10 +283,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["again"]:
         again()
         raise SystemExit(0)
-    steps = {"step": step, "block": block}
+    steps = {"step": step, "block": block, "reread": reread}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         raise SystemExit(str(__doc__))
     result = steps[sys.argv[1]]()
-    name = {"step": "part5b_gate1.json", "block": "part5b_training.json"}[sys.argv[1]]
+    name = "part5b_gate1.json" if sys.argv[1] == "step" else "part5b_training.json"
     (p4.OUT / name).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=1), flush=True)
