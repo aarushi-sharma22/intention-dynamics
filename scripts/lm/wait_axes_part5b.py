@@ -3,10 +3,13 @@ after the cut, read once on Part 4's read half as description
 (`docs/lm/2026-12-20_part5b_spec.md`). They decide nothing.
 
     uv run python scripts/lm/wait_axes_part5b.py cut        # the shortened pass against a full one
+    uv run python scripts/lm/wait_axes_part5b.py rounding   # the full pass against itself
     uv run python scripts/lm/wait_axes_part5b.py untrained  # the margins at waits of 4 to 48
 
-`cut` compares scores and reads no answer. `untrained` keeps what it has done, so a stopped run goes
-on from there, and refuses to run again once its record exists. Only the read half is loaded.
+`cut` compares scores and reads no answer. It failed its bar on 20 December 2026, so `untrained`
+uses Part 4's full pass. `rounding` asks whether the full pass differs from itself as much when only
+the batch is split, and reads no answer either. `untrained` keeps what it has done, so a stopped run
+goes on from there, and refuses to run again once its record exists. Only the read half is loaded.
 """
 
 from __future__ import annotations
@@ -84,12 +87,33 @@ def cut() -> dict[str, Any]:
     return rec
 
 
+def rounding() -> dict[str, Any]:
+    """Part 4's full pass on the two batches of `cut`, against the same episodes in two batches of
+    four and one at a time. Only the batch's shape changes, so every difference is rounding."""
+    _, _, rows = p4.read_half()
+    _, model, _ = p4.load()
+    hg.dense_attention(model)
+    every = p4.batches(rows)
+    out: dict[str, Any] = {}
+    for name, part in (("shortest", every[0]), ("longest", every[-1])):
+        ref = p4.passes(model, rows, part, READS, arm="cut")["scores"]
+        for size in (4, 1):
+            split = [p4.passes(model, rows, part[k : k + size], READS, arm="cut")["scores"]
+                     for k in range(0, len(part), size)]  # fmt: skip
+            out[f"{name}, batches of {size}"] = {
+                str(n): float((ref[n] - torch.cat([g[n] for g in split])).abs().max())
+                for n in READS
+            }
+    short = json.loads((p4.OUT / "part5b_cut.json").read_text(encoding="utf-8"))
+    return {"decision": "D-498 item 1", "largest_difference_of_the_full_pass_from_itself": out,
+            "largest_difference_of_the_shortened_pass": short["largest_difference"]}  # fmt: skip
+
+
 def untrained() -> dict[str, Any]:
     """The margin over chance, the accuracy less one half, at each wait, with the 95% t interval
     over the 20 pairs, and how often the top word at the slot is the answer or the cue. The slot's
     states are kept in the data folder and not read."""
-    if not json.loads((p4.OUT / "part5b_cut.json").read_text(encoding="utf-8"))["passes"]:
-        raise SystemExit("the shortened pass did not agree with the full one")
+    short = json.loads((p4.OUT / "part5b_cut.json").read_text(encoding="utf-8"))["passes"]
     if (p4.OUT / "part5b_untrained.json").exists():
         raise SystemExit("the untrained margins are read once, and they have been")
     _, frm, rows = p4.read_half()
@@ -110,7 +134,11 @@ def untrained() -> dict[str, Any]:
         if not np.isnan(diff[part]).any():
             continue
         with torch.no_grad():
-            got = hg.cut_pass(model, *batch(model, rows, part), READS, KEEP)
+            got = (
+                hg.cut_pass(model, *batch(model, rows, part), READS, KEEP)
+                if short
+                else p4.passes(model, rows, part, READS, arm="cut", keep=KEEP)
+            )
         for c, n in enumerate(READS):
             scores = got["scores"][n].cpu()
             for j, i in enumerate(part):
@@ -125,7 +153,10 @@ def untrained() -> dict[str, Any]:
             states.flush()
             np.savez(partial, diff=diff, top=top)
             print(time.strftime("%H:%M:%S"), "batch", k + 1, "of", len(every), flush=True)
-    return summary(rows, diff, top) | {"wall_s": round(time.time() - t0, 1)}
+    return summary(rows, diff, top) | {
+        "pass": "shortened" if short else "full, as in Part 4",
+        "wall_s": round(time.time() - t0, 1),
+    }
 
 
 def summary(rows: list[dict[str, Any]], diff: np.ndarray, top: np.ndarray) -> dict[str, Any]:
@@ -152,7 +183,7 @@ def summary(rows: list[dict[str, Any]], diff: np.ndarray, top: np.ndarray) -> di
 
 
 if __name__ == "__main__":
-    steps = {"cut": cut, "untrained": untrained}
+    steps = {"cut": cut, "rounding": rounding, "untrained": untrained}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         raise SystemExit(str(__doc__))
     record = steps[sys.argv[1]]()
