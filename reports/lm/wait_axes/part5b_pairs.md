@@ -2,9 +2,10 @@
 
 These are the 180 pairs declared in `prereg/lm_wait_axes_part5b.json`, for Aarushi's look under
 D-499 item 3. Each pair is two words, and the model learns to answer either one with the other. A
-pair she drops is replaced by the next spare pair in the drawn order, with a record, and the episodes
-are declared again. If training has already used it, training starts again from the beginning
-(D-500). None of these words is in the 20 pairs of both halves or among the held-out words.
+pair she drops is replaced by the next spare pair in the drawn order, with a record, and the
+episodes are declared again. If training has already used it, training starts again from the
+beginning (D-500). None of these words is in the 20 pairs of both halves or among the held-out
+words.
 
 ## 150 pairs to train on
 
