@@ -13,7 +13,10 @@ at once, and its file is not opened. No passage holds a word of the 20 pairs or 
 (D-499 item 3). The first declaration, of the same day and before any training, left such words in
 9% of the passages. Its fingerprints are kept in the file under `replaces`.
 
-Run again, it checks that the data are the declared ones.
+Run again, it checks that the data are the declared ones. After a pair is added to the drops file
+it puts the next spare pair of the drawn order in that pair's place and declares the episodes again,
+with the earlier fingerprints kept (D-500). The episodes before the first use of the changed place
+stay as they were, since every draw before it is the same.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ from wait_axes_part5b_count import CANDIDATES
 from intention.lm import fillers, task
 
 DECLARED = p4.ROOT / "prereg" / "lm_wait_axes_part5b.json"
+DROPS = p4.ROOT / "prereg" / "lm_wait_axes_part5b_drops.json"  # made only if a pair is dropped
 DATA = p4.DATA.parent / "part5b"
 SEED = 20261217  # the seed of Part 5, which the spec keeps
 TRAIN, STOP = 150, 30
@@ -114,6 +118,34 @@ def choose(tok: Any) -> tuple[list[tuple[str, str]], dict[str, int], dict[str, i
             token |= {a: ids[0][0], b: ids[1][0]}
         why[reason] += 1
     return kept, why, token
+
+
+def dropped() -> list[tuple[str, str]]:
+    """The pairs that Aarushi dropped, in order."""
+    rec = json.loads(DROPS.read_text(encoding="utf-8")) if DROPS.exists() else []
+    return [(a, b) for a, b in (x["pair"] for x in rec)]
+
+
+def replace(order: list[tuple[str, str]], drops: list[tuple[str, str]],
+            ) -> tuple[list[tuple[str, str]], list[dict[str, Any]]]:  # fmt: skip
+    """The first 180 of the drawn order with each dropped pair's place taken by the next spare one,
+    and a record of each (D-500). A dropped spare is passed over."""
+    used, spare = order[: TRAIN + STOP], order[TRAIN + STOP :]
+    out = []
+    for pair in drops:
+        if pair in spare:
+            spare.remove(pair)
+            out.append({"pair": list(pair), "place": "spare"})
+            continue
+        if pair not in used:
+            raise SystemExit("a dropped pair is not among the pairs")
+        if not spare:
+            raise SystemExit("no spare pair is left, which needs a ruling")
+        at, new = used.index(pair), spare.pop(0)
+        used[at] = new
+        place = "train" if at < TRAIN else "stop"
+        out.append({"pair": list(pair), "place": place, "replaced_by": list(new)})
+    return used, out
 
 
 class _Drawn(list[str]):
@@ -203,7 +235,7 @@ def main() -> int:
     if len(kept) < TRAIN + STOP:
         raise SystemExit(f"only {len(kept)} pairs pass: {why}")
     rng = np.random.default_rng([SEED, 5])
-    order = [kept[int(i)] for i in rng.permutation(len(kept))]
+    order, drops = replace([kept[int(i)] for i in rng.permutation(len(kept))], dropped())
     pairs = {"train": order[:TRAIN], "stop": order[TRAIN : TRAIN + STOP]}
     turns, n_used = unused(tok, frm, corpus)
     n_left, clear = len(turns), fillers.pattern(tuple(sorted(kept_out())))  # type: ignore[arg-type]
@@ -231,14 +263,24 @@ def main() -> int:
     if any(rec["checks_against_both_halves_words"].values()):
         raise SystemExit(f"a check failed: {rec['checks_against_both_halves_words']}")
     rec["replaces"] = REPLACES
+    if drops:
+        rec["dropped"] = drops
     rec["pairs_sha256"] = (
         "sha256:" + hashlib.sha256(json.dumps(rec["pairs"], sort_keys=True).encode()).hexdigest()
     )
     if DECLARED.exists():
-        if json.loads(DECLARED.read_text(encoding="utf-8")) != json.loads(json.dumps(rec)):
-            raise SystemExit("the data are not the declared ones")
-        print("the data are the declared ones", flush=True)
-        return 0
+        old = json.loads(DECLARED.read_text(encoding="utf-8"))
+        before = old.get("dropped", [])
+        if drops[: len(before)] != before:
+            raise SystemExit("the drops are not those declared, with new ones after them")
+        if earlier := old.get("earlier_fingerprints"):
+            rec["earlier_fingerprints"] = earlier
+        if len(drops) == len(before):
+            if old != json.loads(json.dumps(rec)):
+                raise SystemExit("the data are not the declared ones")
+            print("the data are the declared ones", flush=True)
+            return 0
+        rec["earlier_fingerprints"] = [*(earlier or []), old["fingerprints"]]
     DATA.mkdir(parents=True, exist_ok=True)
     for k, v in sets.items():
         (DATA / f"{k}.json").write_text(json.dumps(v, sort_keys=True), encoding="utf-8")

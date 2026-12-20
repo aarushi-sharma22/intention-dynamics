@@ -4,12 +4,16 @@ It runs on the Mac, in blocks under 4 hours, on mains alone (D-499 item 1).
 
     uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
     uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
+    uv run python scripts/lm/wait_axes_part5b_train.py again   # sets a training aside, after a drop
 
 `step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
 weights away. `block` goes on from the last saved step and refuses to run once a check has stopped
 the training. It saves every 500 episodes, and stops there if the Mac has left mains or if a pair
-that Aarushi dropped leaves fewer than 180 (D-499 item 3). The stop check reads the 30 pairs set
-aside, in the same batches every time. Part 4's halves are not loaded here.
+has been dropped. After a drop the data are declared again, and `block` goes on only if the episodes
+trained on so far are unchanged. If they are not, training has used the dropped pair and starts
+again from the beginning (D-500), with the earlier weights and record set aside by `again`. The
+stop check reads the 30 pairs set aside, in the same batches every time. Part 4's halves are not
+loaded here.
 """
 
 from __future__ import annotations
@@ -32,15 +36,13 @@ from intention.lm import huginn_train as ht
 
 SEED, RANK, RATE, CLIP = data.SEED, 16, 1e-4, 1.0
 BLOCK, LIMIT, BAR, SAVE = 2000, 12_000, 0.95, 500
-WEIGHTS, PAIRS, LEAST = data.DATA, data.TRAIN + data.STOP, 180
-DROPS = p4.ROOT / "prereg" / "lm_wait_axes_part5b_drops.json"  # made only if a pair is dropped
+WEIGHTS = data.DATA
 SIZE = 2 * data.PER_BATCH
 
 
 def episodes(name: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = json.loads((data.DATA / f"{name}.json").read_text("utf-8"))
-    want = json.loads(data.DECLARED.read_text(encoding="utf-8"))["fingerprints"][name]
-    if p4.fingerprint(rows) != want:
+    if p4.fingerprint(rows) != declared()[name]:
         raise SystemExit(f"the {name} episodes are not the declared ones")
     return rows
 
@@ -63,11 +65,21 @@ def scores(model: Any, part: list[dict[str, Any]], wait: int) -> torch.Tensor:
     )
 
 
-def may_go_on() -> None:
-    """D-499 items 1 and 3."""
-    dropped = json.loads(DROPS.read_text(encoding="utf-8")) if DROPS.exists() else []
-    if PAIRS - len(dropped) < LEAST:
-        raise SystemExit(f"fewer than {LEAST} pairs are left, which needs a ruling")
+def declared() -> dict[str, str]:
+    """The declared fingerprints, once every dropped pair has been replaced (D-500)."""
+    rec = json.loads(data.DECLARED.read_text(encoding="utf-8"))
+    if len(data.dropped()) != len(rec.get("dropped", [])):
+        raise SystemExit("a pair was dropped, and the episodes have to be declared again")
+    if any(rec["checks_against_both_halves_words"].values()):
+        raise SystemExit("a check against both halves' words is not at 0")
+    out: dict[str, str] = rec["fingerprints"]
+    return out
+
+
+def may_go_on(began: dict[str, str] | None = None) -> None:
+    """D-499 item 1 and D-500."""
+    if began is not None and declared() != began:
+        raise SystemExit("a pair was dropped, and the episodes were declared again")
     power = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=True)
     if "AC Power" not in power.stdout:
         raise SystemExit("the Mac is not on mains")
@@ -138,6 +150,25 @@ def step() -> dict[str, Any]:
     }
 
 
+def saved(rec: dict[str, Any], done: int, every: list[dict[str, Any]], began: dict[str, str],
+          ) -> tuple[int, dict[str, Any] | None]:  # fmt: skip
+    """How far into the next block the training has come, and what was saved there. Refuses where a
+    dropped pair was used (D-500)."""
+    at, seen, old = 0, rec.get("trained_on"), None
+    partial = WEIGHTS / "weights_partial.pt"
+    if partial.exists():
+        got = torch.load(partial, map_location="cpu", weights_only=True)
+        if got["after"] == done:
+            at, seen, old = got["at"], got["trained_on"], got
+    if old is None and done:
+        old = torch.load(WEIGHTS / f"weights_{done}.pt", map_location="cpu", weights_only=True)
+    if seen is not None and p4.fingerprint(every[: done + at]) != seen:
+        raise SystemExit("training has used a dropped pair, so it starts again: run `again` first")
+    if rec["blocks"] and rec["stop_episodes"] != began["stop"]:
+        raise SystemExit("a stop pair was dropped, so the earlier checks have to be read again")
+    return at, old
+
+
 def block() -> dict[str, Any]:
     record = p4.OUT / "part5b_training.json"
     rec: dict[str, Any] = (
@@ -149,21 +180,21 @@ def block() -> dict[str, Any]:
     said = ht.stops([b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT)
     if said:
         raise SystemExit(f"the training has stopped: {said}")
-    may_go_on()
-    rows = episodes("train")[done : done + BLOCK]
-    model, weights, opt = ready()
+    began = declared()
+    may_go_on(began)
+    every = episodes("train")
+    rows = every[done : done + BLOCK]
     partial = WEIGHTS / "weights_partial.pt"
-    at, log, trained = 0, [], 0.0
-    path = WEIGHTS / f"weights_{done}.pt"
-    if partial.exists() and torch.load(partial, weights_only=True)["after"] == done:
-        path = partial
-    if done or path == partial:
-        old = torch.load(path, map_location="cpu", weights_only=True)
+    at, old = saved(rec, done, every, began)
+    model, weights, opt = ready()
+    log: list[tuple[float, float]] = []
+    trained = 0.0
+    if old is not None:
         for what, p in weights.items():
             p.data.copy_(old["weights"][what])
         opt.load_state_dict(old["optimiser"])
-        if path == partial:
-            at, log, trained = old["at"], [tuple(x) for x in old["log"]], old["trained"]
+        if at:
+            log, trained = [tuple(x) for x in old["log"]], old["trained"]
             print("going on from episode", done + at, flush=True)
 
     def save(to: Path, **more: Any) -> None:
@@ -182,8 +213,9 @@ def block() -> dict[str, Any]:
             print(time.strftime("%H:%M:%S"), done + here, "loss", round(sum(last) / len(last), 3),
                   flush=True)  # fmt: skip
         if here % SAVE < SIZE and here < len(rows):
-            save(partial, after=done, at=here, log=log, trained=trained + time.time() - t)
-            may_go_on()
+            save(partial, after=done, at=here, log=log, trained=trained + time.time() - t,
+                 trained_on=p4.fingerprint(every[: done + here]))  # fmt: skip
+            may_go_on(began)
     trained += time.time() - t
     done += len(rows)
     save(WEIGHTS / f"weights_{done}.pt")
@@ -201,13 +233,27 @@ def block() -> dict[str, Any]:
             "check_s": round(time.time() - t, 1),
         }
     )  # fmt: skip
+    rec["trained_on"], rec["stop_episodes"] = p4.fingerprint(every[:done]), began["stop"]
     rec["said"] = ht.stops(
         [b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT
     )
     return rec
 
 
+def again() -> None:
+    """Sets the weights and the record aside, unchanged, so that `block` starts from nothing."""
+    to = WEIGHTS / f"set_aside_{len(list(WEIGHTS.glob('set_aside_*'))) + 1}"
+    to.mkdir()
+    for path in (*sorted(WEIGHTS.glob("weights_*.pt")), p4.OUT / "part5b_training.json"):
+        if path.exists():
+            path.replace(to / path.name)
+            print("set aside", path.name, flush=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["again"]:
+        again()
+        raise SystemExit(0)
     steps = {"step": step, "block": block}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         raise SystemExit(str(__doc__))

@@ -2,8 +2,9 @@
 
 These are the 180 pairs declared in `prereg/lm_wait_axes_part5b.json`, for Aarushi's look under
 D-499 item 3. Each pair is two words, and the model learns to answer either one with the other. A
-pair she drops is removed with a record. The count is 180, so one dropped pair stops training for a
-ruling. None of these words is in the 20 pairs of both halves or among the held-out words.
+pair she drops is replaced by the next spare pair in the drawn order, with a record, and the episodes
+are declared again. If training has already used it, training starts again from the beginning
+(D-500). None of these words is in the 20 pairs of both halves or among the held-out words.
 
 ## 150 pairs to train on
 
@@ -51,14 +52,30 @@ ruling. None of these words is in the 20 pairs of both halves or among the held-
 | perfect / flawed | permanent / temporary | real / fake | regular / irregular | rural / urban |
 | send / receive | usual / unusual | vertical / horizontal | warm / cool | wide / narrow |
 
-## 21 pairs that passed every check and were not drawn
+## 21 spare pairs, in the drawn order
 
-They are not used. They could take the place of a dropped pair only by a ruling.
+They passed every check. The first one takes the place of the first dropped pair, and so on.
 
-| pair | pair | pair | pair | pair |
-|---|---|---|---|---|
-| all / none | appear / disappear | before / after | best / worst | connect / disconnect |
-| front / back | gentle / harsh | help / hinder | hero / villain | joy / sorrow |
-| many / few | master / servant | maximum / minimum | over / under | polite / rude |
-| raw / cooked | serious / funny | spicy / mild | success / failure | teacher / student |
-| yesterday / tomorrow |  |  |  |  |
+| place | pair |
+|---|---|
+| 1 | gentle / harsh |
+| 2 | hero / villain |
+| 3 | connect / disconnect |
+| 4 | serious / funny |
+| 5 | polite / rude |
+| 6 | master / servant |
+| 7 | over / under |
+| 8 | success / failure |
+| 9 | joy / sorrow |
+| 10 | spicy / mild |
+| 11 | all / none |
+| 12 | yesterday / tomorrow |
+| 13 | raw / cooked |
+| 14 | teacher / student |
+| 15 | before / after |
+| 16 | front / back |
+| 17 | many / few |
+| 18 | appear / disappear |
+| 19 | help / hinder |
+| 20 | best / worst |
+| 21 | maximum / minimum |
