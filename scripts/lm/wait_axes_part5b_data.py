@@ -9,7 +9,9 @@ written by hand for the draft, less the loose ones in LOOSE and less every pair 
 or a word that is not one token where the reply begins. Held-out words are screened in code and only
 counted. Six new templates. Passages of 16 tokens from turns that neither half of Part 4 has drawn.
 The held-out half's turns are found by drawing them again from their seed, its episodes are dropped
-at once, and its file is not opened.
+at once, and its file is not opened. No passage holds a word of the 20 pairs or a held-out word
+(D-499 item 3). The first declaration, of the same day and before any training, left such words in
+9% of the passages. Its fingerprints are kept in the file under `replaces`.
 
 Run again, it checks that the data are the declared ones.
 """
@@ -65,6 +67,13 @@ stretch shrink, find hide, catch throw, god devil, like dislike, uncle aunt, lan
 read write, tough tender, normal strange, max min, beginning ending, departure arrival,
 buyer seller
 """
+
+
+#: The episodes' fingerprints in the first declaration (commit b463797), drawn again under D-499.
+REPLACES = {
+    "train": "sha256:7d8225cb3a470c79499089c6a0d39fa7cd88c0332446dd2388e027b1fd526dff",
+    "stop": "sha256:2756522cd2717eeae45e8d8030a74973a9f1e99078e0901490b799cc0c7b5d2c",
+}
 
 
 def _listed(text: str) -> list[tuple[str, str]]:
@@ -128,6 +137,26 @@ def unused(tok: Any, frm: task.Frame, corpus: fillers.Corpus) -> tuple[list[str]
     return [t for t in corpus.turns if t not in used], len(used)
 
 
+def kept_out() -> set[str]:
+    """The words of the 20 pairs, which both halves use, and the held-out words. Never printed."""
+    return {w for p in ta.task_pairs(p4.TASK) for w in p} | ta._held_out_words()
+
+
+def checks(tok: Any, pairs: dict[str, list[tuple[str, str]]],
+           sets: dict[str, list[dict[str, Any]]]) -> dict[str, int]:  # fmt: skip
+    """The training data against both halves' words, in counts alone. Every one has to be 0."""
+    twenty, held = {w for p in ta.task_pairs(p4.TASK) for w in p}, ta._held_out_words()
+    train, stop = ({w for p in pairs[k] for w in p} for k in ("train", "stop"))
+    texts = [tok.decode(r["ids"]) for v in sets.values() for r in v]
+    return {
+        "pair_words_shared_with_the_20_pairs": len((train | stop) & twenty),
+        "pair_words_shared_with_held_out_words": len((train | stop) & held),
+        "pair_words_shared_by_train_and_stop": len(train & stop),
+        "prompts_that_hold_a_word_of_the_20_pairs": sum(ta._carries(t, twenty) for t in texts),
+        "prompts_that_hold_a_held_out_word": sum(ta._carries(t, held) for t in texts),
+    }
+
+
 def build(tok: Any, frm: task.Frame, name: str, pairs: list[tuple[str, str]],  # noqa: PLR0917
           token: dict[str, int], corpus: fillers.Corpus,
           rng: np.random.Generator) -> list[dict[str, Any]]:  # fmt: skip
@@ -136,13 +165,15 @@ def build(tok: Any, frm: task.Frame, name: str, pairs: list[tuple[str, str]],  #
     twins = [(p, int(t)) for p in range(len(pairs))
              for t in np.resize(rng.permutation(len(TEMPLATES)), n)]  # fmt: skip
     out: list[dict[str, Any]] = []
-    wait = 0
+    wait, out_of_it = 0, kept_out()
     for k, j in enumerate(rng.permutation(len(twins))):
         if k % PER_BATCH == 0:
             wait = int(rng.integers(WAITS[0], WAITS[1] + 1))
         p, t = twins[int(j)]
         pair = pairs[p]
         fill = fillers.filler("transcript", tok, p4.GAP, pair, rng=rng, corpus=corpus)
+        while ta._carries(tok.decode(fill), out_of_it):  # a word made where the passage is cut off
+            fill = fillers.filler("transcript", tok, p4.GAP, pair, rng=rng, corpus=corpus)
         for chosen in pair:
             ep = task.build(tok, frm, template=TEMPLATES[t], template_index=t, pair=pair,
                             order=pair, chosen=chosen, filler_ids=fill,
@@ -175,18 +206,20 @@ def main() -> int:
     order = [kept[int(i)] for i in rng.permutation(len(kept))]
     pairs = {"train": order[:TRAIN], "stop": order[TRAIN : TRAIN + STOP]}
     turns, n_used = unused(tok, frm, corpus)
+    n_left, clear = len(turns), fillers.pattern(tuple(sorted(kept_out())))  # type: ignore[arg-type]
+    turns = [t for t in turns if not clear.search(t)]
     free = fillers.Corpus(corpus.books, turns)
     sets = {k: build(tok, frm, k, pairs[k], token, free, rng) for k in ("train", "stop")}
     lengths = [len(r["ids"]) for r in sets["train"]]
     rec: dict[str, Any] = {
-        "decision": "D-497 item 1, D-498 item 1",
+        "decision": "D-497 item 1, D-498 item 1, D-499 item 3",
         "spec": "docs/lm/2026-12-20_part5b_spec.md",
         "model": p4.REPO,
         "revision": p4.REVISION,
         "pairs": {k: [list(p) for p in v] for k, v in pairs.items()},
         "pairs_dropped": why | {"passed and not drawn": len(kept) - TRAIN - STOP},
         "templates": list(TEMPLATES),
-        "turns": {"drawn_by_part_4": n_used, "left": len(turns)},
+        "turns": {"drawn_by_part_4": n_used, "left": n_left, "clear_of_the_words": len(turns)},
         "episodes": {k: len(v) for k, v in sets.items()},
         "waits": list(WAITS),
         "batch": 2 * PER_BATCH,
@@ -194,6 +227,10 @@ def main() -> int:
         "tokens_before_the_cue_word": float(np.mean([r["word"][0] for r in sets["train"]])),
         "fingerprints": {k: p4.fingerprint(v) for k, v in sets.items()},
     }
+    rec["checks_against_both_halves_words"] = checks(tok, pairs, sets)
+    if any(rec["checks_against_both_halves_words"].values()):
+        raise SystemExit(f"a check failed: {rec['checks_against_both_halves_words']}")
+    rec["replaces"] = REPLACES
     rec["pairs_sha256"] = (
         "sha256:" + hashlib.sha256(json.dumps(rec["pairs"], sort_keys=True).encode()).hexdigest()
     )

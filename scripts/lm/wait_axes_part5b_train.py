@@ -1,18 +1,21 @@
 """Part 5b's fine-tune of Huginn on the rule task (`docs/lm/2026-12-20_part5b_spec.md`).
 
-No training starts before Aarushi has chosen the place (D-498 item 1).
+It runs on the Mac, in blocks under 4 hours, on mains alone (D-499 item 1).
 
     uv run python scripts/lm/wait_axes_part5b_train.py step    # gate 1: one step's memory and time
     uv run python scripts/lm/wait_axes_part5b_train.py block   # the next 2,000 episodes and a check
 
 `step` takes two training steps on the longest wait, keeps the second one's numbers and throws the
-weights away. `block` goes on from the last saved block and refuses to run once a check has stopped
-the training. The stop check reads the 30 pairs set aside. Part 4's halves are not loaded here.
+weights away. `block` goes on from the last saved step and refuses to run once a check has stopped
+the training. It saves every 500 episodes, and stops there if the Mac has left mains or if a pair
+that Aarushi dropped leaves fewer than 180 (D-499 item 3). The stop check reads the 30 pairs set
+aside, in the same batches every time. Part 4's halves are not loaded here.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -28,7 +31,9 @@ from intention.lm import huginn as hg
 from intention.lm import huginn_train as ht
 
 SEED, RANK, RATE, CLIP = data.SEED, 16, 1e-4, 1.0
-BLOCK, LIMIT, BAR = 2000, 12_000, 0.95
+BLOCK, LIMIT, BAR, SAVE = 2000, 12_000, 0.95, 500
+WEIGHTS, PAIRS, LEAST = data.DATA, data.TRAIN + data.STOP, 180
+DROPS = p4.ROOT / "prereg" / "lm_wait_axes_part5b_drops.json"  # made only if a pair is dropped
 SIZE = 2 * data.PER_BATCH
 
 
@@ -56,6 +61,16 @@ def scores(model: Any, part: list[dict[str, Any]], wait: int) -> torch.Tensor:
         state,
         hg.OPEN_STEPS + wait,
     )
+
+
+def may_go_on() -> None:
+    """D-499 items 1 and 3."""
+    dropped = json.loads(DROPS.read_text(encoding="utf-8")) if DROPS.exists() else []
+    if PAIRS - len(dropped) < LEAST:
+        raise SystemExit(f"fewer than {LEAST} pairs are left, which needs a ruling")
+    power = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=True)
+    if "AC Power" not in power.stdout:
+        raise SystemExit("the Mac is not on mains")
 
 
 def ready() -> tuple[Any, dict[str, torch.nn.Parameter], torch.optim.Optimizer]:
@@ -98,6 +113,7 @@ def check(model: Any) -> dict[str, Any]:
 
 
 def step() -> dict[str, Any]:
+    may_go_on()
     rows = episodes("train")
     model, weights, opt = ready()
     part = max((rows[k : k + SIZE] for k in range(0, len(rows), SIZE)),
@@ -110,7 +126,7 @@ def step() -> dict[str, Any]:
         torch.mps.synchronize()
         took.append(time.time() - t)
     return {
-        "decision": "D-497 item 1, D-498 item 1",
+        "decision": "D-498 item 1, D-499",
         "gate": 1,
         "weights_trained": sum(p.numel() for p in weights.values()),
         "wait": data.WAITS[1],
@@ -127,32 +143,52 @@ def block() -> dict[str, Any]:
     rec: dict[str, Any] = (
         json.loads(record.read_text(encoding="utf-8"))
         if record.exists()
-        else {"decision": "D-497 item 1, D-498 item 1", "seed": SEED, "blocks": []}
+        else {"decision": "D-498 item 1, D-499", "seed": SEED, "blocks": []}
     )
     done = BLOCK * len(rec["blocks"])
     said = ht.stops([b["check"]["correct"] for b in rec["blocks"]], done, bar=BAR, limit=LIMIT)
     if said:
         raise SystemExit(f"the training has stopped: {said}")
+    may_go_on()
     rows = episodes("train")[done : done + BLOCK]
     model, weights, opt = ready()
-    if done:
-        old = torch.load(data.DATA / f"weights_{done}.pt", map_location="cpu", weights_only=True)
+    partial = WEIGHTS / "weights_partial.pt"
+    at, log, trained = 0, [], 0.0
+    path = WEIGHTS / f"weights_{done}.pt"
+    if partial.exists() and torch.load(partial, weights_only=True)["after"] == done:
+        path = partial
+    if done or path == partial:
+        old = torch.load(path, map_location="cpu", weights_only=True)
         for what, p in weights.items():
             p.data.copy_(old["weights"][what])
         opt.load_state_dict(old["optimiser"])
-    t0, log = time.time(), []
-    for k in range(0, len(rows), SIZE):
+        if path == partial:
+            at, log, trained = old["at"], [tuple(x) for x in old["log"]], old["trained"]
+            print("going on from episode", done + at, flush=True)
+
+    def save(to: Path, **more: Any) -> None:
+        kept = {"weights": {k: p.detach().cpu() for k, p in weights.items()},
+                "optimiser": opt.state_dict()}  # fmt: skip
+        torch.save(kept | more, to.with_suffix(".new"))
+        to.with_suffix(".new").replace(to)
+
+    t = time.time()
+    for k in range(at, len(rows), SIZE):
         part = rows[k : k + SIZE]
         log.append(one_step(model, weights, opt, part, part[0]["wait"]))
-        if k // SIZE % 25 == 24:
+        here = k + SIZE
+        if here % 200 == 0:
             last = [x for x, _ in log[-25:]]
-            print(time.strftime("%H:%M:%S"), done + k + SIZE, "loss", round(sum(last) / 25, 3),
+            print(time.strftime("%H:%M:%S"), done + here, "loss", round(sum(last) / len(last), 3),
                   flush=True)  # fmt: skip
-    trained = time.time() - t0
+        if here % SAVE < SIZE and here < len(rows):
+            save(partial, after=done, at=here, log=log, trained=trained + time.time() - t)
+            may_go_on()
+    trained += time.time() - t
     done += len(rows)
-    path = data.DATA / f"weights_{done}.pt"
-    torch.save({"weights": {k: p.detach().cpu() for k, p in weights.items()},
-                "optimiser": opt.state_dict()}, path)  # fmt: skip
+    save(WEIGHTS / f"weights_{done}.pt")
+    t = time.time()
+    checked = check(model)
     rec["blocks"].append(
         {
             "episodes": done,
@@ -161,8 +197,8 @@ def block() -> dict[str, Any]:
             "gradient_size_largest": round(max(g for _, g in log), 2),
             "steps_held_to_the_limit": sum(g > CLIP for _, g in log),
             "training_s": round(trained, 1),
-            "check": check(model),
-            "block_s": round(time.time() - t0, 1),
+            "check": checked,
+            "check_s": round(time.time() - t, 1),
         }
     )  # fmt: skip
     rec["said"] = ht.stops(

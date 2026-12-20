@@ -1,5 +1,5 @@
 {
- "decision": "D-497 item 1, D-498 item 1",
+ "decision": "D-497 item 1, D-498 item 1, D-499 item 3",
  "spec": "docs/lm/2026-12-20_part5b_spec.md",
  "model": "tomg-group-umd/huginn-0125",
  "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
@@ -749,7 +749,8 @@
  ],
  "turns": {
   "drawn_by_part_4": 1554,
-  "left": 9010
+  "left": 9010,
+  "clear_of_the_words": 7747
  },
  "episodes": {
   "train": 12000,
@@ -767,6 +768,17 @@
  ],
  "tokens_before_the_cue_word": 24.0045,
  "fingerprints": {
+  "train": "sha256:4acbe331c8507646b0702c1f48787fbf7ef2592ef835c07f3167db8eb13a732b",
+  "stop": "sha256:e31e41337fe7acfbc4deb2e38ae43dc186b61cf6e241406fffbae326faa01003"
+ },
+ "checks_against_both_halves_words": {
+  "pair_words_shared_with_the_20_pairs": 0,
+  "pair_words_shared_with_held_out_words": 0,
+  "pair_words_shared_by_train_and_stop": 0,
+  "prompts_that_hold_a_word_of_the_20_pairs": 0,
+  "prompts_that_hold_a_held_out_word": 0
+ },
+ "replaces": {
   "train": "sha256:7d8225cb3a470c79499089c6a0d39fa7cd88c0332446dd2388e027b1fd526dff",
   "stop": "sha256:2756522cd2717eeae45e8d8030a74973a9f1e99078e0901490b799cc0c7b5d2c"
  },
