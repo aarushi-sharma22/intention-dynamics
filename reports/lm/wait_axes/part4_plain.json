@@ -1,0 +1,25 @@
+{
+ "decision": "D-491 item 2, description only",
+ "iterations": 32,
+ "episodes": 160,
+ "accuracy_no_mask": {
+  "value": 0.2375,
+  "interval": [
+   0.13371298385417374,
+   0.34128701614582624
+  ]
+ },
+ "accuracy_masked_first_layers_same_episodes": {
+  "value": 0.2375,
+  "interval": [
+   0.13371298385417374,
+   0.34128701614582624
+  ]
+ },
+ "top_token_at_the_slot_no_mask": {
+  "cue": 4,
+  "answer": 0,
+  "other": 156
+ },
+ "wall_s": 544.2
+}

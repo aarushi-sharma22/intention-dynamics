@@ -1,0 +1,72 @@
+{
+ "decision": "D-480",
+ "examples": [
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "open",
+   "closed"
+  ],
+  [
+   "rich",
+   "poor"
+  ],
+  [
+   "happy",
+   "sad"
+  ],
+  [
+   "thick",
+   "thin"
+  ],
+  [
+   "loud",
+   "quiet"
+  ],
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "first",
+   "last"
+  ]
+ ],
+ "pilot": [
+  [
+   "sweet",
+   "sour"
+  ],
+  [
+   "win",
+   "lose"
+  ],
+  [
+   "buy",
+   "sell"
+  ],
+  [
+   "alive",
+   "dead"
+  ],
+  [
+   "safe",
+   "unsafe"
+  ],
+  [
+   "wide",
+   "narrow"
+  ],
+  [
+   "deep",
+   "shallow"
+  ],
+  [
+   "sharp",
+   "dull"
+  ]
+ ],
+ "rejected_before_sixteen_kept": 13
+}

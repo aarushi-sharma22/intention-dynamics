@@ -4,7 +4,10 @@ Every number on the page comes from the processed sessions under data/processed/
 data/registry.yaml, computed here. The prose holds no numbers of its own. The page names
 the decisions and trap entries behind each difference.
 
-    uv run python scripts/bio/build_cross_dataset.py
+    uv run python scripts/bio/build_cross_dataset.py inagaki2019 li2016
+
+The run names the datasets the page sets side by side, both, and refuses any other (D-389 item
+1).
 """
 
 from __future__ import annotations
@@ -17,6 +20,9 @@ from types import ModuleType
 from typing import Any
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 
 from intention.bio.data import inagaki2019, li2016
 from intention.bio.data.format import Session, read_session
@@ -212,9 +218,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
+    ap.add_argument("datasets", nargs="*", help="the datasets the page compares")
     ap.add_argument("--processed", type=Path, default=PROCESSED_ROOT)
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args(argv)
+    nd.check_all(args.datasets, tuple(MODULES), "the cross-dataset page")
     args.out.write_text(build(args.processed), encoding="utf-8")
     print(f"wrote {args.out}")
     return 0

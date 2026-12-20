@@ -9,6 +9,13 @@ rows and lights, every row of `docs/bio/engine_parameters.md` with its grade, ev
 
 Writes reports/engine/presets.md and reports/engine/mouse_v1_data.json.
 
+A named exception to the rule that no script keeps a default list of datasets (D-390 item 4). Its
+list, ``DATASETS``, names data cards for their citation, DOI and licence. It reads only text and
+records already in the repository: `docs/bio/engine_parameters.md`,
+`docs/bio/engine_predictions.md`, the data cards under `reports/data_cards/`, and the production
+record `reports/bio/engine/runs/production_readout.json.gz`. It opens no recording, no processed
+session and no raw file, and decodes no outcome.
+
     uv run python scripts/bio/engine_presets.py
 """
 

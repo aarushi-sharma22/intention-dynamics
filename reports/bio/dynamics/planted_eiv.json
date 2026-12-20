@@ -1,0 +1,11428 @@
+{
+ "decision": "D-415 item 4",
+ "twins": 1000,
+ "seconds": 6956.5,
+ "registered": "split",
+ "draws": 20,
+ "lag": 2,
+ "bars": {
+  "mouse": {
+   "flat_called_flat": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ],
+    "passes": true
+   },
+   "two_found_as_two": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ],
+    "passes": false
+   },
+   "slope_ratio_medians": [],
+   "slope_within_factor": false,
+   "passes": false
+  },
+  "fly": {
+   "flat_called_flat": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ],
+    "passes": true
+   },
+   "two_found_as_two": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ],
+    "passes": false
+   },
+   "slope_ratio_medians": [],
+   "slope_within_factor": false,
+   "passes": false,
+   "readable_at_base": false
+  },
+  "passes": false,
+  "fly_condition": {
+   "stretches": null,
+   "by_count": {
+    "4": {
+     "flat": 0.016,
+     "two": 0.0,
+     "passes": false
+    },
+    "8": {
+     "flat": 1.0,
+     "two": 0.0,
+     "passes": false
+    },
+    "16": {
+     "flat": 1.0,
+     "two": 0.0,
+     "passes": false
+    },
+    "32": {
+     "flat": 1.0,
+     "two": 0.0,
+     "passes": false
+    },
+    "64": {
+     "flat": 1.0,
+     "two": 0.0,
+     "passes": false
+    }
+   }
+  }
+ },
+ "settings": [
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 1,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 198,
+     "1": 694,
+     "2": 107,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 99,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 893,
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 108,
+     "1": 580,
+     "2": 213,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 987,
+    "n": 1000,
+    "share": 0.987,
+    "interval": [
+     0.9778721963632215,
+     0.9930603824971486
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 172,
+     "1": 691,
+     "2": 137,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 991,
+     "1": 9,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 59,
+     "1": 498,
+     "2": 434,
+     "3": 9,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 153,
+     "1": 675,
+     "2": 172,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 990,
+     "1": 10,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 43,
+     "1": 429,
+     "2": 480,
+     "3": 40,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 170,
+     "1": 666,
+     "2": 164,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 44,
+     "1": 379,
+     "2": 482,
+     "3": 59,
+     "4": 29
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 159,
+     "1": 667,
+     "2": 174,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 33,
+     "1": 433,
+     "2": 448,
+     "3": 71,
+     "4": 10
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 10,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 132,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 867,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 173,
+     "1": 586,
+     "2": 109,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 42,
+     "1": 661,
+     "2": 287,
+     "3": 10,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 20,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 27,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 973,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 171,
+     "1": 648,
+     "2": 154,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 49,
+     "1": 544,
+     "2": 377,
+     "3": 25,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 40,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 1,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 158,
+     "1": 694,
+     "2": 147,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 47,
+     "1": 447,
+     "2": 466,
+     "3": 33,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 80,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 157,
+     "1": 654,
+     "2": 189,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 31,
+     "1": 437,
+     "2": 488,
+     "3": 38,
+     "4": 6
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 160,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 179,
+     "1": 651,
+     "2": 170,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 992,
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 60,
+     "1": 421,
+     "2": 479,
+     "3": 32,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 118,
+     "1": 713,
+     "2": 169,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 971,
+     "1": 28,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 15,
+     "1": 319,
+     "2": 640,
+     "3": 21,
+     "4": 5
+    },
+    "width_error_per_basin": [
+     {
+      "median": 0.3777765935691929,
+      "interval": [
+       0.3777765935691929,
+       0.3777765935691929
+      ],
+      "n": 1
+     },
+     {
+      "median": -0.37777659356919296,
+      "interval": [
+       -0.37777659356919296,
+       -0.37777659356919296
+      ],
+      "n": 1
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 13.80682042330501,
+      "interval": [
+       13.80682042330501,
+       13.80682042330501
+      ],
+      "n": 1
+     },
+     {
+      "median": 8.350212938032765,
+      "interval": [
+       8.350212938032765,
+       8.350212938032765
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -25.61364084661002,
+      "interval": [
+       -25.61364084661002,
+       -25.61364084661002
+      ],
+      "n": 1
+     },
+     {
+      "median": -14.70042587606553,
+      "interval": [
+       -14.70042587606553,
+       -14.70042587606553
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 131,
+     "1": 729,
+     "2": 140,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 974,
+     "1": 26,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 28,
+     "1": 346,
+     "2": 598,
+     "3": 21,
+     "4": 6
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 2,
+    "n": 1000,
+    "share": 0.002,
+    "interval": [
+     0.00024230111687723182,
+     0.007205838911457497
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 119,
+     "1": 723,
+     "2": 158,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 987,
+     "1": 13,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 22,
+     "1": 336,
+     "2": 606,
+     "3": 34,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 100,
+    "n": 1000,
+    "share": 0.1,
+    "interval": [
+     0.08210533435557998,
+     0.12028793651869259
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 159,
+     "1": 669,
+     "2": 172,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 27,
+     "1": 382,
+     "2": 564,
+     "3": 25,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 778,
+    "n": 1000,
+    "share": 0.778,
+    "interval": [
+     0.7509430816188933,
+     0.8034090737361161
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 164,
+     "1": 685,
+     "2": 151,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 32,
+     "1": 423,
+     "2": 501,
+     "3": 37,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 147,
+     "1": 693,
+     "2": 160,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 984,
+     "1": 16,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 26,
+     "1": 361,
+     "2": 586,
+     "3": 25,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.25,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 117,
+     "1": 719,
+     "2": 164,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 983,
+     "1": 17,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 20,
+     "1": 339,
+     "2": 617,
+     "3": 20,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 118,
+     "1": 718,
+     "2": 164,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 987,
+     "1": 13,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 17,
+     "1": 353,
+     "2": 591,
+     "3": 34,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.75,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 121,
+     "1": 724,
+     "2": 155,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 990,
+     "1": 10,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 29,
+     "1": 377,
+     "2": 545,
+     "3": 43,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.99,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 128,
+     "1": 705,
+     "2": 167,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 987,
+     "1": 13,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 40,
+     "1": 384,
+     "2": 525,
+     "3": 43,
+     "4": 8
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 164,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 834,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 151,
+     "1": 620,
+     "2": 65,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 4.910390027274205,
+      "interval": [
+       4.551691460906503,
+       5.269088593641906
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -3.9103900272742047,
+      "interval": [
+       -4.269088593641906,
+       -3.5516914609065036
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 42,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 957,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 52,
+     "1": 752,
+     "2": 153,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 88.12996220638988,
+      "interval": [
+       88.12996220638988,
+       88.12996220638988
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -87.12996220638988,
+      "interval": [
+       -87.12996220638988,
+       -87.12996220638988
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 957,
+    "n": 1000,
+    "share": 0.957,
+    "interval": [
+     0.9425137420380276,
+     0.9687088295439075
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 122,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 877,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 126,
+     "1": 669,
+     "2": 83,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.2633460175861335,
+      "interval": [
+       1.2633460175861335,
+       1.2633460175861335
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.2633460175861335,
+      "interval": [
+       -0.2633460175861335,
+       -0.2633460175861335
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 3,
+     "n": 1000,
+     "share": 0.003,
+     "interval": [
+      0.0006190999316495711,
+      0.008742023238478303
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 27,
+     "1": 672,
+     "2": 295,
+     "3": 5,
+     "4": 1
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 52.207399615035534,
+      "interval": [
+       21.869705765409527,
+       112.6899358135613
+      ],
+      "n": 3
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -51.207399615035534,
+      "interval": [
+       -111.6899358135613,
+       -20.869705765409527
+      ],
+      "n": 3
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 68,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 932,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 119,
+     "1": 722,
+     "2": 91,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 11,
+     "1": 662,
+     "2": 302,
+     "3": 22,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 20,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 980,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 94,
+     "1": 815,
+     "2": 71,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 14,
+     "1": 639,
+     "2": 305,
+     "3": 36,
+     "4": 6
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 31.550052826672715,
+      "interval": [
+       31.550052826672715,
+       31.550052826672715
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -30.550052826672715,
+      "interval": [
+       -30.550052826672715,
+       -30.550052826672715
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 6,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 993,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 64,
+     "1": 866,
+     "2": 64,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.33081131281582626,
+      "interval": [
+       0.33081131281582626,
+       0.33081131281582626
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.6691886871841737,
+      "interval": [
+       0.6691886871841737,
+       0.6691886871841737
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 3,
+     "n": 1000,
+     "share": 0.003,
+     "interval": [
+      0.0006190999316495711,
+      0.008742023238478303
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 2,
+     "1": 704,
+     "2": 258,
+     "3": 27,
+     "4": 9
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 8.302534506489533,
+      "interval": [
+       1.1440431375433482,
+       17.081223425083817
+      ],
+      "n": 3
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -7.302534506489533,
+      "interval": [
+       -16.081223425083817,
+       -0.14404313754334852
+      ],
+      "n": 3
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 10,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 209,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 791,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 143,
+     "1": 563,
+     "2": 85,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 1,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 17,
+     "1": 801,
+     "2": 172,
+     "3": 8,
+     "4": 1
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 40.739931720830626,
+      "interval": [
+       17.281977936623367,
+       64.19788550503787
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -39.739931720830626,
+      "interval": [
+       -63.19788550503788,
+       -16.28197793662337
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 20,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 165,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 835,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 133,
+     "1": 607,
+     "2": 94,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 10,
+     "1": 734,
+     "2": 235,
+     "3": 16,
+     "4": 4
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 48.7944913850549,
+      "interval": [
+       48.31664969605215,
+       49.27233307405765
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -47.7944913850549,
+      "interval": [
+       -48.27233307405765,
+       -47.31664969605215
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 40,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 113,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 887,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 124,
+     "1": 658,
+     "2": 105,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 18,
+     "1": 649,
+     "2": 310,
+     "3": 17,
+     "4": 6
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 38.042180801271144,
+      "interval": [
+       30.358073704600628,
+       45.72628789794167
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -37.042180801271144,
+      "interval": [
+       -44.72628789794167,
+       -29.35807370460063
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 80,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 45,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 955,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 93,
+     "1": 766,
+     "2": 96,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 12,
+     "1": 637,
+     "2": 323,
+     "3": 25,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 160,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 7,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 993,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 47,
+     "1": 897,
+     "2": 49,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 3,
+     "1": 675,
+     "2": 271,
+     "3": 43,
+     "4": 6
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 5.301076123648089,
+      "interval": [
+       1.022393482266159,
+       9.57975876503002
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -4.301076123648089,
+      "interval": [
+       -8.57975876503002,
+       -0.022393482266159143
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 26,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 974,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 86,
+     "1": 783,
+     "2": 105,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 10,
+     "1": 631,
+     "2": 328,
+     "3": 28,
+     "4": 3
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 115.96343028355267,
+      "interval": [
+       115.96343028355267,
+       115.96343028355267
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -114.96343028355267,
+      "interval": [
+       -114.96343028355267,
+       -114.96343028355267
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 47,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 952,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 98,
+     "1": 762,
+     "2": 93,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.3874760505178094,
+      "interval": [
+       1.3874760505178094,
+       1.3874760505178094
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.3874760505178094,
+      "interval": [
+       -0.3874760505178094,
+       -0.3874760505178094
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 20,
+     "1": 652,
+     "2": 306,
+     "3": 20,
+     "4": 2
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 5.594805336567431,
+      "interval": [
+       3.684169845336526,
+       7.505440827798335
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -4.594805336567431,
+      "interval": [
+       -6.505440827798335,
+       -2.684169845336526
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 449,
+    "n": 1000,
+    "share": 0.449,
+    "interval": [
+     0.41786093838627947,
+     0.4804401427121304
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 40,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 960,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 113,
+     "1": 756,
+     "2": 91,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 22,
+     "1": 659,
+     "2": 298,
+     "3": 17,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 961,
+    "n": 1000,
+    "share": 0.961,
+    "interval": [
+     0.947069064214555,
+     0.9721228512046636
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 40,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 960,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 98,
+     "1": 759,
+     "2": 103,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 12,
+     "1": 641,
+     "2": 308,
+     "3": 34,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 998,
+    "n": 1000,
+    "share": 0.998,
+    "interval": [
+     0.9927941610885425,
+     0.9997576988831227
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 40,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 959,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 112,
+     "1": 771,
+     "2": 77,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 3.603483377513528,
+      "interval": [
+       3.603483377513528,
+       3.603483377513528
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -2.603483377513528,
+      "interval": [
+       -2.603483377513528,
+       -2.603483377513528
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 17,
+     "1": 599,
+     "2": 352,
+     "3": 24,
+     "4": 7
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 53.31929626670335,
+      "interval": [
+       34.84421656003811,
+       71.79437597336857
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -52.31929626670335,
+      "interval": [
+       -70.79437597336857,
+       -33.84421656003811
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 39,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 961,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 126,
+     "1": 748,
+     "2": 87,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 4,
+     "n": 1000,
+     "share": 0.004,
+     "interval": [
+      0.0010909079877259714,
+      0.010209664683929871
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 23,
+     "1": 571,
+     "2": 366,
+     "3": 36,
+     "4": 3
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 11.04268371813837,
+      "interval": [
+       3.252664528671006,
+       38.842279626635104
+      ],
+      "n": 4
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -10.04268371813837,
+      "interval": [
+       -37.842279626635104,
+       -2.2526645286710063
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.25,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 47,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 953,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 107,
+     "1": 746,
+     "2": 100,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 3,
+     "n": 1000,
+     "share": 0.003,
+     "interval": [
+      0.0006190999316495711,
+      0.008742023238478303
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 14,
+     "1": 639,
+     "2": 318,
+     "3": 28,
+     "4": 1
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 40.029187221461726,
+      "interval": [
+       39.01930881237218,
+       57.77013095427366
+      ],
+      "n": 3
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -39.029187221461726,
+      "interval": [
+       -56.77013095427366,
+       -38.01930881237218
+      ],
+      "n": 3
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 44,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 956,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 89,
+     "1": 766,
+     "2": 101,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 14,
+     "1": 659,
+     "2": 305,
+     "3": 21,
+     "4": 1
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 7.922564342293593,
+      "interval": [
+       7.922564342293593,
+       7.922564342293593
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -6.922564342293593,
+      "interval": [
+       -6.922564342293593,
+       -6.922564342293593
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.75,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 49,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 950,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 108,
+     "1": 741,
+     "2": 102,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.7929699457169165,
+      "interval": [
+       0.7929699457169165,
+       0.7929699457169165
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.20703005428308352,
+      "interval": [
+       0.20703005428308352,
+       0.20703005428308352
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 4,
+     "n": 1000,
+     "share": 0.004,
+     "interval": [
+      0.0010909079877259714,
+      0.010209664683929871
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 23,
+     "1": 633,
+     "2": 312,
+     "3": 26,
+     "4": 6
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 11.213877987377675,
+      "interval": [
+       2.815319977594487,
+       26.235454498285847
+      ],
+      "n": 4
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -10.213877987377675,
+      "interval": [
+       -25.23545449828585,
+       -1.8153199775944877
+      ],
+      "n": 4
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.99,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 46,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 954,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 107,
+     "1": 751,
+     "2": 96,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 12,
+     "1": 671,
+     "2": 290,
+     "3": 25,
+     "4": 2
+    },
+    "width_error_per_basin": [],
+    "slope_ratio_per_basin": [
+     {
+      "median": 25.64908507699288,
+      "interval": [
+       25.64908507699288,
+       25.64908507699288
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -24.64908507699288,
+      "interval": [
+       -24.64908507699288,
+       -24.64908507699288
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 8,
+    "right_count_fit_half": {
+     "hits": 992,
+     "n": 1000,
+     "share": 0.992,
+     "interval": [
+      0.9842979508239253,
+      0.9965400238346707
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 991,
+     "n": 1000,
+     "share": 0.991,
+     "interval": [
+      0.9829842169301054,
+      0.9958766043396575
+     ]
+    },
+    "counts_found": {
+     "0": 992,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 169,
+     "1": 713,
+     "2": 110,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 73,
+    "right_count_fit_half": {
+     "hits": 920,
+     "n": 1000,
+     "share": 0.92,
+     "interval": [
+      0.9014202209520978,
+      0.9360580171533267
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 855,
+     "n": 1000,
+     "share": 0.855,
+     "interval": [
+      0.8316336779080689,
+      0.876252782728245
+     ]
+    },
+    "counts_found": {
+     "0": 920,
+     "1": 7,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 84,
+     "1": 650,
+     "2": 192,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 952,
+    "n": 1000,
+    "share": 0.952,
+    "interval": [
+     0.9368598845984908,
+     0.9643997346571167
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 110,
+     "1": 757,
+     "2": 133,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 993,
+     "n": 1000,
+     "share": 0.993,
+     "interval": [
+      0.9856308050210814,
+      0.9971811412403795
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 49,
+     "1": 553,
+     "2": 388,
+     "3": 9,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 998,
+    "n": 1000,
+    "share": 0.998,
+    "interval": [
+     0.9927941610885425,
+     0.9997576988831227
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 131,
+     "1": 737,
+     "2": 132,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 990,
+     "n": 1000,
+     "share": 0.99,
+     "interval": [
+      0.9816867569448875,
+      0.9951944893089507
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 988,
+     "n": 1000,
+     "share": 0.988,
+     "interval": [
+      0.9791323204089636,
+      0.9937844744404047
+     ]
+    },
+    "counts_found": {
+     "0": 990,
+     "1": 10,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 31,
+     "1": 448,
+     "2": 466,
+     "3": 45,
+     "4": 9
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 119,
+     "1": 722,
+     "2": 159,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 989,
+     "n": 1000,
+     "share": 0.989,
+     "interval": [
+      0.9804033717779835,
+      0.9944964058076864
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 19,
+     "1": 453,
+     "2": 458,
+     "3": 54,
+     "4": 16
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 86,
+     "1": 746,
+     "2": 168,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 993,
+     "n": 1000,
+     "share": 0.993,
+     "interval": [
+      0.9856308050210814,
+      0.9971811412403795
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 14,
+     "1": 457,
+     "2": 449,
+     "3": 61,
+     "4": 18
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 10,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 128,
+    "right_count_fit_half": {
+     "hits": 871,
+     "n": 1000,
+     "share": 0.871,
+     "interval": [
+      0.8486285846850438,
+      0.8911594287937652
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 858,
+     "n": 1000,
+     "share": 0.858,
+     "interval": [
+      0.8348129616464027,
+      0.8790551042902568
+     ]
+    },
+    "counts_found": {
+     "0": 871,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 143,
+     "1": 611,
+     "2": 118,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 1,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 36,
+     "1": 673,
+     "2": 265,
+     "3": 24,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 20,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 24,
+    "right_count_fit_half": {
+     "hits": 975,
+     "n": 1000,
+     "share": 0.975,
+     "interval": [
+      0.963315176948077,
+      0.9837574643031177
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 972,
+     "n": 1000,
+     "share": 0.972,
+     "interval": [
+      0.9597851126261567,
+      0.9813153138044625
+     ]
+    },
+    "counts_found": {
+     "0": 975,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 159,
+     "1": 673,
+     "2": 144,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 992,
+     "n": 1000,
+     "share": 0.992,
+     "interval": [
+      0.9842979508239253,
+      0.9965400238346707
+     ]
+    },
+    "counts_found": {
+     "0": 997,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 41,
+     "1": 573,
+     "2": 359,
+     "3": 24,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 40,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 1,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 152,
+     "1": 712,
+     "2": 135,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 993,
+     "n": 1000,
+     "share": 0.993,
+     "interval": [
+      0.9856308050210814,
+      0.9971811412403795
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 990,
+     "n": 1000,
+     "share": 0.99,
+     "interval": [
+      0.9816867569448875,
+      0.9951944893089507
+     ]
+    },
+    "counts_found": {
+     "0": 993,
+     "1": 6,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 26,
+     "1": 501,
+     "2": 430,
+     "3": 37,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 80,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 112,
+     "1": 744,
+     "2": 144,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 990,
+     "n": 1000,
+     "share": 0.99,
+     "interval": [
+      0.9816867569448875,
+      0.9951944893089507
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 985,
+     "n": 1000,
+     "share": 0.985,
+     "interval": [
+      0.9753802999029588,
+      0.9915809502499656
+     ]
+    },
+    "counts_found": {
+     "0": 990,
+     "1": 10,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 26,
+     "1": 472,
+     "2": 453,
+     "3": 40,
+     "4": 8
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 160,
+    "push": 0.5,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 81,
+     "1": 764,
+     "2": 155,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 991,
+     "n": 1000,
+     "share": 0.991,
+     "interval": [
+      0.9829842169301054,
+      0.9958766043396575
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 25,
+     "1": 491,
+     "2": 429,
+     "3": 43,
+     "4": 12
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 91,
+     "1": 757,
+     "2": 152,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 984,
+     "n": 1000,
+     "share": 0.984,
+     "interval": [
+      0.9741467509186266,
+      0.9908276807307779
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 973,
+     "n": 1000,
+     "share": 0.973,
+     "interval": [
+      0.9609582531940298,
+      0.9821330940747504
+     ]
+    },
+    "counts_found": {
+     "0": 984,
+     "1": 15,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 32,
+     "1": 421,
+     "2": 508,
+     "3": 35,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 115,
+     "1": 734,
+     "2": 151,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 993,
+     "n": 1000,
+     "share": 0.993,
+     "interval": [
+      0.9856308050210814,
+      0.9971811412403795
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 987,
+     "n": 1000,
+     "share": 0.987,
+     "interval": [
+      0.9778721963632215,
+      0.9930603824971486
+     ]
+    },
+    "counts_found": {
+     "0": 993,
+     "1": 7,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 25,
+     "1": 414,
+     "2": 514,
+     "3": 43,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 214,
+    "n": 1000,
+    "share": 0.214,
+    "interval": [
+     0.188952639610633,
+     0.24074317855997246
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 111,
+     "1": 745,
+     "2": 144,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 987,
+     "n": 1000,
+     "share": 0.987,
+     "interval": [
+      0.9778721963632215,
+      0.9930603824971486
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 4,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 21,
+     "1": 413,
+     "2": 532,
+     "3": 31,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 726,
+    "n": 1000,
+    "share": 0.726,
+    "interval": [
+     0.6972181816899912,
+     0.753444445084533
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 110,
+     "1": 728,
+     "2": 162,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 996,
+     "n": 1000,
+     "share": 0.996,
+     "interval": [
+      0.9897903353160701,
+      0.9989090920122741
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 990,
+     "n": 1000,
+     "share": 0.99,
+     "interval": [
+      0.9816867569448875,
+      0.9951944893089507
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 29,
+     "1": 382,
+     "2": 559,
+     "3": 28,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 986,
+    "n": 1000,
+    "share": 0.986,
+    "interval": [
+     0.9766218439896855,
+     0.9923254984349792
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 101,
+     "1": 767,
+     "2": 132,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 996,
+     "n": 1000,
+     "share": 0.996,
+     "interval": [
+      0.9897903353160701,
+      0.9989090920122741
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 989,
+     "n": 1000,
+     "share": 0.989,
+     "interval": [
+      0.9804033717779835,
+      0.9944964058076864
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 28,
+     "1": 437,
+     "2": 479,
+     "3": 52,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 114,
+     "1": 744,
+     "2": 142,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 994,
+     "n": 1000,
+     "share": 0.994,
+     "interval": [
+      0.9869865767290255,
+      0.9977950175148487
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 989,
+     "n": 1000,
+     "share": 0.989,
+     "interval": [
+      0.9804033717779835,
+      0.9944964058076864
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 27,
+     "1": 407,
+     "2": 529,
+     "3": 31,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.25,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 113,
+     "1": 748,
+     "2": 139,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 994,
+     "n": 1000,
+     "share": 0.994,
+     "interval": [
+      0.9869865767290255,
+      0.9977950175148487
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 988,
+     "n": 1000,
+     "share": 0.988,
+     "interval": [
+      0.9791323204089636,
+      0.9937844744404047
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 24,
+     "1": 377,
+     "2": 561,
+     "3": 28,
+     "4": 10
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.5,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 119,
+     "1": 745,
+     "2": 136,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 992,
+     "n": 1000,
+     "share": 0.992,
+     "interval": [
+      0.9842979508239253,
+      0.9965400238346707
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 27,
+     "1": 425,
+     "2": 501,
+     "3": 40,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.75,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 136,
+     "1": 721,
+     "2": 143,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 991,
+     "n": 1000,
+     "share": 0.991,
+     "interval": [
+      0.9829842169301054,
+      0.9958766043396575
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 983,
+     "n": 1000,
+     "share": 0.983,
+     "interval": [
+      0.9729205031351487,
+      0.9900664874072834
+     ]
+    },
+    "counts_found": {
+     "0": 991,
+     "1": 9,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 24,
+     "1": 429,
+     "2": 494,
+     "3": 48,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "mouse",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 60,
+    "push": 0.0,
+    "removal": 0.99,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 133,
+     "1": 749,
+     "2": 118,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 992,
+     "n": 1000,
+     "share": 0.992,
+     "interval": [
+      0.9842979508239253,
+      0.9965400238346707
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 29,
+     "1": 479,
+     "2": 446,
+     "3": 40,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 6,
+    "n": 1000,
+    "share": 0.006,
+    "interval": [
+     0.0022049824851513764,
+     0.013013423270974496
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 69,
+    "n": 1000,
+    "share": 0.069,
+    "interval": [
+     0.05407933579325626,
+     0.08651510934571158
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 988,
+    "n": 1000,
+    "share": 0.988,
+    "interval": [
+     0.9791323204089636,
+     0.9937844744404047
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 50,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 3,
+    "n": 1000,
+    "share": 0.003,
+    "interval": [
+     0.0006190999316495711,
+     0.008742023238478303
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 12,
+    "n": 1000,
+    "share": 0.012,
+    "interval": [
+     0.006215525559595244,
+     0.02086767959103641
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 297,
+    "n": 1000,
+    "share": 0.297,
+    "interval": [
+     0.26881168337948186,
+     0.3263889268321872
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 100,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 3,
+    "n": 1000,
+    "share": 0.003,
+    "interval": [
+     0.0006190999316495711,
+     0.008742023238478303
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 5,
+    "n": 1000,
+    "share": 0.005,
+    "interval": [
+     0.00162541951756276,
+     0.011629470559812147
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 18,
+    "n": 1000,
+    "share": 0.018,
+    "interval": [
+     0.010701947929414705,
+     0.028299041249019177
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 103,
+    "n": 1000,
+    "share": 0.103,
+    "interval": [
+     0.08485136534991762,
+     0.12352292640142576
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 768,
+    "n": 1000,
+    "share": 0.768,
+    "interval": [
+     0.7405701695463301,
+     0.7938418621713376
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 200,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 4,
+    "n": 1000,
+    "share": 0.004,
+    "interval": [
+     0.0010909079877259714,
+     0.010209664683929871
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 16,
+    "n": 1000,
+    "share": 0.016,
+    "interval": [
+     0.009172319269222079,
+     0.02585324908137346
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 115,
+    "n": 1000,
+    "share": 0.115,
+    "interval": [
+     0.0958833799732638,
+     0.13641556786283282
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 365,
+    "n": 1000,
+    "share": 0.365,
+    "interval": [
+     0.3350959738077708,
+     0.3957015511460873
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 990,
+    "n": 1000,
+    "share": 0.99,
+    "interval": [
+     0.9816867569448875,
+     0.9951944893089507
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 400,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 16,
+    "n": 1000,
+    "share": 0.016,
+    "interval": [
+     0.009172319269222079,
+     0.02585324908137346
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 80,
+    "n": 1000,
+    "share": 0.08,
+    "interval": [
+     0.06394198284667332,
+     0.09857977904790217
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 283,
+    "n": 1000,
+    "share": 0.283,
+    "interval": [
+     0.25525386253824256,
+     0.3120299618316185
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 691,
+    "n": 1000,
+    "share": 0.691,
+    "interval": [
+     0.6613286752837123,
+     0.7195419682726643
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "two",
+    "trials": 800,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 67,
+    "n": 1000,
+    "share": 0.067,
+    "interval": [
+     0.052297836400045185,
+     0.08431003710244145
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 149,
+    "n": 1000,
+    "share": 0.149,
+    "interval": [
+     0.12748860044831303,
+     0.17260045358082537
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 271,
+    "n": 1000,
+    "share": 0.271,
+    "interval": [
+     0.2436592375656174,
+     0.29969599551450626
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 441,
+    "n": 1000,
+    "share": 0.441,
+    "interval": [
+     0.40993929790473466,
+     0.4724090244299997
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 719,
+    "n": 1000,
+    "share": 0.719,
+    "interval": [
+     0.690023985712638,
+     0.7466802940214339
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 987,
+    "n": 1000,
+    "share": 0.987,
+    "interval": [
+     0.9778721963632215,
+     0.9930603824971486
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 50,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 92,
+    "n": 1000,
+    "share": 0.092,
+    "interval": [
+     0.07480844517785545,
+     0.11163577251831969
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 227,
+    "n": 1000,
+    "share": 0.227,
+    "interval": [
+     0.20137189948541717,
+     0.25424599502182854
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 470,
+    "n": 1000,
+    "share": 0.47,
+    "interval": [
+     0.43869341194103895,
+     0.5014836820760211
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 661,
+    "n": 1000,
+    "share": 0.661,
+    "interval": [
+     0.6307197702849167,
+     0.6903287623254494
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 952,
+    "n": 1000,
+    "share": 0.952,
+    "interval": [
+     0.9368598845984908,
+     0.9643997346571167
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 100,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 172,
+    "n": 1000,
+    "share": 0.172,
+    "interval": [
+     0.1491029641479786,
+     0.1968460739447391
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 469,
+    "n": 1000,
+    "share": 0.469,
+    "interval": [
+     0.4377001420490138,
+     0.5004828555633051
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 803,
+    "n": 1000,
+    "share": 0.803,
+    "interval": [
+     0.7769717429246101,
+     0.8272302494643351
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 935,
+    "n": 1000,
+    "share": 0.935,
+    "interval": [
+     0.9178989300786289,
+     0.949479690310382
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 200,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 287,
+    "n": 1000,
+    "share": 0.287,
+    "interval": [
+     0.25912420282271126,
+     0.31613583607547474
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 761,
+    "n": 1000,
+    "share": 0.761,
+    "interval": [
+     0.7333213811147896,
+     0.7871325096240909
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 972,
+    "n": 1000,
+    "share": 0.972,
+    "interval": [
+     0.9597851126261567,
+     0.9813153138044625
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 400,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 479,
+    "n": 1000,
+    "share": 0.479,
+    "interval": [
+     0.44763843123273916,
+     0.5104855322311783
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 959,
+    "n": 1000,
+    "share": 0.959,
+    "interval": [
+     0.9447875406847007,
+     0.9704198314659639
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "one",
+    "trials": 800,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 6,
+    "n": 1000,
+    "share": 0.006,
+    "interval": [
+     0.0022049824851513764,
+     0.013013423270974496
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 25,
+    "n": 1000,
+    "share": 0.025,
+    "interval": [
+     0.016242535696882228,
+     0.03668482305192304
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 72,
+    "n": 1000,
+    "share": 0.072,
+    "interval": [
+     0.05675868755456172,
+     0.08981574917535083
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 150,
+    "n": 1000,
+    "share": 0.15,
+    "interval": [
+     0.12842481111617282,
+     0.17365812856703589
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 458,
+    "n": 1000,
+    "share": 0.458,
+    "interval": [
+     0.42678239407149376,
+     0.4894655464270633
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 962,
+    "n": 1000,
+    "share": 0.962,
+    "interval": [
+     0.9482128963780359,
+     0.9729711840170161
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 50,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 34,
+    "n": 1000,
+    "share": 0.034,
+    "interval": [
+     0.023658648107596745,
+     0.04718943861570743
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 93,
+    "n": 1000,
+    "share": 0.093,
+    "interval": [
+     0.07571840260686476,
+     0.11271941770115596
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 204,
+    "n": 1000,
+    "share": 0.204,
+    "interval": [
+     0.179425054364079,
+     0.23033083176015529
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 377,
+    "n": 1000,
+    "share": 0.377,
+    "interval": [
+     0.34686235465954923,
+     0.40786417678951004
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 808,
+    "n": 1000,
+    "share": 0.808,
+    "interval": [
+     0.7821951822437158,
+     0.8319766825284645
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 999,
+    "n": 1000,
+    "share": 0.999,
+    "interval": [
+     0.9944410757201734,
+     0.9999746825125088
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 100,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 77,
+    "n": 1000,
+    "share": 0.077,
+    "interval": [
+     0.061242027783549,
+     0.09529938097825966
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 239,
+    "n": 1000,
+    "share": 0.239,
+    "interval": [
+     0.21286749037590907,
+     0.26667861888521033
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 462,
+    "n": 1000,
+    "share": 0.462,
+    "interval": [
+     0.4307507384286666,
+     0.49347358571035405
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 740,
+    "n": 1000,
+    "share": 0.74,
+    "interval": [
+     0.7116323400836535,
+     0.766946893382749
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 987,
+    "n": 1000,
+    "share": 0.987,
+    "interval": [
+     0.9778721963632215,
+     0.9930603824971486
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 200,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 109,
+    "n": 1000,
+    "share": 0.109,
+    "interval": [
+     0.09035814767691941,
+     0.1299783653429351
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 379,
+    "n": 1000,
+    "share": 0.379,
+    "interval": [
+     0.34882533069504185,
+     0.40988937153697247
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 708,
+    "n": 1000,
+    "share": 0.708,
+    "interval": [
+     0.6787355669415414,
+     0.7360341145694163
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 960,
+    "n": 1000,
+    "share": 0.96,
+    "interval": [
+     0.9459273031806315,
+     0.9712723747141092
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 400,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.0,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.05,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 221,
+    "n": 1000,
+    "share": 0.221,
+    "interval": [
+     0.1956353744528384,
+     0.2480184632116429
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.1,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 648,
+    "n": 1000,
+    "share": 0.648,
+    "interval": [
+     0.6174971310654699,
+     0.6776283956454604
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.15,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 964,
+    "n": 1000,
+    "share": 0.964,
+    "interval": [
+     0.9505070882819876,
+     0.9746610850701622
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.2,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.3,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.5,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "cross",
+   "setting": {
+    "shape": "flat",
+    "trials": 800,
+    "units": 1,
+    "push": 0.75,
+    "removal": 0.0,
+    "sigma": 0.3
+   },
+   "twins": 1000,
+   "switch_found": {
+    "hits": 1000,
+    "n": 1000,
+    "share": 1.0,
+    "interval": [
+     0.9963179161031344,
+     1.0
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 4,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 984,
+    "right_count_fit_half": {
+     "hits": 16,
+     "n": 1000,
+     "share": 0.016,
+     "interval": [
+      0.009172319269222079,
+      0.02585324908137346
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 16,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 15,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 981,
+    "right_count_fit_half": {
+     "hits": 19,
+     "n": 1000,
+     "share": 0.019,
+     "interval": [
+      0.011477036993100946,
+      0.0295124016250978
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "counts_found": {
+     "0": 19,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 13,
+     "1": 5,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 8,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 853,
+     "1": 147,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 77,
+    "right_count_fit_half": {
+     "hits": 922,
+     "n": 1000,
+     "share": 0.922,
+     "interval": [
+      0.903606366597417,
+      0.937858786867286
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 864,
+     "n": 1000,
+     "share": 0.864,
+     "interval": [
+      0.8411813690859783,
+      0.8846498223761183
+     ]
+    },
+    "counts_found": {
+     "0": 922,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 702,
+     "1": 189,
+     "2": 29,
+     "3": 3,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 8,
+    "n": 1000,
+    "share": 0.008,
+    "interval": [
+     0.003459976165329311,
+     0.015702049176074682
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.0,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 861,
+     "1": 139,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 700,
+     "1": 214,
+     "2": 69,
+     "3": 14,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.1,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 869,
+     "1": 131,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 671,
+     "1": 243,
+     "2": 67,
+     "3": 16,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 15,
+    "n": 1000,
+    "share": 0.015,
+    "interval": [
+     0.00841904975003438,
+     0.024619700097041154
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.2,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 873,
+     "1": 127,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 996,
+     "n": 1000,
+     "share": 0.996,
+     "interval": [
+      0.9897903353160701,
+      0.9989090920122741
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 698,
+     "1": 225,
+     "2": 62,
+     "3": 12,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 26,
+    "n": 1000,
+    "share": 0.026,
+    "interval": [
+     0.017052786345629425,
+     0.037865122478921445
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 881,
+     "1": 119,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 679,
+     "1": 242,
+     "2": 64,
+     "3": 13,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 32,
+    "n": 1000,
+    "share": 0.032,
+    "interval": [
+     0.02198884960564242,
+     0.04487590283500928
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.5,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 885,
+     "1": 115,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 705,
+     "1": 202,
+     "2": 75,
+     "3": 16,
+     "4": 2
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 65,
+    "n": 1000,
+    "share": 0.065,
+    "interval": [
+     0.05052030968961794,
+     0.08210106992137106
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 32,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 863,
+     "1": 137,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 680,
+     "1": 210,
+     "2": 71,
+     "3": 33,
+     "4": 6
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 49,
+    "n": 1000,
+    "share": 0.049,
+    "interval": [
+     0.0364670591720478,
+     0.06426605314016967
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 64,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 858,
+     "1": 142,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 996,
+     "n": 1000,
+     "share": 0.996,
+     "interval": [
+      0.9897903353160701,
+      0.9989090920122741
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 670,
+     "1": 220,
+     "2": 73,
+     "3": 32,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 119,
+    "n": 1000,
+    "share": 0.119,
+    "interval": [
+     0.0995764918250401,
+     0.14069751802265834
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 4,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 995,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 5,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 5,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 999,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 1,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 8,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 847,
+     "1": 153,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 965,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 35,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 29,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.0,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 925,
+     "1": 75,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 699,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 300,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 242,
+     "1": 59,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.3007651683704553,
+      "interval": [
+       -0.3007651683704553,
+       -0.3007651683704553
+      ],
+      "n": 1
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.6811977161918665,
+      "interval": [
+       0.6811977161918665,
+       0.6811977161918665
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.15940114190406673,
+      "interval": [
+       0.15940114190406673,
+       0.15940114190406673
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.1,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 944,
+     "1": 56,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 706,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 292,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 231,
+     "1": 63,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.23134421544694184,
+      "interval": [
+       -0.3392757753194716,
+       -0.12341265557441203
+      ],
+      "n": 2
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.0409172054265685,
+      "interval": [
+       0.23296230538037455,
+       1.8488721054727624
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.02045860271328423,
+      "interval": [
+       -0.4244360527363812,
+       0.38351884730981267
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.2,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 941,
+     "1": 59,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 683,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 316,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 256,
+     "1": 60,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.20957582003999387,
+      "interval": [
+       -0.20957582003999387,
+       -0.20957582003999387
+      ],
+      "n": 1
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.947851781297431,
+      "interval": [
+       1.947851781297431,
+       1.947851781297431
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.4739258906487155,
+      "interval": [
+       -0.4739258906487155,
+       -0.4739258906487155
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 941,
+     "1": 59,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 664,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 335,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 254,
+     "1": 78,
+     "2": 4,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.08734544074076778,
+      "interval": [
+       -0.08734544074076778,
+       -0.08734544074076778
+      ],
+      "n": 1
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.4460642561487096,
+      "interval": [
+       1.4460642561487096,
+       1.4460642561487096
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.2230321280743548,
+      "interval": [
+       -0.2230321280743548,
+       -0.2230321280743548
+      ],
+      "n": 1
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.5,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 953,
+     "1": 47,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 544,
+    "right_count_fit_half": {
+     "hits": 2,
+     "n": 1000,
+     "share": 0.002,
+     "interval": [
+      0.00024230111687723182,
+      0.007205838911457497
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 454,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 359,
+     "1": 90,
+     "2": 7,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.7639788632776674,
+      "interval": [
+       -0.811340882670703,
+       -0.7166168438846318
+      ],
+      "n": 2
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 2.0939174830245526,
+      "interval": [
+       0.30805879947551545,
+       3.8797761665735893
+      ],
+      "n": 2
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.5469587415122762,
+      "interval": [
+       -1.4398880832867946,
+       0.34597060026224224
+      ],
+      "n": 2
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 32,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 987,
+     "1": 13,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 87,
+    "right_count_fit_half": {
+     "hits": 9,
+     "n": 1000,
+     "share": 0.009,
+     "interval": [
+      0.004123395660342472,
+      0.017015783069894586
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 903,
+     "1": 9,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 657,
+     "1": 244,
+     "2": 11,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.36022348068382315,
+      "interval": [
+       -0.8373052938081029,
+       -0.017395671256589643
+      ],
+      "n": 9
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 1.527215258261994,
+      "interval": [
+       0.36431863969175043,
+       3.967269570375079
+      ],
+      "n": 9
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": -0.263607629130997,
+      "interval": [
+       -1.4836347851875396,
+       0.3178406801541248
+      ],
+      "n": 9
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 2,
+    "n": 1000,
+    "share": 0.002,
+    "interval": [
+     0.00024230111687723182,
+     0.007205838911457497
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "one",
+    "trials": 64,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 30,
+     "n": 1000,
+     "share": 0.03,
+     "interval": [
+      0.02033048568310963,
+      0.042551402470029046
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "counts_found": {
+     "0": 970,
+     "1": 30,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 529,
+     "1": 451,
+     "2": 17,
+     "3": 3,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": -0.16252195504118316,
+      "interval": [
+       -0.7262725880452837,
+       0.0
+      ],
+      "n": 30
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.808576370147202,
+      "interval": [
+       0.17125901986802478,
+       2.089349719342831
+      ],
+      "n": 30
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.09571181492639902,
+      "interval": [
+       -0.5446748596714155,
+       0.4143704900659876
+      ],
+      "n": 30
+     }
+    ]
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 4,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 992,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 8,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 6,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 997,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 3,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 2,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 8,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 5,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 867,
+     "1": 128,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 538,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 461,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 333,
+     "1": 123,
+     "2": 5,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 5,
+    "n": 1000,
+    "share": 0.005,
+    "interval": [
+     0.00162541951756276,
+     0.011629470559812147
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.0,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 838,
+     "1": 162,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 63,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 937,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 613,
+     "1": 282,
+     "2": 40,
+     "3": 2,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.1,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 824,
+     "1": 176,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 51,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 947,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 614,
+     "1": 289,
+     "2": 42,
+     "3": 4,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 0,
+    "n": 1000,
+    "share": 0.0,
+    "interval": [
+     0.0,
+     0.0036820838968656708
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.2,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 841,
+     "1": 159,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 46,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 951,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 639,
+     "1": 281,
+     "2": 30,
+     "3": 3,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 2,
+    "n": 1000,
+    "share": 0.002,
+    "interval": [
+     0.00024230111687723182,
+     0.007205838911457497
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 833,
+     "1": 167,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 39,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 958,
+     "1": 3,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 630,
+     "1": 288,
+     "2": 37,
+     "3": 6,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 22,
+    "n": 1000,
+    "share": 0.022,
+    "interval": [
+     0.013837414172073851,
+     0.033119664514987796
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 16,
+    "samples": 100,
+    "push": 0.5,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 817,
+     "1": 183,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 29,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 969,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 648,
+     "1": 286,
+     "2": 33,
+     "3": 4,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 351,
+    "n": 1000,
+    "share": 0.351,
+    "interval": [
+     0.321393793118977,
+     0.3814866010926248
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 32,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 795,
+     "1": 205,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 557,
+     "1": 333,
+     "2": 97,
+     "3": 12,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 118,
+    "n": 1000,
+    "share": 0.118,
+    "interval": [
+     0.09865251639489679,
+     0.13962772053444025
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 64,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 753,
+     "1": 247,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 428,
+     "1": 378,
+     "2": 157,
+     "3": 30,
+     "4": 7
+    },
+    "width_error_per_basin": []
+   },
+   "switch_found": {
+    "hits": 325,
+    "n": 1000,
+    "share": 0.325,
+    "interval": [
+     0.29602151106131647,
+     0.3550129314374297
+    ]
+   }
+  }
+ ]
+}

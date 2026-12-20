@@ -1,0 +1,90 @@
+{
+ "protocol": "docs/lm/task_audit.md",
+ "decision": "D-409",
+ "models": {
+  "qwen2.5-3b": {
+   "copy_16": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_16": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_rehearsal_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 0
+   },
+   "copy_stake_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   }
+  },
+  "gemma-2-2b": {
+   "copy_16": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_16": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "rule_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   },
+   "copy_rehearsal_256": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 0
+   },
+   "copy_stake_64": {
+    "episodes": 400,
+    "cue_word_found": 400,
+    "cue_word_last": 400
+   }
+  }
+ }
+}

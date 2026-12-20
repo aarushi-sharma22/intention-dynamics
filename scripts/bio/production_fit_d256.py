@@ -28,7 +28,7 @@ here and approved by Aarushi with D-256.
 
 Writes reports/bio/engine/production_fit_d256.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/production_fit_d256.py
+    caffeinate -i uv run python scripts/bio/production_fit_d256.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -45,6 +45,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import d215_prediction as dp
+import named_datasets as nd
 import noise_colour_d248 as d248
 
 from intention.bio.data import lock
@@ -70,6 +71,12 @@ DATASETS: dict[str, dict[str, Any]] = {
     "finkelstein2021": {"sample_s": ffit.SAMPLE_S, "span_s": ffit.SPAN_S},
 }  # fmt: skip
 NAMES = {"chen2021": "Chen", "inagaki2019": "Inagaki", "finkelstein2021": "Finkelstein"}
+
+
+#: The datasets D-256 named. A run names its own from these and fails on any other
+#: (D-389 item 1).
+NAMED = tuple(DATASETS)
+RULING = "D-256"
 
 
 def _gz(path: Path) -> Any:
@@ -205,7 +212,8 @@ def gap_times(path_l: np.ndarray, path_r: np.ndarray, sample: float) -> list[flo
     return out
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -213,7 +221,7 @@ def main() -> int:
     start = time.time()
     out: dict[str, Any] = {"commit": commit, "datasets": {}}
     with ProcessPoolExecutor(max_workers=3) as pool:
-        for dataset, cfg in DATASETS.items():
+        for dataset, cfg in ((d, DATASETS[d]) for d in names):
             got = list(pool.map(measure, [(dataset, sid) for sid in sessions(dataset)]))
             rows = [g for g in got if not g["failure"]]
             measured = pooled(rows)
@@ -308,4 +316,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

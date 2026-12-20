@@ -1,0 +1,154 @@
+{
+ "decision": "D-489, D-490, D-491",
+ "model": "tomg-group-umd/huginn-0125",
+ "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "precisions": "docs/lm/2026-12-19_part4_precisions.md",
+ "task": "rule",
+ "seed": 20261221,
+ "gap": 16,
+ "scored_spellings": {
+  "north south": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "hot cold": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "black white": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "winter summer": [
+   "space lower",
+   "space capitalised"
+  ],
+  "up down": [
+   "lower",
+   "capitalised",
+   "upper",
+   "space lower",
+   "space capitalised"
+  ],
+  "day night": [
+   "lower",
+   "space lower",
+   "space capitalised"
+  ],
+  "fast slow": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "big small": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "old new": [
+   "lower",
+   "capitalised",
+   "upper",
+   "space lower",
+   "space capitalised"
+  ],
+  "hard soft": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "high low": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "light dark": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "long short": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "good bad": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "early late": [
+   "lower",
+   "space lower",
+   "space capitalised"
+  ],
+  "full empty": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "top bottom": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "true false": [
+   "lower",
+   "capitalised",
+   "upper",
+   "space lower",
+   "space capitalised",
+   "space upper"
+  ],
+  "near far": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "strong weak": [
+   "lower",
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ]
+ },
+ "earlier_runs": "no earlier run used this tokenizer, so no episode can match one of theirs token for token",
+ "read": {
+  "templates": [
+   2,
+   3,
+   4
+  ],
+  "episodes": 1600,
+  "fingerprint": "sha256:ccf5c266090919a6e36bf85265bf13e7e18000004b59e95077b04852452ef27e",
+  "prompt_tokens": [
+   59,
+   65
+  ]
+ },
+ "held_out": {
+  "templates": [
+   0,
+   1
+  ],
+  "episodes": 1600,
+  "fingerprint": "sha256:b7fd0a5f6c96fe32f978ff141e74eeb971713012c48bb5a068d940e83748ba7b"
+ },
+ "held_out_file": "sha256:b7fd0a5f6c96fe32f978ff141e74eeb971713012c48bb5a068d940e83748ba7b"
+}

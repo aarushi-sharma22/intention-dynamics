@@ -1,0 +1,14 @@
+{
+ "decision": "D-478",
+ "model": "state-spaces/mamba-1.4b-hf",
+ "revision": "6e46eae61c27280517feef46f536d16b91076f08",
+ "load_s": 7.1,
+ "steps_against_one_pass": 6.4849853515625e-05,
+ "left_padding_against_none": 4.3392181396484375e-05,
+ "real_edit_moves_logits_by": 12.382514953613281,
+ "seconds_per_episode_of_150_tokens": 0.99,
+ "minutes_for_800_episodes_of_150_tokens": 13.2,
+ "mps_allocated_gb": 5.5,
+ "max_rss_gb": 0.43,
+ "passes": true
+}

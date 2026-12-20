@@ -1,0 +1,49 @@
+{
+ "decision": "D-498 item 1, D-499 to D-501",
+ "seed": 20261217,
+ "blocks": [
+  {
+   "episodes": 2000,
+   "loss_by_50_steps": [
+    8.3644,
+    7.3157,
+    6.9473,
+    6.9911,
+    6.6196
+   ],
+   "gradient_size_largest": 898.87,
+   "steps_held_to_the_limit": 250,
+   "training_s": 15770.8,
+   "check": {
+    "episodes": 240,
+    "correct": 0.48333333333333334,
+    "answer_is_top": 0.0
+   },
+   "check_s": 547.3,
+   "paused_s": 0
+  },
+  {
+   "episodes": 4000,
+   "loss_by_50_steps": [
+    6.3581,
+    6.4385,
+    6.393,
+    6.2881,
+    6.3878
+   ],
+   "gradient_size_largest": 101.49,
+   "steps_held_to_the_limit": 250,
+   "training_s": 8013.3,
+   "check": {
+    "episodes": 240,
+    "correct": 0.4666666666666667,
+    "answer_is_top": 0.0
+   },
+   "check_s": 402.3,
+   "paused_s": 0
+  }
+ ],
+ "trained_on": "sha256:3ed0987e8385e517c99c80cee3ed4b255c3a9b46a7805028fb4e57e722aa1856",
+ "stop_episodes": "sha256:e31e41337fe7acfbc4deb2e38ae43dc186b61cf6e241406fffbae326faa01003",
+ "said": null
+}

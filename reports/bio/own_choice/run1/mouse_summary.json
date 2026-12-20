@@ -1,0 +1,632 @@
+[
+ {
+  "dataset": "chen2021",
+  "task": "reversed",
+  "state": "left ALM",
+  "sessions_read": 74,
+  "sessions_present": 73,
+  "mice_present": 21,
+  "d_median_all": 2.1355578907011847,
+  "call": "high",
+  "reason": null,
+  "share": 0.6389214981737542,
+  "over_mice": [
+   0.5873369240260916,
+   0.6913964222074598
+  ],
+  "over_sessions": [
+   0.6001912108370387,
+   0.6857052600104826
+  ],
+  "incorrect_trials": 3312,
+  "null": {
+   "mean": -0.0007219486530609402,
+   "interval": [
+    -0.014567320535553634,
+    0.01310053099553481
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.5914357892971085,
+  "early_over_mice": [
+   0.5314720562770798,
+   0.6512630349872588
+  ],
+  "random_axis": {
+   "refusal_share": 0.8918918918918919,
+   "refuses_enough": false,
+   "admitted_sessions": 8,
+   "late": {
+    "share": 0.5123132459632183,
+    "sessions": 8,
+    "mice": 7,
+    "incorrect_trials": 297,
+    "over_mice": [
+     0.4046923895132958,
+     0.6069516389983322
+    ],
+    "over_sessions": [
+     0.38767207241694696,
+     0.6024190508409933
+    ],
+    "null": {
+     "mean": -0.006343946620164246,
+     "interval": [
+      -0.12118902637898187,
+      0.08244052434335053
+     ],
+     "draws": 400,
+     "fails": false
+    }
+   }
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "reversed",
+  "state": "right ALM",
+  "sessions_read": 76,
+  "sessions_present": 74,
+  "mice_present": 20,
+  "d_median_all": 2.195286957812195,
+  "call": "high",
+  "reason": null,
+  "share": 0.6009856075930089,
+  "over_mice": [
+   0.5517233757490402,
+   0.6462741463244085
+  ],
+  "over_sessions": [
+   0.5642180848191413,
+   0.6391998620260627
+  ],
+  "incorrect_trials": 3298,
+  "null": {
+   "mean": -0.00020677365153306892,
+   "interval": [
+    -0.012818589203526888,
+    0.012540671168305819
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.5625174422924765,
+  "early_over_mice": [
+   0.4992357412798372,
+   0.6237331933701376
+  ],
+  "random_axis": {
+   "refusal_share": 0.8157894736842105,
+   "refuses_enough": false,
+   "admitted_sessions": 14,
+   "late": {
+    "share": 0.532749260176781,
+    "sessions": 14,
+    "mice": 8,
+    "incorrect_trials": 608,
+    "over_mice": [
+     0.32572879194527515,
+     0.7573534540316395
+    ],
+    "over_sessions": [
+     0.34867495808243104,
+     0.7334435290795408
+    ],
+    "null": {
+     "mean": -0.0003551181260865431,
+     "interval": [
+      -0.06408641410606528,
+      0.06604935334125023
+     ],
+     "draws": 400,
+     "fails": false
+    }
+   }
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "standard",
+  "state": "left ALM",
+  "sessions_read": 59,
+  "sessions_present": 58,
+  "mice_present": 18,
+  "d_median_all": 2.239938524555268,
+  "call": "high",
+  "reason": null,
+  "share": 0.6112300735564852,
+  "over_mice": [
+   0.5611357087896451,
+   0.6542575760482391
+  ],
+  "over_sessions": [
+   0.5769276139210653,
+   0.6436687569167664
+  ],
+  "incorrect_trials": 2289,
+  "null": {
+   "mean": -5.1350738546085373e-05,
+   "interval": [
+    -0.014840019833373021,
+    0.014449877863091995
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.5592944252297761,
+  "early_over_mice": [
+   0.5058304332019791,
+   0.6196782526296071
+  ],
+  "random_axis": {
+   "refusal_share": 0.847457627118644,
+   "refuses_enough": false,
+   "admitted_sessions": 9,
+   "late": {
+    "share": 0.5299160279377846,
+    "sessions": 9,
+    "mice": 9,
+    "incorrect_trials": 324,
+    "over_mice": [
+     0.31469290233929453,
+     0.7395773412671133
+    ],
+    "over_sessions": [
+     0.3173855998968727,
+     0.7410504934102462
+    ],
+    "null": {
+     "mean": -0.0015777129505429497,
+     "interval": [
+      -0.12201850452058492,
+      0.10613669150404337
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "standard",
+  "state": "right ALM",
+  "sessions_read": 59,
+  "sessions_present": 56,
+  "mice_present": 18,
+  "d_median_all": 2.1612752442871326,
+  "call": "high",
+  "reason": null,
+  "share": 0.638431299895457,
+  "over_mice": [
+   0.5997611481928976,
+   0.6775383326435527
+  ],
+  "over_sessions": [
+   0.6101614236865118,
+   0.6709803081053366
+  ],
+  "incorrect_trials": 2199,
+  "null": {
+   "mean": -0.0005398800813508149,
+   "interval": [
+    -0.016064379294703703,
+    0.017133036173990934
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.570192986005199,
+  "early_over_mice": [
+   0.5172404471341903,
+   0.6199325905100388
+  ],
+  "random_axis": {
+   "refusal_share": 0.9152542372881356,
+   "refuses_enough": true,
+   "admitted_sessions": 5,
+   "late": {
+    "share": 0.7265142938327068,
+    "sessions": 5,
+    "mice": 4,
+    "incorrect_trials": 155,
+    "over_mice": [
+     0.5104374862560969,
+     0.9913748962123842
+    ],
+    "over_sessions": [
+     0.4740792094588685,
+     0.9282204683733791
+    ],
+    "null": {
+     "mean": -0.0011782875575917801,
+     "interval": [
+      -0.1896203987108174,
+      0.19188107603131607
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "ALM left",
+  "sessions_read": 50,
+  "sessions_present": 34,
+  "mice_present": 9,
+  "d_median_all": 2.7060953584168814,
+  "call": "undecided",
+  "reason": null,
+  "share": 0.5629778279772638,
+  "over_mice": [
+   0.3923526048096289,
+   0.6656149281538313
+  ],
+  "over_sessions": [
+   0.46095144282028516,
+   0.6412734200268485
+  ],
+  "incorrect_trials": 581,
+  "null": {
+   "mean": -9.025753466451916e-05,
+   "interval": [
+    -0.02585754189237665,
+    0.0255291887322669
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.6102510338700083,
+  "early_over_mice": [
+   0.4029891617881611,
+   0.7443086636921374
+  ],
+  "random_axis": {
+   "refusal_share": 0.8,
+   "refuses_enough": false,
+   "admitted_sessions": 10,
+   "late": {
+    "share": 0.6676357066646357,
+    "sessions": 10,
+    "mice": 8,
+    "incorrect_trials": 140,
+    "over_mice": [
+     0.43316401589113296,
+     0.8217056630344449
+    ],
+    "over_sessions": [
+     0.3554907545338722,
+     0.8335441239011828
+    ],
+    "null": {
+     "mean": -0.008318455924085333,
+     "interval": [
+      -0.140870908320924,
+      0.12390509995367069
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "ALM right",
+  "sessions_read": 21,
+  "sessions_present": 15,
+  "mice_present": 6,
+  "d_median_all": 1.8143741363018282,
+  "call": "undecided",
+  "reason": null,
+  "share": 0.6048494978920581,
+  "over_mice": [
+   0.36521954078858837,
+   0.7794801350750029
+  ],
+  "over_sessions": [
+   0.32972332789391645,
+   0.7868463473192989
+  ],
+  "incorrect_trials": 166,
+  "null": {
+   "mean": 0.0014243688196417885,
+   "interval": [
+    -0.07497598385124976,
+    0.07398842940408144
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.6669300135941907,
+  "early_over_mice": [
+   0.3278409814919224,
+   0.9003373140597084
+  ],
+  "random_axis": {
+   "refusal_share": 0.8095238095238095,
+   "refuses_enough": false,
+   "admitted_sessions": 4,
+   "late": {
+    "share": 1.4375552894655685,
+    "sessions": 4,
+    "mice": 4,
+    "incorrect_trials": 36,
+    "over_mice": [
+     0.4115891706640988,
+     2.529145760845579
+    ],
+    "over_sessions": [
+     0.31499493895703656,
+     2.529145760845579
+    ],
+    "null": {
+     "mean": 0.023745058898136034,
+     "interval": [
+      -0.49757856433310943,
+      0.4960964102695515
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "vS1 left",
+  "sessions_read": 25,
+  "sessions_present": 13,
+  "mice_present": 6,
+  "d_median_all": 0.7041825675024842,
+  "call": "undecided",
+  "reason": null,
+  "share": 0.36165744159974694,
+  "over_mice": [
+   0.23117954362576018,
+   0.5202582229944134
+  ],
+  "over_sessions": [
+   0.18701702195390346,
+   0.527050467953575
+  ],
+  "incorrect_trials": 225,
+  "null": {
+   "mean": 0.00039722450261144086,
+   "interval": [
+    -0.14526430882722596,
+    0.1438593313537772
+   ],
+   "draws": 400,
+   "fails": true
+  },
+  "early_window_share": 0.25054172353164195,
+  "early_over_mice": [
+   -0.24176135807339508,
+   0.9424430243132489
+  ],
+  "random_axis": {
+   "refusal_share": 0.8,
+   "refuses_enough": false,
+   "admitted_sessions": 4,
+   "late": {
+    "share": 0.3299667693375358,
+    "sessions": 4,
+    "mice": 4,
+    "incorrect_trials": 106,
+    "over_mice": [
+     0.20301240383729044,
+     0.8871191411477969
+    ],
+    "over_sessions": [
+     0.20091766500372732,
+     0.8871191411477969
+    ],
+    "null": {
+     "mean": 0.0079716649987416,
+     "interval": [
+      -0.4863110525816438,
+      0.46759427294596084
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "inagaki2019",
+  "task": "task",
+  "state": "ALM",
+  "sessions_read": 54,
+  "sessions_present": 53,
+  "mice_present": 15,
+  "d_median_all": 2.396912917234385,
+  "call": "high",
+  "reason": null,
+  "share": 0.6932770733370625,
+  "over_mice": [
+   0.6287211731161986,
+   0.7306262918164721
+  ],
+  "over_sessions": [
+   0.6449602193099638,
+   0.7336882424768062
+  ],
+  "incorrect_trials": 1884,
+  "null": {
+   "mean": 7.285367531507333e-05,
+   "interval": [
+    -0.014035255548532907,
+    0.014460337685282026
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.6310739623715153,
+  "early_over_mice": [
+   0.5590156709043019,
+   0.6804249179489618
+  ],
+  "random_axis": {
+   "refusal_share": 0.7407407407407407,
+   "refuses_enough": false,
+   "admitted_sessions": 14,
+   "late": {
+    "share": 0.5650553574149745,
+    "sessions": 14,
+    "mice": 10,
+    "incorrect_trials": 591,
+    "over_mice": [
+     0.38135648331910815,
+     0.6910475896782193
+    ],
+    "over_sessions": [
+     0.41003889482279865,
+     0.7264746636015621
+    ],
+    "null": {
+     "mean": -0.0034309602883438395,
+     "interval": [
+      -0.0763753396685933,
+      0.061486004176832094
+     ],
+     "draws": 400,
+     "fails": false
+    }
+   }
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "task",
+  "state": "left ALM",
+  "sessions_read": 90,
+  "sessions_present": 74,
+  "mice_present": 26,
+  "d_median_all": 1.4843915404033163,
+  "call": "high",
+  "reason": null,
+  "share": 0.6342258526061912,
+  "over_mice": [
+   0.5723703247670892,
+   0.6865392107174816
+  ],
+  "over_sessions": [
+   0.5761449927721826,
+   0.6882824157337467
+  ],
+  "incorrect_trials": 1871,
+  "null": {
+   "mean": -0.0003567417044265778,
+   "interval": [
+    -0.027357012040730558,
+    0.027012511840099007
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.6480642524507227,
+  "early_over_mice": [
+   0.5272935791338654,
+   0.7908253740073202
+  ],
+  "random_axis": {
+   "refusal_share": 0.8666666666666667,
+   "refuses_enough": false,
+   "admitted_sessions": 12,
+   "late": {
+    "share": 0.5109007279604671,
+    "sessions": 12,
+    "mice": 10,
+    "incorrect_trials": 323,
+    "over_mice": [
+     0.3214184363145285,
+     0.6857757326589997
+    ],
+    "over_sessions": [
+     0.3267437263387883,
+     0.6656977948339443
+    ],
+    "null": {
+     "mean": -0.0016204971514793016,
+     "interval": [
+      -0.12437853225968964,
+      0.12060055205607954
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "task",
+  "state": "right ALM",
+  "sessions_read": 97,
+  "sessions_present": 78,
+  "mice_present": 26,
+  "d_median_all": 1.2920222561803638,
+  "call": "undecided",
+  "reason": null,
+  "share": 0.5614332665013462,
+  "over_mice": [
+   0.4986550009588843,
+   0.6109141705425054
+  ],
+  "over_sessions": [
+   0.4967689275373231,
+   0.6193288384415682
+  ],
+  "incorrect_trials": 1978,
+  "null": {
+   "mean": -0.0005550230607392871,
+   "interval": [
+    -0.029992630226247912,
+    0.02573618644873817
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "early_window_share": 0.5190383326234875,
+  "early_over_mice": [
+   0.4203271483215278,
+   0.6054267450153151
+  ],
+  "random_axis": {
+   "refusal_share": 0.8762886597938144,
+   "refuses_enough": false,
+   "admitted_sessions": 12,
+   "late": {
+    "share": 0.3949915594918309,
+    "sessions": 12,
+    "mice": 11,
+    "incorrect_trials": 290,
+    "over_mice": [
+     0.3125329674076693,
+     0.5065141078119156
+    ],
+    "over_sessions": [
+     0.31066977447492605,
+     0.5009978104287626
+    ],
+    "null": {
+     "mean": 0.0009057827145545596,
+     "interval": [
+      -0.14281957752185195,
+      0.14605482610636808
+     ],
+     "draws": 400,
+     "fails": true
+    }
+   }
+  }
+ }
+]

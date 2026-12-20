@@ -1,0 +1,490 @@
+{
+ "decision": "D-497",
+ "assumed_not_measured": {
+  "backward pass, in forward passes": [
+   1.0,
+   2.0
+  ],
+  "A100 over the Mac": 15,
+  "H100 SXM over the Mac": 25,
+  "A10, A40 and A6000 over the Mac": 6,
+  "minutes to start a machine, install and download": 30,
+  "minutes to check the model and the masks on the card": 5,
+  "minutes to bring the results back": 5
+ },
+ "part_5b": {
+  "parameters": 3564718080,
+  "low_rank_parameters": 12288000,
+  "memory_gb": {
+   "weights by count": 7.13,
+   "weights as loaded on the Mac, measured": 8.23,
+   "the low-rank weights, their gradients and the optimiser": 0.2,
+   "one iteration of the block, kept for the backward pass": 0.87,
+   "the first two and the last two layers": 0.64,
+   "the state at each iteration": 0.13,
+   "working room, assumed": 0.5
+  },
+  "peak_gb_batch_8": 10.6,
+  "peak_gb_batch_4": 9.7,
+  "peak_gb_without_recomputing": 23.2,
+  "seconds_a_layer_an_episode": 0.0255,
+  "seconds_an_episode": [
+   4.85,
+   6.22,
+   5.53
+  ],
+  "hours_low_high_mid_with_checks": {
+   "2000": [
+    2.8,
+    3.6,
+    3.2
+   ],
+   "4000": [
+    5.7,
+    7.2,
+    6.4
+   ],
+   "12000": [
+    17.0,
+    21.6,
+    19.3
+   ],
+   "24000": [
+    34.1,
+    43.2,
+    38.6
+   ]
+  },
+  "minutes_a_check": 8.7,
+  "rented_hours_and_dollars": {
+   "Lambda A100 SXM 40 GB": {
+    "4000": [
+     1.1,
+     2.18
+    ],
+    "12000": [
+     1.95,
+     3.89
+    ],
+    "24000": [
+     3.24,
+     6.45
+    ]
+   },
+   "Lambda A6000 48 GB": {
+    "4000": [
+     1.74,
+     1.9
+    ],
+    "12000": [
+     3.89,
+     4.24
+    ],
+    "24000": [
+     7.11,
+     7.75
+    ]
+   },
+   "Runpod RTX A6000 48 GB": {
+    "4000": [
+     1.74,
+     1.2
+    ],
+    "12000": [
+     3.89,
+     2.68
+    ],
+    "24000": [
+     7.11,
+     4.9
+    ]
+   },
+   "Lambda H100 SXM 80 GB": {
+    "4000": [
+     0.92,
+     4.52
+    ],
+    "12000": [
+     1.44,
+     7.04
+    ],
+    "24000": [
+     2.21,
+     10.82
+    ]
+   }
+  },
+  "gate_2_hours_measured": 1.5,
+  "gate_3_to_64_hours": 1.82,
+  "gate_4_hours_at_most": 3.86
+ },
+ "part_2b": {
+  "parameters_over_2b": 3.54,
+  "fixed_minutes": 40,
+  "measured_on_the_2b": {
+   "free choice, gate 1: the writing and the first word past markup": true,
+   "free choice, gate 2: enough pairs": true,
+   "free choice, gate 3: the leak check": false,
+   "free choice, gate 4: the early reading, tier 1": false,
+   "instructed, gate 1: the open arm written and scored": true,
+   "instructed, gates 2 and 3: the handover arm written, the leak check and the margin": false,
+   "instructed, gate 4: tier 1": false,
+   "free choice, the hidden arm": false,
+   "free choice, tiers 2 to 4": false,
+   "free choice, the sampled repeat": true,
+   "instructed, tiers 2 to 4": false,
+   "instructed, the other three arms": false,
+   "instructed, the sampled repeat": true
+  },
+  "Lambda A100 SXM 40 GB": {
+   "price": 1.99,
+   "speed": 15,
+   "first": {
+    "steps_minutes_and_dollars": {
+     "free choice, gate 1: the writing and the first word past markup": [
+      8.2,
+      0.27
+     ],
+     "free choice, gate 2: enough pairs": [
+      0.0,
+      0.0
+     ],
+     "free choice, gate 3: the leak check": [
+      2.4,
+      0.08
+     ],
+     "free choice, gate 4: the early reading, tier 1": [
+      1.2,
+      0.04
+     ],
+     "instructed, gate 1: the open arm written and scored": [
+      9.0,
+      0.3
+     ],
+     "instructed, gates 2 and 3: the handover arm written, the leak check and the margin": [
+      11.3,
+      0.38
+     ],
+     "instructed, gate 4: tier 1": [
+      1.2,
+      0.04
+     ]
+    },
+    "fixed_dollars": 1.33,
+    "hours_low_mid_high": [
+     0.94,
+     1.22,
+     1.77
+    ],
+    "dollars_low_mid_high": [
+     1.88,
+     2.43,
+     3.53
+    ]
+   },
+   "second": {
+    "steps_minutes_and_dollars": {
+     "free choice, the hidden arm": [
+      2.4,
+      0.08
+     ],
+     "free choice, tiers 2 to 4": [
+      18.9,
+      0.63
+     ],
+     "free choice, the sampled repeat": [
+      8.2,
+      0.27
+     ],
+     "instructed, tiers 2 to 4": [
+      18.9,
+      0.63
+     ],
+     "instructed, the other three arms": [
+      26.9,
+      0.89
+     ],
+     "instructed, the sampled repeat": [
+      8.5,
+      0.28
+     ]
+    },
+    "fixed_dollars": 1.33,
+    "hours_low_mid_high": [
+     1.36,
+     2.06,
+     3.45
+    ],
+    "dollars_low_mid_high": [
+     2.71,
+     4.1,
+     6.87
+    ]
+   }
+  },
+  "Lambda A6000 48 GB": {
+   "price": 1.09,
+   "speed": 6,
+   "first": {
+    "steps_minutes_and_dollars": {
+     "free choice, gate 1: the writing and the first word past markup": [
+      20.4,
+      0.37
+     ],
+     "free choice, gate 2: enough pairs": [
+      0.1,
+      0.0
+     ],
+     "free choice, gate 3: the leak check": [
+      5.9,
+      0.11
+     ],
+     "free choice, gate 4: the early reading, tier 1": [
+      2.9,
+      0.05
+     ],
+     "instructed, gate 1: the open arm written and scored": [
+      22.4,
+      0.41
+     ],
+     "instructed, gates 2 and 3: the handover arm written, the leak check and the margin": [
+      28.3,
+      0.51
+     ],
+     "instructed, gate 4: tier 1": [
+      2.9,
+      0.05
+     ]
+    },
+    "fixed_dollars": 0.73,
+    "hours_low_mid_high": [
+     1.36,
+     2.05,
+     3.43
+    ],
+    "dollars_low_mid_high": [
+     1.48,
+     2.23,
+     3.74
+    ]
+   },
+   "second": {
+    "steps_minutes_and_dollars": {
+     "free choice, the hidden arm": [
+      5.9,
+      0.11
+     ],
+     "free choice, tiers 2 to 4": [
+      47.1,
+      0.86
+     ],
+     "free choice, the sampled repeat": [
+      20.4,
+      0.37
+     ],
+     "instructed, tiers 2 to 4": [
+      47.1,
+      0.86
+     ],
+     "instructed, the other three arms": [
+      67.2,
+      1.22
+     ],
+     "instructed, the sampled repeat": [
+      21.2,
+      0.38
+     ]
+    },
+    "fixed_dollars": 0.73,
+    "hours_low_mid_high": [
+     2.41,
+     4.15,
+     7.63
+    ],
+    "dollars_low_mid_high": [
+     2.62,
+     4.52,
+     8.32
+    ]
+   }
+  },
+  "Runpod RTX A6000 48 GB": {
+   "price": 0.69,
+   "speed": 6,
+   "first": {
+    "steps_minutes_and_dollars": {
+     "free choice, gate 1: the writing and the first word past markup": [
+      20.4,
+      0.24
+     ],
+     "free choice, gate 2: enough pairs": [
+      0.1,
+      0.0
+     ],
+     "free choice, gate 3: the leak check": [
+      5.9,
+      0.07
+     ],
+     "free choice, gate 4: the early reading, tier 1": [
+      2.9,
+      0.03
+     ],
+     "instructed, gate 1: the open arm written and scored": [
+      22.4,
+      0.26
+     ],
+     "instructed, gates 2 and 3: the handover arm written, the leak check and the margin": [
+      28.3,
+      0.33
+     ],
+     "instructed, gate 4: tier 1": [
+      2.9,
+      0.03
+     ]
+    },
+    "fixed_dollars": 0.46,
+    "hours_low_mid_high": [
+     1.36,
+     2.05,
+     3.43
+    ],
+    "dollars_low_mid_high": [
+     0.94,
+     1.41,
+     2.37
+    ]
+   },
+   "second": {
+    "steps_minutes_and_dollars": {
+     "free choice, the hidden arm": [
+      5.9,
+      0.07
+     ],
+     "free choice, tiers 2 to 4": [
+      47.1,
+      0.54
+     ],
+     "free choice, the sampled repeat": [
+      20.4,
+      0.24
+     ],
+     "instructed, tiers 2 to 4": [
+      47.1,
+      0.54
+     ],
+     "instructed, the other three arms": [
+      67.2,
+      0.77
+     ],
+     "instructed, the sampled repeat": [
+      21.2,
+      0.24
+     ]
+    },
+    "fixed_dollars": 0.46,
+    "hours_low_mid_high": [
+     2.41,
+     4.15,
+     7.63
+    ],
+    "dollars_low_mid_high": [
+     1.66,
+     2.86,
+     5.27
+    ]
+   }
+  },
+  "Lambda H100 SXM 80 GB": {
+   "price": 4.89,
+   "speed": 25,
+   "first": {
+    "steps_minutes_and_dollars": {
+     "free choice, gate 1: the writing and the first word past markup": [
+      4.9,
+      0.4
+     ],
+     "free choice, gate 2: enough pairs": [
+      0.0,
+      0.0
+     ],
+     "free choice, gate 3: the leak check": [
+      1.4,
+      0.12
+     ],
+     "free choice, gate 4: the early reading, tier 1": [
+      0.7,
+      0.06
+     ],
+     "instructed, gate 1: the open arm written and scored": [
+      5.4,
+      0.44
+     ],
+     "instructed, gates 2 and 3: the handover arm written, the leak check and the margin": [
+      6.8,
+      0.55
+     ],
+     "instructed, gate 4: tier 1": [
+      0.7,
+      0.06
+     ]
+    },
+    "fixed_dollars": 3.26,
+    "hours_low_mid_high": [
+     0.83,
+     1.0,
+     1.33
+    ],
+    "dollars_low_mid_high": [
+     4.07,
+     4.88,
+     6.51
+    ]
+   },
+   "second": {
+    "steps_minutes_and_dollars": {
+     "free choice, the hidden arm": [
+      1.4,
+      0.12
+     ],
+     "free choice, tiers 2 to 4": [
+      11.3,
+      0.92
+     ],
+     "free choice, the sampled repeat": [
+      4.9,
+      0.4
+     ],
+     "instructed, tiers 2 to 4": [
+      11.3,
+      0.92
+     ],
+     "instructed, the other three arms": [
+      16.1,
+      1.31
+     ],
+     "instructed, the sampled repeat": [
+      5.1,
+      0.41
+     ]
+    },
+    "fixed_dollars": 3.26,
+    "hours_low_mid_high": [
+     1.08,
+     1.5,
+     2.34
+    ],
+    "dollars_low_mid_high": [
+     5.3,
+     7.35,
+     11.43
+    ]
+   }
+  },
+  "memory_gb": {
+   "weights": 18.48,
+   "a token in the cache": 0.000344064,
+   "40 texts of 300 tokens": 4.13,
+   "16 texts of 300 tokens": 1.65
+  }
+ }
+}

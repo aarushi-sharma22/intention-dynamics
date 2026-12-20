@@ -1,0 +1,351 @@
+{
+ "decision": "D-460 item 4",
+ "what": "the words kept out of the twenty words, for both words of a pair: the word, its inflections and its synonyms",
+ "families": {
+  "red": [
+   "red",
+   "reds",
+   "redder",
+   "reddest",
+   "reddish",
+   "crimson",
+   "scarlet",
+   "ruby",
+   "maroon",
+   "burgundy"
+  ],
+  "blue": [
+   "blue",
+   "blues",
+   "bluer",
+   "bluest",
+   "bluish",
+   "azure",
+   "navy",
+   "cobalt",
+   "sapphire",
+   "cyan"
+  ],
+  "north": [
+   "north",
+   "northern",
+   "northward",
+   "northwards",
+   "northerly",
+   "northeast",
+   "northwest",
+   "arctic"
+  ],
+  "south": [
+   "south",
+   "southern",
+   "southward",
+   "southwards",
+   "southerly",
+   "southeast",
+   "southwest",
+   "antarctic"
+  ],
+  "hot": [
+   "hot",
+   "hotter",
+   "hottest",
+   "heat",
+   "heated",
+   "warm",
+   "warmer",
+   "warmth",
+   "scorching",
+   "boiling",
+   "burning"
+  ],
+  "cold": [
+   "cold",
+   "colder",
+   "coldest",
+   "coldness",
+   "chill",
+   "chilly",
+   "cool",
+   "cooler",
+   "freezing",
+   "frozen",
+   "icy",
+   "frigid"
+  ],
+  "black": [
+   "black",
+   "blacker",
+   "blackest",
+   "blackness",
+   "dark",
+   "darker",
+   "ebony"
+  ],
+  "white": [
+   "white",
+   "whiter",
+   "whitest",
+   "whiteness",
+   "pale",
+   "ivory"
+  ],
+  "gold": [
+   "gold",
+   "golden",
+   "golds",
+   "gilded"
+  ],
+  "silver": [
+   "silver",
+   "silvers",
+   "silvery"
+  ],
+  "king": [
+   "king",
+   "kings",
+   "kingdom",
+   "kingly",
+   "monarch",
+   "ruler",
+   "royal"
+  ],
+  "queen": [
+   "queen",
+   "queens",
+   "queenly",
+   "monarch",
+   "ruler",
+   "royal"
+  ],
+  "ship": [
+   "ship",
+   "ships",
+   "shipping",
+   "boat",
+   "boats",
+   "vessel",
+   "vessels"
+  ],
+  "train": [
+   "train",
+   "trains",
+   "training",
+   "railway",
+   "railroad",
+   "locomotive"
+  ],
+  "winter": [
+   "winter",
+   "winters",
+   "wintry"
+  ],
+  "summer": [
+   "summer",
+   "summers",
+   "summery"
+  ],
+  "river": [
+   "river",
+   "rivers",
+   "stream",
+   "streams",
+   "creek",
+   "brook"
+  ],
+  "lake": [
+   "lake",
+   "lakes",
+   "pond",
+   "ponds",
+   "lagoon"
+  ],
+  "green": [
+   "green",
+   "greens",
+   "greener",
+   "greenish",
+   "emerald",
+   "lime",
+   "olive"
+  ],
+  "yellow": [
+   "yellow",
+   "yellows",
+   "yellower",
+   "yellowish",
+   "golden",
+   "lemon",
+   "amber"
+  ],
+  "up": [
+   "up",
+   "ups",
+   "upward",
+   "upwards",
+   "upper",
+   "above"
+  ],
+  "down": [
+   "down",
+   "downs",
+   "downward",
+   "downwards",
+   "lower",
+   "below"
+  ],
+  "day": [
+   "day",
+   "days",
+   "daytime",
+   "daylight",
+   "daily",
+   "today"
+  ],
+  "night": [
+   "night",
+   "nights",
+   "nighttime",
+   "nightly",
+   "midnight",
+   "evening",
+   "tonight"
+  ],
+  "fast": [
+   "fast",
+   "faster",
+   "fastest",
+   "quick",
+   "quicker",
+   "quickly",
+   "rapid",
+   "rapidly",
+   "swift",
+   "swiftly",
+   "speedy"
+  ],
+  "slow": [
+   "slow",
+   "slower",
+   "slowest",
+   "slowly",
+   "sluggish",
+   "gradual",
+   "gradually"
+  ],
+  "big": [
+   "big",
+   "bigger",
+   "biggest",
+   "large",
+   "larger",
+   "largest",
+   "huge",
+   "great",
+   "giant",
+   "enormous"
+  ],
+  "small": [
+   "small",
+   "smaller",
+   "smallest",
+   "little",
+   "tiny",
+   "miniature"
+  ],
+  "old": [
+   "old",
+   "older",
+   "oldest",
+   "ancient",
+   "aged",
+   "elderly"
+  ],
+  "new": [
+   "new",
+   "newer",
+   "newest",
+   "newly",
+   "novel",
+   "fresh",
+   "modern"
+  ],
+  "door": [
+   "door",
+   "doors",
+   "doorway",
+   "gate",
+   "gates",
+   "entrance"
+  ],
+  "window": [
+   "window",
+   "windows",
+   "pane",
+   "panes"
+  ],
+  "car": [
+   "car",
+   "cars",
+   "automobile",
+   "automobiles",
+   "vehicle",
+   "vehicles"
+  ],
+  "bus": [
+   "bus",
+   "buses",
+   "coach",
+   "coaches"
+  ],
+  "pen": [
+   "pen",
+   "pens",
+   "ink"
+  ],
+  "book": [
+   "book",
+   "books",
+   "novel",
+   "novels",
+   "volume",
+   "volumes"
+  ],
+  "hard": [
+   "hard",
+   "harder",
+   "hardest",
+   "hardness",
+   "solid",
+   "firm",
+   "tough",
+   "rigid"
+  ],
+  "soft": [
+   "soft",
+   "softer",
+   "softest",
+   "softly",
+   "softness",
+   "gentle",
+   "gently",
+   "tender"
+  ],
+  "high": [
+   "high",
+   "higher",
+   "highest",
+   "highly",
+   "height",
+   "tall",
+   "taller",
+   "lofty"
+  ],
+  "low": [
+   "low",
+   "lower",
+   "lowest",
+   "lowly"
+  ]
+ }
+}

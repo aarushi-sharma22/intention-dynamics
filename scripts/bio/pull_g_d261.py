@@ -18,7 +18,10 @@ population.
 
 Writes reports/bio/engine/pull_g_d261.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/pull_g_d261.py
+    caffeinate -i uv run python scripts/bio/pull_g_d261.py inagaki2019 chen2021 map2024
+
+The run names the datasets it reads, all three D-261 named, and refuses any other (D-389 item
+1).
 """
 
 from __future__ import annotations
@@ -38,6 +41,7 @@ import numpy.typing as npt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crosslab_prediction_v2_exploratory as cl
 import intermediate_conditions as ic
+import named_datasets as nd
 
 from intention.bio.data import lock, map2024
 from intention.bio.data.format import Session, git_commit, read_session
@@ -179,7 +183,12 @@ def summarise(parts: list[tuple[str, dict[str, Any]]], seed: int) -> dict[str, A
     return out
 
 
-def main() -> int:
+NAMED = ("inagaki2019", "chen2021", "map2024")
+RULING = "D-261"
+
+
+def main(argv: list[str]) -> int:
+    nd.check_all(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -239,4 +248,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

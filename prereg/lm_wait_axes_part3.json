@@ -1,0 +1,72 @@
+{
+ "decision": "D-478",
+ "seed": 20261219,
+ "gaps": [
+  0,
+  16,
+  64,
+  256
+ ],
+ "model": "state-spaces/mamba-1.4b-hf",
+ "revision": "6e46eae61c27280517feef46f536d16b91076f08",
+ "examples": [
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "open",
+   "closed"
+  ],
+  [
+   "rich",
+   "poor"
+  ]
+ ],
+ "precisions": "docs/lm/2026-12-19_part3_precisions.md",
+ "earlier_runs": "no earlier run used this tokenizer, so no episode can match one of theirs token for token",
+ "tasks": {
+  "rule": {
+   "read": {
+    "templates": [
+     2,
+     3,
+     4
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:0bb50682acbfe3becd00961db9355e90b5b53e1d18ecc892833de86f2345d67f"
+   },
+   "held_out": {
+    "templates": [
+     0,
+     1
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:5d1e2f5c48b38978fdb3ade14af438f0553092b832dee83b5ac7f73fad6f7343"
+   }
+  },
+  "copy": {
+   "read": {
+    "templates": [
+     0,
+     1,
+     2,
+     6
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:57d38e585c4ee195be1cf4070090fd7db2fb931110ac0c1fb415493d584d6056"
+   },
+   "held_out": {
+    "templates": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:ad3608b336e4ac196611cf961ff63f0be9a61f47ddf06bbf976c009b44321aa0"
+   }
+  }
+ },
+ "held_out_file": "sha256:b9d47307a1e6d6f2f432acac3b792b5654147f1a97b637924406228d7f682342"
+}
