@@ -141,3 +141,54 @@ def run(model: Any, ids: torch.Tensor, slot: torch.Tensor, state: torch.Tensor,
         if n in keep:
             states[n] = x[rows, slot].float().cpu()
     return {"scores": scores, "states": states}
+
+
+def needed(slot: torch.Tensor, cue: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """What an iteration after the cut has to compute (Part 5b, D-498): for each episode the
+    positions before its cue word, then its slot, and the mask over them. The slot reads nothing
+    else after the cut and the positions before the cue word never read a later one, so leaving the
+    rest out changes no score beyond rounding. Where an episode's cue word stands earlier than
+    another's, the places it does not need are filled and no position it needs reads them."""
+    dev, n = slot.device, int(cue[:, 0].max())
+    front = torch.arange(n, device=dev)
+    at = torch.cat([front.expand(len(slot), n), slot[:, None]], dim=1)
+    see = torch.zeros(len(slot), n + 1, n + 1, dtype=torch.bool, device=dev)
+    see[:, :n, :n] = front[None, :] <= front[:, None]
+    see[:, n, :n] = front[None, :] < cue[:, 0, None]
+    see[:, n, n] = True
+    return at, see[:, None]
+
+
+def cut_pass(model: Any, ids: torch.Tensor, slot: torch.Tensor,  # noqa: PLR0917
+             cue: torch.Tensor,
+             state: torch.Tensor, reads: Sequence[int],
+             keep: Sequence[int] = ()) -> dict[str, dict[int, torch.Tensor]]:  # fmt: skip
+    """`run` in the cut arm, with only the positions of `needed` computed from the first iteration
+    after the cut. Every number in ``reads`` is above OPEN_STEPS. Gradients are the caller's."""
+    freqs = model.freqs_cis[:, : ids.shape[1]]
+    e = model.transformer.wte(ids)
+    if model.emb_scale != 1:
+        e = e * model.emb_scale
+    idx = torch.tensor(-1, device=torch.device("cpu"), dtype=torch.long)
+    first = masks(slot, cue, ids.shape[1])["prelude"]
+    for layer in model.transformer.prelude:
+        idx += 1
+        e = layer(e, freqs, idx, first, None)
+    x = state.to(e.device)
+    rows = torch.arange(len(slot), device=e.device)
+    scores: dict[int, torch.Tensor] = {}
+    states: dict[int, torch.Tensor] = {}
+    mask, here = None, slot
+    for step in range(max((*reads, *keep))):
+        if step == OPEN_STEPS:
+            at, mask = needed(slot, cue)
+            wide = at[:, :, None].expand(-1, -1, x.shape[2])
+            x, e = x.gather(1, wide), e.gather(1, wide)
+            freqs, here = model.freqs_cis[0][at], torch.full_like(slot, at.shape[1] - 1)
+        x, idx = model.core_block_forward(x, e, freqs, mask, None, idx, step)
+        n = step + 1
+        if n in reads:
+            scores[n] = _head(model, x, freqs, mask, slot=here)
+        if n in keep:
+            states[n] = x[rows, here].float()
+    return {"scores": scores, "states": states}
