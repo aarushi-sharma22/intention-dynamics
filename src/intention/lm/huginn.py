@@ -63,14 +63,37 @@ def start(model: Any, lengths: Sequence[int], seeds: Sequence[int], width: int) 
     return out
 
 
+class Shared:
+    """The keys and values of a text that many episodes begin with, kept for every layer of every
+    iteration while that text is run alone (`recording`), then put in front of each episode's own.
+    A later position never changes an earlier one, so the episode reads what it would have read in
+    one pass over the whole text. The last layers are kept apart by the iteration they follow."""
+
+    def __init__(self, length: int) -> None:
+        self.length, self.recording, self.depth = length, True, 0
+        self.kept: dict[tuple[int, int], tuple[torch.Tensor, torch.Tensor]] = {}
+
+    def update(self, k: torch.Tensor, v: torch.Tensor, idx: Any) -> Any:
+        at = (self.depth if int(idx) < 0 else 0, int(idx))
+        if self.recording:
+            self.kept[at] = (k, v)
+            return k, v
+        a, b = self.kept[at]
+        n = k.shape[0]
+        return (
+            torch.cat([a.expand(n, -1, -1, -1), k], dim=2),
+            torch.cat([b.expand(n, -1, -1, -1), v], dim=2),
+        )
+
+
 def _head(model: Any, x: torch.Tensor, freqs: torch.Tensor, mask: torch.Tensor | None,
-          slot: torch.Tensor) -> torch.Tensor:  # fmt: skip
+          *, slot: torch.Tensor, shared: Shared | None = None) -> torch.Tensor:  # fmt: skip
     """The last layers and the head on a state, as `forward` applies them, read at the slot."""
     y = model.transformer.ln_f(x)
     idx = torch.tensor(0, device=torch.device("cpu"), dtype=torch.long)
     for block in model.transformer.coda:
         idx -= 1
-        y = block(y, freqs, idx, mask, None)
+        y = block(y, freqs, idx, mask, shared)
     y = model.transformer.ln_f(y)
     rows = y[torch.arange(len(slot), device=y.device), slot]
     out: torch.Tensor = model.lm_head(rows).float()
@@ -85,31 +108,36 @@ def run(model: Any, ids: torch.Tensor, slot: torch.Tensor, state: torch.Tensor,
         reads: Sequence[int], *, prelude: torch.Tensor | None,
         block: Callable[[int], torch.Tensor | None],
         coda: Callable[[int], torch.Tensor | None], edit: Edit | None = None,
-        keep: Sequence[int] = ()) -> dict[str, dict[int, torch.Tensor]]:  # fmt: skip
+        keep: Sequence[int] = (),
+        shared: Shared | None = None) -> dict[str, dict[int, torch.Tensor]]:  # fmt: skip
     """One pass. `block(step)` and `coda(n)` give the mask of each iteration and of the last
     layers read after n iterations, None for the causal path. `edit(step, x)` may change the state
-    after an iteration. Returns the slot's scores after each iteration in `reads` and its state,
-    after the final norm of the block, after each iteration in `keep`."""
-    length = ids.shape[1]
-    freqs = model.freqs_cis[:, :length]
+    after an iteration. Returns the slot's scores after each iteration in `reads` and its state, as
+    the block leaves it, after each iteration in `keep`. With a recorded `shared` start, `ids`,
+    `slot` and `state` cover the episode's own tokens alone, and every mask is dense, with a column
+    for each position of the shared start in front."""
+    at = shared.length if shared is not None and not shared.recording else 0
+    freqs = model.freqs_cis[:, at : at + ids.shape[1]]
     e = model.transformer.wte(ids)
     if model.emb_scale != 1:
         e = e * model.emb_scale
     idx = torch.tensor(-1, device=torch.device("cpu"), dtype=torch.long)
     for layer in model.transformer.prelude:
         idx += 1
-        e = layer(e, freqs, idx, prelude, None)
+        e = layer(e, freqs, idx, prelude, shared)
     x = state.to(e.device)
     scores: dict[int, torch.Tensor] = {}
     states: dict[int, torch.Tensor] = {}
     rows = torch.arange(len(slot), device=e.device)
     for step in range(max((*reads, *keep))):
-        x, idx = model.core_block_forward(x, e, freqs, block(step), None, idx, step)
+        x, idx = model.core_block_forward(x, e, freqs, block(step), shared, idx, step)
         if edit is not None:
             x = edit(step, x)
         n = step + 1
         if n in reads:
-            scores[n] = _head(model, x, freqs, coda(n), slot).cpu()
+            if shared is not None:
+                shared.depth = n
+            scores[n] = _head(model, x, freqs, coda(n), slot=slot, shared=shared).cpu()
         if n in keep:
-            states[n] = model.transformer.ln_f(x)[rows, slot].float().cpu()
+            states[n] = x[rows, slot].float().cpu()
     return {"scores": scores, "states": states}
