@@ -1,0 +1,27 @@
+{
+ "decision": "D-493 item 3",
+ "texts": 6,
+ "bar": 0.25,
+ "arms": {
+  "open": {
+   "largest_score_difference_by_iterations": {
+    "32": 0.21875
+   },
+   "score_spread": 2.61891508102417
+  },
+  "cut": {
+   "largest_score_difference_by_iterations": {
+    "20": 0.171875,
+    "24": 0.171875,
+    "32": 0.1875,
+    "48": 0.21875,
+    "64": 0.15625
+   },
+   "score_spread": 2.556403875350952
+  }
+ },
+ "largest": 0.21875,
+ "passes": true,
+ "gpu_gb_peak": 8.32,
+ "wall_s": 438.7
+}
