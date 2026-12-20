@@ -1,0 +1,29 @@
+{
+ "decision": "D-498 item 1, D-499 to D-501",
+ "seed": 20261217,
+ "blocks": [
+  {
+   "episodes": 2000,
+   "loss_by_50_steps": [
+    8.3644,
+    7.3157,
+    6.9473,
+    6.9911,
+    6.6196
+   ],
+   "gradient_size_largest": 898.87,
+   "steps_held_to_the_limit": 250,
+   "training_s": 15770.8,
+   "check": {
+    "episodes": 240,
+    "correct": 0.48333333333333334,
+    "answer_is_top": 0.0
+   },
+   "check_s": 547.3,
+   "paused_s": 0
+  }
+ ],
+ "trained_on": "sha256:4ed0df283ef8e003d61efefcd60126b355b65061b3d0ab4ad9712ed5803f06b3",
+ "stop_episodes": "sha256:e31e41337fe7acfbc4deb2e38ae43dc186b61cf6e241406fffbae326faa01003",
+ "said": null
+}
