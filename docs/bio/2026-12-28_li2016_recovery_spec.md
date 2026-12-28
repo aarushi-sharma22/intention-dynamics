@@ -311,3 +311,19 @@ stops with no silenced trial binned if a session has no axis or a unit not above
 read no data file: on a twin set it gives the twin script's numbers, and on synthetic spikes it
 recovers a planted share of 0.6 and leaves the score half out. The 91 processed files of Li hold
 38 MB in all, so the read should take about a minute and at most three, under the 5 minute line.
+
+## The first read, stopped at its guard
+
+Run on 28 December under D-509 with the script at d04fbcd, 3 s on battery. The first pass read the
+undisturbed trials of all 38 sessions and dropped none. In 6 sessions of 4 mice, 5 of them among
+code 4's 32 sessions with 69 of its 482 lit trials on the card, the unit, the mean of the remaining
+undisturbed reads over the whole delay, is not above zero. The share is not defined there, so the
+read stopped with no silenced trial binned (`reports/bio/li2016_recovery/read_fit_half.json`).
+
+The remaining undisturbed trials sit at a median of 0.46 over the last 400 ms, against 1 for the
+training trials by construction and near 1 in the twins, and at or below zero in 5 sessions. Each
+mouse's mean over the last 400 ms, weighted by its code 4 trials, is above zero in all 10 mice, from
+0.16 to 0.64. The twins set no axis, so they do not carry this loss of separation on trials the axis
+was not set on. Whether their power holds can be checked by matching them to these undisturbed
+numbers, which opens no silenced trial. The point is back with Aarushi before any silenced trial
+opens.
