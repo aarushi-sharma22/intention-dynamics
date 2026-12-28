@@ -1,10 +1,10 @@
 # Soldado-Magraner 2025: rules for the tiers and the nudge, a draft
 
 Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
-item 1 of Aarushi's queue of that day (D-506), for her ruling. The halves were declared at 1f4e3c0 before
-any file was opened. Only names, shapes and design settings have been read since. No landing,
-reaction time, error field or neural value has been loaded, and nothing runs or is scored before
-these rules are ruled on. The document is written for a reader who cannot open the project's
+item 1 of Aarushi's queue of that day (D-506), for her ruling. The halves were declared at 1f4e3c0
+before any file was opened. Only names, shapes and design settings have been read since. No
+landing, reaction time, error field or neural value has been loaded, and nothing runs or is scored
+before these rules are ruled on. The document is written for a reader who cannot open the project's
 repository. Decisions are cited by their number in the project's decision ledger. The last section
 lists every difference from the draft of 20 December.
 
