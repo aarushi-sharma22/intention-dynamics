@@ -5,11 +5,12 @@
 No trial of Li is opened. The sizes are the fit half's, taken from the counts on the data card
 (reports/data_cards/li2016.md): every session with one-sided light on the recorded left side, codes
 4 and 8, in a 1.7 s delay and with no session rule. Each keeps half of each code's trials, since
-D-127's split halves every session, side and condition, and its undisturbed trials, the correct and
-incorrect trials times the share not perturbed. A session's read noise is Chen 2021's median r,
-0.62 option spacings a 50 ms bin (reports/bio/forward/read_noise.json), times the root of Chen's
-median units recording, 128, over the session's median units recording an analysable trial. This
-assumes that a linear read's variance falls as one over the units, as D-319's twins did.
+D-127's split halves every session, side and condition. Its undisturbed trials are the incorrect
+trials and the half of the correct ones that does not set the axis, times the share not perturbed.
+A session's read noise is Chen 2021's median r, 0.62 option spacings a 50 ms bin
+(reports/bio/forward/read_noise.json), times the root of Chen's median units recording, 128, over
+the session's median units recording an analysable trial. This assumes that a linear read's
+variance falls as one over the units, as D-319's twins did.
 
 Every trial follows the two-option model at Chen's k, s and starting variance (D-443, D-444) in
 steps of 2 ms. It is read as its mean over each 50 ms bin plus that noise, signed by its side. A
@@ -53,6 +54,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CARD = ROOT / "reports" / "data_cards" / "li2016.md"
 SEED = 20261228
 DT, BIN, OFF, T, BAR, LAST, BOOT = 0.002, 0.05, 0.8, 1.7, 0.8, 8, 500
+TRAIN = 0.5  # the share of correct undisturbed trials that sets a session's axis (Settings)
 CHEN_UNITS = 128.0  # Chen's median units recording, reports/bio/runs/nuisance_table.json.gz
 ARMS = {"full": (1.0, 1.0), "partial": (0.5, 1.0), "none": (0.0, 1.0), "slow full": (1.0, 0.5)}
 
@@ -73,7 +75,9 @@ def sessions() -> list[dict[str, Any]]:
         if not lit or row["session rule"] != "none" or row["delay lengths (s)"] != "1.7":
             continue
         trials, hit = int(row["trials"]), int(row["perturbed"])
-        done = sum(int(row[c]) for c in ("correct L", "correct R", "incorrect L", "incorrect R"))
+        right = sum(int(row[c]) for c in ("correct L", "correct R"))
+        wrong = sum(int(row[c]) for c in ("incorrect L", "incorrect R"))
+        done = wrong + (1.0 - TRAIN) * right  # the training share sets the axis and leaves
         key = "units recording an analysable trial (min / 25% / median / 75% / max)"
         units = float(row[key].split(" / ")[2])
         out.append({"session": row["session"], "mouse": row["mouse"], "lit": lit,
