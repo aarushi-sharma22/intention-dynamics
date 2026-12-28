@@ -292,5 +292,12 @@ before any trial opens.
 
 ## Time
 
-The test reads the fit half of 38 sessions with the project's reader. A time estimate comes before
-it runs, after the ruling.
+The test reads the fit half with `scripts/bio/li2016_recovery_read.py`, committed before any trial
+of Li opens. Its plan step opens no file and gives the twins' sizes: 38 sessions of 10 mice, 601 lit
+trials of codes 4 and 8 (482 of code 4 in 32 sessions), 573 of codes 5 and 9, and 3,321 undisturbed
+trials. Its read step refuses to start without a ledger row from D-509 on that names Li 2016 and
+score, and it never selects a trial of the score half. It bins the undisturbed trials first and
+stops with no silenced trial binned if a session has no axis or a unit not above zero. Its tests
+read no data file: on a twin set it gives the twin script's numbers, and on synthetic spikes it
+recovers a planted share of 0.6 and leaves the score half out. The 91 processed files of Li hold
+38 MB in all, so the read should take about a minute and at most three, under the 5 minute line.
