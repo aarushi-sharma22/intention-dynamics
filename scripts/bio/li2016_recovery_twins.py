@@ -1,6 +1,6 @@
 """The twin power check of the Li 2016 recovery prediction (D-506 item 2, D-322).
 
-    uv run python scripts/bio/li2016_recovery_twins.py [--sets N]
+    uv run python scripts/bio/li2016_recovery_twins.py [--sets N] [--spreads SD ...]
 
 No trial of Li is opened. The sizes are the fit half's, taken from the counts on the data card
 (reports/data_cards/li2016.md): every session with one-sided light on the recorded left side, codes
@@ -27,7 +27,14 @@ in the last window are read beside it. The call proposed in the spec is read too
 over the last 400 ms before the go cue, with a 95% interval from 500 resamples of the sessions and
 a t interval over the mice, recovery being called when the interval lies wholly at or above 0.8 and
 no recovery when it lies wholly below, and the forecast being refuted when the interval lies
-wholly above the top of the forecast's own interval. Every arm reads the same simulated sets.
+wholly above the top of the forecast's own interval, or wholly below its bottom. Every arm reads
+the same simulated sets.
+
+With --spreads, the 400 ms share is also read with a spread between mice planted, as D-389 did for
+the drive test: each twin mouse draws a shift of its true share once, normal with the given
+standard deviation, and keeps it in all its sessions. The shifts come from their own random
+stream and every spread reads the same sets and the same resamples, so the reading with no spread
+is the run without the flag. The record then goes to twins_N_mice.json.
 """
 
 from __future__ import annotations
@@ -112,9 +119,10 @@ def paths(sizes: tuple[int, int], k: float, s: float, v0: float,
         yield np.concatenate([acc, acc_lit]) / per
 
 
-def one_set(rows: list[dict[str, Any]], k: float, s: float, v0: float,
-            rng: np.random.Generator) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """One twin set read under every arm."""
+def one_set(rows: list[dict[str, Any]], k: float, s: float, v0: float, rng: np.random.Generator,
+            *, spreads: tuple[float, ...] = (), mouse_rng: np.random.Generator | None = None,
+            ) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """One twin set read under every arm, and under each spread between mice in ``spreads``."""
     still = np.array([r["still"] for r in rows])
     lit = np.array([r["lit"] for r in rows])
     n_still, n_lit = int(still.sum()), int(lit.sum())
@@ -140,6 +148,7 @@ def one_set(rows: list[dict[str, Any]], k: float, s: float, v0: float,
     mice = sorted({row["mouse"] for row in rows})
     mouse_of = np.array([mice.index(row["mouse"]) for row in rows])
     tq = float(student.ppf(0.975, len(mice) - 1))
+    z = mouse_rng.standard_normal(len(mice)) if mouse_rng is not None else np.zeros(len(mice))
     out = {}
     for name, (c, rate) in ARMS.items():
         weight = np.where(after, c * (1.0 - np.exp(-rate * k * np.clip(t - OFF, 0, None))), 0.0)
@@ -162,12 +171,25 @@ def one_set(rows: list[dict[str, Any]], k: float, s: float, v0: float,
         out[name] = {"stays": stays, "first": first, "at_go": float(windows[-1]),
                      "last": float(sums.sum() / den.sum()), "boot": (float(lo), float(hi)),
                      "mice": (float(each.mean() - half), float(each.mean() + half))}  # fmt: skip
+        out[name]["spread"] = {sd: shifted(sums + sd * z[mouse_of] * den, den, boot, mouse_of, tq)
+                               for sd in spreads}  # fmt: skip
     return out
 
 
-def summary(vals: list[dict[str, Any]], forecast: float, top: float) -> dict[str, Any]:
+def shifted(sums: Array, den: Array, boot: npt.NDArray[np.int64], mouse_of: npt.NDArray[np.int64],
+            tq: float) -> dict[str, Any]:  # fmt: skip
+    """The 400 ms share and both intervals from each session's summed reads and denominator."""
+    lo, hi = np.percentile(sums[boot].sum(axis=1) / den[boot].sum(axis=1), [2.5, 97.5])
+    each = np.bincount(mouse_of, sums) / np.bincount(mouse_of, den)
+    half = tq * each.std(ddof=1) / math.sqrt(each.size)
+    return {"last": float(sums.sum() / den.sum()), "boot": (float(lo), float(hi)),
+            "mice": (float(each.mean() - half), float(each.mean() + half))}  # fmt: skip
+
+
+def summary(vals: list[dict[str, Any]], forecast: float, top: float, low: float) -> dict[str, Any]:
     """The 400 ms calls under both intervals: recovery, no recovery, cover of the forecast, and the
-    forecast refuted, the interval lying wholly above the forecast interval's top ``top``."""
+    forecast refuted, the interval lying wholly above the forecast interval's top ``top`` or wholly
+    below its bottom ``low``."""
     last = [v["last"] for v in vals]
     out: dict[str, Any] = {"median": float(np.median(last)),
                            "spread_95": np.percentile(last, [2.5, 97.5]).tolist()}  # fmt: skip
@@ -176,12 +198,16 @@ def summary(vals: list[dict[str, Any]], forecast: float, top: float) -> dict[str
         held = sum(v[kind][1] < BAR for v in vals)
         cover = sum(v[kind][0] <= forecast <= v[kind][1] for v in vals)
         above = sum(v[kind][0] > top for v in vals)
+        under = sum(v[kind][1] < low for v in vals)
         out[kind] = {"calls_recovery": rec / len(vals), "recovery_interval": wilson(rec, len(vals)),
                      "calls_no_recovery": held / len(vals),
                      "no_recovery_interval": wilson(held, len(vals)),
                      "covers_forecast": cover / len(vals),
                      "refutes_forecast": above / len(vals),
-                     "refutes_interval": wilson(above, len(vals))}  # fmt: skip
+                     "refutes_interval": wilson(above, len(vals)),
+                     "refutes_low": under / len(vals),
+                     "refutes_either": (above + under) / len(vals),
+                     "either_interval": wilson(above + under, len(vals))}  # fmt: skip
     return out
 
 
@@ -197,18 +223,22 @@ def wilson(hits: int, n: int) -> list[float]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sets", type=int, default=1000)
+    parser.add_argument("--spreads", type=float, nargs="*", default=[])
     args = parser.parse_args()
     fit = json.loads((FORWARD / "fit_data.json").read_text(encoding="utf-8"))["chen2021"]
     k, s = fit["k"], fit["s"]
     v0 = pred.start_variance(k, s, fit["v0"])
     rows = sessions()
     made = json.loads((pred.OUT / "prediction.json").read_text(encoding="utf-8"))
-    forecast, top = made["share_last_400ms"], made["share_last_400ms_interval"][1]
+    forecast = made["share_last_400ms"]
+    low, top = made["share_last_400ms_interval"]
+    spreads = tuple(sorted({0.0, *args.spreads})) if args.spreads else ()
     rng = np.random.default_rng(SEED)
+    mouse_rng = np.random.default_rng(SEED + 1)
     began = time.time()
     got: dict[str, list[dict[str, Any]]] = {a: [] for a in ARMS}
     for _ in range(args.sets):
-        for a, v in one_set(rows, k, s, v0, rng).items():
+        for a, v in one_set(rows, k, s, v0, rng, spreads=spreads, mouse_rng=mouse_rng).items():
             got[a].append(v)
     took = time.time() - began
     arms = {}
@@ -222,7 +252,9 @@ def main() -> None:
                    "share_at_go_median": float(np.median(go)),
                    "share_at_go_95": np.percentile(go, [2.5, 97.5]).tolist(),
                    "stays_from_median_s": float(np.median(times)) if times.size else None,
-                   "last_400ms": summary(vals, forecast, top),
+                   "last_400ms": summary(vals, forecast, top, low),
+                   "by_spread": {str(sd): summary([v["spread"][sd] for v in vals], forecast,
+                                                  top, low) for sd in spreads},
                    "weight": {"c": ARMS[a][0], "rate_per_s": ARMS[a][1] * k}}  # fmt: skip
     rec = {
         "decision": "D-506 item 2, D-322",
@@ -235,12 +267,16 @@ def main() -> None:
                   "read_noise_median": float(np.median([r["r"] for r in rows]))},
         "arms": arms,
         "forecast_share_last_400ms": forecast,
+        "forecast_interval": [low, top],
+        "spreads_between_mice": list(spreads),
+        "spread_source": "D-389 report: 0.090 Inagaki, 0.168 weighted and 0.388 unweighted 000363",
         "bars": {"power": 0.8, "false_call": 0.05},
         "per_session": rows,
     }  # fmt: skip
     pred.OUT.mkdir(parents=True, exist_ok=True)
     text = json.dumps(rec, indent=1) + "\n"
-    (pred.OUT / f"twins_{args.sets}.json").write_text(text, encoding="utf-8")
+    name = f"twins_{args.sets}_mice.json" if spreads else f"twins_{args.sets}.json"
+    (pred.OUT / name).write_text(text, encoding="utf-8")
     print(json.dumps({a: rec[a] for a in ("sets", "seconds", "sizes")}, indent=1))
     shown = ("calls_recovery", "li_rule_calls", "share_at_go_median", "last_400ms")
     for a, v in arms.items():
