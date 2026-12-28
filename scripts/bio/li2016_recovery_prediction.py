@@ -7,11 +7,11 @@ trials of the two-option model's state, on the chain the fit uses, with no simul
 light is one-sided, from the delay's start for 0.8 s of a 1.7 s wait, as in Li's codes 4 and 8 and
 in Chen's own light. It keeps the share q + (1 - q) / 2 of the state and stops the pull while it is
 on, as `forward.Removal` does with `sides` 1. The reading is the time from the light's end after
-which the mean with light stays at or above 80% of the mean without it until the go cue, with the
-shares at the light's end and at the go cue beside it. The interval comes from the fitted
-intervals of k and s, read at their ends, since the fit's resamples were not kept and making them
-again would read Chen's files. The single-trial form, withdrawn by D-444, is given beside it for
-comparison only. No file of Li or of Chen is opened.
+which the mean with light stays at or above 80% of the mean without it until the go cue. The shares
+at the light's end, at the go cue and over the last 400 ms are given beside it. The interval comes
+from the fitted intervals of k and s, read at their ends, since the fit's resamples were not kept
+and making them again would read Chen's files. The single-trial form, withdrawn by D-444, is given
+beside it for comparison only. No file of Li or of Chen is opened.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ import forward_chen_outputs as outs
 from intention.bio import forward_fit as ff
 
 Array = npt.NDArray[np.float64]
-T, ON, OFF, H, SHARE, GRID = 1.7, 0.0, 0.8, 0.005, 0.8, 401
+T, ON, OFF, H, SHARE, GRID, LAST = 1.7, 0.0, 0.8, 0.005, 0.8, 401, 0.4
 OUT = Path(__file__).resolve().parents[2] / "reports" / "bio" / "li2016_recovery"
 
 
@@ -92,7 +92,9 @@ def recovery(k: float, s: float, v0: float, q: float = 0.0) -> dict[str, Any]:
         reached = 0.0
         if i:
             reached = H * (i - 1 + (SHARE - after[i - 1]) / (after[i] - after[i - 1]))
-    return {"seconds": time, "first_reached_seconds": reached,
+    last = round(LAST / H)
+    window = float(lit[-last - 1 :].mean() / still[-last - 1 :].mean())
+    return {"seconds": time, "first_reached_seconds": reached, "share_last_400ms": window,
             "share_at_light_end": float(after[0]), "share_at_go": float(after[-1]),
             "highest_after_light": float(after.max())}  # fmt: skip
 
@@ -133,6 +135,9 @@ def main() -> None:
         "predicted_interval": [min(times), max(times)],
         "li_rule_first_reached_seconds": best["first_reached_seconds"],
         "li_rule_first_reached_at_the_ends": [e["first_reached_seconds"] for e in ends.values()],
+        "share_last_400ms": best["share_last_400ms"],
+        "share_last_400ms_interval": [min(e["share_last_400ms"] for e in ends.values()),
+                                      max(e["share_last_400ms"] for e in ends.values())],
         "share_at_light_end": best["share_at_light_end"],
         "share_at_go": best["share_at_go"],
         "share_at_go_interval": [min(at_go), max(at_go)],

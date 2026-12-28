@@ -38,6 +38,11 @@
   null,
   0.0
  ],
+ "share_last_400ms": 0.6191308254512566,
+ "share_last_400ms_interval": [
+  0.545374350010777,
+  0.6697104372518498
+ ],
  "share_at_light_end": 0.8016056567255807,
  "share_at_go": 0.6175479067928241,
  "share_at_go_interval": [
@@ -48,6 +53,7 @@
   "k 1.474, s 1.115": {
    "seconds": null,
    "first_reached_seconds": null,
+   "share_last_400ms": 0.6437513206418991,
    "share_at_light_end": 0.7534095092619437,
    "share_at_go": 0.640935161212633,
    "highest_after_light": 0.7534095092619437
@@ -55,6 +61,7 @@
   "k 1.474, s 0.992": {
    "seconds": null,
    "first_reached_seconds": null,
+   "share_last_400ms": 0.6282511725770255,
    "share_at_light_end": 0.7098166469646292,
    "share_at_go": 0.6256764342700728,
    "highest_after_light": 0.7098166469646292
@@ -62,6 +69,7 @@
   "k 1.474, s 1.269": {
    "seconds": null,
    "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.6697104372518498,
    "share_at_light_end": 0.8151703513015394,
    "share_at_go": 0.6669628081872193,
    "highest_after_light": 0.8151703513015394
@@ -69,6 +77,7 @@
   "k 6.102, s 1.115": {
    "seconds": null,
    "first_reached_seconds": null,
+   "share_last_400ms": 0.5629829218222765,
    "share_at_light_end": 0.7798163591702529,
    "share_at_go": 0.5623599083404126,
    "highest_after_light": 0.7798163591702529
@@ -76,6 +85,7 @@
   "k 6.102, s 0.992": {
    "seconds": null,
    "first_reached_seconds": null,
+   "share_last_400ms": 0.545374350010777,
    "share_at_light_end": 0.7103441758560631,
    "share_at_go": 0.544686263646107,
    "highest_after_light": 0.7103441758560631
@@ -83,6 +93,7 @@
   "k 6.102, s 1.269": {
    "seconds": null,
    "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.6029733815127265,
    "share_at_light_end": 0.8892463106653925,
    "share_at_go": 0.6025196134450111,
    "highest_after_light": 0.8892463106653925
@@ -100,6 +111,7 @@
   "q 0.37": {
    "seconds": 0.0,
    "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.816545310442901,
    "share_at_light_end": 1.0981997497121796,
    "share_at_go": 0.8141429634988122,
    "highest_after_light": 1.0981997497121796
@@ -107,6 +119,7 @@
   "q 0.42": {
    "seconds": 0.0,
    "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.8414316132627668,
    "share_at_light_end": 1.1382800325476086,
    "share_at_go": 0.8389073804485314,
    "highest_after_light": 1.1382800325476086
