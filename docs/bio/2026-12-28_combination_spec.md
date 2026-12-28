@@ -95,14 +95,15 @@ removed.
 | | Mendoza-Halliday et al. 2024 | Sawaguchi and Iba 2001 |
 |---|---|---|
 | reference | Neuron 112, 850, DOI 10.1016/j.neuron.2023.12.007, PubMed 38228138 | J Neurophysiol 86, 2041, DOI 10.1152/jn.2001.86.4.2041, PubMed 11600660 |
-| what was read | the author manuscript in PubMed Central (PMC10939754) | the abstract on PubMed only |
-| method | optogenetic, light on neurons expressing an inhibitory opsin, both hemispheres | muscimol, a drug that silences neurons for a long time, one site at a time |
-| duration | 2 s of the delay, from 300 ms after the sample's end to 900 ms before the test | not stated in the abstract |
-| task | remember a motion direction, then release a lever when the matching surface changes | memory-guided saccades to a remembered place |
-| subregion | the posterior lateral prefrontal cortex (LPFC-p), with the ventral prearcuate region | the dorsolateral prefrontal cortex, 100 sites |
-| sides | both | one |
-| animals | two monkeys, Sh and St | not stated in the abstract |
-| result | no significant fall in percent correct | deficits at most sites, at a few target places, usually on the other side |
+| what was read | the author manuscript in PubMed Central (PMC10939754) | the full text |
+| method | optogenetic, light on neurons expressing an inhibitory opsin, both hemispheres | muscimol, a drug that silences neurons for a long time, 5 micrograms in 1 microlitre, one site a session, 3 to 5 mm below the dura |
+| duration | 2 s of the delay, from 300 ms after the sample's end to 900 ms before the test | every part of every trial for an hour or more, signs within 1 minute, largest at about 40 to 60 minutes, trials from 0 to 60 minutes pooled |
+| task | remember a motion direction, then release a lever when the matching surface changes | a saccade to 1 of 16 remembered places after a delay of 2 to 6 s, usually 4 s, with a visually guided control task |
+| subregion | the posterior lateral prefrontal cortex (LPFC-p), with the ventral prearcuate region | the dorsal convexity and the area around the principal sulcus, areas 9 and 46, superficial and not in the sulcus's banks, 100 sites |
+| sides | both | one site in one hemisphere |
+| animals | two monkeys, Sh and St | two monkeys, SA (left hemisphere) and TA (both hemispheres) |
+| measure | percent correct and reaction time | the distance in degrees from the target to the saccade's end, for each target place |
+| result | no significant fall in percent correct | larger errors at 82 of 100 sites, at a few target places and most often one, mainly on the other side, the control task unchanged |
 
 Mendoza-Halliday et al. 2024 report, in the Results, no significant fall in the mean percentage of
 correct trials under light in the delay for either monkey, by one-tailed paired t-tests, P = 0.33
@@ -110,13 +111,25 @@ for Sh and 0.88 for St (Fig. 3E), and no significant rise in the mean reaction t
 0.68 (Fig. 3F). The mean percentages are in the figure only. The session counts in the Results and
 in the Methods differ, and are not used here.
 
-Sawaguchi and Iba 2001, from the abstract on PubMed: "local injection of muscimol (5 microg, 1
-microl), at various sites (n = 100) in the dorsolateral PFC". "At 82 sites, the local injection of
-muscimol induced deficits in memory-guided saccades to a few specific, usually contralateral, target
-locations". And "longer delays were associated with larger deficits". The paper's numbers for
-duration, delays, animals, subregions and performance are not in the abstract. The full text is
-behind the publisher's access, and the fetch was blocked in this session. Aarushi can supply the
-PDF or approve a fetch.
+Sawaguchi and Iba 2001 report that at most sites the drug "induced deficits in ODR performance
+unaccompanied by deficits in the CON task", the ODR task being the remembered saccade and the CON
+task the visually guided one. The deficit "was usually restricted to a few specific, and in fact
+most often one, target locations", mainly on the side opposite the injection. Their measure is the
+distance from the target to the saccade's end, not the share of correct trials, which is not
+reported after the injection. In their first example (Fig. 2) that distance for the affected place
+rose from 1.46 ± 1.07 degrees on 8 trials before the drug to 6.43 ± 1.74 degrees on 11 trials after
+it, P < 0.01 by U test, while the control task stayed 100% correct. The injection sites were
+"scattered throughout the dorsal convexity and periprincipal sulcal area, which has
+cytoarchitectural features of areas 9 and 46", and "none of the injection sites were located within
+the banks of the principal sulcus".
+
+On the delay they write that "longer delays were associated with larger deficits in ODR performance
+for all eight injection sites examined". In their example (Fig. 5, monkey TA, one site, the place at
+315 degrees and 20 degrees out) the distance after the drug was 10.13 ± 8.04 degrees on 8 trials at
+a 2 s delay, 17.37 ± 11.01 on 8 at 4 s and 24.02 ± 10.27 on 12 at 6 s, against 3.34, 3.64 and 2.81
+before it, F = 6.054 and P < 0.01 across delays. The 2 s delay differed from the 4 s and the 6 s,
+and the 4 s did not differ from the 6 s. A larger dose, 10 micrograms in 2 microlitres, gave larger
+errors and spread them to the neighbouring places at all five sites where it was tried.
 
 Soldado-Magraner 2025 cites both in its introduction: "Long-lasting activity manipulations, for
 example, by microstimulating dlPFC throughout the entire delay period (Opris et al., 2005a) or
@@ -127,12 +140,15 @@ the 2024 paper above.
 
 How they bear on the model, before any monkey number is read. Mendoza-Halliday's null result under
 removal on both sides is, in the model, a removal that left most of the plan outside what was
-silenced, since the model with nothing outside gives chance. Sawaguchi and Iba's deficits on one
-side meet the model's one-sided cost in kind. The model's one-sided cost falls a little from the
-1.25 s to the 1.55 s wait, while the abstract reports larger deficits with longer delays. The two
-measures differ, the model's being a share of the choice above chance and theirs a deficit, so this
-is described and not scored. Neither paper was run under the monkey's task, its delays or its
-array's site, so neither is a test of the monkey's row.
+silenced, since the model with nothing outside gives chance. Sawaguchi and Iba's deficits from one
+site on one side meet the model's one-sided cost in kind. The model's one-sided cost falls a little
+from the 1.25 s to the 1.55 s wait, while the paper reports larger errors with longer delays. A plan
+left with no pull would spread as the root of the wait, a factor of 1.73 from 2 s to 6 s. The ratio
+of their example's means over the same delays, 24.02 over 10.13, is 2.37, from one site with spreads
+of 8 to 11 degrees on 8 to 12 trials, and a remembered place among 16 has no counterpart on the
+model's line of two options. The two measures differ, the model's being a share of the choice above
+chance and theirs an error in degrees, so this is described and not scored. Neither paper was run
+under the monkey's task, its delays or its array's site, so neither is a test of the monkey's row.
 
 ## Predictions for every closed half, committed before score
 
@@ -170,4 +186,3 @@ analysed (D-320), and the reading is behaviour, the choice with light and withou
    score, the replacement committed before score.
 4. Guo's reading as the drive share of one-sided light over the whole delay, with light on the
    thalamus and on ALM treated as the same removal.
-5. The Sawaguchi and Iba full text: a copy from Aarushi or a fetch she approves.
