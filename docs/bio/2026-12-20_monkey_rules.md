@@ -1,28 +1,31 @@
-# Soldado-Magraner 2025: rules for the four tiers and the push, a draft
+# Soldado-Magraner 2025: rules for the tiers and the nudge, a draft
 
-Status: draft of 20 December 2026 under D-494 item 5, for Aarushi's ruling. The halves were declared
-at 1f4e3c0 before any file was opened. Only names, shapes and design settings have been read since.
-No landing, reaction time, error field or neural value has been loaded, and nothing is scored before
+Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
+item 1 of Aarushi's queue of that day, for her ruling. The halves were declared at 1f4e3c0 before
+any file was opened. Only names, shapes and design settings have been read since. No landing,
+reaction time, error field or neural value has been loaded, and nothing runs or is scored before
 these rules are ruled on. The document is written for a reader who cannot open the project's
-repository. Decisions are cited by their number in the project's decision ledger.
+repository. Decisions are cited by their number in the project's decision ledger. The last section
+lists every difference from the draft of 20 December.
 
 ## The question
 
 A monkey sees one of four places, waits, and looks there. On some trials a short train of current
-goes through the array in its prefrontal cortex during the wait. Does the held place move, does it
-come back before the go cue, and does the eye go where the held place ends up? The project's
-prediction about substrate says that a recurrent system holds through a stable set, so a push within
-the set's reach is undone within the wait.
+goes through the array in its prefrontal cortex during the wait, a nudge. Is the held place readable
+through the wait, does it return after its own small fluctuations, does a nudge move it and come
+back before the go cue, and does the eye go where the held place ends up? The project's prediction
+about substrate says that a recurrent system holds through a stable set, so a push within the set's
+reach is undone within the wait.
 
 ## What is already known, so the rules are not blind
 
 The paper (DOI 10.1523/JNEUROSCI.2197-24.2025) has reported on these same trials. According to its
 abstract on PubMed, the current changed the place signals of single neurons, while the animals'
 performance stayed largely unaffected. In the dimensions where the place signal is stable over time
-the current had little effect, and in those where it changes over time it had an effect. The plan
-coordinate below is close to the stable kind. So the push may be too small along it to test a
-return, and gate 3 is written to find that out before any landing is read. A pass here would be a
-new measurement on known data and not a forecast.
+the current had little effect, and in those where it changes over time it had an effect. The line
+below is close to the stable kind. So the nudge may be too small along it, and the nudge-size gate
+is written to find that out before any landing is read. A pass here would be a new measurement on
+known data and not a forecast.
 
 ## The data, from its README and the check of size and format
 
@@ -32,7 +35,7 @@ new measurement on known data and not a forecast.
 | conditions | W: none and 3 electrodes a session, 50 µA. S: none and 4 pairs of electrodes, 125 µA on each |
 | targets | 45, 135, 225 and 315 degrees, shown for 100 ms (W) or 200 ms (S) |
 | pulse | 150 ms at 350 Hz. It starts 500 ms into the delay in W and 500, 600 or 700 ms into it in S |
-| left after the pulse | 600 or 900 ms in W. In S 650 to 1,350 ms, from delays of 1.5 and 2 s |
+| delays | 1.25 or 1.55 s in W, so 600 or 900 ms are left after the pulse. 1.5 or 2 s in S |
 | mixing | both delays of W, and all six settings of S, occur within every session |
 | neural data | spikes a millisecond for 96 electrodes in W and 192 in S, one cell a trial, from 800 ms before the pulse to the end of the trial |
 | trials | correct and error trials in separate files. The paper gives about 20 to 30 a target and condition |
@@ -45,92 +48,122 @@ the eye traces.
 ## Trials and halves
 
 1. Everything below uses the read half, dealt by `prereg/monkey_soldado_halves.json`.
-2. Correct trials without current fit the coordinate. Completed trials, which are correct trials,
-   missed targets and broken target fixations, enter the behaviour. Broken central fixations and
-   false starts are left out, as the authors do.
+2. Correct trials without current fit the line and the return rate. Completed trials, which are
+   correct trials, missed targets and broken target fixations, enter the behaviour. Broken central
+   fixations and false starts are left out, as the authors do.
 3. The unit of every interval is the session, with the 95% t interval over W's 10 sessions. S has
    one session and is described beside them.
 4. The electrodes the authors mark as shorted, and every electrode stimulated in a session, are left
    out of that session on all trials.
+5. A condition is one electrode setting in one session: 30 in W and 4 in S.
 
-## The coordinate
+## (a) Tier 1: the line for each pair of opposite targets, readable across the wait
 
-1. Counts in 50 ms bins, as square roots, from the last 300 ms before the go cue are fitted to the
-   cosine and the sine of the target's angle by ridge regression. This gives two axes. A trial's
-   position is a point in their plane, with an angle and a radius.
-2. Each trial without current is read by a fit that did not see it. Trials with current never enter
-   a fit.
-3. The four targets' means are scaled to radius 1. This is the four-point form of the model spec. A
-   noise unit is the spread of single trials about their target's mean, along the ring, over the
-   last 100 ms before the go cue.
-4. Early is the mean position from 200 to 300 ms after the pulse's start. The first 200 ms are left
-   out for the artifact, as the authors do. Last is the mean over the last 100 ms before the go cue.
-5. A push is read in a cell, one session with one electrode setting and one target. It is the mean
-   position of its trials with current less that of the trials without, at the same target and
-   delay. It has a part along the ring, toward a neighbouring target, and a part across it.
+1. The four targets make two pairs of opposites, 45 and 225 degrees, and 135 and 315 degrees.
+2. For each pair, counts in 50 ms bins, as square roots, from the last 300 ms before the go cue on
+   trials without current are fitted to the side of the pair by ridge regression. This gives one
+   line in the space of the electrodes for each pair. Each trial is read by a fit that did not see
+   it, and trials with current never enter a fit.
+3. A trial's position is its projection on its pair's line, scaled so that the two targets' means
+   are 1 apart, the option spacing of the mouse. A noise unit is the spread of single trials about
+   their target's mean along the line over the last 100 ms before the go cue.
+4. Across the wait, the same line reads each 100 ms window from the end of the target to the go cue.
+5. Bar: at the last 100 ms, the share of trials whose side is told right, less 0.5, has its lower
+   end at or above 0.10 and lies above the line from 400 deals of the sides within a session. Across
+   the wait, every window from 300 ms after the target's end lies above its own dealt line. The
+   curve is reported for both pairs.
 
-## Gates, in order
+## (b) Tier 2, primary: the return rate from the state's own fluctuations
 
-| gate | what is read | bar |
-|---|---|---|
-| 1. the task | trials without current: the share whose landing is nearest to the instructed target | lower end at or above 0.90 |
-| 2. the coordinate | trials without current: the target told from the last 100 ms | above the line from 400 deals of the targets within a session, at or above the planted bound, with neighbouring targets at least 1 noise unit apart |
-| 3. the push | positions alone, no landing | the size of a push is at least 0.5 noise units. With the size, spread and trial counts found, a planted return and a planted carry are each called right in at least 80% of 2,000 simulated sets and wrongly in at most 5% |
+1. On trials without current, the positions along each pair's line through the wait give the spread
+   across trials at each moment. k, the return rate per second, and s, the state noise in option
+   spacings per root second, are fitted to the whole spread curve through the wait in the two-option
+   form of the model, as for Chen 2021 (D-437, D-442). Each trial's curve runs to its own go cue, so
+   both delays of W enter.
+2. The twin calibration is that of Chen 2021 (D-442). Twins with no pull, built on the read half's
+   own sessions, trial counts and bins, are fitted the same way at a range of noise levels. The line
+   for k is the highest 95th percentile of the k fitted on them between 0.5 and 2 times the s
+   fitted, with the levels and their lines recorded before k is set beside them. Twins planted at
+   the fitted k and s must give both back within a factor of 1.5 in at least 80 of 100.
+3. k is read only where it clears its line and passes that recovery. Otherwise it is reported as not
+   readable at that size, and s is reported either way. k is given per second with its interval
+   over sessions by 1,000 resamples, and the half-return time ln 2 over k is labelled as derived.
+4. The two pairs are fitted apart and then together. S is described.
 
-1. The size of a push is the root of the mean product of its two halves' early shifts, so that noise
-   does not count as a push.
-2. If gate 1 or 2 fails, the work stops. If gate 3 fails, tier 1 and the first part of tier 3 are
-   read, and everything that needs a push is reported as "cannot be judged".
+## (c) The nudge-size gate
 
-## The four tiers and their bars
+1. A nudge is read for each condition, target and delay. Its displacement is the mean position along
+   the target's pair line from 200 to 300 ms after the pulse's start on trials with current, less
+   that on trials without current at the same target and delay. The first 200 ms are left out for
+   the artifact, as the authors do, so this is the first window after the pulse that can be read.
+2. A condition's size is the root of the mean product of its two halves' displacements over its
+   targets and delays, with each condition's trials split in two, so that noise does not count as
+   a nudge. It is in noise units.
+3. The bar, declared now, is 0.5 noise units. A condition passes when its size is at or above it.
+4. The number of conditions passing is reported, of 30 in W and 4 in S.
+5. The twin power at that number: twins with that many conditions, the read half's trial counts and
+   a nudge of 0.5 noise units, planted to return at the k of (b), or at 3.38 per second where (b)
+   gives no k, and planted to stay. The power is the share of 2,000 sets in which (d) calls each
+   right, and the share in which it calls either wrongly.
+6. If no condition passes, (d) is not read and is reported as "cannot be judged".
 
-| tier | claim | bar |
-|---|---|---|
-| 1 | a persistent state exists | with the target gone, the share of trials whose target is told right at the last 100 ms, less 0.25, has its lower end at or above 0.10 and lies above the dealt line |
-| 2 | it sits in a stable set | the share of a push left at the last 100 ms has its upper end below 0.5, along the ring and across it. The gap between neighbouring targets keeps more than half from the pulse's end to the go cue, lower end above 0.5 |
-| 3, left alone | the position sets the response | on trials without current, a trial's landing leans the way its last position leans, about its own target's means. The slope has its lower end above zero and lies above the line from 400 deals of the landings within a target |
-| 3, pushed | the response follows a push | the landing moves by at least 0.20 of the state's own shift at the last 100 ms, both in target spacings, with the lower end above zero and above the same slope with the electrode settings dealt again |
-| 4 | removing it costs the response | not reached. The deposit has no removal |
+## (d) Tier 2, secondary: what is left of a nudge, on passing conditions only
 
-1. The share left is the slope of the last shifts on the early shifts over the cells. Each cell's
-   trials are split in two, and the early shift of one half is the instrument for the other, because
-   noise in the early shift would pull the slope toward zero and look like a return. The interval
-   leaves out one session at a time.
-2. Tier 2 reads "returned" with the upper end below 0.5, "carried" with the lower end above 0.5, and
+1. The share of a nudge left at the go cue is the slope of the last shifts, over the last 100 ms
+   before the go cue, on the early shifts over the passing conditions' cells, along the line. Each
+   cell's trials are split in two, and the early shift of one half is the instrument for the other,
+   because noise in the early shift would pull the slope toward zero and look like a return. The
+   interval leaves out one session at a time.
+2. "Returned" when the upper end is below 0.5, "carried" when the lower end is above 0.5, and
    "cannot tell" otherwise. Carried counts against the prediction about substrate.
-3. If the pushes have returned by the go cue, no shift is left for the landing to follow, and the
-   pushed part of tier 3 cannot be judged.
+3. W's two delays: the share left at the go cue with 600 ms left after the pulse, the 1.25 s delay,
+   less the share with 900 ms left, the 1.55 s delay. A stable set leaves less with the longer wait,
+   so the difference is above zero. The two delays are mixed within each session, so sessions,
+   electrodes and animal are the same on both sides.
 
-## An earlier push is undone more
+   | interval for the difference | reading |
+   |---|---|
+   | above zero | more is undone with the longer wait left, as a stable set predicts |
+   | within 0.05 either side of zero | the same at both times. This counts against a pull only if (d) item 2 reads "carried" |
+   | anything else | cannot tell |
 
-This is the prediction that D-453 carries to these rules. Where something pulls the state back, less
-of a push is left the more time it has had. Where nothing pulls, the same share is left at any time.
+4. The difference can only be small. With a return rate k per second it is the exponential of minus
+   0.6 k less that of minus 0.9 k, which is never above 0.15. At the rate fitted in Chen 2021, 3.38,
+   it is 0.08.
+5. Monkey S's pulse times, 500, 600 and 700 ms into delays of 1.5 and 2 s, are described with the
+   share left at each, and enter no test.
 
-1. The number is the share of a push left at the go cue when the pulse ended 600 ms before it, less
-   the share when it ended 900 ms before it, over W's sessions. The two delays are mixed within each
-   session, so sessions, electrodes and animal are the same on both sides. S has six settings in
-   one session and is described.
-2. The same difference is read on the landings, as the shift along the push's own early direction.
-   The errors of this task are near misses, so a landing is read as an angle and not as a choice
-   among four.
+## (e) Tier 3: the end position and the saccade
 
-| interval for the difference | reading |
-|---|---|
-| above zero | an earlier push is undone more, as a stable set predicts |
-| within 0.05 either side of zero | the same at both times. This counts against a pull only if tier 2 reads "carried" |
-| anything else | cannot tell |
+On trials without current, a trial's landing leans the way its last position leans, about its own
+target's means. The last position is along its pair's line over the last 100 ms. The landing is its
+component along the same pair's axis on the screen. The slope has its lower end above zero and lies
+above the line from 400 deals of the landings within a target.
 
-The difference can only be small. With a return rate k per second it is the exponential of minus
-0.6 k less that of minus 0.9 k, which is never above 0.15. At the rate fitted in the mouse, 3.38, it
-is 0.08.
+## (f) The off-line push, a control beside (c)
+
+1. The same displacement as in (c), in the directions orthogonal to the pair's line: the shift of
+   the population after its part along the line is taken out.
+2. Its size is the root of the mean product of the two halves' shifts, in units of the spread of
+   trials without current in those directions, for each condition.
+3. It is reported beside (c) for every condition. A nudge that is large off the line and small along
+   it is what the paper's abstract leads one to expect, and it says the current moved the
+   population but not the held place.
+
+## (g) Removal
+
+None. The deposit holds no trial on which the state is removed, so tier 4 is not reached, and that
+is recorded as such.
 
 ## What the test could see
 
-Simulated from the published design alone, with no file of the deposit read: 10 sessions, 3
-settings, 4 targets, 2,000 sets at each size. The read half has about 12 trials in a cell. Both
-halves together would have about 25.
+Simulated for the draft of 20 December from the published design alone, with no file of the deposit
+read: 10 sessions, 3 settings, 4 targets, 2,000 sets at each size. The read half has about 12
+trials in a cell, and both halves together about 25. The first table stands behind the bar of (c),
+the second behind W's two delays in (d). The twin power of (c) item 5 replaces them once the number
+of passing conditions is known.
 
-| trials in a cell | push, noise units | agreement of two halves | a return called returned | a carry called carried | half left called either |
+| trials in a cell | nudge, noise units | agreement of two halves | a return called returned | a carry called carried | half left called either |
 |---|---|---|---|---|---|
 | 12 | 0.25 | 0.16 | 7% | 12% | 1% |
 | 12 | 0.5 | 0.43 | 96% | 100% | 4% |
@@ -138,10 +171,7 @@ halves together would have about 25.
 | 25 | 0.25 | 0.28 | 48% | 70% | 3% |
 | 25 | 0.5 | 0.61 | 100% | 100% | 4% |
 
-So tier 2 can be judged on the read half from a push of about half a noise unit, which is gate 3's
-bar.
-
-| trials in a cell | push, noise units | k, per second | difference expected | seen above zero |
+| trials in a cell | nudge, noise units | k, per second | difference expected | seen above zero |
 |---|---|---|---|---|
 | 12 | 1 | 0.7 | 0.12 | 37% |
 | 12 | 1 | 1.35 | 0.15 | 51% |
@@ -150,16 +180,15 @@ bar.
 | 25 | 1 | 1.35 | 0.15 | 91% |
 | 25 | 1 | 3.38 | 0.08 | 36% |
 
-The earlier-push prediction therefore needs pushes of about 2 noise units on the read half. At 1
-unit a miss would say nothing.
+W's two delays need nudges of about 2 noise units on the read half. At 1 unit a miss says nothing.
+These tables were made with every condition in. With fewer passing conditions the power falls.
 
 ## What it cannot show
 
-1. A push that is gone within the first 200 ms looks like no push. The artifact hides that time.
+1. A nudge that is gone within the first 200 ms looks like no nudge. The artifact hides that time.
 2. The current also sets off a response of the tissue that dies away by itself. A shift that fades
-   for that reason also reads as returned. The lasting gap between targets shows that the place
-   itself does not fade. It does not show that the pull on the place is what undid the push.
-3. The pushes are not aimed. Their size and direction along the plan are found in the recording, so
+   for that reason also reads as returned. (b) does not share this, since it uses no current.
+3. The nudges are not aimed. Their size and direction along the line are found in the recording, so
    there is no curve of response against a size set by design.
 4. The array sees a small patch of one area. A place held elsewhere could put the state back, and
    this data cannot tell that from a pull within the patch.
@@ -167,19 +196,35 @@ unit a miss would say nothing.
 
 ## Points for the ruling
 
-1. Gate 1 counts a landing as right when it is nearest to the instructed target. The paper counts a
-   landing outside a small window as an error, although the monkey looked the right way. The strict
-   share is reported beside it. If the strict share is to be the gate, the bar of 0.90 may fail for
-   want of aim and not of memory.
-2. The 0.20 in the pushed part of tier 3 takes the place of Part 1's 20 points, since landings are
-   continuous here.
-3. The margin of 0.05 for calling the two delays the same is my choice.
-4. Gate 3 may well fail, given what the paper reports. If it does, I propose that the monkey data
-   gives tier 1 and the unpushed part of tier 3 and nothing on the prediction about substrate.
-5. Whether the earlier-push prediction is scored on the read half at all, given its low power there,
-   or only described until the held-out half is opened.
+1. The window bar of (a) across the wait, from 300 ms after the target's end, is my choice.
+2. The noise levels of (b)'s flat twins. Chen 2021 took 0.5 to 2 times the s of its bars. The monkey
+   has no bars, so I propose 0.5 to 2 times the s fitted here, with the levels' lines committed
+   before k is set beside them.
+3. Where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38 per second, as written.
+4. The margin of 0.05 for calling W's two delays the same is my choice, as in the first draft.
+5. Whether W's delay comparison is scored on the read half at all, given its low power there, or
+   only described until the held-out half is opened.
 
 ## Time
 
 Nothing has been timed on the real files. The first step after a ruling is to read one session and
-report a time for the rest. Every run is on mains.
+report a time for the rest. Every run over 30 minutes is on mains.
+
+## Differences from the draft of 20 December
+
+| item | the draft of 20 December | this draft |
+|---|---|---|
+| the read-out | one ring from all four targets, two axes from the cosine and sine of the angle | one line for each pair of opposite targets, chance 0.5 in each |
+| gate 1, the task | landing nearest the instructed target, lower end at or above 0.90 | not in the list, so dropped. Its point on the strict share goes with it |
+| gate 2, the coordinate | the target told from the last 100 ms above its dealt line and the planted bound, neighbours 1 noise unit apart | folded into (a), with no planted bound and no spacing bar |
+| tier 1 | four-way share less 0.25 at the last 100 ms only | each pair's share less 0.5, at the last 100 ms and in every window across the wait |
+| tier 2 | the share of a push left at the last 100 ms, the only reading | (b) primary, the return rate from fluctuations on trials without current, with Chen 2021's twin calibration. The push share moves to (d) |
+| the gap between targets | tier 2 also asked the gap between neighbours to keep more than half to the go cue | dropped |
+| gate 3, the push | one size over all cells, 0.5 noise units, with a fixed power table | (c), a size for each condition, 0.5 noise units, the count passing reported, and the power at that count |
+| along and across | the push had a part along the ring and one across it, both read for tier 2 | only the part along the line is read. The rest becomes (f), a control reported beside (c) |
+| which cells tier 2 reads | all cells | passing conditions only |
+| W's two delays | read on the states and also on the landings | read on the states only, inside (d) |
+| S | described beside W | its pulse times described in (d) |
+| tier 3 | a part left alone and a part pushed, the landing to follow at least 0.20 of the shift | (e), the part left alone only. The pushed part and its 0.20 are dropped |
+| tier 4 | not reached | (g), the same |
+| power | the tables were the whole of it | the tables stay as background, and (b)'s calibration and (c)'s twin power replace them when run |
