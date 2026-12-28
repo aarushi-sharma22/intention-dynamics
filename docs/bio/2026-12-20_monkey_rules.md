@@ -1,12 +1,13 @@
 # Soldado-Magraner 2025: rules for the tiers and the nudge, a draft
 
 Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
-item 1 of Aarushi's queue of that day (D-506), for her ruling. The halves were declared at 1f4e3c0
-before any file was opened. Only names, shapes and design settings have been read since. No
-landing, reaction time, error field or neural value has been loaded, and nothing runs or is scored
-before these rules are ruled on. The document is written for a reader who cannot open the project's
-repository. Decisions are cited by their number in the project's decision ledger. The last section
-lists every difference from the draft of 20 December.
+item 1 of Aarushi's queue of that day (D-506), for her ruling. Points 1, 4 and 5 were ruled on 28
+December after the twin sweeps, before any data. The halves were declared at 1f4e3c0 before any file
+was opened. Only names, shapes and design settings have been read since. No landing, reaction time,
+error field or neural value has been loaded, and nothing runs or is scored before these rules are
+ruled on. The document is written for a reader who cannot open the project's repository. Decisions
+are cited by their number in the project's decision ledger. The last section lists every difference
+from the draft of 20 December.
 
 ## The question
 
@@ -126,12 +127,18 @@ the eye traces.
    | interval for the difference | reading |
    |---|---|
    | above zero | more is undone with the longer wait left, as a stable set predicts |
-   | within 0.05 either side of zero | the same at both times. This counts against a pull only if (d) item 2 reads "carried" |
+   | within 0.08 either side of zero | the same at both times. This counts against a pull only if (d) item 2 reads "carried" |
    | anything else | cannot tell |
+
+   The margin, 0.08, is fixed by a rule set before any data: the largest margin on the swept grid
+   at which twins at Chen 2021's rate wrongly call the delays the same in at most 5% of sets (the
+   sweep below). On the read half the comparison is description only, because 0.08 sits just under
+   Chen's predicted difference of 0.084 and power there is low. It is scored only after the
+   held-out half is opened, under this rule.
 
 4. The difference can only be small. With a return rate k per second it is the exponential of minus
    0.6 k less that of minus 0.9 k, which is never above 0.15. At the rate fitted in Chen 2021, 3.38,
-   it is 0.08.
+   it is 0.084.
 5. Monkey S's pulse times, 500, 600 and 700 ms into delays of 1.5 and 2 s, are described with the
    share left at each, and enter no test.
 
@@ -245,23 +252,25 @@ At k of 0.7 and 1.35 the same is called in at most 0.4% of sets at any margin. T
 the call. At 0.03 and 0.05 the same is out of reach on the read half, so there W's comparison can
 read only above zero or cannot tell. At 0.08 it is reachable with nudges of 2 noise units and is
 called wrongly in under 2% of sets where Chen's rate holds. At 0.10 it is called wrongly in 6% to
-10% of those sets, since 0.10 is wider than the difference that rate gives, 0.084. A rule fixed now,
-before any data, could set the margin as the largest one at which twins at Chen's k call the same in
-at most 5% of sets, which is 0.08 of the values swept.
+10% of those sets, since 0.10 is wider than the difference that rate gives, 0.084. The rule ruled on
+28 December, before any data, sets the margin as the largest one at which twins at Chen's k call the
+same in at most 5% of sets, which is 0.08 of the values swept.
 
 ## Points for the ruling
 
-1. The window bar of (a) across the wait, from 300 ms after the target's end, is my choice. The
-   sweep above finds the call the same from 0.2 to 0.5 s except where the code is weak and settles
-   slowly, near the edge of tier 1's own bar.
+1. Ruled on 28 December: the window bar of (a) across the wait starts 300 ms after the target's
+   end. The sweep above finds the call the same from 0.2 to 0.5 s except where the code is weak and
+   settles slowly, near the edge of tier 1's own bar.
 2. Settled by D-506: the noise levels of (b)'s flat twins are the monkey's own spread along the line
    across the wait on trials without current, swept from half to twice that value.
 3. Where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38 per second, as written.
-4. The margin of 0.05 for calling W's two delays the same is my choice, as in the first draft.
-   The sweep above finds that the margin changes the call. Either 0.05 stays, with the same out of
-   reach on the read half, or the margin is set by the rule above, 0.08, fixed before any data.
-5. Whether W's delay comparison is scored on the read half at all, given its low power there, or
-   only described until the held-out half is opened.
+4. Ruled on 28 December: the margin for calling W's two delays the same is set by the rule fixed
+   now, the largest margin on the swept grid at which twins at Chen's rate wrongly call the delays
+   the same in at most 5% of sets, which is 0.08. The first draft's 0.05 is replaced, since the
+   sweep above found that the margin changes the call.
+5. Ruled on 28 December: W's delay comparison is description only on the read half, because 0.08
+   sits just under Chen's predicted difference of 0.084 and power is low. It is scored only after
+   the held-out half is opened, under the rule of point 4.
 
 ## Time
 
@@ -282,6 +291,7 @@ report a time for the rest. Every run over 30 minutes is on mains.
 | along and across | the push had a part along the ring and one across it, both read for tier 2 | only the part along the line is read. The rest becomes (f), a control reported beside (c) |
 | which cells tier 2 reads | all cells | passing conditions only |
 | W's two delays | read on the states and also on the landings | read on the states only, inside (d) |
+| W's margin for the same | 0.05 | 0.08 by a rule fixed before any data, description only on the read half (ruled 28 December) |
 | S | described beside W | its pulse times described in (d) |
 | tier 3 | a part left alone and a part pushed, the landing to follow at least 0.20 of the shift | (e), the part left alone only. The pushed part and its 0.20 are dropped |
 | tier 4 | not reached | (g), the same |
