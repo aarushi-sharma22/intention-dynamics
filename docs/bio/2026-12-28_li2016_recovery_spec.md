@@ -161,10 +161,16 @@ are not independent.
 - The time to 80% in 100 ms windows, Li's rule and the share at the go cue are reported as
   description, with the curve through the wait.
 
-Power with full restoration is 66% to 72% at the realistic spreads between mice, 0.05 to 0.168
-(65.7% to 71.6% in the twins below), so an interval that overlaps the forecast's is reported as "not
-distinguished from the forecast", not as support for it. These spreads are borrowed from the drive
-test (D-389) and are not Li's own.
+The call is on code 4 alone, one spot on the recorded side (D-509). Its power with full restoration
+is about 55%, 49.2% to 54.4% at the realistic spreads between mice of 0.05 to 0.168 and 55.2% with
+none, and its false calls are 1 to 2% counting both sides (Code 4 alone, below). A result matching
+the forecast is reported as not distinguished from the forecast at about 55% power, and a result not
+matching it is reported as a miss of the forecast at a false-call rate of 1 to 2%, as D-507 set
+down. The spreads are borrowed from the drive test (D-389) and are not Li's own. Codes 4 and 8
+pooled, whose power is 66% to 72% at those spreads (65.7% to 71.6% in the twins below), and code 8
+alone are described beside it and decide nothing. The reason is Li 2016 Extended Data Fig. 7e: with
+four spots on the recorded side, as in code 8, the ROC along the coding direction at the delay's end
+is 0.64 ± 0.10 against 0.80 ± 0.08 in control, in 3 mice.
 
 ## Amendment after the twin check
 
@@ -255,8 +261,9 @@ twin power check reaches the bar. The check reads the same model at code 4's siz
 | session interval, refutes with full (description) | 75.9% | 74.9% | 75.3% | 71.5% | 61.3% |
 
 The false-call bar holds, and power with full restoration, 49% to 55% at the realistic spreads, is
-well under the 80% bar. The condition of the ruling is not met, so the point is back with Aarushi
-before any trial opens.
+well under the 80% bar. The condition of the ruling was not met, so the point went back to Aarushi
+before any trial opened. She then ruled that code 4 decides at this power, with the power and the
+false-call rate written beside the result (D-509).
 
 ## What it cannot show
 
@@ -278,17 +285,20 @@ before any trial opens.
    same mouse are not independent and the mouse is the unit of replication. The interval over
    sessions is reported as description only. The twin arm with a spread between mice was run at
    9a99781.
-3. Ruled on 28 December: code 4 alone decides after its twin power check reports power at or above
-   the bar, with code 8 and the pooled reading of codes 4 and 8 described beside it and deciding
-   nothing. The check gives 55.2% with full restoration, under the bar (Code 4 alone, above), so
-   the point is back with Aarushi.
-4. Ruled on 28 December: codes 5 and 9 are described only, not called.
+3. Ruled on 28 December (D-509): code 4 alone decides at its measured power of about 55%, with that
+   power and the false-call rate of 1 to 2% written beside the result. A result matching the
+   forecast is reported as not distinguished from the forecast at about 55% power, and a result not
+   matching it as a miss of the forecast at a false-call rate of 1 to 2%, as D-507 set down. Codes 4
+   and 8 pooled, and code 8 alone, are described and decide nothing, the reason being Li's ROC of
+   0.64 against 0.80 under four spots on the recorded side (Extended Data Fig. 7e).
+4. Ruled on 28 December (D-509): codes 5 and 9 are described only, not called.
 5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623), read on 28 December. None of
    its five corrections changes the 0.54 s recovery or any number tested against (the table under
    What Li 2016 report). Opening Li's trials stays with point 6.
-6. The fit half's silenced trials of codes 4 and 8 (and 5 and 9 for description) open for this test
-   on her ruling. D-389 has kept them closed until now. Aarushi wrote score for this point on 28
-   December, and its reach is being confirmed with her before any trial opens.
+6. Ruled on 28 December (D-509): score. The fit half's silenced trials of codes 4, 8, 5 and 9 open
+   for this test, read by `scripts/bio/li2016_recovery_read.py` as committed at 4918a08 before any
+   trial opened. D-389 kept them closed until then. The score half of Li is not opened by this
+   ruling.
 
 ## Time
 
