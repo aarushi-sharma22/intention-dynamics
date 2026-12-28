@@ -196,13 +196,70 @@ These tables were made with every condition in. With fewer passing conditions th
    this data cannot tell that from a pull within the patch.
 5. Both halves share sessions and electrodes, so the held-out half tests new trials only.
 
+## Sweeps over the two chosen values
+
+On 28 December, after the five points were sent, the two values that were my choices were swept in
+twins rather than kept on judgement, to see whether the call changes with them. Both sweeps work
+from the published design alone, in noise units, with no file of the deposit read
+(`scripts/bio/monkey_rule_sweeps.py`, 2,000 sets a row, 2 s in all). The read half has about 12
+trials a target in a session and both halves about 25.
+
+Point 1, the start of the windows that must each read the side across the wait. A trial sits at
+plus or minus half the separation along the line, its noise half held through the trial and half
+fresh in each window. A window passes when the share told right, pooled over W's 10 sessions, lies
+above the 95th percentile with the sides dealt at random, and the call is that every window from the
+start to 1.25 s passes. The code is planted stable, or settling, rising along the line from the
+target's end with a time constant tau.
+
+| separation at the go cue (noise units) | code | half | start 0.2 s | 0.3 s | 0.4 s | 0.5 s |
+|---|---|---|---|---|---|---|
+| none | | read | 0% | 0% | 0% | 0% |
+| 0.5 | stable | read | 62% | 64% | 66% | 69% |
+| 0.5 | settling, tau 0.2 s | read | 45% | 53% | 59% | 64% |
+| 0.5 | settling, tau 0.4 s | read | 19% | 29% | 38% | 46% |
+| 0.5 | settling, tau 0.4 s | both | 52% | 72% | 84% | 90% |
+| 1 | settling, tau 0.4 s | read | 88% | 97% | 99% | 100% |
+| 1, 2 and 3 | stable, or tau 0.1 or 0.2 s | read | 100% | 100% | 100% | 100% |
+
+The call is the same at every start from 0.2 to 0.5 s once the targets' means are 1 noise unit apart
+or more, apart from a slowly settling code at 1 unit read from 0.2 s. It changes with the start only
+near a separation of 0.5, which gives a share of 0.60 told right at the go cue, where tier 1's own
+bar of 0.10 above half already sits. There a later start reads a slowly settling code more often.
+The twin knows the line. The real line is fitted on part of the trials, which lowers the
+separation, and a code that turns toward the line after the target is modelled only as a rise
+along it.
+
+Point 4, the margin for calling W's two delays the same, on the push twins' comparison of the
+delays. "Above zero" does not depend on the margin. The share of sets called the same:
+
+| half | nudge (noise units) | k (per s) | difference expected | 0.03 | 0.05 | 0.08 | 0.10 | above zero |
+|---|---|---|---|---|---|---|---|---|
+| read | 1 | 0 | 0 | 0% | 0% | 0% | 0.2% | 1.5% |
+| read | 2 | 0 | 0 | 0% | 0.8% | 29.5% | 66.0% | 1.5% |
+| read | 2 | 3.38 | 0.084 | 0% | 0% | 1.2% | 6.3% | 73.7% |
+| both | 1 | 0 | 0 | 0% | 0% | 0.9% | 7.3% | 1.7% |
+| both | 2 | 0 | 0 | 0.3% | 23.7% | 89.8% | 98.6% | 1.9% |
+| both | 2 | 3.38 | 0.084 | 0% | 0% | 1.5% | 10.2% | 97.0% |
+
+At k of 0.7 and 1.35 the same is called in at most 0.4% of sets at any margin. The margin changes
+the call. At 0.03 and 0.05 the same is out of reach on the read half, so there W's comparison can
+read only above zero or cannot tell. At 0.08 it is reachable with nudges of 2 noise units and is
+called wrongly in under 2% of sets where Chen's rate holds. At 0.10 it is called wrongly in 6% to
+10% of those sets, since 0.10 is wider than the difference that rate gives, 0.084. A rule fixed now,
+before any data, could set the margin as the largest one at which twins at Chen's k call the same in
+at most 5% of sets, which is 0.08 of the values swept.
+
 ## Points for the ruling
 
-1. The window bar of (a) across the wait, from 300 ms after the target's end, is my choice.
+1. The window bar of (a) across the wait, from 300 ms after the target's end, is my choice. The
+   sweep above finds the call the same from 0.2 to 0.5 s except where the code is weak and settles
+   slowly, near the edge of tier 1's own bar.
 2. Settled by D-506: the noise levels of (b)'s flat twins are the monkey's own spread along the line
    across the wait on trials without current, swept from half to twice that value.
 3. Where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38 per second, as written.
 4. The margin of 0.05 for calling W's two delays the same is my choice, as in the first draft.
+   The sweep above finds that the margin changes the call. Either 0.05 stays, with the same out of
+   reach on the read half, or the margin is set by the rule above, 0.08, fixed before any data.
 5. Whether W's delay comparison is scored on the read half at all, given its low power there, or
    only described until the held-out half is opened.
 
