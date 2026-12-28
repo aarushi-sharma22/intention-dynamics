@@ -305,7 +305,13 @@ def read(root: Path, row: str) -> dict[str, Any]:
                               "ruling_row": ruling, "dropped": dropped}  # fmt: skip
     if any(p["unit"] <= 0 for p in parts):
         record["stopped"] = "a session's unit is not above zero, no silenced trial binned"
-        record["units"] = {p["session"]: p["unit"] for p in parts}
+        lit4 = {r["session"]: r["lit"]["code 4"] for r in plan}
+        record["sessions"] = [{"session": p["session"], "mouse": p["mouse"], "units": p["units"],
+                               "unit": p["unit"], "undisturbed": p["undisturbed"],
+                               "training": p["training"],
+                               "last_400ms": float(p["still"][:, -LAST:].mean()),
+                               "code_4_lit_on_card": lit4[p["session"]]}
+                              for p in parts]  # fmt: skip
         return record
     for s, p in zip(sessions, parts, strict=True):
         p.update(lit_part(s, p, lock.listed(li2016.DATASET, s.sidecar.session_id)))
