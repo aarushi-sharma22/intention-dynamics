@@ -327,3 +327,22 @@ mouse's mean over the last 400 ms, weighted by its code 4 trials, is above zero 
 was not set on. Whether their power holds can be checked by matching them to these undisturbed
 numbers, which opens no silenced trial. The point is back with Aarushi before any silenced trial
 opens.
+
+## The matched twins (D-510)
+
+Set down before they run. `scripts/bio/li2016_recovery_twins_matched.py` first reads the undisturbed
+trials of code 4's 32 sessions with the reading script's first pass, which bins no silenced trial.
+For each session it keeps the count, mean and variance of the reads over the last 400 ms of the
+undisturbed trials the axis was not set on. The twins then read each model trial over those 400 ms
+as the session's gain times the model's mean state, plus noise. The gain is the session's real mean
+over the model's, negative where the real mean is, and the noise brings the variance to the real
+one, floored at zero. The lit counts are the card's, as before.
+
+Each mouse's share is the sum of its lit trials' reads over the sum, across its sessions, of each
+session's lit trials times its undisturbed mean. No session has a scale of its own. The interval
+over mice and the refutation are D-507's.
+
+Power is refutation with full restoration. Under D-510 it is read at D-509's realistic spreads
+between mice, 0.05, 0.09 and 0.168, and the rule is taken as met when power at each of them is at or
+above 40%. Power with no spread and at 0.388, false calls with no restoration counting both sides,
+and the partial and slow arms are reported beside it.
