@@ -1,8 +1,9 @@
 # Gardner 2022 grid cells: a control row, a spec draft
 
 Status: draft of 28 December 2026 under item 4 of Aarushi's queue of that day (D-506), for her
-ruling. It is drafted from the paper alone. The deposit is not downloaded until its licence is
-settled. The document is written for a reader who cannot open the project's repository.
+ruling, its points ruled on 28 December. It is drafted from the paper alone. The deposit's licence
+is recorded as not stated, and the deposit is not downloaded. The document is written for a reader
+who cannot open the project's repository.
 
 ## Why a control row
 
@@ -27,12 +28,13 @@ and Extended Data legends. The Supplementary Information was not read. No correc
 |---|---|---|
 | deposit | figshare article 16764508, version 6, published 10 May 2022 | figshare's public record |
 | files | one zip, 319,902,753 bytes | figshare's public record |
-| licence | not stated: the licence field is empty in the current record and in version 6 | figshare's public record |
-| the paper's statement | "The datasets generated during the current study are available at" the figshare URL | Data availability |
+| licence | not stated: the licence field is empty in the current record and in version 6, and the paper names none for the deposit | figshare's public record, the paper |
+| the paper's statement | "The datasets generated during the current study are available at" the figshare URL. "Source data are provided with this paper." | Data availability |
 | code | the same figshare URL, and the authors' repository GridCellTorus on GitHub | Code availability, figshare's record |
 | the article's own licence | Creative Commons Attribution 4.0, which covers the article and not the deposit | the article |
 
-Nothing is downloaded until the licence is settled.
+Under the ruling of 28 December the licence is recorded as not stated in the record or the paper,
+the row is drafted from the paper alone, and nothing is downloaded or sent.
 
 ## The row, in the form of the fly's compass row
 
@@ -108,20 +110,18 @@ row, the rival is a state set by input rather than held, which the sleep compari
 
 Not set. The row is read from the paper only. A grade waits for the deposit's own reading.
 
-## What the row would read from the deposit, once the licence is settled
+## What the row reads
 
-1. Existence: the four bars in each module and condition, with the authors' code and their 1,000
-   shuffles, reproduced against the paper's figures and labelled reproductions.
-2. Invariance: each cell's place on the torus between the open field, the wagon wheel and sleep,
-   with the distance and correlation against the shuffles, reproduced the same way.
-3. Each of the project's readings that the data allow, read on the module's state as on a plan, and
-   reported with the label. A reading that comes out the same as in a plan is marked not specific to
-   plans.
-4. Push and response: recorded as none in the data.
+Under the ruling of 28 December the row's readings are existence and invariance only, both from the
+paper, in the two tables above. Push and response are recorded as none in the data. The return rate
+from the state's own fluctuations, as the monkey rules' (b) reads it, needs a well to return to, and
+a flat torus has none along it.
 
-Which of the project's readings the data allow is set at the ruling. The return rate from the
-state's own fluctuations, as the monkey rules' (b) reads it, needs a well to return to, and a flat
-torus has none along it.
+Were the deposit ever read, existence would be the four bars in each module and condition, with the
+authors' code and their 1,000 shuffles, and invariance each cell's place on the torus between the
+open field, the wagon wheel and sleep, with the distance and correlation against the shuffles, each
+reproduced against the paper's figures and labelled as a reproduction. Nothing is read from it under
+the ruling.
 
 ## What it cannot show
 
@@ -132,9 +132,9 @@ torus has none along it.
 
 ## Points for the ruling
 
-1. The fly's form read as the fly spec's parts for a ring: state, landscape, numbers with record,
-   channels, rival and grade.
-2. The licence: whether to write to the authors or figshare, or to keep the row from the paper until
-   a licence appears. Nothing is sent before Aarushi writes send.
-3. Which of the project's readings the row runs once the deposit can be read.
-4. The grade, left unset until then.
+1. Ruled on 28 December: the row is drafted from the paper alone, in the fly's form for a ring:
+   state, landscape, numbers with record, channels, rival and grade.
+2. Ruled on 28 December: the deposit's licence is recorded as not stated in the record or the paper.
+   Nothing is downloaded and nothing is sent.
+3. Ruled on 28 December: the row's readings are existence and invariance only.
+4. Ruled on 28 December: the grade stays unset.

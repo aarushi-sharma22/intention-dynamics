@@ -1,9 +1,9 @@
 # The mouse and the monkey in one table, a spec
 
 Status: draft of 28 December 2026 under item 3 of Aarushi's queue of that day (D-506), for her
-ruling. Nothing runs under it. The model's numbers below were computed from the fitted model alone
-by `scripts/bio/combination_predictions.py`, which opens no data, and are committed with this spec.
-The monkey's columns wait on the ruling of the monkey rules
+ruling, its points ruled on 28 December. Nothing runs under it. The model's numbers below were
+computed from the fitted model alone by `scripts/bio/combination_predictions.py`, which opens no
+data, and are committed with this spec. The monkey's columns wait on the ruling of the monkey rules
 (`docs/bio/2026-12-20_monkey_rules.md`). The document is written for a reader who cannot open the
 project's repository.
 
@@ -42,6 +42,7 @@ and minus 1, by the state's mean over the last 100 ms, 0.41. The 1.80 is likely 
 model lets too many trials cross between the wells (D-444: 70% correct in the model against 82%
 measured). The mouse's own unit is read from Chen's read half by the monkey's rule when the table is
 first filled. That reading opens no closed data, since Chen's recordings are read in full (D-396).
+Chen's fitted s, 1.115 in the model's units (0.992 to 1.269), is shown beside the mouse's unit.
 
 The mouse's measured drive shares are Chen 2021's six silencing values as the model check lists them
 (`forward_chen_outputs.py`, D-444): standard and reversed light, one side and both.
@@ -76,13 +77,13 @@ what is compared with the other animal's reading.
 
 The monkey's data hold no removal (rules (g)). The model gives the cost a removal would have, as the
 drive share, the share of the choice above chance that the removal takes, under light over the
-whole wait that leaves nothing outside (q = 0). These numbers are provisional. They borrow Chen's k
-and s and the monkey's waits, and the monkey's own (b) fit replaces them before any held-out half is
-scored, the replacement committed before score.
+whole wait that leaves nothing outside (q = 0). These numbers are provisional and marked borrowed.
+They borrow Chen's k and s and the monkey's waits, and the monkey's own (b) fit replaces them before
+any held-out half is scored, the replacement committed before score.
 
 | removal | 1.25 s wait | 1.55 s wait |
 |---|---|---|
-| one side | 0.40 (0.35 to 0.49) | 0.37 (0.29 to 0.50) |
+| one side | 0.40 (0.35 to 0.49), borrowed | 0.37 (0.29 to 0.50), borrowed |
 | both sides | 1.00, at any k and s | 1.00, at any k and s |
 
 The second row holds for any k and s. With both sides removed and nothing outside, the state is set
@@ -155,7 +156,7 @@ under the monkey's task, its delays or its array's site, so neither is a test of
 | closed half | reading | prediction | source |
 |---|---|---|---|
 | Li 2016, the score half | share of the no-light mean over the last 400 ms before the go cue, one-sided light on the recorded side | 0.62 (0.55 to 0.67) | committed at 66a2fbe, the Li spec |
-| Soldado-Magraner 2025, the held-out half | share of the nudge left at the go cue in W's passing conditions | 0.52 (0.43 to 0.62) at 0.6 s left, 0.44 (0.37 to 0.53) at 0.9 s left, provisional | Chen's k and s, replaced by the monkey's read-half fit before score |
+| Soldado-Magraner 2025, the held-out half | share of the nudge left at the go cue in W's passing conditions | 0.52 (0.43 to 0.62) at 0.6 s left, 0.44 (0.37 to 0.53) at 0.9 s left, borrowed | Chen's k and s, replaced by the monkey's read-half fit before score |
 | Guo 2017, the 17 clean mice | drive share taken by one-sided light over the whole delay, q = 0 | 0.40 (0.34 to 0.49) at the 1.3 s delay, 0.41 (0.35 to 0.49) at 1.2 s | Chen's k and s, this spec |
 | Kim 2017, the 11 flies | D-363's registered test | as registered | D-360, D-363 |
 | Chen 2021 | none | no closed half (D-506), its recordings read in full (D-396) | |
@@ -163,9 +164,11 @@ under the monkey's task, its delays or its array's site, so neither is a test of
 Each interval is the range over the six corners of k's and s's fitted intervals, since the fit's
 resamples were not kept.
 
-Guo's row assumes that light on the thalamus or on ALM removes a share of one store with nothing
-outside. Guo 2017 report on these mice, so the row is not blind. The 17 mice are clean, with nothing
-analysed (D-320), and the reading is behaviour, the choice with light and without.
+Guo's row counts light on the thalamus and light on ALM as one removal, of a share of one store with
+nothing outside. This is recorded as an assumption, and the two are reported separately beside the
+pooled share. Guo 2017 report on these mice, so the row is not blind. The 17 mice are clean, with
+nothing analysed (D-320), they stay closed until score, and the reading is behaviour, the choice
+with light and without.
 
 ## What the table cannot show
 
@@ -178,11 +181,14 @@ analysed (D-320), and the reading is behaviour, the choice with light and withou
 
 ## Points for the ruling
 
-1. One row per animal read as mouse, monkey W and monkey S, with S as description, since it has one
-   session.
-2. The noise unit as one side's spread of reads in a 50 ms bin over the wait, the same rule as the
-   monkey's (b) item 2, read for the mouse from Chen's read half.
-3. The monkey's provisional numbers, borrowed from Chen, replaced by the monkey's own fit before
-   score, the replacement committed before score.
-4. Guo's reading as the drive share of one-sided light over the whole delay, with light on the
-   thalamus and on ALM treated as the same removal.
+1. Ruled on 28 December: one row per animal, the mouse, monkey W and monkey S, with S as
+   description, since it has one session.
+2. Ruled on 28 December: the noise unit is one side's spread of reads in a 50 ms bin over the wait
+   for both animals, the rule of the monkey's (b) item 2, read for the mouse from Chen's read half,
+   with Chen's fitted s shown beside the mouse's.
+3. Ruled on 28 December: the monkey's numbers borrowed from Chen are marked borrowed until the
+   monkey's own fit replaces them, the replacement committed before score.
+4. Ruled on 28 December: Guo's reading is the drive share of one-sided light over the whole delay,
+   with light on the thalamus and on ALM counted as one removal. This is recorded as an assumption,
+   and the two are reported separately beside the pooled share. Guo's 17 mice stay closed until
+   score.
