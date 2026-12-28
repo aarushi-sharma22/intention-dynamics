@@ -8,6 +8,9 @@ between mice at 9a99781. Nothing reads a silenced trial before this spec is rule
 half stays closed until Aarushi writes score. The document is written for a reader who cannot open
 the project's repository.
 
+Closed on 28 December 2026 (D-511): not testable at the fit half's sizes under the rule of D-510,
+with no silenced trial of Li opened. The mouse's push return stays an untested prediction.
+
 ## The question
 
 In Li et al. 2016 (DOI 10.1038/nature17643), light silences the left premotor cortex (ALM) of a
@@ -372,3 +375,12 @@ carry a standard error near 2. The interval over mice has a median width of abou
 forecast interval 0.125 wide, so it can seldom lie wholly outside it. Power with full restoration is
 5.0% to 5.1% at the realistic spreads, under D-510's 40%. Under D-510 the Li test closes as not
 testable at the fit half's sizes, with no silenced trial opened.
+
+## Closed
+
+Aarushi closed the test on 28 December under D-510 (D-511). Recalibrated power on code 4 is about 5%
+at every realistic spread between mice, under the floor of 40% set before the matched twins ran, and
+no silenced trial was opened. D-511 also corrects D-510's basis: the earlier twins' undisturbed mean
+over the last 400 ms was 0.435, not near 1, and the six sessions with a unit at or below zero stand
+as the reason for the scale set per mouse. Paper row 7 records the test as closed and the mouse's
+push return as an untested prediction.
