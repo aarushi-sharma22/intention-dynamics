@@ -321,12 +321,14 @@ undisturbed reads over the whole delay, is not above zero. The share is not defi
 read stopped with no silenced trial binned (`reports/bio/li2016_recovery/read_fit_half.json`).
 
 The remaining undisturbed trials sit at a median of 0.46 over the last 400 ms, against 1 for the
-training trials by construction and near 1 in the twins, and at or below zero in 5 sessions. Each
-mouse's mean over the last 400 ms, weighted by its code 4 trials, is above zero in all 10 mice, from
-0.16 to 0.64. The twins set no axis, so they do not carry this loss of separation on trials the axis
-was not set on. Whether their power holds can be checked by matching them to these undisturbed
-numbers, which opens no silenced trial. The point is back with Aarushi before any silenced trial
-opens.
+training trials by construction, and at or below zero in 5 sessions. Each mouse's mean over the last
+400 ms, weighted by its code 4 trials, is above zero in all 10 mice, from 0.16 to 0.64. The point is
+back with Aarushi before any silenced trial opens.
+
+Corrected after the matched twins below: this section first said the twins sat near 1 over the last
+400 ms and so did not carry the loss of separation off the axis. The model's undisturbed mean over
+those 400 ms is 0.435, close to the real median, so that sentence was wrong. D-510's basis repeats
+it. What the twins did not carry is the real variance and the sessions near or below zero.
 
 ## The matched twins (D-510)
 
@@ -346,3 +348,27 @@ Power is refutation with full restoration. Under D-510 it is read at D-509's rea
 between mice, 0.05, 0.09 and 0.168, and the rule is taken as met when power at each of them is at or
 above 40%. Power with no spread and at 0.388, false calls with no restoration counting both sides,
 and the partial and slow arms are reported beside it.
+
+### Result
+
+Run at 37d5f1d on battery. The calibration read the undisturbed trials of 32 sessions in 1.2 s and
+no silenced trial. The twins ran 1,000 sets in 57 s: 32 sessions, 10 mice, 482 lit trials and 2,506
+undisturbed trials, 3 sessions with a negative gain and 3 with the noise floored at zero
+(`reports/bio/li2016_recovery/twins_1000_matched_code4.json`).
+
+| spread between mice | 0 | 0.05 | 0.09 | 0.168 | 0.388 |
+|---|---|---|---|---|---|
+| refutes with full (power) | 5.2% | 5.1% (3.9 to 6.6) | 5.0% | 5.1% (3.9 to 6.6) | 5.3% |
+| false calls with none, both sides | 1.2% | 1.1% | 1.2% | 1.4% | 1.5% |
+| refutes with partial | 2.1% | 1.7% | 1.7% | 1.7% | 1.7% |
+| refutes with slow full | 3.1% | 3.3% | 3.3% | 3.4% | 3.8% |
+| median width of the mouse interval, full | 2.16 | 2.16 | 2.16 | 2.16 | 2.23 |
+
+The gains sit near 1, median 1.03, since the model's undisturbed mean over the last 400 ms, 0.435,
+is close to the real median, 0.446. The real variance, median 1.98, is about twice the 0.98 the
+earlier twins carried at the median. The sessions whose mean is near or below zero leave two mice,
+ANM255201 and ANM257636, with a weighted undisturbed mean of 0.16 and 0.20, and their shares then
+carry a standard error near 2. The interval over mice has a median width of about 2.2, against a
+forecast interval 0.125 wide, so it can seldom lie wholly outside it. Power with full restoration is
+5.0% to 5.1% at the realistic spreads, under D-510's 40%. Under D-510 the Li test closes as not
+testable at the fit half's sizes, with no silenced trial opened.
