@@ -3,9 +3,10 @@
 Status: draft of 28 December 2026 under item 2 of Aarushi's queue of that day (D-506), for her
 ruling. This is the protocol of step 4 of D-313. No trial of Li 2016 has been opened for it. The
 prediction was committed at ca3364d and its 400 ms share at 66a2fbe, both before this spec was
-written. The twin power check was committed at 595dd6c and rerun at 2d2f8a1. Nothing reads a
-silenced trial before this spec is ruled on, and the score half stays closed until Aarushi writes
-score. The document is written for a reader who cannot open the project's repository.
+written. The twin power check was committed at 595dd6c, rerun at 2d2f8a1, and read with a spread
+between mice at 9a99781. Nothing reads a silenced trial before this spec is ruled on, and the score
+half stays closed until Aarushi writes score. The document is written for a reader who cannot open
+the project's repository.
 
 ## The question
 
@@ -125,14 +126,22 @@ The registered reading of D-506 is the time to recover to 80%, as committed. At 
 sizes it cannot carry a call. In 100 ms windows it calls a return in 18.0% of twin sets with no
 restoration planted, far over the 5% bar. Li's own rule does worse, at 71.5%.
 
-Amended after the twin check, accepted by Aarushi on 28 December 2026: the call is on the share
-over the last 400 ms before the go cue, the length of Li's own windows, pooled over sessions with
-each session weighted by its lit trials, with a 95% interval from 500 resamples of the sessions.
+Amended after the twin check, accepted by Aarushi on 28 December 2026 with the interval ruled the
+same day (D-507): the call is on the share over the last 400 ms before the go cue, the length of
+Li's own windows. Each mouse's share is its lit trials' reads over those 400 ms over its undisturbed
+reads, pooled over its sessions with each session weighted by its lit trials. The point is the mean
+of the mice's shares. The 95% interval is that mean plus or minus Student's t on mice less one
+degrees of freedom, 9 for the fit half's 10 mice, times the standard deviation of the mice's shares
+over the root of their number. The mouse is the unit of replication, since sessions from one mouse
+are not independent.
 
 - The forecast is refuted, more return than predicted, when the interval lies wholly above 0.67,
-  the top of the forecast's interval.
+  the top of the forecast's interval (0.670 as committed).
 - The forecast holds when the interval overlaps 0.55 to 0.67.
-- It is refuted the other way when the interval lies wholly below 0.55.
+- It is refuted the other way when the interval lies wholly below 0.55, the bottom of the
+  forecast's interval (0.545 as committed).
+- The share pooled over sessions with a 95% interval from 500 resamples of the sessions is
+  reported as description only.
 - The time to 80% in 100 ms windows, Li's rule and the share at the go cue are reported as
   description, with the curve through the wait.
 
@@ -142,11 +151,13 @@ What was registered under D-506 item 2 is the time for the share to recover to 8
 value, the measure Li 2016 report. The prediction for it was committed at ca3364d. The twin power
 check, run at the fit half's sizes at 595dd6c and again at 2d2f8a1, found that this reading calls a
 return in 18.0% of sets with no restoration planted, against a bar of 5%. The call therefore moved
-to the share over the last 400 ms, whose forecast was committed at 66a2fbe before this spec. That
-call refutes the forecast in 85.2% of sets with full restoration and 0.8% with none. The change was
-made after the twin check and before any trial of Li was opened, and it is reported as an amendment
-wherever the result is reported, the paper included. The time to 80% stays as a reading and is
-reported as description.
+to the share over the last 400 ms, whose forecast was committed at 66a2fbe before this spec, with a
+t interval over mice. That call refutes the forecast in 72.5% of sets with full restoration and,
+counting both sides, in 1.3% with none. With a spread between mice of 0.168 planted (9a99781) it
+refutes in 65.7% and 1.6%. Its power is under the 80% bar, and it was chosen over the interval over
+sessions because sessions from one mouse are not independent. The change was made after the twin
+check and before any trial of Li was opened, and it is reported as an amendment wherever the result
+is reported, the paper included. The time to 80% stays as a reading and is reported as description.
 
 ## The twin power check
 
@@ -164,23 +175,56 @@ is run beside.
 | reading and call | full | partial | none | slow full |
 |---|---|---|---|---|
 | share over the last 400 ms, median over sets | 0.99 | 0.82 | 0.64 | 0.91 |
-| 400 ms share, session interval wholly above 0.67 (proposed) | 85.2% (82.9 to 87.3) | 28.5% | 0.8% (0.4 to 1.6) | 63.4% |
-| 400 ms share, mouse t interval wholly above 0.67 | 72.5% (69.7 to 75.2) | 20.5% | 1.0% (0.5 to 1.8) | 49.4% |
+| 400 ms share, mouse t interval wholly above 0.67 (the call) | 72.5% (69.7 to 75.2) | 20.5% | 1.0% (0.5 to 1.8) | 49.4% |
+| 400 ms share, session interval wholly above 0.67 (description) | 85.2% (82.9 to 87.3) | 28.5% | 0.8% (0.4 to 1.6) | 63.4% |
 | session interval covers the forecast 0.62 | 7.1% | 53.0% | 93.6% | 21.3% |
 | registered time to 80%, 100 ms windows, finite | 86.8% (84.6 to 88.8) | 52.5% | 18.0% (15.7 to 20.5) | 75.0% |
 | Li's rule, first window at 80% | 100% | 97.0% | 71.5% | 99.4% |
 
-Intervals are Wilson's at 95%. The proposed call reaches the bars, 80% power and at most 5% false
-calls, for full restoration at the model's own rate. It does not for slow full, at 63.4%. With no
-restoration the twins' median share is 0.64 against the forecast's 0.62, a small upward pull from
-pooling a ratio of noisy means.
+Intervals are Wilson's at 95%. With no spread between mice, the session interval reaches the bars,
+80% power and at most 5% false calls, for full restoration at the model's own rate, and the t
+interval over mice, the call, holds the false-call bar at 72.5% power. Neither reaches 80% for slow
+full. With no restoration the twins' median share is 0.64 against the forecast's 0.62, a small
+upward pull from pooling a ratio of noisy means.
+
+### A spread between mice
+
+The twins above hold no variation between mice. Every session runs at the same k, s, light and
+restoration, so sessions and mice differ only in trial counts, read noise and trial-level noise,
+and the mice are labels that group sessions for the t interval. The rerun at 9a99781 plants one:
+each twin mouse draws a shift of its true share once, normal with a standard deviation of 0.05,
+0.09, 0.168 or 0.388, and keeps it in all its sessions, as D-389 did for the drive test. The values
+are D-389's spreads of the drive share between mice from read cells, 0.090 on Inagaki and 0.168
+weighted and 0.388 unweighted on 000363's late light. They are borrowed from another measure, since
+Li's silenced trials are closed. The same 1,000 sets and the same resamples are read at every
+spread, the shifts drawn from their own random stream, so the reading with no spread reproduces the
+table above exactly. False calls here count both sides, the interval wholly above 0.670 or wholly
+below 0.545. The run took 40 s on mains, and no trial of Li was opened.
+
+| spread between mice | 0 | 0.05 | 0.09 | 0.168 | 0.388 |
+|---|---|---|---|---|---|
+| mouse t interval, false calls with none | 1.3% (0.8 to 2.2) | 1.2% | 1.1% | 1.6% (1.0 to 2.6) | 1.9% (1.2 to 2.9) |
+| mouse t interval, covers the forecast with none | 95.2% | 95.0% | 95.3% | 95.3% | 95.5% |
+| mouse t interval, refutes with full | 72.5% (69.7 to 75.2) | 71.6% | 70.2% | 65.7% (62.7 to 68.6) | 41.1% (38.1 to 44.2) |
+| mouse t interval, refutes with partial | 20.5% | 20.5% | 19.5% | 17.4% | 11.8% |
+| mouse t interval, refutes with slow full | 49.4% | 48.1% | 46.2% | 40.9% | 24.8% |
+| session interval, false calls with none | 1.1% (0.6 to 2.0) | 1.3% | 1.7% | 2.8% (1.9 to 4.0) | 8.1% (6.6 to 10.0) |
+| session interval, covers the forecast with none | 93.6% | 93.8% | 93.1% | 91.5% | 83.6% |
+| session interval, refutes with full | 85.2% | 84.6% | 83.9% | 80.6% | 68.8% |
+
+The session interval's low false-call rate holds only while mice do not differ. It rises with the
+spread, to 2.8% at the weighted value and 8.1% at the stress value, over the 5% bar, and its cover
+of the forecast falls to 84%, because resampling sessions treats a mouse's sessions as independent.
+The t interval over mice keeps its false calls between 1.1% and 1.9% and its cover near 95% at
+every spread. Its cost is power, under the 80% bar at every spread, so a result that holds the
+forecast is weak evidence against full restoration.
 
 ## What it cannot show
 
 - Why the state returns, if it does. The test says only whether the one-state model's forecast
   holds on these trials.
-- The twins have no spread between mice or sessions beyond the read noise, so the session interval
-  may cover less than 95% on real data. The mouse interval is the safer one there, with less power.
+- The spread between mice in the twins is borrowed from the drive share and is not Li's own, and
+  the twins plant no spread between sessions of one mouse beyond the read noise.
 - The read noise is derived from Chen's by unit counts, on the assumption that a linear read's
   variance falls as one over the units.
 - The model's light ends at once, and Li's ramps down over its last 200 ms.
@@ -189,17 +233,17 @@ pooling a ratio of noisy means.
 
 ## Points for the ruling
 
-1. The call. Accepted on 28 December: the 400 ms share replaces the time to 80% as the call, the
-   time being described, recorded as an amendment made after the twin check. Its ledger row waits
-   on Aarushi's confirmation of the wording.
-2. The interval. Over sessions, which reaches the bars in the twins, or over mice with a t interval
-   as D-389 used for the drive test, at 72.5% power. A twin arm with spread between mice could be
-   run before the test, about 2 minutes.
+1. The call. Ruled on 28 December (D-507): the 400 ms share replaces the time to 80% as the call,
+   the time being described, recorded as an amendment made after the twin check.
+2. The interval. Ruled on 28 December (D-507): the t interval over mice, since sessions from the
+   same mouse are not independent and the mouse is the unit of replication. The interval over
+   sessions is reported as description only. The twin arm with a spread between mice was run at
+   9a99781.
 3. Codes 4 and 8 pooled, or code 4 alone with code 8 described, since the paper reports less return
    with four spots (Extended Data Fig. 7e). Code 4 alone was not twinned.
 4. Codes 5 and 9 described only, not called.
-5. The corrigendum read before the test runs. It needs a fetch from the publisher or a copy from
-   Aarushi.
+5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623) read before the test runs.
+   It has not been read yet.
 6. The fit half's silenced trials of codes 4 and 8 (and 5 and 9 for description) open for this test
    on her ruling. D-389 has kept them closed until now.
 

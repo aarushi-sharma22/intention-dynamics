@@ -274,7 +274,7 @@ Every prediction the engine has made on data it was not built from, as each row 
 | 4 | Chen's undisturbed error rate | 14.82% from the lifetime and 15.20% (14.04 to 16.60) from the engine at the behavioural sigma with the lapses, against 17.79% | a hit pooled from the lifetime, a miss from the engine, exploratory (D-253) |
 | 5 | Finkelstein's early-delay and late-delay flip shares on the score half, from Chen's store, each session's sigma, the falling gain and the fit half's push | the light-off gate failed, 33.4% (27.8 to 39.2) and 28.2% (23.2 to 33.5) against the mice's 15.7%, and again at the behavioural sigma, 31.46% and 29.22% | registered (D-215), not a prediction |
 | 6 | the wrong-lick share on 000363's late-light silenced trials, per site and instructed side, from the engine with each site's pull read on the late set's fit half | predicted 16.5% right-instructed and 19.4% to 20.0% left-instructed at every site, observed 21.2% to 29.6% | registered (D-259), 1 hit of 6 (D-264) |
-| 7 | the plan coordinate after one-sided light on Li 2016's fit half, from the forward model rather than the engine, Chen's fitted k and s in the trial-average form (D-443, D-444) | no return to 80% of the no-light value that stays before the go cue, and a share of 0.62 (0.55 to 0.67) of it over the last 400 ms | not yet read | registered before any trial was opened (D-506), its call amended after the twin check |
+| 7 | the plan coordinate after one-sided light on Li 2016's fit half, from the forward model rather than the engine, Chen's fitted k and s in the trial-average form (D-443, D-444) | no return to 80% of the no-light value that stays before the go cue, and a share of 0.62 (0.55 to 0.67) of it over the last 400 ms | not yet read | registered before any trial was opened (D-506), its call amended after the twin check (D-507) |
 
 Row 5 closed as not a prediction, with the gate's result and the coordinate's reason (D-218). The
 engine with no pulse ended about twice the mice's share of plain lick-left runs on the wrong side,
@@ -288,9 +288,10 @@ Row 7 comes from the forward model rather than the engine. It was registered wit
 the no-light value as its reading, the measure Li 2016 report. Its twin check, run at the fit half's
 sizes before any silenced trial was opened, found that this reading calls a return in 18.0% of sets
 with no restoration planted, against a bar of 5%. The call was therefore moved to the share over the
-last 400 ms with an interval over sessions, which refutes the forecast in 85.2% of sets with full
-restoration and 0.8% with none. This is an amendment made after the twin check and before any data
-were read, and the time to 80% is reported as description
+last 400 ms, with a t interval over mice, the mouse being the unit of replication. It refutes the
+forecast in 72.5% of sets with full restoration and in 1.3% with none, and in 65.7% and 1.6% with a
+spread between mice planted. This is an amendment made after the twin check and before any data were
+read (D-507), and the time to 80% and the interval over sessions are reported as description
 (`docs/bio/2026-12-28_li2016_recovery_spec.md`). Li 2016 report a return in about 0.54 s on these
 trials and give it to the other hemisphere, so the row is not blind, and a model with one state is
 expected to miss it.
