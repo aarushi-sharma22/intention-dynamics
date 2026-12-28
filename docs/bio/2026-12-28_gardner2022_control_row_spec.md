@@ -132,9 +132,9 @@ the ruling.
 
 ## Points for the ruling
 
-1. Ruled on 28 December: the row is drafted from the paper alone, in the fly's form for a ring:
-   state, landscape, numbers with record, channels, rival and grade.
-2. Ruled on 28 December: the deposit's licence is recorded as not stated in the record or the paper.
-   Nothing is downloaded and nothing is sent.
-3. Ruled on 28 December: the row's readings are existence and invariance only.
-4. Ruled on 28 December: the grade stays unset.
+1. Ruled on 28 December (D-512): the row is drafted from the paper alone, in the fly's form for a
+   ring: state, landscape, numbers with record, channels, rival and grade.
+2. Ruled on 28 December (D-512): the deposit's licence is recorded as not stated in the record or
+   the paper. Nothing is downloaded and nothing is sent.
+3. Ruled on 28 December (D-512): the row's readings are existence and invariance only.
+4. Ruled on 28 December (D-512): the grade stays unset.

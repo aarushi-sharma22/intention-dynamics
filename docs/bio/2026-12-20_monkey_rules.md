@@ -2,12 +2,12 @@
 
 Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
 item 1 of Aarushi's queue of that day (D-506), for her ruling. Points 1, 4 and 5 were ruled on 28
-December after the twin sweeps, before any data. The halves were declared at 1f4e3c0 before any file
-was opened. Only names, shapes and design settings have been read since. No landing, reaction time,
-error field or neural value has been loaded, and nothing runs or is scored before these rules are
-ruled on. The document is written for a reader who cannot open the project's repository. Decisions
-are cited by their number in the project's decision ledger. The last section lists every difference
-from the draft of 20 December.
+December after the twin sweeps, before any data, and point 3 the same day (D-512). The halves were
+declared at 1f4e3c0 before any file was opened. Only names, shapes and design settings have been
+read since. No landing, reaction time, error field or neural value has been loaded, and nothing runs
+or is scored before these rules are ruled on. The document is written for a reader who cannot open
+the project's repository. Decisions are cited by their number in the project's decision ledger. The
+last section lists every difference from the draft of 20 December.
 
 ## The question
 
@@ -107,7 +107,8 @@ the eye traces.
 5. The twin power at that number: twins with that many conditions, the read half's trial counts and
    a nudge of 0.5 noise units, planted to return at the k of (b), or at 3.38 per second where (b)
    gives no k, and planted to stay. The power is the share of 2,000 sets in which (d) calls each
-   right, and the share in which it calls either wrongly.
+   right, and the share in which it calls either wrongly. Where (b) gives no k, the twins are also
+   run across Chen's interval, 1.47 to 6.10 per second, and reported beside (D-512).
 6. If no condition passes, (d) is not read and is reported as "cannot be judged".
 
 ## (d) Tier 2, secondary: what is left of a nudge, on passing conditions only
@@ -135,6 +136,13 @@ the eye traces.
    sweep below). On the read half the comparison is description only, because 0.08 sits just under
    Chen's predicted difference of 0.084 and power there is low. It is scored only after the
    held-out half is opened, under this rule.
+
+   The comparison is a test on the held-out half only if (c)'s twins at 3.38 per second, at the
+   nudge sizes measured on the read half and the read half's trial counts, which stand in for the
+   held-out half's, give at least 40% power at each spread between sessions of 0.05, 0.09 and 0.168,
+   borrowed from the drive test as for Li. This is declared before (c) runs (D-512). Below that the
+   comparison is description, and tier 2 for the monkey rests on (b) and on item 2's returned or
+   carried call under (c)'s gate.
 
 4. The difference can only be small. With a return rate k per second it is the exponential of minus
    0.6 k less that of minus 0.9 k, which is never above 0.15. At the rate fitted in Chen 2021, 3.38,
@@ -263,7 +271,14 @@ same in at most 5% of sets, which is 0.08 of the values swept.
    settles slowly, near the edge of tier 1's own bar.
 2. Settled by D-506: the noise levels of (b)'s flat twins are the monkey's own spread along the line
    across the wait on trials without current, swept from half to twice that value.
-3. Where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38 per second, as written.
+3. Ruled on 28 December (D-512): where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38
+   per second, with the interval 1.47 to 6.10 swept and reported beside it. Declared before (c)
+   runs: (d)'s two-delay comparison is a test on the held-out half only if (c)'s twins at 3.38 per
+   second, at the nudge sizes measured on the read half and the read half's trial counts, which
+   stand in for the held-out half's, give at least 40% power at each spread between sessions of
+   0.05, 0.09 and 0.168, borrowed from the drive test as for Li. Below that the comparison is
+   description, and tier 2 for the monkey rests on (b) and on (d)'s returned or carried call under
+   (c)'s gate.
 4. Ruled on 28 December: the margin for calling W's two delays the same is set by the rule fixed
    now, the largest margin on the swept grid at which twins at Chen's rate wrongly call the delays
    the same in at most 5% of sets, which is 0.08. The first draft's 0.05 is replaced, since the
@@ -292,6 +307,7 @@ report a time for the rest. Every run over 30 minutes is on mains.
 | which cells tier 2 reads | all cells | passing conditions only |
 | W's two delays | read on the states and also on the landings | read on the states only, inside (d) |
 | W's margin for the same | 0.05 | 0.08 by a rule fixed before any data, description only on the read half (ruled 28 December) |
+| W's two delays as a test | read in (d) | a test on the held-out half only at 40% power or more in (c)'s twins at each spread between sessions of 0.05 to 0.168, else description (D-512) |
 | S | described beside W | its pulse times described in (d) |
 | tier 3 | a part left alone and a part pushed, the landing to follow at least 0.20 of the shift | (e), the part left alone only. The pushed part and its 0.20 are dropped |
 | tier 4 | not reached | (g), the same |

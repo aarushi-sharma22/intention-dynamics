@@ -155,7 +155,7 @@ under the monkey's task, its delays or its array's site, so neither is a test of
 
 | closed half | reading | prediction | source |
 |---|---|---|---|
-| Li 2016, the score half | share of the no-light mean over the last 400 ms before the go cue, one-sided light on the recorded side | 0.62 (0.55 to 0.67) | committed at 66a2fbe, the Li spec |
+| Li 2016, the score half | share of the no-light mean over the last 400 ms before the go cue, one-sided light on the recorded side | 0.62 (0.55 to 0.67), closed under D-511, the same recovery forecast at a half of the same size | committed at 66a2fbe, the Li spec, closed (D-511, D-512) |
 | Soldado-Magraner 2025, the held-out half | share of the nudge left at the go cue in W's passing conditions | 0.52 (0.43 to 0.62) at 0.6 s left, 0.44 (0.37 to 0.53) at 0.9 s left, borrowed | Chen's k and s, replaced by the monkey's read-half fit before score |
 | Guo 2017, the 17 clean mice | drive share taken by one-sided light over the whole delay, q = 0 | 0.40 (0.34 to 0.49) at the 1.3 s delay, 0.41 (0.35 to 0.49) at 1.2 s | Chen's k and s, this spec |
 | Kim 2017, the 11 flies | D-363's registered test | as registered | D-360, D-363 |
@@ -181,14 +181,14 @@ with light and without.
 
 ## Points for the ruling
 
-1. Ruled on 28 December: one row per animal, the mouse, monkey W and monkey S, with S as
+1. Ruled on 28 December (D-512): one row per animal, the mouse, monkey W and monkey S, with S as
    description, since it has one session.
-2. Ruled on 28 December: the noise unit is one side's spread of reads in a 50 ms bin over the wait
-   for both animals, the rule of the monkey's (b) item 2, read for the mouse from Chen's read half,
-   with Chen's fitted s shown beside the mouse's.
-3. Ruled on 28 December: the monkey's numbers borrowed from Chen are marked borrowed until the
-   monkey's own fit replaces them, the replacement committed before score.
-4. Ruled on 28 December: Guo's reading is the drive share of one-sided light over the whole delay,
-   with light on the thalamus and on ALM counted as one removal. This is recorded as an assumption,
-   and the two are reported separately beside the pooled share. Guo's 17 mice stay closed until
-   score.
+2. Ruled on 28 December (D-512): the noise unit is one side's spread of reads in a 50 ms bin over
+   the wait for both animals, the rule of the monkey's (b) item 2, read for the mouse from Chen's
+   read half, with Chen's fitted s shown beside the mouse's.
+3. Ruled on 28 December (D-512): the monkey's numbers borrowed from Chen are marked borrowed until
+   the monkey's own fit replaces them, the replacement committed before score.
+4. Ruled on 28 December (D-512): Guo's reading is the drive share of one-sided light over the whole
+   delay, with light on the thalamus and on ALM counted as one removal. This is recorded as an
+   assumption, and the two are reported separately beside the pooled share. Guo's 17 mice stay
+   closed until score.
