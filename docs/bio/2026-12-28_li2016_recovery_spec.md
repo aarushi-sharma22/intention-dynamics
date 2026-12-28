@@ -125,9 +125,9 @@ The registered reading of D-506 is the time to recover to 80%, as committed. At 
 sizes it cannot carry a call. In 100 ms windows it calls a return in 18.0% of twin sets with no
 restoration planted, far over the 5% bar. Li's own rule does worse, at 71.5%.
 
-Proposed for the ruling: the call is on the share over the last 400 ms before the go cue, the
-length of Li's own windows, pooled over sessions with each session weighted by its lit trials, with
-a 95% interval from 500 resamples of the sessions.
+Amended after the twin check, accepted by Aarushi on 28 December 2026: the call is on the share
+over the last 400 ms before the go cue, the length of Li's own windows, pooled over sessions with
+each session weighted by its lit trials, with a 95% interval from 500 resamples of the sessions.
 
 - The forecast is refuted, more return than predicted, when the interval lies wholly above 0.67,
   the top of the forecast's interval.
@@ -135,6 +135,18 @@ a 95% interval from 500 resamples of the sessions.
 - It is refuted the other way when the interval lies wholly below 0.55.
 - The time to 80% in 100 ms windows, Li's rule and the share at the go cue are reported as
   description, with the curve through the wait.
+
+## Amendment after the twin check
+
+What was registered under D-506 item 2 is the time for the share to recover to 80% of the no-light
+value, the measure Li 2016 report. The prediction for it was committed at ca3364d. The twin power
+check, run at the fit half's sizes at 595dd6c and again at 2d2f8a1, found that this reading calls a
+return in 18.0% of sets with no restoration planted, against a bar of 5%. The call therefore moved
+to the share over the last 400 ms, whose forecast was committed at 66a2fbe before this spec. That
+call refutes the forecast in 85.2% of sets with full restoration and 0.8% with none. The change was
+made after the twin check and before any trial of Li was opened, and it is reported as an amendment
+wherever the result is reported, the paper included. The time to 80% stays as a reading and is
+reported as description.
 
 ## The twin power check
 
@@ -177,8 +189,9 @@ pooling a ratio of noisy means.
 
 ## Points for the ruling
 
-1. The call. Whether the 400 ms share with the session interval replaces the time to 80% as the
-   call, the time being described, since the registered reading misses the false-call bar.
+1. The call. Accepted on 28 December: the 400 ms share replaces the time to 80% as the call, the
+   time being described, recorded as an amendment made after the twin check. Its ledger row waits
+   on Aarushi's confirmation of the wording.
 2. The interval. Over sessions, which reaches the bars in the twins, or over mice with a t interval
    as D-389 used for the drive test, at 72.5% power. A twin arm with spread between mice could be
    run before the test, about 2 minutes.
