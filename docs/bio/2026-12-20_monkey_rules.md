@@ -1,7 +1,7 @@
 # Soldado-Magraner 2025: rules for the tiers and the nudge, a draft
 
 Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
-item 1 of Aarushi's queue of that day, for her ruling. The halves were declared at 1f4e3c0 before
+item 1 of Aarushi's queue of that day (D-506), for her ruling. The halves were declared at 1f4e3c0 before
 any file was opened. Only names, shapes and design settings have been read since. No landing,
 reaction time, error field or neural value has been loaded, and nothing runs or is scored before
 these rules are ruled on. The document is written for a reader who cannot open the project's
@@ -81,10 +81,12 @@ the eye traces.
    form of the model, as for Chen 2021 (D-437, D-442). Each trial's curve runs to its own go cue, so
    both delays of W enter.
 2. The twin calibration is that of Chen 2021 (D-442). Twins with no pull, built on the read half's
-   own sessions, trial counts and bins, are fitted the same way at a range of noise levels. The line
-   for k is the highest 95th percentile of the k fitted on them between 0.5 and 2 times the s
-   fitted, with the levels and their lines recorded before k is set beside them. Twins planted at
-   the fitted k and s must give both back within a factor of 1.5 in at least 80 of 100.
+   own sessions, trial counts and bins, are fitted the same way at a range of noise levels. Under
+   D-506 the levels are the monkey's own spread along the line across the wait on trials without
+   current, swept from half to twice that value: a twin with no pull at the middle level has that
+   spread. The line for k is the highest 95th percentile of the k fitted on them over that sweep,
+   with the levels and their lines recorded before k is set beside them. Twins planted at the
+   fitted k and s must give both back within a factor of 1.5 in at least 80 of 100.
 3. k is read only where it clears its line and passes that recovery. Otherwise it is reported as not
    readable at that size, and s is reported either way. k is given per second with its interval
    over sessions by 1,000 resamples, and the half-return time ln 2 over k is labelled as derived.
@@ -197,9 +199,8 @@ These tables were made with every condition in. With fewer passing conditions th
 ## Points for the ruling
 
 1. The window bar of (a) across the wait, from 300 ms after the target's end, is my choice.
-2. The noise levels of (b)'s flat twins. Chen 2021 took 0.5 to 2 times the s of its bars. The monkey
-   has no bars, so I propose 0.5 to 2 times the s fitted here, with the levels' lines committed
-   before k is set beside them.
+2. Settled by D-506: the noise levels of (b)'s flat twins are the monkey's own spread along the line
+   across the wait on trials without current, swept from half to twice that value.
 3. Where (b) gives no k, (c)'s twins are planted at Chen 2021's 3.38 per second, as written.
 4. The margin of 0.05 for calling W's two delays the same is my choice, as in the first draft.
 5. Whether W's delay comparison is scored on the read half at all, given its low power there, or
