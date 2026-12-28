@@ -1,6 +1,6 @@
 """The twin power check of the Li 2016 recovery prediction (D-506 item 2, D-322).
 
-    uv run python scripts/bio/li2016_recovery_twins.py [--sets N] [--spreads SD ...]
+    uv run python scripts/bio/li2016_recovery_twins.py [--sets N] [--spreads SD ...] [--codes C ...]
 
 No trial of Li is opened. The sizes are the fit half's, taken from the counts on the data card
 (reports/data_cards/li2016.md): every session with one-sided light on the recorded left side, codes
@@ -35,6 +35,10 @@ the drive test: each twin mouse draws a shift of its true share once, normal wit
 standard deviation, and keeps it in all its sessions. The shifts come from their own random
 stream and every spread reads the same sets and the same resamples, so the reading with no spread
 is the run without the flag. The record then goes to twins_N_mice.json.
+
+With --codes, only the named light codes are lit, and sessions without them drop out. Code 4
+alone, one spot on the recorded side, is the call under Aarushi's ruling on point 3, and its
+record goes to twins_N_mice_code4.json.
 """
 
 from __future__ import annotations
@@ -66,7 +70,7 @@ CHEN_UNITS = 128.0  # Chen's median units recording, reports/bio/runs/nuisance_t
 ARMS = {"full": (1.0, 1.0), "partial": (0.5, 1.0), "none": (0.0, 1.0), "slow full": (1.0, 0.5)}
 
 
-def sessions() -> list[dict[str, Any]]:
+def sessions(lit_codes: tuple[int, ...] = (4, 8)) -> list[dict[str, Any]]:
     """The sessions the test reads, with their fit-half sizes and read noise."""
     lines = CARD.read_text(encoding="utf-8").splitlines()
     head = next(i for i, line in enumerate(lines) if line.startswith("| session | folder |"))
@@ -78,7 +82,7 @@ def sessions() -> list[dict[str, Any]]:
         row = dict(zip(cols, [c.strip() for c in line.strip("|").split("|")], strict=True))
         found = re.findall(r"code (-?\d+) \((\d+)\)", row["conditions (trials)"])
         codes = {int(c): int(n) for c, n in found}
-        lit = codes.get(4, 0) // 2 + codes.get(8, 0) // 2
+        lit = sum(codes.get(c, 0) // 2 for c in lit_codes)
         if not lit or row["session rule"] != "none" or row["delay lengths (s)"] != "1.7":
             continue
         trials, hit = int(row["trials"]), int(row["perturbed"])
@@ -224,11 +228,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sets", type=int, default=1000)
     parser.add_argument("--spreads", type=float, nargs="*", default=[])
+    parser.add_argument("--codes", type=int, nargs="+", default=[4, 8])
     args = parser.parse_args()
     fit = json.loads((FORWARD / "fit_data.json").read_text(encoding="utf-8"))["chen2021"]
     k, s = fit["k"], fit["s"]
     v0 = pred.start_variance(k, s, fit["v0"])
-    rows = sessions()
+    lit_codes = tuple(sorted(set(args.codes)))
+    rows = sessions(lit_codes)
     made = json.loads((pred.OUT / "prediction.json").read_text(encoding="utf-8"))
     forecast = made["share_last_400ms"]
     low, top = made["share_last_400ms_interval"]
@@ -258,6 +264,7 @@ def main() -> None:
                    "weight": {"c": ARMS[a][0], "rate_per_s": ARMS[a][1] * k}}  # fmt: skip
     rec = {
         "decision": "D-506 item 2, D-322",
+        "lit_codes": list(lit_codes),
         "sets": args.sets, "seed": SEED, "seconds": round(took, 1),
         "model": {"k": k, "s": s, "state_v0": v0, "step_s": DT, "bin_s": BIN},
         "sizes": {"sessions": len(rows), "mice": len({r["mouse"] for r in rows}),
@@ -276,6 +283,8 @@ def main() -> None:
     pred.OUT.mkdir(parents=True, exist_ok=True)
     text = json.dumps(rec, indent=1) + "\n"
     name = f"twins_{args.sets}_mice.json" if spreads else f"twins_{args.sets}.json"
+    if lit_codes != (4, 8):
+        name = name.replace(".json", "_code" + "_".join(map(str, lit_codes)) + ".json")
     (pred.OUT / name).write_text(text, encoding="utf-8")
     print(json.dumps({a: rec[a] for a in ("sets", "seconds", "sizes")}, indent=1))
     shown = ("calls_recovery", "li_rule_calls", "share_at_go_median", "last_400ms")

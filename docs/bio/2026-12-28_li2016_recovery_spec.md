@@ -240,6 +240,24 @@ The t interval over mice keeps its false calls between 1.1% and 1.9% and its cov
 every spread. Its cost is power, under the 80% bar at every spread, so a result that holds the
 forecast is weak evidence against full restoration.
 
+### Code 4 alone
+
+Under Aarushi's ruling on point 3, code 4 alone, one spot on the recorded side, decides if its own
+twin power check reaches the bar. The check reads the same model at code 4's sizes: 32 sessions of
+10 mice and 482 lit trials (`twins_1000_mice_code4.json`, 33 s on mains, no trial of Li opened).
+
+| spread between mice | 0 | 0.05 | 0.09 | 0.168 | 0.388 |
+|---|---|---|---|---|---|
+| mouse t interval, refutes with full | 55.2% (52.1 to 58.3) | 54.4% | 52.8% | 49.2% (46.1 to 52.3) | 33.5% |
+| mouse t interval, false calls with none | 1.0% (0.5 to 1.8) | 1.1% | 1.6% | 1.8% | 2.2% (1.5 to 3.3) |
+| mouse t interval, refutes with partial | 13.6% | 14.6% | 14.2% | 13.3% | 10.2% |
+| mouse t interval, refutes with slow full | 32.3% | 32.4% | 31.7% | 29.9% | 21.3% |
+| session interval, refutes with full (description) | 75.9% | 74.9% | 75.3% | 71.5% | 61.3% |
+
+The false-call bar holds, and power with full restoration, 49% to 55% at the realistic spreads, is
+well under the 80% bar. The condition of the ruling is not met, so the point is back with Aarushi
+before any trial opens.
+
 ## What it cannot show
 
 - Why the state returns, if it does. The test says only whether the one-state model's forecast
@@ -260,14 +278,17 @@ forecast is weak evidence against full restoration.
    same mouse are not independent and the mouse is the unit of replication. The interval over
    sessions is reported as description only. The twin arm with a spread between mice was run at
    9a99781.
-3. Codes 4 and 8 pooled, or code 4 alone with code 8 described, since the paper reports less return
-   with four spots (Extended Data Fig. 7e). Code 4 alone was not twinned.
-4. Codes 5 and 9 described only, not called.
+3. Ruled on 28 December: code 4 alone decides after its twin power check reports power at or above
+   the bar, with code 8 and the pooled reading of codes 4 and 8 described beside it and deciding
+   nothing. The check gives 55.2% with full restoration, under the bar (Code 4 alone, above), so
+   the point is back with Aarushi.
+4. Ruled on 28 December: codes 5 and 9 are described only, not called.
 5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623), read on 28 December. None of
    its five corrections changes the 0.54 s recovery or any number tested against (the table under
    What Li 2016 report). Opening Li's trials stays with point 6.
 6. The fit half's silenced trials of codes 4 and 8 (and 5 and 9 for description) open for this test
-   on her ruling. D-389 has kept them closed until now.
+   on her ruling. D-389 has kept them closed until now. Aarushi wrote score for this point on 28
+   December, and its reach is being confirmed with her before any trial opens.
 
 ## Time
 
