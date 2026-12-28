@@ -145,6 +145,11 @@ are not independent.
 - The time to 80% in 100 ms windows, Li's rule and the share at the go cue are reported as
   description, with the curve through the wait.
 
+Power with full restoration is 66% to 72% at the realistic spreads between mice, 0.05 to 0.168
+(65.7% to 71.6% in the twins below), so an interval that overlaps the forecast's is reported as "not
+distinguished from the forecast", not as support for it. These spreads are borrowed from the drive
+test (D-389) and are not Li's own.
+
 ## Amendment after the twin check
 
 What was registered under D-506 item 2 is the time for the share to recover to 80% of the no-light
@@ -243,7 +248,8 @@ forecast is weak evidence against full restoration.
    with four spots (Extended Data Fig. 7e). Code 4 alone was not twinned.
 4. Codes 5 and 9 described only, not called.
 5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623) read before the test runs.
-   It has not been read yet.
+   It has not been read yet. No Li trial opens until it is read and Aarushi is told whether it
+   changes the 0.54 s recovery or any number tested against.
 6. The fit half's silenced trials of codes 4 and 8 (and 5 and 9 for description) open for this test
    on her ruling. D-389 has kept them closed until now.
 

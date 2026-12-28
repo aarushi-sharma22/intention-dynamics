@@ -290,11 +290,13 @@ sizes before any silenced trial was opened, found that this reading calls a retu
 with no restoration planted, against a bar of 5%. The call was therefore moved to the share over the
 last 400 ms, with a t interval over mice, the mouse being the unit of replication. It refutes the
 forecast in 72.5% of sets with full restoration and in 1.3% with none, and in 65.7% and 1.6% with a
-spread between mice planted. This is an amendment made after the twin check and before any data were
-read (D-507), and the time to 80% and the interval over sessions are reported as description
-(`docs/bio/2026-12-28_li2016_recovery_spec.md`). Li 2016 report a return in about 0.54 s on these
-trials and give it to the other hemisphere, so the row is not blind, and a model with one state is
-expected to miss it.
+spread between mice planted. With power of 66% to 72% at realistic spreads between mice, which are
+borrowed from the drive test and are not Li's own, a result that does not refute the forecast is
+reported as not distinguished from it, not as support. This is an amendment made after the twin
+check and before any data were read (D-507), and the time to 80% and the interval over sessions are
+reported as description (`docs/bio/2026-12-28_li2016_recovery_spec.md`). Li 2016 report a return in
+about 0.54 s on these trials and give it to the other hemisphere, so the row is not blind, and a
+model with one state is expected to miss it.
 
 Mouse v1 run on the experiments it was built from does not yet reproduce most of them
 (`reports/engine/presets.md`). At Inagaki's 0.3 mW it gives 33.3% on the wrong side against
