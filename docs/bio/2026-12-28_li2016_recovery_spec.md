@@ -69,9 +69,25 @@ state at 0 with no pull splits evenly between the wells. Either way the model pr
 
 ## What Li 2016 report, so the test is not blind
 
-Quoted from the author manuscript in PubMed Central (PMC5081260). A corrigendum exists
-(DOI 10.1038/nature18623) and has not been read. PubMed holds no abstract for it and the publisher's
-page did not load, so these numbers are to be checked against it before the test runs.
+Quoted from the author manuscript in PubMed Central (PMC5081260). The corrigendum (Nature 537,
+122, 2016, DOI 10.1038/nature18623) makes five corrections, and states that the online article has
+been corrected and that the conclusions stand. The original wording of four of them is in the
+author manuscript as quoted below, and the fifth, Fig. 2b's asterisks, already reads as corrected
+there.
+
+| place | original | corrected |
+|---|---|---|
+| Fig. 2b legend | one asterisk for P < 0.01 | two asterisks, the same threshold |
+| Methods, light at several cortical locations | galvo step time under 4.8 ms | step time under 0.2 ms, dwell time over 4.8 ms |
+| Extended Data Fig. 4c, bottom three panels | y axis 0 to 2 | y axis minus 1 to 1 |
+| Extended Data Fig. 5a legend, Tlx_PL56-Cre mice | cites ref. 50 | cites ref. 46 |
+| Extended Data Fig. 6b legend | low lick-right performance in sessions 1 and 4, trajectories near the control lick-right ones in 2, 3 and 5 | sessions 1, 3 and 4, and sessions 2 and 5 |
+
+None touches a number quoted below or tested against: Fig. 2e, Fig. 5e, Extended Data Figs 7 and 8,
+the ROC values, the 80% rule, the light's 0.8 s and 200 ms ramp, the 1.7 s delay or the 38 sessions.
+The galvo correction concerns light at several spots, as in code 8, and the model has no spot
+geometry, so the forecast is unchanged. Extended Data Fig. 7e's bilateral ROC, printed as 0.54 plus
+or minus 0.8, is not corrected and is not tested against.
 
 The light in these sessions: "a fixed 1.7 s delay epoch was used to allow more time for neuronal
 activity to recovery after photoinhibition. We photoinhibited for 0.8 s, including a 200 ms ramp
@@ -247,9 +263,9 @@ forecast is weak evidence against full restoration.
 3. Codes 4 and 8 pooled, or code 4 alone with code 8 described, since the paper reports less return
    with four spots (Extended Data Fig. 7e). Code 4 alone was not twinned.
 4. Codes 5 and 9 described only, not called.
-5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623) read before the test runs.
-   It has not been read yet. No Li trial opens until it is read and Aarushi is told whether it
-   changes the 0.54 s recovery or any number tested against.
+5. The corrigendum (Nature 537, 122, 2016, DOI 10.1038/nature18623), read on 28 December. None of
+   its five corrections changes the 0.54 s recovery or any number tested against (the table under
+   What Li 2016 report). Opening Li's trials stays with point 6.
 6. The fit half's silenced trials of codes 4 and 8 (and 5 and 9 for description) open for this test
    on her ruling. D-389 has kept them closed until now.
 
