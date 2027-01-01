@@ -18,7 +18,8 @@ Added as description (D-513 item 2): for each passing condition, setting and pai
 is the mean of the two targets' shifts and the differential shift half of the first target's less
 the second's, positive when the two move apart. Their shares of the measured displacement are the
 sums of their two halves' products over their sum, which splits the mean product (c)'s size is the
-root of. The slope is read on each part in the same way, beside the registered call.
+root of. They are not defined where either sum is below zero. The slope is read on each part in the
+same way, beside the registered call.
 """
 
 from __future__ import annotations
@@ -113,8 +114,8 @@ def shares(rows: list[dict[str, Any]]) -> dict[str, Any]:
     total = common + diff
     signed = [float(np.mean(r["differential_early"])) for r in rows]
     return {"pairs_of_cells": len(rows), "common_product": common, "differential_product": diff,
-            "common_share": common / total if total > 0 else None,
-            "differential_share": diff / total if total > 0 else None,
+            "common_share": common / total if min(common, diff) >= 0 < total else None,
+            "differential_share": diff / total if min(common, diff) >= 0 < total else None,
             "differential_mean_signed": float(np.mean(signed)) if rows else None}  # fmt: skip
 
 
