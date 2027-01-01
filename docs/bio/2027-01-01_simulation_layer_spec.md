@@ -188,3 +188,45 @@ hours. Under this section's rule that is reported and nothing trains.
    reported before the other eight seeds run.
 4. The readings code of sections 5 to 7 is written, committed and tested on a network of a few
    units before any trained network is read.
+
+## 12. Readings the spec leaves open, fixed in the readings code before any network is read
+
+The readings of section 6 are `scripts/bio/sim_readings.py`, tested on networks of 8 and 16 units
+(`tests/bio/test_sim_readings.py`) before any trained network is read, as D-517 asks. No reading
+runs before its twins' power is reported (section 7). These choices are fixed in the code, as the
+monkey rules fixed theirs in each script before its step ran.
+
+1. A network's unit is one of its 256 states. A state's value in a 50 ms bin is its mean over the
+   bin's two steps, with no square root, since the states are rates and not counts.
+2. Every set is drawn from its own key after training, and runs compared trial by trial, with and
+   without a push or a removal, use the same trials and the same noise. Each set is split in order
+   into 10 blocks of 409 or 410 trials.
+3. (a) The line is fitted on the fitting set's last 300 ms before the go cue, six 50 ms bins a
+   trial, by the monkey rules' ridge with its penalty chosen by five inner folds over trials. Its
+   400 deals deal the sides among the fitting set's trials, refit the line at the same penalty and
+   read the scoring set against its true sides.
+4. (b) runs on its own sets at the trained length L, 68 steps for the mouse network and 62 for the
+   monkey's, and at 2 L, with the forward model of Chen 2021 (D-437, D-442). A block is a session,
+   the two sides of a line are the two options, and the unit is the fitting set's correct trials'
+   mean over the last 100 ms. The twins' sessions carry twice a block's trials, half of which set
+   the twin's unit, as the fitting set does for the network. A fit needs 2 blocks with correct
+   trials on both sides.
+5. The push runs on its own sets at L. The pulse starts 3 steps before the middle of the wait, on a
+   tenth of the units chosen with seed 3, along the trial's line restricted to those units and away
+   from the trial's own side. Its three strengths are set on a fitting push set of 2,048 trials so
+   that the state's mean displacement along the line at the pulse's end is 1, 2 and 3 noise units.
+   A condition is a strength, its cells the sides of each line, its halves dealt with seed 5. (d)
+   takes its cells within blocks and leaves out one block at a time. (f)'s unit is the root of the
+   total variance of the unpushed states off the line within cells.
+6. The mouse network's second sample of the other side runs at full strength, 1.6, on trials of
+   full strength.
+7. The mouse network's position against choice runs at the strengths of 0.025, 0.05, 0.1 and 0.2
+   at which the share correct on 2,048 fitting trials lies between 0.55 and 0.95. The last
+   position's side and the choice are each taken about their cell's mean, the cell being the
+   strength and the sample's side, and the slope of the choice on the side is read. A network with
+   no such strength is unreadable there.
+8. Removal runs on its own set at the training design, the units silenced from the stimulus's end
+   to the go cue. The units with the largest weights are ranked by the root of their squared
+   weights over the network's lines.
+9. No ceiling runs one set at each wait, with the go cue at its end. The ratio's interval is the t
+   interval over blocks of each block's ratio.
