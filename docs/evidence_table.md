@@ -41,6 +41,7 @@ contraction rate beside the two-well reading (note 23).
 | Mante 2013 | passed, no wait in the files (21) | unreadable, no wait in the files, D-515 (21) | unreadable, D-515 (22) | passed, no wait in the files (21) | unreadable, D-515 (22) | unreadable, no wait in the files, D-515 (21) |
 | Network on the mouse task, model | passed, D-519 (23) | unreadable, the two-well fit does not return a planted rate (twin recovery under 80% at two or more of Chen's three rates), D-522, contraction rate 1.87 per second (1.21 to 2.54) (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) |
 | Network on the monkey task, model | not met at the early window, passed at the end of the wait, D-520 (23) | unreadable, the two-well fit does not return a planted rate (twin recovery under 80% at two or more of Chen's three rates), D-522, contraction rate 1.95 per second (0.97 to 2.93), seed 3 unreadable (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | not met, the five seeds split, D-520 (23) |
+| Network on the mouse task, noisy, model | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) | not run, no level inside the table at any per-unit noise up to 2.528, D-526 (32) |
 | Gemma 2 2B, across depth | passed, D-465 (24) | not run (25) | carried, D-465 (26) | passed, D-465 (27) | passed, D-465 (28) | not run (29) |
 | Mamba-1.4B | not met, D-483 (30) | not run (25) | unreadable, D-483 (30) | unreadable, D-483 (30) | unreadable, D-483 (30) | not run (29) |
 | Huginn-0125 | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) |
@@ -206,3 +207,14 @@ on a held-out half.
     (D-496). The no-ceiling test D-488 declared, the margin at 48 at or above half the margin at 4,
     was never reached. The fine-tuned Huginn of Part 5b stopped at 4,000 episodes, 112 of 240 and
     inside the band of chance, and its gates never ran (D-505).
+32. The network on the mouse task, noisy. A model row, which says nothing about any animal. The
+    private unit noise was raised from 0.158 to eight levels, 0.223 to 2.528 (D-523, D-524, spec
+    sections 19 to 22). Every level trained to D-517's bar within 1,500 steps, and at none did (b)'s
+    wandering read inside the table. Each sat at its lowest s, a share of the gap of 0.106 against
+    the target of 0.73. The calibration is recorded as "no level inside the table at any per-unit
+    noise up to 2.528", and no mouse seeds, checks or comparison run at per-unit noise (D-526). The
+    reading, not tested here, is that independent unit noise is averaged away along the line and the
+    attractor returns what remains. The two-well fit's k falls from 3.25 to 0.68 as noise rises and
+    is not read as the pull (D-522, D-526). A shared-noise variant, along the line and in the
+    trained network's low-rank subspace, is declared for both tasks in spec section 23 and adopted
+    (D-527). It has not run.
