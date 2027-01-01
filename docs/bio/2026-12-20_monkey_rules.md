@@ -6,12 +6,13 @@ December after the twin sweeps, before any data, and point 3 the same day (D-512
 declared at 1f4e3c0 before any file was opened. Until the rules were ruled, only names, shapes and
 design settings were read. On Aarushi's word the rules were then run on the read half through (c)
 and stopped there for her reading. Under her ruling of 1 January 2027 (D-513), (f), (d) and (e) then
-ran in that order, and (e) stopped at its first check, as the section on the read half records. No
-landing or reaction time has been read. Of the error files, only the event codes of the read half's
-trials without current have been read. Nothing of the held-out half has been opened, binned, kept or
-written. The document is written for a reader who cannot open the project's repository. Decisions
-are cited by their number in the project's decision ledger. The last section lists every difference
-from the draft of 20 December.
+ran in that order, and (e) stopped at its first check. Under D-514 (e) then ran as option 1 on
+correct trials, and (g) is recorded, as the section on the read half records. Landings have been
+read on the read half's correct trials without current alone, and no reaction time has been read.
+Of the error files, only the event codes of the read half's trials without current have been read.
+Nothing of the held-out half has been opened, binned, kept or written. The document is written for
+a reader who cannot open the project's repository. Decisions are cited by their number in the
+project's decision ledger. The last section lists every difference from the draft of 20 December.
 
 ## The question
 
@@ -176,6 +177,10 @@ above the line from 400 deals of the landings within a target.
 None. The deposit holds no trial on which the state is removed, so tier 4 is not reached, and that
 is recorded as such.
 
+Recorded under D-514: no removal in the data. The removal readings come from the literature as the
+combination spec sets out, and since (b)'s k is not readable, the monkey's removal cost stays on
+Chen 2021's k and s, marked borrowed, in place of the replacement by the monkey's own (b) fit.
+
 ## What the test could see
 
 Simulated for the draft of 20 December from the published design alone, with no file of the deposit
@@ -295,8 +300,9 @@ same in at most 5% of sets, which is 0.08 of the values swept.
 
 Run on the read half from 28 December 2026 to 1 January 2027 on Aarushi's word, and stopped after
 (c) for her reading. Under D-513, (f), (d) and (e) then ran in that order on 1 January. (e) stopped
-at its first check, because no error trial carries the code its landing is read after, and (g) has
-not been recorded, since it comes after (e). The read half holds 1,527 correct trials of Monkey W
+at its first check, because no error trial carries the code its landing is read after. Under D-514
+(e) then ran as option 1, on the correct trials without current, and (g) was recorded. The read
+half holds 1,527 correct trials of Monkey W
 and 329 of Monkey S.
 
 | step | script | record |
@@ -308,6 +314,7 @@ and 329 of Monkey S.
 | (f) | `scripts/bio/monkey_offline.py` | `reports/bio/monkey_soldado/offline.json` |
 | (d) | `scripts/bio/monkey_share.py` | `reports/bio/monkey_soldado/share_left.json` |
 | (e), the check of the error codes | `scripts/bio/monkey_landing.py` | `reports/bio/monkey_soldado/error_codes.json` |
+| (e), option 1 | `scripts/bio/monkey_tier3.py` | `reports/bio/monkey_soldado/tier3.json` |
 
 ### Readings the rules leave open, fixed in each script before its step ran
 
@@ -348,6 +355,15 @@ and 329 of Monkey S.
 14. (e)'s error files are dealt before any trial in them is opened. A cell's trials are counted from
     which entries of the file hold a trial, the cell index starts from 0 within each file, and only
     the read half's trials without current are opened, for their event codes alone (D-513).
+15. (e) option 1 takes each trial's eye voltages to screen pixels by the authors' regression, pixel
+    x and pixel y each fitted on both voltages and a constant over the trial's calibration points.
+    Their last step to degrees is left out, since it is nearly linear over the target window and the
+    axis is scaled. The pair's axis runs through its two targets' mean landings in the session,
+    scaled so the means are 1 apart. Landings and last positions are both taken about their own
+    target's means in the session, and a session's slope is the landings' on the last positions
+    through the origin over its trials of both pairs.
+16. Monkey S's files carry no saccade length, so the target's distance on the screen is recorded for
+    W alone. S's target window is 70 pixels and W's is 60.
 
 ### (a): tier 1 passes on both pairs
 
@@ -459,6 +475,26 @@ S, described: one session, so no interval. The share left is 0.62 over 28 cells.
 does not hold still. S's sum of products for the common shift is below zero, minus 0.82 against
 1.06 for the differential, so its shares are not defined.
 
+### (e), option 1: the landing does not lean with the last position
+
+Under D-514 item 2, on the read half's correct trials without current, 28 to 46 a session in W and
+66 in S.
+
+| reading | slope | 95% t interval over W's 10 sessions | dealt line | bar |
+|---|---|---|---|---|
+| W, registered | -0.004 | -0.017 to 0.009 | 0.008 | not met |
+| W, means and deals within each target and wait, a check | -0.005 | -0.018 to 0.009 | 0.010 | not met |
+| W, on the raw voltages, a check | -0.004 | -0.017 to 0.009 | 0.008 | not met |
+| S, described, 66 trials | 0.035 | | 0.028 | |
+
+S sits above its line as registered and below it in both checks, 0.022 against 0.025 and 0.021
+against 0.026. Even the upper end of W's interval means about a pixel of landing for a typical
+spread of the last position. The target window's radius is about 0.2 target spacings, 0.18 to 0.21
+over the pairs and monkeys, while the correct landings spread 0.04 to 0.07 about their means, so the
+window sits well outside the spread. The selection is still heavy: correct trials are 31% of W's
+completed trials without current in the read half, beside 514 target breaks and 341 misses. A target
+break reached the window and then left it, so it has a landing that the code 150 rule cannot read.
+
 ### (e): stopped at its first check, no error trial carries code 150
 
 | monkey | error trials in the files | read half | without current | target breaks, code 154 | with code 150 | target misses, code 157 | with code 150 |
@@ -476,8 +512,8 @@ target breaks and misses from their codes alone, without their eye traces
 ## Time
 
 The deal and the bins took 18 s for the 11 sessions, (a) 6.4 minutes, most of it the 400 deals with
-every fit made again, (b) about 2 minutes, (c) and (d) seconds, and (e)'s check of the 11 error
-files 16 s. Every run over 30 minutes is on mains.
+every fit made again, (b) about 2 minutes, (c) and (d) seconds, (e)'s check of the 11 error files
+16 s, and (e) option 1 about 15 s over the 11 sessions. Every run over 30 minutes is on mains.
 
 ## Differences from the draft of 20 December
 
