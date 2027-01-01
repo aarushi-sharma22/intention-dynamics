@@ -402,3 +402,70 @@ on seed 1 of each task, was seen on the fitting sets too. No scoring set has bee
    networks or more. The monkey lines apart, and the misfit of the fitted curve in its own standard
    errors, are description.
 7. No figure is drawn. The evidence table does not change until a ledger row decides its cells.
+
+## 18. The twin check on the bar and the contraction rate, the results
+
+Both ran on battery at bc0931c. The twin check took 343 s for the mouse networks and 475 s for the
+monkey's, the contraction twins 76 s and 68 s, all on fitting sets, and their records were
+committed at 01e636a before any scoring set was read. The contraction rate then read its own set,
+key 21, once, in 54 s and 60 s. (b)'s set, key 12, is still closed. No figure is drawn.
+
+The twin check, in the root mean square form. The twins' k is the median at 1.47, 3.38 and 6.10.
+
+| network | its misfit | in the grid | twins missing 3 | twin bar | recovered at the three rates | twins' k | passes the twin bar |
+|---|---|---|---|---|---|---|---|
+| mouse 1 | 0.64 | yes | 100% | 194.8 | 0, 1.00, 0 | 2.87, 2.39, 2.56 | yes |
+| mouse 2 | 6.12 | yes | 100% | 172.2 | 0, 1.00, 0 | 2.87, 2.39, 2.52 | yes |
+| mouse 3 | 5.95 | yes | 100% | 110.0 | 0, 1.00, 0 | 3.45, 3.11, 3.25 | yes |
+| mouse 4 | 10.32 | no | 100% | 547.3 | 0, 0, 0 | 2.60, 2.10, 2.18 | no, outside the grid |
+| mouse 5 | 4.17 | yes | 100% | 209.4 | 0, 1.00, 0 | 2.92, 2.47, 2.74 | yes |
+| monkey 1 | 17.83 | yes | 94% | 10.5 | 0, 0, 0 | 2.21, 2.49, 3.08 | no |
+| monkey 2 | 49.94 | yes | 95% | 15.1 | 0.01, 0, 0 | 2.11, 2.24, 2.78 | no |
+| monkey 3 | 7.46 | no | 0% | 1.7 | 0.07, 0, 0 | 0.65, 0.68, 0.80 | no, outside the grid |
+| monkey 4 | 34.36 | yes | 67% | 334.2 | 1.00, 0, 0 | 1.77, 1.57, 1.80 | yes |
+| monkey 5 | 8.99 | yes | 46% | 5.5 | 0, 0, 1.00 | 2.59, 3.53, 4.85 | no |
+
+1. More than 5% of the twins miss the bar on nine networks in the root mean square form and on all
+   ten in the largest bin form, so under section 17 item 2 the bar is recorded as too strict in both
+   forms. Under each network's own twin bar, mouse seeds 1, 2, 3 and 5 and monkey seed 4 pass on
+   their fitting sets, the same five in both forms.
+2. The same twins show that the two-well fit does not return the rate planted. On every mouse
+   network the twins' median k lies between 2.1 and 3.5 per second whether 1.47, 3.38 or 6.10 is
+   planted. Recovery is 0 at 1.47 and 6.10, and it is 1.00 at 3.38 on four networks only because
+   3.38 lies within a factor of 1.5 of that band. On every monkey network recovery is 0.07 or less
+   at two rates or more.
+3. On mouse seeds 1, 2, 3 and 5 the chain on 201 positions overstates the two-well form's variance
+   by up to 13% to 27% at 1.47, 44% to 73% at 3.38 and 92% to 129% at 6.10, and the chain on 1,601
+   positions comes within 5% of the simulation. On mouse seed 4, whose s sits at the grid's floor,
+   it overstates by up to 108%, 739% and 2,683%, and 1,601 positions are still 13% to 124% off. On
+   monkey seed 4 it overstates by up to 38%, 74% and 115%. On the other monkey networks the chain is
+   within 10%, and their twins miss with fits that leave the grid or a k that does not come back.
+   This check does not separate the cause there.
+4. A (b) read under the twin bar would read a k that its own twins show is not recovered. Nothing of
+   (b) has been read on a scoring set.
+
+The contraction rate. Twins give the share recovered at 1.47, 3.38 and 6.10. The fitting set's c
+is over the span every fitting trial's wait covers, the reading's over L.
+
+| network | fitting set c per s | twins | c per s | c per step | misfit | own recovery | readable |
+|---|---|---|---|---|---|---|---|
+| mouse 1 | 1.93 | 1.00, 1.00, 1.00 | 2.37 | 0.059 | 1.18 | 1.00 | yes |
+| mouse 2 | 1.76 | 1.00, 1.00, 1.00 | 2.36 | 0.059 | 2.30 | 1.00 | yes |
+| mouse 3 | 1.01 | 1.00, 1.00, 1.00 | 1.71 | 0.043 | 0.93 | 1.00 | yes |
+| mouse 4 | 1.29 | 1.00, 1.00, 1.00 | 1.07 | 0.027 | 1.14 | 1.00 | yes |
+| mouse 5 | 1.30 | 1.00, 1.00, 1.00 | 1.86 | 0.046 | 1.28 | 1.00 | yes |
+| monkey 1 | 2.02 | 1.00, 1.00, 1.00 | 2.18 | 0.055 | 11.31 | 1.00 | yes |
+| monkey 2 | 1.74 | 1.00, 1.00, 1.00 | 2.00 | 0.050 | 13.78 | 1.00 | yes |
+| monkey 3 | 3.12 | 1.00, 0.91, 1.00 | 3.20 | 0.080 | 3.07 | 0.76 | no |
+| monkey 4 | 0.90 | 1.00, 1.00, 1.00 | 1.09 | 0.027 | 11.25 | 1.00 | yes |
+| monkey 5 | 2.39 | 0.99, 1.00, 1.00 | 2.52 | 0.063 | 1.70 | 1.00 | yes |
+
+5. The twins pass on all ten networks. The mouse record is 1.87 (1.21 to 2.54) per second over five
+   readable networks, 0.047 (0.030 to 0.063) per step, a deviation from a side's mean halving in
+   0.37 s. The monkey record is 1.95 (0.97 to 2.93) per second over four readable networks, 0.049
+   (0.024 to 0.073) per step, halving in 0.36 s. Monkey seed 3's own twins recover its rate in 76%.
+6. The single exponential meets the mouse curves within 0.9 to 2.3 of their standard errors. It
+   misses three of the four readable monkey curves by 11 to 14, so there the one rate summarises a
+   curve of another shape. The monkey lines apart give 0.78 to 2.84 per second on the readable
+   networks.
+7. These are model rows and say nothing about any animal. The evidence table is not changed.
