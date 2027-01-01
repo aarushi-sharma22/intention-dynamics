@@ -1,0 +1,9126 @@
+{
+ "rule": "prereg/mante2013_halves.json",
+ "amendment": "prereg/mante2013_halves_amendment.json",
+ "monkeys": {
+  "ar": {
+   "sessions": [
+    {
+     "session": "ar090313_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 1,
+      "s": 2,
+      "h": 2
+     },
+     "trials": 2043,
+     "read": 1020,
+     "held_out": 1023,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 794,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2043,
+       "read": 1020
+      }
+     ]
+    },
+    {
+     "session": "ar090316_1",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 3,
+      "t(1,2)": 1,
+      "s": 1,
+      "t(2)": 1,
+      "h": 1
+     },
+     "trials": 1243,
+     "read": 621,
+     "held_out": 622,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 502,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1243,
+       "read": 621
+      }
+     ]
+    },
+    {
+     "session": "ar090317_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(3)": 1
+     },
+     "trials": 2643,
+     "read": 1324,
+     "held_out": 1319,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1093,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2643,
+       "read": 1324
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 771,
+       "read": 390
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 517,
+       "read": 271
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1762,
+       "read": 880
+      }
+     ]
+    },
+    {
+     "session": "ar090320_2",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 3,
+      "t(1,3,4)": 1
+     },
+     "trials": 432,
+     "read": 216,
+     "held_out": 216,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 168,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 432,
+       "read": 216
+      }
+     ]
+    },
+    {
+     "session": "ar090320_3",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "t(2)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 338,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090323_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3
+     },
+     "trials": 720,
+     "read": 360,
+     "held_out": 360,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 298,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 720,
+       "read": 360
+      }
+     ]
+    },
+    {
+     "session": "ar090323_2",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 3,
+      "t(1,2)": 1,
+      "h": 2,
+      "t(3)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 345,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090325_1",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(2,3)": 1,
+      "t(2)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 343,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090325_5",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 4,
+      "s": 4,
+      "t(2)": 1
+     },
+     "trials": 1396,
+     "read": 699,
+     "held_out": 697,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 547,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1396,
+       "read": 699
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1095,
+       "read": 546
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 299,
+       "read": 151
+      }
+     ]
+    },
+    {
+     "session": "ar090326_5",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 1783,
+     "read": 890,
+     "held_out": 893,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 721,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1783,
+       "read": 890
+      }
+     ]
+    },
+    {
+     "session": "ar090327_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 2,
+      "s": 5,
+      "h": 2,
+      "t(3)": 1,
+      "t": 1
+     },
+     "trials": 1787,
+     "read": 893,
+     "held_out": 894,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 694,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 223
+      },
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1787,
+       "read": 893
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1354,
+       "read": 669
+      }
+     ]
+    },
+    {
+     "session": "ar090330_2",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 1039,
+     "read": 519,
+     "held_out": 520,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 421,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1039,
+       "read": 519
+      }
+     ]
+    },
+    {
+     "session": "ar090330_3",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 1,
+      "h": 3,
+      "s": 4,
+      "t(2,4)": 1,
+      "t(2)": 1
+     },
+     "trials": 904,
+     "read": 453,
+     "held_out": 451,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 388,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 262,
+       "read": 136
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 904,
+       "read": 453
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 640,
+       "read": 316
+      }
+     ]
+    },
+    {
+     "session": "ar090331_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t(2,3)": 1,
+      "s": 4,
+      "t(3)": 1,
+      "t(5)": 1,
+      "h": 2,
+      "m": 1
+     },
+     "trials": 2387,
+     "read": 1192,
+     "held_out": 1195,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 1004,
+     "groups": [
+      {
+       "units": 10,
+       "status": "longest",
+       "trials": 2387,
+       "read": 1192
+      }
+     ]
+    },
+    {
+     "session": "ar090520_2",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "n": 2,
+      "t(2)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 345,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 216
+      }
+     ]
+    },
+    {
+     "session": "ar090522_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(2)": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 503,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      }
+     ]
+    },
+    {
+     "session": "ar090525_1",
+     "units": 24,
+     "units_kept": 12,
+     "units_left_out": 12,
+     "unit_types": {
+      "t(7)": 1,
+      "s": 5,
+      "n": 2,
+      "h": 2,
+      "t(2)": 1,
+      "t(3)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 684,
+     "groups": [
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 415,
+       "read": 0
+      },
+      {
+       "units": 2,
+       "status": "left out",
+       "trials": 447,
+       "read": 0
+      },
+      {
+       "units": 4,
+       "status": "left out",
+       "trials": 863,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 335,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 523,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 414,
+       "read": 0
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 215
+      },
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1295,
+       "read": 648
+      }
+     ]
+    },
+    {
+     "session": "ar090526_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(2)": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 536,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      }
+     ]
+    },
+    {
+     "session": "ar090526_2",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 3,
+      "n": 1,
+      "t(2,3)": 1,
+      "t": 1
+     },
+     "trials": 1523,
+     "read": 761,
+     "held_out": 762,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 604,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1523,
+       "read": 761
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 422
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 814,
+       "read": 400
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 658,
+       "read": 338
+      }
+     ]
+    },
+    {
+     "session": "ar090528_1",
+     "units": 2,
+     "units_kept": 2,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 345,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090528_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(2)": 2,
+      "n": 1
+     },
+     "trials": 1008,
+     "read": 504,
+     "held_out": 504,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 385,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1008,
+       "read": 504
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 425
+      }
+     ]
+    },
+    {
+     "session": "ar090529_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 343,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090529_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "n": 1,
+      "s": 2,
+      "t(3)": 1
+     },
+     "trials": 1270,
+     "read": 635,
+     "held_out": 635,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 492,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1270,
+       "read": 635
+      }
+     ]
+    },
+    {
+     "session": "ar090602_2",
+     "units": 2,
+     "units_kept": 2,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 349,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090602_3",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 512,
+     "groups": [
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1202,
+       "read": 607
+      }
+     ]
+    },
+    {
+     "session": "ar090604_4",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 1,
+      "n": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 332,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar090604_5",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "n": 1
+     },
+     "trials": 986,
+     "read": 493,
+     "held_out": 493,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 399,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 986,
+       "read": 493
+      }
+     ]
+    },
+    {
+     "session": "ar090615_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "m": 1,
+      "t": 3
+     },
+     "trials": 1365,
+     "read": 683,
+     "held_out": 682,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 549,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1365,
+       "read": 683
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 566,
+       "read": 279
+      }
+     ]
+    },
+    {
+     "session": "ar090616_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "h": 1,
+      "m": 1
+     },
+     "trials": 1152,
+     "read": 576,
+     "held_out": 576,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 464,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1152,
+       "read": 576
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 794,
+       "read": 400
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 795,
+       "read": 401
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 357,
+       "read": 175
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 587,
+       "read": 291
+      }
+     ]
+    },
+    {
+     "session": "ar090616_2",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "t(2)": 1
+     },
+     "trials": 1008,
+     "read": 504,
+     "held_out": 504,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 412,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1008,
+       "read": 504
+      }
+     ]
+    },
+    {
+     "session": "ar090617_3",
+     "units": 14,
+     "units_kept": 8,
+     "units_left_out": 6,
+     "unit_types": {
+      "s": 3,
+      "h": 2,
+      "t(1,2)": 1,
+      "m": 1,
+      "t": 1
+     },
+     "trials": 1008,
+     "read": 504,
+     "held_out": 504,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 409,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1008,
+       "read": 504
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 669,
+       "read": 340
+      },
+      {
+       "units": 6,
+       "status": "left out",
+       "trials": 439,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar090619_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 2410,
+     "read": 1206,
+     "held_out": 1204,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 1007,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2410,
+       "read": 1206
+      }
+     ]
+    },
+    {
+     "session": "ar090623_2",
+     "units": 13,
+     "units_kept": 5,
+     "units_left_out": 8,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 1656,
+     "read": 828,
+     "held_out": 828,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 652,
+     "groups": [
+      {
+       "units": 8,
+       "status": "left out",
+       "trials": 801,
+       "read": 0
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1656,
+       "read": 828
+      }
+     ]
+    },
+    {
+     "session": "ar090624_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 4,
+      "s": 5,
+      "t(3)": 1,
+      "t(4)": 1
+     },
+     "trials": 2391,
+     "read": 1197,
+     "held_out": 1194,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 1007,
+     "groups": [
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 575,
+       "read": 292
+      },
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 1814,
+       "read": 903
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2391,
+       "read": 1197
+      }
+     ]
+    },
+    {
+     "session": "ar090625_1",
+     "units": 13,
+     "units_kept": 6,
+     "units_left_out": 7,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(3)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 719,
+     "groups": [
+      {
+       "units": 7,
+       "status": "left out",
+       "trials": 230,
+       "read": 0
+      },
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      }
+     ]
+    },
+    {
+     "session": "ar090626_1",
+     "units": 10,
+     "units_kept": 7,
+     "units_left_out": 3,
+     "unit_types": {
+      "t(2)": 1,
+      "h": 1,
+      "s": 4,
+      "t": 1
+     },
+     "trials": 1427,
+     "read": 714,
+     "held_out": 713,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 552,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1427,
+       "read": 714
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1295,
+       "read": 640
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 259,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar090713_6",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 3,
+      "h": 2
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 722,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      }
+     ]
+    },
+    {
+     "session": "ar090714_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 4,
+      "h": 2
+     },
+     "trials": 2736,
+     "read": 1368,
+     "held_out": 1368,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 1130,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2736,
+       "read": 1368
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 404,
+       "read": 197
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 540,
+       "read": 265
+      }
+     ]
+    },
+    {
+     "session": "ar090715_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 5
+     },
+     "trials": 2601,
+     "read": 1299,
+     "held_out": 1302,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 1113,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2601,
+       "read": 1299
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1265,
+       "read": 630
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1335,
+       "read": 668
+      }
+     ]
+    },
+    {
+     "session": "ar090716_3",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 5,
+      "n": 1,
+      "m": 1,
+      "t": 2
+     },
+     "trials": 1394,
+     "read": 698,
+     "held_out": 696,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.25,
+      -0.12,
+      0.12,
+      0.25,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.25,
+      -0.12,
+      0.12,
+      0.25,
+      0.5
+     ],
+     "read_correct": 523,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1394,
+       "read": 698
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 610,
+       "read": 295
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 663,
+       "read": 318
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 834,
+       "read": 404
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 560,
+       "read": 294
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 559,
+       "read": 293
+      }
+     ]
+    },
+    {
+     "session": "ar090717_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t(2)": 1,
+      "s": 3
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 688,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1202,
+       "read": 614
+      }
+     ]
+    },
+    {
+     "session": "ar090720_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "h": 3,
+      "t": 1
+     },
+     "trials": 2831,
+     "read": 1413,
+     "held_out": 1418,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 1161,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 791,
+       "read": 394
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2831,
+       "read": 1413
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1905,
+       "read": 952
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 711,
+       "read": 350
+      }
+     ]
+    },
+    {
+     "session": "ar090721_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4
+     },
+     "trials": 2432,
+     "read": 1216,
+     "held_out": 1216,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 973,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2432,
+       "read": 1216
+      }
+     ]
+    },
+    {
+     "session": "ar090723_2",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 2,
+      "t(2,3)": 1
+     },
+     "trials": 2088,
+     "read": 1044,
+     "held_out": 1044,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 876,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2088,
+       "read": 1044
+      }
+     ]
+    },
+    {
+     "session": "ar090724_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 2,
+      "s": 2,
+      "t(4)": 1
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 931,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1677,
+       "read": 833
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1678,
+       "read": 834
+      }
+     ]
+    },
+    {
+     "session": "ar090727_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 5,
+      "t(5)": 1
+     },
+     "trials": 2404,
+     "read": 1204,
+     "held_out": 1200,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 972,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2404,
+       "read": 1204
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 2158,
+       "read": 1085
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 692,
+       "read": 348
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 691,
+       "read": 347
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1592,
+       "read": 798
+      }
+     ]
+    },
+    {
+     "session": "ar090728_1",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5
+     },
+     "trials": 2273,
+     "read": 1133,
+     "held_out": 1140,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 957,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2273,
+       "read": 1133
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 792,
+       "read": 377
+      }
+     ]
+    },
+    {
+     "session": "ar090729_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 5,
+      "h": 2,
+      "t(3,5)": 1
+     },
+     "trials": 1783,
+     "read": 890,
+     "held_out": 893,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 735,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 952,
+       "read": 470
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 831,
+       "read": 420
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1783,
+       "read": 890
+      }
+     ]
+    },
+    {
+     "session": "ar090731_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "h": 3,
+      "t": 2
+     },
+     "trials": 2513,
+     "read": 1258,
+     "held_out": 1255,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1045,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1687,
+       "read": 867
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2513,
+       "read": 1258
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1272,
+       "read": 643
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1240,
+       "read": 614
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 825,
+       "read": 390
+      }
+     ]
+    },
+    {
+     "session": "ar090803_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "t(3)": 1,
+      "s": 2,
+      "t(6)": 1
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 896,
+     "groups": [
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1295,
+       "read": 649
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 429
+      }
+     ]
+    },
+    {
+     "session": "ar090805_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 3,
+      "h": 2,
+      "t(1)": 1
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 894,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1535,
+       "read": 755
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      }
+     ]
+    },
+    {
+     "session": "ar100412_2",
+     "units": 10,
+     "units_kept": 9,
+     "units_left_out": 1,
+     "unit_types": {
+      "s": 4,
+      "h": 2,
+      "t(2)": 1,
+      "t": 2
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 549,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 138,
+       "read": 65
+      },
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 1120,
+       "read": 563
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 1151,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 170,
+       "read": 84
+      }
+     ]
+    },
+    {
+     "session": "ar100412_3",
+     "units": 9,
+     "units_kept": 3,
+     "units_left_out": 6,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t": 1
+     },
+     "trials": 755,
+     "read": 377,
+     "held_out": 378,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 312,
+     "groups": [
+      {
+       "units": 5,
+       "status": "left out",
+       "trials": 509,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 508,
+       "read": 0
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 755,
+       "read": 377
+      }
+     ]
+    },
+    {
+     "session": "ar100414_1",
+     "units": 8,
+     "units_kept": 4,
+     "units_left_out": 4,
+     "unit_types": {
+      "s": 2,
+      "h": 1,
+      "t": 1
+     },
+     "trials": 1295,
+     "read": 648,
+     "held_out": 647,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 557,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1295,
+       "read": 648
+      },
+      {
+       "units": 4,
+       "status": "left out",
+       "trials": 308,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100415_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "t": 1,
+      "m": 1,
+      "s": 2
+     },
+     "trials": 2311,
+     "read": 1157,
+     "held_out": 1154,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 984,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2311,
+       "read": 1157
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1751,
+       "read": 866
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1741,
+       "read": 859
+      }
+     ]
+    },
+    {
+     "session": "ar100416_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 4
+     },
+     "trials": 2492,
+     "read": 1244,
+     "held_out": 1248,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1022,
+     "groups": [
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 2492,
+       "read": 1244
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1862,
+       "read": 922
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 628,
+       "read": 322
+      }
+     ]
+    },
+    {
+     "session": "ar100419_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 2,
+      "s": 2,
+      "t(4)": 1
+     },
+     "trials": 776,
+     "read": 388,
+     "held_out": 388,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 307,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 776,
+       "read": 388
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 543,
+       "read": 272
+      }
+     ]
+    },
+    {
+     "session": "ar100419_2",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "m": 1,
+      "t(2,3)": 1
+     },
+     "trials": 1837,
+     "read": 921,
+     "held_out": 916,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 728,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1837,
+       "read": 921
+      }
+     ]
+    },
+    {
+     "session": "ar100420_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 3,
+      "t": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 360,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar100420_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 3,
+      "m": 1,
+      "t": 1
+     },
+     "trials": 922,
+     "read": 459,
+     "held_out": 463,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 366,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 922,
+       "read": 459
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 450,
+       "read": 216
+      }
+     ]
+    },
+    {
+     "session": "ar100421_1",
+     "units": 1,
+     "units_kept": 1,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 346,
+     "groups": [
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar100421_2",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 1,
+      "m": 1,
+      "t": 1,
+      "h": 1
+     },
+     "trials": 1236,
+     "read": 620,
+     "held_out": 616,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 495,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1236,
+       "read": 620
+      }
+     ]
+    },
+    {
+     "session": "ar100422_1",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t": 1,
+      "s": 1
+     },
+     "trials": 1828,
+     "read": 916,
+     "held_out": 912,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 749,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1828,
+       "read": 916
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 734,
+       "read": 363
+      }
+     ]
+    },
+    {
+     "session": "ar100423_1",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 2,
+      "t": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 352,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar100423_2",
+     "units": 9,
+     "units_kept": 4,
+     "units_left_out": 5,
+     "unit_types": {
+      "h": 1,
+      "m": 2,
+      "t(2)": 1
+     },
+     "trials": 863,
+     "read": 432,
+     "held_out": 431,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 360,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 863,
+       "read": 432
+      },
+      {
+       "units": 5,
+       "status": "left out",
+       "trials": 537,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100427_3",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t(2)": 1
+     },
+     "trials": 648,
+     "read": 324,
+     "held_out": 324,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 251,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 648,
+       "read": 324
+      }
+     ]
+    },
+    {
+     "session": "ar100427_4",
+     "units": 2,
+     "units_kept": 2,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1
+     },
+     "trials": 491,
+     "read": 245,
+     "held_out": 246,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 198,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 491,
+       "read": 245
+      }
+     ]
+    },
+    {
+     "session": "ar100428_1",
+     "units": 2,
+     "units_kept": 2,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 355,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar100428_2",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "t(2)": 1
+     },
+     "trials": 1379,
+     "read": 689,
+     "held_out": 690,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 567,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1379,
+       "read": 689
+      }
+     ]
+    },
+    {
+     "session": "ar100429_1",
+     "units": 6,
+     "units_kept": 3,
+     "units_left_out": 3,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "t(2)": 1
+     },
+     "trials": 1543,
+     "read": 773,
+     "held_out": 770,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 594,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1543,
+       "read": 773
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 368,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100430_5",
+     "units": 2,
+     "units_kept": 2,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1
+     },
+     "trials": 720,
+     "read": 360,
+     "held_out": 360,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 295,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 720,
+       "read": 360
+      }
+     ]
+    },
+    {
+     "session": "ar100430_6",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "m": 1,
+      "t(3)": 1
+     },
+     "trials": 838,
+     "read": 420,
+     "held_out": 418,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 341,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 838,
+       "read": 420
+      }
+     ]
+    },
+    {
+     "session": "ar100503_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 2,
+      "h": 2,
+      "m": 3,
+      "s": 3
+     },
+     "trials": 2062,
+     "read": 1028,
+     "held_out": 1034,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 854,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2062,
+       "read": 1028
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1252,
+       "read": 635
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1410,
+       "read": 697
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 719,
+       "read": 349
+      }
+     ]
+    },
+    {
+     "session": "ar100504_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 2,
+      "h": 2,
+      "m": 3,
+      "s": 3
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 352,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 645,
+       "read": 322
+      }
+     ]
+    },
+    {
+     "session": "ar100504_3",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t(2,3)": 2,
+      "s": 2,
+      "t(3)": 1
+     },
+     "trials": 1022,
+     "read": 515,
+     "held_out": 507,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 422,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1022,
+       "read": 515
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 498,
+       "read": 252
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 530,
+       "read": 265
+      }
+     ]
+    },
+    {
+     "session": "ar100505_1",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 5,
+      "m": 2,
+      "t": 2,
+      "h": 2,
+      "t(3)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 360,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 730,
+       "read": 362
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 547,
+       "read": 276
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 554,
+       "read": 279
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 541,
+       "read": 271
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 316,
+       "read": 155
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 322,
+       "read": 161
+      }
+     ]
+    },
+    {
+     "session": "ar100505_2",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "m": 1,
+      "t(3,4)": 1,
+      "t(3)": 1
+     },
+     "trials": 1077,
+     "read": 538,
+     "held_out": 539,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 430,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1077,
+       "read": 538
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1017,
+       "read": 502
+      }
+     ]
+    },
+    {
+     "session": "ar100506_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 3,
+      "t": 1,
+      "h": 3,
+      "s": 3,
+      "t(5)": 1
+     },
+     "trials": 1801,
+     "read": 900,
+     "held_out": 901,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 757,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1801,
+       "read": 900
+      },
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 426
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 936,
+       "read": 472
+      }
+     ]
+    },
+    {
+     "session": "ar100507_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 3,
+      "t(2)": 1,
+      "m": 1
+     },
+     "trials": 1282,
+     "read": 643,
+     "held_out": 639,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 542,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 868,
+       "read": 437
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1282,
+       "read": 643
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 597,
+       "read": 294
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 412,
+       "read": 206
+      }
+     ]
+    },
+    {
+     "session": "ar100507_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 1,
+      "t(2)": 1,
+      "t": 1
+     },
+     "trials": 628,
+     "read": 311,
+     "held_out": 317,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 257,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 628,
+       "read": 311
+      }
+     ]
+    },
+    {
+     "session": "ar100510_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 4,
+      "h": 2,
+      "m": 3,
+      "t": 1
+     },
+     "trials": 1942,
+     "read": 971,
+     "held_out": 971,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 809,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 1942,
+       "read": 971
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1221,
+       "read": 625
+      }
+     ]
+    },
+    {
+     "session": "ar100511_2",
+     "units": 15,
+     "units_kept": 8,
+     "units_left_out": 7,
+     "unit_types": {
+      "h": 3,
+      "s": 3,
+      "t(2)": 1,
+      "m": 1
+     },
+     "trials": 1114,
+     "read": 560,
+     "held_out": 554,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 465,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 636,
+       "read": 320
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 655,
+       "read": 330
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 635,
+       "read": 319
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 381,
+       "read": 198
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1114,
+       "read": 560
+      },
+      {
+       "units": 5,
+       "status": "left out",
+       "trials": 758,
+       "read": 0
+      },
+      {
+       "units": 2,
+       "status": "left out",
+       "trials": 559,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100512_1",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 4,
+      "s": 2,
+      "m": 1
+     },
+     "trials": 1795,
+     "read": 897,
+     "held_out": 898,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 728,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 1795,
+       "read": 897
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1608,
+       "read": 802
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 185,
+       "read": 95
+      }
+     ]
+    },
+    {
+     "session": "ar100513_4",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "m": 2,
+      "s": 2,
+      "t": 1
+     },
+     "trials": 1415,
+     "read": 705,
+     "held_out": 710,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 544,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1046,
+       "read": 516
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 367,
+       "read": 187
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1415,
+       "read": 705
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 170,
+       "read": 76
+      }
+     ]
+    },
+    {
+     "session": "ar100514_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 4,
+      "t": 1,
+      "t(2,3)": 1
+     },
+     "trials": 2202,
+     "read": 1099,
+     "held_out": 1103,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.2,
+      -0.08,
+      0.08,
+      0.2,
+      0.5
+     ],
+     "read_correct": 907,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2202,
+       "read": 1099
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1798,
+       "read": 899
+      }
+     ]
+    },
+    {
+     "session": "ar100518_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t": 2,
+      "s": 1
+     },
+     "trials": 2592,
+     "read": 1296,
+     "held_out": 1296,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1078,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2592,
+       "read": 1296
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 752,
+       "read": 384
+      }
+     ]
+    },
+    {
+     "session": "ar100519_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 2,
+      "t(2,3)": 1,
+      "t(2)": 1
+     },
+     "trials": 2533,
+     "read": 1266,
+     "held_out": 1267,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1050,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 2533,
+       "read": 1266
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 2002,
+       "read": 1001
+      }
+     ]
+    },
+    {
+     "session": "ar100520_2",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 4,
+      "t": 2,
+      "s": 1
+     },
+     "trials": 1896,
+     "read": 948,
+     "held_out": 948,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 788,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1896,
+       "read": 948
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1383,
+       "read": 674
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "ar100521_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t": 2
+     },
+     "trials": 1465,
+     "read": 734,
+     "held_out": 731,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 614,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1465,
+       "read": 734
+      }
+     ]
+    },
+    {
+     "session": "ar100525_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 4,
+      "t": 1
+     },
+     "trials": 2357,
+     "read": 1180,
+     "held_out": 1177,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1008,
+     "groups": [
+      {
+       "units": 9,
+       "status": "longest",
+       "trials": 2357,
+       "read": 1180
+      }
+     ]
+    },
+    {
+     "session": "ar100526_2",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "s": 1,
+      "t": 1
+     },
+     "trials": 2574,
+     "read": 1287,
+     "held_out": 1287,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 1013,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2574,
+       "read": 1287
+      }
+     ]
+    },
+    {
+     "session": "ar100527_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(4)": 1,
+      "t": 2,
+      "m": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 531,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 222
+      }
+     ]
+    },
+    {
+     "session": "ar100527_2",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 1,
+      "s": 2,
+      "t": 2
+     },
+     "trials": 607,
+     "read": 303,
+     "held_out": 304,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 236,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 607,
+       "read": 303
+      }
+     ]
+    },
+    {
+     "session": "ar100528_1",
+     "units": 19,
+     "units_kept": 10,
+     "units_left_out": 9,
+     "unit_types": {
+      "t(3)": 1,
+      "h": 2,
+      "m": 2,
+      "s": 3,
+      "t": 1,
+      "t(2)": 1
+     },
+     "trials": 1487,
+     "read": 743,
+     "held_out": 744,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 591,
+     "groups": [
+      {
+       "units": 10,
+       "status": "longest",
+       "trials": 1487,
+       "read": 743
+      },
+      {
+       "units": 9,
+       "status": "left out",
+       "trials": 469,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100531_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 2,
+      "t(2)": 1,
+      "t": 1,
+      "t(2,3)": 1
+     },
+     "trials": 2119,
+     "read": 1058,
+     "held_out": 1061,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 817,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 2119,
+       "read": 1058
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1071,
+       "read": 543
+      }
+     ]
+    },
+    {
+     "session": "ar100601_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t": 1,
+      "s": 4
+     },
+     "trials": 2918,
+     "read": 1461,
+     "held_out": 1457,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1220,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 2918,
+       "read": 1461
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 832,
+       "read": 417
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1621,
+       "read": 823
+      }
+     ]
+    },
+    {
+     "session": "ar100603_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 3,
+      "s": 1,
+      "t": 2
+     },
+     "trials": 2471,
+     "read": 1238,
+     "held_out": 1233,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1033,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 2471,
+       "read": 1238
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1727,
+       "read": 877
+      }
+     ]
+    },
+    {
+     "session": "ar100604_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 2,
+      "t": 1,
+      "m": 1,
+      "t(3)": 1
+     },
+     "trials": 2317,
+     "read": 1156,
+     "held_out": 1161,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 931,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1356,
+       "read": 687
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 961,
+       "read": 469
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2317,
+       "read": 1156
+      }
+     ]
+    },
+    {
+     "session": "ar100608_1",
+     "units": 9,
+     "units_kept": 4,
+     "units_left_out": 5,
+     "unit_types": {
+      "h": 1,
+      "t": 1,
+      "m": 1,
+      "s": 1
+     },
+     "trials": 1233,
+     "read": 615,
+     "held_out": 618,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.12,
+      -0.03,
+      0.03,
+      0.12,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "read_correct": 505,
+     "groups": [
+      {
+       "units": 5,
+       "status": "left out",
+       "trials": 374,
+       "read": 0
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1233,
+       "read": 615
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 543,
+       "read": 273
+      }
+     ]
+    },
+    {
+     "session": "ar100610_1",
+     "units": 6,
+     "units_kept": 3,
+     "units_left_out": 3,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "t(3,4)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 350,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 757,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "ar100615_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "t": 1,
+      "s": 3,
+      "m": 3
+     },
+     "trials": 2533,
+     "read": 1267,
+     "held_out": 1266,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 1108,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2533,
+       "read": 1267
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 430
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1668,
+       "read": 836
+      }
+     ]
+    },
+    {
+     "session": "ar100617_1",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "m": 1
+     },
+     "trials": 686,
+     "read": 342,
+     "held_out": 344,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 291,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 686,
+       "read": 342
+      }
+     ]
+    },
+    {
+     "session": "ar100617_2",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "t(2)": 1,
+      "s": 3,
+      "t": 2,
+      "m": 2
+     },
+     "trials": 1052,
+     "read": 526,
+     "held_out": 526,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.14,
+      -0.04,
+      0.04,
+      0.14,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "read_correct": 425,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1052,
+       "read": 526
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 738,
+       "read": 381
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 841,
+       "read": 436
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 284,
+       "read": 128
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 548,
+       "read": 295
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 808,
+       "read": 412
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 242,
+       "read": 113
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 209,
+       "read": 89
+      }
+     ]
+    }
+   ],
+   "units_kept": 683,
+   "units_left_out": 79,
+   "trials": 156582,
+   "read": 78291,
+   "held_out": 78291,
+   "choices_read_half": {
+    "motion context, to pref against motion rank": {
+     "-3": [
+      0.02745157846576178,
+      6557
+     ],
+     "-2": [
+      0.1321330485199878,
+      6554
+     ],
+     "-1": [
+      0.36262395118230356,
+      6555
+     ],
+     "1": [
+      0.6289509848831882,
+      6549
+     ],
+     "2": [
+      0.8758189852201737,
+      6563
+     ],
+     "3": [
+      0.9751221001221001,
+      6552
+     ]
+    },
+    "motion context, to green against colour rank": {
+     "-3": [
+      0.41541723459033775,
+      6603
+     ],
+     "-2": [
+      0.47786119197180943,
+      6527
+     ],
+     "-1": [
+      0.48401272920139415,
+      6599
+     ],
+     "1": [
+      0.490105844454671,
+      6519
+     ],
+     "2": [
+      0.5116914667476465,
+      6586
+     ],
+     "3": [
+      0.5575738916256158,
+      6496
+     ]
+    },
+    "colour context, to pref against motion rank": {
+     "-3": [
+      0.4363916730917502,
+      6485
+     ],
+     "-2": [
+      0.46775434816068956,
+      6497
+     ],
+     "-1": [
+      0.4890016920473773,
+      6501
+     ],
+     "1": [
+      0.5190886699507389,
+      6496
+     ],
+     "2": [
+      0.534145213503931,
+      6487
+     ],
+     "3": [
+      0.5679753656658968,
+      6495
+     ]
+    },
+    "colour context, to green against colour rank": {
+     "-3": [
+      0.02366412213740458,
+      6550
+     ],
+     "-2": [
+      0.17636138613861385,
+      6464
+     ],
+     "-1": [
+      0.37660550458715597,
+      6540
+     ],
+     "1": [
+      0.6242048099301785,
+      6445
+     ],
+     "2": [
+      0.8292048929663609,
+      6540
+     ],
+     "3": [
+      0.9708813453752725,
+      6422
+     ]
+    }
+   }
+  },
+  "fe": {
+   "sessions": [
+    {
+     "session": "fe111019_2",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "s": 2
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.3,
+      -0.1,
+      0.1,
+      0.3,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 617,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 872,
+       "read": 415
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 505,
+       "read": 258
+      }
+     ]
+    },
+    {
+     "session": "fe111021_1",
+     "units": 4,
+     "units_kept": 2,
+     "units_left_out": 2,
+     "unit_types": {
+      "h": 1,
+      "m": 1
+     },
+     "trials": 956,
+     "read": 476,
+     "held_out": 480,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.3,
+      -0.1,
+      0.1,
+      0.3,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 351,
+     "groups": [
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 884,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 885,
+       "read": 0
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 956,
+       "read": 476
+      }
+     ]
+    },
+    {
+     "session": "fe111025_1",
+     "units": 4,
+     "units_kept": 4,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "s": 1,
+      "t": 1
+     },
+     "trials": 470,
+     "read": 236,
+     "held_out": 234,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.25,
+      -0.1,
+      0.1,
+      0.25,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 169,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 470,
+       "read": 236
+      }
+     ]
+    },
+    {
+     "session": "fe111025_2",
+     "units": 9,
+     "units_kept": 2,
+     "units_left_out": 7,
+     "unit_types": {
+      "h": 1,
+      "m": 1
+     },
+     "trials": 507,
+     "read": 255,
+     "held_out": 252,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.25,
+      -0.1,
+      0.1,
+      0.25,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 178,
+     "groups": [
+      {
+       "units": 4,
+       "status": "left out",
+       "trials": 391,
+       "read": 0
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 507,
+       "read": 255
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 222,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe111026_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 2
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.25,
+      -0.1,
+      0.1,
+      0.25,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 627,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 564,
+       "read": 280
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 967,
+       "read": 490
+      },
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      }
+     ]
+    },
+    {
+     "session": "fe111027_4",
+     "units": 8,
+     "units_kept": 4,
+     "units_left_out": 4,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "s": 2
+     },
+     "trials": 1164,
+     "read": 583,
+     "held_out": 581,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.25,
+      -0.1,
+      0.1,
+      0.25,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 420,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1164,
+       "read": 583
+      },
+      {
+       "units": 4,
+       "status": "left out",
+       "trials": 462,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe111031_1",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 1,
+      "t": 1,
+      "s": 1
+     },
+     "trials": 1727,
+     "read": 863,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 651,
+     "groups": [
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 1727,
+       "read": 863
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1139,
+       "read": 560
+      }
+     ]
+    },
+    {
+     "session": "fe111101_4",
+     "units": 7,
+     "units_kept": 4,
+     "units_left_out": 3,
+     "unit_types": {
+      "h": 1,
+      "s": 2,
+      "t": 1
+     },
+     "trials": 952,
+     "read": 477,
+     "held_out": 475,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.3,
+      -0.12,
+      -0.05,
+      0.05,
+      0.12,
+      0.3
+     ],
+     "read_correct": 344,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 952,
+       "read": 477
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 725,
+       "read": 354
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 456,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe111103_1",
+     "units": 2,
+     "units_kept": 1,
+     "units_left_out": 1,
+     "unit_types": {
+      "h": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 449,
+     "groups": [
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 1296,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe111107_1",
+     "units": 6,
+     "units_kept": 1,
+     "units_left_out": 5,
+     "unit_types": {
+      "h": 1
+     },
+     "trials": 1295,
+     "read": 647,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 473,
+     "groups": [
+      {
+       "units": 5,
+       "status": "left out",
+       "trials": 1010,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1295,
+       "read": 647
+      }
+     ]
+    },
+    {
+     "session": "fe111116_10",
+     "units": 8,
+     "units_kept": 3,
+     "units_left_out": 5,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t": 1
+     },
+     "trials": 759,
+     "read": 382,
+     "held_out": 377,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 278,
+     "groups": [
+      {
+       "units": 2,
+       "status": "left out",
+       "trials": 535,
+       "read": 0
+      },
+      {
+       "units": 3,
+       "status": "left out",
+       "trials": 433,
+       "read": 0
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 759,
+       "read": 382
+      }
+     ]
+    },
+    {
+     "session": "fe111117_2",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 5,
+      "h": 4,
+      "t(3)": 1
+     },
+     "trials": 2592,
+     "read": 1296,
+     "held_out": 1296,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 971,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 935,
+       "read": 456
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2592,
+       "read": 1296
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1583,
+       "read": 804
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1243,
+       "read": 627
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1655,
+       "read": 839
+      }
+     ]
+    },
+    {
+     "session": "fe111118_1",
+     "units": 21,
+     "units_kept": 21,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 7,
+      "h": 4,
+      "m": 6,
+      "t": 4
+     },
+     "trials": 2748,
+     "read": 1372,
+     "held_out": 1376,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 859,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 948,
+       "read": 483
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 982,
+       "read": 478
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 981,
+       "read": 477
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 691,
+       "read": 347
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 989,
+       "read": 481
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1325,
+       "read": 652
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2748,
+       "read": 1372
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 688,
+       "read": 347
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 687,
+       "read": 346
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1038,
+       "read": 525
+      }
+     ]
+    },
+    {
+     "session": "fe111222_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 2
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 743,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      }
+     ]
+    },
+    {
+     "session": "fe111223_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 3,
+      "t": 3,
+      "h": 3,
+      "m": 2
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 855,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 757,
+       "read": 388
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 568,
+       "read": 311
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 984,
+       "read": 474
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 675,
+       "read": 330
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1056,
+       "read": 514
+      }
+     ]
+    },
+    {
+     "session": "fe111226_2",
+     "units": 14,
+     "units_kept": 14,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "h": 3,
+      "m": 1,
+      "t(10)": 1,
+      "t": 1,
+      "t(1)": 1,
+      "t(3)": 1
+     },
+     "trials": 2427,
+     "read": 1214,
+     "held_out": 1213,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 847,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 687,
+       "read": 339
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 769,
+       "read": 404
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1994,
+       "read": 1020
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 2427,
+       "read": 1214
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1361,
+       "read": 712
+      },
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 193
+      }
+     ]
+    },
+    {
+     "session": "fe111227_2",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "t(1)": 1,
+      "m": 2,
+      "t": 1,
+      "s": 1
+     },
+     "trials": 2376,
+     "read": 1188,
+     "held_out": 1188,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 828,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2376,
+       "read": 1188
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1195,
+       "read": 595
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1725,
+       "read": 848
+      }
+     ]
+    },
+    {
+     "session": "fe111228_4",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 5,
+      "t(5,6)": 1,
+      "h": 1,
+      "t(4,5)": 1,
+      "t": 1,
+      "m": 2
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 297,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 211
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 431,
+       "read": 221
+      }
+     ]
+    },
+    {
+     "session": "fe111228_5",
+     "units": 17,
+     "units_kept": 17,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 8,
+      "t(4)": 1,
+      "t(3)": 1,
+      "h": 4,
+      "m": 2,
+      "t(9)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 603,
+     "groups": [
+      {
+       "units": 6,
+       "status": "inside the longest",
+       "trials": 1285,
+       "read": 642
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 442,
+       "read": 221
+      },
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 640,
+       "read": 321
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1046,
+       "read": 523
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 761,
+       "read": 382
+      }
+     ]
+    },
+    {
+     "session": "fe111229_5",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 2,
+      "h": 3,
+      "s": 4,
+      "m": 1
+     },
+     "trials": 2396,
+     "read": 1198,
+     "held_out": 1198,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 887,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2396,
+       "read": 1198
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 508,
+       "read": 248
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1174,
+       "read": 594
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1583,
+       "read": 775
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1549,
+       "read": 783
+      }
+     ]
+    },
+    {
+     "session": "fe111230_4",
+     "units": 17,
+     "units_kept": 9,
+     "units_left_out": 8,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "t(4)": 1,
+      "s": 3,
+      "t": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 457,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1152,
+       "read": 569
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 696,
+       "read": 335
+      },
+      {
+       "units": 7,
+       "status": "left out",
+       "trials": 1296,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 1193,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe120102_3",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 3,
+      "s": 3,
+      "h": 3,
+      "t": 3
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 796,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1053,
+       "read": 530
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1202,
+       "read": 599
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1215,
+       "read": 609
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 956,
+       "read": 480
+      }
+     ]
+    },
+    {
+     "session": "fe120103_3",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "m": 1,
+      "t": 1,
+      "s": 3
+     },
+     "trials": 1872,
+     "read": 936,
+     "held_out": 936,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 739,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1872,
+       "read": 936
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 642,
+       "read": 310
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 623,
+       "read": 294
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 657,
+       "read": 336
+      }
+     ]
+    },
+    {
+     "session": "fe120104_2",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 2
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 786,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      }
+     ]
+    },
+    {
+     "session": "fe120105_2",
+     "units": 14,
+     "units_kept": 14,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "m": 1,
+      "s": 5,
+      "t": 2,
+      "t(4)": 1,
+      "t(2)": 1,
+      "t(3)": 1
+     },
+     "trials": 1790,
+     "read": 896,
+     "held_out": 894,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 629,
+     "groups": [
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 318,
+       "read": 174
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1790,
+       "read": 896
+      },
+      {
+       "units": 5,
+       "status": "inside the longest",
+       "trials": 1391,
+       "read": 681
+      }
+     ]
+    },
+    {
+     "session": "fe120106_2",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5,
+      "t(2)": 1,
+      "t(4)": 1
+     },
+     "trials": 432,
+     "read": 216,
+     "held_out": 216,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 149,
+     "groups": [
+      {
+       "units": 9,
+       "status": "longest",
+       "trials": 432,
+       "read": 216
+      }
+     ]
+    },
+    {
+     "session": "fe120111_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "m": 1
+     },
+     "trials": 536,
+     "read": 267,
+     "held_out": 269,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 213,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 536,
+       "read": 267
+      }
+     ]
+    },
+    {
+     "session": "fe120111_5",
+     "units": 15,
+     "units_kept": 7,
+     "units_left_out": 8,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "m": 1
+     },
+     "trials": 600,
+     "read": 300,
+     "held_out": 300,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 233,
+     "groups": [
+      {
+       "units": 8,
+       "status": "left out",
+       "trials": 257,
+       "read": 0
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 600,
+       "read": 300
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 390,
+       "read": 209
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 371,
+       "read": 185
+      }
+     ]
+    },
+    {
+     "session": "fe120112_6",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5,
+      "t(2)": 1,
+      "m": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 661,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 666,
+       "read": 345
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1061,
+       "read": 518
+      }
+     ]
+    },
+    {
+     "session": "fe120113_2",
+     "units": 14,
+     "units_kept": 14,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 2,
+      "h": 3,
+      "t": 1,
+      "s": 6,
+      "t(3)": 1,
+      "t(4)": 1
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 844,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 777,
+       "read": 379
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1265,
+       "read": 641
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1160,
+       "read": 589
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1176,
+       "read": 597
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1382,
+       "read": 700
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 556,
+       "read": 281
+      }
+     ]
+    },
+    {
+     "session": "fe120116_5",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "h": 3,
+      "t(3)": 1
+     },
+     "trials": 1656,
+     "read": 828,
+     "held_out": 828,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 600,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1147,
+       "read": 562
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1656,
+       "read": 828
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 469,
+       "read": 247
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 468,
+       "read": 247
+      }
+     ]
+    },
+    {
+     "session": "fe120118_2",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 668,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1598,
+       "read": 798
+      }
+     ]
+    },
+    {
+     "session": "fe120119_2",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 1,
+      "h": 2,
+      "s": 5,
+      "t(3)": 1,
+      "t": 1
+     },
+     "trials": 432,
+     "read": 216,
+     "held_out": 216,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 167,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 432,
+       "read": 216
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 335,
+       "read": 163
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 282,
+       "read": 136
+      }
+     ]
+    },
+    {
+     "session": "fe120119_4",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(3)": 2,
+      "m": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 519,
+     "groups": [
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1006,
+       "read": 507
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      }
+     ]
+    },
+    {
+     "session": "fe120120_4",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5,
+      "t(4)": 1,
+      "t": 1
+     },
+     "trials": 2592,
+     "read": 1296,
+     "held_out": 1296,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 971,
+     "groups": [
+      {
+       "units": 9,
+       "status": "longest",
+       "trials": 2592,
+       "read": 1296
+      }
+     ]
+    },
+    {
+     "session": "fe120123_2",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(3)": 1
+     },
+     "trials": 1872,
+     "read": 936,
+     "held_out": 936,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 718,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1872,
+       "read": 936
+      }
+     ]
+    },
+    {
+     "session": "fe120124_2",
+     "units": 8,
+     "units_kept": 6,
+     "units_left_out": 2,
+     "unit_types": {
+      "h": 1,
+      "t(2)": 1,
+      "s": 3,
+      "t(4)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 331,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 696,
+       "read": 355
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 2,
+       "status": "left out",
+       "trials": 812,
+       "read": 0
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 373,
+       "read": 198
+      }
+     ]
+    },
+    {
+     "session": "fe120124_3",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3
+     },
+     "trials": 1008,
+     "read": 504,
+     "held_out": 504,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 346,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1008,
+       "read": 504
+      }
+     ]
+    },
+    {
+     "session": "fe120125_3",
+     "units": 14,
+     "units_kept": 14,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 7,
+      "t": 4,
+      "h": 2,
+      "m": 1
+     },
+     "trials": 1872,
+     "read": 936,
+     "held_out": 936,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 700,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1872,
+       "read": 936
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1621,
+       "read": 829
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1747,
+       "read": 878
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1191,
+       "read": 597
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1497,
+       "read": 743
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1749,
+       "read": 880
+      }
+     ]
+    },
+    {
+     "session": "fe120126_1",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t(5)": 1,
+      "h": 2,
+      "m": 1,
+      "s": 5,
+      "t(3)": 1
+     },
+     "trials": 2016,
+     "read": 1008,
+     "held_out": 1008,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 763,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2016,
+       "read": 1008
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1662,
+       "read": 825
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 601,
+       "read": 301
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1342,
+       "read": 669
+      }
+     ]
+    },
+    {
+     "session": "fe120127_2",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 2,
+      "s": 6,
+      "t": 1,
+      "h": 2,
+      "t(5)": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 487,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 637,
+       "read": 324
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 432
+      }
+     ]
+    },
+    {
+     "session": "fe120127_3",
+     "units": 13,
+     "units_kept": 13,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 7,
+      "t": 2,
+      "h": 3,
+      "t(3)": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 473,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 973,
+       "read": 486
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 321,
+       "read": 161
+      }
+     ]
+    },
+    {
+     "session": "fe120208_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5,
+      "t(3)": 1
+     },
+     "trials": 861,
+     "read": 429,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 317,
+     "groups": [
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 716,
+       "read": 362
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 861,
+       "read": 429
+      }
+     ]
+    },
+    {
+     "session": "fe120208_3",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 3,
+      "t(3)": 1,
+      "t(4)": 1
+     },
+     "trials": 1149,
+     "read": 575,
+     "held_out": 574,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 443,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1149,
+       "read": 575
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 467,
+       "read": 226
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1021,
+       "read": 508
+      }
+     ]
+    },
+    {
+     "session": "fe120209_2",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 3,
+      "t(2)": 1
+     },
+     "trials": 1582,
+     "read": 790,
+     "held_out": 792,
+     "cells": 72,
+     "motion_coherences": [
+      -0.6,
+      -0.23,
+      -0.09,
+      0.09,
+      0.23,
+      0.6
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 584,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1078,
+       "read": 565
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1077,
+       "read": 564
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 351,
+       "read": 162
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1582,
+       "read": 790
+      }
+     ]
+    },
+    {
+     "session": "fe120305_1",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5,
+      "m": 2
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 623,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1295,
+       "read": 663
+      }
+     ]
+    },
+    {
+     "session": "fe120306_1",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 2
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 810,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1727,
+       "read": 844
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1924,
+       "read": 963
+      }
+     ]
+    },
+    {
+     "session": "fe120307_3",
+     "units": 14,
+     "units_kept": 14,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 2,
+      "h": 3,
+      "s": 7,
+      "t(6)": 1,
+      "t": 1
+     },
+     "trials": 2448,
+     "read": 1224,
+     "held_out": 1224,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 932,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 719,
+       "read": 360
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1727,
+       "read": 863
+      },
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 2448,
+       "read": 1224
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 924,
+       "read": 463
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 838,
+       "read": 421
+      }
+     ]
+    },
+    {
+     "session": "fe120308_3",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 1,
+      "t": 1
+     },
+     "trials": 2016,
+     "read": 1008,
+     "held_out": 1008,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 770,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2016,
+       "read": 1008
+      }
+     ]
+    },
+    {
+     "session": "fe120309_3",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "t(4)": 1,
+      "t(2)": 1
+     },
+     "trials": 648,
+     "read": 324,
+     "held_out": 324,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 246,
+     "groups": [
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 538,
+       "read": 271
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 648,
+       "read": 324
+      }
+     ]
+    },
+    {
+     "session": "fe120309_6",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "m": 2,
+      "s": 7,
+      "h": 3
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 662,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1330,
+       "read": 673
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 716,
+       "read": 353
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1011,
+       "read": 511
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 493,
+       "read": 233
+      }
+     ]
+    },
+    {
+     "session": "fe120312_5",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 3,
+      "t(4)": 1
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 484,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1017,
+       "read": 510
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 629,
+       "read": 327
+      }
+     ]
+    },
+    {
+     "session": "fe120312_6",
+     "units": 3,
+     "units_kept": 3,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 1,
+      "s": 1,
+      "t(2)": 1
+     },
+     "trials": 825,
+     "read": 413,
+     "held_out": 412,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 309,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 825,
+       "read": 413
+      }
+     ]
+    },
+    {
+     "session": "fe120313_4",
+     "units": 13,
+     "units_kept": 8,
+     "units_left_out": 5,
+     "unit_types": {
+      "m": 1,
+      "s": 3,
+      "t(3)": 2,
+      "h": 2
+     },
+     "trials": 1489,
+     "read": 744,
+     "held_out": 745,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 577,
+     "groups": [
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1007,
+       "read": 514
+      },
+      {
+       "units": 1,
+       "status": "left out",
+       "trials": 863,
+       "read": 0
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1486,
+       "read": 742
+      },
+      {
+       "units": 1,
+       "status": "longest",
+       "trials": 1489,
+       "read": 744
+      },
+      {
+       "units": 4,
+       "status": "left out",
+       "trials": 385,
+       "read": 0
+      }
+     ]
+    },
+    {
+     "session": "fe120315_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(3)": 1,
+      "m": 1
+     },
+     "trials": 2160,
+     "read": 1080,
+     "held_out": 1080,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 827,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 2160,
+       "read": 1080
+      }
+     ]
+    },
+    {
+     "session": "fe120316_1",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 3,
+      "t(5)": 1
+     },
+     "trials": 720,
+     "read": 360,
+     "held_out": 360,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 293,
+     "groups": [
+      {
+       "units": 7,
+       "status": "longest",
+       "trials": 720,
+       "read": 360
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 488,
+       "read": 238
+      }
+     ]
+    },
+    {
+     "session": "fe120316_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 4,
+      "s": 3,
+      "t(3)": 1
+     },
+     "trials": 1800,
+     "read": 900,
+     "held_out": 900,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 658,
+     "groups": [
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1136,
+       "read": 576
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 379,
+       "read": 184
+      },
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1800,
+       "read": 900
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1226,
+       "read": 623
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1421,
+       "read": 716
+      }
+     ]
+    },
+    {
+     "session": "fe120319_4",
+     "units": 5,
+     "units_kept": 5,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 2,
+      "s": 1
+     },
+     "trials": 432,
+     "read": 216,
+     "held_out": 216,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 165,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 432,
+       "read": 216
+      }
+     ]
+    },
+    {
+     "session": "fe120319_7",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 3,
+      "s": 4,
+      "t(4)": 1
+     },
+     "trials": 1368,
+     "read": 684,
+     "held_out": 684,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 541,
+     "groups": [
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1368,
+       "read": 684
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 423
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 935,
+       "read": 471
+      }
+     ]
+    },
+    {
+     "session": "fe120320_3",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "t(2)": 1,
+      "t(3)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 676,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 1651,
+       "read": 820
+      }
+     ]
+    },
+    {
+     "session": "fe120321_1",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "t(2)": 1,
+      "h": 3,
+      "s": 6,
+      "t(3)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 649,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1223,
+       "read": 620
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1089,
+       "read": 541
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 460,
+       "read": 239
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1670,
+       "read": 839
+      }
+     ]
+    },
+    {
+     "session": "fe120322_4",
+     "units": 6,
+     "units_kept": 6,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "m": 1,
+      "s": 2,
+      "t(4)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 671,
+     "groups": [
+      {
+       "units": 5,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1409,
+       "read": 701
+      }
+     ]
+    },
+    {
+     "session": "fe120323_6",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "t": 1
+     },
+     "trials": 2016,
+     "read": 1008,
+     "held_out": 1008,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 760,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1770,
+       "read": 880
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1671,
+       "read": 835
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2016,
+       "read": 1008
+      }
+     ]
+    },
+    {
+     "session": "fe120326_3",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t": 2,
+      "h": 3,
+      "s": 3,
+      "m": 1,
+      "t(3)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 653,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 450,
+       "read": 227
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1277,
+       "read": 637
+      }
+     ]
+    },
+    {
+     "session": "fe120327_4",
+     "units": 9,
+     "units_kept": 9,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 3,
+      "m": 3,
+      "t(2)": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 659,
+     "groups": [
+      {
+       "units": 3,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1026,
+       "read": 498
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 701,
+       "read": 365
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1509,
+       "read": 756
+      }
+     ]
+    },
+    {
+     "session": "fe120328_4",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 4,
+      "t(3)": 2
+     },
+     "trials": 1296,
+     "read": 648,
+     "held_out": 648,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 505,
+     "groups": [
+      {
+       "units": 8,
+       "status": "longest",
+       "trials": 1296,
+       "read": 648
+      }
+     ]
+    },
+    {
+     "session": "fe120329_3",
+     "units": 10,
+     "units_kept": 10,
+     "units_left_out": 0,
+     "unit_types": {
+      "t(2)": 1,
+      "h": 2,
+      "s": 5,
+      "t": 1,
+      "m": 1
+     },
+     "trials": 1728,
+     "read": 864,
+     "held_out": 864,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 665,
+     "groups": [
+      {
+       "units": 10,
+       "status": "longest",
+       "trials": 1728,
+       "read": 864
+      }
+     ]
+    },
+    {
+     "session": "fe120330_3",
+     "units": 12,
+     "units_kept": 12,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 7,
+      "h": 2,
+      "t": 2,
+      "m": 1
+     },
+     "trials": 2304,
+     "read": 1152,
+     "held_out": 1152,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 880,
+     "groups": [
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 971,
+       "read": 472
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1021,
+       "read": 496
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1282,
+       "read": 655
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1007,
+       "read": 488
+      },
+      {
+       "units": 2,
+       "status": "longest",
+       "trials": 2304,
+       "read": 1152
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 785,
+       "read": 384
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1383,
+       "read": 698
+      },
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1333,
+       "read": 680
+      }
+     ]
+    },
+    {
+     "session": "fe120402_2",
+     "units": 8,
+     "units_kept": 8,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 2,
+      "t(2)": 2,
+      "m": 2
+     },
+     "trials": 2115,
+     "read": 1057,
+     "held_out": 1058,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 792,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 2115,
+       "read": 1057
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1250,
+       "read": 639
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 863,
+       "read": 416
+      }
+     ]
+    },
+    {
+     "session": "fe120405_1",
+     "units": 7,
+     "units_kept": 7,
+     "units_left_out": 0,
+     "unit_types": {
+      "h": 2,
+      "s": 5
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 356,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 527,
+       "read": 259
+      }
+     ]
+    },
+    {
+     "session": "fe120405_3",
+     "units": 11,
+     "units_kept": 11,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 6,
+      "t(4,5)": 1,
+      "h": 3,
+      "t(3)": 1
+     },
+     "trials": 864,
+     "read": 432,
+     "held_out": 432,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 345,
+     "groups": [
+      {
+       "units": 6,
+       "status": "longest",
+       "trials": 864,
+       "read": 432
+      },
+      {
+       "units": 4,
+       "status": "inside the longest",
+       "trials": 546,
+       "read": 274
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 318,
+       "read": 158
+      }
+     ]
+    },
+    {
+     "session": "fe120406_2",
+     "units": 13,
+     "units_kept": 13,
+     "units_left_out": 0,
+     "unit_types": {
+      "s": 7,
+      "t(3)": 1,
+      "h": 4,
+      "t(5)": 1
+     },
+     "trials": 2304,
+     "read": 1152,
+     "held_out": 1152,
+     "cells": 72,
+     "motion_coherences": [
+      -0.5,
+      -0.17,
+      -0.06,
+      0.06,
+      0.17,
+      0.5
+     ],
+     "colour_coherences": [
+      -0.75,
+      -0.3,
+      -0.12,
+      0.12,
+      0.3,
+      0.75
+     ],
+     "read_correct": 889,
+     "groups": [
+      {
+       "units": 3,
+       "status": "inside the longest",
+       "trials": 1279,
+       "read": 638
+      },
+      {
+       "units": 2,
+       "status": "inside the longest",
+       "trials": 1024,
+       "read": 514
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1424,
+       "read": 701
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 1255,
+       "read": 612
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 2135,
+       "read": 1063
+      },
+      {
+       "units": 4,
+       "status": "longest",
+       "trials": 2304,
+       "read": 1152
+      },
+      {
+       "units": 1,
+       "status": "inside the longest",
+       "trials": 879,
+       "read": 450
+      }
+     ]
+    }
+   ],
+   "units_kept": 590,
+   "units_left_out": 50,
+   "trials": 111236,
+   "read": 55618,
+   "held_out": 55618,
+   "choices_read_half": {
+    "motion context, to pref against motion rank": {
+     "-3": [
+      0.06122009053675361,
+      4639
+     ],
+     "-2": [
+      0.22234203148587448,
+      4637
+     ],
+     "-1": [
+      0.3975409836065574,
+      4636
+     ],
+     "1": [
+      0.6188524590163934,
+      4636
+     ],
+     "2": [
+      0.7674217907227616,
+      4635
+     ],
+     "3": [
+      0.9120950323974082,
+      4630
+     ]
+    },
+    "motion context, to green against colour rank": {
+     "-3": [
+      0.35426973542697354,
+      4649
+     ],
+     "-2": [
+      0.41308572662491905,
+      4631
+     ],
+     "-1": [
+      0.4355881085738906,
+      4642
+     ],
+     "1": [
+      0.4731833910034602,
+      4624
+     ],
+     "2": [
+      0.4813778256189451,
+      4645
+     ],
+     "3": [
+      0.6369536996971008,
+      4622
+     ]
+    },
+    "colour context, to pref against motion rank": {
+     "-3": [
+      0.33721934369602763,
+      4632
+     ],
+     "-2": [
+      0.4016817593790427,
+      4638
+     ],
+     "-1": [
+      0.4687230371009491,
+      4636
+     ],
+     "1": [
+      0.5309467328013802,
+      4637
+     ],
+     "2": [
+      0.5805057272530797,
+      4627
+     ],
+     "3": [
+      0.6567421790722762,
+      4635
+     ]
+    },
+    "colour context, to green against colour rank": {
+     "-3": [
+      0.14150537634408603,
+      4650
+     ],
+     "-2": [
+      0.28979857050032487,
+      4617
+     ],
+     "-1": [
+      0.3437902879243661,
+      4654
+     ],
+     "1": [
+      0.5523066926575698,
+      4617
+     ],
+     "2": [
+      0.6357573149741824,
+      4648
+     ],
+     "3": [
+      0.910370210002165,
+      4619
+     ]
+    }
+   }
+  }
+ }
+}

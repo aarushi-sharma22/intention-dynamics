@@ -10,8 +10,9 @@ longest group's trials are dealt, a shorter group found in it at one place takes
 trials it matches, and a group found nowhere in it is left out. After the deal, the read half's
 choices and outcomes from the longest group's first file, and the units' types, are kept for the
 card. Nothing of a held-out trial beyond the four fields of the deal is used, kept or written, and
-no response is kept. The record is `reports/bio/mante2013/card.json`, and each kept file's read
-trial numbers, in its own numbering, are in `reports/bio/mante2013/read_half.json`.
+no response is kept. The record is `reports/bio/mante2013/card.json`. The read half is in
+`reports/bio/mante2013/read_half.json`: for each block its longest group's read trial numbers, and
+for each group its files and where its trials start in the longest group's, none if left out.
 
 Choices against coherence are counted on the read half only. Coherences vary a little from day to
 day (the paper's Fig. 1b), so each session's signed coherences are ranked within the session, and
@@ -169,6 +170,15 @@ def deal_block(
     return out, left, longest, read
 
 
+def placed(f: dict[str, dict[str, Any]], longest: list[str], g: list[str], left: list[str]) -> Any:
+    """Where a group's trials start in the longest group's trials in trial order, or None when it
+    is left out. Its k-th trial in its own order then takes the half of the longest's trial at that
+    place plus k."""
+    if g[0] in left:
+        return None
+    return 0 if g == longest else offsets(f[longest[0]], f[g[0]])[0]
+
+
 def run_deal(zip_path: str) -> int:
     rule = json.loads(HALVES.read_text(encoding="utf-8"))
     amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
@@ -183,7 +193,7 @@ def run_deal(zip_path: str) -> int:
         "amendment": str(AMENDMENT.relative_to(REPO)),
         "monkeys": {},
     }
-    read_out: dict[str, Any] = {"files": {}, "left_out": []}
+    read_out: dict[str, Any] = {}
     for m, monkey in enumerate(MONKEYS):
         by_s: dict[int, list[str]] = {}
         for s, n in plan[monkey]:
@@ -200,9 +210,13 @@ def run_deal(zip_path: str) -> int:
                 f[n] = sorted_fields(u, DEAL_FIELDS)
                 first_u[n] = u
             kept, left, longest, read = deal_block(f, files, m=m, s=s)
-            for n in kept:
-                read_out["files"][Path(n).name] = sorted(kept[n])
-            read_out["left_out"].extend(Path(n).name for n in left)
+            read_out[session_key(files[0])] = {
+                "read": sorted(read),
+                "groups": [
+                    {"files": [Path(n).name for n in g], "offset": placed(f, longest, g, left)}
+                    for g in groups_of(f, files)
+                ],
+            }
             # the read half's choices and outcomes, from the longest group's first file
             ref = f[longest[0]]
             tv = sorted_fields(first_u[longest[0]],
@@ -217,7 +231,7 @@ def run_deal(zip_path: str) -> int:
             groups = groups_of(f, files)
             group_rows = []
             for g in groups:
-                status = ("longest" if g is longest else
+                status = ("longest" if g == longest else
                           "left out" if g[0] in left else "inside the longest")  # fmt: skip
                 group_rows.append({"units": len(g), "status": status,
                                    "trials": int(f[g[0]]["stim_trial"].size),
