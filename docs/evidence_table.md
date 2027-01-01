@@ -4,9 +4,10 @@ Status: written on 1 January 2027 under item 4 of Aarushi's queue of that day (D
 the same day under her ruling on it, D-516 item c. Nothing was run to fill a cell. Every cell is
 read from the project's decision ledger, `docs/decisions.md`, as it stands on that day, through
 D-517, which keeps Mante's push and removal at "unreadable, D-515" and sets when Mante's position
-against choice is a test, and D-518, which sets Mante's line and position against choice. The
-two networks' rows take the words of her ruling of 1 January on them, numbered D-520, which is
-logged once the bar in its first item is confirmed (note 23).
+against choice is a test, D-518, which sets Mante's line and position against choice, and D-519 to
+D-521. The two networks' rows are read from D-519, the simulation layer's record, with the words
+D-520 gives the monkey network's line and no ceiling. Their return rate cells stay not run until the
+ruling numbered D-522 is logged (note 23).
 
 ## The form
 
@@ -38,8 +39,8 @@ logged once the bar in its first item is confirmed (note 23).
 | Monkey S, description | passed, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-506 (11) | not run (12) |
 | Fly: Kim 2017, Kim 2019, Mussells Pires 2024 (20) | passed, D-273 (14) | unreadable, D-443 (15) | unreadable, D-371 (16) | unreadable, D-389 (17) | not run (18) | not run (19) |
 | Mante 2013 | passed, no wait in the files (21) | unreadable, no wait in the files, D-515 (21) | unreadable, D-515 (22) | passed, no wait in the files (21) | unreadable, D-515 (22) | unreadable, no wait in the files, D-515 (21) |
-| Network on the mouse task, model | passed (23) | not run (23) | returned (23) | passed (23) | passed (23) | passed (23) |
-| Network on the monkey task, model | not met at the early window, passed at the end of the wait (23) | not run (23) | returned (23) | passed (23) | passed (23) | not met, the five seeds split (23) |
+| Network on the mouse task, model | passed, D-519 (23) | not run (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) |
+| Network on the monkey task, model | not met at the early window, passed at the end of the wait, D-520 (23) | not run (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | not met, the five seeds split, D-520 (23) |
 | Gemma 2 2B, across depth | passed, D-465 (24) | not run (25) | carried, D-465 (26) | passed, D-465 (27) | passed, D-465 (28) | not run (29) |
 | Mamba-1.4B | not met, D-483 (30) | not run (25) | unreadable, D-483 (30) | unreadable, D-483 (30) | unreadable, D-483 (30) | not run (29) |
 | Huginn-0125 | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) |
@@ -151,18 +152,20 @@ on a held-out half.
     revised under D-516 item b, declares every reading. Five networks a task trained to the bar of
     D-517 (db2687f, 2a695e4, 035eaf0), and each was read after its twins on its own scoring sets at
     2f2a195, the reading of record being the mean over five networks with its 95% t interval over
-    networks (spec sections 14 and 16, ef997e4). Every reading with a bar had 99.5% twin power or
-    more. The mouse network's line tells the sides right 0.500 above chance, the push returns with
-    0.072 left at the go cue, the slope of the choice on the position is 0.401, removing half the
-    units costs 0.491 of the share correct, and the margin at three times the trained wait is 1.19
-    times the margin at it. The monkey network's line tells each pair right 0.500 above chance over
-    the last 100 ms, and fails its bar at the first window the bar covers, 300 to 400 ms after the
-    target, where the target's own trace dominates the state along almost any direction. The push
-    returns with 0.030 left, the slope is 1.732, and removing half the units adds 80 degrees of
-    error. At three times the trained wait the five seeds split: seed 1 loses the target, seeds 2
-    and 3 keep part of the margin, and seeds 4 and 5 keep more than all of it. (b), the return rate
-    from wandering, is not run: the forward model's grid does not hold the networks' curves (spec
-    section 15), and the ruling's first item sets which networks it is read on.
+    networks (spec sections 14 and 16, ef997e4, D-519). Every reading with a bar had 99.5% twin
+    power or more. The mouse network's line tells the sides right 0.500 above chance, the push
+    returns with 0.072 left at the go cue, the slope of the choice on the position is 0.401,
+    removing half the units costs 0.491 of the share correct, and the margin at three times the
+    trained wait is 1.19 times the margin at it. The monkey network's line tells each pair right
+    0.500 above chance over the last 100 ms, and fails its bar at the first window the bar covers,
+    300 to 400 ms after the target, where the target's own trace dominates the state along almost
+    any direction. The push returns with 0.030 left, the slope is 1.732, and removing half the units
+    adds 80 degrees of error. At three times the trained wait the five seeds split: seed 1 loses the
+    target, seeds 2 and 3 keep part of the margin, and seeds 4 and 5 keep more than all of it. (b),
+    the return rate from wandering, is not run. The forward model's grid did not hold the networks'
+    curves (spec section 15), D-520 set a bar for it, and D-521's twins found that bar too strict
+    and the two-well fit unable to return a planted rate (spec section 18). No (b) scoring set has
+    been read, and the ruling numbered D-522 sets the cells.
 24. Gemma 2 2B, the line. On the depth axis: "Tier 1 passes, a persistent state at the slot"
     (D-465), and again with noise at 0.75 of the gap, 0.39 against 0.18 (D-473). On the token axis
     no margin is found at any of the 12 gaps from 1 to 256 tokens (D-440), so the line is not met
