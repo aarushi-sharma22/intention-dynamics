@@ -142,9 +142,10 @@ def entries(local: Path, monkey: str) -> tuple[Any, Any]:
         eye = eye if eye.shape == (3, times.size) else eye.T
         codes = np.asarray(g["codes"], dtype=float)
         codes = (codes if codes.shape[0] == 3 else codes.T)[:2].T
+        length = one("saccadeLength")[0] if "saccadeLength" in info else np.nan  # not in S
         return {"times": times, "eye": eye, "codes": codes,
                 "calib": [one(k) for k in ("calibPixX", "calibPixY", "calibVoltX", "calibVoltY")],
-                "window": one("targWinRad")[0], "length": one("saccadeLength")[0]}  # fmt: skip
+                "window": one("targWinRad")[0], "length": length}  # fmt: skip
 
     return s_trial, f
 
@@ -222,8 +223,9 @@ def run(zip_path: str, read_dir: str, pos_dir: str) -> int:
                                          ("volts", False, "volt")):  # fmt: skip
                 per[name][path.stem] = readings(s, si=si, by_wait=by_wait, space=space)
             gaps = per["registered"][path.stem]["gaps"]
+            ecc = sorted({v for v in s["length"].tolist() if np.isfinite(v)})
             window[path.stem] = {"radius_pixels": sorted(set(s["window"].tolist())),
-                                 "target_eccentricity_pixels": sorted(set(s["length"].tolist())),
+                                 "target_eccentricity_pixels": ecc,
                                  "mean_landings_apart_pixels": gaps,
                                  "radius_in_target_spacings": [float(max(s["window"]) / g)
                                                                for g in gaps]}  # fmt: skip
