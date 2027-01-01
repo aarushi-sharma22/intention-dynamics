@@ -141,8 +141,9 @@ on a held-out half.
     floor of 0.10, and (e)'s slope is 0.134, 0.103 to 0.165, against a deal line of 0.008. F reads
     the same. Both are at the end of the dots, since the files hold no wait. The size the power
     rested on counts the units' response to the coherence as well as any state. A's slope lies
-    above the twins' median at phi 1, 0.087, as description (D-518). A drift control beside (e) is
-    declared in D-518. These are read-half results, and the held-out half is closed.
+    above the twins' median at phi 1, 0.087, as description (D-518). The drift control declared in
+    D-518 puts its line at 0.014 in A, so (e)'s pass carries no drift flag. These are read-half
+    results, and the held-out half is closed.
 22. Mante 2013, the push and removal. The deposit holds neither (D-515 and the card).
 23. The two networks. Model rows, which say nothing about any animal. The simulation layer spec,
     revised under D-516 item b, declares every reading, and no network has been trained.
