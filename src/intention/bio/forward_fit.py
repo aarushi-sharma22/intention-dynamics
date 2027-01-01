@@ -29,6 +29,7 @@ from scipy.stats import norm
 
 Array = npt.NDArray[np.float64]
 LAGS = 8
+CHAIN = 201  # positions on the chain, the count every fit through D-521 used
 FACTOR = 1.5
 TAIL_BINS = 2  # the 100 ms whose mean sets the unit
 V_REF = 1.0  # the state variance assumed in a session's weight
@@ -63,11 +64,14 @@ def positions(far: float, n: int = 201) -> Array:
     return a * np.sinh(np.linspace(-top, top, n))
 
 
-def curves(k: float, s: float, v0: Array, bins: int, bin_s: float) -> tuple[Array, Array]:
+def curves(  # noqa: PLR0917
+    k: float, s: float, v0: Array, bins: int, bin_s: float, chain: int = CHAIN
+) -> tuple[Array, Array]:
     """For starts N(1, v0) at the first bin's centre: the state's variance at every bin's centre,
-    and the correct trials' mean over the last 100 ms. ``v0`` by bins, and ``v0``."""
+    and the correct trials' mean over the last 100 ms. ``v0`` by bins, and ``v0``. ``chain`` is
+    the number of positions on the chain."""
     span = bins * bin_s
-    x = positions(1.0 + 4.5 * np.sqrt(v0.max() + s**2 * span))
+    x = positions(1.0 + 4.5 * np.sqrt(v0.max() + s**2 * span), chain)
     half = expm(generator(x, k, s) * bin_s / 2.0)
     whole = half @ half
     edges = np.concatenate([[-np.inf], (x[1:] + x[:-1]) / 2.0, [np.inf]])
@@ -97,6 +101,20 @@ def higher(grid: Array, more: int) -> Array:
     return np.concatenate([grid, grid[-1] + step * np.arange(1, more + 1)])
 
 
+STATE = np.concatenate([np.linspace(0.01, 1.0, 18), np.linspace(1.15, 4.0, 16)])
+
+
+def table_row(rk: float, log_s: Array, v: Array, bins: int, chain: int = CHAIN) -> Array:
+    """One root k's part of the table, s x v x bins."""
+    out = np.empty((log_s.size, v.size, bins))
+    for j, ls in enumerate(log_s):
+        var, unit = curves(rk**2, float(np.exp(ls)), STATE, bins, 1.0 / bins, chain)
+        seen = var / unit[:, None] ** 2
+        for b in range(bins):
+            out[j, :, b] = np.interp(v, seen[:, 0], seen[:, b])
+    return out
+
+
 @dataclass(frozen=True)
 class Table:
     """The measured curve for every k and s on a grid and every measured V0 on another. ``k`` and
@@ -107,22 +125,21 @@ class Table:
     log_s: Array
     v: Array
     grid: Array  # k x s x v x bins
+    chain: int = CHAIN  # positions on the chain the grid and the model's curve are drawn on
 
-    @classmethod
-    def build(cls, bins: int, fine: int = 1, more: int = 0) -> Table:
-        """``more`` adds that many steps of s above the usual top, for twins with more noise."""
+    @staticmethod
+    def axes(fine: int = 1, more: int = 0) -> tuple[Array, Array, Array]:
+        """The grid's root k, log s and V0."""
         root_k = np.linspace(0.0, 4.0, 32 * fine + 1)
         log_s = higher(np.linspace(np.log(0.15), np.log(5.0), 30 * fine + 1), more)
-        state = np.concatenate([np.linspace(0.01, 1.0, 18), np.linspace(1.15, 4.0, 16)])
-        v = np.linspace(0.01, 1.2, 60)
-        grid = np.empty((root_k.size, log_s.size, v.size, bins))
-        for i, rk in enumerate(root_k):
-            for j, ls in enumerate(log_s):
-                var, unit = curves(rk**2, float(np.exp(ls)), state, bins, 1.0 / bins)
-                seen = var / unit[:, None] ** 2
-                for b in range(bins):
-                    grid[i, j, :, b] = np.interp(v, seen[:, 0], seen[:, b])
-        return cls(bins, root_k, log_s, v, grid)
+        return root_k, log_s, np.linspace(0.01, 1.2, 60)
+
+    @classmethod
+    def build(cls, bins: int, fine: int = 1, more: int = 0, chain: int = CHAIN) -> Table:
+        """``more`` adds that many steps of s above the usual top, for twins with more noise."""
+        root_k, log_s, v = cls.axes(fine, more)
+        grid = np.stack([table_row(float(rk), log_s, v, bins, chain) for rk in root_k])
+        return cls(bins, root_k, log_s, v, grid, chain)
 
     def at(self, v0: Array) -> Array:
         """The curves at measured starts ``v0``: starts x k x s x bins."""
@@ -274,7 +291,7 @@ def fit(table: Table, parts: list[Session], bin_s: float, resamples: int, seed: 
     ks, ss, _ = table.fit(np.vstack([curve[None, :], boot]), w)
     span = table.bins * bin_s
     k, s = ks / span, ss / np.sqrt(span)
-    model = table_curve(ks[0], ss[0], curve[0], table.bins)
+    model = table_curve(ks[0], ss[0], curve[0], table.bins, table.chain)
     se = np.maximum(boot.std(axis=0), 1e-9)
     misfit = float(np.sqrt((((model - curve) / se)[1:] ** 2).mean()))
     lo, hi = np.percentile(k[1:], [2.5, 97.5]), np.percentile(s[1:], [2.5, 97.5])
@@ -283,10 +300,10 @@ def fit(table: Table, parts: list[Session], bin_s: float, resamples: int, seed: 
                np.column_stack([k[1:], s[1:]]))  # fmt: skip
 
 
-def table_curve(k: float, s: float, v0: float, bins: int) -> Array:
+def table_curve(k: float, s: float, v0: float, bins: int, chain: int = CHAIN) -> Array:
     """The measured curve at one k and s, per wait, from a measured V0."""
     state = np.linspace(0.005, 4.0, 80)
-    var, unit = curves(k, s, state, bins, 1.0 / bins)
+    var, unit = curves(k, s, state, bins, 1.0 / bins, chain)
     seen = var / unit[:, None] ** 2
     return np.array([np.interp(v0, seen[:, 0], seen[:, b]) for b in range(bins)])
 
