@@ -1,0 +1,73 @@
+{
+ "task": "mouse",
+ "span_bins": 17,
+ "bar_standard_errors": 3.0,
+ "resamples": 1000,
+ "networks": [
+  {
+   "seed": 1,
+   "together": {
+    "k": 2.5595588235294118,
+    "s": 0.07348453447600566,
+    "v0": 0.040397045156043594,
+    "misfit_rms": 0.6417540292780696,
+    "misfit_largest_bin": 1.1021435880822088,
+    "inside_grid": true,
+    "passes_rms": true,
+    "passes_every_bin": true
+   }
+  },
+  {
+   "seed": 2,
+   "together": {
+    "k": 2.431066176470588,
+    "s": 0.07610702305209249,
+    "v0": 0.045747702525704426,
+    "misfit_rms": 6.116667171612879,
+    "misfit_largest_bin": 7.834095671300703,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 3,
+   "together": {
+    "k": 3.2029411764705875,
+    "s": 0.07882310201941939,
+    "v0": 0.00661145490709592,
+    "misfit_rms": 5.947569550650796,
+    "misfit_largest_bin": 7.819225442787473,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 4,
+   "together": {
+    "k": 3.450183823529411,
+    "s": 0.01106219793038308,
+    "v0": 0.018624995811772,
+    "misfit_rms": 10.324660612348907,
+    "misfit_largest_bin": 13.157438670615466,
+    "inside_grid": false,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 5,
+   "together": {
+    "k": 2.603125,
+    "s": 0.07348453447600566,
+    "v0": 0.026541348718194673,
+    "misfit_rms": 4.165074234989174,
+    "misfit_largest_bin": 5.047459924769676,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  }
+ ]
+}

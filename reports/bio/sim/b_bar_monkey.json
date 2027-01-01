@@ -1,0 +1,173 @@
+{
+ "task": "monkey",
+ "span_bins": 25,
+ "bar_standard_errors": 3.0,
+ "resamples": 1000,
+ "networks": [
+  {
+   "seed": 1,
+   "together": {
+    "k": 1.4311249999999998,
+    "s": 0.06275945897901906,
+    "v0": 0.22462582944088005,
+    "misfit_rms": 17.82655075136477,
+    "misfit_largest_bin": 24.05951615629431,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "45/225": {
+    "k": 1.485125,
+    "s": 0.06349732847015968,
+    "v0": 0.08908552791080118,
+    "misfit_rms": 58.67234931289572,
+    "misfit_largest_bin": 79.94733174057902,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "135/315": {
+    "k": 1.4311249999999998,
+    "s": 0.06275945897901906,
+    "v0": 0.36029986585160034,
+    "misfit_rms": 43.95497874140843,
+    "misfit_largest_bin": 70.26120027903427,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 2,
+   "together": {
+    "k": 1.485125,
+    "s": 0.06275945897901906,
+    "v0": 0.18197707463143137,
+    "misfit_rms": 49.94366867850404,
+    "misfit_largest_bin": 88.43254116264103,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "45/225": {
+    "k": 1.5125,
+    "s": 0.062030163886189,
+    "v0": 0.19302064565799198,
+    "misfit_rms": 24.274241948081304,
+    "misfit_largest_bin": 36.07764285813367,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "135/315": {
+    "k": 1.4580000000000002,
+    "s": 0.06275945897901906,
+    "v0": 0.17151669746609086,
+    "misfit_rms": 42.862808523564794,
+    "misfit_largest_bin": 62.13437463391549,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 3,
+   "together": {
+    "k": 1.953125,
+    "s": 4.368803111776722,
+    "v0": 2.236090637177135,
+    "misfit_rms": 7.4588064403165655,
+    "misfit_largest_bin": 15.244266168940802,
+    "inside_grid": false,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "45/225": {
+    "k": 12.8,
+    "s": 4.472135954999581,
+    "v0": 4.257588013193948,
+    "misfit_rms": 65.70235046899327,
+    "misfit_largest_bin": 96.10459624131187,
+    "inside_grid": false,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "135/315": {
+    "k": 1.4580000000000002,
+    "s": 0.06275945897901906,
+    "v0": 0.18244220945428985,
+    "misfit_rms": 106.02932802095165,
+    "misfit_largest_bin": 205.1983755748612,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 4,
+   "together": {
+    "k": 1.4580000000000002,
+    "s": 0.06349732847015968,
+    "v0": 0.06557380062582358,
+    "misfit_rms": 34.36287654892484,
+    "misfit_largest_bin": 40.8288838062632,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "45/225": {
+    "k": 1.4311249999999998,
+    "s": 0.06349732847015968,
+    "v0": 0.08617880912336118,
+    "misfit_rms": 39.620058426523045,
+    "misfit_largest_bin": 56.587328068793404,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "135/315": {
+    "k": 1.485125,
+    "s": 0.06203016388618897,
+    "v0": 0.04626767518543736,
+    "misfit_rms": 15.535091511918525,
+    "misfit_largest_bin": 24.250019180559818,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  },
+  {
+   "seed": 5,
+   "together": {
+    "k": 1.4580000000000002,
+    "s": 0.06203016388618897,
+    "v0": 0.7143186243163464,
+    "misfit_rms": 8.987825589504459,
+    "misfit_largest_bin": 18.057766002465804,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "45/225": {
+    "k": 1.540125,
+    "s": 0.0627594589790191,
+    "v0": 0.12415040308340666,
+    "misfit_rms": 7.279432060289267,
+    "misfit_largest_bin": 10.949074915464124,
+    "inside_grid": true,
+    "passes_rms": false,
+    "passes_every_bin": false
+   },
+   "135/315": {
+    "k": 1.152,
+    "s": 0.2642770660042153,
+    "v0": 1.2986952045165783,
+    "misfit_rms": 7.553104767516605,
+    "misfit_largest_bin": 18.598105766893557,
+    "inside_grid": false,
+    "passes_rms": false,
+    "passes_every_bin": false
+   }
+  }
+ ]
+}
