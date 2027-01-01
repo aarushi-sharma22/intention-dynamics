@@ -1,0 +1,28 @@
+{
+ "steps": 500,
+ "threads": 3,
+ "batch": 64,
+ "units": 256,
+ "mouse": {
+  "seconds_a_step": 0.1327,
+  "loss_every_100": [
+   0.132,
+   0.117,
+   0.11489,
+   0.11097,
+   0.10489
+  ],
+  "share_correct_after_500": 0.958984375
+ },
+ "monkey": {
+  "seconds_a_step": 0.0695,
+  "loss_every_100": [
+   0.15531,
+   0.14456,
+   0.14062,
+   0.1392,
+   0.13747
+  ],
+  "share_correct_after_500": 0.0859375
+ }
+}

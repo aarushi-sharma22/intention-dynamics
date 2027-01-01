@@ -140,13 +140,25 @@ way.
 
 ## 9. Time on the Mac's CPU
 
-The estimate from arithmetic, before any pass: one training step is a batch of 64 trials through
-about 200 steps of a 256-unit network forward and back. At 50 to 100 ms a training step on four
-threads, one mouse network's likely 20,000 to 50,000 steps take 17 to 83 minutes, and one monkey
-network's four-target task somewhat less. With five networks a task, ten in all on at most three
-processes at once, the whole is several hours. Under D-516 the timing pass of 500 steps for each
-task runs first and replaces this estimate, and the full run goes ahead on mains only if the
-pass puts it under 5 hours. Otherwise it is reported and nothing trains.
+Under D-516 the timing pass of 500 steps for each task ran first, on 1 January 2027 on battery, with
+`scripts/bio/sim_networks.py timing` at c769cc3 (record `reports/bio/sim/timing.json`). The full
+run goes ahead on mains only if the pass puts it under 5 hours.
+
+| | mouse network | monkey network |
+|---|---|---|
+| one process on three threads, seconds a training step | 0.133 | 0.070 |
+| three processes at once on two threads each, seconds a step for each, a 100-step check | 0.257 | 0.149 |
+| correct at full strength after 500 steps, of 512 trials | 95.9% | 8.6% |
+| the stopping rule's fewest steps, the best at the first check and 10 checks after | 5,500 | 5,500 |
+| the stopping rule's ceiling, 200,000 steps, on one process | 7.4 hours | 3.9 hours |
+
+Three processes at once give about one and a half times the throughput of one. With the readings
+and twins taken at half an hour, the ten networks fit under 5 hours only if, on average, the mouse
+networks stop by about 12,000 steps and the monkey networks by about 40,000, since 5 times 0.257 s
+times 12,000 and 5 times 0.149 s times 40,000 make about 12.6 hours of process time, or 4.2 hours on
+three processes. The stopping rule does not bound the steps below its ceiling of 200,000, and the
+monkey networks are far from trained after 500 steps, so the pass cannot put the whole under 5
+hours. Under this section's rule that is reported and nothing trains.
 
 ## 10. The ruling on the six points, D-516 item b
 
