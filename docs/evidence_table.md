@@ -135,8 +135,9 @@ on a held-out half.
 21. Mante 2013. No wait in the files: they end 0.1 s after the dots' offset, so there is no
     wandering across a wait and no wait beyond the task's (the card, D-515, D-516). The halves were
     declared by seed at 2d8f664 and dealt under D-516's reading at 518fd60. The line and position
-    against choice at the end of the dots are drafted in the Mante rules with their twin power and
-    not run.
+    against choice at the end of the dots are set in the Mante rules (D-517) and not run. Under
+    D-517 the size was measured on the read half with no choice, 0.52 in monkey A, and (e)'s twin
+    power there is 97% or more at each nonzero phi, so (e) is a test and its cell stays not run.
 22. Mante 2013, the push and removal. The deposit holds neither (D-515 and the card).
 23. The two networks. Model rows, which say nothing about any animal. The simulation layer spec,
     revised under D-516 item b, declares every reading, and no network has been trained.
