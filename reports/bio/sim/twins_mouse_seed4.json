@@ -1,0 +1,81 @@
+{
+ "task": "mouse",
+ "seed": 4,
+ "power_floor": 0.4,
+ "line": {
+  "lines": [
+   {
+    "pair": [
+     0.0,
+     180.0
+    ],
+    "mean_plus": 0.5,
+    "mean_minus": -0.5,
+    "spread_within_side": 0.03140645742686329,
+    "power": 1.0,
+    "false_pass": 0.0
+   }
+  ]
+ },
+ "b": {
+  "span_bins": 17,
+  "bins": 34,
+  "together": {
+   "flat_s": 0.16269784336399212,
+   "v0": 0.018624995811772,
+   "r2": -0.0006426340739843936,
+   "flat_line": 0.16994485294117645,
+   "planted": {
+    "1.47": {
+     "power": 1.0,
+     "recovered": 0.97
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 1.0
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 1.0
+    }
+   }
+  }
+ },
+ "push": {
+  "seconds_between_windows": 0.625,
+  "return at 1.47": {
+   "share_left": 0.3990175013586375,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 3.38": {
+   "share_left": 0.1209352500704167,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 6.1": {
+   "share_left": 0.022092877665062443,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "stay": {
+   "share_left": 1.0,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  }
+ },
+ "choice": {
+  "strengths": [
+   0.025,
+   0.05,
+   0.1
+  ],
+  "0.0": 0.04,
+  "0.1": 1.0,
+  "0.3": 1.0
+ },
+ "removal": {
+  "0.0": 0.0,
+  "0.05": 1.0
+ }
+}
