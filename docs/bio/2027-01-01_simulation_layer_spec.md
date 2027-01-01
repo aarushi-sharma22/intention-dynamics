@@ -1,9 +1,10 @@
 # The simulation layer: two trained recurrent networks, a specification
 
-Status: written on 1 January 2027 under item 3 of Aarushi's queue of that day, for her ruling.
-Nothing in it has run, no network has been built or trained, and no timing pass has been made. The
-numbers for time are estimates from arithmetic. Every result this layer gives is a model row in the
-evidence table, marked "model", and it is evidence about the networks and not about any animal.
+Status: written on 1 January 2027 under item 3 of Aarushi's queue of that day (D-515) and revised
+the same day to her ruling on its six points (D-516 item b), before anything was built or run.
+Under that ruling a timing pass of 500 steps runs first, then the full run on mains, under 5 hours.
+Every result this layer gives is a model row in the evidence table, marked "model", and it is
+evidence about the networks and not about any animal.
 
 ## 1. What the layer is for
 
@@ -25,8 +26,9 @@ animal's neurons, and nothing in them is read from a held-out half.
 3. Private noise on each unit's input with standard deviation 0.158, and noise on every input with
    standard deviation the root of 0.1, both theirs.
 4. The paper fixes g = 0.2 and does not state the time step in the parts read. This layer sets the
-   step to 25 ms, so the unit time constant is 125 ms, and every duration of both animals' tasks
-   is a whole number of steps. The animals' 50 ms bins are two steps.
+   step to 25 ms, a declared choice (D-516), so the unit time constant is 125 ms, and every
+   duration of both animals' tasks is a whole number of steps. The animals' 50 ms bins are two
+   steps. Every result is given in steps and in seconds.
 5. Inputs: a fixation input, 1 until the go cue and 0 after, one stimulus modality as a pair
    (A sin of the angle, A cos of the angle) with strength A, and no rule input, since each network
    does one task. Outputs: a fixation output and a response pair (sin, cos) read as an angle.
@@ -37,17 +39,17 @@ animal's neurons, and nothing in them is read from a held-out half.
 | | mouse network | monkey network |
 |---|---|---|
 | fixation before the stimulus | 0.5 s, 20 steps | 0.5 s, 20 steps |
-| stimulus | a sample at angle 0 or 180 degrees, 1.3 s, 52 steps | a target at an angle on the ring, 100 ms, 4 steps |
-| wait | the mouse's delay, the trained length L (point 1) | 1.25 or 1.55 s from the target's end, 50 or 62 steps, mixed, as Monkey W |
+| stimulus | a sample at angle 0 or 180 degrees, 1.3 s, 52 steps | a target at 45, 135, 225 or 315 degrees, 100 ms, 4 steps |
+| wait | Chen 2021's delay, the trained length L of 1.7 s, 68 steps | 1.25 or 1.55 s from the target's end, 50 or 62 steps, mixed, as Monkey W |
 | go cue | the fixation input falls to 0 | the same |
 | response | 0.5 s, 20 steps, the response angle held at the sample's side | 0.5 s, 20 steps, the response angle held at the target's |
 | correct | the response angle within 90 degrees of the sample's side | the response angle within 18 degrees (pi over 10, theirs) of the target |
 
-In training the mouse network's wait is drawn uniformly from 0.5 L to L, so that the go cue's time
-cannot be learned, and L is the trained length. The monkey network is trained on targets at angles
-drawn uniformly around the ring, as in their memory tasks, and read at Monkey W's four targets, 45,
-135, 225 and 315 degrees, so that its readings match the animal's. The sample's strength A is drawn
-from 0.2 to 1.6 in training, so that weak samples exist on which choices vary.
+In training the mouse network's wait is drawn uniformly from 0.5 L to L, 34 to 68 steps, so that
+the go cue's time cannot be learned, and L is the trained length. The monkey network is trained and
+read on Monkey W's four targets alone, 45, 135, 225 and 315 degrees (D-516), and its trained length
+is its longer wait, 1.55 s, 62 steps. The sample's strength A is drawn from 0.2 to 1.6 in training,
+so that weak samples exist on which choices vary.
 
 ## 4. Training and its stopping rule
 
@@ -58,9 +60,14 @@ from 0.2 to 1.6 in training, so that weak samples exist on which choices vary.
 3. Stopping rule, declared here: every 500 steps the loss is taken on 512 new trials. Training
    stops when the best such loss has not fallen for 10 checks in a row, or at 200,000 steps. A
    network counts as trained when it is correct on at least 90% of 2,048 new trials at full
-   strength. One that is not is reported and trained again with the next seed, at most three seeds.
-4. Seeds are declared before training: training trials from 20270110 for the mouse network and
-   20270120 for the monkey's, the weights' starts from 1 and 2.
+   strength.
+4. Five networks for each task (D-516), from five seeds declared before training: the weights'
+   starts from seeds 1 to 5, with training trials from 20270110 plus the seed for the mouse network
+   and 20270120 plus the seed for the monkey's. A network that is not trained by the rule above is
+   reported and replaced by the next seed, 6, 7 and 8, at most three replacements for each task.
+5. A reading is made on each network. The reading of record is the mean over the five networks
+   with its 95% t interval over networks, and each network's own reading over its 10 blocks is
+   reported beside it.
 
 ## 5. The trials the readings use
 
@@ -86,26 +93,31 @@ Each reading is the animals' as registered, with the network's trials in place o
    lengthened, so the curve is also read on scoring trials run at 2 L with no go cue, which is what
    gives (b) its reach here.
 3. The push, returned or carried. As the monkey rules' (c), (d) and (f): a pulse added to the
-   input of a declared tenth of the units, chosen with seed 3, for 150 ms, 6 steps, at 0.5 s into
-   the wait, at three strengths that move the state 0.25, 0.5 and 1 noise units along the line on
-   the fitting set. (c)'s displacement 0.2 to 0.3 s after the pulse's start, (d)'s share left at the
-   go cue with its returned or carried call, and (f)'s part off the line. The mouse network also
+   input of a declared tenth of the units, chosen with seed 3, for 150 ms, 6 steps, at the middle of
+   the wait, at three strengths that move the state 1, 2 and 3 noise units along the line on the
+   fitting set (D-516). The noise unit is the animals': one side's spread along the line in a 50 ms
+   bin over the wait. (c)'s displacement 0.2 to 0.3 s after the pulse's start, (d)'s share left at
+   the go cue with its returned or carried call, and (f)'s part off the line. The mouse network also
    gets Finkelstein's push, a second sample of the other side, 100 ms, at the wait's start, middle
-   and end.
+   and end, as description.
 4. Position against choice (tier 3). Mouse network: on scoring trials with a weak sample, where
    choices vary, the last position's side against the choice made, with 400 deals of the choices
    within a strength as the null. Monkey network: as the monkey rules' (e), the response angle's
    lean on the last position along its pair's line, about its target's means, with 400 deals of the
    responses within a target. Unlike the animals, no response here is cut off by a target window.
 5. Removal (tier 4). The state is removed by setting a declared share of units to zero over the
-   whole wait, 10%, 25% and 50% chosen with seed 4, and, separately, the same shares of the units
-   with the largest weights on the line. The cost is the drop in correct choices above chance for
-   the mouse network, and the rise in angle error for the monkey's. Bar: the 95% interval over
-   blocks lies above zero at 50% of the units.
+   whole wait, 25%, 50% and 100% chosen with seed 4 (D-516). The same shares of the units with the
+   largest weights on the line are read beside it as description. The cost is the drop in correct
+   choices above chance for the mouse network, and the rise in angle error for the monkey's. Bar:
+   the 95% interval lies above zero at 50% of the units.
 6. No ceiling. The scoring set is run at waits of 1, 1.5, 2 and 3 times the trained length, with
-   the go cue at the end of each, and the line and the choices are read at each. Bar, declared for
-   the ruling: at 3 times, the share told right less one half still has its lower end at or above
-   0.10, and correct choices fall by under 5 points from 1 times.
+   the go cue at the end of each, and for the mouse network also at DANDI 000363's 1.2 s, 48 steps
+   (D-516). The line, the choices and the margin are read at each. The margin is the response
+   output's component towards the correct side or target, averaged over the response after its
+   first 100 ms and over trials. Bar, as in Part 4 (D-516): the margin at 3 times the trained wait
+   is at or above half the margin at the trained wait, and the lower end of the ratio's interval is
+   at or above one half. The mouse network's 3 times is 5.1 s, 204 steps, and the monkey network's
+   4.65 s, 186 steps.
 
 ## 7. Twins, in the same form as for the animals
 
@@ -126,27 +138,24 @@ says nothing about an animal. Where a network passes a reading its animal cannot
 removal in the monkey, the cell shows only that the reading can be passed by a system built this
 way.
 
-## 9. Time on the Mac's CPU, an estimate
+## 9. Time on the Mac's CPU
 
-No timing pass has run. One training step is a batch of 64 trials through about 200 steps of a
-256-unit network forward and back, about 4 million multiply-adds a step forward. Taken at 50 to 100
-ms a training step on four threads, with PyTorch's overhead a step counted in, the mouse network's
-likely 20,000 to 50,000 steps take 17 to 83 minutes, and the monkey's ring task, likely 50,000 to
-100,000 steps, 40 to 170 minutes. The readings and twins are forward runs and simulations, about 20
-to 40 minutes together. The whole is about 1.3 to 4.8 hours, on mains under the standing rule. A
-timing pass of 500 steps on mains, a few minutes, would come first and replace this estimate before
-the training runs. If the pass puts the whole above 4 hours, that is reported before anything
-trains.
+The estimate from arithmetic, before any pass: one training step is a batch of 64 trials through
+about 200 steps of a 256-unit network forward and back. At 50 to 100 ms a training step on four
+threads, one mouse network's likely 20,000 to 50,000 steps take 17 to 83 minutes, and one monkey
+network's four-target task somewhat less. With five networks a task, ten in all on at most three
+processes at once, the whole is several hours. Under D-516 the timing pass of 500 steps for each
+task runs first and replaces this estimate, and the full run goes ahead on mains only if the
+pass puts it under 5 hours. Otherwise it is reported and nothing trains.
 
-## 10. Points for the ruling
+## 10. The ruling on the six points, D-516 item b
 
-1. The mouse network's trained length. Chen 2021's delay as the common frame reads it is 1.7 s,
-   68 steps. DANDI 000363's is 1.2 s, 48 steps. The sample of 1.3 s is Chen 2021's. Which mouse the
-   row stands beside decides it.
-2. One network for each task, as the queue has it, or five seeds for each, which gives an interval
-   over networks and about five times the training time.
-3. The step of 25 ms, where the paper gives only g = 0.2.
-4. The monkey network trained on the whole ring and read at four targets, or trained on the four
-   targets alone. The first is the paper's form, the second the animal's.
-5. The no-ceiling bar of reading 6, which no earlier ruling has fixed.
-6. The push's tenth of the units and its three strengths, and removal's three shares.
+1. The mouse network's trained length is Chen 2021's 1.7 s, 68 steps, with DANDI 000363's 1.2 s
+   among the no-ceiling waits.
+2. Five networks for each task.
+3. The step of 25 ms, recorded as a declared choice, with results in steps and in seconds.
+4. The monkey network on the four targets alone.
+5. The no-ceiling bar as in Part 4: the margin at three times the trained wait at or above half the
+   margin at the trained wait, with the lower end at or above one half.
+6. Pushes of 1, 2 and 3 noise units at the middle of the wait, and removal of 25%, 50% and 100% of
+   the units for the whole wait.
