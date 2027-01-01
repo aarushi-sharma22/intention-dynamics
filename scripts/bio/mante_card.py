@@ -11,8 +11,9 @@ trials it matches, and a group found nowhere in it is left out. After the deal, 
 choices and outcomes from the longest group's first file, and the units' types, are kept for the
 card. Nothing of a held-out trial beyond the four fields of the deal is used, kept or written, and
 no response is kept. The record is `reports/bio/mante2013/card.json`. The read half is in
-`reports/bio/mante2013/read_half.json`: for each block its longest group's read trial numbers, and
-for each group its files and where its trials start in the longest group's, none if left out.
+`reports/bio/mante2013/read_half.json`: for each block its longest group's files and read trial
+numbers, and for each group its files and where its trials start in the longest group's, none if
+left out.
 
 Choices against coherence are counted on the read half only. Coherences vary a little from day to
 day (the paper's Fig. 1b), so each session's signed coherences are ranked within the session, and
@@ -212,6 +213,7 @@ def run_deal(zip_path: str) -> int:
             kept, left, longest, read = deal_block(f, files, m=m, s=s)
             read_out[session_key(files[0])] = {
                 "read": sorted(read),
+                "longest": [Path(n).name for n in longest],
                 "groups": [
                     {"files": [Path(n).name for n in g], "offset": placed(f, longest, g, left)}
                     for g in groups_of(f, files)
