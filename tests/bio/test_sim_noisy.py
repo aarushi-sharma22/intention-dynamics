@@ -170,6 +170,43 @@ def test_the_chain_starts_nothing_off_mains_or_past_the_budget(tmp_variant: Path
     assert not log.exists()
 
 
+def test_on_battery_a_level_pauses_below_the_floor(tmp_variant: Path) -> None:
+    rec = sy.calibrate("monkey", float("inf"), battery=True, **small(power=lambda: False))
+    assert rec["stopped"] == "low charge" and rec["levels"] == []
+
+
+def test_on_battery_the_chain_waits_for_the_charge(monkeypatch: pytest.MonkeyPatch,
+                                                   tmp_path: Path) -> None:  # fmt: skip
+    monkeypatch.setattr(sy, "POLL_S", 0.0)
+    answers = iter([False, False, True, True])
+    chain = sy.Chain(float("inf"), power=lambda: next(answers), wait=True)
+    assert chain.step("small", ["-c", "pass"], tmp_path / "log.txt") == "ok"
+
+
+def test_on_battery_calibration_runs_block_after_block(
+    tmp_variant: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = sn.RECORDS / "calibration_mouse.json"
+    sn.RECORDS.mkdir(parents=True)
+    ends = iter([{"stopped": "block"}, {"stopped": "low charge"}, {"chosen_sigma": 1.0}])
+    calls: list[list[str]] = []
+
+    def fake_step(kind: str, args: list[str], log: Path) -> str:
+        calls.append(args)
+        path.write_text(json.dumps(next(ends)))
+        return "ok"
+
+    chain = sy.Chain(float("inf"), power=lambda: True, wait=True)
+    monkeypatch.setattr(chain, "step", fake_step)
+    assert sy.calibration_step("mouse", chain, tmp_variant / "log", battery=True) == "chosen"
+    assert len(calls) == 3 and all(c[-1] == "battery" for c in calls)
+    path.unlink()
+    ends = iter([{"stopped": "block"}])
+    assert sy.calibration_step("mouse", chain, tmp_variant / "log", battery=False) == (
+        "calibration: block"
+    )
+
+
 def test_the_comparison_per_network_and_over_five(tmp_variant: Path) -> None:
     sn.RECORDS.mkdir(parents=True)
     nets = []

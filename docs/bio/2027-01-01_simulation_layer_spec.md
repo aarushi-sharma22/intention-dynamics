@@ -580,3 +580,16 @@ script runs as before, and the bio tests pass unchanged. These points are not in
    1 to 4 hours and its seeds 2 to 5 up to about 2 hours, the monkey's about 30 minutes to 1.5
    hours and 1 hour, and the twins and readings about 30 minutes a task. The tasks run side by
    side, so the chain is likely to stop at its 4 hour limit with the mouse unfinished, and report.
+
+## 22. The run, on Aarushi's word of 1 January
+
+Asked whether the chain stops before 4 hours, Aarushi wrote "run on until the mouse finishes,
+without main". For this run that replaces the mains and 4 hour limits of section 20 item 5 and
+section 21 item 5.
+
+1. The chain runs past 4 hours with no time limit, until both tasks end, the mouse last.
+2. It runs off mains. Training runs in sim_networks' battery mode, as the quiet mouse seed 1 did on
+   her word of 1 January, in blocks of at most 30 minutes that pause when the charge falls below
+   20%. The chain starts no step while the Mac is off mains with a charge below 20%, and waits
+   there until the charge allows, so a twin or reading step starts only at 20% or more.
+3. Everything else in sections 19 to 21 stands. The word is not yet a ledger row.

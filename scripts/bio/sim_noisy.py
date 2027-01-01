@@ -2,9 +2,9 @@
 item 1, D-524 item 1). Run with SIM_VARIANT=noisy in the environment, so that weights and records
 go under data/sim/noisy/ and reports/bio/sim/noisy/.
 
-    SIM_VARIANT=noisy uv run python scripts/bio/sim_noisy.py calibrate TASK BUDGET_S
+    SIM_VARIANT=noisy uv run python scripts/bio/sim_noisy.py calibrate TASK BUDGET_S [battery]
     SIM_VARIANT=noisy uv run python scripts/bio/sim_noisy.py compare TASK
-    SIM_VARIANT=noisy uv run python scripts/bio/sim_noisy.py chain BUDGET_S
+    SIM_VARIANT=noisy uv run python scripts/bio/sim_noisy.py chain BUDGET_S [battery]
 
 calibrate trains seed 1 at the private unit noise 0.158 times 2 to the power j over 2, j from 1 to
 8, climbing from the lowest, each level stopping at D-517's bar or at 20,000 steps, a level not at
@@ -29,6 +29,11 @@ D-517's rule, then each network's twins and readings, the contraction twins and 
 summary and the comparison. It starts no step off mains, and it starts no step that its longest
 expected time would carry past BUDGET_S seconds from the chain's start, so it stops at a step's end
 and reports where each task stopped. Training steps get the time left as their block.
+
+With `battery`, on Aarushi's word of 1 January (spec section 22), the chain may run off mains and
+past 4 hours: BUDGET_S may be inf, training runs in sim_networks' battery mode, blocks of at most
+30 minutes that pause when the charge falls below 20%, and the chain waits, starting no step, while
+the Mac is off mains with a charge below 20%.
 """
 
 from __future__ import annotations
@@ -70,6 +75,7 @@ READ_MARGIN_S = 600.0
 #: Each step's longest expected time in seconds, so the chain does not start a step it cannot end
 #: inside the budget. Training steps take the time left as their block and stop themselves.
 NEED = {"train": 900.0, "twins": 1200.0, "read": 1200.0, "small": 600.0}
+POLL_S = 60.0
 SCRIPTS = Path(__file__).resolve().parent
 
 
@@ -177,9 +183,12 @@ def fresh(task: str) -> dict[str, Any]:
             "resamples": RESAMPLES, "levels": []}  # fmt: skip
 
 
-def calibrate(task: str, budget_s: float, *, table: ff.Table | None = None,
+def calibrate(task: str, budget_s: float, *, table: ff.Table | None = None, battery: bool = False,
               **kw: Any) -> dict[str, Any]:  # fmt: skip
-    """Climb the levels on seed 1 within budget_s seconds, writing the record after each."""
+    """Climb the levels on seed 1 within budget_s seconds, writing the record after each. With
+    battery, each call trains for one block of at most 30 minutes under the 20% charge floor."""
+    if battery:
+        kw.setdefault("power", sn.charge_ok)
     path = sn.RECORDS / f"calibration_{task}.json"
     rec = json.loads(path.read_text(encoding="utf-8")) if path.exists() else fresh(task)
     if "chosen_sigma" in rec or "chosen" in rec:
@@ -198,9 +207,12 @@ def calibrate(task: str, budget_s: float, *, table: ff.Table | None = None,
             rec["stopped"] = "budget"
             save()
             return False
-        got = level_run(task, sigma, tag, table=table, block_s=left, **kw)
+        block = min(left, sn.BATTERY_BLOCK_S) if battery else left
+        got = level_run(task, sigma, tag, table=table, block_s=block, **kw)
         if got["status"] in ("block", "battery"):
-            rec["stopped"] = "budget" if got["status"] == "block" else "off mains"
+            ends = {"block": "block" if battery else "budget",
+                    "battery": "low charge" if battery else "off mains"}  # fmt: skip
+            rec["stopped"] = ends[got["status"]]
             save()
             return False
         rec["levels"].append(got)
@@ -279,15 +291,18 @@ def compare(task: str) -> dict[str, Any]:
 class Chain:
     """The budget in wall clock from the chain's start, shared by the two tasks."""
 
-    def __init__(self, budget_s: float, *, power: Any = sn.on_mains) -> None:
-        self.budget_s, self.t0, self.power = budget_s, time.time(), power
+    def __init__(self, budget_s: float, *, power: Any = sn.on_mains, wait: bool = False) -> None:
+        self.budget_s, self.t0, self.power, self.wait = budget_s, time.time(), power, wait
         self.lock = threading.Lock()
 
     def left(self) -> float:
         return self.budget_s - (time.time() - self.t0)
 
     def step(self, kind: str, args: list[str], log: Path) -> str:
-        """Run one script as a child process: ok, failed, budget or off mains."""
+        """Run one script as a child process: ok, failed, budget or off mains. With wait, it waits
+        for the power to allow a step instead of stopping."""
+        while self.wait and not self.power():
+            time.sleep(POLL_S)
         with self.lock:
             if self.left() < NEED[kind]:
                 return "budget"
@@ -302,26 +317,41 @@ class Chain:
         return "ok" if got.returncode == 0 else "failed"
 
 
-def pipeline(task: str, chain: Chain, log: Path) -> str:
+def calibration_step(task: str, chain: Chain, log: Path, *, battery: bool) -> str:
+    """Calibration through the chain, block after block on battery: chosen, or where it ended."""
+    cal = sn.RECORDS / f"calibration_{task}.json"
+    mode = ["battery"] if battery else []
+
+    def record() -> dict[str, Any]:
+        return json.loads(cal.read_text(encoding="utf-8")) if cal.exists() else {}
+
+    while "chosen_sigma" not in (rec := record()):
+        if "chosen" in rec:
+            return f"calibration: {rec['chosen']}"
+        got = chain.step("train", [str(SCRIPTS / "sim_noisy.py"), "calibrate", task,
+                                   str(max(0.0, chain.left() - 60)), *mode], log)  # fmt: skip
+        if got != "ok":
+            return f"calibration: {got}"
+        stopped = record().get("stopped")
+        if stopped and (not battery or stopped == "budget"):
+            return f"calibration: {stopped}"
+    return "chosen"
+
+
+def pipeline(task: str, chain: Chain, log: Path, *, battery: bool = False) -> str:
     def script(name: str) -> str:
         return str(SCRIPTS / name)
 
     def done(name: str) -> bool:
         return (sn.RECORDS / f"{name}.json").exists()
 
-    cal = sn.RECORDS / f"calibration_{task}.json"
-    rec = json.loads(cal.read_text(encoding="utf-8")) if cal.exists() else {}
-    if "chosen_sigma" not in rec:
-        got = chain.step("train", [script("sim_noisy.py"), "calibrate", task,
-                                   str(max(0.0, chain.left() - 60))], log)  # fmt: skip
-        rec = json.loads(cal.read_text(encoding="utf-8")) if cal.exists() else {}
-        if "chosen_sigma" not in rec:
-            return f"calibration: {rec.get('stopped', rec.get('chosen', got))}"
+    if (cal := calibration_step(task, chain, log, battery=battery)) != "chosen":
+        return cal
     for seed in range(2, 6):
         while not (sn.WEIGHTS / f"{task}_seed{seed}.pt").exists():
-            block = str(max(60.0, chain.left() - 60))
+            block = ["battery"] if battery else ["block", str(max(60.0, chain.left() - 60))]
             got = chain.step("train", [script("sim_networks.py"), "train", task, str(seed),
-                                       "block", block], log)  # fmt: skip
+                                       *block], log)  # fmt: skip
             if got != "ok":
                 return f"training seed {seed}: {got}"
             if chain.left() < NEED["train"] and not (sn.WEIGHTS / f"{task}_seed{seed}.pt").exists():
@@ -344,11 +374,11 @@ def pipeline(task: str, chain: Chain, log: Path) -> str:
     return "done"
 
 
-def run_chain(budget_s: float) -> int:
+def run_chain(budget_s: float, *, battery: bool = False) -> int:
     sn.WEIGHTS.mkdir(parents=True, exist_ok=True)
-    chain = Chain(budget_s)
+    chain = Chain(budget_s, power=sn.charge_ok if battery else sn.on_mains, wait=battery)
     with ThreadPoolExecutor(2) as pool:
-        futs = {t: pool.submit(pipeline, t, chain, sn.WEIGHTS / f"chain_{t}.log")
+        futs = {t: pool.submit(pipeline, t, chain, sn.WEIGHTS / f"chain_{t}.log", battery=battery)
                 for t in ("mouse", "monkey")}  # fmt: skip
         ends = {t: f.result() for t, f in futs.items()}
     print(json.dumps({"ends": ends, "seconds": round(time.time() - chain.t0, 1)}), flush=True)
@@ -359,13 +389,16 @@ if __name__ == "__main__":
     if sn.VARIANT != "noisy":
         raise SystemExit("run with SIM_VARIANT=noisy")
     a = sys.argv[1:]
+    on_battery = a[-1:] == ["battery"]
+    if on_battery:
+        a = a[:-1]
     if len(a) == 3 and a[0] == "calibrate" and a[1] in sn.TRIAL_SEEDS:
-        out = calibrate(a[1], float(a[2]))
+        out = calibrate(a[1], float(a[2]), battery=on_battery)
         print(json.dumps({k: v for k, v in out.items() if k != "levels"}), flush=True)
         raise SystemExit(0)
     if len(a) == 2 and a[0] == "compare" and a[1] in sn.TRIAL_SEEDS:
         compare(a[1])
         raise SystemExit(0)
     if len(a) == 2 and a[0] == "chain":
-        raise SystemExit(run_chain(float(a[1])))
+        raise SystemExit(run_chain(float(a[1]), battery=on_battery))
     raise SystemExit(str(__doc__))
