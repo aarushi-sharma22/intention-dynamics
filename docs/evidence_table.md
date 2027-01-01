@@ -3,9 +3,8 @@
 Status: written on 1 January 2027 under item 4 of Aarushi's queue of that day (D-515), and refilled
 the same day under her ruling on it, D-516 item c. Nothing was run to fill a cell. Every cell is
 read from the project's decision ledger, `docs/decisions.md`, as it stands on that day, through
-D-516. Her ruling D-517 of the same day keeps Mante's push and removal at "unreadable, D-515" and
-sets when Mante's position against choice is a test, and its row is held for one point of wording,
-so those words are applied and the row is cited as held.
+D-517, which keeps Mante's push and removal at "unreadable, D-515" and sets when Mante's position
+against choice is a test.
 
 ## The form
 
@@ -139,7 +138,7 @@ on a held-out half.
     against choice at the end of the dots are set in the Mante rules (D-517) and not run. Under
     D-517 the size was measured on the read half with no choice, 0.52 in monkey A, and (e)'s twin
     power there is 97% or more at each nonzero phi, so (e) is a test and its cell stays not run
-    (D-517, held).
+    (D-517).
 22. Mante 2013, the push and removal. The deposit holds neither (D-515 and the card).
 23. The two networks. Model rows, which say nothing about any animal. The simulation layer spec,
     revised under D-516 item b, declares every reading, and no network has been trained.
