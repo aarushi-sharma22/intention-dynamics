@@ -27,7 +27,8 @@ size, read as (d) item 3 reads W's two delays: the shorter wait's share less the
 above zero when its interval, the two intervals' half-widths added in quadrature, lies above zero.
 Each session's share left at each wait is the planted one plus a draw with the spread between
 sessions of 0.05, 0.09 or 0.168, drawn apart for the two waits, and with one draw shared by both
-waits beside it.
+waits beside it. Beside the check, the share left is also planted over the gaps between the
+centres of the two windows, 0.45 and 0.75 s, in place of the 0.6 and 0.9 s of (d) item 4.
 """
 
 from __future__ import annotations
@@ -52,6 +53,8 @@ WINDOW = (t1.edge(0.2), t1.edge(0.3))  # bins from 200 to 300 ms after the pulse
 BAR = 0.5
 CHEN_K, CHEN_SWEEP = 3.38, (1.47, 2.2, 3.38, 4.5, 6.10)
 LEFT_T = {"short": 0.6, "long": 0.9}  # (d) item 4
+#: The gaps between the centres of the window of (c) and of the last 100 ms, a check beside.
+WINDOW_GAPS = {"short": 0.45, "long": 0.75}
 SPREADS = (0.0, 0.05, 0.09, 0.168)
 POWER_FLOOR = 0.40
 
@@ -176,7 +179,8 @@ def read_d(early: Array, late: Array, sess: npt.NDArray[np.int64]) -> tuple[Arra
 
 
 def sets(lay: list[dict[str, Any]], spread: dict[str, float], *, k: float | None, sizes: str,
-         sd_between: float = 0.0, shared: bool = False, seed: int) -> dict[str, Any]:  # fmt: skip
+         sd_between: float = 0.0, shared: bool = False, seed: int,
+         gaps: dict[str, float] = LEFT_T) -> dict[str, Any]:  # fmt: skip
     """Early and late shifts of every passing cell over the sets. ``k`` None plants a stay."""
     rng = np.random.default_rng(seed)
     cells = [(c["session"], c["size"], r) for c in lay for r in c["cells"]]
@@ -195,7 +199,7 @@ def sets(lay: list[dict[str, Any]], spread: dict[str, float], *, k: float | None
     if k is None:
         left = np.ones((SETS, len(cells)))
     else:
-        gap_s = np.array([LEFT_T["short" if c[2]["short"] else "long"] for c in cells])
+        gap_s = np.array([gaps["short" if c[2]["short"] else "long"] for c in cells])
         base = np.exp(-k * gap_s)
         n_s = len(sess_names)
         if shared:
@@ -259,6 +263,12 @@ def power(rec: dict[str, Any], tier2: dict[str, Any]) -> dict[str, Any]:
     realistic = [r for r in check if r["spread_between_sessions"] > 0]
     out["check_40_met"] = all(r["apart"] >= POWER_FLOOR for r in realistic)
     out["check_40_met_shared"] = all(r["shared"] >= POWER_FLOOR for r in realistic)
+    out["check_40_at_the_window_gaps"] = [
+        {"spread_between_sessions": sd, "gaps_s": WINDOW_GAPS,
+         "apart": two_delays(sets(lay, spread, k=CHEN_K, sizes="measured", sd_between=sd,
+                                  seed=SEED + 1000 + 10 * j, gaps=WINDOW_GAPS))}
+        for j, sd in enumerate(SPREADS)
+    ]  # fmt: skip
     return out
 
 

@@ -3,11 +3,13 @@
 Status: draft of 20 December 2026 under D-494 item 5, revised on 28 December 2026 to the order of
 item 1 of Aarushi's queue of that day (D-506), for her ruling. Points 1, 4 and 5 were ruled on 28
 December after the twin sweeps, before any data, and point 3 the same day (D-512). The halves were
-declared at 1f4e3c0 before any file was opened. Only names, shapes and design settings have been
-read since. No landing, reaction time, error field or neural value has been loaded, and nothing runs
-or is scored before these rules are ruled on. The document is written for a reader who cannot open
-the project's repository. Decisions are cited by their number in the project's decision ledger. The
-last section lists every difference from the draft of 20 December.
+declared at 1f4e3c0 before any file was opened. Until the rules were ruled, only names, shapes and
+design settings were read. On Aarushi's word the rules were then run on the read half through (c)
+and stopped there for her reading, as the section on the read half records. No landing, reaction
+time or error field has been read, and nothing of the held-out half has been binned, kept or
+written. The document is written for a reader who cannot open the project's repository. Decisions
+are cited by their number in the project's decision ledger. The last section lists every difference
+from the draft of 20 December.
 
 ## The question
 
@@ -287,10 +289,116 @@ same in at most 5% of sets, which is 0.08 of the values swept.
    sits just under Chen's predicted difference of 0.084 and power is low. It is scored only after
    the held-out half is opened, under the rule of point 4.
 
+## The read half, (a) to (c)
+
+Run on the read half from 28 December 2026 to 1 January 2027 on Aarushi's word, and stopped after
+(c) for her reading before (d) runs. (d) has not run, and no late shift of a trial with current has
+been read. The read half holds 1,527 correct trials of Monkey W and 329 of Monkey S.
+
+| step | script | record |
+|---|---|---|
+| the deal and the bins | `scripts/bio/monkey_read_half.py` | `reports/bio/monkey_soldado/read_half.json` |
+| (a) | `scripts/bio/monkey_tier1.py` | `reports/bio/monkey_soldado/tier1.json` |
+| (b) | `scripts/bio/monkey_tier2.py` | `reports/bio/monkey_soldado/tier2.json` |
+| (c) | `scripts/bio/monkey_nudge.py` | `reports/bio/monkey_soldado/nudge.json` |
+
+### Readings the rules leave open, fixed in each script before its step ran
+
+1. The halves rule sorts cells by target and then by electrode numbers, read as numbers, so the
+   control comes first within each target. Monkey S stores its control last.
+2. Counts are summed from the spike trains. Monkey W's stored rates stop at 255 a second, which cut
+   31 bins short in its first session alone.
+3. The go cue is the design's. The first code 3 follows it by about 19 ms. In one W trial it falls
+   a bin later, and that trial is counted in its design wait.
+4. Monkey S waits 1.1 or 1.6 s from the target's end to the go cue. The data table's 1.5 and 2 s
+   count from fixation, which takes in the 400 ms before the target ends.
+5. Monkey S's shorted masks cover its two arrays, the recording array on rows 1 to 96 and the
+   stimulating array on rows 97 to 192, with 1 for shorted, as the authors' code reads them. S keeps
+   86 of its 192 electrodes, and W keeps 65 to 73 of 96 in a session.
+6. The ridge penalty is chosen inside each fit by five folds of its training trials.
+7. A trial is told right when its reading lies on its own side of the midpoint of the other trials'
+   two means. With the sides dealt at random, a read that leaves each trial out falls below one
+   half, so the dealt lines sit at 0.23 to 0.34. The floor of 0.10 on the interval is the part of
+   the bar that binds.
+8. (b) fits one curve through the longer wait, each bin taking every trial whose wait covers it,
+   with the unit at the shorter wait, which about four trials in five have. A target enters a bin
+   with 2 trials. The files hold correct trials only, so the twins keep only the trials whose state
+   ends on the right side.
+9. In (c) the trials with current are read on the mean of the session's fitted lines. The trials
+   without current are split in two for each target and wait, and every condition of the session
+   shares that split.
+10. (c)'s twins take the spread of single trials in the window of (c), 0.91 noise units, and its
+    correlation with the last 100 ms, 0.04, from the read half's trials without current.
+
+### (a): tier 1 passes on both pairs
+
+| pair | W's share told right, last 100 ms | share less 0.5, 95% t interval | dealt line | every window from 300 ms above its line | tier 1 |
+|---|---|---|---|---|---|
+| 45 and 225 | 0.849 | 0.349 (0.287 to 0.412) | 0.264 | yes, the lowest share 0.66 | passes |
+| 135 and 315 | 0.816 | 0.316 (0.277 to 0.355) | 0.266 | yes, the lowest share 0.77 | passes |
+
+The two targets' means sit 0.86 to 2.92 noise units apart over W's sessions and pairs, with a
+median of 1.95. S, described: 0.76 and 0.84 told right at the last 100 ms, against dealt lines of
+0.53.
+
+### (b): k is not readable at the read half's size
+
+| fit | k per second, 95% over sessions | s per root second, options at plus and minus 1 | s in option spacings | middle level of the flat twins | line for k | recovery of 100 |
+|---|---|---|---|---|---|---|
+| W, both pairs | 0.98 (0 to 5.12) | 0.69 (0.08 to 0.97) | 0.34 | 0.46 | 16 | 9 |
+| W, 45 and 225 | 0.05 (0.004 to 16) | 0.29 (0.08 to 0.98) | 0.15 | 0.24 | 16 | 0 |
+| W, 135 and 315 | 1.59 (0 to 5.06) | 0.76 (0.08 to 1.27) | 0.38 | 0.51 | 16 | 3 |
+
+At every level from 0.5 to 2 times the middle level, the 95th percentile of the flat twins' k sits
+at 16 per second, the top of the fit's grid, so no k can clear its line. Twins planted at the fitted
+values give both back within a factor of 1.5 in 9, 0 and 3 of 100. Under item 3, k is reported as
+not readable at this size and its half-return time is not given. s is as above, and its lower end,
+0.08, is the bottom of the grid. The spread curve is dominated by the reading noise of single 50 ms
+bins. S, described: every fit sits at the grid's lowest s, with k of 2.56 for both pairs, 7.22 and
+3.15 apart, and its first bin's variance, 0.89, sits far above the rest of its curve.
+
+### (c): the gate passes in 24 of 30 conditions of W and 3 of 4 of S
+
+W's sizes run from 0.62 to 1.89 noise units among the passing conditions, with a median of 0.84
+over all 30. The six that fail are at 0, 0, 0, 0.44, 0.46 and 0.497. S's four are 0.33, 0.80, 0.98
+and 1.03. The two halves' displacements agree with a correlation of 0.64 over W's 173 cells and
+0.56 over S's 32. The displacements are not all toward a target: in many conditions both targets of
+a pair move the same way along the line. A cell, one condition, target and wait, holds a median of
+4 trials with current and 5 without in W's read half, since the longer wait has about a fifth of
+the trials.
+
+Item 5, the twin power at 24 conditions with a nudge of 0.5 noise units. (b) gives no k, so the
+return is planted across Chen 2021's interval (D-512).
+
+| k planted, per second | a return called returned | a stay called carried | either called wrongly |
+|---|---|---|---|
+| 1.47 | 7.4% | 6.9% | 0.2% |
+| 2.2 | 16.4% | 6.3% | 0.1% |
+| 3.38 | 26.0% | 6.3% | 0.0% |
+| 4.5 | 29.4% | 5.9% | 0.1% |
+| 6.10 | 31.6% | 5.5% | 0.0% |
+
+The 40% check of D-512, at 3.38 per second, the measured nudge sizes of the 24 conditions and the
+read half's counts, as the share of 2,000 sets in which W's two-delay difference lies above zero:
+
+| spread between sessions | draws apart for the two waits | one draw for both waits | planted over the windows' own gaps |
+|---|---|---|---|
+| 0 | 3.8% | 3.8% | 6.7% |
+| 0.05 | 3.1% | 3.7% | 6.8% |
+| 0.09 | 4.0% | 3.2% | 6.6% |
+| 0.168 | 3.2% | 2.4% | 5.9% |
+
+The power is below 40% at every spread. Under D-512, W's two-delay comparison in (d) is description
+on the held-out half as well, and tier 2 for the monkey rests on (b), whose k is not readable, and
+on (d) item 2's returned or carried call, which at these counts calls a return at 3.38 per second in
+26% of sets and a stay in 6%. (d) item 4 times the share left over 0.6 and 0.9 s, from the pulse's
+end to the go cue. The window of (c) and the last 100 ms are 0.45 and 0.75 s apart, centre to
+centre, and twins planted over those gaps give 6% to 7%, which does not change the call.
+
 ## Time
 
-Nothing has been timed on the real files. The first step after a ruling is to read one session and
-report a time for the rest. Every run over 30 minutes is on mains.
+The deal and the bins took 18 s for the 11 sessions, (a) 6.4 minutes, most of it the 400 deals with
+every fit made again, (b) about 2 minutes and (c) seconds. Every run over 30 minutes is on mains.
 
 ## Differences from the draft of 20 December
 
