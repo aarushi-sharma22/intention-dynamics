@@ -469,3 +469,61 @@ is over the span every fitting trial's wait covers, the reading's over L.
    curve of another shape. The monkey lines apart give 0.78 to 2.84 per second on the readable
    networks.
 7. These are model rows and say nothing about any animal. The evidence table is not changed.
+
+## 19. The noisy networks, declared before any of them trains
+
+Item 1 of Aarushi's queue of 1 January on noisy networks asks for the ten networks trained again
+with more noise, their noise set so that their wandering matches the animals', and every reading
+run on them. The networks of sections 2 to 18 already carry private noise on each unit's input,
+0.158, and noise on every input, the root of 0.1, both Driscoll's, in training and at test (section
+2 item 3). So the retrain raises the private noise. Nothing of this section has run, and it
+runs only on Aarushi's word, on mains.
+
+1. What changes. The private noise on each unit's input, sigma, is raised to one level for each
+   task, the same in training and at test and in every set. The input noise, the architecture, the
+   tasks, the trial seeds and the keys stay as they are. The stopping rule, the cap, the blocks,
+   the checkpoints and the mains guard are D-517's: 90% correct at full strength on 2,048 new
+   trials at two checks in a row, a check every 500 steps, the cap at 200,000 steps, 3.5 hour blocks
+   on mains. Weights go under data/sim/noisy/ and records under reports/bio/sim/noisy/.
+2. The animals' wandering. The queue measures it as a share of the gap between the two options
+   over the wait, s over 2 times the root of the wait, with s from (b)'s fit in units where the
+   options sit at plus and minus 1. For the mouse this is Chen 2021's s of 1.12 per root second
+   (D-443) over the 1.7 s delay, 0.73, the queue's number. For the monkey it is monkey W's s on its
+   read half, both pairs together, 0.685 per root second over the 1.55 s wait (b) reads
+   (reports/bio/monkey_soldado/tier2.json, D-513, where W's k is not readable and its s is
+   measured), 0.43. The networks' waits at L are the same 1.7 s and 1.55 s, so matching the share
+   of the gap is matching s.
+3. The network's wandering is (b)'s free fit s on seed 1's fitting set, over the span every fitting
+   trial's wait covers, both lines together, on the animals' table, Table.build at that span with
+   the chain's 201 positions, with 1,000 resamples over blocks on seed 6. Under D-522 item 3 Chen
+   2021's k came out the same on 1,601 positions, 3.375 per second, so that table holds at the
+   animals' spread (reports/bio/forward/chen_fine.json).
+4. Calibration, on seed 1 of each task only. Seed 1 is trained from its own start at sigma of 0.158
+   times 2 to the power j over 2, j from 1 to 8, that is 0.223, 0.316, 0.447, 0.632, 0.894, 1.26,
+   1.79 and 2.53, climbing from the lowest and stopping at the first level whose s reaches the
+   target or whose training reaches the cap. The level chosen is the trained level whose s is
+   nearest the target in log. If two trained levels bracket the target, seed 1 is also trained once
+   at the level between them by straight-line interpolation of log s on log sigma, and that level is
+   chosen if its s is nearer. The chosen level, its s and its ratio to the target are recorded, and
+   the level is used for all five seeds of that task.
+5. The five seeds then train at the chosen level, each to D-517's bar or cap, seed 1 included as
+   its calibration run.
+6. The readings. Every reading of sections 5 to 7, 12 to 14 and 17 runs on each noisy network as
+   before, twins first, on the same keys, with the noisy sigma at test. (b) runs with its registered
+   apparatus, the animals' table, D-442's flat twins from half to twice the network's flat s and
+   its recovery at the fitted k and s, at L and at 2 L. The contraction rate runs as D-521 has it,
+   its twins first, on its own set, key 21.
+7. The declared comparison of tier 2's two readings, at L. The contraction rate gains a 95%
+   interval per network, from 1,000 resamples over blocks on seed 6 with c refitted on each. On a
+   network where both are readable, the two rates agree if (b)'s k lies within the contraction
+   rate's interval and the contraction rate lies within (b)'s k interval. Over five networks the
+   two agree if each mean lies within the other's 95% t interval over networks, with 3 readable
+   networks or more for each. The comparison is reported per network and over five.
+8. The evidence table gains two model rows, "Network on the mouse task, noisy" and "Network on the
+   monkey task, noisy", filled only when a ledger row decides their cells.
+9. Time. On the quiet networks the mouse took 1,000 steps in 79 to 126 s and the monkey 4,500 to
+   5,000 steps in 176 to 198 s. How many steps more noise needs is not known before it trains. At 2
+   to 10 times the steps, calibration takes about 20 minutes to 3 hours for the mouse and 30
+   minutes to 5 hours for the monkey, the other eight seeds 1 to 6 hours, and the twins and readings
+   about 1 hour. A level that never reaches the bar runs to the cap, about 4 to 7 hours for a mouse
+   network and about 2 hours for a monkey network. Everything runs on mains.
