@@ -593,3 +593,72 @@ section 21 item 5.
    20%. The chain starts no step while the Mac is off mains with a charge below 20%, and waits
    there until the charge allows, so a twin or reading step starts only at 20% or more.
 3. Everything else in sections 19 to 21 stands. The word is logged as D-525.
+
+## 23. The shared-noise networks, declared under D-526 item 2 before any of them trains
+
+The ruling numbered D-526 records that the mouse's per-unit calibration has no level inside the
+table, and declares a variant for both tasks in which the added noise is shared across units, in
+two arms, calibrated to the animal's share of the gap as D-524 has it, with the same caps and rules.
+Nothing of this section runs until Aarushi rules on it. Two checks on the quiet seed 1 networks,
+their weights and their fitting sets, were seen before it was written. No scoring set was read.
+
+1. What stays. Everything in sections 19 to 21 stays except the added noise: the architecture, the
+   tasks, the input noise, Driscoll's private unit noise of 0.158 on every unit in both arms, the
+   trial seeds and keys, D-517's bar and blocks, the 20,000 step cap on a calibration level with
+   "not trainable at that noise", the climb, the span and table of section 21 item 2, the readings
+   of section 19 item 6 and the comparison of section 19 item 7. The shared noise is added to the
+   private noise on each unit's input, in training and at test.
+2. The size of a level. A level sigma is the shared noise's root mean square on each unit's input,
+   the measure of the per-unit levels, so the variants differ only in how the noise is shared over
+   the 256 units. Along any unit direction, per-unit noise of sigma puts sigma, and noise of sigma
+   per unit shared along that one direction puts sigma times 16, the root of 256. The levels are
+   D-524's eight, 0.223 to 2.528, so along the line the first arm's levels run from 3.58 to 40.4,
+   above the 0.223 to 2.528 the per-unit levels put there. If the lowest level reads above the
+   animal's interval or is not trainable at that noise, the levels below it, 0.158 times 2 to the
+   power j over 2 for j from 0 down to minus 8, train from the top down until one reads inside the
+   interval or below it.
+3. The first arm, along the line. On each trial at each step the shared noise is one standard normal
+   draw times sigma times 16 along the unit direction of the fitted line of the trial's own pair,
+   the mouse's one pair or either of the monkey's two. The line is section 19 item 3's, fit_lines'
+   ridge line over the unit rates. A fitted line exists only on a trained network, so the direction
+   follows the network as it trains. It starts at the quiet seed 1 network's fitted line for the
+   task, and at every check, every 500 steps, the line is fitted again on the current weights, on a
+   set of its own, key 22, 4,096 trials as the fitting set has, and used until the next check. The
+   direction of the last check is saved with the weights and used at test, so training and test
+   carry the same noise, and its cosine with the readings' fitted line on key 10 is recorded for
+   every network. The readout cannot stand in for the line. On quiet seed 1 the cosine between the
+   fitted line and the output weights' axis for the same pair is 0.05 for the mouse, and minus 0.06
+   and 0.10 for the monkey's two pairs.
+4. The second arm, the low-rank subspace. What training learns in the recurrence is the recurrent
+   weights less their start, w_rec less 0.8 times the identity. The subspace is the span of that
+   matrix's top r left singular vectors, with r the fewest that carry 90% of its squared norm on the
+   quiet seed 1 network of the task, 3 for the mouse and 10 for the monkey (3 or 4 and 9 or 10 over
+   the five quiet seeds). On each trial at each step the noise is the subspace's basis applied to r
+   independent standard normal draws, times sigma times the root of 256 over r, so each unit again
+   carries sigma and each direction of the subspace carries sigma times 9.2 for the mouse and 5.1
+   for the monkey. The subspace starts at the quiet seed 1 network's and is taken again from the
+   current weights at every check, as the line is. The last one is saved and used at test.
+5. Calibration. On seed 1 of each task and arm, as section 19 item 4 and section 20 items 2 and 3
+   have it, with D-526 item 3's correction: the chosen level is the one nearest the target in log
+   among the levels read inside the table whose share of the gap lies inside the animal's interval.
+   If none does, no level is chosen and the record says so. The monkey's interval is W's, 0.05 to
+   0.60 of the gap. D-524 records the mouse's target without an interval. The one declared here is
+   D-443's interval on Chen 2021's s, 0.99 to 1.27 per root second, over the 1.7 s delay, which is
+   0.65 to 0.83 of the gap around the target of 0.73.
+6. Seeds and readings. The chosen level trains five seeds under D-517's rule, each with its own
+   line or subspace following it as items 3 and 4 have it, and every reading of section 19 items 6
+   and 7 runs on each network with its own saved direction at test.
+7. Records. Weights go under data/sim/shared_line/ and data/sim/shared_rank/ and records under
+   reports/bio/sim/shared_line/ and reports/bio/sim/shared_rank/, set by SIM_VARIANT as the noisy
+   variant's are. The evidence table gains four model rows, one for each task and arm, filled only
+   when a ledger row decides their cells.
+8. Code. sim_networks' noise gains the two shared forms, with tests that each unit carries sigma,
+   that the first arm's noise lies along its line and the second's inside its subspace, and that
+   the quiet and noisy paths are unchanged. It is written after the noisy monkey chain ends, since
+   the chain's remaining steps load these scripts.
+9. Time. The per-unit calibration took 32 minutes for the mouse's eight levels and 44 for the
+   monkey's six, the monkey's seeds 2 to 5 took 19 minutes, and each network's twins and readings
+   about 22 minutes with nothing beside them. A line fitted at each check adds about 5 s. How shared
+   noise changes the steps to the bar is not known before it trains. Each arm and task is then about
+   3 to 5 hours if a level is chosen, and the four together about 6 to 10 hours with two side by
+   side, so the run needs Aarushi's word for past 4 hours and for mains or battery.
