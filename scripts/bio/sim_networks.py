@@ -4,6 +4,7 @@ D-515 item 3, D-516 item b, D-517 item 1).
     uv run python scripts/bio/sim_networks.py timing
     uv run python scripts/bio/sim_networks.py train TASK SEED
     uv run python scripts/bio/sim_networks.py train TASK SEED battery
+    uv run python scripts/bio/sim_networks.py train TASK SEED block SECONDS
 
 TASK is mouse or monkey. A leaky network of 256 softplus units in the form of Driscoll, Shenoy and
 Sussillo 2024, h(t+1) = (1 - g) h(t) + g softplus(W_rec h(t) + W_in u(t) + b + noise), g = 0.2,
@@ -15,13 +16,19 @@ checkpoint at every check and resumes from it, pauses when the block reaches 3.5
 leaves mains power, and on stopping writes the weights under data/sim/ and the record under
 reports/bio/sim/. It prints its status last: trained, cap, block or battery. With `battery`, on
 Aarushi's word of 1 January, the block may run off mains but lasts at most 30 minutes and pauses
-when the charge falls below 20%.
+when the charge falls below 20%. With `block SECONDS` after the seed, the block on mains lasts at
+most that long.
+
+With SIM_VARIANT=noisy in the environment (spec sections 19 and 20, D-524), weights and records go
+under data/sim/noisy/ and reports/bio/sim/noisy/, and each network's private unit noise is the
+level its task's calibration record chose. Without it everything is as before.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -36,8 +43,11 @@ import torch
 from torch import nn
 
 REPO = Path(__file__).resolve().parents[2]
-WEIGHTS = REPO / "data" / "sim"
-RECORDS = REPO / "reports" / "bio" / "sim"
+VARIANT = os.environ.get("SIM_VARIANT", "")
+if VARIANT not in ("", "noisy"):
+    raise SystemExit(f"SIM_VARIANT is empty or noisy, not {VARIANT}")
+WEIGHTS = REPO / "data" / "sim" / VARIANT  # an empty variant leaves the path as it is
+RECORDS = REPO / "reports" / "bio" / "sim" / VARIANT
 STEP_S = 0.025
 N_UNITS = 256
 GAMMA = 0.2
@@ -141,6 +151,7 @@ class LeakyRNN(nn.Module):
         self.b = nn.Parameter(torch.zeros(units))
         self.w_out = nn.Parameter(torch.randn(3, units, generator=g) / math.sqrt(units))
         self.b_out = nn.Parameter(torch.zeros(3))
+        self.sigma_rec = SIGMA_REC  # the private noise on each unit's input, not a weight
 
     def forward(
         self,
@@ -170,7 +181,16 @@ class LeakyRNN(nn.Module):
 
 def noise_for(net: LeakyRNN, b: Batch, rng: np.random.Generator) -> torch.Tensor:
     shape = (*b.u.shape[:2], net.units)
-    return torch.from_numpy((SIGMA_REC * rng.standard_normal(shape)).astype(np.float32))
+    return torch.from_numpy((net.sigma_rec * rng.standard_normal(shape)).astype(np.float32))
+
+
+def sigma_for(task: str) -> float:
+    """The task's private unit noise: Driscoll's 0.158, or with SIM_VARIANT=noisy the level its
+    calibration record chose."""
+    if not VARIANT:
+        return SIGMA_REC
+    rec = json.loads((RECORDS / f"calibration_{task}.json").read_text(encoding="utf-8"))
+    return float(rec["chosen_sigma"])
 
 
 def loss_of(net: LeakyRNN, b: Batch, rng: np.random.Generator) -> torch.Tensor:
@@ -243,6 +263,7 @@ def train(
     test_trials: int = TEST_TRIALS,
     block_s: float = BLOCK_S,
     power: Callable[[], bool] = on_mains,
+    sigma_rec: float = SIGMA_REC,
 ) -> dict[str, Any]:
     """One block of one network's training, resumed from its checkpoint if there is one. The
     status is trained when the bar is met at two checks in a row, cap at the step cap, block when
@@ -250,6 +271,7 @@ def train(
     torch.set_num_threads(THREADS)
     torch.manual_seed(seed)
     net = LeakyRNN(seed, units)
+    net.sigma_rec = sigma_rec
     opt = torch.optim.Adam(net.parameters(), lr=LR, betas=(0.9, 0.999))
     rng = np.random.default_rng(TRIAL_SEEDS[task] + seed)
     check_rng = np.random.default_rng([TRIAL_SEEDS[task] + seed, 1])
@@ -305,6 +327,7 @@ def train(
     )
     return {"task": task, "seed": seed, "status": status, "steps": state["step"],
             "hours": round(state["seconds"] / 3600, 3), "blocks": state["blocks"],
+            "sigma_rec": sigma_rec,
             "trained": status == "trained", "share_correct_final_test": final,
             "history": state["history"], "net": net}  # fmt: skip
 
@@ -337,12 +360,14 @@ def run_timing() -> int:
     return 0
 
 
-def run_train(task: str, seed: str, *, battery: bool = False) -> int:
+def run_train(task: str, seed: str, *, battery: bool = False, block_s: float = BLOCK_S) -> int:
     ckpt = WEIGHTS / f"checkpoint_{task}_seed{seed}.pt"
+    sigma = sigma_for(task)
     if battery:
-        rec = train(task, int(seed), ckpt=ckpt, block_s=BATTERY_BLOCK_S, power=charge_ok)
+        rec = train(task, int(seed), ckpt=ckpt, block_s=BATTERY_BLOCK_S, power=charge_ok,
+                    sigma_rec=sigma)  # fmt: skip
     else:
-        rec = train(task, int(seed), ckpt=ckpt)
+        rec = train(task, int(seed), ckpt=ckpt, block_s=block_s, sigma_rec=sigma)
     net = rec.pop("net")
     if rec["status"] in ("trained", "cap"):
         WEIGHTS.mkdir(parents=True, exist_ok=True)
@@ -362,4 +387,6 @@ if __name__ == "__main__":
         raise SystemExit(run_train(sys.argv[2], sys.argv[3]))
     if sys.argv[1:2] == ["train"] and sys.argv[4:] == ["battery"] and sys.argv[2] in TRIAL_SEEDS:
         raise SystemExit(run_train(sys.argv[2], sys.argv[3], battery=True))
+    if len(sys.argv) == 6 and sys.argv[1] == "train" and sys.argv[4] == "block":
+        raise SystemExit(run_train(sys.argv[2], sys.argv[3], block_s=float(sys.argv[5])))
     raise SystemExit(str(__doc__))

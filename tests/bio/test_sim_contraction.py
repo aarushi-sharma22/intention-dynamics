@@ -25,6 +25,16 @@ def test_a_planted_return_comes_back_at_its_rate() -> None:
         assert not f["at_end"]
         assert 1 / 1.2 <= f["c_per_s"] / c <= 1.2
         assert abs(f["c_per_step"] - f["c_per_s"] * sn.STEP_S) < 1e-12
+        lo, hi = f["c_ci_per_s"]
+        assert lo <= f["c_per_s"] <= hi and lo < hi
+
+
+def test_the_rate_interval_is_the_resamples_own_refit() -> None:
+    rng = np.random.default_rng(5)
+    parts = sc.twin_parts(LAY, c=2.0, sigma2=0.002, v0=0.04, r2=0.0, bins=34, rng=rng)
+    one = sc.fit_rate(parts[:1] * 10, resamples=20)
+    lo, hi = one["c_ci_per_s"]
+    assert lo == hi == one["c_per_s"]  # every resample of ten copies of a block is that block
 
 
 def test_a_constant_taken_off_every_bin_leaves_the_rate() -> None:

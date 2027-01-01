@@ -542,3 +542,41 @@ runs only on Aarushi's word, on mains.
    stopped at the bar within 20,000 steps, as D-517's rule stops it, so it is seed 1's run.
 5. Runs are on mains only. A run may pass 4 hours only on Aarushi's own word, and no such word has
    been given, so the chain stops at a step's end before 4 hours of running and reports.
+
+## 21. What the code adds to sections 19 and 20, before any noisy network trains
+
+scripts/bio/sim_noisy.py runs item 1 of D-523 under D-524, with SIM_VARIANT=noisy so that weights
+go under data/sim/noisy/ and records under reports/bio/sim/noisy/. Without that setting every
+script runs as before, and the bio tests pass unchanged. These points are not in sections 19 and
+20 and are declared here before any noisy network trains.
+
+1. Each network carries its own private unit noise, read at test from its task's calibration
+   record, so every reading of section 19 item 6 runs at the chosen level through the same code.
+2. A level's reading is section 19 item 3 on the span sim_b_bar_twins uses, 17 bins for the mouse
+   (0.85 s) and 25 for the monkey (1.25 s). On the quiet seed 1 networks at 0.158 this reading
+   sits at the table's lowest s, 0.15 over the span, on both tasks, so a share read there is only a
+   bound. Such a level counts in the climb as below the target, but it neither anchors the
+   interpolated level nor is chosen. If no level is read inside the table, the record says so and
+   no level is chosen. Where the fitted start variance reaches the table's top, 1.2, the record
+   marks it.
+3. A level that trains to the bar saves its weights and record before its reading, so a reading
+   that stops is read again from those weights, not trained on. The chosen level's weights and
+   record are copied to seed 1's.
+4. The contraction rate's interval refits c on each of the 1,000 resamples with the point fit's
+   weights, over the same grid of c.
+5. The chain runs the two tasks side by side, at most three processes. It starts no step off
+   mains and no step whose longest expected time would carry it past 4 hours from its start, and
+   a training step takes the time left as its block, so the chain stops at a step's end and reports
+   where each task stopped. The steps are calibration, seeds 2 to 5, each network's twins then
+   readings, the contraction twins then reading, the summary and the comparison.
+6. Time. A level's reading took 11 to 12 s on seed 1 of each task at 0.158, so a level's time is
+   its training, at most 20,000 steps, about 33 minutes for the mouse and 13 for the monkey at the
+   quiet networks' rates. The quiet mouse networks' contraction readings give a share of the gap of
+   0.05 to 0.08 (seed 1 0.079), so if the spread grows in proportion to the noise the mouse climb
+   reaches 0.73 between the sixth and seventh levels, 1.26 and 1.79, and trains the level between,
+   eight levels in all. For the monkey the two readings at 0.158 disagree, the fit at the table's
+   lowest s and the contraction reading's noise at 0.17 to 0.61 of the gap with misfits of 11 to
+   14, so where its climb stops is not known before it runs. The mouse's calibration is then about
+   1 to 4 hours and its seeds 2 to 5 up to about 2 hours, the monkey's about 30 minutes to 1.5
+   hours and 1 hour, and the twins and readings about 30 minutes a task. The tasks run side by
+   side, so the chain is likely to stop at its 4 hour limit with the mouse unfinished, and report.

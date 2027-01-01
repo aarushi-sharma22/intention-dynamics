@@ -924,6 +924,7 @@ def read_ceiling(net: sn.LeakyRNN, fitted: Fitted, seed: int, *, n: int = N_SET)
 def load_net(task: str, seed: int) -> sn.LeakyRNN:
     net = sn.LeakyRNN(seed)
     net.load_state_dict(torch.load(sn.WEIGHTS / f"{task}_seed{seed}.pt", weights_only=True))
+    net.sigma_rec = sn.sigma_for(task)
     return net
 
 

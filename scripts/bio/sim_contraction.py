@@ -64,7 +64,8 @@ RESAMPLES = 1000
 
 def fit_rate(parts: list[ff.Session], resamples: int = RESAMPLES) -> dict[str, Any]:
     """c per second and per step, V_end and A, and the misfit in the curve's own standard errors
-    over the bins after the first, with (b)'s resampling over blocks on seed 6."""
+    over the bins after the first, with (b)'s resampling over blocks on seed 6, and c's 95%
+    interval over those resamples (spec section 19 item 7)."""
     curve, total, weight = ff.pool(parts)
     raw = sum((p.raw for p in parts), np.zeros(curve.size)) / weight.sum()
     w = 1.0 / raw**2
@@ -84,7 +85,15 @@ def fit_rate(parts: list[ff.Session], resamples: int = RESAMPLES) -> dict[str, A
     boot = (draws @ total) / (draws @ weight)[:, None]
     dev = ((model - curve) / np.maximum(boot.std(axis=0), 1e-9))[1:]
     c = float(C_GRID[i])
-    return {"c_per_s": c, "c_per_step": c * sn.STEP_S, "v_end": float(v_end[i]),
+    # each resample's c with the same weights: the residual sum of squares of the linear fit at
+    # each c is sum w y^2 less V_end sum w y less A sum w e y
+    by, bey = boot @ w, (e * w) @ boot.T
+    bv = (see[:, None] * by[None, :] - se[:, None] * bey) / det[:, None]
+    ba = (sw * bey - se[:, None] * by[None, :]) / det[:, None]
+    rss = (boot**2) @ w - bv * by[None, :] - ba * bey
+    c_boot = C_GRID[np.nanargmin(rss, axis=0)]
+    c_ci = [float(x) for x in np.percentile(c_boot, [2.5, 97.5])]
+    return {"c_per_s": c, "c_per_step": c * sn.STEP_S, "c_ci_per_s": c_ci, "v_end": float(v_end[i]),
             "amp": float(amp[i]), "first_bin": float(curve[0]),
             "sigma2": max(0.0, 2.0 * c * float(v_end[i])),
             "at_end": bool(i in (0, C_GRID.size - 1)),
