@@ -201,6 +201,20 @@ def together(a: dict[str, Any], b: dict[str, Any]) -> bool:
     )
 
 
+def inside(big: dict[str, Any], small: dict[str, Any]) -> str:
+    """Whether a group's trials, as a run of context, unsigned motion and colour coherence in trial
+    order, sit in a longer group's run, at one place, at several or nowhere."""
+
+    def run(d: dict[str, Any]) -> npt.NDArray[np.float64]:
+        return np.column_stack([d["context"], np.abs(d["stim_dir"]), d["stim_col"]])
+
+    a, b = run(big), run(small)
+    hits = [
+        o for o in range(a.shape[0] - b.shape[0] + 1) if np.array_equal(a[o : o + b.shape[0]], b)
+    ]
+    return "at one place" if len(hits) == 1 else "at several" if hits else "nowhere"
+
+
 def run_structure(zip_path: str) -> int:
     """After the deal's stop: which files of a block hold the same trials, from the deal's four
     fields and each unit's type alone."""
@@ -234,9 +248,12 @@ def run_structure(zip_path: str) -> int:
                         break
                 else:
                     groups.append([n])
+            longest = max(groups, key=lambda g: f[g[0]]["stim_trial"].size)
             for g in groups:
                 one = f[g[0]]
                 groups_out.append({"block": session_key(g[0]), "units": len(g),
+                                   "inside_longest": inside(f[longest[0]], one)
+                                   if g is not longest else "longest",
                                    "trials": int(one["stim_trial"].size),
                                    "motion_coherences": len(set(np.abs(one["stim_dir"]).tolist())),
                                    "colour_coherences": len(set(np.abs(one["stim_col"]).tolist())),
@@ -250,6 +267,9 @@ def run_structure(zip_path: str) -> int:
                        "groups_recorded_together": len(groups_out),
                        "units_per_group": dict(sorted(Counter(sizes.tolist()).items())),
                        "groups_with_at_least_5_units": int((sizes >= 5).sum()),
+                       "shorter_groups_inside_longest": dict(Counter(
+                           g["inside_longest"] for g in groups_out
+                           if g["inside_longest"] != "longest")),
                        "trials_in_groups": int(trials.sum()),
                        "trials_per_group_median": float(np.median(trials)),
                        "trials_per_group_range": [int(trials.min()), int(trials.max())],
