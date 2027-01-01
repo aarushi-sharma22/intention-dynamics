@@ -2,7 +2,8 @@
 
 Status: written on 1 January 2027 under item 3 of Aarushi's queue of that day (D-515) and revised
 the same day to her ruling on its six points (D-516 item b), before anything was built or run.
-Under that ruling a timing pass of 500 steps runs first, then the full run on mains, under 5 hours.
+Under that ruling a timing pass of 500 steps ran first (section 9). Under D-517 the stopping rule is
+the performance bar with no ceiling set by time, and training runs in blocks (section 11).
 Every result this layer gives is a model row in the evidence table, marked "model", and it is
 evidence about the networks and not about any animal.
 
@@ -57,10 +58,12 @@ so that weak samples exist on which choices vary.
 2. The loss is their masked squared error: weight 0 over the first 100 ms of the response, 5 over
    the rest of the response, 1 elsewhere, and twice as much on the fixation output. L2 penalties of
    0.000001 on the activity and on every weight matrix, their chosen level.
-3. Stopping rule, declared here: every 500 steps the loss is taken on 512 new trials. Training
-   stops when the best such loss has not fallen for 10 checks in a row, or at 200,000 steps. A
-   network counts as trained when it is correct on at least 90% of 2,048 new trials at full
-   strength.
+3. Stopping rule, under D-517: every 500 steps the network is run on 2,048 new trials at full
+   strength, drawn from a stream that training never uses. Training stops when it is correct on at
+   least 90% of them at two checks in a row, or at 200,000 steps. A network that stops at the bar
+   counts as trained, and one that reaches 200,000 steps does not. Its share on a further 2,048 new
+   trials is reported beside it. The first rule, the check loss with a patience of 10 checks, was
+   replaced before any network trained.
 4. Five networks for each task (D-516), from five seeds declared before training: the weights'
    starts from seeds 1 to 5, with training trials from 20270110 plus the seed for the mouse network
    and 20270120 plus the seed for the monkey's. A network that is not trained by the rule above is
@@ -171,3 +174,17 @@ hours. Under this section's rule that is reported and nothing trains.
    margin at the trained wait, with the lower end at or above one half.
 6. Pushes of 1, 2 and 3 noise units at the middle of the wait, and removal of 25%, 50% and 100% of
    the units for the whole wait.
+
+## 11. Training in blocks, D-517 item 1
+
+1. No step ceiling is set by time. The stopping rule is section 4's bar met at two checks in a row,
+   with the cap of 200,000 steps.
+2. Training runs on mains, one network at a time, in blocks of at most 3.5 hours. A checkpoint of
+   the weights, the optimizer and both trial streams is saved at every check, every 500 steps, and
+   a block resumes from the last one, so a network trained in blocks is the network trained
+   without a break (the tests check this on a network of 8 units). A block ends early and saves
+   when the Mac leaves mains power, and does not start on battery.
+3. Mouse seed 1 and monkey seed 1 train first, to the bar or the cap, and their steps and hours are
+   reported before the other eight seeds run.
+4. The readings code of sections 5 to 7 is written, committed and tested on a network of a few
+   units before any trained network is read.

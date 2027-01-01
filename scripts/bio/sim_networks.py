@@ -1,5 +1,5 @@
 """The simulation layer's networks and their training (docs/bio/2027-01-01_simulation_layer_spec.md,
-D-515 item 3, D-516 item b).
+D-515 item 3, D-516 item b, D-517 item 1).
 
     uv run python scripts/bio/sim_networks.py timing
     uv run python scripts/bio/sim_networks.py train TASK SEED
@@ -7,16 +7,22 @@ D-515 item 3, D-516 item b).
 TASK is mouse or monkey. A leaky network of 256 softplus units in the form of Driscoll, Shenoy and
 Sussillo 2024, h(t+1) = (1 - g) h(t) + g softplus(W_rec h(t) + W_in u(t) + b + noise), g = 0.2,
 with a step of 25 ms, trained by Adam on their masked squared error. `timing` runs 500 training
-steps of each task and writes the projected time of the full run. `train` trains one network by the
-spec's stopping rule and writes its weights under data/sim/ and its record under reports/bio/sim/.
+steps of each task and writes the projected time of the full run. `train` trains one network for
+one block by the spec's stopping rule, the bar of 90% correct at full strength on 2,048 new trials
+met at two checks in a row, with a check every 500 steps and a cap of 200,000 steps. It saves a
+checkpoint at every check and resumes from it, pauses when the block reaches 3.5 hours or the Mac
+leaves mains power, and on stopping writes the weights under data/sim/ and the record under
+reports/bio/sim/. It prints its status last: trained, cap, block or battery.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -38,11 +44,12 @@ LR = 1e-3
 BATCH = 64
 L2 = 1e-6
 CHECK_EVERY = 500
-CHECK_TRIALS = 512
-PATIENCE = 10
-MAX_STEPS = 200_000
 TEST_TRIALS = 2048
+CHUNK = 512
+PASSES_TO_STOP = 2
+MAX_STEPS = 200_000
 TRAINED_SHARE = 0.90
+BLOCK_S = 3.5 * 3600
 GRACE = 4  # 100 ms of the response
 FIX, SAMPLE, TARGET, RESPONSE = 20, 52, 4, 20
 MOUSE_L = 68  # 1.7 s, Chen 2021
@@ -119,13 +126,14 @@ def make_batch(
 
 
 class LeakyRNN(nn.Module):
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int, units: int = N_UNITS) -> None:
         super().__init__()
         g = torch.Generator().manual_seed(seed)
-        self.w_rec = nn.Parameter(DIAG * torch.eye(N_UNITS))
-        self.w_in = nn.Parameter(torch.randn(N_UNITS, 3, generator=g) / math.sqrt(3))
-        self.b = nn.Parameter(torch.zeros(N_UNITS))
-        self.w_out = nn.Parameter(torch.randn(3, N_UNITS, generator=g) / math.sqrt(N_UNITS))
+        self.units = units
+        self.w_rec = nn.Parameter(DIAG * torch.eye(units))
+        self.w_in = nn.Parameter(torch.randn(units, 3, generator=g) / math.sqrt(3))
+        self.b = nn.Parameter(torch.zeros(units))
+        self.w_out = nn.Parameter(torch.randn(3, units, generator=g) / math.sqrt(units))
         self.b_out = nn.Parameter(torch.zeros(3))
 
     def forward(
@@ -139,7 +147,7 @@ class LeakyRNN(nn.Module):
         """Outputs (time, trial, 3) and states (time, trial, units). silence is a (time, trial,
         units) mask of 0 for silenced units, push a (time, trial, units) input added inside."""
         t_len, n, _ = u.shape
-        h = torch.zeros(n, N_UNITS)
+        h = torch.zeros(n, self.units)
         drive_in = u @ self.w_in.T + self.b
         hs = []
         for t in range(t_len):
@@ -154,9 +162,13 @@ class LeakyRNN(nn.Module):
         return states @ self.w_out.T + self.b_out, states
 
 
+def noise_for(net: LeakyRNN, b: Batch, rng: np.random.Generator) -> torch.Tensor:
+    shape = (*b.u.shape[:2], net.units)
+    return torch.from_numpy((SIGMA_REC * rng.standard_normal(shape)).astype(np.float32))
+
+
 def loss_of(net: LeakyRNN, b: Batch, rng: np.random.Generator) -> torch.Tensor:
-    noise = torch.from_numpy((SIGMA_REC * rng.standard_normal((*b.u.shape[:2], N_UNITS))).astype(
-        np.float32))  # fmt: skip
+    noise = noise_for(net, b, rng)
     z, h = net(b.u, noise)
     mse = (b.w * (z - b.y) ** 2).sum() / b.w.sum()
     reg = L2 * (h**2).mean()
@@ -185,53 +197,99 @@ def correct(task: str, z: torch.Tensor, b: Batch) -> np.ndarray:
 
 
 def share_correct(task: str, net: LeakyRNN, rng: np.random.Generator, n: int) -> float:
-    strength = np.full(n, 1.6) if task == "mouse" else None
-    b = make_batch(task, rng, n, strength=strength)
-    noise = torch.from_numpy((SIGMA_REC * rng.standard_normal((*b.u.shape[:2], N_UNITS))).astype(
-        np.float32))  # fmt: skip
-    with torch.no_grad():
-        z, _ = net(b.u, noise)
-    return float(correct(task, z, b).mean())
+    """The share correct at full strength on n new trials, taken in chunks of 512."""
+    hits = []
+    for start in range(0, n, CHUNK):
+        m = min(CHUNK, n - start)
+        strength = np.full(m, 1.6) if task == "mouse" else None
+        b = make_batch(task, rng, m, strength=strength)
+        with torch.no_grad():
+            z, _ = net(b.u, noise_for(net, b, rng))
+        hits.append(correct(task, z, b))
+    return float(np.concatenate(hits).mean())
 
 
-def train(task: str, seed: int, *, max_steps: int = MAX_STEPS) -> dict[str, Any]:
-    torch.manual_seed(seed)
+def on_mains() -> bool:
+    """Whether the Mac draws from mains power, from pmset."""
+    out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=False)
+    return "AC Power" in out.stdout
+
+
+def train(
+    task: str,
+    seed: int,
+    *,
+    ckpt: Path,
+    units: int = N_UNITS,
+    max_steps: int = MAX_STEPS,
+    check_every: int = CHECK_EVERY,
+    test_trials: int = TEST_TRIALS,
+    block_s: float = BLOCK_S,
+    power: Callable[[], bool] = on_mains,
+) -> dict[str, Any]:
+    """One block of one network's training, resumed from its checkpoint if there is one. The
+    status is trained when the bar is met at two checks in a row, cap at the step cap, block when
+    the block's time is reached and battery when the Mac leaves mains power."""
     torch.set_num_threads(THREADS)
+    torch.manual_seed(seed)
+    net = LeakyRNN(seed, units)
+    opt = torch.optim.Adam(net.parameters(), lr=LR, betas=(0.9, 0.999))
     rng = np.random.default_rng(TRIAL_SEEDS[task] + seed)
     check_rng = np.random.default_rng([TRIAL_SEEDS[task] + seed, 1])
-    net = LeakyRNN(seed)
-    opt = torch.optim.Adam(net.parameters(), lr=LR, betas=(0.9, 0.999))
-    best, since, history = math.inf, 0, []
+    state: dict[str, Any] = {"step": 0, "passes": 0, "history": [], "seconds": 0.0, "blocks": 0}
+    if ckpt.exists():
+        saved = torch.load(ckpt, weights_only=False)
+        net.load_state_dict(saved["net"])
+        opt.load_state_dict(saved["opt"])
+        rng.bit_generator.state = saved["rng"]
+        check_rng.bit_generator.state = saved["check_rng"]
+        torch.set_rng_state(saved["torch_rng"])
+        state = saved["state"]
+    state["blocks"] += 1
     t0 = time.time()
-    step = 0
-    best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
-    while step < max_steps:
+    status = "cap" if state["step"] >= max_steps else ""
+    if not status and not power():
+        status = "battery"
+    while not status:
         b = make_batch(task, rng, BATCH)
         loss = loss_of(net, b, rng)
         opt.zero_grad()
         loss.backward()  # type: ignore[no-untyped-call]
         opt.step()
-        step += 1
-        if step % CHECK_EVERY == 0:
-            with torch.no_grad():
-                cb = make_batch(task, check_rng, CHECK_TRIALS)
-                check = float(loss_of(net, cb, check_rng))
-            history.append({"step": step, "loss": check, "seconds": round(time.time() - t0, 1)})
-            if check < best:
-                best, since = check, 0
-                best_state = {k: v.detach().clone() for k, v in net.state_dict().items()}
-            else:
-                since += 1
-            print(task, seed, step, f"{check:.5f}", f"{time.time() - t0:.0f} s", flush=True)
-            if since >= PATIENCE:
-                break
-    net.load_state_dict(best_state)
-    share = share_correct(
-        task, net, np.random.default_rng([TRIAL_SEEDS[task] + seed, 2]), TEST_TRIALS
+        state["step"] += 1
+        if state["step"] % check_every:
+            continue
+        share = share_correct(task, net, check_rng, test_trials)
+        state["passes"] = state["passes"] + 1 if share >= TRAINED_SHARE else 0
+        elapsed = state["seconds"] + time.time() - t0
+        state["history"].append({"step": state["step"], "share": share,
+                                 "train_loss": round(float(loss.detach()), 6),
+                                 "seconds": round(elapsed, 1)})  # fmt: skip
+        print(task, seed, state["step"], f"{share:.4f}", f"{elapsed:.0f} s", flush=True)
+        if state["passes"] >= PASSES_TO_STOP:
+            status = "trained"
+        elif state["step"] >= max_steps:
+            status = "cap"
+        elif time.time() - t0 >= block_s:
+            status = "block"
+        elif not power():
+            status = "battery"
+        saved_state = {**state, "seconds": elapsed}
+        ckpt.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"net": net.state_dict(), "opt": opt.state_dict(),
+                    "rng": rng.bit_generator.state, "check_rng": check_rng.bit_generator.state,
+                    "torch_rng": torch.get_rng_state(), "state": saved_state},
+                   ckpt)  # fmt: skip
+    if status in ("block", "battery") or not state["history"]:
+        return {"status": status, "step": state["step"], "net": net}
+    state["seconds"] = state["history"][-1]["seconds"]
+    final = share_correct(
+        task, net, np.random.default_rng([TRIAL_SEEDS[task] + seed, 2]), test_trials
     )
-    return {"task": task, "seed": seed, "steps": step, "best_check_loss": best,
-            "seconds": round(time.time() - t0, 1), "share_correct_full_strength": share,
-            "trained": share >= TRAINED_SHARE, "history": history, "net": net}  # fmt: skip
+    return {"task": task, "seed": seed, "status": status, "steps": state["step"],
+            "hours": round(state["seconds"] / 3600, 3), "blocks": state["blocks"],
+            "trained": status == "trained", "share_correct_final_test": final,
+            "history": state["history"], "net": net}  # fmt: skip
 
 
 def run_timing() -> int:
@@ -263,13 +321,16 @@ def run_timing() -> int:
 
 
 def run_train(task: str, seed: str) -> int:
-    rec = train(task, int(seed))
+    rec = train(task, int(seed), ckpt=WEIGHTS / f"checkpoint_{task}_seed{seed}.pt")
     net = rec.pop("net")
-    WEIGHTS.mkdir(parents=True, exist_ok=True)
-    torch.save(net.state_dict(), WEIGHTS / f"{task}_seed{seed}.pt")
-    RECORDS.mkdir(parents=True, exist_ok=True)
-    (RECORDS / f"train_{task}_seed{seed}.json").write_text(json.dumps(rec, indent=1) + "\n",
-                                                          encoding="utf-8")  # fmt: skip
+    if rec["status"] in ("trained", "cap"):
+        WEIGHTS.mkdir(parents=True, exist_ok=True)
+        torch.save(net.state_dict(), WEIGHTS / f"{task}_seed{seed}.pt")
+        RECORDS.mkdir(parents=True, exist_ok=True)
+        (RECORDS / f"train_{task}_seed{seed}.json").write_text(
+            json.dumps(rec, indent=1) + "\n", encoding="utf-8"
+        )
+    print("status", rec["status"], rec.get("steps", rec.get("step")), flush=True)
     return 0
 
 

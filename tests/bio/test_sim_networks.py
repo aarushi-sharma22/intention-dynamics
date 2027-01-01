@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "bio"))
@@ -47,3 +48,40 @@ def test_silencing_every_unit_holds_the_state_at_zero() -> None:
     _, h = net(b.u, noise, silence=silence)
     assert float(h.detach().abs().max()) == 0.0
     assert math.isclose(sn.GAMMA, 0.2)
+
+
+def _tiny(tmp: Path, **kw: object) -> dict[str, object]:
+    args: dict[str, object] = {"ckpt": tmp / "ck.pt", "units": 8, "max_steps": 20,
+                               "check_every": 5, "test_trials": 16,
+                               "power": lambda: True}  # fmt: skip
+    args.update(kw)
+    return sn.train("monkey", 1, **args)  # type: ignore[arg-type]
+
+
+def test_a_resumed_network_matches_one_trained_without_a_break(tmp_path: Path) -> None:
+    whole = _tiny(tmp_path / "a")
+    assert whole["status"] == "cap" and whole["steps"] == 20
+    first = _tiny(tmp_path / "b", block_s=0.0)
+    assert first["status"] == "block" and first["step"] == 5
+    for _ in range(3):
+        last = _tiny(tmp_path / "b", block_s=0.0)
+    again = _tiny(tmp_path / "b", block_s=0.0)
+    assert last["status"] == "cap" and again["status"] == "cap"
+    a = whole["net"].state_dict()  # type: ignore[attr-defined]
+    b = last["net"].state_dict()  # type: ignore[attr-defined]
+    assert all(torch.equal(a[k], b[k]) for k in a)
+    assert [h["share"] for h in whole["history"]] == [h["share"] for h in last["history"]]  # type: ignore[attr-defined]
+
+
+def test_training_stops_when_the_bar_is_met_at_two_checks_in_a_row(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sn, "TRAINED_SHARE", 0.0)
+    rec = _tiny(tmp_path)
+    assert rec["status"] == "trained" and rec["steps"] == 10
+
+
+def test_training_waits_while_the_mac_is_on_battery(tmp_path: Path) -> None:
+    rec = _tiny(tmp_path, power=lambda: False)
+    assert rec["status"] == "battery" and rec["step"] == 0
+    assert not (tmp_path / "ck.pt").exists()
