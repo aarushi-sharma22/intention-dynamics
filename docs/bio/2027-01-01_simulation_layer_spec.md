@@ -527,3 +527,18 @@ runs only on Aarushi's word, on mains.
    minutes to 5 hours for the monkey, the other eight seeds 1 to 6 hours, and the twins and readings
    about 1 hour. A level that never reaches the bar runs to the cap, about 4 to 7 hours for a mouse
    network and about 2 hours for a monkey network. Everything runs on mains.
+
+## 20. D-524's changes to section 19, before any noisy network trains
+
+1. The retrain raises the private unit noise from 0.158, as section 19 has it.
+2. The mouse target is 0.73 of the gap, derived from D-443's s of 1.12 per root second over the
+   1.7 s delay. The monkey target is W's 0.43 of the gap, from its s of 0.685 over the 1.55 s wait,
+   with its interval of 0.08 to 0.97 per root second, which is 0.05 to 0.60 of the gap.
+3. A calibration level stops at 20,000 steps. A level not at D-517's bar by then is recorded as
+   "not trainable at that noise" and dropped. Each level above it carries more noise, so the climb
+   stops at the first level dropped. A dropped mouse level costs about 30 to 45 minutes and a
+   dropped monkey level about 15.
+4. The chosen level trains five seeds under D-517's rule. Seed 1's calibration run at that level
+   stopped at the bar within 20,000 steps, as D-517's rule stops it, so it is seed 1's run.
+5. Runs are on mains only. A run may pass 4 hours only on Aarushi's own word, and no such word has
+   been given, so the chain stops at a step's end before 4 hours of running and reports.

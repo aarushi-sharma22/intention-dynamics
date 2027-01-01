@@ -5,9 +5,9 @@ the same day under her ruling on it, D-516 item c. Nothing was run to fill a cel
 read from the project's decision ledger, `docs/decisions.md`, as it stands on that day, through
 D-517, which keeps Mante's push and removal at "unreadable, D-515" and sets when Mante's position
 against choice is a test, D-518, which sets Mante's line and position against choice, and D-519 to
-D-521. The two networks' rows are read from D-519, the simulation layer's record, with the words
-D-520 gives the monkey network's line and no ceiling. Their return rate cells stay not run until the
-ruling numbered D-522 is logged (note 23).
+D-524. The two networks' rows are read from D-519, the simulation layer's record, with the words
+D-520 gives the monkey network's line and no ceiling. Their return rate cells are D-522's, with the
+contraction rate beside the two-well reading (note 23).
 
 ## The form
 
@@ -39,8 +39,8 @@ ruling numbered D-522 is logged (note 23).
 | Monkey S, description | passed, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-506 (11) | not run (12) |
 | Fly: Kim 2017, Kim 2019, Mussells Pires 2024 (20) | passed, D-273 (14) | unreadable, D-443 (15) | unreadable, D-371 (16) | unreadable, D-389 (17) | not run (18) | not run (19) |
 | Mante 2013 | passed, no wait in the files (21) | unreadable, no wait in the files, D-515 (21) | unreadable, D-515 (22) | passed, no wait in the files (21) | unreadable, D-515 (22) | unreadable, no wait in the files, D-515 (21) |
-| Network on the mouse task, model | passed, D-519 (23) | not run (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) |
-| Network on the monkey task, model | not met at the early window, passed at the end of the wait, D-520 (23) | not run (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | not met, the five seeds split, D-520 (23) |
+| Network on the mouse task, model | passed, D-519 (23) | unreadable, the two-well fit does not return a planted rate (twin recovery under 80% at two or more of Chen's three rates), D-522, contraction rate 1.87 per second (1.21 to 2.54) (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) |
+| Network on the monkey task, model | not met at the early window, passed at the end of the wait, D-520 (23) | unreadable, the two-well fit does not return a planted rate (twin recovery under 80% at two or more of Chen's three rates), D-522, contraction rate 1.95 per second (0.97 to 2.93), seed 3 unreadable (23) | returned, D-519 (23) | passed, D-519 (23) | passed, D-519 (23) | not met, the five seeds split, D-520 (23) |
 | Gemma 2 2B, across depth | passed, D-465 (24) | not run (25) | carried, D-465 (26) | passed, D-465 (27) | passed, D-465 (28) | not run (29) |
 | Mamba-1.4B | not met, D-483 (30) | not run (25) | unreadable, D-483 (30) | unreadable, D-483 (30) | unreadable, D-483 (30) | not run (29) |
 | Huginn-0125 | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) | unreadable, could not do the task, D-493 (31) |
@@ -60,8 +60,10 @@ on a held-out half.
    under D-442 (D-443), and Chen 2021 has no closed half (D-506). Beside it, a joint fit gives k of
    8.52, the two do not overlap, and k cannot be read without settling where the offset sits
    (D-449). The line rule was set after the bars' results had been read (D-441). Unreadable in the
-   other datasets: DANDI 000363, recovery 69 of 100 (D-443), Inagaki 2019 and Daie 2021 (D-441),
-   and Gao 2018 (D-442).
+   other datasets: DANDI 000363, recovery 69 of 100 (D-443), Inagaki 2019 and Daie 2021 (D-441), and
+   Gao 2018 (D-442). D-522 item 3 refitted Chen's k on 1,601 positions of the forward model's chain,
+   3.375 (1.398 to 6.05), a confirmation of the grid. The two networks' contraction rate (note 23)
+   sits beside it, a different reading of the same quantity (D-522).
 3. Mouse, the push. No push return has been read in the mouse: "no push seen to return" (D-466),
    and "the mouse's push return stays an untested prediction" (D-511). Li 2016 closed as not
    testable at the fit half's sizes, at a power of 5.0% to 5.1% (D-511). Finkelstein 2021 is not
@@ -162,10 +164,14 @@ on a held-out half.
     any direction. The push returns with 0.030 left, the slope is 1.732, and removing half the units
     adds 80 degrees of error. At three times the trained wait the five seeds split: seed 1 loses the
     target, seeds 2 and 3 keep part of the margin, and seeds 4 and 5 keep more than all of it. (b),
-    the return rate from wandering, is not run. The forward model's grid did not hold the networks'
-    curves (spec section 15), D-520 set a bar for it, and D-521's twins found that bar too strict
-    and the two-well fit unable to return a planted rate (spec section 18). No (b) scoring set has
-    been read, and the ruling numbered D-522 sets the cells.
+    the two-well return rate, is unreadable on every network (D-522). D-521's twins found D-520's
+    bar too strict and the two-well fit unable to return a planted rate, its recovery under 80% at
+    two or more of Chen's three rates on every network (spec section 18), and no (b) scoring set was
+    opened. The contraction rate, one exponential rate of the spread's shrinking read on its own
+    set, is the networks' tier 2 reading of record (D-522): 1.87 per second (1.21 to 2.54) over five
+    mouse networks and 1.95 (0.97 to 2.93) over four monkey networks, monkey seed 3 unreadable at
+    76% recovery. One exponential misses three of the four readable monkey curves by 11 to 14 of
+    their standard errors, so there the one rate summarises a curve of another shape.
 24. Gemma 2 2B, the line. On the depth axis: "Tier 1 passes, a persistent state at the slot"
     (D-465), and again with noise at 0.75 of the gap, 0.39 against 0.18 (D-473). On the token axis
     no margin is found at any of the 12 gaps from 1 to 256 tokens (D-440), so the line is not met

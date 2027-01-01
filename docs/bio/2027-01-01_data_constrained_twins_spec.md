@@ -2,7 +2,7 @@
 
 Status: written on 1 January 2027 under item 2 of Aarushi's queue of that day on noisy networks
 and data-constrained twins. It is a specification only. Nothing of it has been fitted or run, no
-held-out half is opened, and it stops here for a ruling. The points that need one are listed last.
+held-out half is opened, and it stopped for a ruling, given as D-524 item 2 in section 10.
 
 ## 1. What a twin is for
 
@@ -41,7 +41,7 @@ readings" in the evidence table, and no prediction is a reading of the animal.
 3. Inputs: for the mouse, the instructed side during the sample and the go cue. For the monkey, the
    target's angle as a sine and cosine pair while it shows and the fixation point's offset.
 4. The rank R is chosen from 1 to 4 on the check trials of section 5, as the smallest whose check
-   fit lies within 0.02 of the best, before any validation reading is made.
+   fit lies within 0.02 of the best, and recorded before any validation reading is made.
 
 ## 4. The units fitted and the fit objective
 
@@ -80,7 +80,10 @@ own readings. A twin passes only where every one of its readings lies inside the
    D-443's 1.47 to 6.10 per second and the pooled s inside its 0.99 to 1.27. If the pool fails, no
    mouse twin makes a prediction.
 3. Mouse, the removal cost. The twin's cost when its units are silenced as the light silences ALM
-   lies inside the animal's interval for that removal (point 3 for ruling).
+   lies inside Chen 2021's own drive share for that removal (D-400, D-524): 0.503 (0.350 to 0.656)
+   on the standard mapping and 0.442 (0.289 to 0.594) on the reversed mappings, both ALM, scored on
+   Chen's held-out half. DANDI 000363's and Inagaki 2019's shares are described beside it. If the
+   drive share's form cannot be compared with the twin's cost, that is reported before the fit.
 4. Monkey, the line. The share of the twin's trials told right on each pair's line at the end of
    the wait, less one half, lies inside W's interval on its read half (tier 1 of the monkey rules).
 5. Monkey, the wandering. W's k is not readable (D-513), so the twin's s from (b)'s fit lies inside
@@ -120,14 +123,14 @@ twins, (b) with its flat and recovery twins among them, about 2.5 hours. About 7
 mains, in blocks under 4 hours. These figures are estimates from the task networks' step times and
 are measured on one fit before any run.
 
-## 10. Points for a ruling
+## 10. The ruling on the points, D-524 item 2
 
-1. One mouse twin from each mouse's largest session, or one twin per session.
-2. The mouse's k validation is a pooled test over the 39 twins and not a test of any one twin.
-3. The mouse's removal interval. The ledger's removal hits, 0.503, 0.442 and 0.269, were scored on
-   held-out trials of DANDI 000363 and Inagaki 2019 cells (D-389, D-437), not on Chen 2021, whose
-   silenced trials stay locked. D-437 found that ALM alone does not hold the goal under the light,
-   and a twin of ALM units alone would predict the full cost, so this bar may be one no ALM twin can
-   pass. The choices are to validate the mouse twins on the line and k alone, or to name the cell
-   whose interval they must meet.
-4. The check share of 0.5 and the ranks 1 to 4.
+1. One twin per mouse, from its largest session.
+2. k is validated pooled over the twins.
+3. The removal bar is Chen's own drive share (D-400), with DANDI 000363 and Inagaki 2019 described
+   beside it, as section 6 item 3 now has it. The first version of this section said wrongly that
+   the ledger's removal hits were scored on 000363 and Inagaki cells and not on Chen 2021. D-400's
+   score report gives two of them to Chen's both ALM cells.
+4. The check share of 0.5 and the ranks 1 to 4 stand, the rank chosen by the held-out fit and
+   recorded before any reading.
+5. The twins run after item 1 of the queue, the noisy networks.
