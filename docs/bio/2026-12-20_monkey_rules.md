@@ -38,7 +38,7 @@ known data and not a forecast.
 | conditions | W: none and 3 electrodes a session, 50 µA. S: none and 4 pairs of electrodes, 125 µA on each |
 | targets | 45, 135, 225 and 315 degrees, shown for 100 ms (W) or 200 ms (S) |
 | pulse | 150 ms at 350 Hz. It starts 500 ms into the delay in W and 500, 600 or 700 ms into it in S |
-| delays | 1.25 or 1.55 s in W, so 600 or 900 ms are left after the pulse. 1.5 or 2 s in S |
+| delays | 1.25 or 1.55 s in W, so 600 or 900 ms are left after the pulse. 1.5 or 2 s in S, counted from fixation, which is 1.1 or 1.6 s from the target's end to the go cue (D-513) |
 | mixing | both delays of W, and all six settings of S, occur within every session |
 | neural data | spikes a millisecond for 96 electrodes in W and 192 in S, one cell a trial, from 800 ms before the pulse to the end of the trial |
 | trials | correct and error trials in separate files. The paper gives about 20 to 30 a target and condition |
@@ -357,13 +357,16 @@ not readable at this size and its half-return time is not given. s is as above, 
 bins. S, described: every fit sits at the grid's lowest s, with k of 2.56 for both pairs, 7.22 and
 3.15 apart, and its first bin's variance, 0.89, sits far above the rest of its curve.
 
-### (c): the gate passes in 24 of 30 conditions of W and 3 of 4 of S
+### (c): the gate passes in 24 of 30 conditions of W and 2 of 4 of S
 
 W's sizes run from 0.62 to 1.89 noise units among the passing conditions, with a median of 0.84
-over all 30. The six that fail are at 0, 0, 0, 0.44, 0.46 and 0.497. S's four are 0.33, 0.80, 0.98
-and 1.03. The two halves' displacements agree with a correlation of 0.64 over W's 173 cells and
-0.56 over S's 32. The displacements are not all toward a target: in many conditions both targets of
-a pair move the same way along the line. A cell, one condition, target and wait, holds a median of
+over all 30. The six that fail are at 0, 0, 0, 0.44, 0.46 and 0.497. S's cells are split by its six
+settings of pulse time and wait (D-513), and its four sizes are 0.52, 0.79, 0.00 and 0.39, from 8
+to 17 of each condition's 24 cells, the rest too small to split. With the pulse times pooled within
+each wait, as first reported at 2759da5, they are 0.80, 1.03, 0.98 and 0.33, and 3 of 4 pass. The
+two halves' displacements agree with a correlation of 0.64 over W's 173 cells, and over S's cells
+with 0.12 by setting and 0.56 with the pulse times pooled. The displacements are not all toward a
+target: in many conditions both targets of a pair move the same way along the line. A cell, one condition, target and wait, holds a median of
 4 trials with current and 5 without in W's read half, since the longer wait has about a fifth of
 the trials.
 

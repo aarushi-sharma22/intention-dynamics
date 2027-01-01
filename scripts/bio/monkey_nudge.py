@@ -57,6 +57,7 @@ LEFT_T = {"short": 0.6, "long": 0.9}  # (d) item 4
 WINDOW_GAPS = {"short": 0.45, "long": 0.75}
 SPREADS = (0.0, 0.05, 0.09, 0.168)
 POWER_FLOOR = 0.40
+PULSES_S = (0.5, 0.6, 0.7)
 
 
 def halves(n: int, rng: np.random.Generator) -> npt.NDArray[np.bool_]:
@@ -65,68 +66,111 @@ def halves(n: int, rng: np.random.Generator) -> npt.NDArray[np.bool_]:
     return first
 
 
+def settings(d: dict[str, Any]) -> list[tuple[float, float | None]]:
+    """The settings a cell is read within: the wait in W, and the pulse time with it in S, whose
+    six settings are three pulse times by two waits (D-513)."""
+    if d["monkey"] == "W":
+        return [(w, None) for w in t1.WAITS["W"]]
+    return [(w, pre) for w in t1.WAITS["S"] for pre in PULSES_S]
+
+
+def in_setting(d: dict[str, Any], idx: npt.NDArray[np.int64], angle: int, wait: float,
+               pre: float | None) -> npt.NDArray[np.bool_]:  # fmt: skip
+    here = (d["angle"][idx] == angle) & (d["wait"][idx] == wait)
+    if pre is not None:
+        here &= np.isclose(d["pre_s"][idx], pre)
+    out: npt.NDArray[np.bool_] = here
+    return out
+
+
+def session_cells(d: dict[str, Any], pz: dict[str, Any], si: int, *, by_pre: bool
+                  ) -> tuple[dict[str, list[dict[str, Any]]], Array]:  # fmt: skip
+    """Each condition's cells with the two halves' displacements in the window of (c), and the
+    window and last 100 ms deviations of the trials without current about their cells' means."""
+    short_wait = min(t1.WAITS[d["monkey"]])
+    sets_ = settings(d) if by_pre else [(w, None) for w in t1.WAITS[d["monkey"]]]
+    cells: dict[str, list[dict[str, Any]]] = {}
+    spread_dev: list[Array] = []
+    for p, pair in enumerate(t1.PAIRS):
+        unit = float(pz[f"p{p}_unit"])
+        ci, cpos = pz[f"p{p}_control_idx"], pz[f"p{p}_control_pos"] / unit
+        ui, upos = pz[f"p{p}_current_idx"], pz[f"p{p}_current_pos"] / unit
+        c_early = cpos[:, WINDOW[0] : WINDOW[1]].mean(axis=1)
+        c_late = t1.tail(cpos, d["go"][ci])
+        u_early = upos[:, WINDOW[0] : WINDOW[1]].mean(axis=1)
+        for angle in pair:
+            for wait, pre in sets_:
+                here = in_setting(d, ci, angle, wait, pre)
+                if here.sum() >= 2:
+                    e, la = c_early[here], c_late[here]
+                    spread_dev.append(np.column_stack([e - e.mean(), la - la.mean()]))
+                key = [SEED, si, angle, round(1000 * wait)]
+                if pre is not None:
+                    key.append(round(1000 * pre))
+                ctrl_first = halves(int(here.sum()), np.random.default_rng(key))
+                ctrl, ctrl_at = c_early[here], np.flatnonzero(here)
+                for cond in sorted(set(d["cond"][ui])):
+                    mine = (d["cond"][ui] == cond) & in_setting(d, ui, angle, wait, pre)
+                    n_cur = int(mine.sum())
+                    cond_key = [*key, *map(int, cond.split("-"))]
+                    cur_first = halves(n_cur, np.random.default_rng(cond_key))
+                    row: dict[str, Any] = {"pair": p, "angle": angle, "wait": wait, "pre": pre,
+                                           "short": wait == short_wait, "current": n_cur,
+                                           "control": int(here.sum())}  # fmt: skip
+                    cur, cur_at = u_early[mine], np.flatnonzero(mine)
+                    ok = min(cur_first.sum(), (~cur_first).sum(), ctrl_first.sum(),
+                             (~ctrl_first).sum()) > 0  # fmt: skip
+                    if ok:
+                        row["d1"] = float(cur[cur_first].mean() - ctrl[ctrl_first].mean())
+                        row["d2"] = float(cur[~cur_first].mean() - ctrl[~ctrl_first].mean())
+                        row["d_all"] = float(cur.mean() - ctrl.mean())
+                        # places in the pair's lists of trials with and without current
+                        row["halves"] = {
+                            "current": [cur_at[cur_first].tolist(), cur_at[~cur_first].tolist()],
+                            "control": [ctrl_at[ctrl_first].tolist(),
+                                        ctrl_at[~ctrl_first].tolist()],
+                        }  # fmt: skip
+                    cells.setdefault(cond, []).append(row)
+    return cells, np.vstack(spread_dev)
+
+
+def condition_rows(cells: dict[str, list[dict[str, Any]]], stem: str, monkey: str
+                   ) -> list[dict[str, Any]]:  # fmt: skip
+    out = []
+    for cond, rows in sorted(cells.items()):
+        used = [r for r in rows if "d1" in r]
+        prod = float(np.mean([r["d1"] * r["d2"] for r in used]))
+        size = float(np.sqrt(max(prod, 0.0)))
+        out.append({"session": stem, "monkey": monkey, "condition": cond, "mean_product": prod,
+                    "size": size, "passes": size >= BAR, "cells_used": len(used),
+                    "cells": rows})  # fmt: skip
+    return out
+
+
 def gate(read_dir: Path, pos_dir: Path) -> dict[str, Any]:
     tier1 = json.loads((OUT / "tier1.json").read_text(encoding="utf-8"))
     rec: dict[str, Any] = {"bar": BAR, "window_s": [0.2, 0.3], "seed": SEED, "conditions": [],
-                           "window_spread": {}}  # fmt: skip
+                           "window_spread": {}, "S_pulse_times_pooled": []}  # fmt: skip
     files = sorted(read_dir.glob("*.npz"))
     for si, path in enumerate(files):
         d = t1.load(path)
         with np.load(pos_dir / path.name) as f:
             pz = {k: f[k] for k in f.files}
-        short_wait = min(t1.WAITS[d["monkey"]])
-        cells: dict[str, list[dict[str, Any]]] = {}
-        spread_dev: list[Array] = []
         for p, pair in enumerate(t1.PAIRS):
-            unit = float(pz[f"p{p}_unit"])
-            assert np.isclose(unit, tier1["sessions"][path.stem][f"{pair[0]}/{pair[1]}"]
-                              ["noise_unit"])  # fmt: skip
-            ci, cpos = pz[f"p{p}_control_idx"], pz[f"p{p}_control_pos"] / unit
-            ui, upos = pz[f"p{p}_current_idx"], pz[f"p{p}_current_pos"] / unit
-            c_early = cpos[:, WINDOW[0] : WINDOW[1]].mean(axis=1)
-            c_late = t1.tail(cpos, d["go"][ci])
-            u_early = upos[:, WINDOW[0] : WINDOW[1]].mean(axis=1)
-            for angle in pair:
-                for wait in t1.WAITS[d["monkey"]]:
-                    here = (d["angle"][ci] == angle) & (d["wait"][ci] == wait)
-                    if here.sum() >= 2:
-                        e, la = c_early[here], c_late[here]
-                        spread_dev.append(np.column_stack([e - e.mean(), la - la.mean()]))
-                    key = [SEED, si, angle, round(1000 * wait)]
-                    ctrl_first = halves(int(here.sum()), np.random.default_rng(key))
-                    ctrl = c_early[here]
-                    for cond in sorted(set(d["cond"][ui])):
-                        mine = (d["cond"][ui] == cond) & (d["angle"][ui] == angle) & (
-                            d["wait"][ui] == wait)  # fmt: skip
-                        n_cur = int(mine.sum())
-                        cur_first = halves(n_cur, np.random.default_rng([*key, *map(int,
-                                           cond.split("-"))]))  # fmt: skip
-                        row: dict[str, Any] = {"angle": angle, "wait": wait,
-                                               "short": wait == short_wait, "current": n_cur,
-                                               "control": int(here.sum())}  # fmt: skip
-                        cur = u_early[mine]
-                        ok = min(cur_first.sum(), (~cur_first).sum(), ctrl_first.sum(),
-                                 (~ctrl_first).sum()) > 0  # fmt: skip
-                        if ok:
-                            row["d1"] = float(cur[cur_first].mean() - ctrl[ctrl_first].mean())
-                            row["d2"] = float(cur[~cur_first].mean() - ctrl[~ctrl_first].mean())
-                            row["d_all"] = float(cur.mean() - ctrl.mean())
-                        cells.setdefault(cond, []).append(row)
-        dev = np.vstack(spread_dev)
+            got = tier1["sessions"][path.stem][f"{pair[0]}/{pair[1]}"]["noise_unit"]
+            assert np.isclose(float(pz[f"p{p}_unit"]), got)
+        cells, dev = session_cells(d, pz, si, by_pre=True)
         rec["window_spread"][path.stem] = {
             "early_sd_noise_units": float(np.sqrt((dev[:, 0] ** 2).mean())),
             "late_sd_noise_units": float(np.sqrt((dev[:, 1] ** 2).mean())),
             "correlation": float(np.corrcoef(dev[:, 0], dev[:, 1])[0, 1]),
         }
-        for cond, rows in sorted(cells.items()):
-            used = [r for r in rows if "d1" in r]
-            prod = float(np.mean([r["d1"] * r["d2"] for r in used]))
-            size = float(np.sqrt(max(prod, 0.0)))
-            rec["conditions"].append({
-                "session": path.stem, "monkey": d["monkey"], "condition": cond,
-                "mean_product": prod, "size": size, "passes": size >= BAR,
-                "cells_used": len(used), "cells": rows,
-            })  # fmt: skip
+        rec["conditions"] += condition_rows(cells, path.stem, d["monkey"])
+        if d["monkey"] == "S":  # as first reported at 2759da5 (D-513)
+            pooled, _ = session_cells(d, pz, si, by_pre=False)
+            for c in condition_rows(pooled, path.stem, "S"):
+                rec["S_pulse_times_pooled"].append({k: c[k] for k in ("condition", "size",
+                                                    "passes", "cells_used")})  # fmt: skip
     for monkey, of in (("W", 30), ("S", 4)):
         mine = [c for c in rec["conditions"] if c["monkey"] == monkey]
         assert len(mine) == of
