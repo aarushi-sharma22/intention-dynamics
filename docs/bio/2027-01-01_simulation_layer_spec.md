@@ -592,4 +592,4 @@ section 21 item 5.
    her word of 1 January, in blocks of at most 30 minutes that pause when the charge falls below
    20%. The chain starts no step while the Mac is off mains with a charge below 20%, and waits
    there until the charge allows, so a twin or reading step starts only at 20% or more.
-3. Everything else in sections 19 to 21 stands. The word is not yet a ledger row.
+3. Everything else in sections 19 to 21 stands. The word is logged as D-525.
