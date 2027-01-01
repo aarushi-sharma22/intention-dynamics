@@ -85,3 +85,11 @@ def test_training_waits_while_the_mac_is_on_battery(tmp_path: Path) -> None:
     rec = _tiny(tmp_path, power=lambda: False)
     assert rec["status"] == "battery" and rec["step"] == 0
     assert not (tmp_path / "ck.pt").exists()
+
+
+def test_the_battery_mode_runs_above_the_floor_and_pauses_below_it() -> None:
+    assert sn.charge_ok("Now drawing from 'AC Power'\n -InternalBattery-0 5%; charging")
+    assert sn.charge_ok("Now drawing from 'Battery Power'\n -InternalBattery-0 47%; discharging")
+    assert not sn.charge_ok(
+        "Now drawing from 'Battery Power'\n -InternalBattery-0 19%; discharging"
+    )

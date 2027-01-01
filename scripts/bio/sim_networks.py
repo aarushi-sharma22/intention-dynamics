@@ -3,6 +3,7 @@ D-515 item 3, D-516 item b, D-517 item 1).
 
     uv run python scripts/bio/sim_networks.py timing
     uv run python scripts/bio/sim_networks.py train TASK SEED
+    uv run python scripts/bio/sim_networks.py train TASK SEED battery
 
 TASK is mouse or monkey. A leaky network of 256 softplus units in the form of Driscoll, Shenoy and
 Sussillo 2024, h(t+1) = (1 - g) h(t) + g softplus(W_rec h(t) + W_in u(t) + b + noise), g = 0.2,
@@ -12,13 +13,16 @@ one block by the spec's stopping rule, the bar of 90% correct at full strength o
 met at two checks in a row, with a check every 500 steps and a cap of 200,000 steps. It saves a
 checkpoint at every check and resumes from it, pauses when the block reaches 3.5 hours or the Mac
 leaves mains power, and on stopping writes the weights under data/sim/ and the record under
-reports/bio/sim/. It prints its status last: trained, cap, block or battery.
+reports/bio/sim/. It prints its status last: trained, cap, block or battery. With `battery`, on
+Aarushi's word of 1 January, the block may run off mains but lasts at most 30 minutes and pauses
+when the charge falls below 20%.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import re
 import subprocess
 import sys
 import time
@@ -50,6 +54,8 @@ PASSES_TO_STOP = 2
 MAX_STEPS = 200_000
 TRAINED_SHARE = 0.90
 BLOCK_S = 3.5 * 3600
+BATTERY_BLOCK_S = 30 * 60
+BATTERY_FLOOR = 20
 GRACE = 4  # 100 ms of the response
 FIX, SAMPLE, TARGET, RESPONSE = 20, 52, 4, 20
 MOUSE_L = 68  # 1.7 s, Chen 2021
@@ -215,6 +221,17 @@ def on_mains() -> bool:
     return "AC Power" in out.stdout
 
 
+def charge_ok(text: str | None = None) -> bool:
+    """On mains, or on battery with a charge of at least BATTERY_FLOOR percent, from pmset."""
+    if text is None:
+        text = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True,
+                              check=False).stdout  # fmt: skip
+    if "AC Power" in text:
+        return True
+    m = re.search(r"(\d+)%", text)
+    return m is not None and int(m.group(1)) >= BATTERY_FLOOR
+
+
 def train(
     task: str,
     seed: int,
@@ -320,8 +337,12 @@ def run_timing() -> int:
     return 0
 
 
-def run_train(task: str, seed: str) -> int:
-    rec = train(task, int(seed), ckpt=WEIGHTS / f"checkpoint_{task}_seed{seed}.pt")
+def run_train(task: str, seed: str, *, battery: bool = False) -> int:
+    ckpt = WEIGHTS / f"checkpoint_{task}_seed{seed}.pt"
+    if battery:
+        rec = train(task, int(seed), ckpt=ckpt, block_s=BATTERY_BLOCK_S, power=charge_ok)
+    else:
+        rec = train(task, int(seed), ckpt=ckpt)
     net = rec.pop("net")
     if rec["status"] in ("trained", "cap"):
         WEIGHTS.mkdir(parents=True, exist_ok=True)
@@ -339,4 +360,6 @@ if __name__ == "__main__":
         raise SystemExit(run_timing())
     if len(sys.argv) == 4 and sys.argv[1] == "train" and sys.argv[2] in TRIAL_SEEDS:
         raise SystemExit(run_train(sys.argv[2], sys.argv[3]))
+    if sys.argv[1:2] == ["train"] and sys.argv[4:] == ["battery"] and sys.argv[2] in TRIAL_SEEDS:
+        raise SystemExit(run_train(sys.argv[2], sys.argv[3], battery=True))
     raise SystemExit(str(__doc__))
