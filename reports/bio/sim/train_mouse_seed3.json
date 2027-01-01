@@ -1,0 +1,24 @@
+{
+ "task": "mouse",
+ "seed": 3,
+ "status": "trained",
+ "steps": 1000,
+ "hours": 0.022,
+ "blocks": 1,
+ "trained": true,
+ "share_correct_final_test": 1.0,
+ "history": [
+  {
+   "step": 500,
+   "share": 1.0,
+   "train_loss": 0.039701,
+   "seconds": 39.4
+  },
+  {
+   "step": 1000,
+   "share": 1.0,
+   "train_loss": 0.016618,
+   "seconds": 78.8
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "task": "monkey",
+ "seed": 5,
+ "status": "trained",
+ "steps": 4500,
+ "hours": 0.052,
+ "blocks": 1,
+ "trained": true,
+ "share_correct_final_test": 0.92578125,
+ "history": [
+  {
+   "step": 500,
+   "share": 0.1572265625,
+   "train_loss": 0.136071,
+   "seconds": 19.8
+  },
+  {
+   "step": 1000,
+   "share": 0.36962890625,
+   "train_loss": 0.105296,
+   "seconds": 40.9
+  },
+  {
+   "step": 1500,
+   "share": 0.5361328125,
+   "train_loss": 0.059623,
+   "seconds": 61.3
+  },
+  {
+   "step": 2000,
+   "share": 0.6943359375,
+   "train_loss": 0.038555,
+   "seconds": 83.0
+  },
+  {
+   "step": 2500,
+   "share": 0.759765625,
+   "train_loss": 0.03403,
+   "seconds": 104.5
+  },
+  {
+   "step": 3000,
+   "share": 0.791015625,
+   "train_loss": 0.034879,
+   "seconds": 124.2
+  },
+  {
+   "step": 3500,
+   "share": 0.8779296875,
+   "train_loss": 0.015948,
+   "seconds": 144.0
+  },
+  {
+   "step": 4000,
+   "share": 0.9345703125,
+   "train_loss": 0.02087,
+   "seconds": 163.8
+  },
+  {
+   "step": 4500,
+   "share": 0.91259765625,
+   "train_loss": 0.016088,
+   "seconds": 185.7
+  }
+ ]
+}
