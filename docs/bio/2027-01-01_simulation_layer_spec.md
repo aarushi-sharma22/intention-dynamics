@@ -356,3 +356,49 @@ of record is the mean over five networks with its 95% t interval over networks. 
    correct at each of the three times.
 5. These are model rows and say nothing about any animal. The evidence table's cells for the two
    networks stay "not run" until a ledger row decides them, as the table's form, item 4, asks.
+
+## 17. The twin check on the bar and the contraction rate, declared under D-521 before either runs
+
+The ruling numbered D-521 asks for two readings on the ten networks, each with its twins first. A
+timing run of 5 twins a rate on seed 1 of each task, and the chain check of item 3, were seen on
+the fitting sets before this section was written. A timing run of the contraction twins, 10 a rate
+on seed 1 of each task, was seen on the fitting sets too. No scoring set has been read.
+
+1. The twin check on the bar of the ruling numbered D-520 is `scripts/bio/sim_b_bar_twins.py`,
+   with records `reports/bio/sim/b_bar_twins_TASK.json`, on the fitting sets only. Each network's
+   fitting set over the span every fitting trial's wait covers, both lines together, is fitted on
+   the extended grid as the bar fits it. Twins of that set, each block's trials doubled and its
+   reading noise kept as (b)'s twins have them, are planted at the network's own fitted s and first
+   bin at each of Chen 2021's 1.47, 3.38 and 6.10 per second, 200 twins a rate, and each is judged
+   as the bar judges the network. A twin misses the bar in a form when its misfit in that form, the
+   root mean square or the largest single bin, is above 3. Twins whose fit leaves the grid are
+   counted apart, since the grid's edges are the bar's other condition and no threshold moves them.
+2. The bar is recorded as too strict in a form if more than 5% of any network's 600 twins miss it
+   in that form. Every network's bar in that form then becomes the 95th percentile of its own 600
+   twins' misfit in that form, the grid condition unchanged, and the record gives which networks'
+   fitting set fits pass it. This is the bar the ruling asks to be declared before any scoring set
+   is read, and its record is committed before the contraction rate reads one.
+3. Beside the check go each rate's recovery, the share of twins whose k and s both come back within
+   a factor of 1.5, and a check of the forward model's chain. The chain check sets the state's
+   variance on the 201 positions the table's chain uses beside a direct simulation of the two-well
+   form at the network's own s and first bin and beside the same chain on 1,601 positions.
+4. The contraction rate is `scripts/bio/sim_contraction.py`, with records
+   `reports/bio/sim/contraction_twins_TASK.json` and `reports/bio/sim/contraction_TASK.json`. The
+   spread is (b)'s curve, and the rate c is the one rate in V(t) = V_end + A exp(-2 c t), fitted
+   with (b)'s weights, V_end and A free, c on 2,001 steps even in log from 0.02 to 100 per second. A
+   deviation from a side's mean then shrinks as exp(-c t), the rate the two-well form's k gives near
+   a well. The free V_end takes up any constant the reading noise leaves. c is given per step, at
+   the declared step of 25 ms, and per second. A c at either end of its steps is unreadable.
+5. Its twins plant a linear return at each of Chen's three rates with each network's own noise,
+   sigma^2 = 2 c V_end from its fitting set, its first bin and its fitting set's reading noise, with
+   the contraction set's counts at L, 200 twins a rate. A twin recovers when its c lies within a
+   factor of 1.5 of the planted rate. A network's twins pass when 80% or more recover at each rate.
+6. The reading runs once, on each network whose twins pass, on its own set, key 21, 4,096 trials at
+   L, drawn after training and never read before. It does not use (b)'s own set, key 12, which stays
+   closed so that any bar for (b) can still be fixed before (b)'s set is read. As for the animals'
+   k, a network's c is readable only where 200 twins planted at its own c, noise and first bin, with
+   that set's reading noise and counts, recover it in 80% or more. The record over networks is
+   section 14's, the mean over the readable networks with its 95% t interval, with 3 readable
+   networks or more. The monkey lines apart, and the misfit of the fitted curve in its own standard
+   errors, are description.
+7. No figure is drawn. The evidence table does not change until a ledger row decides its cells.
