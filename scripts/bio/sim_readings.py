@@ -1,7 +1,9 @@
 """The simulation layer's readings on one trained network
 (docs/bio/2027-01-01_simulation_layer_spec.md sections 5 and 6, D-516 item b, D-517 item 1).
 
-    uv run python scripts/bio/sim_readings.py read TASK SEED
+    uv run python scripts/bio/sim_readings.py read TASK SEED [without-b]
+
+With without-b, (b) at L and at 2 L is held and recorded as held (spec section 15).
 
 No reading uses a trial the network was trained on. Every set is drawn from its own key after
 training, and runs that are compared trial by trial, with and without a push or a removal, use the
@@ -92,6 +94,8 @@ WEAK = (0.025, 0.05, 0.1, 0.2)
 WEAK_RANGE = (0.55, 0.95)
 FULL = 1.6
 FLAT_LEVELS = (0.5, 0.71, 1.0, 1.41, 2.0)
+HELD_B = ("held for a ruling: the forward model's grid does not hold the networks' curves "
+          "(spec section 15)")  # fmt: skip
 
 
 # --- runs ---------------------------------------------------------------------------------------
@@ -932,8 +936,11 @@ def read_all(net: sn.LeakyRNN, task: str, seed: int, **kw: Any) -> dict[str, Any
                            "fit_share_correct": fitted.extra["fit_share_correct"]}  # fmt: skip
     rec["a_line"] = read_line(net, fitted, seed, n=n, deals=deals)
     small = {k: kw[k] for k in ("flat", "recover", "resamples", "coarse") if k in kw}
-    rec["b"] = read_b(net, fitted, seed, n=n, **small)
-    rec["b_2L"] = read_b(net, fitted, seed, mult=2.0, n=n, **small)
+    if kw.get("hold_b", False):
+        rec["b"] = rec["b_2L"] = {"held": HELD_B}
+    else:
+        rec["b"] = read_b(net, fitted, seed, n=n, **small)
+        rec["b_2L"] = read_b(net, fitted, seed, mult=2.0, n=n, **small)
     rec["push"] = read_push(net, fitted, seed, n=n, n_fit=kw.get("n_fit", FIT_PUSH_N))
     if task == "mouse":
         rec["flip_description"] = read_flip(net, fitted, seed, n=n)
@@ -944,8 +951,8 @@ def read_all(net: sn.LeakyRNN, task: str, seed: int, **kw: Any) -> dict[str, Any
     return rec
 
 
-def run_read(task: str, seed: str) -> int:
-    rec = read_all(load_net(task, int(seed)), task, int(seed))
+def run_read(task: str, seed: str, *, hold_b: bool = False) -> int:
+    rec = read_all(load_net(task, int(seed)), task, int(seed), hold_b=hold_b)
     sn.RECORDS.mkdir(parents=True, exist_ok=True)
     (sn.RECORDS / f"read_{task}_seed{seed}.json").write_text(json.dumps(rec, indent=1) + "\n",
                                                             encoding="utf-8")  # fmt: skip
@@ -953,6 +960,8 @@ def run_read(task: str, seed: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "read" and sys.argv[2] in sn.TRIAL_SEEDS:
-        raise SystemExit(run_read(sys.argv[2], sys.argv[3]))
+    held = sys.argv[4:] == ["without-b"]
+    ok = len(sys.argv) == 4 or (len(sys.argv) == 5 and held)
+    if ok and sys.argv[1] == "read" and sys.argv[2] in sn.TRIAL_SEEDS:
+        raise SystemExit(run_read(sys.argv[2], sys.argv[3], hold_b=held))
     raise SystemExit(str(__doc__))

@@ -66,12 +66,15 @@ def interval(v: list[float]) -> dict[str, Any]:
     return {"mean": m, "interval": [m - h, m + h], "networks": int(x.size)}
 
 
-def powers(tw: dict[str, Any]) -> dict[str, float]:
+def powers(tw: dict[str, Any]) -> dict[str, float | None]:
     """Each reading's power of record on one network, from its twins."""
-    out = {"line": min(x["power"] for x in tw["line"]["lines"])}
-    b = tw["b"]["together"]
-    out["b"] = (b["planted"][K_AT]["power"]
-                if "planted" in b and b["planted"][K_AT]["recovered"] >= 0.8 else 0.0)  # fmt: skip
+    out: dict[str, float | None] = {"line": min(x["power"] for x in tw["line"]["lines"])}
+    if "held" in tw["b"]:
+        out["b"] = None
+    else:
+        b = tw["b"]["together"]
+        ok = "planted" in b and b["planted"][K_AT]["recovered"] >= 0.8
+        out["b"] = b["planted"][K_AT]["power"] if ok else 0.0
     push = tw["push"]
     out["push"] = min(push[f"return at {K_AT}"]["called_right"], push["stay"]["called_right"])
     ch = tw["choice"]
@@ -80,8 +83,11 @@ def powers(tw: dict[str, Any]) -> dict[str, float]:
     return out
 
 
-def status(p: list[float]) -> str:
-    return "test" if float(np.mean(p)) >= POWER else "description, under 40% power"
+def status(p: list[float | None]) -> str:
+    if any(x is None for x in p):
+        return "held"
+    return "test" if float(np.mean([x for x in p if x is not None])) >= POWER else (
+        "description, under 40% power")  # fmt: skip
 
 
 def line_record(reads: list[dict[str, Any]]) -> dict[str, Any]:
@@ -108,6 +114,8 @@ def line_record(reads: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def b_record(reads: list[dict[str, Any]], key: str) -> dict[str, Any]:
+    if any("held" in r[key] for r in reads):
+        return {"held": sr.HELD_B}
     out: dict[str, Any] = {}
     for name in reads[0][key]:
         if name in ("wait_steps", "bins"):
@@ -181,6 +189,8 @@ def summary(task: str, reads: list[dict[str, Any]], twins: list[dict[str, Any]])
     by = {k: [p[k] for p in pw] for k in pw[0]}
     rec: dict[str, Any] = {"task": task, "seeds": list(SEEDS), "power_of_record": by,
                            "status": {k: status(v) for k, v in by.items()}}  # fmt: skip
+    if any("held" in r["b"] for r in reads):
+        rec["status"]["b"] = "held"
     rec["line"] = line_record(reads)
     rec["b"] = b_record(reads, "b")
     rec["b_2L"] = b_record(reads, "b_2L")

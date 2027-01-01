@@ -2,7 +2,7 @@
 reading's power on one trained network, from its fitting set's measured noise and its sets' counts,
 reported before the reading runs.
 
-    uv run python scripts/bio/sim_twins.py power TASK SEED
+    uv run python scripts/bio/sim_twins.py power TASK SEED [without-b]
 
 Only the fitting sets are read, as section 5 allows for every setting, and each read set's counts
 come from its design without running the network. A reading below 40% power is description
@@ -66,6 +66,7 @@ TWINS = 1000
 LEAN_TWINS = 200
 B_PLANTED = 100
 SEED = 7
+HELD_B = sr.HELD_B
 
 
 def design(task: str, seed: int, key: int, n: int, **kw: Any) -> Array:
@@ -285,9 +286,12 @@ def power_all(net: sn.LeakyRNN, task: str, seed: int, **kw: Any) -> dict[str, An
     fitted = sr.fit_lines(net, task, seed, n)
     rec: dict[str, Any] = {"task": task, "seed": seed, "power_floor": POWER_FLOOR}
     rec["line"] = line_twins(fitted, seed, n, rng, twins)
-    rec["b"] = b_twins(net, fitted, seed, n, rng, flat=kw.get("flat", TWINS),
-                       planted=kw.get("planted", B_PLANTED),
-                       coarse=kw.get("coarse", False))  # fmt: skip
+    if kw.get("hold_b", False):
+        rec["b"] = {"held": HELD_B}
+    else:
+        rec["b"] = b_twins(net, fitted, seed, n, rng, flat=kw.get("flat", TWINS),
+                           planted=kw.get("planted", B_PLANTED),
+                           coarse=kw.get("coarse", False))  # fmt: skip
     rec["push"] = push_twins(fitted, seed, n, rng, twins)
     rec["choice"] = choice_twins(net, fitted, seed, n, rng, n_fit=kw.get("n_fit", sr.FIT_PUSH_N),
                                  twins=kw.get("lean_twins", LEAN_TWINS),
@@ -296,8 +300,8 @@ def power_all(net: sn.LeakyRNN, task: str, seed: int, **kw: Any) -> dict[str, An
     return rec
 
 
-def run_power(task: str, seed: str) -> int:
-    rec = power_all(sr.load_net(task, int(seed)), task, int(seed))
+def run_power(task: str, seed: str, *, hold_b: bool = False) -> int:
+    rec = power_all(sr.load_net(task, int(seed)), task, int(seed), hold_b=hold_b)
     sn.RECORDS.mkdir(parents=True, exist_ok=True)
     (sn.RECORDS / f"twins_{task}_seed{seed}.json").write_text(json.dumps(rec, indent=1) + "\n",
                                                              encoding="utf-8")  # fmt: skip
@@ -305,6 +309,8 @@ def run_power(task: str, seed: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "power" and sys.argv[2] in sn.TRIAL_SEEDS:
-        raise SystemExit(run_power(sys.argv[2], sys.argv[3]))
+    held = sys.argv[4:] == ["without-b"]
+    ok = len(sys.argv) == 4 or (len(sys.argv) == 5 and held)
+    if ok and sys.argv[1] == "power" and sys.argv[2] in sn.TRIAL_SEEDS:
+        raise SystemExit(run_power(sys.argv[2], sys.argv[3], hold_b=held))
     raise SystemExit(str(__doc__))

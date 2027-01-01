@@ -47,3 +47,13 @@ def test_a_summary_over_five_small_reads_of_one_network(tmp_path: Path) -> None:
     assert rec["push"].get("call") in ("returned", "carried", "cannot tell", None)
     assert rec["removal"]["1.0 random"]["mean"] > 0.3
     assert set(rec["flip_description"]) == {"start", "middle", "end"}
+
+
+def test_b_held_runs_nothing_of_b_and_the_record_says_held() -> None:
+    net = sn.LeakyRNN(1, 8)
+    reads = [sr.read_all(net, "monkey", s, hold_b=True, **READ) for s in ss.SEEDS]
+    twins = [st.power_all(net, "monkey", s, hold_b=True, **TWIN) for s in ss.SEEDS]
+    assert reads[0]["b"] == reads[0]["b_2L"] == twins[0]["b"] == {"held": sr.HELD_B}
+    rec = ss.summary("monkey", reads, twins)
+    assert rec["status"]["b"] == "held" and rec["b"] == rec["b_2L"] == {"held": sr.HELD_B}
+    assert rec["status"]["line"] in ("test", "description, under 40% power")
