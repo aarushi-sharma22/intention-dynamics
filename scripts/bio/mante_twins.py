@@ -177,7 +177,10 @@ class Group:
         self.deal_idx[:, base] = order
         self.fold_rng = rng.integers(0, FOLDS, size=self.mu.size)
 
-    def run(self, rng: np.random.Generator, *, delta: float, phi: float) -> tuple[float, Array]:
+    def draw(
+        self, rng: np.random.Generator, *, delta: float, phi: float
+    ) -> tuple[Array, npt.NDArray[np.bool_]]:
+        """One twin's counts, trials by units, and its choices of the preferred target."""
         n, k = self.mu.size, self.units
         e = rng.standard_normal(n)
         x = self.mu + phi * e + np.sqrt(1 - phi**2) * rng.standard_normal(n)
@@ -187,6 +190,10 @@ class Group:
         c = rng.standard_normal(k) * delta
         r = np.outer(x, g) + np.outer(self.motion, b) + np.outer(self.colour, c)
         r += rng.standard_normal((n, k))
+        return r, chose
+
+    def run(self, rng: np.random.Generator, *, delta: float, phi: float) -> tuple[float, Array]:
+        r, chose = self.draw(rng, delta=delta, phi=phi)
         fit = self.fit_pool & (chose == (self.sign > 0))
         y = chose[fit]
         if y.all() or (~y).all():
