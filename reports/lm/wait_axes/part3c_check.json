@@ -1,0 +1,89 @@
+{
+ "decision": "D-485",
+ "texts": [
+  {
+   "task": "rule",
+   "template": 2,
+   "case": "gap 0",
+   "tokens": 546,
+   "logits": 0.00010737776756286621,
+   "states": 3.348414338688599e-06
+  },
+  {
+   "task": "rule",
+   "template": 2,
+   "case": "gap 64",
+   "tokens": 606,
+   "logits": 9.870529174804688e-05,
+   "states": 2.7419284833740676e-06
+  },
+  {
+   "task": "rule",
+   "template": 3,
+   "case": "gap 0",
+   "tokens": 510,
+   "logits": 0.0001087188720703125,
+   "states": 4.4810922190663405e-06
+  },
+  {
+   "task": "rule",
+   "template": 3,
+   "case": "gap 64",
+   "tokens": 570,
+   "logits": 7.05718994140625e-05,
+   "states": 3.3841947697510477e-06
+  },
+  {
+   "task": "rule",
+   "template": 4,
+   "case": "gap 0",
+   "tokens": 564,
+   "logits": 0.00013589859008789062,
+   "states": 3.436550741753308e-06
+  },
+  {
+   "task": "rule",
+   "template": 4,
+   "case": "gap 64",
+   "tokens": 624,
+   "logits": 0.000102996826171875,
+   "states": 2.2417780201067217e-06
+  },
+  {
+   "task": "copy",
+   "template": 0,
+   "case": "gap 0",
+   "tokens": 537,
+   "logits": 0.00010514259338378906,
+   "states": 3.090871359745506e-06
+  },
+  {
+   "task": "copy",
+   "template": 1,
+   "case": "gap 0",
+   "tokens": 582,
+   "logits": 0.0001095309853553772,
+   "states": 2.992491090481053e-06
+  },
+  {
+   "task": "copy",
+   "template": 2,
+   "case": "gap 0",
+   "tokens": 555,
+   "logits": 0.000141143798828125,
+   "states": 3.312801027277601e-06
+  },
+  {
+   "task": "copy",
+   "template": 6,
+   "case": "gap 0",
+   "tokens": 546,
+   "logits": 9.72747802734375e-05,
+   "states": 4.421006906341063e-06
+  }
+ ],
+ "largest_logit_difference": 0.000141143798828125,
+ "largest_relative_state_difference": 4.4810922190663405e-06,
+ "agree": true,
+ "minutes": 1.9
+}

@@ -1,0 +1,13 @@
+{
+ "decision": "D-468 item 2, D-471",
+ "size_0_largest_difference": {
+  "answer_scores": 0.0,
+  "readings": 0.0
+ },
+ "units_at_b_against_part1": 6.233614706641077e-07,
+ "draws_spread": 1.006311951082335,
+ "plane_moves_by_its_draws_largest_error": 2.9599786134872763e-15,
+ "random_plane_moves_own_readings_in_noise_units": 1.2128756540880438e-15,
+ "passes": true,
+ "seconds": 147
+}

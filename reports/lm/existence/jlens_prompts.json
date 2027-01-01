@@ -1,0 +1,12 @@
+{
+ "decision": "D-417 items 1 and 6",
+ "dataset": "Salesforce/wikitext",
+ "config": "wikitext-103-raw-v1",
+ "split": "train",
+ "prompts": 337,
+ "max_chars": 2000,
+ "tokens": 128,
+ "rows_read": 1600,
+ "last_row": 1459,
+ "matches_declared_hash": true
+}

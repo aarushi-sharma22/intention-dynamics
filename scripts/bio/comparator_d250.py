@@ -45,7 +45,7 @@ out beside the rest.
 
 Writes reports/bio/exploratory_comparator_d250.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/comparator_d250.py
+    caffeinate -i uv run python scripts/bio/comparator_d250.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -64,6 +64,7 @@ from scipy.signal import lfilter
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine_depth_d226 as d226
 import inagaki_delay_errors_exploratory as ide
+import named_datasets as nd
 import noise_colour_d248 as d248
 import toy_lifetime_curve_d247 as d247
 
@@ -84,6 +85,12 @@ READINGS = ("go cue", "last 600 ms", "whole delay", "leaky")
 LAST_S = 0.6
 RESAMPLES, SEED = 1000, 20261103
 NAMES = {"chen2021": "Chen", "inagaki2019": "Inagaki"}
+
+
+#: The datasets D-250 named. A run names its own from these and fails on any other
+#: (D-389 item 1).
+NAMED = tuple(d248.DATASETS)
+RULING = "D-250"
 
 
 def _gz(path: Path) -> dict[str, Any]:
@@ -258,7 +265,8 @@ def comparison(
             "nll": float(nll.min()), "curve": curve}  # fmt: skip
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -270,7 +278,7 @@ def main() -> int:
     mice = d247_run["mice"]
     lapse = float(_gz(d247.D246)["modes"]["one"]["lapse"])
     with ProcessPoolExecutor(max_workers=3) as pool:
-        for dataset in d248.DATASETS:
+        for dataset in names:
             got = list(pool.map(positions, [(dataset, sid) for sid in d248.sessions(dataset)]))
             rows = [g for g in got if not g["failure"]]
             out["lick"][dataset] = lick_summary(cross_validate(rows)) | {
@@ -286,11 +294,11 @@ def main() -> int:
         m = len(cells)
         w_sess = np.array([n[s == i].sum() for i in range(m)])
         twins, sig, wt = d247.chen_twins()
-        taus = [out["lick"][ds]["tau"] for ds in d248.DATASETS]
+        taus = [out["lick"][ds]["tau"] for ds in names]
         jobs = [(t, d247.FACTORS.tolist(), delays, taus) for t in twins]
         err = np.stack(list(pool.map(readouts, jobs)), axis=1)  # (readouts, twins, factors, delays)
         print(f"twins run, {time.time() - start:.0f} s", flush=True)
-        labels = [*READINGS[:3], *[f"leaky, {NAMES[ds]}'s tau" for ds in d248.DATASETS]]
+        labels = [*READINGS[:3], *[f"leaky, {NAMES[ds]}'s tau" for ds in names]]
         one = int(np.flatnonzero(np.isclose(d247.FACTORS, 1.0))[0])
         for i, label in enumerate(labels):
             res = comparison(pool, err[i], (s, di, e, n), m=m, w_sess=w_sess, sig=sig, wt=wt)
@@ -301,7 +309,7 @@ def main() -> int:
         print(f"comparisons fitted, {time.time() - start:.0f} s", flush=True)
     constant = float(prior["hazard"]["constant"]["nll"])
     resolved = {}
-    for ds in d248.DATASETS:
+    for ds in names:
         best = out["lick"][ds]["best"]
         label = f"leaky, {NAMES[ds]}'s tau" if best == "leaky" else best
         t = out["twins"][label]
@@ -435,4 +443,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

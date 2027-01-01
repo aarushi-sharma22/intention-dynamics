@@ -1,0 +1,21 @@
+{
+ "decision": "D-494 item 5",
+ "declared": "2026-12-20, before the archive or any file in it was opened",
+ "source": {
+  "doi": "10.5281/zenodo.15640851",
+  "file": "PFC_uStim_data.zip",
+  "bytes": 7224146016,
+  "md5_on_the_record": "md5:7acc03c8572fd3cac05dad207cea96e3"
+ },
+ "seed": 20261223,
+ "unit": "trial",
+ "rule": [
+  "Sessions are taken in the sorted order of their names, with index s from 0 within each monkey, and monkeys in the order W then S, with index m from 0.",
+  "Within a session the trials keep their stored order. A cell is one target with one stimulation condition, where no stimulation is a condition. Cells are taken in the sorted order of target and then condition, with index c from 0.",
+  "Each cell's trials are put in the order given by numpy default_rng([20261223, m, s, c]).permutation over their positions in the cell. Trials at even places of that order are the read half and trials at odd places the held-out half. Where a cell has an odd number of trials and c is odd, the two halves are swapped.",
+  "If one recording session is stored as several experiments, each experiment counts as a session here, in the sorted order of its name.",
+  "Trials that the files mark as errors are dealt by the same rule, in cells of their own, so that the deal reads no outcome beyond the mark that the files use to keep them apart.",
+  "If the files do not keep trials singly, or do not give each trial's target and stimulation condition, no half is dealt and the work stops for a ruling."
+ ],
+ "held_out_opens_on": "score"
+}

@@ -1,0 +1,117 @@
+{
+ "decision": "D-498 item 2",
+ "episodes": 1600,
+ "draws": 2000,
+ "free_choice": [
+  {
+   "share_of_the_rarer_word": 0.5,
+   "episodes_of_it_in_a_cell": 20,
+   "leak_0": {
+    "one_check": 0.94975,
+    "both_checks": 0.9025
+   },
+   "leak_5": {
+    "one_check": 0.00925,
+    "both_checks": 0.0
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  },
+  {
+   "share_of_the_rarer_word": 0.4,
+   "episodes_of_it_in_a_cell": 16,
+   "leak_0": {
+    "one_check": 0.94225,
+    "both_checks": 0.8865
+   },
+   "leak_5": {
+    "one_check": 0.01075,
+    "both_checks": 0.0
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  },
+  {
+   "share_of_the_rarer_word": 0.3,
+   "episodes_of_it_in_a_cell": 12,
+   "leak_0": {
+    "one_check": 0.93225,
+    "both_checks": 0.869
+   },
+   "leak_5": {
+    "one_check": 0.018,
+    "both_checks": 0.0
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  },
+  {
+   "share_of_the_rarer_word": 0.25,
+   "episodes_of_it_in_a_cell": 10,
+   "leak_0": {
+    "one_check": 0.8995,
+    "both_checks": 0.8105
+   },
+   "leak_5": {
+    "one_check": 0.01925,
+    "both_checks": 0.0
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  },
+  {
+   "share_of_the_rarer_word": 0.2,
+   "episodes_of_it_in_a_cell": 8,
+   "leak_0": {
+    "one_check": 0.84875,
+    "both_checks": 0.7165
+   },
+   "leak_5": {
+    "one_check": 0.02625,
+    "both_checks": 0.0005
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  },
+  {
+   "share_of_the_rarer_word": 0.15,
+   "episodes_of_it_in_a_cell": 6,
+   "leak_0": {
+    "one_check": 0.778,
+    "both_checks": 0.606
+   },
+   "leak_5": {
+    "one_check": 0.024,
+    "both_checks": 0.001
+   },
+   "leak_10": {
+    "one_check": 0.0,
+    "both_checks": 0.0
+   }
+  }
+ ],
+ "instructed": {
+  "leak_0": {
+   "one_check": 0.956,
+   "both_checks": 0.9135
+  },
+  "leak_5": {
+   "one_check": 0.0135,
+   "both_checks": 0.0
+  },
+  "leak_10": {
+   "one_check": 0.0,
+   "both_checks": 0.0
+  }
+ }
+}

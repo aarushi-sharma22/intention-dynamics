@@ -1,0 +1,180 @@
+{
+ "four areas": {
+  "sessions": 77,
+  "mice": 25,
+  "one state, units equally good": {
+   "S": [
+    -0.011071238388216812,
+    -0.06504385629397487,
+    0.03747481968502818
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.99,
+    "not settled": 0.01
+   }
+  },
+  "two states, units equally good": {
+   "S": [
+    0.9857186575242904,
+    0.8937883534993925,
+    1.0748800546902286
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "one state, weaker tie to the lick": {
+   "S": [
+    -0.02036310821596054,
+    -0.11975751320371919,
+    0.0809509372538741
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.97,
+    "not settled": 0.02,
+    "the lick follows the other areas, and ALM adds little": 0.01
+   }
+  },
+  "one state, other units worse": {
+   "S": [
+    -0.03930259212802973,
+    -0.1265765081348338,
+    0.04499991824649869
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.97,
+    "not settled": 0.03
+   }
+  },
+  "one state, slow noise of ALM's own": {
+   "S": [
+    0.15400729176520406,
+    0.08731373269989462,
+    0.22360579364858257
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.72,
+    "not settled": 0.01,
+    "the lick follows the other areas, and ALM adds little": 0.27
+   }
+  },
+  "two states, other units worse": {
+   "S": [
+    1.1872328022216674,
+    1.0648472743729913,
+    1.318752687514897
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "two states, weak tie to the lick": {
+   "S": [
+    1.0113016458635293,
+    0.7286789943738942,
+    1.3099235606923347
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "two states, others a third of the drive": {
+   "S": [
+    0.4071186071005799,
+    0.3511062250120343,
+    0.45565915952824254
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  }
+ },
+ "without the medulla": {
+  "sessions": 73,
+  "mice": 23,
+  "one state, units equally good": {
+   "S": [
+    -0.015673073986204454,
+    -0.06797119757545168,
+    0.03639763550701687
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 1.0
+   }
+  },
+  "two states, units equally good": {
+   "S": [
+    0.981275026698609,
+    0.8872841965434803,
+    1.0741805779584852
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "one state, weaker tie to the lick": {
+   "S": [
+    -0.023467102298074857,
+    -0.1338521422438354,
+    0.07798747589694582
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.99,
+    "not settled": 0.01
+   }
+  },
+  "one state, other units worse": {
+   "S": [
+    -0.04148099750526859,
+    -0.12867153336123754,
+    0.04131247256725984
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.99,
+    "not settled": 0.01
+   }
+  },
+  "one state, slow noise of ALM's own": {
+   "S": [
+    0.1482440475636103,
+    0.08069801280088396,
+    0.22003806307471646
+   ],
+   "readings": {
+    "ALM already carries what the other areas carry": 0.74,
+    "the lick follows the other areas, and ALM adds little": 0.26
+   }
+  },
+  "two states, other units worse": {
+   "S": [
+    1.1875351826807101,
+    1.0549689999819734,
+    1.3251439401793488
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "two states, weak tie to the lick": {
+   "S": [
+    0.9785207238609172,
+    0.7032351221611917,
+    1.2510228969386055
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  },
+  "two states, others a third of the drive": {
+   "S": [
+    0.4052828035184834,
+    0.35037914889374266,
+    0.4617297773967979
+   ],
+   "readings": {
+    "held between ALM and the other areas": 1.0
+   }
+  }
+ },
+ "gate_3": true
+}

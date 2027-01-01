@@ -31,7 +31,7 @@ the store under test. Inagaki at both sigmas against its calibration line, with 
 
 Writes reports/bio/exploratory_crossing_switch_d251.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/crossing_switch_d251.py
+    caffeinate -i uv run python scripts/bio/crossing_switch_d251.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -49,6 +49,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chen_lifetime_exploratory as life
+import named_datasets as nd
 import noise_colour_d248 as d248
 import toy_hemispheres_d245 as d245
 import toy_hemispheres_d246 as d246
@@ -70,6 +71,12 @@ EDGES = np.array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0 + 1e-9])
 FACTORS = (1.0, 0.453)  # the read sigma, and behaviour's share of it (D-247)
 RESAMPLES, SEED = 1000, 20261103
 NAMES = {"chen2021": "Chen", "inagaki2019": "Inagaki"}
+
+
+#: The datasets D-251 named. A run names its own from these and fails on any other
+#: (D-389 item 1).
+NAMED = tuple(d248.DATASETS)
+RULING = "D-251"
 
 
 def hill(dataset: str) -> float:
@@ -207,7 +214,8 @@ def bins(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -216,7 +224,7 @@ def main() -> int:
     lapse = float(d245._gz(d246.RUN)["modes"]["one"]["lapse"])
     out: dict[str, Any] = {"commit": commit, "lapse": lapse, "real": {}}
     with ProcessPoolExecutor(max_workers=3) as pool:
-        for dataset in d248.DATASETS:
+        for dataset in names:
             known = d248.sessions(dataset)
             jobs = [(dataset, sid, float(k["sigma"])) for sid, k in known.items()]
             got = list(pool.map(real, jobs))
@@ -318,4 +326,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

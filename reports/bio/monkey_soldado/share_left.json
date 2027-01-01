@@ -1,0 +1,355 @@
+{
+ "rules": "docs/bio/2026-12-20_monkey_rules.md (d)",
+ "item_5_power_beside": [
+  {
+   "k": 1.47,
+   "return_called_returned": 0.074,
+   "stay_called_carried": 0.0685,
+   "return_called_carried": 0.0015,
+   "stay_called_returned": 0.001,
+   "either_wrong": 0.0025
+  },
+  {
+   "k": 2.2,
+   "return_called_returned": 0.1645,
+   "stay_called_carried": 0.0635,
+   "return_called_carried": 0.0,
+   "stay_called_returned": 0.001,
+   "either_wrong": 0.001
+  },
+  {
+   "k": 3.38,
+   "return_called_returned": 0.26,
+   "stay_called_carried": 0.0635,
+   "return_called_carried": 0.0,
+   "stay_called_returned": 0.0,
+   "either_wrong": 0.0
+  },
+  {
+   "k": 4.5,
+   "return_called_returned": 0.294,
+   "stay_called_carried": 0.0585,
+   "return_called_carried": 0.0005,
+   "stay_called_returned": 0.0005,
+   "either_wrong": 0.001
+  },
+  {
+   "k": 6.1,
+   "return_called_returned": 0.316,
+   "stay_called_carried": 0.0545,
+   "return_called_carried": 0.0,
+   "stay_called_returned": 0.0,
+   "either_wrong": 0.0
+  }
+ ],
+ "W_registered": {
+  "cells": 137,
+  "sessions": 10,
+  "share_left": 0.08904922506483136,
+  "interval": [
+   -0.08817741870746447,
+   0.26627586883712717
+  ],
+  "call": "returned"
+ },
+ "W_by_wait": {
+  "short_1.25": {
+   "cells": 96,
+   "sessions": 10,
+   "share_left": 0.0163306004174673,
+   "interval": [
+    -0.16772659338457435,
+    0.20038779421950897
+   ],
+   "call": "returned"
+  },
+  "long_1.55": {
+   "cells": 41,
+   "sessions": 10,
+   "share_left": 0.24526806675160312,
+   "interval": [
+    -0.14080873456719323,
+    0.6313448680703995
+   ],
+   "call": "cannot tell"
+  }
+ },
+ "W_two_delays": {
+  "difference": -0.2289374663341358,
+  "interval": [
+   -0.6566433782722755,
+   0.19876844560400386
+  ],
+  "reading": "cannot tell",
+  "status": "description on both halves (D-513)"
+ },
+ "W_parts": {
+  "shares": {
+   "pairs_of_cells": 53,
+   "common_product": 48.43972572460615,
+   "differential_product": 12.62282803244552,
+   "common_share": 0.7932803779765303,
+   "differential_share": 0.2067196220234697,
+   "differential_mean_signed": -0.10547880405210701
+  },
+  "common_slope": {
+   "cells": 53,
+   "sessions": 10,
+   "share_left": 0.11173945953661632,
+   "interval": [
+    -0.16765532204847103,
+    0.3911342411217037
+   ],
+   "call": "returned"
+  },
+  "differential_slope": {
+   "cells": 53,
+   "sessions": 10,
+   "share_left": -0.08763819575527697,
+   "interval": [
+    -0.3370913609547597,
+    0.16181496944420581
+   ],
+   "call": "returned"
+  },
+  "by_condition": {
+   "Wa220801_s549 31": {
+    "pairs_of_cells": 2,
+    "common_product": 5.060188794017065,
+    "differential_product": 0.4326503093223717,
+    "common_share": 0.9212337552251736,
+    "differential_share": 0.07876624477482634,
+    "differential_mean_signed": -0.46662633864537223
+   },
+   "Wa220801_s549 49": {
+    "pairs_of_cells": 2,
+    "common_product": 1.0992015154091601,
+    "differential_product": -0.04055454738600266,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.06736644296319251
+   },
+   "Wa220801_s549 6": {
+    "pairs_of_cells": 2,
+    "common_product": 0.1511021838884463,
+    "differential_product": 0.8157198090145146,
+    "common_share": 0.1562874913868579,
+    "differential_share": 0.8437125086131421,
+    "differential_mean_signed": 0.6301092385154199
+   },
+   "Wa220802_s550 48": {
+    "pairs_of_cells": 2,
+    "common_product": 0.9093633201106857,
+    "differential_product": 0.2675662424545882,
+    "common_share": 0.7726573866736832,
+    "differential_share": 0.22734261332631678,
+    "differential_mean_signed": 0.39745749640684713
+   },
+   "Wa220802_s550 96": {
+    "pairs_of_cells": 3,
+    "common_product": 9.649533912143356,
+    "differential_product": 0.10392627027964979,
+    "common_share": 0.9893446768289536,
+    "differential_share": 0.010655323171046347,
+    "differential_mean_signed": 0.12850478634937307
+   },
+   "Wa220803_s551 25": {
+    "pairs_of_cells": 3,
+    "common_product": -0.0022756476865704034,
+    "differential_product": 1.2410137318711123,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": 0.10495629718748396
+   },
+   "Wa220803_s551 55": {
+    "pairs_of_cells": 3,
+    "common_product": 4.270084996914139,
+    "differential_product": 1.6046139680035745,
+    "common_share": 0.726860222526134,
+    "differential_share": 0.27313977747386586,
+    "differential_mean_signed": -0.6734599768466701
+   },
+   "Wa220804_s552 19": {
+    "pairs_of_cells": 2,
+    "common_product": -0.030162462228568568,
+    "differential_product": 0.9711022119347197,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.5428466400621551
+   },
+   "Wa220804_s552 61": {
+    "pairs_of_cells": 2,
+    "common_product": 0.36375757252736673,
+    "differential_product": 1.5170931973199537,
+    "common_share": 0.1934005495592269,
+    "differential_share": 0.8065994504407731,
+    "differential_mean_signed": -0.7978421309976369
+   },
+   "Wa220804_s552 80": {
+    "pairs_of_cells": 2,
+    "common_product": 0.594234336013534,
+    "differential_product": 1.7424434888725127,
+    "common_share": 0.25430734596136,
+    "differential_share": 0.74569265403864,
+    "differential_mean_signed": -0.794199867522142
+   },
+   "Wa220805_s553 22": {
+    "pairs_of_cells": 2,
+    "common_product": -0.7783165636905911,
+    "differential_product": 0.0010049773685814334,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.03853700033768084
+   },
+   "Wa220805_s553 51": {
+    "pairs_of_cells": 2,
+    "common_product": 0.2269920986662658,
+    "differential_product": 0.24320114098137643,
+    "common_share": 0.48276342474930356,
+    "differential_share": 0.5172365752506964,
+    "differential_mean_signed": -0.33215099007161286
+   },
+   "Wa220808_s554 12": {
+    "pairs_of_cells": 2,
+    "common_product": 0.5557703083466033,
+    "differential_product": 0.7155492074689817,
+    "common_share": 0.4371602114438258,
+    "differential_share": 0.5628397885561742,
+    "differential_mean_signed": 0.7087871707866953
+   },
+   "Wa220808_s554 41": {
+    "pairs_of_cells": 2,
+    "common_product": 3.8611341974941418,
+    "differential_product": 0.15257223357794814,
+    "common_share": 0.9619871965730201,
+    "differential_share": 0.03801280342697983,
+    "differential_mean_signed": -0.43090477032789176
+   },
+   "Wa220808_s554 91": {
+    "pairs_of_cells": 2,
+    "common_product": 3.7134093524242995,
+    "differential_product": 0.49542809142703226,
+    "common_share": 0.8822886134148991,
+    "differential_share": 0.11771138658510095,
+    "differential_mean_signed": -0.48634039319851996
+   },
+   "Wa220809_s555 22": {
+    "pairs_of_cells": 2,
+    "common_product": 0.9669331544768905,
+    "differential_product": 0.6083847946209548,
+    "common_share": 0.6138019026766215,
+    "differential_share": 0.3861980973233786,
+    "differential_mean_signed": 0.5770120526882865
+   },
+   "Wa220809_s555 51": {
+    "pairs_of_cells": 2,
+    "common_product": 2.715460317407531,
+    "differential_product": -0.14255627605612234,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.1661834099350344
+   },
+   "Wa220809_s555 66": {
+    "pairs_of_cells": 2,
+    "common_product": 0.4346271252853161,
+    "differential_product": 0.6310489246209446,
+    "common_share": 0.4078416938464057,
+    "differential_share": 0.5921583061535943,
+    "differential_mean_signed": 0.5582302375425989
+   },
+   "Wa220810_s556 41": {
+    "pairs_of_cells": 2,
+    "common_product": 0.38837411954785256,
+    "differential_product": -0.029251452190157005,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.16177857916166682
+   },
+   "Wa220810_s556 91": {
+    "pairs_of_cells": 3,
+    "common_product": 4.6063186939074345,
+    "differential_product": -0.1618986205788217,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": -0.17344970107884936
+   },
+   "Wa220811_s557 34": {
+    "pairs_of_cells": 2,
+    "common_product": 0.5376945763666237,
+    "differential_product": -0.10646649375289893,
+    "common_share": null,
+    "differential_share": null,
+    "differential_mean_signed": 0.09288371922731493
+   },
+   "Wa220811_s557 52": {
+    "pairs_of_cells": 3,
+    "common_product": 3.1395507492815846,
+    "differential_product": 0.5761561409096158,
+    "common_share": 0.8449403685660555,
+    "differential_share": 0.15505963143394455,
+    "differential_mean_signed": -0.2029851600874529
+   },
+   "Wa220812_s558 34": {
+    "pairs_of_cells": 2,
+    "common_product": 0.3087825517255885,
+    "differential_product": 0.34663407407585856,
+    "common_share": 0.4711240752368884,
+    "differential_share": 0.5288759247631115,
+    "differential_mean_signed": 0.3209948873817028
+   },
+   "Wa220812_s558 52": {
+    "pairs_of_cells": 2,
+    "common_product": 5.697966522257988,
+    "differential_product": 0.6374466082852327,
+    "common_share": 0.8993835768638223,
+    "differential_share": 0.10061642313617766,
+    "differential_mean_signed": -0.5712359149926225
+   }
+  }
+ },
+ "S_described": {
+  "all": {
+   "cells": 28,
+   "sessions": 1,
+   "share_left": 0.6193825433118287,
+   "note": "one session, no interval"
+  },
+  "by_pulse_time": {
+   "0.5": {
+    "cells": 8,
+    "sessions": 1,
+    "share_left": -4.208674979117621
+   },
+   "0.6": {
+    "cells": 11,
+    "sessions": 1,
+    "share_left": 0.9503034506930831
+   },
+   "0.7": {
+    "cells": 9,
+    "sessions": 1,
+    "share_left": 0.013282440254529513
+   }
+  },
+  "by_wait": {
+   "1.1": {
+    "cells": 18,
+    "sessions": 1,
+    "share_left": -7.264927943950791
+   },
+   "1.6": {
+    "cells": 10,
+    "sessions": 1,
+    "share_left": 0.19237867185288002
+   }
+  },
+  "parts": {
+   "pairs_of_cells": 9,
+   "common_product": -0.8192791910274414,
+   "differential_product": 1.061460782739767,
+   "common_share": null,
+   "differential_share": null,
+   "differential_mean_signed": -0.5874574815158549
+  }
+ }
+}

@@ -42,15 +42,21 @@ def test_a_silenced_early_lick_is_locked_too() -> None:
 
 
 def test_the_score_half_reader_returns_only_the_trials_asked_for() -> None:
-    rows = _rows(
-        ("HitR",), ("ErrL", "StimTrials"), ("HitL", "StimTrials"), ("NoLickR", "StimTrials")
-    )
-    ids = np.array([11, 12, 13, 14], dtype=np.int64)
+    rows = _rows(("ErrL", "StimTrials"), ("NoLickR", "StimTrials"))
+    ids = np.array([12, 14], dtype=np.int64)
     out = chen2021._outcomes_of(ids, NAMES, rows, [12, 14])
     assert set(out) == {12, 14}
     assert out[12] == ("incorrect", "right")
     assert out[14] == ("no_response", "none")
     assert chen2021.LOCKED not in {x for pair in out.values() for x in pair}
+
+
+def test_the_score_half_reader_refuses_a_trial_not_asked_for() -> None:
+    """D-397: given a column beyond the declared trials, the reader decodes none of them."""
+    rows = _rows(("HitR",), ("ErrL", "StimTrials"), ("NoLickR", "StimTrials"))
+    ids = np.array([11, 12, 14], dtype=np.int64)
+    with pytest.raises(chen2021.ChenError, match="D-397"):
+        chen2021._outcomes_of(ids, NAMES, rows, [12, 14])
 
 
 @pytest.mark.slow

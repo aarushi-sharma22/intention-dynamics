@@ -1,0 +1,1142 @@
+{
+ "decision": "D-418 item 1",
+ "twins": 1000,
+ "settings": [
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 128,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 877,
+     "1": 123,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 992,
+     "n": 1000,
+     "share": 0.992,
+     "interval": [
+      0.9842979508239253,
+      0.9965400238346707
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 680,
+     "1": 230,
+     "2": 66,
+     "3": 22,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 128,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 675,
+     "1": 325,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 368,
+     "1": 432,
+     "2": 174,
+     "3": 21,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 256,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 853,
+     "1": 147,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 996,
+     "n": 1000,
+     "share": 0.996,
+     "interval": [
+      0.9897903353160701,
+      0.9989090920122741
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "counts_found": {
+     "0": 996,
+     "1": 4,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 659,
+     "1": 226,
+     "2": 70,
+     "3": 32,
+     "4": 12
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 256,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 610,
+     "1": 390,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 990,
+     "1": 10,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 216,
+     "1": 501,
+     "2": 255,
+     "3": 24,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 512,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 880,
+     "1": 120,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 998,
+     "n": 1000,
+     "share": 0.998,
+     "interval": [
+      0.9927941610885425,
+      0.9997576988831227
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "counts_found": {
+     "0": 998,
+     "1": 2,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 670,
+     "1": 207,
+     "2": 91,
+     "3": 27,
+     "4": 5
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 512,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 471,
+     "1": 529,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 74,
+     "1": 389,
+     "2": 504,
+     "3": 31,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 1024,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 999,
+     "n": 1000,
+     "share": 0.999,
+     "interval": [
+      0.9944410757201734,
+      0.9999746825125088
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 848,
+     "1": 152,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 995,
+     "n": 1000,
+     "share": 0.995,
+     "interval": [
+      0.9883705294401879,
+      0.9983745804824372
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 994,
+     "n": 1000,
+     "share": 0.994,
+     "interval": [
+      0.9869865767290255,
+      0.9977950175148487
+     ]
+    },
+    "counts_found": {
+     "0": 995,
+     "1": 5,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 659,
+     "1": 222,
+     "2": 79,
+     "3": 28,
+     "4": 11
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 1024,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 339,
+     "1": 661,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 982,
+     "1": 18,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 4,
+     "1": 172,
+     "2": 785,
+     "3": 38,
+     "4": 1
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 2048,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 864,
+     "1": 136,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 994,
+     "n": 1000,
+     "share": 0.994,
+     "interval": [
+      0.9869865767290255,
+      0.9977950175148487
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 989,
+     "n": 1000,
+     "share": 0.989,
+     "interval": [
+      0.9804033717779835,
+      0.9944964058076864
+     ]
+    },
+    "counts_found": {
+     "0": 994,
+     "1": 6,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 647,
+     "1": 222,
+     "2": 91,
+     "3": 36,
+     "4": 4
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 2048,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 189,
+     "1": 811,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1,
+     "n": 1000,
+     "share": 0.001,
+     "interval": [
+      2.531748749129404e-05,
+      0.005558924279826672
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 959,
+     "1": 40,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 2,
+     "1": 161,
+     "2": 810,
+     "3": 26,
+     "4": 1
+    },
+    "width_error_per_basin": [
+     {
+      "median": 65.73549444272895,
+      "interval": [
+       65.73549444272895,
+       65.73549444272895
+      ],
+      "n": 1
+     },
+     {
+      "median": 66.73549444272894,
+      "interval": [
+       66.73549444272894,
+       66.73549444272894
+      ],
+      "n": 1
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.3194142496159369,
+      "interval": [
+       0.3194142496159369,
+       0.3194142496159369
+      ],
+      "n": 1
+     },
+     {
+      "median": 0.30933290691478005,
+      "interval": [
+       0.30933290691478005,
+       0.30933290691478005
+      ],
+      "n": 1
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.34029287519203155,
+      "interval": [
+       0.34029287519203155,
+       0.34029287519203155
+      ],
+      "n": 1
+     },
+     {
+      "median": 0.34533354654260995,
+      "interval": [
+       0.34533354654260995,
+       0.34533354654260995
+      ],
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "flat",
+    "trials": 4096,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 877,
+     "1": 123,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 1000,
+     "n": 1000,
+     "share": 1.0,
+     "interval": [
+      0.9963179161031344,
+      1.0
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 997,
+     "n": 1000,
+     "share": 0.997,
+     "interval": [
+      0.9912579767615217,
+      0.9993809000683505
+     ]
+    },
+    "counts_found": {
+     "0": 1000,
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 653,
+     "1": 239,
+     "2": 66,
+     "3": 39,
+     "4": 3
+    },
+    "width_error_per_basin": []
+   }
+  },
+  {
+   "kind": "fly",
+   "setting": {
+    "shape": "two",
+    "trials": 4096,
+    "samples": 100,
+    "push": 0.3,
+    "k": 0.5,
+    "sigma_deg": 20.0,
+    "column_noise": 0.5
+   },
+   "twins": 1000,
+   "split": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 999,
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 93,
+     "1": 894,
+     "2": 12,
+     "3": 1,
+     "4": 0
+    },
+    "width_error_per_basin": []
+   },
+   "lagged": {
+    "failed": 0,
+    "right_count_fit_half": {
+     "hits": 4,
+     "n": 1000,
+     "share": 0.004,
+     "interval": [
+      0.0010909079877259714,
+      0.010209664683929871
+     ]
+    },
+    "right_count_both_halves": {
+     "hits": 0,
+     "n": 1000,
+     "share": 0.0,
+     "interval": [
+      0.0,
+      0.0036820838968656708
+     ]
+    },
+    "counts_found": {
+     "0": 919,
+     "1": 77,
+     "2": 4,
+     "3": 0,
+     "4": 0
+    },
+    "crossings_found": {
+     "0": 0,
+     "1": 204,
+     "2": 782,
+     "3": 14,
+     "4": 0
+    },
+    "width_error_per_basin": [
+     {
+      "median": 22.61028751564467,
+      "interval": [
+       -0.02558454062219715,
+       85.80378097605583
+      ],
+      "n": 4
+     },
+     {
+      "median": 22.112468233680715,
+      "interval": [
+       -0.0655692018130832,
+       86.65378097605578
+      ],
+      "n": 4
+     }
+    ],
+    "slope_ratio_per_basin": [
+     {
+      "median": 0.48684468751505505,
+      "interval": [
+       0.4081989832053761,
+       0.5474198851497961
+      ],
+      "n": 4
+     },
+     {
+      "median": 0.5258346371293149,
+      "interval": [
+       0.49628712682170295,
+       0.5528123658255597
+      ],
+      "n": 4
+     }
+    ],
+    "slope_error_per_basin": [
+     {
+      "median": 0.2565776562424725,
+      "interval": [
+       0.22629005742510194,
+       0.29590050839731197
+      ],
+      "n": 4
+     },
+     {
+      "median": 0.23708268143534256,
+      "interval": [
+       0.22359381708722018,
+       0.2518564365891485
+      ],
+      "n": 4
+     }
+    ]
+   }
+  }
+ ],
+ "condition": {
+  "stretches": null,
+  "by_count": {
+   "4096": {
+    "flat": 1.0,
+    "two": 0.0,
+    "passes": false
+   }
+  }
+ }
+}

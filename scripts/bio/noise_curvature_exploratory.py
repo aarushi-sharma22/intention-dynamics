@@ -20,7 +20,7 @@ than plain (FK2). Inagaki's raw label names every trial's type, its plain ones i
 
 Writes reports/bio/noise_curvature.md and reports/bio/runs/noise_curvature.json.gz.
 
-    caffeinate -i uv run python scripts/bio/noise_curvature_exploratory.py
+    caffeinate -i uv run python scripts/bio/noise_curvature_exploratory.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -36,6 +36,9 @@ from typing import Any
 import numpy as np
 from scipy.stats import binom
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
+
 from intention.bio.data.format import git_commit, read_session
 from intention.bio.data.registry import PROCESSED_ROOT, REPO_ROOT
 from intention.bio.fit import analysis_set, chen, reading
@@ -43,7 +46,10 @@ from intention.bio.fit.session import SETTINGS
 from intention.bio.toy.routes import projection
 
 OUT = REPO_ROOT / "reports" / "bio"
-DATASETS = ("finkelstein2021", "chen2021", "inagaki2019")
+#: The datasets D-182 named. A run names its own from these and fails on any other (D-389
+#: item 1).
+NAMED = ("finkelstein2021", "chen2021", "inagaki2019")
+RULING = "D-182"
 NAMES = {
     "finkelstein2021": "Finkelstein, ALM",
     "chen2021": "Chen, standard task",
@@ -139,11 +145,11 @@ def summary(records: list[dict[str, Any]], dataset: str) -> dict[str, Any]:
     }
 
 
-def matches_nuisance(records: list[dict[str, Any]]) -> dict[str, Any]:
+def matches_nuisance(records: list[dict[str, Any]], names: tuple[str, ...]) -> dict[str, Any]:
     """The straight line's sigma here against the nuisance tables' read sigma, session by
     session, a check that the same trials and bins are read."""
     out: dict[str, Any] = {}
-    for dataset in DATASETS:
+    for dataset in names:
         known = {
             r["session"]: r.get("sigma")
             for r in _load(NUISANCE[dataset])["sessions"]
@@ -208,16 +214,17 @@ def _f(v: Any, digits: int = 3) -> str:
     return "none" if v is None else f"{v:.{digits}f}"
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
         return 1
-    jobs = [(d, str(p)) for d in DATASETS for p in sorted((PROCESSED_ROOT / d).glob("*.npz"))]
+    jobs = [(d, str(p)) for d in names for p in sorted((PROCESSED_ROOT / d).glob("*.npz"))]
     with ProcessPoolExecutor(max_workers=3) as pool:
         records = [r for r in pool.map(one, jobs) if r is not None]
-    pooled = {d: summary(records, d) for d in DATASETS}
-    check = matches_nuisance(records)
+    pooled = {d: summary(records, d) for d in names}
+    check = matches_nuisance(records, names)
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT / "runs" / "noise_curvature.json.gz", "wt", encoding="utf-8") as fh:
         fh.write(
@@ -300,4 +307,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

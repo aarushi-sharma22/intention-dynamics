@@ -1,0 +1,27 @@
+{
+ "repo": "tomg-group-umd/huginn-0125",
+ "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "length": 64,
+ "cue": [
+  20,
+  23
+ ],
+ "max_difference": {
+  "forward_against_driver_no_mask": 0.015625,
+  "causal_dense_mask_against_no_mask": 0.0,
+  "alone_against_padded_in_a_batch_at_20": 0.125,
+  "alone_against_padded_in_a_batch_at_32": 0.1025390625,
+  "read_at_32_in_a_run_to_64_against_a_run_to_32": 0.0,
+  "cue_changed_never_read_by_the_slot": 0.0,
+  "cue_changed_read_for_16_iterations": 0.9921875
+ },
+ "logit_spread": 1.318980097770691,
+ "seconds": {
+  "none, batch 8, 32 iterations, per episode": 3.18,
+  "none, batch 8, 64 iterations, per episode": 6.28,
+  "masked, batch 8, 32 iterations, per episode": 3.18,
+  "masked, batch 8, 64 iterations, per episode": 6.28
+ },
+ "gpu_gb_peak": 8.33,
+ "wall_s": 239.5
+}

@@ -1,0 +1,1171 @@
+[
+ {
+  "dataset": "chen2021",
+  "task": "fully reversed",
+  "state": "left ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 40,
+  "sessions_present": 40,
+  "mice_present": 10,
+  "d_median_all": 2.3938813373949523,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6514910180192739,
+  "over_mice": [
+   0.5598447993404747,
+   0.7431372366980731
+  ],
+  "over_mice_percentile": [
+   0.5732037342940216,
+   0.7268148673977718
+  ],
+  "over_sessions": [
+   0.5963499639398242,
+   0.7242743320728627
+  ],
+  "by_side": {
+   "left": 0.6642633607923419,
+   "right": 0.6387186752462057
+  },
+  "by_side_n": {
+   "left": 1135,
+   "right": 788
+  },
+  "error_weighted": 0.6537957517385949,
+  "incorrect_trials": 1923,
+  "null": {
+   "mean": 0.00013854910617320496,
+   "interval": [
+    -0.019102679381869665,
+    0.01985247341478596
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6154397981071176,
+    "n": 778
+   },
+   "not_after_light": {
+    "share": 0.6798577010183235,
+    "n": 1145
+   }
+  },
+  "early_window_share": 0.5848330438960025,
+  "early_over_mice": [
+   0.47512609662243543,
+   0.6945399911695697
+  ],
+  "random_axis": {
+   "refusal_share": 0.975,
+   "admitted_sessions": 1
+  },
+  "mean_axis": {
+   "present_sessions": 16,
+   "call": "undecided",
+   "share": 0.6247619013187058,
+   "over_mice": [
+    0.37169785978578024,
+    0.8778259428516313
+   ]
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "fully reversed",
+  "state": "right ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 41,
+  "sessions_present": 41,
+  "mice_present": 10,
+  "d_median_all": 2.249100484703205,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.5696760812374112,
+  "over_mice": [
+   0.4983465808224043,
+   0.6410055816524182
+  ],
+  "over_mice_percentile": [
+   0.503945649082966,
+   0.6190661853127419
+  ],
+  "over_sessions": [
+   0.5181683643115794,
+   0.6168656792676379
+  ],
+  "by_side": {
+   "left": 0.666517900699485,
+   "right": 0.47283426177533744
+  },
+  "by_side_n": {
+   "left": 1139,
+   "right": 798
+  },
+  "error_weighted": 0.5867246410910856,
+  "incorrect_trials": 1937,
+  "null": {
+   "mean": 0.0003367916443065024,
+   "interval": [
+    -0.014707212799302045,
+    0.017466821938940166
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.5921345501131283,
+    "n": 783
+   },
+   "not_after_light": {
+    "share": 0.5830539662520391,
+    "n": 1154
+   }
+  },
+  "early_window_share": 0.5330430103953163,
+  "early_over_mice": [
+   0.44813592301327815,
+   0.6179500977773545
+  ],
+  "random_axis": {
+   "refusal_share": 1.0,
+   "admitted_sessions": 0
+  },
+  "mean_axis": {
+   "present_sessions": 13,
+   "call": "undecided",
+   "share": 0.4551091714466585,
+   "over_mice": [
+    0.22358057169430112,
+    0.6866377711990159
+   ]
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "reversed contingency",
+  "state": "left ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 13,
+  "sessions_present": 13,
+  "mice_present": 5,
+  "d_median_all": 1.7715248352945023,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.5693277388528617,
+  "over_mice": [
+   0.5166318048695705,
+   0.6220236728361529
+  ],
+  "over_mice_percentile": [
+   0.5469737432477413,
+   0.6209585216398128
+  ],
+  "over_sessions": [
+   0.5170492347389897,
+   0.6323452565603441
+  ],
+  "by_side": {
+   "left": 0.44598495653410153,
+   "right": 0.6926705211716219
+  },
+  "by_side_n": {
+   "left": 348,
+   "right": 350
+  },
+  "error_weighted": 0.569681156567242,
+  "incorrect_trials": 698,
+  "null": {
+   "mean": 0.0015312174439375769,
+   "interval": [
+    -0.027642713346108044,
+    0.02661073211949719
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.5672698292142629,
+    "n": 252
+   },
+   "not_after_light": {
+    "share": 0.571043610587311,
+    "n": 446
+   }
+  },
+  "early_window_share": 0.5886330494932801,
+  "early_over_mice": [
+   0.5243138653299663,
+   0.6529522336565939
+  ],
+  "random_axis": {
+   "refusal_share": 1.0,
+   "admitted_sessions": 0
+  },
+  "mean_axis": {
+   "present_sessions": 3
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "reversed contingency",
+  "state": "right ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 14,
+  "sessions_present": 13,
+  "mice_present": 4,
+  "d_median_all": 1.5110888665031723,
+  "call": "fading or too thin",
+  "call_at_0.6_0.4": null,
+  "late_rising": null,
+  "reason": "13 sessions of 4 mice present at the end of the wait, d median over read sessions 1.51, 1 not separated, 0 refused on units",
+  "random_axis": {
+   "refusal_share": 0.7857142857142857,
+   "admitted_sessions": 3
+  },
+  "mean_axis": {
+   "present_sessions": 3
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "reversed tactile (standard mapping)",
+  "state": "left ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 21,
+  "sessions_present": 20,
+  "mice_present": 6,
+  "d_median_all": 2.403445015463361,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6527332000894003,
+  "over_mice": [
+   0.5105678961836423,
+   0.7948985039951583
+  ],
+  "over_mice_percentile": [
+   0.5667361977696308,
+   0.7504371665579002
+  ],
+  "over_sessions": [
+   0.5863263386973161,
+   0.730522010712605
+  ],
+  "by_side": {
+   "left": 0.7849758340172581,
+   "right": 0.5204905661615424
+  },
+  "by_side_n": {
+   "left": 384,
+   "right": 307
+  },
+  "error_weighted": 0.6674693546660211,
+  "incorrect_trials": 691,
+  "null": {
+   "mean": -0.0003184284301364469,
+   "interval": [
+    -0.02446823134637863,
+    0.02381325530110353
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6504164000191869,
+    "n": 271
+   },
+   "not_after_light": {
+    "share": 0.6784725706405261,
+    "n": 420
+   }
+  },
+  "early_window_share": 0.5790578981146313,
+  "early_over_mice": [
+   0.35735359275967465,
+   0.8007622034695878
+  ],
+  "random_axis": {
+   "refusal_share": 0.9523809523809523,
+   "admitted_sessions": 1
+  },
+  "mean_axis": {
+   "present_sessions": 6,
+   "call": "undecided",
+   "share": 0.40077170734264644,
+   "over_mice": [
+    -0.11138232432366402,
+    0.9129257390089569
+   ]
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "reversed tactile (standard mapping)",
+  "state": "right ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 21,
+  "sessions_present": 20,
+  "mice_present": 6,
+  "d_median_all": 2.611687699753572,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6298920751158934,
+  "over_mice": [
+   0.4796121219511419,
+   0.7801720282806449
+  ],
+  "over_mice_percentile": [
+   0.5538079132528373,
+   0.7347268724825038
+  ],
+  "over_sessions": [
+   0.5650743802078618,
+   0.7220679959835516
+  ],
+  "by_side": {
+   "left": 0.7776057143872176,
+   "right": 0.4821784358445693
+  },
+  "by_side_n": {
+   "left": 384,
+   "right": 307
+  },
+  "error_weighted": 0.6463522056859253,
+  "incorrect_trials": 691,
+  "null": {
+   "mean": 0.0002816298139560271,
+   "interval": [
+    -0.022404334729739017,
+    0.025407820195249876
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6379213839795307,
+    "n": 271
+   },
+   "not_after_light": {
+    "share": 0.6517920930250513,
+    "n": 420
+   }
+  },
+  "early_window_share": 0.5702316904092455,
+  "early_over_mice": [
+   0.357138777723329,
+   0.7833246030951619
+  ],
+  "random_axis": {
+   "refusal_share": 0.9523809523809523,
+   "admitted_sessions": 1
+  },
+  "mean_axis": {
+   "present_sessions": 9
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "standard",
+  "state": "left ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 59,
+  "sessions_present": 58,
+  "mice_present": 18,
+  "d_median_all": 2.239938524555268,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6107247025624094,
+  "over_mice": [
+   0.5590948145531666,
+   0.6623545905716522
+  ],
+  "over_mice_percentile": [
+   0.5597508797043198,
+   0.6532061426551327
+  ],
+  "over_sessions": [
+   0.5746391004814266,
+   0.6436479459832338
+  ],
+  "by_side": {
+   "left": 0.6022809492380368,
+   "right": 0.619168455886782
+  },
+  "by_side_n": {
+   "left": 1076,
+   "right": 1213
+  },
+  "error_weighted": 0.6112300735564852,
+  "incorrect_trials": 2289,
+  "null": {
+   "mean": -0.00028837265625955203,
+   "interval": [
+    -0.015445109761426714,
+    0.013600148292108991
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.5762706057394217,
+    "n": 888
+   },
+   "not_after_light": {
+    "share": 0.6333885370979213,
+    "n": 1401
+   }
+  },
+  "early_window_share": 0.5582456434972622,
+  "early_over_mice": [
+   0.4920561439397191,
+   0.6244351430548054
+  ],
+  "random_axis": {
+   "refusal_share": 1.0,
+   "admitted_sessions": 0
+  },
+  "mean_axis": {
+   "present_sessions": 17,
+   "call": "high",
+   "share": 0.684471675164886,
+   "over_mice": [
+    0.5654369116059441,
+    0.803506438723828
+   ]
+  }
+ },
+ {
+  "dataset": "chen2021",
+  "task": "standard",
+  "state": "right ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 59,
+  "sessions_present": 56,
+  "mice_present": 18,
+  "d_median_all": 2.1612752442871326,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6389124667552226,
+  "over_mice": [
+   0.5969671993924972,
+   0.680857734117948
+  ],
+  "over_mice_percentile": [
+   0.6022828979897926,
+   0.6755437047271985
+  ],
+  "over_sessions": [
+   0.6121080425328391,
+   0.67059312986742
+  ],
+  "by_side": {
+   "left": 0.645919658309027,
+   "right": 0.6319052752014181
+  },
+  "by_side_n": {
+   "left": 1024,
+   "right": 1175
+  },
+  "error_weighted": 0.638431299895457,
+  "incorrect_trials": 2199,
+  "null": {
+   "mean": -0.00033919246632498415,
+   "interval": [
+    -0.017798033887804772,
+    0.016658787446858475
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6159630947089293,
+    "n": 852
+   },
+   "not_after_light": {
+    "share": 0.6526428149800314,
+    "n": 1347
+   }
+  },
+  "early_window_share": 0.5694496207123607,
+  "early_over_mice": [
+   0.5109462148013261,
+   0.6279530266233954
+  ],
+  "random_axis": {
+   "refusal_share": 1.0,
+   "admitted_sessions": 0
+  },
+  "mean_axis": {
+   "present_sessions": 15,
+   "call": "undecided",
+   "share": 0.6516613331556738,
+   "over_mice": [
+    0.45957134794343674,
+    0.8437513183679108
+   ]
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "ALM left",
+  "sessions_refused_performance": 2,
+  "sessions_read": 50,
+  "sessions_present": 27,
+  "mice_present": 9,
+  "d_median_all": 2.7060953584168814,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.5656270099801068,
+  "over_mice": [
+   0.40602555102971266,
+   0.7252284689305011
+  ],
+  "over_mice_percentile": [
+   0.4115345984271805,
+   0.6700357593259652
+  ],
+  "over_sessions": [
+   0.4735131373798987,
+   0.6485207383790788
+  ],
+  "by_side": {
+   "left": 0.4259882668689837,
+   "right": 0.7052657530912301
+  },
+  "by_side_n": {
+   "left": 296,
+   "right": 269
+  },
+  "error_weighted": 0.5589540080969205,
+  "incorrect_trials": 565,
+  "null": {
+   "mean": 0.00010346588407871434,
+   "interval": [
+    -0.025956449934558718,
+    0.028309483634748035
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.632079077495669,
+    "n": 278
+   },
+   "not_after_light": {
+    "share": 0.48812205934133845,
+    "n": 287
+   }
+  },
+  "early_window_share": 0.6203379879106402,
+  "early_over_mice": [
+   0.4548053070879698,
+   0.7858706687333106
+  ],
+  "random_axis": {
+   "refusal_share": 0.96,
+   "admitted_sessions": 2
+  },
+  "mean_axis": {
+   "present_sessions": 16,
+   "call": "undecided",
+   "share": 0.6033589626085709,
+   "over_mice": [
+    0.3373831462517707,
+    0.8693347789653711
+   ]
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "ALM right",
+  "sessions_refused_performance": 2,
+  "sessions_read": 21,
+  "sessions_present": 11,
+  "mice_present": 5,
+  "d_median_all": 1.8143741363018282,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.5776203802558733,
+  "over_mice": [
+   0.30766251671679107,
+   0.8475782437949555
+  ],
+  "over_mice_percentile": [
+   0.4054549905594431,
+   0.7132985336810377
+  ],
+  "over_sessions": [
+   0.42578069030365967,
+   0.7282255760912815
+  ],
+  "by_side": {
+   "left": 0.29991466894438246,
+   "right": 0.8553260915673639
+  },
+  "by_side_n": {
+   "left": 71,
+   "right": 84
+  },
+  "error_weighted": 0.6009118270110306,
+  "incorrect_trials": 155,
+  "null": {
+   "mean": 0.0008244536984163022,
+   "interval": [
+    -0.07484847095450356,
+    0.06771554028488945
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6124524748034471,
+    "n": 78
+   },
+   "not_after_light": {
+    "share": 0.5892213006758555,
+    "n": 77
+   }
+  },
+  "early_window_share": 0.6527610261517139,
+  "early_over_mice": [
+   0.2631761998656661,
+   1.0423458524377618
+  ],
+  "random_axis": {
+   "refusal_share": 0.9047619047619048,
+   "admitted_sessions": 2
+  },
+  "mean_axis": {
+   "present_sessions": 5
+  }
+ },
+ {
+  "dataset": "finkelstein2021",
+  "task": "task",
+  "state": "vS1 left",
+  "sessions_refused_performance": 2,
+  "sessions_read": 23,
+  "sessions_present": 11,
+  "mice_present": 5,
+  "d_median_all": 0.7332850781036442,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": true,
+  "reason": null,
+  "share": 0.32626192230279855,
+  "over_mice": [
+   -0.10675917014628933,
+   0.7592830147518864
+  ],
+  "over_mice_percentile": [
+   0.16019669013303547,
+   0.7021159459628982
+  ],
+  "over_sessions": [
+   0.15147637392922977,
+   0.6211685920970528
+  ],
+  "by_side": {
+   "left": 0.1612499358656403,
+   "right": 0.4912739087399568
+  },
+  "by_side_n": {
+   "left": 80,
+   "right": 92
+  },
+  "error_weighted": 0.33777438647283287,
+  "incorrect_trials": 172,
+  "null": {
+   "mean": -0.0006071067293267629,
+   "interval": [
+    -0.13263237833959798,
+    0.13948069897690255
+   ],
+   "draws": 400,
+   "fails": true
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.27993524177149914,
+    "n": 82
+   },
+   "not_after_light": {
+    "share": 0.39047227386738137,
+    "n": 90
+   }
+  },
+  "early_window_share": 0.11705740512227075,
+  "early_over_mice": [
+   -1.3607946624343246,
+   1.5949094726788662
+  ],
+  "random_axis": {
+   "refusal_share": 0.9565217391304348,
+   "admitted_sessions": 1
+  },
+  "mean_axis": {
+   "present_sessions": 7
+  }
+ },
+ {
+  "dataset": "inagaki2019",
+  "task": "fixed delay",
+  "state": "ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 20,
+  "sessions_present": 19,
+  "mice_present": 6,
+  "d_median_all": 2.6011647731897587,
+  "call": "high",
+  "call_at_0.6_0.4": "high",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.7221925879568967,
+  "over_mice": [
+   0.6315449369942228,
+   0.8128402389195706
+  ],
+  "over_mice_percentile": [
+   0.6423003683809491,
+   0.7659260214796956
+  ],
+  "over_sessions": [
+   0.6609709508317885,
+   0.7753046349095503
+  ],
+  "by_side": {
+   "left": 0.6920499477014451,
+   "right": 0.7523352282123483
+  },
+  "by_side_n": {
+   "left": 355,
+   "right": 321
+  },
+  "error_weighted": 0.7206765380032202,
+  "incorrect_trials": 676,
+  "null": {
+   "mean": -0.0007893717637878855,
+   "interval": [
+    -0.021460273499495894,
+    0.021324070594984375
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.7340260018094349,
+    "n": 268
+   },
+   "not_after_light": {
+    "share": 0.7119077725618832,
+    "n": 408
+   }
+  },
+  "early_window_share": 0.6918353744725103,
+  "early_over_mice": [
+   0.6508937008102228,
+   0.7327770481347978
+  ],
+  "random_axis": {
+   "refusal_share": 1.0,
+   "admitted_sessions": 0
+  },
+  "mean_axis": {
+   "present_sessions": 10
+  }
+ },
+ {
+  "dataset": "inagaki2019",
+  "task": "random delay",
+  "state": "ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 34,
+  "sessions_present": 32,
+  "mice_present": 9,
+  "d_median_all": 2.2577813198572905,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.677894474912987,
+  "over_mice": [
+   0.5493792029358664,
+   0.8064097468901077
+  ],
+  "over_mice_percentile": [
+   0.5314112962092645,
+   0.7250814438395357
+  ],
+  "over_sessions": [
+   0.6102979133939276,
+   0.735733697873635
+  ],
+  "by_side": {
+   "left": 0.6754271481451519,
+   "right": 0.6803618016808222
+  },
+  "by_side_n": {
+   "left": 606,
+   "right": 596
+  },
+  "error_weighted": 0.6778739480679968,
+  "incorrect_trials": 1202,
+  "null": {
+   "mean": -0.00028475193511419097,
+   "interval": [
+    -0.018391229116458723,
+    0.019067382872638563
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6625432005004691,
+    "n": 223
+   },
+   "not_after_light": {
+    "share": 0.6813660386783734,
+    "n": 979
+   }
+  },
+  "early_window_share": 0.5970722171140732,
+  "early_over_mice": [
+   0.44907945814511924,
+   0.7450649760830272
+  ],
+  "random_axis": {
+   "refusal_share": 0.9411764705882353,
+   "admitted_sessions": 2
+  },
+  "mean_axis": {
+   "present_sessions": 9
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "early-light sessions",
+  "state": "left ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 32,
+  "sessions_present": 31,
+  "mice_present": 9,
+  "d_median_all": 1.95735509095798,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6545320330058657,
+  "over_mice": [
+   0.5903789207346476,
+   0.7186851452770838
+  ],
+  "over_mice_percentile": [
+   0.5982253302113931,
+   0.7031646999754823
+  ],
+  "over_sessions": [
+   0.6020537184832244,
+   0.7076485685851231
+  ],
+  "by_side": {
+   "left": 0.5826717828618168,
+   "right": 0.7263922831499146
+  },
+  "by_side_n": {
+   "left": 532,
+   "right": 412
+  },
+  "error_weighted": 0.6453972554451815,
+  "incorrect_trials": 944,
+  "null": {
+   "mean": 0.0003895069512173438,
+   "interval": [
+    -0.03097135811897476,
+    0.033424307985235276
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.7520932846434626,
+    "n": 213
+   },
+   "not_after_light": {
+    "share": 0.6143079883874057,
+    "n": 731
+   }
+  },
+  "early_window_share": 0.6436787045690455,
+  "early_over_mice": [
+   0.4596403245788473,
+   0.8277170845592438
+  ],
+  "random_axis": {
+   "refusal_share": 0.9375,
+   "admitted_sessions": 2
+  },
+  "mean_axis": {
+   "present_sessions": 16,
+   "call": "undecided",
+   "share": 0.5226040726163002,
+   "over_mice": [
+    0.31036338758263504,
+    0.7348447576499653
+   ]
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "early-light sessions",
+  "state": "right ALM",
+  "sessions_refused_performance": 0,
+  "sessions_read": 35,
+  "sessions_present": 31,
+  "mice_present": 9,
+  "d_median_all": 1.5652277970373032,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6287939500658439,
+  "over_mice": [
+   0.5806099361632717,
+   0.6769779639684161
+  ],
+  "over_mice_percentile": [
+   0.5964113131236473,
+   0.670859825630149
+  ],
+  "over_sessions": [
+   0.5433705551468414,
+   0.6959502338280626
+  ],
+  "by_side": {
+   "left": 0.5586254203370437,
+   "right": 0.6989624797946443
+  },
+  "by_side_n": {
+   "left": 559,
+   "right": 401
+  },
+  "error_weighted": 0.6172453795479788,
+  "incorrect_trials": 960,
+  "null": {
+   "mean": 0.00022353105510169953,
+   "interval": [
+    -0.03778791790928121,
+    0.039591116280463565
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6576696845708949,
+    "n": 206
+   },
+   "not_after_light": {
+    "share": 0.6062010734011343,
+    "n": 754
+   }
+  },
+  "early_window_share": 0.5949556957198325,
+  "early_over_mice": [
+   0.4020329484038514,
+   0.7878784430358137
+  ],
+  "random_axis": {
+   "refusal_share": 0.9428571428571428,
+   "admitted_sessions": 2
+  },
+  "mean_axis": {
+   "present_sessions": 10,
+   "call": "undecided",
+   "share": 0.5546614692189146,
+   "over_mice": [
+    0.32805778461219354,
+    0.7812651538256357
+   ]
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "late-light sessions",
+  "state": "left ALM",
+  "sessions_refused_performance": 2,
+  "sessions_read": 57,
+  "sessions_present": 42,
+  "mice_present": 17,
+  "d_median_all": 1.125672968859761,
+  "call": "high",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.6188806542678471,
+  "over_mice": [
+   0.5107935506337897,
+   0.7269677579019045
+  ],
+  "over_mice_percentile": [
+   0.5279037397883047,
+   0.7135474324894693
+  ],
+  "over_sessions": [
+   0.5407648354383947,
+   0.6987734839125822
+  ],
+  "by_side": {
+   "left": 0.5727224095756127,
+   "right": 0.6650388989600815
+  },
+  "by_side_n": {
+   "left": 400,
+   "right": 524
+  },
+  "error_weighted": 0.6250750507416964,
+  "incorrect_trials": 924,
+  "null": {
+   "mean": 0.00014792940061248517,
+   "interval": [
+    -0.042969166592086445,
+    0.04769509986285313
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.6254233850731686,
+    "n": 184
+   },
+   "not_after_light": {
+    "share": 0.6249884378808981,
+    "n": 740
+   }
+  },
+  "early_window_share": 0.6548893520197502,
+  "early_over_mice": [
+   0.43351277139866917,
+   0.8762659326408312
+  ],
+  "random_axis": {
+   "refusal_share": 0.9298245614035088,
+   "admitted_sessions": 4
+  },
+  "mean_axis": {
+   "present_sessions": 13,
+   "call": "undecided",
+   "share": 0.6045919499800434,
+   "over_mice": [
+    0.3936910447400311,
+    0.8154928552200558
+   ]
+  }
+ },
+ {
+  "dataset": "map2024",
+  "task": "late-light sessions",
+  "state": "right ALM",
+  "sessions_refused_performance": 2,
+  "sessions_read": 61,
+  "sessions_present": 44,
+  "mice_present": 17,
+  "d_median_all": 1.1218773160733067,
+  "call": "undecided",
+  "call_at_0.6_0.4": "undecided",
+  "late_rising": false,
+  "reason": null,
+  "share": 0.5101609983991565,
+  "over_mice": [
+   0.3955783749180426,
+   0.6247436218802704
+  ],
+  "over_mice_percentile": [
+   0.4035895168439774,
+   0.6091349976691538
+  ],
+  "over_sessions": [
+   0.415360051201868,
+   0.595219846782223
+  ],
+  "by_side": {
+   "left": 0.5245965982614207,
+   "right": 0.49572539853689235
+  },
+  "by_side_n": {
+   "left": 561,
+   "right": 449
+  },
+  "error_weighted": 0.5117617777898235,
+  "incorrect_trials": 1010,
+  "null": {
+   "mean": 0.0007833941846687509,
+   "interval": [
+    -0.04123557464338683,
+    0.03974197961009542
+   ],
+   "draws": 400,
+   "fails": false
+  },
+  "after_light": {
+   "after_light": {
+    "share": 0.418589647899266,
+    "n": 220
+   },
+   "not_after_light": {
+    "share": 0.5377084468732698,
+    "n": 790
+   }
+  },
+  "early_window_share": 0.4627162074118272,
+  "early_over_mice": [
+   0.30394077188654134,
+   0.621491642937113
+  ],
+  "random_axis": {
+   "refusal_share": 0.9508196721311475,
+   "admitted_sessions": 3
+  },
+  "mean_axis": {
+   "present_sessions": 10,
+   "call": "undecided",
+   "share": 0.48245043559354417,
+   "over_mice": [
+    0.09132541715690035,
+    0.873575454030188
+   ]
+  }
+ }
+]

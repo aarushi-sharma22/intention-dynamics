@@ -1,0 +1,10 @@
+{
+ "decision": "D-460 item 3, D-461 item 2, D-462",
+ "spec": "docs/lm/2026-12-17_wait_axes_spec.md",
+ "model": "gemma-2-2b",
+ "slot": "the last token of the prompt",
+ "first": 13,
+ "last": 23,
+ "rule": "the longest run of passing layers that ends before layer 24, at least four",
+ "written": "2026-12-17, before any cut or push"
+}

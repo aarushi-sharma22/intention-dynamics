@@ -1,0 +1,33 @@
+{
+ "decision": "D-497 item 1",
+ "model_loaded": false,
+ "pairs_tried": 294,
+ "pairs": {
+  "a word of the 20 pairs": 6,
+  "a held-out word": 3,
+  "more than one token": 34,
+  "a word already used": 7,
+  "kept": 244
+ },
+ "words_kept": 488,
+ "turns_in_the_corpus": 10570,
+ "turns_distinct": 10548,
+ "read_half_prompts": {
+  "tokens": [
+   59,
+   62.35,
+   65
+  ],
+  "tokens_before_the_cue_word": [
+   25,
+   28.35,
+   31
+  ],
+  "share_needed_after_the_cut": 0.4698870056497175
+ },
+ "templates_read": [
+  2,
+  3,
+  4
+ ]
+}

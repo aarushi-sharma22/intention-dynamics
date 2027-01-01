@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -298,6 +299,186 @@ def spike_estimate(asset: Asset, protocols: tuple[str, ...] = ("early",)) -> dic
         "metadata_bytes": raw.bytes,
         "metadata_requests": raw.requests,
     }
+
+
+# --- units outside ALM (D-449 to D-451) ------------------------------------------------------
+
+
+def area_units(f: h5py.File, areas: dict[str, str]) -> tuple[npt.NDArray[Any], dict[str, int]]:
+    """Each unit's area, empty when it is not a good unit in one of ``areas``, a map from atlas
+    names, and the count of good units under each atlas name outside them. No spike is read."""
+    units = f["units"]
+    good = np.array([_text(v) == GOOD for v in units["classification"][()]])
+    names = [_text(v) for v in units["anno_name"][()]]
+    found = np.array([areas.get(n, "") if g else "" for n, g in zip(names, good, strict=True)])
+    rest: dict[str, int] = {}
+    for n, g, a in zip(names, good, found, strict=True):
+        if g and not a:
+            rest[n] = rest.get(n, 0) + 1
+    return found, rest
+
+
+def area_estimate(asset: Asset, areas: dict[str, str]) -> dict[str, Any]:
+    """The good units in each area, and what reading their spikes would transfer, from the units
+    table's labels and the spike index alone."""
+    raw, f = open_asset(asset)
+    try:
+        found, rest = area_units(f, areas)
+        alm, _ = alm_units(f)
+        ends = f["units/spike_times_index"][()].astype(np.int64)
+        offset = int(f["units/spike_times"].id.get_offset())
+    finally:
+        f.close()
+    starts = np.concatenate([[0], ends[:-1]])
+    touched: set[int] = set()
+    for r in np.flatnonzero((found != "") & (ends > starts)).tolist():
+        first = (offset + 8 * starts[r]) // raw.block
+        touched.update(range(first, (offset + 8 * ends[r] - 1) // raw.block + 1))
+    return {
+        "session": asset.session_id,
+        "areas": {a: int((found == a).sum()) for a in sorted(set(areas.values()))},
+        "alm": int(alm.size),
+        "elsewhere": rest,
+        "spikes": int((ends - starts)[found != ""].sum()),
+        "read_bytes": len(touched) * raw.block,
+        "metadata_bytes": raw.bytes,
+        "requests": raw.requests,
+    }
+
+
+def unit_counts(
+    asset: Asset,
+    chosen: Callable[[h5py.File], npt.NDArray[np.int64]],
+    *,
+    ids: npt.NDArray[np.int64],
+    cut: npt.NDArray[np.float64],
+    bins: int,
+    bin_s: float,
+) -> dict[str, Any]:
+    """Streamed spike counts of the chosen units on the trials ``ids`` alone, in bins from ``cut``
+    seconds after each trial's start, with each unit's first and last trial holding a spike. A
+    unit's spikes are stored in one piece, so its slice is read whole. Spikes of any other trial
+    count for that span only and are dropped. No outcome, early-lick or lick column is opened."""
+    raw, f = open_asset(asset)
+    try:
+        rows = chosen(f)
+        trial = f["intervals/trials/id"][()].astype(np.int64)
+        start = f["intervals/trials/start_time"][()].astype(float)
+        stop = f["intervals/trials/stop_time"][()].astype(float)
+        ends = f["units/spike_times_index"][()].astype(np.int64)
+        firsts = np.concatenate([[0], ends[:-1]])
+        order = np.argsort(start, kind="stable")
+        place = np.full(trial.size, -1, dtype=np.int64)
+        where = {int(t): k for k, t in enumerate(trial.tolist())}
+        place[[where[int(t)] for t in ids.tolist()]] = np.arange(ids.size)
+        counts = np.zeros((rows.size, ids.size, bins), dtype=np.uint16)
+        span = np.full((rows.size, 2), -1, dtype=np.int64)
+        for k, r in enumerate(rows.tolist()):
+            times = f["units/spike_times"][firsts[r] : ends[r]].astype(float)
+            at = np.searchsorted(start[order], times, side="right") - 1
+            owner = np.where(at >= 0, order[np.clip(at, 0, None)], -1)
+            kept = (owner >= 0) & (times <= stop[np.clip(owner, 0, None)])
+            owner, times = owner[kept], times[kept]
+            if owner.size:
+                span[k] = trial[owner].min(), trial[owner].max()
+            mine = place[owner] >= 0
+            row, t = place[owner[mine]], times[mine] - start[owner[mine]]
+            b = np.floor((t - cut[row]) / bin_s + 1e-9).astype(np.int64)
+            inside = (b >= 0) & (b < bins)
+            np.add.at(counts[k], (row[inside], b[inside]), 1)
+    finally:
+        f.close()
+    return {"rows": rows, "counts": counts, "span": span, "bytes": raw.bytes}
+
+
+# --- the side camera's tracking, for the go-cue test (D-454) ---------------------------------
+
+PARTS = ("jaw", "nose", "tongue")
+#: The stored time of a trial's frame is the trial's start plus its number times this step.
+FRAME_S = 0.0034
+#: How far a trial's last frame may lie from its trial-end event.
+FRAME_END_S = 0.010
+
+
+def _series(part: str) -> str:
+    return f"acquisition/BehavioralTimeSeries/Camera0_side_{part.capitalize()}Tracking"
+
+
+def frame_blocks(
+    times: npt.NDArray[np.float64],
+    start: npt.NDArray[np.float64],
+    end: npt.NDArray[np.float64],
+) -> tuple[npt.NDArray[np.int64], npt.NDArray[np.int64]]:
+    """Each trial's first frame and number of frames, -1 and 0 where its block does not begin at
+    the trial's start or does not end at its trial-end event."""
+    step = np.diff(times)
+    first = np.concatenate([[0], np.flatnonzero(np.abs(step - FRAME_S) > 1e-5) + 1])
+    size = np.diff(np.concatenate([first, [times.size]]))
+    which = np.abs(times[first][:, None] - start[None, :]).argmin(axis=0)
+    last = times[first[which]] + (size[which] - 1) * FRAME_S
+    good = np.abs(times[first[which]] - start) < 1e-3
+    good &= np.abs(last - end) < FRAME_END_S
+    return np.where(good, first[which], -1), np.where(good, size[which], 0)
+
+
+def tracked(
+    asset: Asset,
+    *,
+    ids: npt.NDArray[np.int64],
+    go: npt.NDArray[np.float64],
+    spans: dict[str, tuple[float, float] | None],
+    threads: int = 8,
+) -> dict[str, Any]:
+    """The frames of the trials ``ids`` alone, for each part of ``spans`` from and to these times
+    about the go cue, or the whole trial for None. ``go`` is the cue in seconds from the trial's
+    start. Each trial's frames are fetched by their own byte range, so no frame of another trial is
+    transferred. Per part a list over trials of the first frame's time from the cue and the frames,
+    x, y and likelihood, or None where the trial's frames are not to be trusted."""
+    raw, f = open_asset(asset, block=1 << 20)
+    try:
+        trial = f["intervals/trials/id"][()].astype(np.int64)
+        start = f["intervals/trials/start_time"][()].astype(float)
+        ends = np.sort(_events(f, "trialend_start_times"))
+        after = np.append(ends, np.inf)[np.searchsorted(ends, start)]
+        first, size = frame_blocks(f[f"{_series('jaw')}/timestamps"][()], start, after)
+        places = {}
+        for part in spans:
+            data = f[f"{_series(part)}/data"]
+            named = f"('{part}_x', '{part}_y', '{part}_likelihood')"
+            if named not in _text(f[_series(part)].attrs["description"]):
+                raise ValueError(f"{asset.session_id}: the {part} columns are not {named}")
+            if data.chunks is not None or data.dtype != np.dtype("<f8") or f.userblock_size:
+                raise ValueError(f"{asset.session_id}: the {part} frames are not in one piece")
+            places[part] = int(data.id.get_offset())
+    finally:
+        f.close()
+    where = {int(t): k for k, t in enumerate(trial.tolist())}
+    rows = [where[int(t)] for t in ids.tolist()]
+    http = requests.Session()
+    http.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=threads, max_retries=3))
+
+    def fetch(job: tuple[str, int]) -> tuple[float, npt.NDArray[np.float64]] | None:
+        part, k = job
+        r, span = rows[k], spans[part]
+        if first[r] < 0:
+            return None
+        lo, hi = 0, int(size[r])
+        if span is not None:
+            lo = max(lo, int(np.ceil((go[k] + span[0]) / FRAME_S - 1e-6)))
+            hi = min(hi, int(np.floor((go[k] + span[1]) / FRAME_S + 1e-6)) + 1)
+        a = places[part] + 24 * (int(first[r]) + lo)
+        b = places[part] + 24 * (int(first[r]) + hi) - 1
+        got = http.get(asset.url, headers={"Range": f"bytes={a}-{b}"}, timeout=120)
+        if got.status_code != 206 or len(got.content) != b - a + 1:
+            raise OSError(f"range request answered {got.status_code}")
+        return lo * FRAME_S - float(go[k]), np.frombuffer(got.content, "<f8").reshape(-1, 3)
+
+    jobs = [(part, k) for part in spans for k in range(len(rows))]
+    with ThreadPoolExecutor(threads) as pool:
+        got = list(pool.map(fetch, jobs))
+    out: dict[str, Any] = {p: got[i * len(rows) : (i + 1) * len(rows)] for i, p in enumerate(spans)}
+    frames = sum(g[1].nbytes for g in got if g is not None)
+    return out | {"bytes": raw.bytes + frames, "untrusted": int((first[rows] < 0).sum())}
 
 
 # --- the loader, blinded at load (D-203, D-200) ---------------------------------------------

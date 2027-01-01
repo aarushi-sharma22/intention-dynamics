@@ -1,0 +1,7 @@
+{
+ "episodes": 20,
+ "largest_difference_from_the_audit": 0.0,
+ "largest_difference_between_hidden_twins": 0.0,
+ "largest_change_under_a_zero_edit": 0.0,
+ "passes": true
+}

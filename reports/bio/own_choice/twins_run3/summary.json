@@ -1,0 +1,1745 @@
+{
+ "design": {
+  "twins": 200,
+  "mouse_effect": 0.15,
+  "edge_d": [
+   0.4,
+   0.6,
+   2.0
+  ],
+  "edge_mice": [
+   3,
+   5,
+   7
+  ],
+  "edge_sessions": 3,
+  "record": "run3/mouse_numbers.json.gz",
+  "axis": "rate removed",
+  "kinds_cell": "map2024/late-light sessions/both ALM",
+  "kind_bar": 0.8,
+  "spread": {
+   "weighted": 0.1680199790427835,
+   "unweighted": 0.3882078355732998
+  }
+ },
+ "cells": {
+  "inagaki2019/fixed delay/ALM": {
+   "sessions": 19,
+   "mice": 6,
+   "d_median": 2.6430211766954734
+  },
+  "finkelstein2021/task/ALM left": {
+   "sessions": 27,
+   "mice": 9,
+   "d_median": 2.8398120466738916
+  },
+  "map2024/late-light sessions/left ALM": {
+   "sessions": 44,
+   "mice": 18,
+   "d_median": 1.392489567839732
+  },
+  "chen2021/standard/left ALM": {
+   "sessions": 58,
+   "mice": 18,
+   "d_median": 2.265007573563814
+  },
+  "map2024/late-light sessions/both ALM": {
+   "sessions": 16,
+   "mice": 7,
+   "d_median": 1.3239033972757728
+  }
+ },
+ "arms": [
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "full own choice",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0073726622191697,
+   "bias": 0.007372662219169657,
+   "within_tol": 0.475,
+   "within_0.1": 0.845,
+   "covers_over_mice": 0.92,
+   "covers_wilson": [
+    0.8740095102048769,
+    0.9501598448237337
+   ],
+   "width_over_mice": 0.3442120372648752,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "input follower",
+   "planted": 0.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": -0.0006781081621751138,
+   "bias": -0.0006781081621751138,
+   "within_tol": 0.47,
+   "within_0.1": 0.8,
+   "covers_over_mice": 0.925,
+   "covers_wilson": [
+    0.8799554020266798,
+    0.9540254929427476
+   ],
+   "width_over_mice": 0.35020425059195703,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 0.0,
+    "low": 0.99,
+    "undecided": 0.01
+   },
+   "false_high_wilson": [
+    0.0,
+    0.018846005918320894
+   ]
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "half way",
+   "planted": 0.5,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.5023385881299691,
+   "bias": 0.0023385881299691214,
+   "within_tol": 0.505,
+   "within_0.1": 0.805,
+   "covers_over_mice": 0.925,
+   "covers_wilson": [
+    0.8799554020266798,
+    0.9540254929427476
+   ],
+   "width_over_mice": 0.3482728393022023,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 0.04,
+    "low": 0.035,
+    "undecided": 0.925
+   },
+   "false_high_wilson": [
+    0.02040538715065641,
+    0.07693293829419882
+   ]
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "fading",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "few trials",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.012066870326251,
+   "bias": 0.012066870326250978,
+   "within_tol": 0.53,
+   "within_0.1": 0.855,
+   "covers_over_mice": 0.945,
+   "covers_wilson": [
+    0.9042120755340645,
+    0.9690149791986299
+   ],
+   "width_over_mice": 0.36317107970923923,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "small denominator",
+   "planted": 0.8,
+   "twins": 200,
+   "sessions": 19,
+   "read": 193,
+   "too_thin": 0.03500000000000003,
+   "mean": 0.7718431959908013,
+   "bias": -0.028156804009198733,
+   "within_tol": 0.40932642487046633,
+   "within_0.1": 0.6994818652849741,
+   "covers_over_mice": 0.9378238341968912,
+   "covers_wilson": [
+    0.8944796588538769,
+    0.9640786946648915
+   ],
+   "width_over_mice": 0.4786979575967713,
+   "refusal_share": 0.2773384237796564,
+   "calls": {
+    "high": 0.6476683937823834,
+    "low": 0.0,
+    "undecided": 0.35233160621761656
+   },
+   "false_high_wilson": [
+    0.5779898655337952,
+    0.711583070268393
+   ]
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "shuffled labels",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0091386335024084,
+   "bias": 0.0091386335024084,
+   "within_tol": 0.515,
+   "within_0.1": 0.825,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.3401479365002764,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "floor_mean": 1.3443501562428088e-05,
+   "floor_width": 0.043443499559610806,
+   "floor_upper_above_0.1": 0.0
+  },
+  {
+   "cell": "inagaki2019/fixed delay/ALM",
+   "twin": "movement",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 19,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0076873275709952,
+   "bias": 0.007687327570995217,
+   "within_tol": 0.565,
+   "within_0.1": 0.795,
+   "covers_over_mice": 0.945,
+   "covers_wilson": [
+    0.9042120755340645,
+    0.9690149791986299
+   ],
+   "width_over_mice": 0.34809915439857037,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "early_mean": -0.0020240212560331023
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "full own choice",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0061064778371176,
+   "bias": 0.0061064778371175965,
+   "within_tol": 0.495,
+   "within_0.1": 0.785,
+   "covers_over_mice": 0.89,
+   "covers_wilson": [
+    0.8390720169908702,
+    0.9262280983928396
+   ],
+   "width_over_mice": 0.29726729104005645,
+   "refusal_share": 0.015185185185185185,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "input follower",
+   "planted": 0.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": -0.014492204367764357,
+   "bias": -0.014492204367764357,
+   "within_tol": 0.505,
+   "within_0.1": 0.85,
+   "covers_over_mice": 0.94,
+   "covers_wilson": [
+    0.8980673646931491,
+    0.9653481500987285
+   ],
+   "width_over_mice": 0.29904277770132837,
+   "refusal_share": 0.013333333333333332,
+   "calls": {
+    "high": 0.0,
+    "low": 1.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.0,
+    0.018846005918320894
+   ]
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "half way",
+   "planted": 0.5,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.5041115509274017,
+   "bias": 0.004111550927401675,
+   "within_tol": 0.6,
+   "within_0.1": 0.885,
+   "covers_over_mice": 0.93,
+   "covers_wilson": [
+    0.8859442178331628,
+    0.9578482170770813
+   ],
+   "width_over_mice": 0.2924135897406424,
+   "refusal_share": 0.014074074074074074,
+   "calls": {
+    "high": 0.045,
+    "low": 0.025,
+    "undecided": 0.93
+   },
+   "false_high_wilson": [
+    0.023852271724704166,
+    0.08329759366096785
+   ]
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "fading",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "few trials",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0076113009267322,
+   "bias": 0.007611300926732234,
+   "within_tol": 0.5,
+   "within_0.1": 0.84,
+   "covers_over_mice": 0.95,
+   "covers_wilson": [
+    0.9104209437021562,
+    0.9726176509713551
+   ],
+   "width_over_mice": 0.33534487238220195,
+   "refusal_share": 0.014259259259259258,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "small denominator",
+   "planted": 0.8,
+   "twins": 200,
+   "sessions": 27,
+   "read": 182,
+   "too_thin": 0.08999999999999997,
+   "mean": 0.7487291946304196,
+   "bias": -0.0512708053695804,
+   "within_tol": 0.32967032967032966,
+   "within_0.1": 0.5769230769230769,
+   "covers_over_mice": 0.9175824175824175,
+   "covers_wilson": [
+    0.868480898351923,
+    0.9494199376288261
+   ],
+   "width_over_mice": 0.4960573602618929,
+   "refusal_share": 0.37993487993487995,
+   "calls": {
+    "high": 0.489010989010989,
+    "low": 0.0,
+    "undecided": 0.510989010989011
+   },
+   "false_high_wilson": [
+    0.41736744896289496,
+    0.5611088448270853
+   ]
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "shuffled labels",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0122204442020462,
+   "bias": 0.012220444202046155,
+   "within_tol": 0.495,
+   "within_0.1": 0.765,
+   "covers_over_mice": 0.865,
+   "covers_wilson": [
+    0.8107074954488287,
+    0.9055349202307972
+   ],
+   "width_over_mice": 0.30110326866179354,
+   "refusal_share": 0.015,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "floor_mean": -4.261557175284583e-05,
+   "floor_width": 0.05651294586072433,
+   "floor_upper_above_0.1": 0.0
+  },
+  {
+   "cell": "finkelstein2021/task/ALM left",
+   "twin": "movement",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 27,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0043339196881185,
+   "bias": 0.0043339196881184705,
+   "within_tol": 0.525,
+   "within_0.1": 0.88,
+   "covers_over_mice": 0.95,
+   "covers_wilson": [
+    0.9104209437021562,
+    0.9726176509713551
+   ],
+   "width_over_mice": 0.3043930763692642,
+   "refusal_share": 0.015925925925925927,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "early_mean": -0.0077465486169695594
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "full own choice",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0087476999658542,
+   "bias": 0.008747699965854228,
+   "within_tol": 0.57,
+   "within_0.1": 0.89,
+   "covers_over_mice": 0.94,
+   "covers_wilson": [
+    0.8980673646931491,
+    0.9653481500987285
+   ],
+   "width_over_mice": 0.24557418842857076,
+   "refusal_share": 0.054431818181818185,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "input follower",
+   "planted": 0.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": -0.0073368445318764105,
+   "bias": -0.0073368445318764105,
+   "within_tol": 0.575,
+   "within_0.1": 0.885,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.2377962971355428,
+   "refusal_share": 0.05659090909090908,
+   "calls": {
+    "high": 0.0,
+    "low": 1.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.0,
+    0.018846005918320894
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "half way",
+   "planted": 0.5,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.5029358693583302,
+   "bias": 0.002935869358330234,
+   "within_tol": 0.715,
+   "within_0.1": 0.92,
+   "covers_over_mice": 0.95,
+   "covers_wilson": [
+    0.9104209437021562,
+    0.9726176509713551
+   ],
+   "width_over_mice": 0.2223229549410013,
+   "refusal_share": 0.05420454545454545,
+   "calls": {
+    "high": 0.035,
+    "low": 0.015,
+    "undecided": 0.95
+   },
+   "false_high_wilson": [
+    0.017055324637357105,
+    0.07047146086668134
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "fading",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "few trials",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0046244834351334,
+   "bias": 0.004624483435133442,
+   "within_tol": 0.495,
+   "within_0.1": 0.83,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.32152180765396726,
+   "refusal_share": 0.05795454545454545,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "small denominator",
+   "planted": 0.8,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.7643683882627654,
+   "bias": -0.035631611737234614,
+   "within_tol": 0.42,
+   "within_0.1": 0.8,
+   "covers_over_mice": 0.9,
+   "covers_wilson": [
+    0.8505931364369146,
+    0.9343300588284289
+   ],
+   "width_over_mice": 0.3102815197065235,
+   "refusal_share": 0.3428409090909091,
+   "calls": {
+    "high": 0.925,
+    "low": 0.0,
+    "undecided": 0.075
+   },
+   "false_high_wilson": [
+    0.8799554020266798,
+    0.9540254929427476
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "shuffled labels",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.008206711590284,
+   "bias": 0.008206711590283966,
+   "within_tol": 0.61,
+   "within_0.1": 0.925,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.2426773783723705,
+   "refusal_share": 0.05625,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "floor_mean": 1.3961814111308885e-05,
+   "floor_width": 0.08634336302960709,
+   "floor_upper_above_0.1": 0.0
+  },
+  {
+   "cell": "map2024/late-light sessions/left ALM",
+   "twin": "movement",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 44,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.997521649527981,
+   "bias": -0.002478350472019053,
+   "within_tol": 0.595,
+   "within_0.1": 0.885,
+   "covers_over_mice": 0.925,
+   "covers_wilson": [
+    0.8799554020266798,
+    0.9540254929427476
+   ],
+   "width_over_mice": 0.24234472666343407,
+   "refusal_share": 0.052045454545454534,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "early_mean": -0.0020373994261013474
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "full own choice",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0067835791510324,
+   "bias": 0.006783579151032448,
+   "within_tol": 0.76,
+   "within_0.1": 0.995,
+   "covers_over_mice": 0.97,
+   "covers_wilson": [
+    0.9361048802675267,
+    0.9861798741692518
+   ],
+   "width_over_mice": 0.17254163040942147,
+   "refusal_share": 0.002413793103448276,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "input follower",
+   "planted": 0.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": -0.008812086857285888,
+   "bias": -0.008812086857285888,
+   "within_tol": 0.725,
+   "within_0.1": 0.965,
+   "covers_over_mice": 0.91,
+   "covers_wilson": [
+    0.8622332538615105,
+    0.9423130212854665
+   ],
+   "width_over_mice": 0.17256156474560266,
+   "refusal_share": 0.0020689655172413794,
+   "calls": {
+    "high": 0.0,
+    "low": 1.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.0,
+    0.018846005918320894
+   ]
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "half way",
+   "planted": 0.5,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.4986336085948697,
+   "bias": -0.001366391405130285,
+   "within_tol": 0.77,
+   "within_0.1": 0.97,
+   "covers_over_mice": 0.945,
+   "covers_wilson": [
+    0.9042120755340645,
+    0.9690149791986299
+   ],
+   "width_over_mice": 0.1689766488031367,
+   "refusal_share": 0.0031034482758620684,
+   "calls": {
+    "high": 0.02,
+    "low": 0.035,
+    "undecided": 0.945
+   },
+   "false_high_wilson": [
+    0.007804300176394188,
+    0.050287865505193874
+   ]
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "fading",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "few trials",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.010589532652381,
+   "bias": 0.01058953265238105,
+   "within_tol": 0.675,
+   "within_0.1": 0.97,
+   "covers_over_mice": 0.96,
+   "covers_wilson": [
+    0.9230670617058012,
+    0.9795946128493436
+   ],
+   "width_over_mice": 0.21071428297074013,
+   "refusal_share": 0.0020689655172413794,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ]
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "small denominator",
+   "planted": 0.8,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.7671276472924543,
+   "bias": -0.03287235270754574,
+   "within_tol": 0.48,
+   "within_0.1": 0.835,
+   "covers_over_mice": 0.895,
+   "covers_wilson": [
+    0.8448186177864638,
+    0.9302930375380627
+   ],
+   "width_over_mice": 0.2329129577566031,
+   "refusal_share": 0.3698275862068966,
+   "calls": {
+    "high": 0.995,
+    "low": 0.0,
+    "undecided": 0.005
+   },
+   "false_high_wilson": [
+    0.9722256001302286,
+    0.999116854010634
+   ]
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "shuffled labels",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0087746144368217,
+   "bias": 0.008774614436821704,
+   "within_tol": 0.725,
+   "within_0.1": 0.97,
+   "covers_over_mice": 0.93,
+   "covers_wilson": [
+    0.8859442178331628,
+    0.9578482170770813
+   ],
+   "width_over_mice": 0.1739324100078117,
+   "refusal_share": 0.003017241379310345,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "floor_mean": -9.453686821286695e-06,
+   "floor_width": 0.03185321292404178,
+   "floor_upper_above_0.1": 0.0
+  },
+  {
+   "cell": "chen2021/standard/left ALM",
+   "twin": "movement",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 58,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0111550500837938,
+   "bias": 0.011155050083793805,
+   "within_tol": 0.77,
+   "within_0.1": 0.975,
+   "covers_over_mice": 0.94,
+   "covers_wilson": [
+    0.8980673646931491,
+    0.9653481500987285
+   ],
+   "width_over_mice": 0.17096197338990168,
+   "refusal_share": 0.0031896551724137933,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "early_mean": -0.006514871863429154
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "full own choice",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.9983450619611384,
+   "bias": -0.0016549380388616308,
+   "within_tol": 0.47,
+   "within_0.1": 0.745,
+   "covers_over_mice": 0.96,
+   "covers_wilson": [
+    0.9230670617058012,
+    0.9795946128493436
+   ],
+   "width_over_mice": 0.41169921748493926,
+   "refusal_share": 0.06875,
+   "calls": {
+    "high": 0.995,
+    "low": 0.0,
+    "undecided": 0.005
+   },
+   "false_high_wilson": [
+    0.9722256001302286,
+    0.999116854010634
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "input follower",
+   "planted": 0.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": -0.007268377200419919,
+   "bias": -0.007268377200419919,
+   "within_tol": 0.39,
+   "within_0.1": 0.72,
+   "covers_over_mice": 0.945,
+   "covers_wilson": [
+    0.9042120755340645,
+    0.9690149791986299
+   ],
+   "width_over_mice": 0.4003526767624671,
+   "refusal_share": 0.0734375,
+   "calls": {
+    "high": 0.0,
+    "low": 0.995,
+    "undecided": 0.005
+   },
+   "false_high_wilson": [
+    0.0,
+    0.018846005918320894
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "half way",
+   "planted": 0.5,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.49799011324476,
+   "bias": -0.002009886755239998,
+   "within_tol": 0.435,
+   "within_0.1": 0.76,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.3605817394940155,
+   "refusal_share": 0.06625,
+   "calls": {
+    "high": 0.03,
+    "low": 0.035,
+    "undecided": 0.935
+   },
+   "false_high_wilson": [
+    0.013820125830748327,
+    0.06389511973247333
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "fading",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "few trials",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 1.0088922347465727,
+   "bias": 0.008892234746572747,
+   "within_tol": 0.325,
+   "within_0.1": 0.55,
+   "covers_over_mice": 0.955,
+   "covers_wilson": [
+    0.9167024063390322,
+    0.9761477282752958
+   ],
+   "width_over_mice": 0.5809736620999392,
+   "refusal_share": 0.071875,
+   "calls": {
+    "high": 0.915,
+    "low": 0.0,
+    "undecided": 0.085
+   },
+   "false_high_wilson": [
+    0.8681031145576462,
+    0.9462547005301477
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "small denominator",
+   "planted": 0.8,
+   "twins": 200,
+   "sessions": 16,
+   "read": 165,
+   "too_thin": 0.17500000000000004,
+   "mean": 0.7593861464977365,
+   "bias": -0.04061385350226354,
+   "within_tol": 0.3333333333333333,
+   "within_0.1": 0.6303030303030303,
+   "covers_over_mice": 0.9515151515151515,
+   "covers_wilson": [
+    0.9072535550422911,
+    0.9752303825655022
+   ],
+   "width_over_mice": 0.5302368409114362,
+   "refusal_share": 0.33295454545454545,
+   "calls": {
+    "high": 0.5575757575757576,
+    "low": 0.0,
+    "undecided": 0.44242424242424244
+   },
+   "false_high_wilson": [
+    0.4813360318767604,
+    0.63119547694571
+   ]
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "shuffled labels",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.9918402668344858,
+   "bias": -0.008159733165514216,
+   "within_tol": 0.42,
+   "within_0.1": 0.74,
+   "covers_over_mice": 0.95,
+   "covers_wilson": [
+    0.9104209437021562,
+    0.9726176509713551
+   ],
+   "width_over_mice": 0.4116462649007025,
+   "refusal_share": 0.0759375,
+   "calls": {
+    "high": 0.99,
+    "low": 0.0,
+    "undecided": 0.01
+   },
+   "false_high_wilson": [
+    0.9642775148038205,
+    0.9972533993962251
+   ],
+   "floor_mean": 4.28264499024598e-05,
+   "floor_width": 0.10584925206952552,
+   "floor_upper_above_0.1": 0.0
+  },
+  {
+   "cell": "map2024/late-light sessions/both ALM",
+   "twin": "movement",
+   "planted": 1.0,
+   "twins": 200,
+   "sessions": 16,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.996837946112922,
+   "bias": -0.00316205388707802,
+   "within_tol": 0.39,
+   "within_0.1": 0.69,
+   "covers_over_mice": 0.925,
+   "covers_wilson": [
+    0.8799554020266798,
+    0.9540254929427476
+   ],
+   "width_over_mice": 0.4099266146270083,
+   "refusal_share": 0.0721875,
+   "calls": {
+    "high": 1.0,
+    "low": 0.0,
+    "undecided": 0.0
+   },
+   "false_high_wilson": [
+    0.9811539940816791,
+    1.0
+   ],
+   "early_mean": 0.0018573062333713088
+  }
+ ],
+ "edge": [
+  {
+   "d": 0.4,
+   "mice": 3,
+   "sessions": 9,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "d": 0.4,
+   "mice": 5,
+   "sessions": 15,
+   "read": 1,
+   "too_thin": 0.995,
+   "mean": 0.6209024621131201,
+   "bias": 0.12090246211312006,
+   "within_tol": 0.0,
+   "within_0.1": 0.0,
+   "covers_over_mice": 1.0,
+   "covers_wilson": [
+    0.20654329147389294,
+    1.0
+   ],
+   "width_over_mice": 0.6839068982323804,
+   "refusal_share": 0.4666666666666667,
+   "calls": {
+    "high": 0.0,
+    "low": 0.0,
+    "undecided": 1.0
+   },
+   "false_high_wilson": [
+    0.0,
+    0.7934567085261071
+   ]
+  },
+  {
+   "d": 0.4,
+   "mice": 7,
+   "sessions": 21,
+   "read": 2,
+   "too_thin": 0.99,
+   "mean": 0.6006107124958157,
+   "bias": 0.10061071249581566,
+   "within_tol": 0.0,
+   "within_0.1": 0.5,
+   "covers_over_mice": 1.0,
+   "covers_wilson": [
+    0.34237195288961925,
+    1.0
+   ],
+   "width_over_mice": 0.6284851358586756,
+   "refusal_share": 0.42857142857142855,
+   "calls": {
+    "high": 0.0,
+    "low": 0.0,
+    "undecided": 1.0
+   },
+   "false_high_wilson": [
+    0.0,
+    0.6576280471103807
+   ]
+  },
+  {
+   "d": 0.6,
+   "mice": 3,
+   "sessions": 9,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "d": 0.6,
+   "mice": 5,
+   "sessions": 15,
+   "read": 177,
+   "too_thin": 0.11499999999999999,
+   "mean": 0.5154393528643431,
+   "bias": 0.015439352864343059,
+   "within_tol": 0.3333333333333333,
+   "within_0.1": 0.6440677966101694,
+   "covers_over_mice": 0.943502824858757,
+   "covers_wilson": [
+    0.8991370313311824,
+    0.9690260461908036
+   ],
+   "width_over_mice": 0.5467576776348517,
+   "refusal_share": 0.2809792843691149,
+   "calls": {
+    "high": 0.02824858757062147,
+    "low": 0.02824858757062147,
+    "undecided": 0.943502824858757
+   },
+   "false_high_wilson": [
+    0.01212500832291968,
+    0.06441490284796135
+   ]
+  },
+  {
+   "d": 0.6,
+   "mice": 7,
+   "sessions": 21,
+   "read": 195,
+   "too_thin": 0.025000000000000022,
+   "mean": 0.5009567739618074,
+   "bias": 0.0009567739618073778,
+   "within_tol": 0.46153846153846156,
+   "within_0.1": 0.6923076923076923,
+   "covers_over_mice": 0.9487179487179487,
+   "covers_wilson": [
+    0.908187963320368,
+    0.9719095615436444
+   ],
+   "width_over_mice": 0.41909559982434297,
+   "refusal_share": 0.28595848595848594,
+   "calls": {
+    "high": 0.02564102564102564,
+    "low": 0.02564102564102564,
+    "undecided": 0.9487179487179487
+   },
+   "false_high_wilson": [
+    0.011000777633825627,
+    0.05861041036707559
+   ]
+  },
+  {
+   "d": 2.0,
+   "mice": 3,
+   "sessions": 9,
+   "read": 0,
+   "too_thin": 1.0
+  },
+  {
+   "d": 2.0,
+   "mice": 5,
+   "sessions": 15,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.49168417383665014,
+   "bias": -0.00831582616334986,
+   "within_tol": 0.5,
+   "within_0.1": 0.83,
+   "covers_over_mice": 0.95,
+   "covers_wilson": [
+    0.9104209437021562,
+    0.9726176509713551
+   ],
+   "width_over_mice": 0.3700005360952433,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 0.015,
+    "low": 0.035,
+    "undecided": 0.95
+   },
+   "false_high_wilson": [
+    0.005114145184492387,
+    0.043166480556278884
+   ]
+  },
+  {
+   "d": 2.0,
+   "mice": 7,
+   "sessions": 21,
+   "read": 200,
+   "too_thin": 0.0,
+   "mean": 0.5059281821415198,
+   "bias": 0.0059281821415198,
+   "within_tol": 0.53,
+   "within_0.1": 0.88,
+   "covers_over_mice": 0.935,
+   "covers_wilson": [
+    0.8919799625008207,
+    0.9616240123502404
+   ],
+   "width_over_mice": 0.29350084947605865,
+   "refusal_share": 0.0,
+   "calls": {
+    "high": 0.03,
+    "low": 0.035,
+    "undecided": 0.935
+   },
+   "false_high_wilson": [
+    0.013820125830748327,
+    0.06389511973247333
+   ]
+  }
+ ],
+ "kinds": [
+  {
+   "own": 0.8,
+   "drive": 0.3,
+   "between": 0.0,
+   "want": "goal in use",
+   "twins": 200,
+   "kinds": {
+    "goal in use": 0.85,
+    "undecided": 0.15
+   },
+   "called": 0.85
+  },
+  {
+   "own": 0.8,
+   "drive": 0.0,
+   "between": 0.0,
+   "want": "copy",
+   "twins": 200,
+   "kinds": {
+    "copy": 0.4,
+    "undecided": 0.6
+   },
+   "called": 0.4
+  },
+  {
+   "own": 0.2,
+   "drive": 0.0,
+   "between": 0.0,
+   "want": "input follower",
+   "twins": 200,
+   "kinds": {
+    "input follower": 0.88,
+    "undecided": 0.12
+   },
+   "called": 0.88
+  },
+  {
+   "own": 0.5,
+   "drive": 0.3,
+   "between": 0.0,
+   "want": null,
+   "twins": 200,
+   "kinds": {
+    "goal in use": 0.025,
+    "input follower": 0.05,
+    "undecided": 0.925
+   }
+  },
+  {
+   "own": 0.8,
+   "drive": 0.1,
+   "between": 0.0,
+   "want": null,
+   "twins": 200,
+   "kinds": {
+    "copy": 0.035,
+    "undecided": 0.965
+   }
+  },
+  {
+   "own": 0.6,
+   "drive": 0.2,
+   "between": 0.0,
+   "want": null,
+   "twins": 200,
+   "kinds": {
+    "goal in use": 0.07,
+    "undecided": 0.93
+   }
+  },
+  {
+   "own": 0.55,
+   "drive": 0.12,
+   "between": 0.0,
+   "want": null,
+   "twins": 200,
+   "kinds": {
+    "copy": 0.005,
+    "undecided": 0.995
+   }
+  },
+  {
+   "own": 0.45,
+   "drive": 0.08,
+   "between": 0.0,
+   "want": null,
+   "twins": 200,
+   "kinds": {
+    "input follower": 0.095,
+    "undecided": 0.905
+   }
+  },
+  {
+   "own": 0.8,
+   "drive": 0.3,
+   "between": 0.1680199790427835,
+   "want": "goal in use",
+   "twins": 200,
+   "kinds": {
+    "goal in use": 0.65,
+    "undecided": 0.35
+   },
+   "called": 0.65
+  },
+  {
+   "own": 0.8,
+   "drive": 0.0,
+   "between": 0.1680199790427835,
+   "want": "copy",
+   "twins": 200,
+   "kinds": {
+    "copy": 0.31,
+    "undecided": 0.69
+   },
+   "called": 0.31
+  },
+  {
+   "own": 0.8,
+   "drive": 0.3,
+   "between": 0.3882078355732998,
+   "want": "goal in use",
+   "twins": 200,
+   "kinds": {
+    "goal in use": 0.345,
+    "undecided": 0.655
+   },
+   "called": 0.345
+  },
+  {
+   "own": 0.8,
+   "drive": 0.0,
+   "between": 0.3882078355732998,
+   "want": "copy",
+   "twins": 200,
+   "kinds": {
+    "copy": 0.095,
+    "goal in use": 0.005,
+    "undecided": 0.9
+   },
+   "called": 0.095
+  }
+ ],
+ "judge": [
+  {
+   "arm": "inagaki2019/fixed delay/ALM full own choice 1.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM input follower 0.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM half way 0.5",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM fading 1.0",
+   "rule": "the state refused in 90% of twins",
+   "pass": true
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM few trials 1.0",
+   "rule": "point within 0.1 in 85%",
+   "pass": true
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM small denominator 0.8",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM shuffled labels 1.0",
+   "rule": "the floor, reported",
+   "pass": null
+  },
+  {
+   "arm": "inagaki2019/fixed delay/ALM movement 1.0",
+   "rule": "late near 1, early near 0",
+   "pass": true
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left full own choice 1.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left input follower 0.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left half way 0.5",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left fading 1.0",
+   "rule": "the state refused in 90% of twins",
+   "pass": true
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left few trials 1.0",
+   "rule": "point within 0.1 in 85%",
+   "pass": false
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left small denominator 0.8",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left shuffled labels 1.0",
+   "rule": "the floor, reported",
+   "pass": null
+  },
+  {
+   "arm": "finkelstein2021/task/ALM left movement 1.0",
+   "rule": "late near 1, early near 0",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM full own choice 1.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM input follower 0.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM half way 0.5",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM fading 1.0",
+   "rule": "the state refused in 90% of twins",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM few trials 1.0",
+   "rule": "point within 0.1 in 85%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM small denominator 0.8",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM shuffled labels 1.0",
+   "rule": "the floor, reported",
+   "pass": null
+  },
+  {
+   "arm": "map2024/late-light sessions/left ALM movement 1.0",
+   "rule": "late near 1, early near 0",
+   "pass": true
+  },
+  {
+   "arm": "chen2021/standard/left ALM full own choice 1.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "chen2021/standard/left ALM input follower 0.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "chen2021/standard/left ALM half way 0.5",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": true
+  },
+  {
+   "arm": "chen2021/standard/left ALM fading 1.0",
+   "rule": "the state refused in 90% of twins",
+   "pass": true
+  },
+  {
+   "arm": "chen2021/standard/left ALM few trials 1.0",
+   "rule": "point within 0.1 in 85%",
+   "pass": true
+  },
+  {
+   "arm": "chen2021/standard/left ALM small denominator 0.8",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "chen2021/standard/left ALM shuffled labels 1.0",
+   "rule": "the floor, reported",
+   "pass": null
+  },
+  {
+   "arm": "chen2021/standard/left ALM movement 1.0",
+   "rule": "late near 1, early near 0",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM full own choice 1.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM input follower 0.0",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM half way 0.5",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM fading 1.0",
+   "rule": "the state refused in 90% of twins",
+   "pass": true
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM few trials 1.0",
+   "rule": "point within 0.1 in 85%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM small denominator 0.8",
+   "rule": "point within 0.1 in 85%, coverage consistent with 95%",
+   "pass": false
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM shuffled labels 1.0",
+   "rule": "the floor, reported",
+   "pass": null
+  },
+  {
+   "arm": "map2024/late-light sessions/both ALM movement 1.0",
+   "rule": "late near 1, early near 0",
+   "pass": true
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.3 spread 0.0",
+   "rule": "called goal in use in 80%",
+   "pass": true
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.0 spread 0.0",
+   "rule": "called copy in 80%",
+   "pass": false
+  },
+  {
+   "arm": "kinds own 0.2 drive 0.0 spread 0.0",
+   "rule": "called input follower in 80%",
+   "pass": true
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.3 spread 0.1680199790427835",
+   "rule": "called goal in use in 80%",
+   "pass": false
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.0 spread 0.1680199790427835",
+   "rule": "called copy in 80%",
+   "pass": false
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.3 spread 0.3882078355732998",
+   "rule": "called goal in use in 80%",
+   "pass": false
+  },
+  {
+   "arm": "kinds own 0.8 drive 0.0 spread 0.3882078355732998",
+   "rule": "called copy in 80%",
+   "pass": false
+  },
+  {
+   "arm": "edge 0.5, d 0.4, 3 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": null
+  },
+  {
+   "arm": "edge 0.5, d 0.4, 5 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": false
+  },
+  {
+   "arm": "edge 0.5, d 0.4, 7 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": false
+  },
+  {
+   "arm": "edge 0.5, d 0.6, 3 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": null
+  },
+  {
+   "arm": "edge 0.5, d 0.6, 5 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": true
+  },
+  {
+   "arm": "edge 0.5, d 0.6, 7 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": true
+  },
+  {
+   "arm": "edge 0.5, d 2.0, 3 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": null
+  },
+  {
+   "arm": "edge 0.5, d 2.0, 5 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": true
+  },
+  {
+   "arm": "edge 0.5, d 2.0, 7 mice",
+   "rule": "false high, Wilson upper end at most 10%",
+   "pass": true
+  }
+ ],
+ "seconds": 108.8
+}

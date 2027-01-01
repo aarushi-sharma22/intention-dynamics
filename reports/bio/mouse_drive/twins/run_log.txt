@@ -1,0 +1,301 @@
+map_early_both: 33 sessions, 8 mice, 1100 silenced, 6988 control, mice also in a read drive cell 0, in the own-choice read 8
+map_early_left: 34 sessions, 8 mice, 774 silenced, 7180 control, mice also in a read drive cell 0, in the own-choice read 8
+map_early_right: 21 sessions, 6 mice, 605 silenced, 4780 control, mice also in a read drive cell 0, in the own-choice read 6
+map_late_both: 59 sessions, 15 mice, 1070 silenced, 13018 control, mice also in a read drive cell 13, in the own-choice read 15
+map_late_left: 66 sessions, 16 mice, 1273 silenced, 14607 control, mice also in a read drive cell 14, in the own-choice read 16
+map_late_right: 59 sessions, 15 mice, 1067 silenced, 13018 control, mice also in a read drive cell 13, in the own-choice read 15
+sham_SC043_late_both: 6 sessions, 1 mice, 106 silenced, 1180 control, mice also in a read drive cell 0, in the own-choice read 1
+sham_SC043_late_left: 6 sessions, 1 mice, 101 silenced, 1180 control, mice also in a read drive cell 0, in the own-choice read 1
+sham_SC043_late_right: 6 sessions, 1 mice, 119 silenced, 1180 control, mice also in a read drive cell 0, in the own-choice read 1
+inagaki_early_0.2: 16 sessions, 5 mice, 246 silenced, 5107 control, mice also in a read drive cell 1, in the own-choice read 5
+inagaki_early_0.3: 14 sessions, 5 mice, 378 silenced, 4440 control, mice also in a read drive cell 1, in the own-choice read 5
+chen_early_standard_both: 80 sessions, 24 mice, 2108 silenced, 21473 control, mice also in a read drive cell 0, in the own-choice read 24
+chen_early_standard_left: 80 sessions, 24 mice, 2070 silenced, 21473 control, mice also in a read drive cell 0, in the own-choice read 24
+chen_early_standard_right: 80 sessions, 24 mice, 2229 silenced, 21473 control, mice also in a read drive cell 0, in the own-choice read 24
+chen_early_reversed_both: 55 sessions, 15 mice, 1648 silenced, 16116 control, mice also in a read drive cell 0, in the own-choice read 15
+chen_early_reversed_left: 55 sessions, 15 mice, 1674 silenced, 16116 control, mice also in a read drive cell 0, in the own-choice read 15
+chen_early_reversed_right: 55 sessions, 15 mice, 1699 silenced, 16116 control, mice also in a read drive cell 0, in the own-choice read 15
+spread between mice: weighted 0.168, unweighted 0.388
+map_early_both planted 0.0 spread 0.000: mean -0.002, over sessions excl 0 0.080 cov 0.920, over mice excl 0 0.109 cov 0.891, t excl 0 0.048 cov 0.952 width 0.217
+map_early_both planted 0.1 spread 0.000: mean 0.101, over sessions excl 0 0.566 cov 0.920, over mice excl 0 0.621 cov 0.872, t excl 0 0.441 cov 0.945 width 0.222
+map_early_both planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 0.968 cov 0.937, over mice excl 0 0.970 cov 0.893, t excl 0 0.916 cov 0.959 width 0.232
+map_early_both planted 0.3 spread 0.000: mean 0.300, over sessions excl 0 1.000 cov 0.933, over mice excl 0 1.000 cov 0.884, t excl 0 0.999 cov 0.950 width 0.238
+map_early_left planted 0.0 spread 0.000: mean -0.001, over sessions excl 0 0.060 cov 0.940, over mice excl 0 0.106 cov 0.894, t excl 0 0.050 cov 0.950 width 0.253
+map_early_left planted 0.1 spread 0.000: mean 0.104, over sessions excl 0 0.457 cov 0.943, over mice excl 0 0.528 cov 0.891, t excl 0 0.347 cov 0.949 width 0.262
+map_early_left planted 0.2 spread 0.000: mean 0.202, over sessions excl 0 0.929 cov 0.931, over mice excl 0 0.930 cov 0.885, t excl 0 0.839 cov 0.944 width 0.271
+map_early_left planted 0.3 spread 0.000: mean 0.300, over sessions excl 0 1.000 cov 0.930, over mice excl 0 0.998 cov 0.885, t excl 0 0.990 cov 0.954 width 0.277
+map_early_right planted 0.0 spread 0.000: mean -0.002, over sessions excl 0 0.082 cov 0.918, over mice excl 0 0.148 cov 0.852, t excl 0 0.048 cov 0.952 width 0.308
+map_early_right planted 0.1 spread 0.000: mean 0.102, over sessions excl 0 0.387 cov 0.917, over mice excl 0 0.477 cov 0.853, t excl 0 0.227 cov 0.951 width 0.321
+map_early_right planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 0.850 cov 0.917, over mice excl 0 0.863 cov 0.848, t excl 0 0.656 cov 0.955 width 0.333
+map_early_right planted 0.3 spread 0.000: mean 0.301, over sessions excl 0 0.993 cov 0.930, over mice excl 0 0.980 cov 0.870, t excl 0 0.926 cov 0.959 width 0.346
+map_late_both planted 0.0 spread 0.000: mean 0.002, over sessions excl 0 0.066 cov 0.934, over mice excl 0 0.092 cov 0.908, t excl 0 0.061 cov 0.939 width 0.190
+map_late_both planted 0.1 spread 0.000: mean 0.096, over sessions excl 0 0.567 cov 0.940, over mice excl 0 0.593 cov 0.916, t excl 0 0.495 cov 0.950 width 0.199
+map_late_both planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 0.979 cov 0.945, over mice excl 0 0.983 cov 0.916, t excl 0 0.970 cov 0.950 width 0.210
+map_late_both planted 0.3 spread 0.000: mean 0.301, over sessions excl 0 1.000 cov 0.938, over mice excl 0 1.000 cov 0.912, t excl 0 1.000 cov 0.946 width 0.213
+map_late_left planted 0.0 spread 0.000: mean -0.000, over sessions excl 0 0.048 cov 0.952, over mice excl 0 0.075 cov 0.925, t excl 0 0.043 cov 0.957 width 0.173
+map_late_left planted 0.1 spread 0.000: mean 0.099, over sessions excl 0 0.657 cov 0.937, over mice excl 0 0.675 cov 0.916, t excl 0 0.589 cov 0.950 width 0.183
+map_late_left planted 0.2 spread 0.000: mean 0.201, over sessions excl 0 0.990 cov 0.934, over mice excl 0 0.989 cov 0.904, t excl 0 0.983 cov 0.940 width 0.192
+map_late_left planted 0.3 spread 0.000: mean 0.298, over sessions excl 0 1.000 cov 0.940, over mice excl 0 1.000 cov 0.913, t excl 0 1.000 cov 0.949 width 0.197
+map_late_right planted 0.0 spread 0.000: mean -0.002, over sessions excl 0 0.072 cov 0.928, over mice excl 0 0.092 cov 0.908, t excl 0 0.059 cov 0.941 width 0.188
+map_late_right planted 0.1 spread 0.000: mean 0.102, over sessions excl 0 0.569 cov 0.953, over mice excl 0 0.585 cov 0.925, t excl 0 0.490 cov 0.963 width 0.202
+map_late_right planted 0.2 spread 0.000: mean 0.197, over sessions excl 0 0.990 cov 0.945, over mice excl 0 0.990 cov 0.913, t excl 0 0.975 cov 0.945 width 0.206
+map_late_right planted 0.3 spread 0.000: mean 0.298, over sessions excl 0 1.000 cov 0.941, over mice excl 0 1.000 cov 0.923, t excl 0 0.999 cov 0.951 width 0.219
+inagaki_early_0.2 planted 0.0 spread 0.000: mean -0.000, over sessions excl 0 0.065 cov 0.935, over mice excl 0 0.150 cov 0.850, t excl 0 0.047 cov 0.953 width 0.514
+inagaki_early_0.2 planted 0.1 spread 0.000: mean 0.101, over sessions excl 0 0.199 cov 0.925, over mice excl 0 0.303 cov 0.848, t excl 0 0.098 cov 0.968 width 0.548
+inagaki_early_0.2 planted 0.2 spread 0.000: mean 0.198, over sessions excl 0 0.552 cov 0.912, over mice excl 0 0.609 cov 0.821, t excl 0 0.322 cov 0.945 width 0.543
+inagaki_early_0.2 planted 0.3 spread 0.000: mean 0.293, over sessions excl 0 0.817 cov 0.902, over mice excl 0 0.839 cov 0.824, t excl 0 0.527 cov 0.953 width 0.571
+inagaki_early_0.3 planted 0.0 spread 0.000: mean 0.001, over sessions excl 0 0.093 cov 0.907, over mice excl 0 0.171 cov 0.829, t excl 0 0.040 cov 0.960 width 0.445
+inagaki_early_0.3 planted 0.1 spread 0.000: mean 0.096, over sessions excl 0 0.263 cov 0.920, over mice excl 0 0.361 cov 0.834, t excl 0 0.150 cov 0.965 width 0.449
+inagaki_early_0.3 planted 0.2 spread 0.000: mean 0.204, over sessions excl 0 0.691 cov 0.904, over mice excl 0 0.717 cov 0.830, t excl 0 0.385 cov 0.956 width 0.479
+inagaki_early_0.3 planted 0.3 spread 0.000: mean 0.296, over sessions excl 0 0.933 cov 0.914, over mice excl 0 0.920 cov 0.835, t excl 0 0.716 cov 0.959 width 0.467
+chen_early_standard_both planted 0.0 spread 0.000: mean -0.000, over sessions excl 0 0.052 cov 0.948, over mice excl 0 0.064 cov 0.936, t excl 0 0.045 cov 0.955 width 0.122
+chen_early_standard_both planted 0.1 spread 0.000: mean 0.099, over sessions excl 0 0.885 cov 0.945, over mice excl 0 0.888 cov 0.927, t excl 0 0.860 cov 0.947 width 0.127
+chen_early_standard_both planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 1.000 cov 0.940, over mice excl 0 1.000 cov 0.926, t excl 0 1.000 cov 0.949 width 0.132
+chen_early_standard_both planted 0.3 spread 0.000: mean 0.302, over sessions excl 0 1.000 cov 0.941, over mice excl 0 1.000 cov 0.934, t excl 0 1.000 cov 0.952 width 0.136
+chen_early_standard_left planted 0.0 spread 0.000: mean -0.001, over sessions excl 0 0.051 cov 0.949, over mice excl 0 0.070 cov 0.930, t excl 0 0.042 cov 0.958 width 0.123
+chen_early_standard_left planted 0.1 spread 0.000: mean 0.101, over sessions excl 0 0.893 cov 0.942, over mice excl 0 0.900 cov 0.922, t excl 0 0.860 cov 0.951 width 0.130
+chen_early_standard_left planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 1.000 cov 0.942, over mice excl 0 1.000 cov 0.927, t excl 0 1.000 cov 0.948 width 0.133
+chen_early_standard_left planted 0.3 spread 0.000: mean 0.299, over sessions excl 0 1.000 cov 0.943, over mice excl 0 1.000 cov 0.930, t excl 0 1.000 cov 0.944 width 0.138
+chen_early_standard_right planted 0.0 spread 0.000: mean 0.000, over sessions excl 0 0.066 cov 0.934, over mice excl 0 0.075 cov 0.925, t excl 0 0.056 cov 0.944 width 0.119
+chen_early_standard_right planted 0.1 spread 0.000: mean 0.099, over sessions excl 0 0.917 cov 0.948, over mice excl 0 0.919 cov 0.932, t excl 0 0.889 cov 0.954 width 0.124
+chen_early_standard_right planted 0.2 spread 0.000: mean 0.201, over sessions excl 0 1.000 cov 0.936, over mice excl 0 1.000 cov 0.923, t excl 0 1.000 cov 0.940 width 0.129
+chen_early_standard_right planted 0.3 spread 0.000: mean 0.301, over sessions excl 0 1.000 cov 0.935, over mice excl 0 1.000 cov 0.926, t excl 0 1.000 cov 0.946 width 0.133
+chen_early_reversed_both planted 0.0 spread 0.000: mean -0.002, over sessions excl 0 0.067 cov 0.933, over mice excl 0 0.098 cov 0.902, t excl 0 0.064 cov 0.936 width 0.142
+chen_early_reversed_both planted 0.1 spread 0.000: mean 0.100, over sessions excl 0 0.828 cov 0.957, over mice excl 0 0.834 cov 0.925, t excl 0 0.762 cov 0.948 width 0.149
+chen_early_reversed_both planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 1.000 cov 0.937, over mice excl 0 1.000 cov 0.896, t excl 0 0.999 cov 0.929 width 0.156
+chen_early_reversed_both planted 0.3 spread 0.000: mean 0.300, over sessions excl 0 1.000 cov 0.938, over mice excl 0 1.000 cov 0.902, t excl 0 1.000 cov 0.946 width 0.158
+chen_early_reversed_left planted 0.0 spread 0.000: mean -0.001, over sessions excl 0 0.068 cov 0.932, over mice excl 0 0.094 cov 0.906, t excl 0 0.060 cov 0.940 width 0.139
+chen_early_reversed_left planted 0.1 spread 0.000: mean 0.100, over sessions excl 0 0.835 cov 0.946, over mice excl 0 0.847 cov 0.923, t excl 0 0.769 cov 0.951 width 0.146
+chen_early_reversed_left planted 0.2 spread 0.000: mean 0.200, over sessions excl 0 1.000 cov 0.938, over mice excl 0 1.000 cov 0.920, t excl 0 0.999 cov 0.960 width 0.154
+chen_early_reversed_left planted 0.3 spread 0.000: mean 0.299, over sessions excl 0 1.000 cov 0.940, over mice excl 0 1.000 cov 0.927, t excl 0 1.000 cov 0.957 width 0.159
+chen_early_reversed_right planted 0.0 spread 0.000: mean -0.000, over sessions excl 0 0.056 cov 0.944, over mice excl 0 0.088 cov 0.912, t excl 0 0.049 cov 0.951 width 0.139
+chen_early_reversed_right planted 0.1 spread 0.000: mean 0.097, over sessions excl 0 0.796 cov 0.939, over mice excl 0 0.812 cov 0.917, t excl 0 0.741 cov 0.952 width 0.147
+chen_early_reversed_right planted 0.2 spread 0.000: mean 0.198, over sessions excl 0 1.000 cov 0.945, over mice excl 0 1.000 cov 0.913, t excl 0 0.998 cov 0.945 width 0.150
+chen_early_reversed_right planted 0.3 spread 0.000: mean 0.300, over sessions excl 0 1.000 cov 0.937, over mice excl 0 1.000 cov 0.910, t excl 0 1.000 cov 0.944 width 0.157
+map_early_both planted 0.0 spread 0.168: mean 0.004, over sessions excl 0 0.189 cov 0.811, over mice excl 0 0.121 cov 0.879, t excl 0 0.059 cov 0.941 width 0.352
+map_early_both planted 0.1 spread 0.168: mean 0.105, over sessions excl 0 0.497 cov 0.803, over mice excl 0 0.359 cov 0.878, t excl 0 0.223 cov 0.945 width 0.356
+map_early_both planted 0.2 spread 0.168: mean 0.199, over sessions excl 0 0.872 cov 0.827, over mice excl 0 0.766 cov 0.890, t excl 0 0.580 cov 0.956 width 0.362
+map_early_both planted 0.3 spread 0.168: mean 0.298, over sessions excl 0 0.992 cov 0.836, over mice excl 0 0.959 cov 0.895, t excl 0 0.892 cov 0.956 width 0.365
+map_early_both planted 0.85 spread 0.168: mean 0.849, over sessions excl 0 1.000 cov 0.813, over mice excl 0 1.000 cov 0.866, t excl 0 1.000 cov 0.940 width 0.378
+map_early_left planted 0.0 spread 0.168: mean -0.000, over sessions excl 0 0.150 cov 0.850, over mice excl 0 0.118 cov 0.882, t excl 0 0.061 cov 0.939 width 0.369
+map_early_left planted 0.1 spread 0.168: mean 0.093, over sessions excl 0 0.377 cov 0.826, over mice excl 0 0.289 cov 0.880, t excl 0 0.152 cov 0.953 width 0.388
+map_early_left planted 0.2 spread 0.168: mean 0.200, over sessions excl 0 0.790 cov 0.826, over mice excl 0 0.693 cov 0.883, t excl 0 0.520 cov 0.951 width 0.394
+map_early_left planted 0.3 spread 0.168: mean 0.302, over sessions excl 0 0.968 cov 0.842, over mice excl 0 0.923 cov 0.877, t excl 0 0.829 cov 0.943 width 0.402
+map_early_right planted 0.0 spread 0.168: mean 0.003, over sessions excl 0 0.166 cov 0.834, over mice excl 0 0.142 cov 0.858, t excl 0 0.051 cov 0.949 width 0.453
+map_early_right planted 0.1 spread 0.168: mean 0.102, over sessions excl 0 0.339 cov 0.844, over mice excl 0 0.269 cov 0.869, t excl 0 0.113 cov 0.962 width 0.479
+map_early_right planted 0.2 spread 0.168: mean 0.203, over sessions excl 0 0.719 cov 0.829, over mice excl 0 0.629 cov 0.859, t excl 0 0.392 cov 0.943 width 0.483
+map_early_right planted 0.3 spread 0.168: mean 0.298, over sessions excl 0 0.931 cov 0.850, over mice excl 0 0.889 cov 0.873, t excl 0 0.668 cov 0.960 width 0.495
+map_late_both planted 0.0 spread 0.168: mean 0.001, over sessions excl 0 0.149 cov 0.851, over mice excl 0 0.085 cov 0.915, t excl 0 0.050 cov 0.950 width 0.267
+map_late_both planted 0.1 spread 0.168: mean 0.099, over sessions excl 0 0.502 cov 0.877, over mice excl 0 0.396 cov 0.930, t excl 0 0.292 cov 0.950 width 0.275
+map_late_both planted 0.2 spread 0.168: mean 0.199, over sessions excl 0 0.910 cov 0.847, over mice excl 0 0.853 cov 0.903, t excl 0 0.782 cov 0.948 width 0.283
+map_late_both planted 0.3 spread 0.168: mean 0.298, over sessions excl 0 0.998 cov 0.869, over mice excl 0 0.992 cov 0.917, t excl 0 0.984 cov 0.941 width 0.291
+map_late_left planted 0.0 spread 0.168: mean -0.003, over sessions excl 0 0.152 cov 0.848, over mice excl 0 0.080 cov 0.920, t excl 0 0.054 cov 0.946 width 0.251
+map_late_left planted 0.1 spread 0.168: mean 0.104, over sessions excl 0 0.561 cov 0.847, over mice excl 0 0.417 cov 0.913, t excl 0 0.327 cov 0.946 width 0.263
+map_late_left planted 0.2 spread 0.168: mean 0.199, over sessions excl 0 0.954 cov 0.851, over mice excl 0 0.890 cov 0.910, t excl 0 0.836 cov 0.938 width 0.267
+map_late_left planted 0.3 spread 0.168: mean 0.303, over sessions excl 0 1.000 cov 0.858, over mice excl 0 0.999 cov 0.905, t excl 0 0.997 cov 0.937 width 0.274
+map_late_right planted 0.0 spread 0.168: mean -0.000, over sessions excl 0 0.146 cov 0.854, over mice excl 0 0.096 cov 0.904, t excl 0 0.055 cov 0.945 width 0.264
+map_late_right planted 0.1 spread 0.168: mean 0.094, over sessions excl 0 0.449 cov 0.853, over mice excl 0 0.347 cov 0.919, t excl 0 0.261 cov 0.941 width 0.274
+map_late_right planted 0.2 spread 0.168: mean 0.204, over sessions excl 0 0.931 cov 0.853, over mice excl 0 0.870 cov 0.909, t excl 0 0.806 cov 0.934 width 0.284
+map_late_right planted 0.3 spread 0.168: mean 0.299, over sessions excl 0 0.997 cov 0.883, over mice excl 0 0.993 cov 0.920, t excl 0 0.982 cov 0.950 width 0.289
+inagaki_early_0.2 planted 0.0 spread 0.168: mean 0.000, over sessions excl 0 0.145 cov 0.855, over mice excl 0 0.169 cov 0.831, t excl 0 0.051 cov 0.949 width 0.669
+inagaki_early_0.2 planted 0.1 spread 0.168: mean 0.098, over sessions excl 0 0.226 cov 0.854, over mice excl 0 0.258 cov 0.823, t excl 0 0.087 cov 0.935 width 0.672
+inagaki_early_0.2 planted 0.2 spread 0.168: mean 0.203, over sessions excl 0 0.510 cov 0.861, over mice excl 0 0.484 cov 0.835, t excl 0 0.218 cov 0.955 width 0.695
+inagaki_early_0.2 planted 0.3 spread 0.168: mean 0.305, over sessions excl 0 0.751 cov 0.860, over mice excl 0 0.715 cov 0.825, t excl 0 0.386 cov 0.950 width 0.706
+inagaki_early_0.3 planted 0.0 spread 0.168: mean 0.002, over sessions excl 0 0.169 cov 0.831, over mice excl 0 0.165 cov 0.835, t excl 0 0.042 cov 0.958 width 0.613
+inagaki_early_0.3 planted 0.1 spread 0.168: mean 0.095, over sessions excl 0 0.301 cov 0.835, over mice excl 0 0.249 cov 0.835, t excl 0 0.090 cov 0.939 width 0.614
+inagaki_early_0.3 planted 0.2 spread 0.168: mean 0.204, over sessions excl 0 0.602 cov 0.835, over mice excl 0 0.543 cov 0.854, t excl 0 0.256 cov 0.951 width 0.620
+inagaki_early_0.3 planted 0.3 spread 0.168: mean 0.299, over sessions excl 0 0.839 cov 0.825, over mice excl 0 0.787 cov 0.807, t excl 0 0.495 cov 0.945 width 0.623
+chen_early_standard_both planted 0.0 spread 0.168: mean -0.002, over sessions excl 0 0.164 cov 0.836, over mice excl 0 0.079 cov 0.921, t excl 0 0.055 cov 0.945 width 0.191
+chen_early_standard_both planted 0.1 spread 0.168: mean 0.101, over sessions excl 0 0.735 cov 0.865, over mice excl 0 0.577 cov 0.936, t excl 0 0.513 cov 0.956 width 0.198
+chen_early_standard_both planted 0.2 spread 0.168: mean 0.200, over sessions excl 0 0.994 cov 0.861, over mice excl 0 0.985 cov 0.931, t excl 0 0.977 cov 0.942 width 0.201
+chen_early_standard_both planted 0.3 spread 0.168: mean 0.297, over sessions excl 0 1.000 cov 0.870, over mice excl 0 1.000 cov 0.930, t excl 0 1.000 cov 0.938 width 0.203
+chen_early_standard_both planted 0.85 spread 0.168: mean 0.852, over sessions excl 0 1.000 cov 0.869, over mice excl 0 1.000 cov 0.933, t excl 0 1.000 cov 0.949 width 0.214
+chen_early_standard_left planted 0.0 spread 0.168: mean -0.000, over sessions excl 0 0.165 cov 0.835, over mice excl 0 0.077 cov 0.923, t excl 0 0.058 cov 0.942 width 0.191
+chen_early_standard_left planted 0.1 spread 0.168: mean 0.099, over sessions excl 0 0.719 cov 0.856, over mice excl 0 0.571 cov 0.939, t excl 0 0.500 cov 0.960 width 0.197
+chen_early_standard_left planted 0.2 spread 0.168: mean 0.201, over sessions excl 0 0.995 cov 0.846, over mice excl 0 0.989 cov 0.919, t excl 0 0.977 cov 0.936 width 0.200
+chen_early_standard_left planted 0.3 spread 0.168: mean 0.299, over sessions excl 0 1.000 cov 0.845, over mice excl 0 1.000 cov 0.937, t excl 0 1.000 cov 0.953 width 0.203
+chen_early_standard_right planted 0.0 spread 0.168: mean 0.000, over sessions excl 0 0.166 cov 0.834, over mice excl 0 0.081 cov 0.919, t excl 0 0.060 cov 0.940 width 0.189
+chen_early_standard_right planted 0.1 spread 0.168: mean 0.101, over sessions excl 0 0.757 cov 0.858, over mice excl 0 0.594 cov 0.936, t excl 0 0.535 cov 0.949 width 0.194
+chen_early_standard_right planted 0.2 spread 0.168: mean 0.201, over sessions excl 0 0.995 cov 0.863, over mice excl 0 0.988 cov 0.940, t excl 0 0.977 cov 0.955 width 0.197
+chen_early_standard_right planted 0.3 spread 0.168: mean 0.300, over sessions excl 0 1.000 cov 0.853, over mice excl 0 1.000 cov 0.927, t excl 0 1.000 cov 0.939 width 0.199
+chen_early_reversed_both planted 0.0 spread 0.168: mean -0.003, over sessions excl 0 0.206 cov 0.794, over mice excl 0 0.107 cov 0.893, t excl 0 0.069 cov 0.931 width 0.242
+chen_early_reversed_both planted 0.1 spread 0.168: mean 0.106, over sessions excl 0 0.665 cov 0.797, over mice excl 0 0.455 cov 0.901, t excl 0 0.360 cov 0.926 width 0.252
+chen_early_reversed_both planted 0.2 spread 0.168: mean 0.200, over sessions excl 0 0.967 cov 0.817, over mice excl 0 0.905 cov 0.914, t excl 0 0.861 cov 0.937 width 0.254
+chen_early_reversed_both planted 0.3 spread 0.168: mean 0.301, over sessions excl 0 1.000 cov 0.836, over mice excl 0 1.000 cov 0.913, t excl 0 0.997 cov 0.948 width 0.259
+chen_early_reversed_both planted 0.85 spread 0.168: mean 0.853, over sessions excl 0 1.000 cov 0.846, over mice excl 0 1.000 cov 0.920, t excl 0 1.000 cov 0.942 width 0.265
+chen_early_reversed_left planted 0.0 spread 0.168: mean 0.002, over sessions excl 0 0.181 cov 0.819, over mice excl 0 0.086 cov 0.914, t excl 0 0.062 cov 0.938 width 0.241
+chen_early_reversed_left planted 0.1 spread 0.168: mean 0.102, over sessions excl 0 0.639 cov 0.809, over mice excl 0 0.463 cov 0.905, t excl 0 0.360 cov 0.944 width 0.246
+chen_early_reversed_left planted 0.2 spread 0.168: mean 0.200, over sessions excl 0 0.969 cov 0.813, over mice excl 0 0.917 cov 0.892, t excl 0 0.855 cov 0.923 width 0.253
+chen_early_reversed_left planted 0.3 spread 0.168: mean 0.298, over sessions excl 0 1.000 cov 0.815, over mice excl 0 0.998 cov 0.906, t excl 0 0.993 cov 0.929 width 0.254
+chen_early_reversed_right planted 0.0 spread 0.168: mean -0.001, over sessions excl 0 0.195 cov 0.805, over mice excl 0 0.093 cov 0.907, t excl 0 0.055 cov 0.945 width 0.236
+chen_early_reversed_right planted 0.1 spread 0.168: mean 0.102, over sessions excl 0 0.642 cov 0.831, over mice excl 0 0.459 cov 0.928, t excl 0 0.360 cov 0.947 width 0.246
+chen_early_reversed_right planted 0.2 spread 0.168: mean 0.201, over sessions excl 0 0.978 cov 0.816, over mice excl 0 0.933 cov 0.910, t excl 0 0.884 cov 0.944 width 0.247
+chen_early_reversed_right planted 0.3 spread 0.168: mean 0.295, over sessions excl 0 1.000 cov 0.823, over mice excl 0 1.000 cov 0.903, t excl 0 0.994 cov 0.930 width 0.253
+map_early_both planted 0.0 spread 0.388: mean 0.009, over sessions excl 0 0.305 cov 0.695, over mice excl 0 0.116 cov 0.884, t excl 0 0.067 cov 0.933 width 0.613
+map_early_both planted 0.1 spread 0.388: mean 0.089, over sessions excl 0 0.394 cov 0.715, over mice excl 0 0.156 cov 0.855, t excl 0 0.078 cov 0.933 width 0.638
+map_early_both planted 0.2 spread 0.388: mean 0.207, over sessions excl 0 0.630 cov 0.686, over mice excl 0 0.362 cov 0.873, t excl 0 0.220 cov 0.939 width 0.667
+map_early_both planted 0.3 spread 0.388: mean 0.299, over sessions excl 0 0.842 cov 0.690, over mice excl 0 0.582 cov 0.879, t excl 0 0.383 cov 0.944 width 0.690
+map_early_both planted 0.85 spread 0.388: mean 0.850, over sessions excl 0 1.000 cov 0.722, over mice excl 0 1.000 cov 0.896, t excl 0 0.997 cov 0.955 width 0.694
+map_early_left planted 0.0 spread 0.388: mean -0.005, over sessions excl 0 0.300 cov 0.700, over mice excl 0 0.134 cov 0.866, t excl 0 0.075 cov 0.925 width 0.623
+map_early_left planted 0.1 spread 0.388: mean 0.099, over sessions excl 0 0.378 cov 0.699, over mice excl 0 0.154 cov 0.872, t excl 0 0.087 cov 0.942 width 0.669
+map_early_left planted 0.2 spread 0.388: mean 0.195, over sessions excl 0 0.584 cov 0.696, over mice excl 0 0.346 cov 0.890, t excl 0 0.183 cov 0.946 width 0.673
+map_early_left planted 0.3 spread 0.388: mean 0.299, over sessions excl 0 0.799 cov 0.696, over mice excl 0 0.557 cov 0.873, t excl 0 0.376 cov 0.935 width 0.699
+map_early_right planted 0.0 spread 0.388: mean 0.012, over sessions excl 0 0.286 cov 0.714, over mice excl 0 0.139 cov 0.861, t excl 0 0.057 cov 0.943 width 0.767
+map_early_right planted 0.1 spread 0.388: mean 0.102, over sessions excl 0 0.337 cov 0.725, over mice excl 0 0.174 cov 0.879, t excl 0 0.064 cov 0.954 width 0.819
+map_early_right planted 0.2 spread 0.388: mean 0.204, over sessions excl 0 0.540 cov 0.738, over mice excl 0 0.322 cov 0.847, t excl 0 0.147 cov 0.937 width 0.825
+map_early_right planted 0.3 spread 0.388: mean 0.304, over sessions excl 0 0.724 cov 0.714, over mice excl 0 0.508 cov 0.860, t excl 0 0.292 cov 0.947 width 0.843
+map_late_both planted 0.0 spread 0.388: mean 0.004, over sessions excl 0 0.256 cov 0.744, over mice excl 0 0.092 cov 0.908, t excl 0 0.062 cov 0.938 width 0.439
+map_late_both planted 0.1 spread 0.388: mean 0.105, over sessions excl 0 0.448 cov 0.746, over mice excl 0 0.186 cov 0.896, t excl 0 0.131 cov 0.925 width 0.451
+map_late_both planted 0.2 spread 0.388: mean 0.204, over sessions excl 0 0.738 cov 0.742, over mice excl 0 0.503 cov 0.919, t excl 0 0.393 cov 0.944 width 0.460
+map_late_both planted 0.3 spread 0.388: mean 0.303, over sessions excl 0 0.940 cov 0.760, over mice excl 0 0.797 cov 0.928, t excl 0 0.691 cov 0.951 width 0.480
+map_late_left planted 0.0 spread 0.388: mean 0.011, over sessions excl 0 0.267 cov 0.733, over mice excl 0 0.077 cov 0.923, t excl 0 0.061 cov 0.939 width 0.427
+map_late_left planted 0.1 spread 0.388: mean 0.103, over sessions excl 0 0.450 cov 0.722, over mice excl 0 0.194 cov 0.909, t excl 0 0.154 cov 0.933 width 0.440
+map_late_left planted 0.2 spread 0.388: mean 0.201, over sessions excl 0 0.772 cov 0.739, over mice excl 0 0.508 cov 0.918, t excl 0 0.387 cov 0.949 width 0.455
+map_late_left planted 0.3 spread 0.388: mean 0.300, over sessions excl 0 0.948 cov 0.753, over mice excl 0 0.823 cov 0.924, t excl 0 0.733 cov 0.941 width 0.463
+map_late_right planted 0.0 spread 0.388: mean 0.012, over sessions excl 0 0.269 cov 0.731, over mice excl 0 0.082 cov 0.918, t excl 0 0.052 cov 0.948 width 0.442
+map_late_right planted 0.1 spread 0.388: mean 0.104, over sessions excl 0 0.423 cov 0.756, over mice excl 0 0.184 cov 0.923, t excl 0 0.123 cov 0.945 width 0.453
+map_late_right planted 0.2 spread 0.388: mean 0.198, over sessions excl 0 0.710 cov 0.737, over mice excl 0 0.477 cov 0.903, t excl 0 0.367 cov 0.931 width 0.466
+map_late_right planted 0.3 spread 0.388: mean 0.303, over sessions excl 0 0.941 cov 0.767, over mice excl 0 0.808 cov 0.911, t excl 0 0.707 cov 0.943 width 0.479
+inagaki_early_0.2 planted 0.0 spread 0.388: mean 0.004, over sessions excl 0 0.252 cov 0.748, over mice excl 0 0.172 cov 0.828, t excl 0 0.055 cov 0.945 width 1.026
+inagaki_early_0.2 planted 0.1 spread 0.388: mean 0.111, over sessions excl 0 0.302 cov 0.757, over mice excl 0 0.213 cov 0.835, t excl 0 0.072 cov 0.939 width 1.047
+inagaki_early_0.2 planted 0.2 spread 0.388: mean 0.204, over sessions excl 0 0.423 cov 0.753, over mice excl 0 0.303 cov 0.816, t excl 0 0.109 cov 0.925 width 1.072
+inagaki_early_0.2 planted 0.3 spread 0.388: mean 0.290, over sessions excl 0 0.558 cov 0.761, over mice excl 0 0.416 cov 0.829, t excl 0 0.173 cov 0.936 width 1.074
+inagaki_early_0.3 planted 0.0 spread 0.388: mean -0.009, over sessions excl 0 0.283 cov 0.717, over mice excl 0 0.165 cov 0.835, t excl 0 0.061 cov 0.939 width 1.010
+inagaki_early_0.3 planted 0.1 spread 0.388: mean 0.105, over sessions excl 0 0.328 cov 0.727, over mice excl 0 0.194 cov 0.829, t excl 0 0.081 cov 0.943 width 1.028
+inagaki_early_0.3 planted 0.2 spread 0.388: mean 0.204, over sessions excl 0 0.448 cov 0.696, over mice excl 0 0.317 cov 0.832, t excl 0 0.132 cov 0.940 width 1.041
+inagaki_early_0.3 planted 0.3 spread 0.388: mean 0.302, over sessions excl 0 0.629 cov 0.717, over mice excl 0 0.473 cov 0.839, t excl 0 0.218 cov 0.937 width 1.052
+chen_early_standard_both planted 0.0 spread 0.388: mean 0.005, over sessions excl 0 0.241 cov 0.759, over mice excl 0 0.071 cov 0.929, t excl 0 0.059 cov 0.941 width 0.333
+chen_early_standard_both planted 0.1 spread 0.388: mean 0.102, over sessions excl 0 0.517 cov 0.755, over mice excl 0 0.238 cov 0.942, t excl 0 0.196 cov 0.957 width 0.347
+chen_early_standard_both planted 0.2 spread 0.388: mean 0.205, over sessions excl 0 0.892 cov 0.768, over mice excl 0 0.667 cov 0.935, t excl 0 0.589 cov 0.949 width 0.358
+chen_early_standard_both planted 0.3 spread 0.388: mean 0.297, over sessions excl 0 0.980 cov 0.767, over mice excl 0 0.928 cov 0.918, t excl 0 0.895 cov 0.933 width 0.364
+chen_early_standard_both planted 0.85 spread 0.388: mean 0.853, over sessions excl 0 1.000 cov 0.749, over mice excl 0 1.000 cov 0.910, t excl 0 1.000 cov 0.932 width 0.376
+chen_early_standard_left planted 0.0 spread 0.388: mean 0.005, over sessions excl 0 0.255 cov 0.745, over mice excl 0 0.074 cov 0.926, t excl 0 0.053 cov 0.947 width 0.335
+chen_early_standard_left planted 0.1 spread 0.388: mean 0.103, over sessions excl 0 0.525 cov 0.730, over mice excl 0 0.269 cov 0.927, t excl 0 0.209 cov 0.941 width 0.346
+chen_early_standard_left planted 0.2 spread 0.388: mean 0.205, over sessions excl 0 0.891 cov 0.759, over mice excl 0 0.691 cov 0.930, t excl 0 0.627 cov 0.951 width 0.355
+chen_early_standard_left planted 0.3 spread 0.388: mean 0.299, over sessions excl 0 0.985 cov 0.775, over mice excl 0 0.929 cov 0.922, t excl 0 0.910 cov 0.942 width 0.363
+chen_early_standard_right planted 0.0 spread 0.388: mean 0.003, over sessions excl 0 0.245 cov 0.755, over mice excl 0 0.073 cov 0.927, t excl 0 0.054 cov 0.946 width 0.332
+chen_early_standard_right planted 0.1 spread 0.388: mean 0.105, over sessions excl 0 0.531 cov 0.752, over mice excl 0 0.273 cov 0.936, t excl 0 0.213 cov 0.957 width 0.346
+chen_early_standard_right planted 0.2 spread 0.388: mean 0.206, over sessions excl 0 0.879 cov 0.737, over mice excl 0 0.684 cov 0.926, t excl 0 0.624 cov 0.940 width 0.355
+chen_early_standard_right planted 0.3 spread 0.388: mean 0.304, over sessions excl 0 0.990 cov 0.744, over mice excl 0 0.938 cov 0.920, t excl 0 0.916 cov 0.945 width 0.362
+chen_early_reversed_both planted 0.0 spread 0.388: mean 0.003, over sessions excl 0 0.284 cov 0.716, over mice excl 0 0.084 cov 0.916, t excl 0 0.064 cov 0.936 width 0.443
+chen_early_reversed_both planted 0.1 spread 0.388: mean 0.102, over sessions excl 0 0.452 cov 0.685, over mice excl 0 0.202 cov 0.903, t excl 0 0.140 cov 0.930 width 0.456
+chen_early_reversed_both planted 0.2 spread 0.388: mean 0.200, over sessions excl 0 0.754 cov 0.686, over mice excl 0 0.481 cov 0.897, t excl 0 0.374 cov 0.931 width 0.472
+chen_early_reversed_both planted 0.3 spread 0.388: mean 0.306, over sessions excl 0 0.953 cov 0.695, over mice excl 0 0.809 cov 0.925, t excl 0 0.706 cov 0.950 width 0.480
+chen_early_reversed_both planted 0.85 spread 0.388: mean 0.849, over sessions excl 0 1.000 cov 0.701, over mice excl 0 1.000 cov 0.909, t excl 0 1.000 cov 0.940 width 0.499
+chen_early_reversed_left planted 0.0 spread 0.388: mean 0.001, over sessions excl 0 0.311 cov 0.689, over mice excl 0 0.088 cov 0.912, t excl 0 0.068 cov 0.932 width 0.435
+chen_early_reversed_left planted 0.1 spread 0.388: mean 0.112, over sessions excl 0 0.496 cov 0.681, over mice excl 0 0.220 cov 0.911, t excl 0 0.154 cov 0.943 width 0.459
+chen_early_reversed_left planted 0.2 spread 0.388: mean 0.199, over sessions excl 0 0.761 cov 0.672, over mice excl 0 0.464 cov 0.912, t excl 0 0.367 cov 0.939 width 0.473
+chen_early_reversed_left planted 0.3 spread 0.388: mean 0.298, over sessions excl 0 0.932 cov 0.693, over mice excl 0 0.789 cov 0.908, t excl 0 0.686 cov 0.928 width 0.475
+chen_early_reversed_right planted 0.0 spread 0.388: mean 0.003, over sessions excl 0 0.343 cov 0.657, over mice excl 0 0.100 cov 0.900, t excl 0 0.073 cov 0.927 width 0.436
+chen_early_reversed_right planted 0.1 spread 0.388: mean 0.099, over sessions excl 0 0.460 cov 0.698, over mice excl 0 0.192 cov 0.907, t excl 0 0.137 cov 0.931 width 0.457
+chen_early_reversed_right planted 0.2 spread 0.388: mean 0.198, over sessions excl 0 0.758 cov 0.696, over mice excl 0 0.469 cov 0.910, t excl 0 0.375 cov 0.941 width 0.469
+chen_early_reversed_right planted 0.3 spread 0.388: mean 0.303, over sessions excl 0 0.951 cov 0.666, over mice excl 0 0.799 cov 0.904, t excl 0 0.702 cov 0.932 width 0.475
+map_early_both planted 0.85 spread 0.168: mean 0.849, over sessions excl 0 1.000 cov 0.813, over mice excl 0 1.000 cov 0.866, t excl 0 1.000 cov 0.940 width 0.378
+    rivals: {'values': {'A': 0.85, 'B': 0.3}, 'covers A only': 0.94, 'covers B only': 0.0, 'covers both': 0.0, 'covers neither': 0.06}
+map_early_both planted 0.3 spread 0.168: mean 0.298, over sessions excl 0 0.992 cov 0.836, over mice excl 0 0.959 cov 0.895, t excl 0 0.892 cov 0.956 width 0.365
+    rivals: {'values': {'A': 0.85, 'B': 0.3}, 'covers A only': 0.0, 'covers B only': 0.956, 'covers both': 0.0, 'covers neither': 0.044}
+map_early_both planted 0.85 spread 0.388: mean 0.850, over sessions excl 0 1.000 cov 0.722, over mice excl 0 1.000 cov 0.896, t excl 0 0.997 cov 0.955 width 0.694
+    rivals: {'values': {'A': 0.85, 'B': 0.3}, 'covers A only': 0.836, 'covers B only': 0.01, 'covers both': 0.119, 'covers neither': 0.035}
+map_early_both planted 0.3 spread 0.388: mean 0.299, over sessions excl 0 0.842 cov 0.690, over mice excl 0 0.582 cov 0.879, t excl 0 0.383 cov 0.944 width 0.690
+    rivals: {'values': {'A': 0.85, 'B': 0.3}, 'covers A only': 0.009, 'covers B only': 0.814, 'covers both': 0.13, 'covers neither': 0.047}
+sham_SC043_late_both planted 0.0 spread 0.000: mean 0.000, over sessions excl 0 0.158 cov 0.842, over mice excl 0 1.000 cov 0.000, t excl 0 0.000 cov 0.000 width nan
+sham_SC043_late_left planted 0.0 spread 0.000: mean 0.000, over sessions excl 0 0.139 cov 0.861, over mice excl 0 1.000 cov 0.000, t excl 0 0.000 cov 0.000 width nan
+sham_SC043_late_right planted 0.0 spread 0.000: mean -0.001, over sessions excl 0 0.142 cov 0.858, over mice excl 0 1.000 cov 0.000, t excl 0 0.000 cov 0.000 width nan
+map_early_both_less_map_late_both gap 0.0 spread 0.000: percentile found 0.081 (upper 0.100) cov 0.919, t found 0.044 (upper 0.059) cov 0.956 width 0.302
+map_early_both_less_map_late_both gap 0.15 spread 0.000: percentile found 0.589 (upper 0.619) cov 0.914, t found 0.480 (upper 0.511) cov 0.941 width 0.309
+map_early_both_less_map_late_both gap 0.3 spread 0.000: percentile found 0.984 (upper 0.990) cov 0.926, t found 0.964 (upper 0.974) cov 0.951 width 0.314
+map_early_both_less_map_late_both gap 0.55 spread 0.000: percentile found 1.000 (upper 1.000) cov 0.916, t found 1.000 (upper 1.000) cov 0.950 width 0.315
+map_early_both_less_map_late_both gap 0.0 spread 0.168: percentile found 0.093 (upper 0.113) cov 0.907, t found 0.061 (upper 0.078) cov 0.939 width 0.443
+map_early_both_less_map_late_both gap 0.15 spread 0.168: percentile found 0.360 (upper 0.390) cov 0.909, t found 0.276 (upper 0.305) cov 0.945 width 0.453
+map_early_both_less_map_late_both gap 0.3 spread 0.168: percentile found 0.815 (upper 0.838) cov 0.922, t found 0.722 (upper 0.749) cov 0.947 width 0.453
+map_early_both_less_map_late_both gap 0.55 spread 0.168: percentile found 1.000 (upper 1.000) cov 0.914, t found 1.000 (upper 1.000) cov 0.950 width 0.457
+map_early_both_less_map_late_both gap 0.0 spread 0.388: percentile found 0.074 (upper 0.092) cov 0.926, t found 0.045 (upper 0.060) cov 0.955 width 0.786
+map_early_both_less_map_late_both gap 0.15 spread 0.388: percentile found 0.164 (upper 0.188) cov 0.922, t found 0.112 (upper 0.133) cov 0.946 width 0.791
+map_early_both_less_map_late_both gap 0.3 spread 0.388: percentile found 0.417 (upper 0.448) cov 0.915, t found 0.326 (upper 0.356) cov 0.946 width 0.805
+map_early_both_less_map_late_both gap 0.55 spread 0.388: percentile found 0.818 (upper 0.841) cov 0.908, t found 0.737 (upper 0.763) cov 0.939 width 0.804
+chen_early_standard_both_less_map_late_both gap 0.0 spread 0.000: percentile found 0.071 (upper 0.089) cov 0.929, t found 0.046 (upper 0.061) cov 0.954 width 0.251
+chen_early_standard_both_less_map_late_both gap 0.15 spread 0.000: percentile found 0.710 (upper 0.737) cov 0.929, t found 0.653 (upper 0.682) cov 0.944 width 0.252
+chen_early_standard_both_less_map_late_both gap 0.3 spread 0.000: percentile found 0.997 (upper 0.999) cov 0.934, t found 0.997 (upper 0.999) cov 0.953 width 0.254
+chen_early_standard_both_less_map_late_both gap 0.55 spread 0.000: percentile found 1.000 (upper 1.000) cov 0.927, t found 1.000 (upper 1.000) cov 0.951 width 0.255
+chen_early_standard_both_less_map_late_both gap 0.0 spread 0.168: percentile found 0.086 (upper 0.105) cov 0.914, t found 0.065 (upper 0.082) cov 0.935 width 0.343
+chen_early_standard_both_less_map_late_both gap 0.15 spread 0.168: percentile found 0.478 (upper 0.509) cov 0.923, t found 0.421 (upper 0.452) cov 0.944 width 0.347
+chen_early_standard_both_less_map_late_both gap 0.3 spread 0.168: percentile found 0.946 (upper 0.958) cov 0.932, t found 0.924 (upper 0.939) cov 0.948 width 0.348
+chen_early_standard_both_less_map_late_both gap 0.55 spread 0.168: percentile found 1.000 (upper 1.000) cov 0.931, t found 1.000 (upper 1.000) cov 0.945 width 0.349
+chen_early_standard_both_less_map_late_both gap 0.0 spread 0.388: percentile found 0.068 (upper 0.085) cov 0.932, t found 0.056 (upper 0.072) cov 0.944 width 0.590
+chen_early_standard_both_less_map_late_both gap 0.15 spread 0.388: percentile found 0.204 (upper 0.230) cov 0.932, t found 0.169 (upper 0.193) cov 0.942 width 0.593
+chen_early_standard_both_less_map_late_both gap 0.3 spread 0.388: percentile found 0.548 (upper 0.579) cov 0.924, t found 0.498 (upper 0.529) cov 0.944 width 0.592
+chen_early_standard_both_less_map_late_both gap 0.55 spread 0.388: percentile found 0.958 (upper 0.969) cov 0.933, t found 0.949 (upper 0.961) cov 0.952 width 0.596
+inagaki_early_0.3_less_map_late_both gap 0.0 spread 0.000: percentile found 0.111 (upper 0.132) cov 0.889, t found 0.051 (upper 0.066) cov 0.949 width 0.494
+inagaki_early_0.3_less_map_late_both gap 0.15 spread 0.000: percentile found 0.371 (upper 0.401) cov 0.881, t found 0.214 (upper 0.240) cov 0.954 width 0.493
+inagaki_early_0.3_less_map_late_both gap 0.3 spread 0.000: percentile found 0.822 (upper 0.844) cov 0.894, t found 0.640 (upper 0.669) cov 0.953 width 0.509
+inagaki_early_0.3_less_map_late_both gap 0.55 spread 0.000: percentile found 0.998 (upper 0.999) cov 0.875, t found 0.973 (upper 0.981) cov 0.955 width 0.503
+inagaki_early_0.3_less_map_late_both gap 0.0 spread 0.168: percentile found 0.118 (upper 0.139) cov 0.882, t found 0.056 (upper 0.072) cov 0.944 width 0.642
+inagaki_early_0.3_less_map_late_both gap 0.15 spread 0.168: percentile found 0.273 (upper 0.301) cov 0.888, t found 0.156 (upper 0.180) cov 0.950 width 0.645
+inagaki_early_0.3_less_map_late_both gap 0.3 spread 0.168: percentile found 0.676 (upper 0.704) cov 0.882, t found 0.476 (upper 0.507) cov 0.937 width 0.650
+inagaki_early_0.3_less_map_late_both gap 0.55 spread 0.168: percentile found 0.968 (upper 0.977) cov 0.889, t found 0.872 (upper 0.891) cov 0.953 width 0.666
+inagaki_early_0.3_less_map_late_both gap 0.0 spread 0.388: percentile found 0.111 (upper 0.132) cov 0.889, t found 0.069 (upper 0.086) cov 0.931 width 1.071
+inagaki_early_0.3_less_map_late_both gap 0.15 spread 0.388: percentile found 0.200 (upper 0.226) cov 0.867, t found 0.116 (upper 0.137) cov 0.938 width 1.036
+inagaki_early_0.3_less_map_late_both gap 0.3 spread 0.388: percentile found 0.354 (upper 0.384) cov 0.887, t found 0.218 (upper 0.245) cov 0.939 width 1.095
+inagaki_early_0.3_less_map_late_both gap 0.55 spread 0.388: percentile found 0.706 (upper 0.733) cov 0.876, t found 0.521 (upper 0.552) cov 0.933 width 1.091
+ordering map_early_both less map_early_left planted [0.3, 0.3] spread 0.000: violation 0.023 (upper 0.034), below 0.030
+ordering map_early_both less map_early_left planted [0.3, 0.3] spread 0.168: violation 0.023 (upper 0.034), below 0.028
+ordering map_early_both less map_early_left planted [0.3, 0.3] spread 0.388: violation 0.040 (upper 0.054), below 0.031
+ordering map_early_both less map_early_right planted [0.3, 0.3] spread 0.000: violation 0.023 (upper 0.034), below 0.021
+ordering map_early_both less map_early_right planted [0.3, 0.3] spread 0.168: violation 0.023 (upper 0.034), below 0.030
+ordering map_early_both less map_early_right planted [0.3, 0.3] spread 0.388: violation 0.027 (upper 0.039), below 0.031
+ordering map_late_both less map_late_left planted [0.3, 0.3] spread 0.000: violation 0.022 (upper 0.033), below 0.029
+ordering map_late_both less map_late_left planted [0.3, 0.3] spread 0.168: violation 0.037 (upper 0.051), below 0.028
+ordering map_late_both less map_late_left planted [0.3, 0.3] spread 0.388: violation 0.030 (upper 0.043), below 0.022
+ordering map_late_both less map_late_right planted [0.3, 0.3] spread 0.000: violation 0.021 (upper 0.032), below 0.027
+ordering map_late_both less map_late_right planted [0.3, 0.3] spread 0.168: violation 0.034 (upper 0.047), below 0.024
+ordering map_late_both less map_late_right planted [0.3, 0.3] spread 0.388: violation 0.022 (upper 0.033), below 0.028
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.85] spread 0.000: violation 0.017 (upper 0.027), below 0.032
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.2] spread 0.000: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.85] spread 0.168: violation 0.026 (upper 0.038), below 0.035
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.2] spread 0.168: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.85] spread 0.388: violation 0.020 (upper 0.031), below 0.031
+ordering chen_early_standard_both less chen_early_standard_left planted [0.85, 0.2] spread 0.388: violation 0.000 (upper 0.004), below 0.996
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.85] spread 0.000: violation 0.022 (upper 0.033), below 0.031
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.2] spread 0.000: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.85] spread 0.168: violation 0.035 (upper 0.048), below 0.022
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.2] spread 0.168: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.85] spread 0.388: violation 0.032 (upper 0.045), below 0.025
+ordering chen_early_standard_both less chen_early_standard_right planted [0.85, 0.2] spread 0.388: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.85] spread 0.000: violation 0.017 (upper 0.027), below 0.018
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.2] spread 0.000: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.85] spread 0.168: violation 0.027 (upper 0.039), below 0.024
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.2] spread 0.168: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.85] spread 0.388: violation 0.036 (upper 0.049), below 0.024
+ordering chen_early_reversed_both less chen_early_reversed_left planted [0.85, 0.2] spread 0.388: violation 0.000 (upper 0.004), below 0.951
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.85] spread 0.000: violation 0.029 (upper 0.041), below 0.015
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.2] spread 0.000: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.85] spread 0.168: violation 0.034 (upper 0.047), below 0.031
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.2] spread 0.168: violation 0.000 (upper 0.004), below 1.000
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.85] spread 0.388: violation 0.045 (upper 0.060), below 0.032
+ordering chen_early_reversed_both less chen_early_reversed_right planted [0.85, 0.2] spread 0.388: violation 0.000 (upper 0.004), below 0.947
+difference chen_early_standard_both_less_map_late_both, spread 0.000: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference chen_early_standard_both_less_map_late_both, spread 0.168: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference chen_early_standard_both_less_map_late_both, spread 0.388: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference inagaki_early_0.3_less_map_late_both, spread 0.000: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference inagaki_early_0.3_less_map_late_both, spread 0.168: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference inagaki_early_0.3_less_map_late_both, spread 0.388: {'null_pass': True, 'power_at_rival_gap_pass': False, 'pass': False}
+difference map_early_both_less_map_late_both, spread 0.000: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference map_early_both_less_map_late_both, spread 0.168: {'null_pass': True, 'power_at_rival_gap_pass': True, 'pass': True}
+difference map_early_both_less_map_late_both, spread 0.388: {'null_pass': True, 'power_at_rival_gap_pass': False, 'pass': False}
+power map_early_both: predictions [0.85, 0.3], weighted {'0.1': 0.223, '0.2': 0.58, '0.3': 0.892, '0.85': 1.0} passes True, unweighted {'0.1': 0.067, '0.2': 0.22, '0.3': 0.382, '0.85': 0.997} false alarm 0.029 passes False, powered False
+power map_early_left: predictions [], weighted {'0.1': 0.148, '0.2': 0.52, '0.3': 0.829} passes None, unweighted {'0.1': 0.081, '0.2': 0.18, '0.3': 0.376} false alarm 0.019 passes None, powered None
+power map_early_right: predictions [], weighted {'0.1': 0.111, '0.2': 0.392, '0.3': 0.668} passes None, unweighted {'0.1': 0.053, '0.2': 0.144, '0.3': 0.291} false alarm 0.024 passes None, powered None
+power map_late_both: predictions [0.3], weighted {'0.1': 0.292, '0.2': 0.782, '0.3': 0.984} passes True, unweighted {'0.1': 0.128, '0.2': 0.393, '0.3': 0.691} false alarm 0.023 passes False, powered False
+power map_late_left: predictions [], weighted {'0.1': 0.327, '0.2': 0.836, '0.3': 0.997} passes None, unweighted {'0.1': 0.146, '0.2': 0.387, '0.3': 0.733} false alarm 0.021 passes None, powered None
+power map_late_right: predictions [], weighted {'0.1': 0.261, '0.2': 0.806, '0.3': 0.982} passes None, unweighted {'0.1': 0.121, '0.2': 0.367, '0.3': 0.707} false alarm 0.019 passes None, powered None
+power inagaki_early_0.2: predictions [0.2], weighted {'0.1': 0.078, '0.2': 0.217, '0.3': 0.386} passes False, unweighted {'0.1': 0.053, '0.2': 0.107, '0.3': 0.172} false alarm 0.018 passes False, powered False
+power inagaki_early_0.3: predictions [0.3], weighted {'0.1': 0.088, '0.2': 0.256, '0.3': 0.495} passes False, unweighted {'0.1': 0.066, '0.2': 0.126, '0.3': 0.218} false alarm 0.019 passes False, powered False
+power chen_early_standard_both: predictions [0.85], weighted {'0.1': 0.513, '0.2': 0.977, '0.3': 1.0, '0.85': 1.0} passes True, unweighted {'0.1': 0.194, '0.2': 0.589, '0.3': 0.895, '0.85': 1.0} false alarm 0.019 passes True, powered True
+power chen_early_standard_left: predictions [0.2], weighted {'0.1': 0.5, '0.2': 0.977, '0.3': 1.0} passes True, unweighted {'0.1': 0.205, '0.2': 0.627, '0.3': 0.91} false alarm 0.02 passes False, powered False
+power chen_early_standard_right: predictions [0.2], weighted {'0.1': 0.535, '0.2': 0.977, '0.3': 1.0} passes True, unweighted {'0.1': 0.211, '0.2': 0.624, '0.3': 0.916} false alarm 0.021 passes False, powered False
+power chen_early_reversed_both: predictions [0.85], weighted {'0.1': 0.36, '0.2': 0.861, '0.3': 0.997, '0.85': 1.0} passes True, unweighted {'0.1': 0.137, '0.2': 0.374, '0.3': 0.706, '0.85': 1.0} false alarm 0.021 passes True, powered True
+power chen_early_reversed_left: predictions [0.2], weighted {'0.1': 0.36, '0.2': 0.855, '0.3': 0.993} passes True, unweighted {'0.1': 0.15, '0.2': 0.367, '0.3': 0.686} false alarm 0.023 passes False, powered False
+power chen_early_reversed_right: predictions [0.2], weighted {'0.1': 0.36, '0.2': 0.884, '0.3': 0.994} passes True, unweighted {'0.1': 0.133, '0.2': 0.375, '0.3': 0.702} false alarm 0.031 passes False, powered False
+t interval fails: ['map_early_both at 0.1', 'map_early_left at 0.1', 'map_early_right at 0.1', 'map_early_right at 0.2', 'map_late_both at 0.1', 'map_late_left at 0.1', 'map_late_right at 0.1', 'inagaki_early_0.2 at 0.1', 'inagaki_early_0.2 at 0.2', 'inagaki_early_0.2 at 0.3', 'inagaki_early_0.3 at 0.1', 'inagaki_early_0.3 at 0.2', 'inagaki_early_0.3 at 0.3', 'chen_early_reversed_both at 0.1', 'chen_early_reversed_left at 0.1', 'chen_early_reversed_right at 0.1', 'map_early_both at 0.1, spread 0.168', 'map_early_both at 0.2, spread 0.168', 'map_early_left at 0.1, spread 0.168', 'map_early_left at 0.2, spread 0.168', 'map_early_right at 0.1, spread 0.168', 'map_early_right at 0.2, spread 0.168', 'map_early_right at 0.3, spread 0.168', 'map_late_both at 0.1, spread 0.168', 'map_late_both at 0.2, spread 0.168', 'map_late_left at 0.1, spread 0.168', 'map_late_right at 0.1, spread 0.168', 'inagaki_early_0.2 at 0.1, spread 0.168', 'inagaki_early_0.2 at 0.2, spread 0.168', 'inagaki_early_0.2 at 0.3, spread 0.168', 'inagaki_early_0.3 at 0.1, spread 0.168', 'inagaki_early_0.3 at 0.2, spread 0.168', 'inagaki_early_0.3 at 0.3, spread 0.168', 'chen_early_standard_both at 0.1, spread 0.168', 'chen_early_standard_left at 0.1, spread 0.168', 'chen_early_standard_right at 0.1, spread 0.168', 'chen_early_reversed_both at 0.1, spread 0.168', 'chen_early_reversed_left at 0.1, spread 0.168', 'chen_early_reversed_right at 0.1, spread 0.168', 'map_early_both at 0.1, spread 0.388', 'map_early_both at 0.2, spread 0.388', 'map_early_both at 0.3, spread 0.388', 'map_early_left at 0.1, spread 0.388', 'map_early_left at 0.2, spread 0.388', 'map_early_left at 0.3, spread 0.388', 'map_early_right at 0.1, spread 0.388', 'map_early_right at 0.2, spread 0.388', 'map_early_right at 0.3, spread 0.388', 'map_late_both at 0.1, spread 0.388', 'map_late_both at 0.2, spread 0.388', 'map_late_both at 0.3, spread 0.388', 'map_late_left at 0.1, spread 0.388', 'map_late_left at 0.2, spread 0.388', 'map_late_left at 0.3, spread 0.388', 'map_late_right at 0.1, spread 0.388', 'map_late_right at 0.2, spread 0.388', 'map_late_right at 0.3, spread 0.388', 'inagaki_early_0.2 at 0.1, spread 0.388', 'inagaki_early_0.2 at 0.2, spread 0.388', 'inagaki_early_0.2 at 0.3, spread 0.388', 'inagaki_early_0.3 at 0.1, spread 0.388', 'inagaki_early_0.3 at 0.2, spread 0.388', 'inagaki_early_0.3 at 0.3, spread 0.388', 'chen_early_standard_both at 0.1, spread 0.388', 'chen_early_standard_both at 0.2, spread 0.388', 'chen_early_standard_left at 0.1, spread 0.388', 'chen_early_standard_left at 0.2, spread 0.388', 'chen_early_standard_right at 0.1, spread 0.388', 'chen_early_standard_right at 0.2, spread 0.388', 'chen_early_reversed_both at 0.1, spread 0.388', 'chen_early_reversed_both at 0.2, spread 0.388', 'chen_early_reversed_both at 0.3, spread 0.388', 'chen_early_reversed_left at 0.1, spread 0.388', 'chen_early_reversed_left at 0.2, spread 0.388', 'chen_early_reversed_left at 0.3, spread 0.388', 'chen_early_reversed_right at 0.1, spread 0.388', 'chen_early_reversed_right at 0.2, spread 0.388', 'chen_early_reversed_right at 0.3, spread 0.388', 'map_early_both at 0.3, spread 0.388', 'map_early_both_less_map_late_both gap 0.15', 'map_early_both_less_map_late_both gap 0.15, spread 0.168', 'map_early_both_less_map_late_both gap 0.3, spread 0.168', 'map_early_both_less_map_late_both gap 0.15, spread 0.388', 'map_early_both_less_map_late_both gap 0.3, spread 0.388', 'map_early_both_less_map_late_both gap 0.55, spread 0.388', 'chen_early_standard_both_less_map_late_both gap 0.15', 'chen_early_standard_both_less_map_late_both gap 0.15, spread 0.168', 'chen_early_standard_both_less_map_late_both gap 0.15, spread 0.388', 'chen_early_standard_both_less_map_late_both gap 0.3, spread 0.388', 'inagaki_early_0.3_less_map_late_both gap 0.15', 'inagaki_early_0.3_less_map_late_both gap 0.3', 'inagaki_early_0.3_less_map_late_both gap 0.15, spread 0.168', 'inagaki_early_0.3_less_map_late_both gap 0.3, spread 0.168', 'inagaki_early_0.3_less_map_late_both gap 0.15, spread 0.388', 'inagaki_early_0.3_less_map_late_both gap 0.3, spread 0.388', 'inagaki_early_0.3_less_map_late_both gap 0.55, spread 0.388']
+991.9 s
+exit 0

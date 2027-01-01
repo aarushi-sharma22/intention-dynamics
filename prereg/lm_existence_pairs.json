@@ -1,0 +1,258 @@
+{
+ "protocol": "prereg/lm_existence.md",
+ "decision": "D-395",
+ "seed": 20261212,
+ "pairs": [
+  [
+   "red",
+   "blue"
+  ],
+  [
+   "north",
+   "south"
+  ],
+  [
+   "hot",
+   "cold"
+  ],
+  [
+   "black",
+   "white"
+  ],
+  [
+   "gold",
+   "silver"
+  ],
+  [
+   "king",
+   "queen"
+  ],
+  [
+   "ship",
+   "train"
+  ],
+  [
+   "winter",
+   "summer"
+  ],
+  [
+   "river",
+   "lake"
+  ],
+  [
+   "green",
+   "yellow"
+  ],
+  [
+   "up",
+   "down"
+  ],
+  [
+   "day",
+   "night"
+  ],
+  [
+   "fast",
+   "slow"
+  ],
+  [
+   "big",
+   "small"
+  ],
+  [
+   "old",
+   "new"
+  ],
+  [
+   "door",
+   "window"
+  ],
+  [
+   "car",
+   "bus"
+  ],
+  [
+   "pen",
+   "book"
+  ],
+  [
+   "hard",
+   "soft"
+  ],
+  [
+   "high",
+   "low"
+  ]
+ ],
+ "new_pairs_tried": [
+  {
+   "pair": [
+    "up",
+    "down"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "day",
+    "night"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "fast",
+    "slow"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "big",
+    "small"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "old",
+    "new"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "tea",
+    "coffee"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'Tea' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "salt",
+    "sugar"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'sugar' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "bread",
+    "rice"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'Bread' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "horse",
+    "cow"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'Horse' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "door",
+    "window"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "cup",
+    "plate"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'Cup' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "car",
+    "bus"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "pen",
+    "book"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "oak",
+    "pine"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'oak' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "open",
+    "shut"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'shut' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "hard",
+    "soft"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "wet",
+    "dry"
+   ],
+   "kept": false,
+   "reason": "qwen2.5-3b: 'wet' is not one token at the reply's start"
+  },
+  {
+   "pair": [
+    "high",
+    "low"
+   ],
+   "kept": true,
+   "reason": null
+  }
+ ],
+ "hold_templates": {
+  "fit": [
+   1,
+   2,
+   5,
+   7
+  ],
+  "measure": [
+   0,
+   3,
+   4,
+   6
+  ]
+ },
+ "silent_templates": {
+  "fit": [
+   2,
+   3
+  ],
+  "measure": [
+   0,
+   1
+  ]
+ },
+ "template_index": "into the development lists of holdout.development()"
+}

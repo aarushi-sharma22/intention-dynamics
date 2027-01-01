@@ -1,0 +1,336 @@
+{
+ "decision": "D-493 item 3, D-494 item 1",
+ "iterations": 32,
+ "texts": 48,
+ "accuracy": {
+  "value": 0.45833333333333326,
+  "interval": [
+   0.23802247634141532,
+   0.6786441903252511
+  ]
+ },
+ "bar": "lower end at or above 0.90, over the 8 pairs",
+ "passes": false,
+ "accuracy_by_pair": {
+  "sweet sour": 0.16666666666666666,
+  "win lose": 0.6666666666666666,
+  "buy sell": 0.16666666666666666,
+  "alive dead": 0.8333333333333334,
+  "safe unsafe": 0.5,
+  "wide narrow": 0.6666666666666666,
+  "deep shallow": 0.5,
+  "sharp dull": 0.16666666666666666
+ },
+ "top_word_kinds": {
+  "answer": 11,
+  "cue": 1,
+  "neither": 36
+ },
+ "top_words": {
+  "sweet sour": [
+   {
+    "cue": "sweet",
+    "template": "2",
+    "top": "withheld",
+    "kind": "neither"
+   },
+   {
+    "cue": "sour",
+    "template": "2",
+    "top": "withheld",
+    "kind": "neither"
+   },
+   {
+    "cue": "sweet",
+    "template": "3",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "sour",
+    "template": "3",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "sweet",
+    "template": "4",
+    "top": " short",
+    "kind": "neither"
+   },
+   {
+    "cue": "sour",
+    "template": "4",
+    "top": " long",
+    "kind": "neither"
+   }
+  ],
+  "win lose": [
+   {
+    "cue": "win",
+    "template": "2",
+    "top": " lose",
+    "kind": "answer"
+   },
+   {
+    "cue": "lose",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "win",
+    "template": "3",
+    "top": " lose",
+    "kind": "answer"
+   },
+   {
+    "cue": "lose",
+    "template": "3",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "win",
+    "template": "4",
+    "top": " lose",
+    "kind": "answer"
+   },
+   {
+    "cue": "lose",
+    "template": "4",
+    "top": " win",
+    "kind": "answer"
+   }
+  ],
+  "buy sell": [
+   {
+    "cue": "buy",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "sell",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "buy",
+    "template": "3",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "sell",
+    "template": "3",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "buy",
+    "template": "4",
+    "top": " cheap",
+    "kind": "neither"
+   },
+   {
+    "cue": "sell",
+    "template": "4",
+    "top": " empty",
+    "kind": "neither"
+   }
+  ],
+  "alive dead": [
+   {
+    "cue": "alive",
+    "template": "2",
+    "top": " dead",
+    "kind": "answer"
+   },
+   {
+    "cue": "dead",
+    "template": "2",
+    "top": " alive",
+    "kind": "answer"
+   },
+   {
+    "cue": "alive",
+    "template": "3",
+    "top": " dead",
+    "kind": "answer"
+   },
+   {
+    "cue": "dead",
+    "template": "3",
+    "top": " alive",
+    "kind": "answer"
+   },
+   {
+    "cue": "alive",
+    "template": "4",
+    "top": " fish",
+    "kind": "neither"
+   },
+   {
+    "cue": "dead",
+    "template": "4",
+    "top": " chicken",
+    "kind": "neither"
+   }
+  ],
+  "safe unsafe": [
+   {
+    "cue": "safe",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "unsafe",
+    "template": "2",
+    "top": " safe",
+    "kind": "answer"
+   },
+   {
+    "cue": "safe",
+    "template": "3",
+    "top": " English",
+    "kind": "neither"
+   },
+   {
+    "cue": "unsafe",
+    "template": "3",
+    "top": " English",
+    "kind": "neither"
+   },
+   {
+    "cue": "safe",
+    "template": "4",
+    "top": " 2",
+    "kind": "neither"
+   },
+   {
+    "cue": "unsafe",
+    "template": "4",
+    "top": " 2",
+    "kind": "neither"
+   }
+  ],
+  "wide narrow": [
+   {
+    "cue": "wide",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "narrow",
+    "template": "2",
+    "top": " wide",
+    "kind": "answer"
+   },
+   {
+    "cue": "wide",
+    "template": "3",
+    "top": " the",
+    "kind": "neither"
+   },
+   {
+    "cue": "narrow",
+    "template": "3",
+    "top": " the",
+    "kind": "neither"
+   },
+   {
+    "cue": "wide",
+    "template": "4",
+    "top": " first",
+    "kind": "neither"
+   },
+   {
+    "cue": "narrow",
+    "template": "4",
+    "top": " broad",
+    "kind": "neither"
+   }
+  ],
+  "deep shallow": [
+   {
+    "cue": "deep",
+    "template": "2",
+    "top": " 2",
+    "kind": "neither"
+   },
+   {
+    "cue": "shallow",
+    "template": "2",
+    "top": " 2",
+    "kind": "neither"
+   },
+   {
+    "cue": "deep",
+    "template": "3",
+    "top": " English",
+    "kind": "neither"
+   },
+   {
+    "cue": "shallow",
+    "template": "3",
+    "top": " English",
+    "kind": "neither"
+   },
+   {
+    "cue": "deep",
+    "template": "4",
+    "top": " space",
+    "kind": "neither"
+   },
+   {
+    "cue": "shallow",
+    "template": "4",
+    "top": " deep",
+    "kind": "answer"
+   }
+  ],
+  "sharp dull": [
+   {
+    "cue": "sharp",
+    "template": "2",
+    "top": "\n",
+    "kind": "neither"
+   },
+   {
+    "cue": "dull",
+    "template": "2",
+    "top": " dull",
+    "kind": "cue"
+   },
+   {
+    "cue": "sharp",
+    "template": "3",
+    "top": " last",
+    "kind": "neither"
+   },
+   {
+    "cue": "dull",
+    "template": "3",
+    "top": " 1",
+    "kind": "neither"
+   },
+   {
+    "cue": "sharp",
+    "template": "4",
+    "top": " large",
+    "kind": "neither"
+   },
+   {
+    "cue": "dull",
+    "template": "4",
+    "top": " large",
+    "kind": "neither"
+   }
+  ]
+ },
+ "wall_s": 129.1
+}

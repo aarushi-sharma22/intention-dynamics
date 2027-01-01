@@ -1,0 +1,50 @@
+{
+ "decision": "D-458 item 7",
+ "seed": 20261217,
+ "gap": 16,
+ "spec": "docs/lm/2026-12-17_wait_axes_spec.md",
+ "tasks": {
+  "rule": {
+   "read": {
+    "templates": [
+     2,
+     3,
+     4
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:3a061068c2df58711cbc22839c7cc170ffa90cb1efe6fcf8b12120b499bd5ffc"
+   },
+   "held_out": {
+    "templates": [
+     0,
+     1
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:836ce294d11a6101afc234521b815014c217fbd76da5c874fea571aa2112d3db"
+   }
+  },
+  "copy": {
+   "read": {
+    "templates": [
+     0,
+     1,
+     2,
+     6
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:f2d5bbbf75f06c7cca6558055ba5a064f722af111bc4fdcd68c93660a857ad30"
+   },
+   "held_out": {
+    "templates": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "episodes": 800,
+    "fingerprint": "sha256:db455347ebdab8f878efa731b988b300a80aabdaa058814d0fbe36fef6dd22bb"
+   }
+  }
+ },
+ "held_out_file": "sha256:775e3fc894d84f17e37ffbd45771b3eedcfb5bc2f67794aaa4a6df527d6c767d"
+}

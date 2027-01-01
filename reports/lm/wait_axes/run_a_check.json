@@ -1,0 +1,40 @@
+{
+ "decision": "D-468 item 1",
+ "first_token": true,
+ "cue_spans": true,
+ "cue_swap_moves_floor": {
+  "largest": 0.0,
+  "mean": 0.0
+ },
+ "cue_swap_moves_open": {
+  "largest": 21.047826766967773,
+  "mean": 15.169548285007476
+ },
+ "floor_reads_no_cue": true,
+ "writing_against_one_pass": {
+  "steps": [
+   2,
+   4,
+   5,
+   8,
+   12
+  ],
+  "handover": [
+   0.3521404266357422,
+   0.31307315826416016,
+   0.3238821029663086,
+   0.28186702728271484,
+   0.3329613208770752
+  ],
+  "open": [
+   0.3521404266357422,
+   0.31307315826416016,
+   8.16971206665039,
+   11.013601303100586,
+   12.507279396057129
+  ]
+ },
+ "writing_matches": true,
+ "passes": true,
+ "seconds": 46
+}

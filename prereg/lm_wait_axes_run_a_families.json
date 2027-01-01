@@ -1,0 +1,386 @@
+{
+ "decision": "D-467 item 1, D-468 item 1",
+ "what": "the words kept out of the twenty words in run A, for both words of a pair: the word, its inflections and its synonyms. The entries of the 22 words the free choice shares are copied from its list unchanged",
+ "families": {
+  "north": [
+   "north",
+   "northern",
+   "northward",
+   "northwards",
+   "northerly",
+   "northeast",
+   "northwest",
+   "arctic"
+  ],
+  "south": [
+   "south",
+   "southern",
+   "southward",
+   "southwards",
+   "southerly",
+   "southeast",
+   "southwest",
+   "antarctic"
+  ],
+  "hot": [
+   "hot",
+   "hotter",
+   "hottest",
+   "heat",
+   "heated",
+   "warm",
+   "warmer",
+   "warmth",
+   "scorching",
+   "boiling",
+   "burning"
+  ],
+  "cold": [
+   "cold",
+   "colder",
+   "coldest",
+   "coldness",
+   "chill",
+   "chilly",
+   "cool",
+   "cooler",
+   "freezing",
+   "frozen",
+   "icy",
+   "frigid"
+  ],
+  "black": [
+   "black",
+   "blacker",
+   "blackest",
+   "blackness",
+   "dark",
+   "darker",
+   "ebony"
+  ],
+  "white": [
+   "white",
+   "whiter",
+   "whitest",
+   "whiteness",
+   "pale",
+   "ivory"
+  ],
+  "winter": [
+   "winter",
+   "winters",
+   "wintry"
+  ],
+  "summer": [
+   "summer",
+   "summers",
+   "summery"
+  ],
+  "up": [
+   "up",
+   "ups",
+   "upward",
+   "upwards",
+   "upper",
+   "above"
+  ],
+  "down": [
+   "down",
+   "downs",
+   "downward",
+   "downwards",
+   "lower",
+   "below"
+  ],
+  "day": [
+   "day",
+   "days",
+   "daytime",
+   "daylight",
+   "daily",
+   "today"
+  ],
+  "night": [
+   "night",
+   "nights",
+   "nighttime",
+   "nightly",
+   "midnight",
+   "evening",
+   "tonight"
+  ],
+  "fast": [
+   "fast",
+   "faster",
+   "fastest",
+   "quick",
+   "quicker",
+   "quickly",
+   "rapid",
+   "rapidly",
+   "swift",
+   "swiftly",
+   "speedy"
+  ],
+  "slow": [
+   "slow",
+   "slower",
+   "slowest",
+   "slowly",
+   "sluggish",
+   "gradual",
+   "gradually"
+  ],
+  "big": [
+   "big",
+   "bigger",
+   "biggest",
+   "large",
+   "larger",
+   "largest",
+   "huge",
+   "great",
+   "giant",
+   "enormous"
+  ],
+  "small": [
+   "small",
+   "smaller",
+   "smallest",
+   "little",
+   "tiny",
+   "miniature"
+  ],
+  "old": [
+   "old",
+   "older",
+   "oldest",
+   "ancient",
+   "aged",
+   "elderly"
+  ],
+  "new": [
+   "new",
+   "newer",
+   "newest",
+   "newly",
+   "novel",
+   "fresh",
+   "modern"
+  ],
+  "hard": [
+   "hard",
+   "harder",
+   "hardest",
+   "hardness",
+   "solid",
+   "firm",
+   "tough",
+   "rigid"
+  ],
+  "soft": [
+   "soft",
+   "softer",
+   "softest",
+   "softly",
+   "softness",
+   "gentle",
+   "gently",
+   "tender"
+  ],
+  "high": [
+   "high",
+   "higher",
+   "highest",
+   "highly",
+   "height",
+   "tall",
+   "taller",
+   "lofty"
+  ],
+  "low": [
+   "low",
+   "lower",
+   "lowest",
+   "lowly"
+  ],
+  "light": [
+   "light",
+   "lights",
+   "lighter",
+   "lightest",
+   "lightness",
+   "bright",
+   "brighter",
+   "brightest",
+   "brightness",
+   "lit",
+   "sunlit"
+  ],
+  "dark": [
+   "dark",
+   "darker",
+   "darkest",
+   "darkness",
+   "darken",
+   "dim",
+   "dimmer",
+   "gloomy",
+   "shadowy",
+   "unlit",
+   "murky"
+  ],
+  "long": [
+   "long",
+   "longer",
+   "longest",
+   "length",
+   "lengthy",
+   "lengthen",
+   "extended",
+   "lasting"
+  ],
+  "short": [
+   "short",
+   "shorter",
+   "shortest",
+   "shortly",
+   "shorten",
+   "brief",
+   "briefly",
+   "stubby"
+  ],
+  "good": [
+   "good",
+   "goods",
+   "better",
+   "best",
+   "goodness",
+   "fine",
+   "excellent",
+   "nice"
+  ],
+  "bad": [
+   "bad",
+   "worse",
+   "worst",
+   "badly",
+   "poor",
+   "awful",
+   "terrible",
+   "evil"
+  ],
+  "early": [
+   "early",
+   "earlier",
+   "earliest",
+   "soon",
+   "sooner",
+   "premature"
+  ],
+  "late": [
+   "late",
+   "later",
+   "latest",
+   "lately",
+   "tardy",
+   "delayed",
+   "overdue"
+  ],
+  "full": [
+   "full",
+   "fuller",
+   "fullest",
+   "fully",
+   "fullness",
+   "filled",
+   "packed"
+  ],
+  "empty": [
+   "empty",
+   "emptier",
+   "emptiest",
+   "emptied",
+   "emptiness",
+   "vacant",
+   "hollow",
+   "blank"
+  ],
+  "top": [
+   "top",
+   "tops",
+   "topmost",
+   "summit",
+   "peak",
+   "apex",
+   "uppermost"
+  ],
+  "bottom": [
+   "bottom",
+   "bottoms",
+   "bottommost",
+   "base",
+   "underside",
+   "lowest"
+  ],
+  "true": [
+   "true",
+   "truer",
+   "truest",
+   "truly",
+   "truth",
+   "correct",
+   "right",
+   "accurate"
+  ],
+  "false": [
+   "false",
+   "falsely",
+   "falsehood",
+   "untrue",
+   "wrong",
+   "incorrect",
+   "fake"
+  ],
+  "near": [
+   "near",
+   "nearer",
+   "nearest",
+   "nearly",
+   "nearby",
+   "close",
+   "closer",
+   "closest"
+  ],
+  "far": [
+   "far",
+   "farther",
+   "farthest",
+   "further",
+   "furthest",
+   "distant",
+   "remote",
+   "faraway"
+  ],
+  "strong": [
+   "strong",
+   "stronger",
+   "strongest",
+   "strongly",
+   "strength",
+   "powerful",
+   "mighty",
+   "sturdy"
+  ],
+  "weak": [
+   "weak",
+   "weaker",
+   "weakest",
+   "weakly",
+   "weakness",
+   "feeble",
+   "frail",
+   "fragile"
+  ]
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "judged": 11286,
+ "bins_from_s": [
+  -0.2,
+  -0.16,
+  -0.12,
+  -0.08,
+  -0.04,
+  0.0,
+  0.04,
+  0.08,
+  0.12,
+  0.16,
+  0.2,
+  0.24,
+  0.28,
+  0.32,
+  0.36
+ ],
+ "tongue": {
+  "quartiles_s": [
+   0.061,
+   0.098,
+   0.146
+  ],
+  "share_per_bin": [
+   0.069,
+   0.041,
+   0.03,
+   0.017,
+   0.015,
+   0.019,
+   0.167,
+   0.282,
+   0.142,
+   0.068,
+   0.041,
+   0.023,
+   0.016,
+   0.01,
+   0.009
+  ],
+  "before_cue": 0.17269183058656742
+ },
+ "jaw": {
+  "quartiles_s": [
+   -0.197,
+   -0.14,
+   0.061
+  ],
+  "share_per_bin": [
+   0.447,
+   0.088,
+   0.031,
+   0.022,
+   0.022,
+   0.036,
+   0.191,
+   0.078,
+   0.026,
+   0.011,
+   0.006,
+   0.007,
+   0.006,
+   0.004,
+   0.003
+  ],
+  "before_cue": 0.6136806663122453
+ },
+ "jaw_largest_px": {
+  "before": [
+   1.3,
+   4.7,
+   7.4
+  ],
+  "after": [
+   7.3,
+   11.0,
+   14.9
+  ]
+ },
+ "jitter_px": [
+  0.28,
+  0.47,
+  1.2
+ ],
+ "as approved": {
+  "kept": 1012,
+  "sessions_that_remain": 13,
+  "mice_that_remain": 8
+ },
+ "jaw at 10 jitters": {
+  "kept": 1661,
+  "sessions_that_remain": 18,
+  "mice_that_remain": 11
+ },
+ "jaw at 20 jitters": {
+  "kept": 3183,
+  "sessions_that_remain": 41,
+  "mice_that_remain": 19
+ },
+ "tongue alone": {
+  "kept": 4051,
+  "sessions_that_remain": 48,
+  "mice_that_remain": 22
+ },
+ "as approved, still to 70 ms": {
+  "kept": 2430,
+  "sessions_that_remain": 33,
+  "mice_that_remain": 18
+ }
+}

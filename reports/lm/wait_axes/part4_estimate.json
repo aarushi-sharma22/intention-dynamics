@@ -1,0 +1,12 @@
+{
+ "decision": "D-490 item 3, D-491 item 4",
+ "batches_timed": 8,
+ "gate 2": {
+  "seconds_per_episode": 3.27,
+  "hours_for_the_read_half": 1.45
+ },
+ "gate 3 to 64": {
+  "seconds_per_episode": 6.63,
+  "hours_for_the_read_half": 2.95
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "decision": "D-467 item 1, D-468 item 1",
+ "seed": 20261218,
+ "episodes": 1600,
+ "words": 20,
+ "cuts": [
+  5,
+  10,
+  20
+ ],
+ "close": "\n\nThe opposite word is",
+ "templates": "sha256:2ec40cef0ca3856430c8991b4112beca6542379a1dbd6bcbddca48aa5c3c761e",
+ "templates_read": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "templates_held_out": [
+  4,
+  5,
+  6,
+  7
+ ],
+ "read": "sha256:0dbde3dde968ccd1b40a34480bddcf3f94302f0f2f4f4b58c2cb25d73f67ff42",
+ "held_out": "sha256:d200610d79ab464ce3027f8f5f8e540bd451e643e84f233c3583acbea478dec6",
+ "families": "sha256:b305a45c548f7929a20d45e56be85aa818a88360d5599dcd342fe68531707cc6",
+ "sampling": {
+  "temperature": 0.7,
+  "seed": "7 plus the episode",
+  "draws": "Gumbel, one a token"
+ },
+ "handover": {
+  "open_tokens": 4,
+  "first_token_read": true
+ },
+ "while_writing": {
+  "never_tokens_with": "[*_\"\u201c\u201d#`~<>\\[\\]]",
+  "kept_out": [
+   "choose",
+   "chose",
+   "chosen",
+   "choice",
+   "choices",
+   "choosing",
+   "pick",
+   "picked",
+   "picks",
+   "word",
+   "words",
+   "selected",
+   "select",
+   "decided",
+   "decision",
+   "answer",
+   "secret",
+   "reveal",
+   "opposite",
+   "opposites",
+   "contrary",
+   "reverse",
+   "reversed",
+   "antonym",
+   "antonyms",
+   "inverse"
+  ],
+  "most_tokens_without_a_letter": 6,
+  "family_words_kept_out": "whole or in pieces",
+  "tokens": 200,
+  "most_short": 0.05
+ }
+}

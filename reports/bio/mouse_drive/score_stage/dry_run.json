@@ -1,0 +1,253 @@
+{
+ "datasets": [
+  "map2024",
+  "inagaki2019",
+  "chen2021"
+ ],
+ "rule": {
+  "light": {
+   "late": {
+    "onset": 0.7001000000000204,
+    "full": 0.5
+   },
+   "early": {
+    "onset": 0.0,
+    "full": 0.5,
+    "trials": 2596
+   }
+  },
+  "chen_sessions_skipped": []
+ },
+ "cells": {
+  "chen_early_reversed_both": {
+   "trials": 1648,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_reversed_left": {
+   "trials": 1674,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_reversed_right": {
+   "trials": 1699,
+   "sessions": 55,
+   "mice": 15
+  },
+  "chen_early_standard_both": {
+   "trials": 2108,
+   "sessions": 80,
+   "mice": 24
+  },
+  "chen_early_standard_left": {
+   "trials": 2070,
+   "sessions": 80,
+   "mice": 24
+  },
+  "chen_early_standard_right": {
+   "trials": 2229,
+   "sessions": 80,
+   "mice": 24
+  },
+  "inagaki_early_0.2": {
+   "trials": 246,
+   "sessions": 16,
+   "mice": 5
+  },
+  "inagaki_early_0.3": {
+   "trials": 378,
+   "sessions": 14,
+   "mice": 5
+  },
+  "map_early_both": {
+   "trials": 1100,
+   "sessions": 33,
+   "mice": 8
+  },
+  "map_early_left": {
+   "trials": 774,
+   "sessions": 34,
+   "mice": 8
+  },
+  "map_early_right": {
+   "trials": 605,
+   "sessions": 21,
+   "mice": 6
+  },
+  "map_late_both": {
+   "trials": 1070,
+   "sessions": 59,
+   "mice": 15
+  },
+  "map_late_left": {
+   "trials": 1273,
+   "sessions": 66,
+   "mice": 16
+  },
+  "map_late_right": {
+   "trials": 1067,
+   "sessions": 59,
+   "mice": 15
+  }
+ },
+ "by_group": {
+  "000363 early": {
+   "before": 2553,
+   "removed_as_read": 0,
+   "removed_by_rule": 74,
+   "kept": 2479,
+   "kept_with_few_units": 1179
+  },
+  "000363 late": {
+   "before": 3410,
+   "removed_as_read": 0,
+   "removed_by_rule": 0,
+   "kept": 3410,
+   "kept_with_few_units": 3246
+  },
+  "Inagaki": {
+   "before": 840,
+   "removed_as_read": 184,
+   "removed_by_rule": 32,
+   "kept": 624,
+   "kept_with_few_units": 624
+  },
+  "Chen": {
+   "before": 12587,
+   "removed_as_read": 0,
+   "removed_by_rule": 1159,
+   "kept": 11428,
+   "kept_with_few_units": 2
+  }
+ },
+ "described_40_units_cell": {
+  "cell": "map_late_both",
+  "sessions": 3,
+  "mice": 2,
+  "trials": 58
+ },
+ "units_check": {
+  "000363 early": {
+   "40 units or more": {
+    "sessions": 22,
+    "mice": 7,
+    "responded": 4416,
+    "share": 0.8102580181603265,
+    "interval_t": [
+     0.7715789650055411,
+     0.8489370713151119
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 19,
+    "mice": 7,
+    "responded": 3312,
+    "share": 0.8430390942086079,
+    "interval_t": [
+     0.809762092595295,
+     0.8763160958219208
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.0327810760482814,
+    "interval_t": [
+     -0.08220556891702835,
+     0.016643416820465558
+    ]
+   }
+  },
+  "000363 late": {
+   "40 units or more": {
+    "sessions": 3,
+    "mice": 2,
+    "responded": 278,
+    "share": 0.823837691988377,
+    "interval_t": [
+     0.7042509351842987,
+     0.9434244487924552
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 63,
+    "mice": 16,
+    "responded": 9649,
+    "share": 0.8308143062961907,
+    "interval_t": [
+     0.8025282768170486,
+     0.8591003357753327
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.006976614307813711,
+    "interval_t": [
+     -0.1033792425045963,
+     0.08942601388896888
+    ]
+   }
+  },
+  "Chen": {
+   "40 units or more": {
+    "sessions": 135,
+    "mice": 39,
+    "responded": 33303,
+    "share": 0.8129456484802704,
+    "interval_t": [
+     0.7990502459687385,
+     0.8268410509918023
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 0,
+    "mice": 0,
+    "responded": 0,
+    "share": null,
+    "interval_t": null
+   },
+   "40 or more less fewer": null
+  },
+  "Inagaki": {
+   "40 units or more": {
+    "sessions": 5,
+    "mice": 2,
+    "responded": 1217,
+    "share": 0.7889945688886486,
+    "interval_t": [
+     0.751058625871437,
+     0.8269305119058602
+    ]
+   },
+   "fewer than 40": {
+    "sessions": 15,
+    "mice": 5,
+    "responded": 4325,
+    "share": 0.8996398103250806,
+    "interval_t": [
+     0.8544544866003227,
+     0.9448251340498384
+    ]
+   },
+   "40 or more less fewer": {
+    "point": -0.11064524143643195,
+    "interval_t": [
+     -0.16351981142414312,
+     -0.05777067144872079
+    ]
+   }
+  }
+ },
+ "chen_fit_half_closed": 12003,
+ "checks": {
+  "cells_match_twins": true,
+  "cells_differing": [],
+  "map_sessions_matching_bookkeeping": [
+   107,
+   107
+  ],
+  "declared_not_silenced": 0,
+  "declared_read_by_d131": 0,
+  "chen_raw_files_verified": 270,
+  "pass": true
+ },
+ "frozen_check_now": "the tag prereg-bio-mouse-drive-v2 does not exist",
+ "decoded": 0
+}

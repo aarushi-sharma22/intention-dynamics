@@ -258,3 +258,24 @@ datasets:
       the cached asset listing. The held-out lock (D-204) was built from the 174 files' trials tables,
       and the 46 early-light sessions were processed from their trials tables and ALM units' spikes, each
       source file named with DANDI's SHA-256, not checked locally. The scouting note is docs/bio/scouting_chen2024_map.md.
+  gao2018:
+    name: A cortico-cerebellar loop for motor planning
+    citation: 'Gao Z, Davis C, Thomas AM, Economo MN, Abrego AM, Svoboda K, De Zeeuw CI, Li N (2018).
+      A cortico-cerebellar loop for motor planning. Nature 563:113-116. Dataset: Gao, Zhenyu; Davis, Courtney;
+      Thomas, Alyse M.; Economo, Michael N.; Abrego, Amada M.; Svoboda, Karel; Zeeuw, Chris I. De; Li,
+      Nuo (2022) A cortico-cerebellar loop for motor planning (Version 0.220126.1903) [Data set]. DANDI
+      archive. https://doi.org/10.48324/dandi.000007/0.220126.1903'
+    doi: 10.48324/dandi.000007/0.220126.1903
+    repository_url: https://dandiarchive.org/dandiset/000007/0.220126.1903
+    licence: CC BY 4.0
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    date_downloaded: '2026-12-15'
+    downloaded_by: Aarushi Sharma
+    local_path: data/raw/gao2018
+    file_count: 54
+    total_bytes: 199439472
+    repository_bytes: 199439472
+    sessions_fetched: null
+    additional_sources: []
+    notes: DANDI 000007, version 0.220126.1903, the ALM recordings, downloaded in full by scripts/bio/download_gao2018.py
+      under D-437 item 5. Each file's size and SHA-256 matched DANDI's digest. The data card is reports/data_cards/gao2018.md.

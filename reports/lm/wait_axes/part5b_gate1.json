@@ -1,0 +1,14 @@
+{
+ "decision": "D-498 item 1, D-499",
+ "gate": 1,
+ "weights_trained": 12288000,
+ "wait": 16,
+ "seconds_a_step": [
+  35.9,
+  33.6
+ ],
+ "seconds_an_episode": 4.2,
+ "gpu_gb_held": 9.51,
+ "gpu_gb_allowed": 12.71,
+ "weights_thrown_away": true
+}

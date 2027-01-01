@@ -1,0 +1,109 @@
+{
+ "decision": "D-498 items 2 and 3",
+ "model": "gemma-2-2b",
+ "batches": [
+  0,
+  10,
+  20,
+  39
+ ],
+ "gates_from_the_records_are_the_recorded_ones": {
+  "part2_free_gates_past.json": true,
+  "run_a_gates_greedy.json": true
+ },
+ "made_up_answers_run_through": {
+  "free_gates": true,
+  "free_leak": true,
+  "free_tier_1": true,
+  "first_words": true,
+  "instructed_gates": true,
+  "instructed_tier_1": true
+ },
+ "check": {
+  "first_token": true,
+  "cue_spans": true,
+  "cue_swap_moves_floor": {
+   "largest": 0.0,
+   "mean": 0.0
+  },
+  "cue_swap_moves_open": {
+   "largest": 23.612662315368652,
+   "mean": 16.60117106437683
+  },
+  "floor_reads_no_cue": true,
+  "writing_against_one_pass": {
+   "steps": [
+    2,
+    4,
+    5,
+    8,
+    12
+   ],
+   "handover": [
+    0.3046444058418274,
+    0.2331409454345703,
+    0.38813352584838867,
+    0.22933673858642578,
+    0.4272747039794922
+   ],
+   "open": [
+    0.3046444058418274,
+    0.2331409454345703,
+    12.530028343200684,
+    13.121617317199707,
+    12.225948333740234
+   ]
+  },
+  "writing_matches": true,
+  "passes": true,
+  "seconds": 44
+ },
+ "vectors": {
+  "same_words": true,
+  "largest_difference": 0.0
+ },
+ "free_texts": {
+  "texts": 160,
+  "same_tokens": 160
+ },
+ "free_next_token": {
+  "largest_difference": 0.0,
+  "same_answer": 160,
+  "of": 160
+ },
+ "free_first_word": {
+  "largest_difference": 0.07759666442871094,
+  "same_answer": 160,
+  "of": 160,
+  "same_gate_1_reading": 160
+ },
+ "free_reading_shape": [
+  160,
+  11
+ ],
+ "reading_against_part_1": 0.01907939174456251,
+ "instructed_texts": {
+  "texts": 160,
+  "same_tokens": 160
+ },
+ "instructed_scores": {
+  "diff_5": {
+   "largest_difference": 0.0,
+   "same_answer": 160,
+   "of": 160
+  },
+  "diff_10": {
+   "largest_difference": 0.0,
+   "same_answer": 160,
+   "of": 160
+  },
+  "diff_20": {
+   "largest_difference": 0.0,
+   "same_answer": 160,
+   "of": 160
+  }
+ },
+ "handover_arm_runs": true,
+ "passes": true,
+ "minutes": 10.2
+}

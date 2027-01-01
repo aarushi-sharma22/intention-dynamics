@@ -10,7 +10,10 @@ and compute the secondary outcomes that use positions only. The records go to
 reports/bio/inagaki_fit/runs/fit.json.gz. Nothing here calls the held-out scoring function
 (D-127).
 
-    caffeinate -i uv run python scripts/bio/run_inagaki_fit.py
+    caffeinate -i uv run python scripts/bio/run_inagaki_fit.py inagaki2019 li2016
+
+The run names the datasets it reads, Inagaki's fit and Li's count of trials at the minimum,
+both of those D-129 named, and refuses any other (D-389 item 1).
 """
 
 from __future__ import annotations
@@ -21,9 +24,13 @@ import json
 import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 
 from intention.bio.data import li2016, lock
 from intention.bio.data.format import git_commit, read_session
@@ -36,6 +43,8 @@ PROCESSED = REPO_ROOT / "data" / "processed" / "inagaki2019"
 LI = REPO_ROOT / "data" / "processed" / "li2016"
 OUT = REPO_ROOT / "reports" / "bio" / "inagaki_fit"
 MINIMUM = 250  # section 9
+NAMED = ("inagaki2019", "li2016")
+RULING = "D-129"
 
 
 def _table(header: list[str], rows: list[list[Any]]) -> list[str]:
@@ -126,10 +135,12 @@ def stage_one(sets: list[analysis_set.AnalysisSet], commit: str) -> tuple[int, d
     return scored, by_power
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("datasets", nargs="*", help="the datasets read, inagaki2019 li2016")
     parser.add_argument("--no-lifetime", action="store_true", help="skip the lifetimes")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    nd.check_all(args.datasets, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     started = time.time()
 

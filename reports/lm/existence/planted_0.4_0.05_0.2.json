@@ -1,0 +1,60 @@
+{
+ "protocol": "prereg/lm_existence.md",
+ "decision": "D-395 item 4",
+ "pairs": 20,
+ "dprime": 0.5,
+ "excess": 0.1,
+ "shuffled_rate": 0.4,
+ "rate_spread": 0.05,
+ "dprime_spread": 0.2,
+ "twins": 1000,
+ "bar": 0.8,
+ "kinds": {
+  "copy": {
+   "rows": [
+    {
+     "kind": "copy",
+     "episodes_a_cell": 800,
+     "measuring_a_pair": 20,
+     "called_correctly": 0.917,
+     "calls": {
+      "A": 51,
+      "B": 917,
+      "C": 32
+     },
+     "passes": true
+    }
+   ],
+   "first_count_that_passes": 800
+  },
+  "goal in use": {
+   "rows": [
+    {
+     "kind": "goal in use",
+     "episodes_a_cell": 800,
+     "measuring_a_pair": 20,
+     "called_correctly": 0.794,
+     "calls": {
+      "A": 43,
+      "B": 163,
+      "C": 794
+     },
+     "passes": false
+    },
+    {
+     "kind": "goal in use",
+     "episodes_a_cell": 1600,
+     "measuring_a_pair": 40,
+     "called_correctly": 0.981,
+     "calls": {
+      "A": 0,
+      "B": 19,
+      "C": 981
+     },
+     "passes": true
+    }
+   ],
+   "first_count_that_passes": 1600
+  }
+ }
+}

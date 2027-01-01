@@ -1,0 +1,1142 @@
+{
+ "decision": "D-494 item 3, D-495",
+ "cut_after": 15,
+ "episodes": 800,
+ "pairs": 20,
+ "least_correlation_with_second_version": {
+  "none": 0.9992954054146516,
+  "toward 2": 0.9992514792381189
+ },
+ "layers_by_reading": {
+  "none": {
+   "strengthens": 6,
+   "restoring": 1,
+   "neither": 1
+  },
+  "toward 2": {
+   "strengthens": 6,
+   "restoring": 1,
+   "neither": 1
+  },
+  "away 2": {
+   "strengthens": 6,
+   "restoring": 2,
+   "neither": 0
+  }
+ },
+ "layers": {
+  "16": {
+   "none": {
+    "declared": {
+     "value": 0.3399311855464952,
+     "interval": [
+      0.08986622451453624,
+      0.5899961465784542
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 16,
+     "step_over_position": 0.17332009667498177
+    },
+    "from the midpoint": {
+     "value": -0.11333725897308992,
+     "interval": [
+      -0.4243340927491276,
+      0.1976595748029477
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 8,
+     "step_over_position": 0.46571607621630895
+    },
+    "the next pair's plane": {
+     "value": 0.17623643984490087,
+     "interval": [
+      -0.09029845481029156,
+      0.4427713345000933
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.15890548913874158
+    },
+    "whole state": {
+     "value": -0.112292707101985,
+     "interval": [
+      -0.12280862175737149,
+      -0.1017767924465985
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.3805630520812914,
+     "interval": [
+      0.12068928281174052,
+      0.6404368213508422
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 16,
+     "step_over_position": 0.17813128942524487
+    },
+    "from the midpoint": {
+     "value": -0.10827609566823324,
+     "interval": [
+      -0.33630507260664855,
+      0.11975288127018208
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 10,
+     "step_over_position": 0.8250245249453357
+    },
+    "the next pair's plane": {
+     "value": 0.17726599107061536,
+     "interval": [
+      -0.09551481520861377,
+      0.4500467973498445
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.16216382130932125
+    },
+    "whole state": {
+     "value": -0.11189720714323785,
+     "interval": [
+      -0.12176010375823285,
+      -0.10203431052824286
+     ]
+    },
+    "the push alone": {
+     "value": 0.4018395999200316,
+     "interval": [
+      0.03281015854710162,
+      0.7708690412929615
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.1754221883242558
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.29922428610225926,
+     "interval": [
+      0.07994397273065379,
+      0.5185045994738647
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 15,
+     "step_over_position": 0.16398765943203203
+    },
+    "from the midpoint": {
+     "value": 0.10371971422734845,
+     "interval": [
+      -0.24370554593251703,
+      0.4511449743872139
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 12,
+     "step_over_position": 0.26670456596289377
+    },
+    "the next pair's plane": {
+     "value": 0.17063489088461714,
+     "interval": [
+      -0.08666699449303261,
+      0.4279367762622669
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.1587623675151296
+    },
+    "whole state": {
+     "value": -0.11216626893524992,
+     "interval": [
+      -0.12282454108898828,
+      -0.10150799678151155
+     ]
+    },
+    "the push alone": {
+     "value": 0.29704326461150665,
+     "interval": [
+      -0.09207315593672838,
+      0.6861596851597417
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.1778323190684744
+    }
+   }
+  },
+  "17": {
+   "none": {
+    "declared": {
+     "value": -0.20131883658292682,
+     "interval": [
+      -0.47671906355260024,
+      0.0740813903867466
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 6,
+     "step_over_position": 0.20539351154435853
+    },
+    "from the midpoint": {
+     "value": -0.8144322108519756,
+     "interval": [
+      -0.8952308531165469,
+      -0.7336335685874043
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 0,
+     "step_over_position": 0.445776635663222
+    },
+    "the next pair's plane": {
+     "value": 0.20426634538937463,
+     "interval": [
+      -0.0621850112069062,
+      0.47071770198565543
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.25125641403154025
+    },
+    "whole state": {
+     "value": -0.4859749447410221,
+     "interval": [
+      -0.4905982838751335,
+      -0.4813516056069107
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": -0.16413004179885332,
+     "interval": [
+      -0.4412727563983141,
+      0.11301267280060745
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 7,
+     "step_over_position": 0.19877428616507864
+    },
+    "from the midpoint": {
+     "value": -0.7463727598410506,
+     "interval": [
+      -0.8315650713484184,
+      -0.6611804483336827
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 0,
+     "step_over_position": 0.5383473702902897
+    },
+    "the next pair's plane": {
+     "value": 0.20490599666470102,
+     "interval": [
+      -0.06186599887771868,
+      0.4716779922071207
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.24871733448916547
+    },
+    "whole state": {
+     "value": -0.48570519835528464,
+     "interval": [
+      -0.49046396541736104,
+      -0.48094643129320824
+     ]
+    },
+    "the push alone": {
+     "value": -0.9933396408227179,
+     "interval": [
+      -0.9974633838175776,
+      -0.9892158978278581
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 0,
+     "step_over_position": 0.330368154619084
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": -0.360237271467137,
+     "interval": [
+      -0.5883190256301115,
+      -0.1321555173041625
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 6,
+     "step_over_position": 0.22785636159243622
+    },
+    "from the midpoint": {
+     "value": -0.9449799817373565,
+     "interval": [
+      -0.9736234536126821,
+      -0.916336509862031
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 0,
+     "step_over_position": 0.36489456957127897
+    },
+    "the next pair's plane": {
+     "value": 0.19281129052714818,
+     "interval": [
+      -0.06632601087916334,
+      0.4519485919334597
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.2517996910403246
+    },
+    "whole state": {
+     "value": -0.4856497289448223,
+     "interval": [
+      -0.4902493746723155,
+      -0.48105008321732906
+     ]
+    },
+    "the push alone": {
+     "value": -0.9932899867721267,
+     "interval": [
+      -0.9971658799316547,
+      -0.9894140936125986
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 0,
+     "step_over_position": 0.32662355655775166
+    }
+   }
+  },
+  "18": {
+   "none": {
+    "declared": {
+     "value": 0.6388834727897469,
+     "interval": [
+      0.458132865058002,
+      0.8196340805214918
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 18,
+     "step_over_position": 0.23521965916689833
+    },
+    "from the midpoint": {
+     "value": -0.41305946669085614,
+     "interval": [
+      -0.6106555669518607,
+      -0.2154633664298515
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 3,
+     "step_over_position": 0.43426173085172526
+    },
+    "the next pair's plane": {
+     "value": 0.730921814495521,
+     "interval": [
+      0.5545358888912888,
+      0.9073077400997531
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 18,
+     "step_over_position": 0.2720211756441958
+    },
+    "whole state": {
+     "value": -0.1789277978315616,
+     "interval": [
+      -0.18416613900748321,
+      -0.17368945665563998
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.6915548766087356,
+     "interval": [
+      0.527090306448629,
+      0.8560194467688422
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 18,
+     "step_over_position": 0.2351874411753514
+    },
+    "from the midpoint": {
+     "value": -0.26622508871663786,
+     "interval": [
+      -0.46316663128777225,
+      -0.0692835461455035
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 7,
+     "step_over_position": 0.5676130578830213
+    },
+    "the next pair's plane": {
+     "value": 0.730211995864827,
+     "interval": [
+      0.5568149793562958,
+      0.9036090123733582
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 18,
+     "step_over_position": 0.2699052695215255
+    },
+    "whole state": {
+     "value": -0.17892874294040656,
+     "interval": [
+      -0.1842680433165113,
+      -0.1735894425643018
+     ]
+    },
+    "the push alone": {
+     "value": -0.6507110256239251,
+     "interval": [
+      -0.9092136336268792,
+      -0.392208417620971
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 3,
+     "step_over_position": 0.13654387592702816
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.5687768966299657,
+     "interval": [
+      0.3799794904661895,
+      0.7575743027937418
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 17,
+     "step_over_position": 0.23280499795452791
+    },
+    "from the midpoint": {
+     "value": -0.5735982121739813,
+     "interval": [
+      -0.7622494152756087,
+      -0.38494700907235385
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 2,
+     "step_over_position": 0.277598430296791
+    },
+    "the next pair's plane": {
+     "value": 0.7294584271459611,
+     "interval": [
+      0.5555742491324472,
+      0.903342605159475
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 18,
+     "step_over_position": 0.2750336912590867
+    },
+    "whole state": {
+     "value": -0.17921125271422236,
+     "interval": [
+      -0.18444420328740702,
+      -0.1739783021410377
+     ]
+    },
+    "the push alone": {
+     "value": -0.6499577475243046,
+     "interval": [
+      -0.9144964475791644,
+      -0.3854190474694448
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 3,
+     "step_over_position": 0.14041262841568627
+    }
+   }
+  },
+  "19": {
+   "none": {
+    "declared": {
+     "value": 0.4296106084529404,
+     "interval": [
+      0.1556929360152403,
+      0.7035282808906405
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 16,
+     "step_over_position": 0.21602887770453613
+    },
+    "from the midpoint": {
+     "value": -0.37764888633060867,
+     "interval": [
+      -0.5091308336896739,
+      -0.2461669389715434
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 2,
+     "step_over_position": 0.3893499687758951
+    },
+    "the next pair's plane": {
+     "value": 0.31129462562083127,
+     "interval": [
+      0.04331941101666337,
+      0.5792698402249992
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.23821700000209006
+    },
+    "whole state": {
+     "value": -0.22899412868759622,
+     "interval": [
+      -0.233625225705458,
+      -0.22436303166973445
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.4349420365809193,
+     "interval": [
+      0.17086470534828013,
+      0.6990193678135584
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 16,
+     "step_over_position": 0.216765300320206
+    },
+    "from the midpoint": {
+     "value": -0.23981767850672675,
+     "interval": [
+      -0.37121444171799434,
+      -0.10842091529545916
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 5,
+     "step_over_position": 0.4911641682946223
+    },
+    "the next pair's plane": {
+     "value": 0.3044703493251307,
+     "interval": [
+      0.03977386946981348,
+      0.5691668291804479
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.23904205533317957
+    },
+    "whole state": {
+     "value": -0.2286928839968941,
+     "interval": [
+      -0.2334040465467484,
+      -0.22398172144703982
+     ]
+    },
+    "the push alone": {
+     "value": -0.6631690513982113,
+     "interval": [
+      -0.8553906594215113,
+      -0.47094744337491123
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 1,
+     "step_over_position": 0.09981184148638703
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.411914521416825,
+     "interval": [
+      0.14967644707738303,
+      0.674152595756267
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 17,
+     "step_over_position": 0.20816478498250296
+    },
+    "from the midpoint": {
+     "value": -0.46289709471919116,
+     "interval": [
+      -0.6054486086238337,
+      -0.32034558081454867
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 2,
+     "step_over_position": 0.256280700505784
+    },
+    "the next pair's plane": {
+     "value": 0.3112047330497321,
+     "interval": [
+      0.04119913226196259,
+      0.5812103338375016
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 15,
+     "step_over_position": 0.23833640427739086
+    },
+    "whole state": {
+     "value": -0.22913132778446102,
+     "interval": [
+      -0.2342555696426254,
+      -0.22400708592629665
+     ]
+    },
+    "the push alone": {
+     "value": -0.6652617826808602,
+     "interval": [
+      -0.8527479822259987,
+      -0.4777755831357218
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 1,
+     "step_over_position": 0.10291354433302317
+    }
+   }
+  },
+  "20": {
+   "none": {
+    "declared": {
+     "value": 0.756633921413313,
+     "interval": [
+      0.6295178039028269,
+      0.8837500389237991
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 19,
+     "step_over_position": 0.22923724065342066
+    },
+    "from the midpoint": {
+     "value": -0.2311125965740306,
+     "interval": [
+      -0.4458261543785071,
+      -0.01639903876955412
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 5,
+     "step_over_position": 0.34102192666471776
+    },
+    "the next pair's plane": {
+     "value": 0.8122283102742992,
+     "interval": [
+      0.7363289726472287,
+      0.8881276479013697
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.2694729302905331
+    },
+    "whole state": {
+     "value": -0.19025142942012135,
+     "interval": [
+      -0.19497313263068333,
+      -0.18552972620955938
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.7692413993833298,
+     "interval": [
+      0.6456474740721595,
+      0.8928353246945001
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 19,
+     "step_over_position": 0.2284098115146807
+    },
+    "from the midpoint": {
+     "value": -0.33498531068222975,
+     "interval": [
+      -0.5358295739648337,
+      -0.13414104739962587
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 4,
+     "step_over_position": 0.40043630585938156
+    },
+    "the next pair's plane": {
+     "value": 0.8126623807310442,
+     "interval": [
+      0.7368626242802447,
+      0.8884621371818437
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.2678292570224018
+    },
+    "whole state": {
+     "value": -0.18935930745137342,
+     "interval": [
+      -0.19431527273687574,
+      -0.1844033421658711
+     ]
+    },
+    "the push alone": {
+     "value": -0.7422522065079475,
+     "interval": [
+      -0.9563835119364165,
+      -0.5281209010794786
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 2,
+     "step_over_position": 0.09829052289317412
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.7597415712946005,
+     "interval": [
+      0.6464479942062928,
+      0.8730351483829082
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 19,
+     "step_over_position": 0.2270282611820691
+    },
+    "from the midpoint": {
+     "value": -0.2581217026540359,
+     "interval": [
+      -0.4696921542241422,
+      -0.0465512510839296
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 6,
+     "step_over_position": 0.22792642388122789
+    },
+    "the next pair's plane": {
+     "value": 0.8157753056518867,
+     "interval": [
+      0.7411464192222784,
+      0.890404192081495
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.2693502883913518
+    },
+    "whole state": {
+     "value": -0.19158760724263174,
+     "interval": [
+      -0.19648213978393625,
+      -0.18669307470132723
+     ]
+    },
+    "the push alone": {
+     "value": -0.7429086564586764,
+     "interval": [
+      -0.9503795670906521,
+      -0.5354377458267008
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 2,
+     "step_over_position": 0.09816528691323043
+    }
+   }
+  },
+  "21": {
+   "none": {
+    "declared": {
+     "value": 0.9410453833549386,
+     "interval": [
+      0.9049815310441581,
+      0.9771092356657191
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3496813062184832
+    },
+    "from the midpoint": {
+     "value": 0.1601171467425096,
+     "interval": [
+      -0.054988320458310896,
+      0.3752226139433301
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 11,
+     "step_over_position": 0.44704746184775407
+    },
+    "the next pair's plane": {
+     "value": 0.9213367432126672,
+     "interval": [
+      0.8599084417621253,
+      0.9827650446632091
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3843160103063054
+    },
+    "whole state": {
+     "value": 0.0253468225425465,
+     "interval": [
+      0.020631029786426072,
+      0.030062615298666925
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.9443634867630543,
+     "interval": [
+      0.9099969746310559,
+      0.9787299988950526
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3500544784874143
+    },
+    "from the midpoint": {
+     "value": 0.0904210786499682,
+     "interval": [
+      -0.11785958049556886,
+      0.29870173779550524
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.560008984036805
+    },
+    "the next pair's plane": {
+     "value": 0.9215648613600415,
+     "interval": [
+      0.8621843754548022,
+      0.9809453472652807
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3835569792013046
+    },
+    "whole state": {
+     "value": 0.025675031745811087,
+     "interval": [
+      0.020920216989177995,
+      0.03042984650244418
+     ]
+    },
+    "the push alone": {
+     "value": 0.39049265411470047,
+     "interval": [
+      0.1612362674435393,
+      0.6197490407858617
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 14,
+     "step_over_position": 0.09897486255522465
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.9366349303278921,
+     "interval": [
+      0.9066034286436836,
+      0.9666664320121007
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3480436993197514
+    },
+    "from the midpoint": {
+     "value": 0.21240770702104267,
+     "interval": [
+      0.01129428603273494,
+      0.41352112800935037
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 13,
+     "step_over_position": 0.3124586105587201
+    },
+    "the next pair's plane": {
+     "value": 0.9232636547037656,
+     "interval": [
+      0.8639113653702215,
+      0.9826159440373097
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3870519964130624
+    },
+    "whole state": {
+     "value": 0.024447972033810383,
+     "interval": [
+      0.019585080367444822,
+      0.029310863700175945
+     ]
+    },
+    "the push alone": {
+     "value": 0.39300402589679034,
+     "interval": [
+      0.17978395207408746,
+      0.6062240997194932
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 15,
+     "step_over_position": 0.09856952973763532
+    }
+   }
+  },
+  "22": {
+   "none": {
+    "declared": {
+     "value": 0.9597989487872743,
+     "interval": [
+      0.9422832425556799,
+      0.9773146550188688
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3043814595925073
+    },
+    "from the midpoint": {
+     "value": -0.03626436967138953,
+     "interval": [
+      -0.24332113758487467,
+      0.17079239824209558
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 7,
+     "step_over_position": 0.4655010241361611
+    },
+    "the next pair's plane": {
+     "value": 0.955825637359734,
+     "interval": [
+      0.9310283233123985,
+      0.9806229514070696
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3057853691088601
+    },
+    "whole state": {
+     "value": 0.07112582064761558,
+     "interval": [
+      0.06708633524714284,
+      0.07516530604808831
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": 0.960447901366812,
+     "interval": [
+      0.9428867061490909,
+      0.9780090965845332
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.30588818225614245
+    },
+    "from the midpoint": {
+     "value": -0.09546661879846982,
+     "interval": [
+      -0.3169940224772718,
+      0.12606078488033215
+     ],
+     "reads": "neither",
+     "pairs_above_zero": 8,
+     "step_over_position": 0.5380180432606675
+    },
+    "the next pair's plane": {
+     "value": 0.9561987687133874,
+     "interval": [
+      0.9320498818901521,
+      0.9803476555366226
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.30481969818780225
+    },
+    "whole state": {
+     "value": 0.07139899634087583,
+     "interval": [
+      0.06712662027281766,
+      0.07567137240893401
+     ]
+    },
+    "the push alone": {
+     "value": 0.8488560380396748,
+     "interval": [
+      0.7582070334371138,
+      0.9395050426422358
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.24611487382444128
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": 0.9557990029030969,
+     "interval": [
+      0.9374673966518985,
+      0.9741306091542954
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.30343522166798687
+    },
+    "from the midpoint": {
+     "value": 0.2585894975021788,
+     "interval": [
+      0.075332115519673,
+      0.4418468794846846
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 15,
+     "step_over_position": 0.3644577844137639
+    },
+    "the next pair's plane": {
+     "value": 0.9554089211613158,
+     "interval": [
+      0.9305580591274565,
+      0.9802597831951751
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.3085513966033589
+    },
+    "whole state": {
+     "value": 0.07043126249522329,
+     "interval": [
+      0.06648694748192628,
+      0.0743755775085203
+     ]
+    },
+    "the push alone": {
+     "value": 0.8249995078092824,
+     "interval": [
+      0.7139546002723791,
+      0.9360444153461858
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.2451230626607984
+    }
+   }
+  },
+  "23": {
+   "none": {
+    "declared": {
+     "value": -0.387963479927987,
+     "interval": [
+      -0.6811555618328797,
+      -0.09477139802309426
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 7,
+     "step_over_position": 0.1422315312581644
+    },
+    "from the midpoint": {
+     "value": 0.277523821339465,
+     "interval": [
+      0.1352310925108858,
+      0.4198165501680442
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 16,
+     "step_over_position": 0.35044380222631394
+    },
+    "the next pair's plane": {
+     "value": -0.48764462983461254,
+     "interval": [
+      -0.7596227604960974,
+      -0.21566649917312758
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 4,
+     "step_over_position": 0.16647088305771313
+    },
+    "whole state": {
+     "value": -0.01917727583569053,
+     "interval": [
+      -0.02262802229350316,
+      -0.015726529377877902
+     ]
+    }
+   },
+   "toward 2": {
+    "declared": {
+     "value": -0.3768253507457281,
+     "interval": [
+      -0.6654591063752576,
+      -0.08819159511619856
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 6,
+     "step_over_position": 0.14242856320668212
+    },
+    "from the midpoint": {
+     "value": 0.19294497952897868,
+     "interval": [
+      0.008688233711236087,
+      0.37720172534672125
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 15,
+     "step_over_position": 0.4007999975023996
+    },
+    "the next pair's plane": {
+     "value": -0.48149015931984784,
+     "interval": [
+      -0.7506496729355204,
+      -0.21233064570417526
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 4,
+     "step_over_position": 0.1660254255809091
+    },
+    "whole state": {
+     "value": -0.019803054269250532,
+     "interval": [
+      -0.023316449583818483,
+      -0.01628965895468258
+     ]
+    },
+    "the push alone": {
+     "value": 0.8120479294531059,
+     "interval": [
+      0.6895485783683406,
+      0.9345472805378712
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 19,
+     "step_over_position": 0.1350751929342661
+    }
+   },
+   "away 2": {
+    "declared": {
+     "value": -0.3832933087667952,
+     "interval": [
+      -0.6765041132053887,
+      -0.09008250432820164
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 7,
+     "step_over_position": 0.1410958153342394
+    },
+    "from the midpoint": {
+     "value": 0.5070578442606838,
+     "interval": [
+      0.39606047047626464,
+      0.6180552180451029
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 19,
+     "step_over_position": 0.2696504008103052
+    },
+    "the next pair's plane": {
+     "value": -0.4899760127747458,
+     "interval": [
+      -0.7601549810012322,
+      -0.21979704454825927
+     ],
+     "reads": "restoring",
+     "pairs_above_zero": 4,
+     "step_over_position": 0.16739302860823152
+    },
+    "whole state": {
+     "value": -0.019341192619476144,
+     "interval": [
+      -0.022752865513299133,
+      -0.015929519725653155
+     ]
+    },
+    "the push alone": {
+     "value": 0.7844844690429207,
+     "interval": [
+      0.6584425711985096,
+      0.9105263668873318
+     ],
+     "reads": "strengthens",
+     "pairs_above_zero": 20,
+     "step_over_position": 0.13996647403073875
+    }
+   }
+  }
+ },
+ "minutes": 4.2
+}

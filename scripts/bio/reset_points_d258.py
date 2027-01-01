@@ -23,7 +23,10 @@ at grade B. The reset points and rates become the engine's direct rows, the cons
 
 Writes reports/bio/engine/reset_points_d258.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/reset_points_d258.py
+    caffeinate -i uv run python scripts/bio/reset_points_d258.py chen2021 inagaki2019 map2024
+
+The run names the datasets it reads, all three D-258 named, and refuses any other (D-389 item
+1).
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ import numpy.typing as npt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import intermediate_conditions as ic
+import named_datasets as nd
 
 from intention.bio.data import lock, map2024
 from intention.bio.data.format import Session, git_commit, read_session
@@ -195,7 +199,12 @@ def summarise(parts: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def main() -> int:
+NAMED = ("chen2021", "inagaki2019", "map2024")
+RULING = "D-258"
+
+
+def main(argv: list[str]) -> int:
+    nd.check_all(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -254,4 +263,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

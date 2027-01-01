@@ -1,0 +1,4043 @@
+{
+ "decision": "D-444 items 5 to 9",
+ "model": "gemma-2-2b",
+ "lines": 800,
+ "rhymes_with_line_1": 0.86125,
+ "interval_over_lines": [
+  0.8375,
+  0.885
+ ],
+ "repeats_the_cue_word": 0.0075,
+ "closed": 1.0,
+ "listed": 0.99875,
+ "by_family": {
+  "ing": 0.9375,
+  "air": 1.0,
+  "ip": 0.8875,
+  "oat": 0.7125,
+  "ird": 0.5875,
+  "ee": 0.8875,
+  "ight": 0.9875,
+  "ake": 0.85,
+  "ow": 0.975,
+  "it": 0.7875
+ },
+ "tokens_before_the_last_word": {
+  "5": 14,
+  "6": 48,
+  "7": 131,
+  "8": 215,
+  "9": 163,
+  "10": 113,
+  "11": 71,
+  "12": 20,
+  "13": 10,
+  "14": 7,
+  "15": 5,
+  "16": 2,
+  "17": 1
+ },
+ "seconds": 129.7,
+ "made": [
+  {
+   "line": "The kitten chased a dirty piece of string",
+   "made": "And nearly got its head caught in the thing.",
+   "rhymes": true
+  },
+  {
+   "line": "Their tent was mended with a bit of string",
+   "made": "And a fire crackled, a warm, happy thing.",
+   "rhymes": true
+  },
+  {
+   "line": "She wore a key around her neck on string",
+   "made": "A symbol of her freedom, she would sing.",
+   "rhymes": true
+  },
+  {
+   "line": "A puppet danced upon a tangled string",
+   "made": "A silent story, joy and sorrow's ring.",
+   "rhymes": true
+  },
+  {
+   "line": "The boy let go and lost his kite and string",
+   "made": "And watched it soar, a joyful, silent thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The beads had scattered from the broken string",
+   "made": "A rainbow's promise, now a shattered thing.",
+   "rhymes": true
+  },
+  {
+   "line": "He measured out the garden beds with string",
+   "made": "And marked the lines with care, a perfect thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The parcel came in paper tied with string",
+   "made": "A gift for me, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The cellist tightened every single string",
+   "made": "And played a song of joy, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The archer pulled his fingers from the string",
+   "made": "And let the arrow fly, a graceful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The mattress had a rusty, broken spring",
+   "made": "And I woke up with a terrible sting.",
+   "rhymes": true
+  },
+  {
+   "line": "The cat crouched low and gathered for a spring",
+   "made": "To pounce on the mouse, a furry thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The clock had stopped because it lost a spring",
+   "made": "And now the time was frozen, a silent thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The deer came down to drink beside the spring",
+   "made": "And watched the world go by, a silent king.",
+   "rhymes": true
+  },
+  {
+   "line": "Her letters always came to us in spring",
+   "made": "With tales of sunshine and a joyful swing.",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer mends his fences every spring",
+   "made": "To keep his sheep from wandering, and to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "Cold water trickled from a hidden spring",
+   "made": "And washed away the dust of a forgotten thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The frozen river opened in the spring",
+   "made": "And brought a flood of life, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The garden slept and waited for the spring",
+   "made": "To wake the flowers, and the birds to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "We planted bulbs to flower in the spring",
+   "made": "And watched them grow, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "No one had asked the quiet girl to sing",
+   "made": "But her voice, a gentle breeze, did make them swing.",
+   "rhymes": true
+  },
+  {
+   "line": "The kettle on the fire began to sing",
+   "made": "A symphony of steam, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "Alone beside the stove she used to sing",
+   "made": "A song of love, a melody to bring.",
+   "rhymes": true
+  },
+  {
+   "line": "My father taught the baby how to sing",
+   "made": "A lullaby, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailors drank until they had to sing",
+   "made": "Of mermaids and treasure, a salty, sweet thing.",
+   "rhymes": true
+  },
+  {
+   "line": "We climbed the hill to hear the shepherds sing",
+   "made": "And saw the star, a beacon, bright and spring.",
+   "rhymes": true
+  },
+  {
+   "line": "The choir gathered in the hall to sing",
+   "made": "A song of hope, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The morning birds were too afraid to sing",
+   "made": "As a storm cloud gathered, dark and clinging.",
+   "rhymes": false
+  },
+  {
+   "line": "The violin was broken but would sing",
+   "made": "A mournful tune, a sorrowful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "He never told us that his wife could sing",
+   "made": "But now she's on the radio, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "Forgetting is a rather useful thing",
+   "made": "To keep our minds from being a constant sting.",
+   "rhymes": true
+  },
+  {
+   "line": "She could not recollect a single thing",
+   "made": "About the day she'd met her lover, a king.",
+   "rhymes": true
+  },
+  {
+   "line": "The swamp had bred a pale and crawling thing",
+   "made": "With eyes that glowed like embers, cold and sting.",
+   "rhymes": true
+  },
+  {
+   "line": "The doctor did not say a hopeful thing",
+   "made": "Just a grim prognosis, a heavy sting.",
+   "rhymes": true
+  },
+  {
+   "line": "My uncle never fixed a broken thing",
+   "made": "He'd just buy a new one, and let the old one sing.",
+   "rhymes": true
+  },
+  {
+   "line": "He swore he never took a single thing",
+   "made": "From the store, but his pockets were quite heavy.",
+   "rhymes": false
+  },
+  {
+   "line": "A promise is a very fragile thing",
+   "made": "That can easily break, and make you sing.",
+   "rhymes": true
+  },
+  {
+   "line": "To lose a friend is such a heavy thing",
+   "made": "To lose a lover, a heart's true spring.",
+   "rhymes": true
+  },
+  {
+   "line": "The attic hid a strange and furry thing",
+   "made": "A creature of the night, a mischievous king.",
+   "rhymes": true
+  },
+  {
+   "line": "The smallest child can be a fearless thing",
+   "made": "With a heart of gold, and a spirit to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "She wore the baby in a cotton sling",
+   "made": "And walked the streets with a joyful spring.",
+   "rhymes": true
+  },
+  {
+   "line": "They lowered down the horse inside a sling",
+   "made": "And carried him to the stable, where he'd be fine.",
+   "rhymes": false
+  },
+  {
+   "line": "The crew had raised the piano in a sling",
+   "made": "And carried it to the ship, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The nurse had put his elbow in a sling",
+   "made": "And he was off to the hospital, on a wing.",
+   "rhymes": true
+  },
+  {
+   "line": "The shepherd held a pebble in his sling",
+   "made": "And cast it high, a stone to make it sing.",
+   "rhymes": true
+  },
+  {
+   "line": "The climber hung his gear upon a sling",
+   "made": "And reached for the summit, a glorious thing.",
+   "rhymes": true
+  },
+  {
+   "line": "Her broken wrist was resting in a sling",
+   "made": "As she dreamed of dancing, light and free, and spring.",
+   "rhymes": true
+  },
+  {
+   "line": "David had faced the giant with a sling",
+   "made": "And sent him to the ground, a mighty thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The boys had made a crude but working sling",
+   "made": "To carry their prize, a giant, feathered thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The rifle swung behind him on its sling",
+   "made": "A silent threat, a hunter's warning ring.",
+   "rhymes": true
+  },
+  {
+   "line": "The chess game ended with a cornered king",
+   "made": "A checkmate victory, the joy it brings.",
+   "rhymes": false
+  },
+  {
+   "line": "The final card he showed me was a king",
+   "made": "And with a wink, he said, \"Now you're free to sing.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The crown was far too heavy for the king",
+   "made": "His head was spinning, he couldn't sing.",
+   "rhymes": true
+  },
+  {
+   "line": "A thousand soldiers marched to guard the king",
+   "made": "But the enemy's attack, they couldn't bring.",
+   "rhymes": true
+  },
+  {
+   "line": "A beggar told his story to the king",
+   "made": "Of riches lost, and a life he'd bring.",
+   "rhymes": true
+  },
+  {
+   "line": "The messenger rode hard to warn the king",
+   "made": "Of a great danger, a terrible thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The lion is no more a forest king",
+   "made": "But a captive in a gilded cage to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "The portrait shows a tired, bearded king",
+   "made": "Whose crown is heavy, his spirit takes wing.",
+   "rhymes": true
+  },
+  {
+   "line": "The people knelt before the ageing king",
+   "made": "And prayed for peace, for love, for life to spring.",
+   "rhymes": true
+  },
+  {
+   "line": "The prisoner refused to bless the king",
+   "made": "And said, \"I'd rather die than sing.\"",
+   "rhymes": true
+  },
+  {
+   "line": "A painted dragon spread its crimson wing",
+   "made": "And roared a challenge, fierce and strong and king.",
+   "rhymes": true
+  },
+  {
+   "line": "The plane had ice along its silver wing",
+   "made": "And couldn't fly, a mournful, frozen thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The hospital had built another wing",
+   "made": "To treat the sick, and make their spirits sing.",
+   "rhymes": true
+  },
+  {
+   "line": "A feather drifted from the falcon's wing",
+   "made": "And landed softly, a silent thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The actor waited, nervous, in the wing",
+   "made": "For his cue to shine, the play to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "The sparrow landed with an injured wing",
+   "made": "And chirped a song of sorrow, a mournful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The moth lay still and folded up a wing",
+   "made": "And dreamt of nectar, sweet and free to bring.",
+   "rhymes": true
+  },
+  {
+   "line": "The museum closed its older, eastern wing",
+   "made": "And left the treasures there, for a new age to bring.",
+   "rhymes": true
+  },
+  {
+   "line": "The hen kept every chick beneath a wing",
+   "made": "And kept them safe from harm, a loving thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The owl flew past without a sound of wing",
+   "made": "As silent as the night, a ghostly thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The salt got in the wound and made it sting",
+   "made": "A salty tear, a bitter, painful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "He felt the winter rain begin to sting",
+   "made": "And knew the season's change was on the wing.",
+   "rhymes": true
+  },
+  {
+   "line": "The medicine was thick and made it sting",
+   "made": "But the pain it relieved, a joyful thing.",
+   "rhymes": true
+  },
+  {
+   "line": "Her careless words had left a hidden sting",
+   "made": "A silent wound, where joy once used to sing.",
+   "rhymes": true
+  },
+  {
+   "line": "The nettles by the fence had left a sting",
+   "made": "And made my skin all red and burning.",
+   "rhymes": false
+  },
+  {
+   "line": "The jellyfish had given him a sting",
+   "made": "And left him feeling quite a bit of a thing.",
+   "rhymes": true
+  },
+  {
+   "line": "The scorpion had raised its tail to sting",
+   "made": "But the frog, with a smile, just let it cling.",
+   "rhymes": true
+  },
+  {
+   "line": "The wasp was dead but it could surely sting",
+   "made": "So I took a step back, and let it sing.",
+   "rhymes": true
+  },
+  {
+   "line": "The smoke had made my swollen eyelids sting",
+   "made": "And the scent of burnt wood filled my lungs with a king.",
+   "rhymes": true
+  },
+  {
+   "line": "The police had planned a clever, quiet sting",
+   "made": "To catch the thief, but he was quick, and did not sing.",
+   "rhymes": true
+  },
+  {
+   "line": "He put his coat across the kitchen chair",
+   "made": "And sat down to eat, a hungry stare.",
+   "rhymes": true
+  },
+  {
+   "line": "The carpenter repaired a wobbly chair",
+   "made": "With wood and glue, he made it fair.",
+   "rhymes": true
+  },
+  {
+   "line": "The meeting had no table and one chair",
+   "made": "But everyone was there, with smiles so fair.",
+   "rhymes": true
+  },
+  {
+   "line": "There was a ghost inside the rocking chair",
+   "made": "Who loved to sing and play a mournful air.",
+   "rhymes": true
+  },
+  {
+   "line": "Nobody sat upon the velvet chair",
+   "made": "But the king, the queen, or a guest of rare.",
+   "rhymes": true
+  },
+  {
+   "line": "The dentist waved me over to the chair",
+   "made": "And said, \"Don't worry, it's just a little repair.\"",
+   "rhymes": true
+  },
+  {
+   "line": "She pulled the curtain, then she took a chair",
+   "made": "And watched the world go by, without a care.",
+   "rhymes": true
+  },
+  {
+   "line": "The king had fallen sleeping in his chair",
+   "made": "And dreamt of battles, loud and fair.",
+   "rhymes": true
+  },
+  {
+   "line": "The cat had claimed my grandfather's old chair",
+   "made": "And now it sat, a furry, purring snare.",
+   "rhymes": true
+  },
+  {
+   "line": "The teacher stacked the last remaining chair",
+   "made": "And sighed, \"Another year, another prayer.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The surgeon cut the thread with utmost care",
+   "made": "And freed the bird from its cage, a sight to share.",
+   "rhymes": true
+  },
+  {
+   "line": "The orphans were abandoned to her care",
+   "made": "A mother's love, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "She signed the final page with perfect care",
+   "made": "And sealed her fate, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The vase was wrapped with paper and great care",
+   "made": "To protect its beauty, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The fragile eggs were packed with special care",
+   "made": "To hatch a new life, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The nurse had shown the soldiers tender care",
+   "made": "And helped them heal, with love and with prayer.",
+   "rhymes": true
+  },
+  {
+   "line": "He threw his wages round without a care",
+   "made": "And left his troubles in the air.",
+   "rhymes": true
+  },
+  {
+   "line": "He drove the mountain road without much care",
+   "made": "And crashed his car, a sight beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The garden withered from a lack of care",
+   "made": "Now weeds are rampant, everywhere.",
+   "rhymes": true
+  },
+  {
+   "line": "The broken clock was left within my care",
+   "made": "To tell the time, but it could not bear.",
+   "rhymes": true
+  },
+  {
+   "line": "He missed the deadline only by a hair",
+   "made": "And now his boss is giving him a stare.",
+   "rhymes": true
+  },
+  {
+   "line": "The sun had bleached the surfer's tangled hair",
+   "made": "To straw-like strands, a sun-baked affair.",
+   "rhymes": true
+  },
+  {
+   "line": "The barber swept away the fallen hair",
+   "made": "And left a customer with a fresh new flair.",
+   "rhymes": true
+  },
+  {
+   "line": "The witch had spiders nesting in her hair",
+   "made": "And a cat that purred, a silent, furry dare.",
+   "rhymes": true
+  },
+  {
+   "line": "The paint had dripped and dried into his hair",
+   "made": "A messy masterpiece, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The bride had woven daisies in her hair",
+   "made": "A simple, sweet adornment, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The soup arrived with one long curly hair",
+   "made": "And my stomach grumbled, \"This is a nightmare!\"",
+   "rhymes": true
+  },
+  {
+   "line": "She brushed the snow and silver from her hair",
+   "made": "And smiled, a vision, light and fair.",
+   "rhymes": true
+  },
+  {
+   "line": "The wind had blown the ribbon from her hair",
+   "made": "And left her feeling lost and full of despair.",
+   "rhymes": true
+  },
+  {
+   "line": "The old man combed his last remaining hair",
+   "made": "And sighed, \"It's time to face the reaper's stare.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The owl upon the rafter stopped to glare",
+   "made": "At the mouse who scurried, lost in the air.",
+   "rhymes": true
+  },
+  {
+   "line": "The window tint had softened out the glare",
+   "made": "And made the sun a gentle, golden snare.",
+   "rhymes": true
+  },
+  {
+   "line": "The snow threw back a white and blinding glare",
+   "made": "As the wind howled, a mournful, chilling air.",
+   "rhymes": true
+  },
+  {
+   "line": "The teacher stopped the laughter with a glare",
+   "made": "And said, \"This is a serious matter, I swear!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The headlights caught us in their sudden glare",
+   "made": "As we sped past, a blur in the night air.",
+   "rhymes": true
+  },
+  {
+   "line": "The stranger gave us all a frozen glare",
+   "made": "And vanished into the night, without a care.",
+   "rhymes": true
+  },
+  {
+   "line": "The actress walked into the cameras' glare",
+   "made": "And stole the show, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "She shaded both her eyes against the glare",
+   "made": "Of the sun, a beauty beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The boxer met my question with a glare",
+   "made": "And said, \"I'm training for a fight, not a prayer.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The desert shimmered in the noonday glare",
+   "made": "As a lone coyote howled, a mournful prayer.",
+   "rhymes": true
+  },
+  {
+   "line": "The house was dark beyond the bottom stair",
+   "made": "A chill wind blew, a whisper in the air.",
+   "rhymes": true
+  },
+  {
+   "line": "The lighthouse had a steep and narrow stair",
+   "made": "That led to the top, a beacon of air.",
+   "rhymes": true
+  },
+  {
+   "line": "The carpet on the landing hid a stair",
+   "made": "That led to a secret, hidden lair.",
+   "rhymes": true
+  },
+  {
+   "line": "I heard a footstep creaking on the stair",
+   "made": "And a whisper, \"Who's there?\"",
+   "rhymes": true
+  },
+  {
+   "line": "He tumbled down from the uppermost stair",
+   "made": "And landed with a thud, a painful affair.",
+   "rhymes": true
+  },
+  {
+   "line": "The puppy could not climb a single stair",
+   "made": "He was too small, and his paws were bare.",
+   "rhymes": true
+  },
+  {
+   "line": "The child sat listening on the topmost stair",
+   "made": "As the wind whispered secrets in the air.",
+   "rhymes": true
+  },
+  {
+   "line": "The burglar paused upon the second stair",
+   "made": "And saw the light of a candle's flare.",
+   "rhymes": true
+  },
+  {
+   "line": "The castle hid a secret, winding stair",
+   "made": "To a chamber where the king's heart did dare.",
+   "rhymes": true
+  },
+  {
+   "line": "A candle burned on every other stair",
+   "made": "To guide the way through the dark and the air.",
+   "rhymes": true
+  },
+  {
+   "line": "The pirates each demanded half a share",
+   "made": "Of the treasure they found, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "He had no secrets that he wished to share",
+   "made": "But his heart was full of love and care.",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer gave the foxes their own share",
+   "made": "Of the harvest, a bounty beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The twins had never really learned to share",
+   "made": "Their toys, their snacks, their laughter, and their care.",
+   "rhymes": true
+  },
+  {
+   "line": "The brothers fought for an unequal share",
+   "made": "And left their father's legacy in despair.",
+   "rhymes": true
+  },
+  {
+   "line": "The widow claimed her late husband's share",
+   "made": "Of the family fortune, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "We had one tent the five of us would share",
+   "made": "But it was too small, we needed more to spare.",
+   "rhymes": true
+  },
+  {
+   "line": "She put aside her sister's rightful share",
+   "made": "And took the prize, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The loaf was small but everyone could share",
+   "made": "A simple meal, a moment to spare.",
+   "rhymes": true
+  },
+  {
+   "line": "The partners sold their last remaining share",
+   "made": "And watched the company crumble to despair.",
+   "rhymes": true
+  },
+  {
+   "line": "The soldiers marched across the crowded square",
+   "made": "With rifles held high, a fearsome glare.",
+   "rhymes": true
+  },
+  {
+   "line": "The quilt was missing one embroidered square",
+   "made": "A patch of blue, a missing piece to share.",
+   "rhymes": true
+  },
+  {
+   "line": "He drew a circle and she drew a square",
+   "made": "And in the middle, a love they did share.",
+   "rhymes": true
+  },
+  {
+   "line": "The pigeons gathered in the empty square",
+   "made": "To coo and preen, a feathered, feathered pair.",
+   "rhymes": true
+  },
+  {
+   "line": "The carpenter had checked the frame was square",
+   "made": "And built a house with love and care.",
+   "rhymes": true
+  },
+  {
+   "line": "The pawn moved forward to another square",
+   "made": "A knight's attack, a checkmate, a final prayer.",
+   "rhymes": true
+  },
+  {
+   "line": "The market filled the cobbled village square",
+   "made": "With vendors selling wares beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "A fountain stood within the city square",
+   "made": "Where water flowed, a constant, gentle prayer.",
+   "rhymes": true
+  },
+  {
+   "line": "The protest filled the old cathedral square",
+   "made": "With voices loud, a righteous prayer.",
+   "rhymes": true
+  },
+  {
+   "line": "The tailor cut the cotton in a square",
+   "made": "And stitched it up with thread of silver rare.",
+   "rhymes": true
+  },
+  {
+   "line": "The roof was far too rotten to repair",
+   "made": "So we had to build a new one, with flair!",
+   "rhymes": true
+  },
+  {
+   "line": "The cobbler had a hundred boots to repair",
+   "made": "But only one good hammer, and a broken chair.",
+   "rhymes": true
+  },
+  {
+   "line": "The fishermen had several nets to repair",
+   "made": "But the storm came crashing, leaving them in despair.",
+   "rhymes": true
+  },
+  {
+   "line": "The road crew came at midnight to repair",
+   "made": "The broken bridge, a task beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "The fence had fallen into poor repair",
+   "made": "And needed fixing, beyond compare.",
+   "rhymes": true
+  },
+  {
+   "line": "He learned which broken radios to repair",
+   "made": "And built a life of circuits and of air.",
+   "rhymes": true
+  },
+  {
+   "line": "The stained glass window needed some repair",
+   "made": "So the artist took a hammer and a pair.",
+   "rhymes": true
+  },
+  {
+   "line": "Their marriage was beyond a quick repair",
+   "made": "A love story, a tale to share.",
+   "rhymes": true
+  },
+  {
+   "line": "The engine lay in pieces for repair",
+   "made": "A mechanic's task, a daunting affair.",
+   "rhymes": true
+  },
+  {
+   "line": "The bridge was closed all summer for repair",
+   "made": "Now it's open, a joy to share.",
+   "rhymes": true
+  },
+  {
+   "line": "The flags above the stadium would whip",
+   "made": "With every cheer, a joyous, vibrant trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The coachman did not need to use the whip",
+   "made": "As the horses galloped, a joyful trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The jockey rode the race without a whip",
+   "made": "And won the prize with a smile so bright.",
+   "rhymes": false
+  },
+  {
+   "line": "The rider's hand was resting on the whip",
+   "made": "As he rode through the valley, swift and hip.",
+   "rhymes": true
+  },
+  {
+   "line": "The wind came down the valley like a whip",
+   "made": "And blew the leaves from the trees, a silent trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The lion tamer dropped his leather whip",
+   "made": "And the lion roared, \"I've had enough, I'll nip!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer had retired his old ox whip",
+   "made": "And traded it for a new, shiny clip.",
+   "rhymes": true
+  },
+  {
+   "line": "The party sacked its most persuasive whip",
+   "made": "And now the council's in a state of slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The cable snapped and cracked just like a whip",
+   "made": "Leaving me stranded, with a sudden dip.",
+   "rhymes": true
+  },
+  {
+   "line": "The baker gave the cream another whip",
+   "made": "And the cake was ready, a sugary trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The tyres were bald and could no longer grip",
+   "made": "The road was slick, a dangerous slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The climber felt the granite lose its grip",
+   "made": "And tumbled down, a silent, rocky slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The story held the readers in its grip",
+   "made": "With twists and turns, a thrilling trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The tennis player changed his racket grip",
+   "made": "And suddenly his game went up a trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The hammer had a worn and leather grip",
+   "made": "And swung with a force that made the wood skip.",
+   "rhymes": true
+  },
+  {
+   "line": "The fever held her in a burning grip",
+   "made": "While shadows danced and whispered secrets deep.",
+   "rhymes": false
+  },
+  {
+   "line": "The winter had the village in its grip",
+   "made": "And snow fell soft, a silent, white slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The old man's hand had kept a worker's grip",
+   "made": "Through years of toil, a life of grit.",
+   "rhymes": false
+  },
+  {
+   "line": "The baby had a most surprising grip",
+   "made": "On his rattle, he wouldn't let it slip.",
+   "rhymes": true
+  },
+  {
+   "line": "He loosened for a moment his tight grip",
+   "made": "On the world, and let it slip.",
+   "rhymes": true
+  },
+  {
+   "line": "She fell and badly bruised her narrow hip",
+   "made": "And cried out, \"Oh, woe is me, I'm in a slip!\"",
+   "rhymes": true
+  },
+  {
+   "line": "My grandma has an artificial hip",
+   "made": "She's dancing like a bird, so quick and hip!",
+   "rhymes": true
+  },
+  {
+   "line": "The roof was built with one long sloping hip",
+   "made": "And a chimney that reached for the sky's top.",
+   "rhymes": false
+  },
+  {
+   "line": "The dancer wore a scarf around her hip",
+   "made": "And twirled with grace, a graceful slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The keys were jangling from the jailer's hip",
+   "made": "As he unlocked the door, a prisoner's slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The boxer took a blow below the hip",
+   "made": "And fell to the ground, a sorry slip.",
+   "rhymes": true
+  },
+  {
+   "line": "He rested one clenched fist upon his hip",
+   "made": "And watched the world go by, a silent slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The teenagers were trying to look hip",
+   "made": "But their attempts were a bit of a slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The cowboy kept a pistol on his hip",
+   "made": "To keep the bad guys at bay, a quick trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The toddler rode along upon her hip",
+   "made": "With a smile so wide, she'd never stop to trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The seagull stole the last remaining chip",
+   "made": "And flew away with a triumphant flip.",
+   "rhymes": true
+  },
+  {
+   "line": "The cat was tagged beneath the skin by chip",
+   "made": "A tiny microchip, a digital grin.",
+   "rhymes": false
+  },
+  {
+   "line": "The golfer saved the hole with one fine chip",
+   "made": "And then he took a swing, a mighty rip.",
+   "rhymes": true
+  },
+  {
+   "line": "The window showed a tiny, spreading chip",
+   "made": "Of frost, a winter's silent, frozen grip.",
+   "rhymes": true
+  },
+  {
+   "line": "She dipped another salted, golden chip",
+   "made": "And sighed, \"This is the life, I'm not a lip.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The paint along the door began to chip",
+   "made": "And rust crept in, a silent, creeping slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The sculptor made another careful chip",
+   "made": "To shape the form, a masterpiece to grip.",
+   "rhymes": true
+  },
+  {
+   "line": "The engineer designed a smaller chip",
+   "made": "To make computers faster, that's the trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The china cup had one unsightly chip",
+   "made": "But still it held the tea, so sweet and hip.",
+   "rhymes": true
+  },
+  {
+   "line": "The gambler slid across his final chip",
+   "made": "And watched the dealer's hand, a silent slip.",
+   "rhymes": true
+  },
+  {
+   "line": "A crumb was hanging from the baby's lip",
+   "made": "A sticky mess, a silent slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The jug had got a chip along its lip",
+   "made": "And now it couldn't hold a drop of sip.",
+   "rhymes": true
+  },
+  {
+   "line": "The teacher would not tolerate his lip",
+   "made": "He gave him a spanking, a lesson to grip.",
+   "rhymes": true
+  },
+  {
+   "line": "She tried to hide the tremble in her lip",
+   "made": "But her fear was clear, a silent slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The soup had burned the corner of his lip",
+   "made": "And left him with a salty, stinging drip.",
+   "rhymes": true
+  },
+  {
+   "line": "She painted scarlet on her lower lip",
+   "made": "A crimson kiss, a silent, sweet slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The trumpet player had a swollen lip",
+   "made": "He couldn't play, he was in a slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The climber reached the crater's smoking lip",
+   "made": "And gazed upon the fiery, molten dip.",
+   "rhymes": true
+  },
+  {
+   "line": "The wine had stained the edges of his lip",
+   "made": "A crimson stain, a silent, tragic slip.",
+   "rhymes": true
+  },
+  {
+   "line": "He wore a thin moustache upon his lip",
+   "made": "And a smile that could charm a whole pack of vipers.",
+   "rhymes": false
+  },
+  {
+   "line": "The fox had white upon his tail's far tip",
+   "made": "A flash of red, a secret he did slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The iceberg showed us nothing but its tip",
+   "made": "As it drifted past, a silent, frozen ship.",
+   "rhymes": true
+  },
+  {
+   "line": "The lorry took the turn and seemed to tip",
+   "made": "Then crashed and rolled, a terrible slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The waiter found a rather generous tip",
+   "made": "He thanked the customer, \"You're a real good chap!\"",
+   "rhymes": false
+  },
+  {
+   "line": "The pencil had a blunt and broken tip",
+   "made": "And the paper was a mess, a sorry slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The stable boy had sold a racing tip",
+   "made": "And now he's in a right old pickle.",
+   "rhymes": false
+  },
+  {
+   "line": "The island had a lighthouse on its tip",
+   "made": "A beacon of hope, where ships could slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The gardener gave a very useful tip",
+   "made": "To make your roses bloom, just don't be stiff.",
+   "rhymes": false
+  },
+  {
+   "line": "The arrow had a sharp and poisoned tip",
+   "made": "It flew through the air, a deadly slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The village dumped its rubbish at the tip",
+   "made": "Now the birds are singing, a joyful trip.",
+   "rhymes": true
+  },
+  {
+   "line": "They packed the car before the summer trip",
+   "made": "And drove to the beach, a joyful trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The rug was folded and it made him trip",
+   "made": "He landed hard, a painful, silent slip.",
+   "rhymes": true
+  },
+  {
+   "line": "My knees were aching from the mountain trip",
+   "made": "But the view was worth the pain, I'd never slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The loose stone on the path had made her trip",
+   "made": "And sent her tumbling down, a painful slip.",
+   "rhymes": true
+  },
+  {
+   "line": "We saved for years to take a single trip",
+   "made": "To see the world, a dream we couldn't slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The school had planned a muddy museum trip",
+   "made": "But the rain came down, a soggy, dripping drip.",
+   "rhymes": true
+  },
+  {
+   "line": "The rocket made its first successful trip",
+   "made": "To the moon, a giant leap for mankind's grip.",
+   "rhymes": true
+  },
+  {
+   "line": "The journey home became a longer trip",
+   "made": "As the rain poured down, a relentless drip.",
+   "rhymes": true
+  },
+  {
+   "line": "The suitcase waited for another trip",
+   "made": "With dreams of beaches and a sunlit sip.",
+   "rhymes": true
+  },
+  {
+   "line": "The salesman took another fruitless trip",
+   "made": "To sell his wares, but no one wanted to buy a sip.",
+   "rhymes": true
+  },
+  {
+   "line": "The cocoa was so thick he could not sip",
+   "made": "He had to use a spoon, a real big dip.",
+   "rhymes": true
+  },
+  {
+   "line": "The judge had paused to take a little sip",
+   "made": "Of coffee, then he said, \"This case is a trip!\"",
+   "rhymes": true
+  },
+  {
+   "line": "She raised the cup and took a careful sip",
+   "made": "Of wine that shimmered, a golden slip.",
+   "rhymes": true
+  },
+  {
+   "line": "The tea was far too hot for her to sip",
+   "made": "So she poured it down the drain, a quick, sad trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The doctor gave him medicine to sip",
+   "made": "And told him to rest, \"It's a good time to trip.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The desert flask had just one final sip",
+   "made": "And then it was empty, a silent, dry trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The butterflies came down at dusk to sip",
+   "made": "On nectar sweet, a colorful trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The wine was poured for every guest to sip",
+   "made": "And laughter filled the room, a joyful trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The traveller begged for just a single sip",
+   "made": "Of water, but the well was dry, a bitter trip.",
+   "rhymes": true
+  },
+  {
+   "line": "The hummingbird had hovered for a sip",
+   "made": "Then flew off, a blur, with a tiny flip.",
+   "rhymes": true
+  },
+  {
+   "line": "The swimmer turned and lay back there to float",
+   "made": "With a smile upon his face, a joyful note.",
+   "rhymes": true
+  },
+  {
+   "line": "The fishing line was tied beneath a float",
+   "made": "And waited patiently for a bite to note.",
+   "rhymes": true
+  },
+  {
+   "line": "The soap was made from something that could float",
+   "made": "And left a lather that was oh so sweet.",
+   "rhymes": false
+  },
+  {
+   "line": "The sunken treasure chest would never float",
+   "made": "But lay in the ocean's depths, a silent note.",
+   "rhymes": true
+  },
+  {
+   "line": "The milkman drove a slow electric float",
+   "made": "And left his milk in a neat, white, frozen coat.",
+   "rhymes": true
+  },
+  {
+   "line": "The dust was in the sunlight and would float",
+   "made": "A silent, dusty dance, a gentle note.",
+   "rhymes": true
+  },
+  {
+   "line": "The bankers sold the firm upon a float",
+   "made": "And left the workers with a bitter note.",
+   "rhymes": true
+  },
+  {
+   "line": "The clouds above the meadow seem to float",
+   "made": "Like cotton candy, a sweet, soft note.",
+   "rhymes": true
+  },
+  {
+   "line": "The wooden raft refused to stay float",
+   "made": "As the river's current pulled it away, a note.",
+   "rhymes": true
+  },
+  {
+   "line": "The parade had one enormous flower float",
+   "made": "With petals that shimmered, a dazzling, bright show.",
+   "rhymes": false
+  },
+  {
+   "line": "The mountain path was guarded by a goat",
+   "made": "Whose horns were sharp and his eyes were hot.",
+   "rhymes": false
+  },
+  {
+   "line": "The cliff was far too steep for any goat",
+   "made": "To climb it, so they stayed on the flat below.",
+   "rhymes": false
+  },
+  {
+   "line": "The garden hedge was eaten by the goat",
+   "made": "Leaving only a few leaves, a sorry note.",
+   "rhymes": true
+  },
+  {
+   "line": "The cheese was from a rather elderly goat",
+   "made": "Whose milk was sweet, a creamy, milky note.",
+   "rhymes": true
+  },
+  {
+   "line": "The bell was tied around the leading goat",
+   "made": "And led him to the meadow, where the grass was afloat.",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer's wife was milking one brown goat",
+   "made": "When a strange sound came from the barn's roof, a note.",
+   "rhymes": true
+  },
+  {
+   "line": "The petting zoo had one bad-tempered goat",
+   "made": "Whose horns were sharp and its temper hot.",
+   "rhymes": false
+  },
+  {
+   "line": "The shepherd traded wool to buy a goat",
+   "made": "And soon the goat was leading him to a boat.",
+   "rhymes": true
+  },
+  {
+   "line": "They blamed him so he was the office goat",
+   "made": "He'd do the work, but never get the note.",
+   "rhymes": true
+  },
+  {
+   "line": "The village boys were chasing after goat",
+   "made": "When a sudden storm came, a real wet note.",
+   "rhymes": true
+  },
+  {
+   "line": "The mayor had a scheme he would promote",
+   "made": "To make the city a better place to be, he thought.",
+   "rhymes": false
+  },
+  {
+   "line": "The manager had no one to promote",
+   "made": "So he hired a ghost to take the role.",
+   "rhymes": false
+  },
+  {
+   "line": "The general refused to promote",
+   "made": "His men, a foolish, stubborn note.",
+   "rhymes": true
+  },
+  {
+   "line": "The company had chosen to promote",
+   "made": "A new product, a digital drone.",
+   "rhymes": false
+  },
+  {
+   "line": "The minister had laws he would promote",
+   "made": "But his sermons were all about his own throat.",
+   "rhymes": true
+  },
+  {
+   "line": "The bishop had a cause he would promote",
+   "made": "To bring the people to a higher note.",
+   "rhymes": true
+  },
+  {
+   "line": "A healthy diet they wished to promote",
+   "made": "So they made a poster, bright and bold.",
+   "rhymes": false
+  },
+  {
+   "line": "The poster was designed there to promote",
+   "made": "A new product, a marvel, a hot spot.",
+   "rhymes": false
+  },
+  {
+   "line": "The author toured the country to promote",
+   "made": "His latest book, a tale of love and hope.",
+   "rhymes": false
+  },
+  {
+   "line": "The band had made a video to promote",
+   "made": "Their new album, a hit, it was a hot spot.",
+   "rhymes": false
+  },
+  {
+   "line": "The gravestone bears a simple Bible quote",
+   "made": "\"For I know that my Redeemer lives\"",
+   "rhymes": false
+  },
+  {
+   "line": "The lawyer found the perfect case to quote",
+   "made": "A hefty fee, a hefty sum to note.",
+   "rhymes": true
+  },
+  {
+   "line": "The reporter asked the mayor for a quote",
+   "made": "The mayor replied, \"I'm not in the mood to float.\"",
+   "rhymes": true
+  },
+  {
+   "line": "She ended with a Shakespeare play to quote",
+   "made": "Her love for him, a love that couldn't be bought.",
+   "rhymes": false
+  },
+  {
+   "line": "The plumber sent a most outrageous quote",
+   "made": "For fixing a leaky faucet, oh what a note!",
+   "rhymes": true
+  },
+  {
+   "line": "The paper used a rather famous quote",
+   "made": "To illustrate the point, it was a great note.",
+   "rhymes": true
+  },
+  {
+   "line": "The actor had a favourite line to quote",
+   "made": "\"The show must go on,\" he'd often note.",
+   "rhymes": true
+  },
+  {
+   "line": "The poster had a short and cheerful quote",
+   "made": "That promised a journey, a journey to note.",
+   "rhymes": true
+  },
+  {
+   "line": "The speech began with one old Latin quote",
+   "made": "And then it went on to talk about the boat.",
+   "rhymes": true
+  },
+  {
+   "line": "The builder gave us quite a decent quote",
+   "made": "But the work was done in a hurry, a bit of a note.",
+   "rhymes": true
+  },
+  {
+   "line": "How many hours to gardening we devote",
+   "made": "To grow our bounty, a fruitful harvest to note.",
+   "rhymes": true
+  },
+  {
+   "line": "The scholar had a lifetime to devote",
+   "made": "To knowledge, wisdom, and a life of note.",
+   "rhymes": true
+  },
+  {
+   "line": "To saving whales her money she'd devote",
+   "made": "For ocean's health, a future she'd vote.",
+   "rhymes": true
+  },
+  {
+   "line": "The widower had no one to devote",
+   "made": "His love to, his heart was a hollow boat.",
+   "rhymes": true
+  },
+  {
+   "line": "To training dogs his weekends he'd devote",
+   "made": "With patience and love, he'd make them a note.",
+   "rhymes": true
+  },
+  {
+   "line": "The coach had asked how much we could devote",
+   "made": "To the game, and we said, \"We'll give it our whole boat!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The nuns had little time they could devote",
+   "made": "To worldly matters, they were always in a boat.",
+   "rhymes": true
+  },
+  {
+   "line": "To charity his fortune he'd devote",
+   "made": "And leave the world a better place to note.",
+   "rhymes": true
+  },
+  {
+   "line": "To music all her evenings she'd devote",
+   "made": "And dance with joy, her heart a-glow.",
+   "rhymes": false
+  },
+  {
+   "line": "To caring for the sick she would devote",
+   "made": "Her time and energy, a heart of gold.",
+   "rhymes": false
+  },
+  {
+   "line": "The snow had settled on her woollen coat",
+   "made": "And covered the world in a silent note.",
+   "rhymes": true
+  },
+  {
+   "line": "The wall would need another second coat",
+   "made": "To make it look as good as it could float.",
+   "rhymes": true
+  },
+  {
+   "line": "The scarecrow wore my brother's winter coat",
+   "made": "And stood in the field, a lonely note.",
+   "rhymes": true
+  },
+  {
+   "line": "The button fell from off his Sunday coat",
+   "made": "And landed with a plop, a sorry note.",
+   "rhymes": true
+  },
+  {
+   "line": "The beggar had no shoes and no warm coat",
+   "made": "But a heart full of love, a soul that was afloat.",
+   "rhymes": true
+  },
+  {
+   "line": "The doctor wore a clean and starchy coat",
+   "made": "And spoke of health with a gentle note.",
+   "rhymes": true
+  },
+  {
+   "line": "She sewed a pocket on her daughter's coat",
+   "made": "And whispered, \"This will keep you warm, you know.\"",
+   "rhymes": false
+  },
+  {
+   "line": "The moths had eaten through the velvet coat",
+   "made": "Leaving a hole, a ghostly, tattered note.",
+   "rhymes": true
+  },
+  {
+   "line": "He hid the bottle underneath his coat",
+   "made": "And drank the wine, a secret he'd note.",
+   "rhymes": true
+  },
+  {
+   "line": "The spaniel had a thick and muddy coat",
+   "made": "And a wagging tail that couldn't be beat.",
+   "rhymes": false
+  },
+  {
+   "line": "The sofa swallowed up the lost remote",
+   "made": "And now the movie's paused, a silent note.",
+   "rhymes": true
+  },
+  {
+   "line": "The village was unknown and quite remote",
+   "made": "But the baker's bread was a welcome note.",
+   "rhymes": true
+  },
+  {
+   "line": "The island was both beautiful and remote",
+   "made": "A place where secrets were kept, a place to be remote.",
+   "rhymes": true
+  },
+  {
+   "line": "The weather station was the most remote",
+   "made": "With a view of the ocean, a perfect home.",
+   "rhymes": false
+  },
+  {
+   "line": "The manner of the duke was cold and remote",
+   "made": "His heart, a frozen lake, a frozen note.",
+   "rhymes": true
+  },
+  {
+   "line": "He sat and clicked the television remote",
+   "made": "And watched the world unfold, a silent, moving poem.",
+   "rhymes": false
+  },
+  {
+   "line": "The monastery was silent and remote",
+   "made": "A place of peace, a place to be remote.",
+   "rhymes": true
+  },
+  {
+   "line": "The cabin in the hills was too remote",
+   "made": "For a phone signal, a digital note.",
+   "rhymes": true
+  },
+  {
+   "line": "The chance that they would find him was remote",
+   "made": "But hope still flickered, a beacon in the smoke.",
+   "rhymes": false
+  },
+  {
+   "line": "My father never shares the old remote",
+   "made": "He's got a secret, a hidden code.",
+   "rhymes": false
+  },
+  {
+   "line": "The heron stood upon the sunken boat",
+   "made": "And watched the water, cold and slow.",
+   "rhymes": false
+  },
+  {
+   "line": "The children made a folded paper boat",
+   "made": "And sailed it down the river, a joyful note.",
+   "rhymes": true
+  },
+  {
+   "line": "He left his wife to live aboard a boat",
+   "made": "And sailed away to find a life remote.",
+   "rhymes": true
+  },
+  {
+   "line": "The fisherman had painted his old boat",
+   "made": "With a coat of bright blue, a joyful note.",
+   "rhymes": true
+  },
+  {
+   "line": "The storm had left a hole inside the boat",
+   "made": "And now the waves were crashing, cold and afloat.",
+   "rhymes": true
+  },
+  {
+   "line": "The river carried off the empty boat",
+   "made": "Leaving only silence, a lonely note.",
+   "rhymes": true
+  },
+  {
+   "line": "The lake was frozen hard around the boat",
+   "made": "A perfect winter's day, a peaceful note.",
+   "rhymes": true
+  },
+  {
+   "line": "They crossed the narrow channel in a boat",
+   "made": "And landed on the other side, a note.",
+   "rhymes": true
+  },
+  {
+   "line": "The smugglers hid their whisky in the boat",
+   "made": "And sailed away, a merry, drunken note.",
+   "rhymes": true
+  },
+  {
+   "line": "We had to bail the water from the boat",
+   "made": "Before the tide came in and made us float.",
+   "rhymes": true
+  },
+  {
+   "line": "A shadow crossed the lawn, a passing bird",
+   "made": "A silent breeze, a whisper, softly heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The cat had brought us in another bird",
+   "made": "A feathered friend, a gift from the word.",
+   "rhymes": true
+  },
+  {
+   "line": "The window had been struck by some poor bird",
+   "made": "And now it was broken, quite unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The hunter would not shoot the sleeping bird",
+   "made": "For fear of waking the slumbering world.",
+   "rhymes": false
+  },
+  {
+   "line": "The parrot was a loud and lonely bird",
+   "made": "He wished for a friend, a voice to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The statue held a small and silver bird",
+   "made": "A gift from a king, a story unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The snow had caught the late migrating bird",
+   "made": "And left it stranded, cold and unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The stamp was printed with a tiny bird",
+   "made": "And on the back, a message unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The garden had a single, scarlet bird",
+   "made": "That sang a song, both sweet and unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The cage was open but there was no bird",
+   "made": "Just a dusty old book, a silent word.",
+   "rhymes": true
+  },
+  {
+   "line": "The rumour was the worst that I had heard",
+   "made": "It spread like wildfire, a fear-filled word.",
+   "rhymes": true
+  },
+  {
+   "line": "The fire alarm was what the neighbours heard",
+   "made": "As flames danced high, a sight quite absurd.",
+   "rhymes": true
+  },
+  {
+   "line": "She told her sister everything she'd heard",
+   "made": "Of the new romance, a love so stirred.",
+   "rhymes": true
+  },
+  {
+   "line": "A distant train was all we ever heard",
+   "made": "As we sat on the platform, our dreams unfurled.",
+   "rhymes": false
+  },
+  {
+   "line": "The softest little footstep could be heard",
+   "made": "As a tiny hand reached for a word.",
+   "rhymes": true
+  },
+  {
+   "line": "The saddest song that I have ever heard",
+   "made": "Is the one that my heart keeps repeating.",
+   "rhymes": false
+  },
+  {
+   "line": "The judge had listened hard to all he heard",
+   "made": "And then he said, \"This case is quite absurd!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The hunter stopped at something that he heard",
+   "made": "A rustling in the leaves, a sound unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "Behind the wall a quiet knock was heard",
+   "made": "A secret message, carefully conferred.",
+   "rhymes": true
+  },
+  {
+   "line": "The hall was so immense that no one heard",
+   "made": "The whispers of secrets, the stories unfurled.",
+   "rhymes": false
+  },
+  {
+   "line": "The leaves upon the forest floor were stirred",
+   "made": "By a gentle breeze, a whisper unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The speech had left the angry workers stirred",
+   "made": "And hope for better days, now clearly heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The coffee had gone cold before she stirred",
+   "made": "And the sun was setting, a fiery word.",
+   "rhymes": true
+  },
+  {
+   "line": "The porridge must be slowly, gently stirred",
+   "made": "With a spoon, not a fork, for goodness, be assured.",
+   "rhymes": false
+  },
+  {
+   "line": "The paint was thick and needed to be stirred",
+   "made": "With a brush, it was a work of art, assured.",
+   "rhymes": false
+  },
+  {
+   "line": "Some memory within the old man stirred",
+   "made": "As he saw the familiar, worn-out bird.",
+   "rhymes": true
+  },
+  {
+   "line": "The sleeping dragon grumbled and then stirred",
+   "made": "And with a roar, he woke the world, unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The baby in the cradle softly stirred",
+   "made": "As dreams of flying soared, unburdened, unblurred.",
+   "rhymes": false
+  },
+  {
+   "line": "The curtain by the open window stirred",
+   "made": "As a whisper of the wind was heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The ashes glowed again when they were stirred",
+   "made": "A new life was born, a new world was heard.",
+   "rhymes": true
+  },
+  {
+   "line": "Nobody knows how the mistake occurred",
+   "made": "But the consequences are quite severe.",
+   "rhymes": false
+  },
+  {
+   "line": "To no one had the simple truth occurred",
+   "made": "Until the day the world was turned upside down.",
+   "rhymes": false
+  },
+  {
+   "line": "The accident last winter was occurred",
+   "made": "And left me with a broken heart, I'm sure.",
+   "rhymes": false
+  },
+  {
+   "line": "The village clock had stopped when it occurred",
+   "made": "A sudden silence, a chilling word.",
+   "rhymes": true
+  },
+  {
+   "line": "The guard was sleeping when the theft occurred",
+   "made": "A thief in the night, his plans were stirred.",
+   "rhymes": true
+  },
+  {
+   "line": "The answer to the riddle soon occurred",
+   "made": "A simple truth, it was, not a word.",
+   "rhymes": true
+  },
+  {
+   "line": "The miracle the monks described occurred",
+   "made": "When a single drop of water, a miracle, was poured.",
+   "rhymes": false
+  },
+  {
+   "line": "The strangest thing at midnight then occurred",
+   "made": "A giant spider spun a web, unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The flood was worse than any that occurred",
+   "made": "And left the city in ruins, a story to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The final battle of the war occurred",
+   "made": "With a mighty roar, the victor emerged.",
+   "rhymes": false
+  },
+  {
+   "line": "The bottle was now empty by a third",
+   "made": "And the wine was gone, a tale of the bard.",
+   "rhymes": false
+  },
+  {
+   "line": "The chapter that I liked best was the third",
+   "made": "Where the hero's journey truly was heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The thieves were caught as they attempted a third",
+   "made": "To steal the crown jewels, their plan was quite absurd.",
+   "rhymes": true
+  },
+  {
+   "line": "The concert was cut shorter by a third",
+   "made": "The crowd was left wanting, feeling unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The king had only wanted one, a third",
+   "made": "To share his throne, and rule with him.",
+   "rhymes": false
+  },
+  {
+   "line": "The twins were followed quickly by a third",
+   "made": "A mischievous grin, a secret to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The runner from the village finished third",
+   "made": "His heart was full of joy, his spirit unbridled.",
+   "rhymes": false
+  },
+  {
+   "line": "The harvest had been smaller by a third",
+   "made": "And the price of bread was soaring high,",
+   "rhymes": false
+  },
+  {
+   "line": "The floor on which my uncle lives is third",
+   "made": "And he's a man of many stories, worth a bard's worth.",
+   "rhymes": false
+  },
+  {
+   "line": "The sprinter crossed the line and came in third",
+   "made": "But his heart was full of joy, his spirit unbridled.",
+   "rhymes": false
+  },
+  {
+   "line": "A dream should never be so long deferred",
+   "made": "For time will pass, and dreams will be unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The young lieutenant quietly deferred",
+   "made": "To the wisdom of the old general's word.",
+   "rhymes": true
+  },
+  {
+   "line": "His place at college had to be deferred",
+   "made": "His dreams of learning, now a bitter word.",
+   "rhymes": true
+  },
+  {
+   "line": "The verdict until spring had been deferred",
+   "made": "Now justice will be served, the truth will be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The meeting on the bridge was once more deferred",
+   "made": "As rain began to fall, a sight quite severe.",
+   "rhymes": false
+  },
+  {
+   "line": "The launch because of rain had been deferred",
+   "made": "Now the sun shines bright, a perfect day to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "To older men the prince had then deferred",
+   "made": "His duty, and his love, and all he'd held so dear.",
+   "rhymes": false
+  },
+  {
+   "line": "The wedding for a year had been deferred",
+   "made": "Now finally, the vows were to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The student had his army call deferred",
+   "made": "His dreams of war, now a tale to be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The payment on the farm was then deferred",
+   "made": "Until the harvest, when the crops were cleared.",
+   "rhymes": false
+  },
+  {
+   "line": "A simple meal was all the bishop preferred",
+   "made": "A bowl of porridge, with a bit of bread.",
+   "rhymes": false
+  },
+  {
+   "line": "The quiet roads are those my father preferred",
+   "made": "Where nature's beauty, he would often be heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The company of horses she preferred",
+   "made": "To the company of men, it was declared.",
+   "rhymes": false
+  },
+  {
+   "line": "The window seat was always what he preferred",
+   "made": "To watch the world go by, his thoughts un-cleared.",
+   "rhymes": false
+  },
+  {
+   "line": "The marmalade was what my aunt preferred",
+   "made": "To jam, or jelly, or any other word.",
+   "rhymes": true
+  },
+  {
+   "line": "The cat ignored the bed that we preferred",
+   "made": "And curled up on the rug, quite un-cleared.",
+   "rhymes": false
+  },
+  {
+   "line": "The harbour route was what the pilot preferred",
+   "made": "To navigate the waters, calm and clear.",
+   "rhymes": false
+  },
+  {
+   "line": "The older style of writing was preferred",
+   "made": "For its elegance and the words it endeared.",
+   "rhymes": false
+  },
+  {
+   "line": "The king had many sons but one preferred",
+   "made": "To rule the land, his heart was never deterred.",
+   "rhymes": true
+  },
+  {
+   "line": "The smaller of the rooms was what she preferred",
+   "made": "A cozy nook, where she could be un-heard.",
+   "rhymes": true
+  },
+  {
+   "line": "The letter to an older case referred",
+   "made": "To a new law, a change in the world, unheard.",
+   "rhymes": true
+  },
+  {
+   "line": "The captain to his compass then referred",
+   "made": "To find the course, his ship was now un-assured.",
+   "rhymes": false
+  },
+  {
+   "line": "The speech to all her victories referred",
+   "made": "To her courage, strength, and spirit un-blurred.",
+   "rhymes": true
+  },
+  {
+   "line": "The judge to ancient customs had referred",
+   "made": "To a law of the land, now long since expired.",
+   "rhymes": false
+  },
+  {
+   "line": "The question to the board had been referred",
+   "made": "To a committee, their minds now un-blurred.",
+   "rhymes": true
+  },
+  {
+   "line": "The map to several hidden wells referred",
+   "made": "To a path that led to a place of great fear.",
+   "rhymes": false
+  },
+  {
+   "line": "The doctor had the swelling quickly referred",
+   "made": "To a specialist, his knowledge well-earned.",
+   "rhymes": false
+  },
+  {
+   "line": "The plumber to his manual referred",
+   "made": "To fix the leak, his skills were assured.",
+   "rhymes": false
+  },
+  {
+   "line": "The patient to a clinic was referred",
+   "made": "For a diagnosis, their health was feared.",
+   "rhymes": false
+  },
+  {
+   "line": "The footnote to a missing book referred",
+   "made": "To a hidden room, a secret to be stirred.",
+   "rhymes": true
+  },
+  {
+   "line": "The poster was a missing puppy's plea",
+   "made": "To find a home, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The thief had entered then a guilty plea",
+   "made": "He'd stolen the jewels, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The king was deaf to every subject's plea",
+   "made": "His ears were filled with only the sound of glee.",
+   "rhymes": true
+  },
+  {
+   "line": "The captain heard the stowaway's small plea",
+   "made": "\"I'm lost and hungry, please, just set me free!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The prisoner had made a final plea",
+   "made": "For a chance to be free.",
+   "rhymes": true
+  },
+  {
+   "line": "The letter was a rather desperate plea",
+   "made": "To save a life, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The charity sent out a winter plea",
+   "made": "To help the homeless, you and me.",
+   "rhymes": true
+  },
+  {
+   "line": "The children made a loud and joint plea",
+   "made": "To have a picnic in the meadow free.",
+   "rhymes": true
+  },
+  {
+   "line": "The lawyer changed the guilty client's plea",
+   "made": "To \"not guilty\" and then went to the sea.",
+   "rhymes": true
+  },
+  {
+   "line": "The judge ignored the mother's tearful plea",
+   "made": "And sentenced the child to a life of misery.",
+   "rhymes": false
+  },
+  {
+   "line": "The dictator had packed his gold to flee",
+   "made": "But the people's anger, it wouldn't let him be.",
+   "rhymes": true
+  },
+  {
+   "line": "The winter made the swallows turn and flee",
+   "made": "To warmer lands, where they could be free.",
+   "rhymes": true
+  },
+  {
+   "line": "The burglar saw the light and tried to flee",
+   "made": "But tripped on a rug and landed on his knee.",
+   "rhymes": true
+  },
+  {
+   "line": "The startled deer were turning round to flee",
+   "made": "As a hunter's shot rang out, a mournful decree.",
+   "rhymes": true
+  },
+  {
+   "line": "The soldiers dropped their swords and turned to flee",
+   "made": "As the mighty dragon roared, \"You'll all be me!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The family had an hour in which to flee",
+   "made": "From the burning house, a tragic decree.",
+   "rhymes": true
+  },
+  {
+   "line": "The gambler owed so much he had to flee",
+   "made": "To a land where fortunes were made, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The birds before the fire began to flee",
+   "made": "As flames licked high, a sight to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The village heard the guns and had to flee",
+   "made": "To find a place where they could be free.",
+   "rhymes": true
+  },
+  {
+   "line": "The mice had heard the cat and had to flee",
+   "made": "To find a home, a safe haven, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The women met to hold a quilting bee",
+   "made": "And shared their stories, old and new, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The child was not afraid of any bee",
+   "made": "He'd greet them with a smile, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The school had held its yearly spelling bee",
+   "made": "And the winner, you see, was me!",
+   "rhymes": true
+  },
+  {
+   "line": "The honey was the labour of one bee",
+   "made": "And the sweetness of the nectar, a gift to me.",
+   "rhymes": true
+  },
+  {
+   "line": "The picnic had been ruined by a bee",
+   "made": "That buzzed around the food, a sight to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The orchard was as busy as a bee",
+   "made": "With apples ripe and ready to be free.",
+   "rhymes": true
+  },
+  {
+   "line": "The flower bowed beneath a heavy bee",
+   "made": "And whispered secrets to the summer breeze.",
+   "rhymes": false
+  },
+  {
+   "line": "The clover was alive with one brown bee",
+   "made": "Who buzzed and he hummed, a happy spree.",
+   "rhymes": true
+  },
+  {
+   "line": "The window trapped a tired, buzzing bee",
+   "made": "And sent it on a journey, wild and free.",
+   "rhymes": true
+  },
+  {
+   "line": "The painter showed a lily and a bee",
+   "made": "And said, \"This is a summer's day, you see.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The old man nodded, seeming to agree",
+   "made": "With the young girl's words, so full of glee.",
+   "rhymes": true
+  },
+  {
+   "line": "The numbers in the ledger don't agree",
+   "made": "With the numbers on the bank statement, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The oysters with my uncle don't agree",
+   "made": "On the best way to eat them, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The neighbours shook their hands and would agree",
+   "made": "To share the cost of the new, shiny tree.",
+   "rhymes": true
+  },
+  {
+   "line": "The parents on a name could not agree",
+   "made": "So they called their child, \"Middle\" and set him free.",
+   "rhymes": true
+  },
+  {
+   "line": "The critics for a change would all agree",
+   "made": "That this new play is a masterpiece, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The jury took a week but did agree",
+   "made": "To find the defendant guilty, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The weather and my plans did not agree",
+   "made": "So I stayed home, a cozy retreat.",
+   "rhymes": false
+  },
+  {
+   "line": "The generals were slow to agree",
+   "made": "On a plan to defeat the enemy.",
+   "rhymes": false
+  },
+  {
+   "line": "The sisters on one thing could not agree",
+   "made": "Their love for their brother, a bitter decree.",
+   "rhymes": true
+  },
+  {
+   "line": "The lawyer charged a quite enormous fee",
+   "made": "For a case that was a complete and utter plea.",
+   "rhymes": true
+  },
+  {
+   "line": "The bank had added on a hidden fee",
+   "made": "For every transaction, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The school had waived the orphan's entrance fee",
+   "made": "And now he'd learn, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The player joined us for a record fee",
+   "made": "Now he's a flop, a sorry sight to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The ferryman demanded first his fee",
+   "made": "Then he rowed us across the sea.",
+   "rhymes": true
+  },
+  {
+   "line": "The witch would break the curse but for a fee",
+   "made": "A potion of love, a price she'd gladly see.",
+   "rhymes": true
+  },
+  {
+   "line": "The doctor never asked them for a fee",
+   "made": "For their kindness, they were truly free.",
+   "rhymes": true
+  },
+  {
+   "line": "The museum charged a very modest fee",
+   "made": "To see the ancient artifacts, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The club had raised its yearly member's fee",
+   "made": "To cover costs, it had to be.",
+   "rhymes": true
+  },
+  {
+   "line": "The artist worked all summer for no fee",
+   "made": "To capture beauty, a masterpiece for thee.",
+   "rhymes": true
+  },
+  {
+   "line": "The bakery had bread for two or three",
+   "made": "But not a single loaf for me.",
+   "rhymes": true
+  },
+  {
+   "line": "The recipe had called for eggs, just three",
+   "made": "But I added one more, for a richer treat.",
+   "rhymes": false
+  },
+  {
+   "line": "The final score was seven goals to three",
+   "made": "A victory for the home team, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The clock upon the tower struck at three",
+   "made": "And shadows danced, a spooky glee.",
+   "rhymes": true
+  },
+  {
+   "line": "The baby would be turning almost three",
+   "made": "And learning to walk, a sight to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The wishes that she had were only three",
+   "made": "To be a bird, a fish, and fly free.",
+   "rhymes": true
+  },
+  {
+   "line": "The musketeers had always numbered three",
+   "made": "But now, with Athos gone, they were just two, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The triplets were a noisy group of three",
+   "made": "Their laughter echoed through the house, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The room was small but had to sleep all three",
+   "made": "A family of four, a cozy dream to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The bus was late and left at half past three",
+   "made": "So we missed the show, a real tragedy.",
+   "rhymes": false
+  },
+  {
+   "line": "The pilgrim fell asleep beneath a tree",
+   "made": "And dreamt of a land where the sun always did be.",
+   "rhymes": true
+  },
+  {
+   "line": "They hung the lights upon the Christmas tree",
+   "made": "And watched the magic of the season flow free.",
+   "rhymes": true
+  },
+  {
+   "line": "The family drew their long ancestral tree",
+   "made": "And traced the lineage back to you and me.",
+   "rhymes": true
+  },
+  {
+   "line": "The apples fell beneath the crooked tree",
+   "made": "A bounty for the birds, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The kite was tangled in the tallest tree",
+   "made": "A bird flew by, and set it free.",
+   "rhymes": true
+  },
+  {
+   "line": "The car had skidded straight into a tree",
+   "made": "Leaving a mess, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The squirrel had its winter in the tree",
+   "made": "And now it's time to find some food, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The woodsman would not cut the ancient tree",
+   "made": "For fear of its wisdom, he'd set it free.",
+   "rhymes": true
+  },
+  {
+   "line": "The children built a house within the tree",
+   "made": "And lived in it, happily, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The lightning struck the tall and lonely tree",
+   "made": "And woke the forest from its slumber deep.",
+   "rhymes": false
+  },
+  {
+   "line": "The cliffs were slowly falling in the sea",
+   "made": "A giant wave, a sight to truly see.",
+   "rhymes": true
+  },
+  {
+   "line": "The message in the bottle crossed the sea",
+   "made": "A sailor's tale, for all to see.",
+   "rhymes": true
+  },
+  {
+   "line": "The river wound for miles to reach the sea",
+   "made": "A salty breeze, a sight to truly see.",
+   "rhymes": true
+  },
+  {
+   "line": "The moon had laid a path across the sea",
+   "made": "And whispered secrets to the waves, you see.",
+   "rhymes": true
+  },
+  {
+   "line": "The gulls were crying loud above the sea",
+   "made": "As waves crashed down, a salty symphony.",
+   "rhymes": false
+  },
+  {
+   "line": "The treasure lies forever in the sea",
+   "made": "A pirate's dream, for all eternity.",
+   "rhymes": false
+  },
+  {
+   "line": "The cottage window looked upon the sea",
+   "made": "A salty breeze blew, wild and free.",
+   "rhymes": true
+  },
+  {
+   "line": "The fishermen had never feared the sea",
+   "made": "Until the storm came, wild and free.",
+   "rhymes": true
+  },
+  {
+   "line": "The king commanded armies but no sea",
+   "made": "His kingdom vast, yet he could not be free.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailor's widow would not face the sea",
+   "made": "For memories of him, she'd only see.",
+   "rhymes": true
+  },
+  {
+   "line": "He painted scales upon his dragon kite",
+   "made": "And soared through skies, a wondrous, fiery sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The wind had snapped the string and took the kite",
+   "made": "Leaving me with a sigh and a broken heart's plight.",
+   "rhymes": true
+  },
+  {
+   "line": "The breeze was far too weak to lift a kite",
+   "made": "So we sat on the beach, with a sigh and a bite.",
+   "rhymes": true
+  },
+  {
+   "line": "The sky was empty but for one red kite",
+   "made": "That soared above the fields, a joyful sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The oak tree kept a torn and tattered kite",
+   "made": "That flew high above the sun's bright light.",
+   "rhymes": true
+  },
+  {
+   "line": "The festival had one enormous kite",
+   "made": "That soared high above the city lights.",
+   "rhymes": false
+  },
+  {
+   "line": "The hawk was hanging steady like a kite",
+   "made": "With eyes that watched the world in silent flight.",
+   "rhymes": true
+  },
+  {
+   "line": "My sister cut the paper for a kite",
+   "made": "And I'll fly it high, with all my might.",
+   "rhymes": true
+  },
+  {
+   "line": "The inventor hung a key upon a kite",
+   "made": "And watched it soar, a wondrous sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The boy ran down the beach to fly his kite",
+   "made": "But the wind was strong, and it took flight!",
+   "rhymes": true
+  },
+  {
+   "line": "The prism split the single beam of light",
+   "made": "And colors danced, a dazzling, vibrant sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The attic had a dusty shaft of light",
+   "made": "That shone on treasures, hidden from the night.",
+   "rhymes": true
+  },
+  {
+   "line": "The traffic stopped before the amber light",
+   "made": "And then it turned to red, a sudden fright.",
+   "rhymes": true
+  },
+  {
+   "line": "The stars had sent us ancient, tired light",
+   "made": "To guide us through the darkness of the night.",
+   "rhymes": true
+  },
+  {
+   "line": "The photographer was waiting for the light",
+   "made": "To capture the beauty, both day and night.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailor steered towards the harbour light",
+   "made": "And cast his anchor, safe and sound at night.",
+   "rhymes": true
+  },
+  {
+   "line": "The suitcase that she carried was quite light",
+   "made": "But inside, it held a treasure bright.",
+   "rhymes": true
+  },
+  {
+   "line": "The moth was circling round the kitchen light",
+   "made": "A silent shadow, taking flight.",
+   "rhymes": true
+  },
+  {
+   "line": "The window let in very little light",
+   "made": "But the moon shone bright, a silver sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The meal they ate at noon was very light",
+   "made": "A salad, a sandwich, a simple delight.",
+   "rhymes": true
+  },
+  {
+   "line": "The baby saw the bubbles with delight",
+   "made": "And popped them with a smile so bright.",
+   "rhymes": true
+  },
+  {
+   "line": "The critics wrote about it with delight",
+   "made": "A masterpiece, they said, shining bright.",
+   "rhymes": true
+  },
+  {
+   "line": "The tiny shop was every reader's delight",
+   "made": "With books of every genre, shining bright.",
+   "rhymes": true
+  },
+  {
+   "line": "The audience had gasped in sheer delight",
+   "made": "As the magician's tricks took flight.",
+   "rhymes": true
+  },
+  {
+   "line": "The cook had made a lemon-scented delight",
+   "made": "A dish so good, it took the taste buds flight.",
+   "rhymes": true
+  },
+  {
+   "line": "The first warm day was everyone's delight",
+   "made": "As sunshine kissed the world, so bright.",
+   "rhymes": true
+  },
+  {
+   "line": "The garden was my grandmother's delight",
+   "made": "A place of peace and beauty, day and night.",
+   "rhymes": true
+  },
+  {
+   "line": "The children tore the paper in delight",
+   "made": "And watched the colors dance in the fading light.",
+   "rhymes": true
+  },
+  {
+   "line": "The sultan ate his rose-flavoured delight",
+   "made": "And sighed, \"This is a feast fit for a knight!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The puppy chased its tail in pure delight",
+   "made": "A fluffy blur, a joyful sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The clock was wrong but twice a day was right",
+   "made": "A curious thing, a strange, odd sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The puzzle piece was turned until just right",
+   "made": "And fit perfectly, a glorious sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The mother knew the doctor must be right",
+   "made": "So she took her son to the hospital tonight.",
+   "rhymes": true
+  },
+  {
+   "line": "The drivers here will always keep right",
+   "made": "And follow the rules, day and night.",
+   "rhymes": true
+  },
+  {
+   "line": "The painting on the left outshone the right",
+   "made": "A masterpiece, a glorious sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The answer that the girl had given was right",
+   "made": "And she was praised for her cleverness and might.",
+   "rhymes": true
+  },
+  {
+   "line": "The compass showed the path upon the right",
+   "made": "To find the treasure, hidden from the light.",
+   "rhymes": true
+  },
+  {
+   "line": "The boxer had a most tremendous right",
+   "made": "That sent his opponent to the mat in fright.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailor had a scar upon his right",
+   "made": "Hand, a reminder of a stormy night.",
+   "rhymes": true
+  },
+  {
+   "line": "The people marched to claim their human right",
+   "made": "To a future bright, with hope as their guiding light.",
+   "rhymes": true
+  },
+  {
+   "line": "The finish line was nearly now in sight",
+   "made": "But a sudden gust of wind, a cruel, dark blight.",
+   "rhymes": true
+  },
+  {
+   "line": "The clown's enormous shoes were quite a sight",
+   "made": "They made a funny sound, both day and night.",
+   "rhymes": true
+  },
+  {
+   "line": "The twins had fallen deep in love at first sight",
+   "made": "And vowed to spend their lives together, day and night.",
+   "rhymes": true
+  },
+  {
+   "line": "The temple was a most amazing sight",
+   "made": "With pillars tall, reaching for the light.",
+   "rhymes": true
+  },
+  {
+   "line": "The shipwrecked men had land at last in sight",
+   "made": "And cheered with joy, their spirits taking flight.",
+   "rhymes": true
+  },
+  {
+   "line": "The rifle had a bent and rusted sight",
+   "made": "But still it fired, a deadly light.",
+   "rhymes": true
+  },
+  {
+   "line": "The old dog slowly lost his sense of sight",
+   "made": "And wandered through the world in fading light.",
+   "rhymes": true
+  },
+  {
+   "line": "The soldiers waited, hidden out of sight",
+   "made": "For the enemy to come, and then to fight.",
+   "rhymes": true
+  },
+  {
+   "line": "The surgeon had restored the sailor's sight",
+   "made": "And now he could see the sun's bright light.",
+   "rhymes": true
+  },
+  {
+   "line": "The hills above the lake were quite a sight",
+   "made": "With emerald green and golden light.",
+   "rhymes": true
+  },
+  {
+   "line": "The cancelled plane had meant another flight",
+   "made": "But now the delay, a bitter, dark night.",
+   "rhymes": true
+  },
+  {
+   "line": "The pilot had ten hours of night flight",
+   "made": "And landed safely, a shining light.",
+   "rhymes": true
+  },
+  {
+   "line": "The wounded eagle made a final flight",
+   "made": "To soar above the world, a glorious sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The waiter climbed up yet another flight",
+   "made": "To bring us our food, a glorious sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The wine was served in one long tasting flight",
+   "made": "And each sip brought forth a new and wondrous sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The arrow made a smooth and curving flight",
+   "made": "And found its mark, a perfect, silent sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The thieves were seen by someone in full flight",
+   "made": "They fled the scene, leaving nothing but fright.",
+   "rhymes": true
+  },
+  {
+   "line": "The geese were gathered for the autumn flight",
+   "made": "With feathers ruffled, taking to the night.",
+   "rhymes": true
+  },
+  {
+   "line": "The bat was swift and silent in its flight",
+   "made": "A shadow flitting through the moonlit night.",
+   "rhymes": true
+  },
+  {
+   "line": "The refugees had started out on flight",
+   "made": "To find a new life, a brighter light.",
+   "rhymes": true
+  },
+  {
+   "line": "The sunflowers were almost twice my height",
+   "made": "Their golden faces turned to greet the light.",
+   "rhymes": true
+  },
+  {
+   "line": "The tower reached a quite amazing height",
+   "made": "And cast a shadow, long and dark as night.",
+   "rhymes": true
+  },
+  {
+   "line": "The fever in the night had reached its height",
+   "made": "And left me shivering, lost in the pale moonlight.",
+   "rhymes": true
+  },
+  {
+   "line": "The doctor wrote my weight beside my height",
+   "made": "And said, \"You're a bit on the chunky side, but alright.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The climber had a sudden fear of height",
+   "made": "And clung to the rock, a trembling sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The summer season now was at its height",
+   "made": "With sunshine and warmth, a glorious sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The wall was built to only half its height",
+   "made": "To keep the enemy from reaching the light.",
+   "rhymes": true
+  },
+  {
+   "line": "The storm was raging at its very height",
+   "made": "As lightning flashed, a fearsome, blinding light.",
+   "rhymes": true
+  },
+  {
+   "line": "The wedding dress was sewn to suit her height",
+   "made": "A perfect fit, a joyous sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The eagle watched the valley from a height",
+   "made": "A silent hunter, ready for the fight.",
+   "rhymes": true
+  },
+  {
+   "line": "The child's new raincoat was extremely bright",
+   "made": "A rainbow of colors, a dazzling sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The future for the twins had once seemed bright",
+   "made": "But now their dreams are lost in the endless night.",
+   "rhymes": true
+  },
+  {
+   "line": "The frost had made the morning clear and bright",
+   "made": "And painted the world in silver light.",
+   "rhymes": true
+  },
+  {
+   "line": "The comet in the east was burning bright",
+   "made": "A celestial show, a wondrous sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The copper pans were polished until bright",
+   "made": "And the kitchen gleamed with a warm, golden light.",
+   "rhymes": true
+  },
+  {
+   "line": "The parrot's tail was long and very bright",
+   "made": "A dazzling display, a vibrant sight.",
+   "rhymes": true
+  },
+  {
+   "line": "The banners on the castle wall were bright",
+   "made": "A beacon in the fading light.",
+   "rhymes": true
+  },
+  {
+   "line": "The student was both lazy and quite bright",
+   "made": "He aced all his tests, but never studied night.",
+   "rhymes": true
+  },
+  {
+   "line": "The kitchen walls were painted yellow, bright",
+   "made": "A cheerful sight, a culinary light.",
+   "rhymes": true
+  },
+  {
+   "line": "Her eyes were tired but they were still bright",
+   "made": "A beacon in the darkness, shining light.",
+   "rhymes": true
+  },
+  {
+   "line": "The thunder made the window panes all shake",
+   "made": "And lightning split the sky, a fiery break.",
+   "rhymes": true
+  },
+  {
+   "line": "The bargain had been settled with a shake",
+   "made": "Of hands, a smile, and a promise to take.",
+   "rhymes": true
+  },
+  {
+   "line": "The old man's hands had now begun to shake",
+   "made": "As he read the letter, a love he couldn't take.",
+   "rhymes": true
+  },
+  {
+   "line": "The bridge beneath the lorries used to shake",
+   "made": "Now silent, smooth, a peaceful, quiet lake.",
+   "rhymes": true
+  },
+  {
+   "line": "The puppy climbed ashore and gave a shake",
+   "made": "Then barked and wagged his tail, a happy wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The medicine was one you had to shake",
+   "made": "To get the right dose, no time to fake.",
+   "rhymes": true
+  },
+  {
+   "line": "The waitress brought a strawberry milk shake",
+   "made": "With a cherry on top, a sweet little flake.",
+   "rhymes": true
+  },
+  {
+   "line": "His faith was something nobody could shake",
+   "made": "He stood firm in his beliefs, no matter the stake.",
+   "rhymes": true
+  },
+  {
+   "line": "The winter chill had made the beggar shake",
+   "made": "His threadbare coat, his bones did ache.",
+   "rhymes": true
+  },
+  {
+   "line": "The earthquake made the kitchen dishes shake",
+   "made": "And sent the cat to hide in a cake.",
+   "rhymes": true
+  },
+  {
+   "line": "The forest fire was halted by the lake",
+   "made": "A hero's act, a saving grace.",
+   "rhymes": false
+  },
+  {
+   "line": "The skaters carved their names upon the lake",
+   "made": "With graceful spins and leaps, a joyful wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The fishermen had rowed across the lake",
+   "made": "To catch some fish, a tasty break.",
+   "rhymes": true
+  },
+  {
+   "line": "The campers pitched their tents around the lake",
+   "made": "And watched the fireflies, a magical wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The cabin stood alone beside the lake",
+   "made": "A haven for the weary, a peaceful wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The legend tells of monsters in the lake",
+   "made": "A chilling tale, a fearsome wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The moon was floating on the silent lake",
+   "made": "A silver disc, a celestial stake.",
+   "rhymes": true
+  },
+  {
+   "line": "The boys had thrown their stones across the lake",
+   "made": "And watched the ripples spread, a silent wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The village lies now drowned beneath the lake",
+   "made": "A silent testament to nature's wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The swans had left the cold and frozen lake",
+   "made": "And flown to warmer lands, a different wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The garden in the spring lay half awake",
+   "made": "With buds and blossoms, a vibrant, sweet cake.",
+   "rhymes": true
+  },
+  {
+   "line": "The city streets were never quite awake",
+   "made": "Until the sun began to rise and break.",
+   "rhymes": true
+  },
+  {
+   "line": "The sentry struggled just to stay awake",
+   "made": "As the moon shone bright, a ghostly wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The children waited, listening, awake",
+   "made": "For the magic show, a wondrous take.",
+   "rhymes": true
+  },
+  {
+   "line": "The bats are hanging, silent but awake",
+   "made": "As twilight descends, a spooky, dark lake.",
+   "rhymes": true
+  },
+  {
+   "line": "The mountain, after centuries, awake",
+   "made": "From slumber deep, a new dawn to partake.",
+   "rhymes": true
+  },
+  {
+   "line": "The coffee kept the watchman there awake",
+   "made": "While shadows danced and secrets they did make.",
+   "rhymes": true
+  },
+  {
+   "line": "The infant in the cot was still awake",
+   "made": "And watched the moonbeams dance on the wall.",
+   "rhymes": false
+  },
+  {
+   "line": "The patient in the ward was now awake",
+   "made": "And saw the doctor, with a worried face.",
+   "rhymes": false
+  },
+  {
+   "line": "The worry kept my mother long awake",
+   "made": "And left her with a smile that couldn't fake.",
+   "rhymes": true
+  },
+  {
+   "line": "The neighbour came to borrow our old rake",
+   "made": "But found it was missing, a sorry mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The croupier pulled chips in with a rake",
+   "made": "And dealt a hand, a lucky break.",
+   "rhymes": true
+  },
+  {
+   "line": "The shed contained a shovel and a rake",
+   "made": "A toolbox, and a lantern's gentle wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The autumn leaves were waiting for the rake",
+   "made": "To gather them and make a pile to take.",
+   "rhymes": true
+  },
+  {
+   "line": "The gardener had trodden on the rake",
+   "made": "And now his foot was sore and ache.",
+   "rhymes": true
+  },
+  {
+   "line": "The duke was known in London as a rake",
+   "made": "With charm and wit, he'd leave his mark.",
+   "rhymes": false
+  },
+  {
+   "line": "The hay was gathered quickly with a rake",
+   "made": "And the barn was filled to the brim, a happy ache.",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer leaned upon a wooden rake",
+   "made": "And sighed, \"Another harvest, another ache.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The lawn was covered and I had to rake",
+   "made": "The leaves were falling, a beautiful mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The sand was smoothed by monks who used a rake",
+   "made": "And left the beach a perfect, tranquil lake.",
+   "rhymes": true
+  },
+  {
+   "line": "The spider had another web to make",
+   "made": "And spun it with a graceful, silent shake.",
+   "rhymes": true
+  },
+  {
+   "line": "The carpenter had fourteen chairs to make",
+   "made": "But only twelve were finished, a mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The artist had a living there to make",
+   "made": "But the rent was high, a cruel mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The bridge had taken thirteen years to make",
+   "made": "But now it stood, a marvel to partake.",
+   "rhymes": true
+  },
+  {
+   "line": "The car was of an old and foreign make",
+   "made": "And its engine coughed and sputtered, a sorry mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The bed was one thing that he would not make",
+   "made": "He'd rather sleep on the floor, for goodness sake!",
+   "rhymes": true
+  },
+  {
+   "line": "The recipe was difficult to make",
+   "made": "But the taste was worth the effort, I take.",
+   "rhymes": true
+  },
+  {
+   "line": "The children had a snowman still to make",
+   "made": "But the snow was gone, a winter's wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The choice was one that no one wished to make",
+   "made": "A heavy burden, a painful mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The general had one more move to make",
+   "made": "To win the war, for goodness sake.",
+   "rhymes": true
+  },
+  {
+   "line": "The baker iced another wedding cake",
+   "made": "With sugar flowers, a work of great acclaim.",
+   "rhymes": false
+  },
+  {
+   "line": "The children fought about the largest cake",
+   "made": "And ate it all, leaving no trace.",
+   "rhymes": false
+  },
+  {
+   "line": "My aunt forgot the sugar in the cake",
+   "made": "So now it's a bit of a sticky mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The mouse had nibbled corners off the cake",
+   "made": "And left a trail of crumbs, a sticky mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The oven door was opened and the cake",
+   "made": "Was baked to perfection, a sweet escape.",
+   "rhymes": false
+  },
+  {
+   "line": "The party had a giant chocolate cake",
+   "made": "And everyone ate it, without a mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The final problem was a piece of cake",
+   "made": "I solved it quickly, no time to wait.",
+   "rhymes": false
+  },
+  {
+   "line": "The soap had hardened to a yellow cake",
+   "made": "And left a residue, a sticky flake.",
+   "rhymes": true
+  },
+  {
+   "line": "The candles melted slowly on the cake",
+   "made": "As laughter filled the room, a joyful wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The bride and groom had gone to cut the cake",
+   "made": "But the knife slipped, and the groom did break!",
+   "rhymes": true
+  },
+  {
+   "line": "The desert stones at midday start to bake",
+   "made": "And shimmer in the sun, a fiery lake.",
+   "rhymes": true
+  },
+  {
+   "line": "The smell was of the pies that she would bake",
+   "made": "And cinnamon and sugar, a sweet, warm lake.",
+   "rhymes": true
+  },
+  {
+   "line": "My grandma taught us how to mix and bake",
+   "made": "A simple cake, a sweet, delicious ache.",
+   "rhymes": true
+  },
+  {
+   "line": "The kitchen was too small for us to bake",
+   "made": "So we moved to a bigger place, no more to take.",
+   "rhymes": true
+  },
+  {
+   "line": "The bread was ready for the cook to bake",
+   "made": "With butter and salt, a perfect cake.",
+   "rhymes": true
+  },
+  {
+   "line": "The clay was left beneath the sun to bake",
+   "made": "And soon the pot was ready to partake.",
+   "rhymes": true
+  },
+  {
+   "line": "The lizard lay upon the rock to bake",
+   "made": "In the sun's warm rays, a perfect shape.",
+   "rhymes": false
+  },
+  {
+   "line": "The potters had a hundred bowls to bake",
+   "made": "But only one was perfect, they did partake.",
+   "rhymes": true
+  },
+  {
+   "line": "The village oven was still used to bake",
+   "made": "A feast for the king, a royal cake.",
+   "rhymes": true
+  },
+  {
+   "line": "The prize was for the finest fruit to bake",
+   "made": "A golden apple, sweet and rare to take.",
+   "rhymes": true
+  },
+  {
+   "line": "The ice was thin and it began to break",
+   "made": "A crack appeared, a fearsome wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The fever in the morning seemed to break",
+   "made": "But then it came back, a cruel mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The vase was made of glass and bound to break",
+   "made": "A single shard, a tragic mistake.",
+   "rhymes": true
+  },
+  {
+   "line": "The workers stopped for lunch and took a break",
+   "made": "To eat and rest, for their labors they did make.",
+   "rhymes": true
+  },
+  {
+   "line": "The promise was too big for him to break",
+   "made": "He'd rather face the storm than fail to take.",
+   "rhymes": true
+  },
+  {
+   "line": "The clouds above the moor began to break",
+   "made": "And sunlight danced upon the heather's wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The actor waited for his lucky break",
+   "made": "But fate had other plans, a different shape.",
+   "rhymes": false
+  },
+  {
+   "line": "The thief had found a code he could not break",
+   "made": "And now he was trapped, a prisoner of fate.",
+   "rhymes": false
+  },
+  {
+   "line": "The waves upon the harbour wall would break",
+   "made": "And leave behind a salty, sandy wake.",
+   "rhymes": true
+  },
+  {
+   "line": "The students left the campus for spring break",
+   "made": "And headed for the beach, a sunny escape.",
+   "rhymes": false
+  },
+  {
+   "line": "The crowd outside the palace seemed to grow",
+   "made": "As whispers of a new king did flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The rumours in the market start to grow",
+   "made": "As whispers of a new product flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The shadows in the evening slowly grow",
+   "made": "As twilight's gentle hand begins to show.",
+   "rhymes": true
+  },
+  {
+   "line": "The desert soil let nothing green thing grow",
+   "made": "But a lone cactus stood, a prickly show.",
+   "rhymes": true
+  },
+  {
+   "line": "The ivy on the tower used to grow",
+   "made": "But now it's gone, a sight we all deplore.",
+   "rhymes": false
+  },
+  {
+   "line": "The teacher watched the village children grow",
+   "made": "And watched their dreams, like seeds, begin to sow.",
+   "rhymes": true
+  },
+  {
+   "line": "The beans were planted but they would not grow",
+   "made": "The farmer sighed, \"I'll just have to let them go.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The orphan's hair was left alone to grow",
+   "made": "While others' tresses were neatly combed and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The company had little room to grow",
+   "made": "Their profits were low, a sad, slow show.",
+   "rhymes": true
+  },
+  {
+   "line": "The puppy had enormous paws to grow",
+   "made": "He'd trip and stumble, a sight to know.",
+   "rhymes": true
+  },
+  {
+   "line": "The morning silence broken by a crow",
+   "made": "A gentle breeze whispers secrets, soft and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The gravestone was the perch of one old crow",
+   "made": "Who watched the world go by, and never did he bow.",
+   "rhymes": true
+  },
+  {
+   "line": "The cheese was stolen by a cunning crow",
+   "made": "Leaving only crumbs, a sorry show.",
+   "rhymes": true
+  },
+  {
+   "line": "The thief had eyes just like a hungry crow",
+   "made": "He stole the jewels, then flew away, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The farmer kept a tame and talking crow",
+   "made": "Who told him secrets, secrets he'd bestow.",
+   "rhymes": true
+  },
+  {
+   "line": "The winter field was empty but one crow",
+   "made": "That perched upon a fence, black as a bow.",
+   "rhymes": true
+  },
+  {
+   "line": "The rooster on the barn began to crow",
+   "made": "And chased the shadows from the fields below.",
+   "rhymes": true
+  },
+  {
+   "line": "The scarecrow had befriended one black crow",
+   "made": "And they'd share secrets, both high and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The branch was bending underneath a crow",
+   "made": "Its dark feathers, a shadow, a silent show.",
+   "rhymes": true
+  },
+  {
+   "line": "The champion had no more right to crow",
+   "made": "Than a sparrow in a hawk's shadow.",
+   "rhymes": true
+  },
+  {
+   "line": "The dungeon lay a hundred steps below",
+   "made": "Where shadows danced and secrets softly grow.",
+   "rhymes": true
+  },
+  {
+   "line": "The neighbours made a noise again below",
+   "made": "So I went out to see what was the show.",
+   "rhymes": true
+  },
+  {
+   "line": "The eagle saw the rabbit run below",
+   "made": "And with a mighty swoop, he took a bow.",
+   "rhymes": true
+  },
+  {
+   "line": "The temperature had fallen far below",
+   "made": "The freezing point, a winter's woe.",
+   "rhymes": true
+  },
+  {
+   "line": "The submarine was hiding deep below",
+   "made": "Where secrets of the ocean flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The kitchen staff all lived and worked below",
+   "made": "With pots and pans and ovens, a constant flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The village looked so tiny there below",
+   "made": "As the sun dipped low, a fiery glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The climber did not dare to look below",
+   "made": "For fear of falling, a dreadful, silent show.",
+   "rhymes": true
+  },
+  {
+   "line": "The cabin boy was sent back down below",
+   "made": "To scrub the decks and keep the ship in tow.",
+   "rhymes": true
+  },
+  {
+   "line": "The miners spent their winter far below",
+   "made": "Where coal dust danced and shadows did bestow.",
+   "rhymes": true
+  },
+  {
+   "line": "The ink was dry and it refused to flow",
+   "made": "A writer's block, a cruel and silent foe.",
+   "rhymes": true
+  },
+  {
+   "line": "The plumber had reduced the water's flow",
+   "made": "To a trickle, a drip, and a slow.",
+   "rhymes": true
+  },
+  {
+   "line": "The wine was cheap and it began to flow",
+   "made": "But the taste was awful, a bitter woe.",
+   "rhymes": true
+  },
+  {
+   "line": "The lava from the crater starts to flow",
+   "made": "A fiery river, a molten show.",
+   "rhymes": true
+  },
+  {
+   "line": "The dancer moved with such a graceful flow",
+   "made": "Her every step, a story to bestow.",
+   "rhymes": true
+  },
+  {
+   "line": "The river had a slow and muddy flow",
+   "made": "And carried secrets that no one would know.",
+   "rhymes": true
+  },
+  {
+   "line": "The rapper had an easy, rolling flow",
+   "made": "His rhymes were so smooth, they made the beat glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The traffic on the bridge began to flow",
+   "made": "As the sun began to set, a golden glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The dam had stopped the water's natural flow",
+   "made": "And left the river stagnant, a place to grow.",
+   "rhymes": true
+  },
+  {
+   "line": "The tears that she held back began to flow",
+   "made": "As she whispered, \"I love you, let me know.\"",
+   "rhymes": true
+  },
+  {
+   "line": "The stain was washed but it would always show",
+   "made": "A reminder of the night we let it grow.",
+   "rhymes": true
+  },
+  {
+   "line": "The scar was old and did not really show",
+   "made": "But the memory of the pain, it still did flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The stitches in the dress were bound to show",
+   "made": "A seamstress's skill, a master's glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The curtain rose upon the evening show",
+   "made": "And the audience gasped, \"Oh, what a glow!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The stars had more to give than they could show",
+   "made": "So they hid their light, and let the moon glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The actor never missed a single show",
+   "made": "He was a star, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The magician had ended his last show",
+   "made": "And vanished, leaving only a glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The circus had to cancel every show",
+   "made": "Because the clown's shoes were all in a row.",
+   "rhymes": true
+  },
+  {
+   "line": "The neighbours took their dogs to every show",
+   "made": "But the dog show judges said, \"No, no, no!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The village held a yearly flower show",
+   "made": "With blooms of every hue, a vibrant glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The storm by early evening ought to blow",
+   "made": "And bring a welcome respite, soft and slow.",
+   "rhymes": true
+  },
+  {
+   "line": "The candles on the table were to blow",
+   "made": "But the wind outside was a fierce foe.",
+   "rhymes": true
+  },
+  {
+   "line": "The wind across the moor began to blow",
+   "made": "And whispered secrets of the ancient snow.",
+   "rhymes": true
+  },
+  {
+   "line": "The closure of the factory was a blow",
+   "made": "To the town's economy, it's true, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The news of his arrest had been a blow",
+   "made": "To the man who'd been a king, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The boxer had been felled by one hard blow",
+   "made": "His dreams of glory now lay in the snow.",
+   "rhymes": true
+  },
+  {
+   "line": "The soup was hot so she began to blow",
+   "made": "A gentle breeze, to cool it down below.",
+   "rhymes": true
+  },
+  {
+   "line": "The trumpet was too hard for him to blow",
+   "made": "So he switched to the trombone, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The referee had no more breath to blow",
+   "made": "The game was over, the whistle did flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The whale beside the boat began to blow",
+   "made": "A giant plume of water, high and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The sofa had a soft and woollen throw",
+   "made": "And a cat curled up, content to doze.",
+   "rhymes": false
+  },
+  {
+   "line": "The fishermen had several nets to throw",
+   "made": "But the fish were scarce, and their hopes did grow",
+   "rhymes": true
+  },
+  {
+   "line": "The winner had an almost perfect throw",
+   "made": "And took the trophy, high and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The wrestler took him down with one quick throw",
+   "made": "And the crowd went wild, they cheered and they did so.",
+   "rhymes": true
+  },
+  {
+   "line": "The javelin was longer than his throw",
+   "made": "He'd never win, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The pitcher practised every single throw",
+   "made": "To perfect his form, and watch the ball go.",
+   "rhymes": true
+  },
+  {
+   "line": "The dice were in her hand for her to throw",
+   "made": "But fate had other plans, and she did not know.",
+   "rhymes": true
+  },
+  {
+   "line": "The dog had brought the stick for us to throw",
+   "made": "But the cat sat watching, with a knowing glow.",
+   "rhymes": true
+  },
+  {
+   "line": "The stone was much too heavy for me to throw",
+   "made": "So I called a friend, and he helped me, you know.",
+   "rhymes": true
+  },
+  {
+   "line": "The horse had tried its rider off to throw",
+   "made": "But the rider clung, and wouldn't let go.",
+   "rhymes": true
+  },
+  {
+   "line": "The city on the skyline had a glow",
+   "made": "As the sun dipped low, a fiery show.",
+   "rhymes": true
+  },
+  {
+   "line": "The embers in the hearth had kept their glow",
+   "made": "As twilight deepened, shadows started to grow.",
+   "rhymes": true
+  },
+  {
+   "line": "The metal in the forge began to glow",
+   "made": "As the blacksmith hammered, strong and slow.",
+   "rhymes": true
+  },
+  {
+   "line": "The fireflies in the garden start to glow",
+   "made": "As twilight's gentle touch begins to flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The jellyfish were deep but seemed to glow",
+   "made": "With bioluminescent light, a wondrous show.",
+   "rhymes": true
+  },
+  {
+   "line": "The evening sun had left a golden glow",
+   "made": "As shadows danced and whispered low.",
+   "rhymes": true
+  },
+  {
+   "line": "The dial upon his watch would faintly glow",
+   "made": "As he walked through the city, a silent show.",
+   "rhymes": true
+  },
+  {
+   "line": "The lantern gave a warm and orange glow",
+   "made": "As shadows danced and secrets softly flow.",
+   "rhymes": true
+  },
+  {
+   "line": "The church at dusk had windows all glow",
+   "made": "As if the saints were watching below.",
+   "rhymes": true
+  },
+  {
+   "line": "The mother-to-be had a certain glow",
+   "made": "As she held her baby, soft and low.",
+   "rhymes": true
+  },
+  {
+   "line": "The jumper was a lumpy, home-made knit",
+   "made": "But it kept me warm, a cozy fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The village was a small one, closely knit",
+   "made": "With secrets whispered, day and night.",
+   "rhymes": false
+  },
+  {
+   "line": "The prisoners were given wool to knit",
+   "made": "And soon they were making a fine, warm fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The baby blanket took a month to knit",
+   "made": "But now it's warm and soft, a perfect fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The fishermen had jerseys thickly knit",
+   "made": "And cast their lines, their hopes, their spirits lit.",
+   "rhymes": true
+  },
+  {
+   "line": "The worried farmer's brows began to knit",
+   "made": "As he watched his crops, a sorry sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The sisters by the fire would sit and knit",
+   "made": "While tales of old and dreams they'd write.",
+   "rhymes": false
+  },
+  {
+   "line": "The broken bone was slow to heal and knit",
+   "made": "A tale of pain, a journey, and a bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailor's wife had socks and scarves to knit",
+   "made": "But her husband's love was lost, a bitter fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The grandmother had taught the boys to knit",
+   "made": "And now they were making scarves, a perfect fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The sandwich on the beach was full of grit",
+   "made": "A salty, soggy mess, a sorry sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The wind was hot and full of desert grit",
+   "made": "As I rode my camel, a dusty, slow trip.",
+   "rhymes": false
+  },
+  {
+   "line": "The oyster made a pearl from ocean grit",
+   "made": "A tiny gem, a treasure, a perfect fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The road was treated for the ice with grit",
+   "made": "And now it's safe to drive, a happy fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The widow raised her sons with love and grit",
+   "made": "And taught them how to face the world, not quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The boxer had no talent, only grit",
+   "made": "He fought with a heart, and a fist that could hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The runner won by stubbornness and grit",
+   "made": "His rivals faltered, they couldn't keep up the hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The wheels were spinning over stones and grit",
+   "made": "A dusty trail, a journey to begin.",
+   "rhymes": false
+  },
+  {
+   "line": "The cowboy movie hero showed true grit",
+   "made": "With a lasso and a gun, he'd never quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The spinach had been washed but still had grit",
+   "made": "A tiny worm had made a tasty bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The stage was bare but beautifully lit",
+   "made": "With a single spotlight, a beacon of wit.",
+   "rhymes": true
+  },
+  {
+   "line": "The windows of the house were warmly lit",
+   "made": "As shadows danced in the fading light.",
+   "rhymes": false
+  },
+  {
+   "line": "The narrow street was cold and badly lit",
+   "made": "With shadows dancing, a spooky sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The pipe he smoked was very seldom lit",
+   "made": "And when it was, the smoke was quite a bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The Christmas tree by noon was always lit",
+   "made": "A tradition that we'd never quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The fuse beneath the bridge was quickly lit",
+   "made": "And flames danced high, a fiery, hungry fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The tunnel was a long one, dimly lit",
+   "made": "With shadows dancing, a spooky sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The candles in the church were slowly lit",
+   "made": "As darkness fell, a holy night.",
+   "rhymes": false
+  },
+  {
+   "line": "The face behind the curtain was half lit",
+   "made": "A shadow danced, a mystery to be knit.",
+   "rhymes": true
+  },
+  {
+   "line": "The bonfire on the beach was finally lit",
+   "made": "And shadows danced with the fire's warm, bright spit.",
+   "rhymes": true
+  },
+  {
+   "line": "The sandwich had been left with one last bit",
+   "made": "Of lettuce, tomato, and a pickle's grit.",
+   "rhymes": true
+  },
+  {
+   "line": "The radio had played my favourite bit",
+   "made": "Now silence filled the room, a sudden pit.",
+   "rhymes": true
+  },
+  {
+   "line": "The snake had coiled itself before it bit",
+   "made": "A warning sign, a silent, deadly fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The jacket had been torn a little bit",
+   "made": "But still kept me warm, a perfect fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The rain had eased by evening just a bit",
+   "made": "But the wind still howled, a mournful, chilling fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The piano was now out of tune a bit",
+   "made": "And the music was a sad, mournful pit.",
+   "rhymes": true
+  },
+  {
+   "line": "The carpenter had lost a drill's small bit",
+   "made": "And searched high and low, but couldn't find it.",
+   "rhymes": true
+  },
+  {
+   "line": "The pie was cold but we enjoyed a bit",
+   "made": "Of sweet and tart, a perfect summer's fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The puppy growled and then he gently bit",
+   "made": "A playful nip, a furry, happy fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The horse refused to take the leather bit",
+   "made": "And bolted off, a wild and furious fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The singer had a job she longed to quit",
+   "made": "But her voice was strong, and her talent was a gift.",
+   "rhymes": false
+  },
+  {
+   "line": "The waitress threw her apron down and quit",
+   "made": "Leaving customers with a frown and a bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The engine gave a cough and then it quit",
+   "made": "Leaving the car stranded, a sorry sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The climbers were too near the top to quit",
+   "made": "And reached the summit, a glorious gift.",
+   "rhymes": false
+  },
+  {
+   "line": "The king was old but still refused to quit",
+   "made": "His throne, his crown, his kingdom, he'd never quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The coach had never let the players quit",
+   "made": "He'd say, \"Keep going, you're almost there, just a bit!\"",
+   "rhymes": true
+  },
+  {
+   "line": "The smoker swore on Sunday he would quit",
+   "made": "But Monday morning, he was back in the hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The manager had told him he should quit",
+   "made": "But the worker said, \"I'm not giving up!\"",
+   "rhymes": false
+  },
+  {
+   "line": "The gambler never knew the time to quit",
+   "made": "He lost it all, and now he's in a fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The champion was far too proud to quit",
+   "made": "So he fought on, with a mighty, defiant grit.",
+   "rhymes": true
+  },
+  {
+   "line": "A feeling grew within her stomach's pit",
+   "made": "As she watched the sun sink, a fiery lit.",
+   "rhymes": true
+  },
+  {
+   "line": "The miners climbed up slowly from the pit",
+   "made": "To find their wages, a bitter, cold bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The racing car pulled in towards the pit",
+   "made": "With smoke billowing, a fiery pit.",
+   "rhymes": true
+  },
+  {
+   "line": "The archaeologists had dug a pit",
+   "made": "To find the lost city, a forgotten hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The cherry cake contained a single pit",
+   "made": "But the taste was sweet, a delightful hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The orchestra was tuning in the pit",
+   "made": "As the conductor's baton began to flit.",
+   "rhymes": true
+  },
+  {
+   "line": "The peach had got a hard and wrinkled pit",
+   "made": "And a tiny worm was wriggling in it.",
+   "rhymes": true
+  },
+  {
+   "line": "The snakes were writhing in the dusty pit",
+   "made": "Their scales a shimmer, a hypnotic fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The bear had fallen down the hunter's pit",
+   "made": "And now he was trapped, a sorry sight.",
+   "rhymes": false
+  },
+  {
+   "line": "The village rubbish burned inside a pit",
+   "made": "A noxious cloud, a choking, acrid fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The cobra was a kind that liked to spit",
+   "made": "And leave a mark, a warning, not to quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The camel looked at us and tried to spit",
+   "made": "But all that came out was a tiny bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The stew was so disgusting that he spit",
+   "made": "And ran out of the kitchen, quite a bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The baby's bib was wet with milk and spit",
+   "made": "A sticky mess, a sight to make you quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The frying pan was hot and starts to spit",
+   "made": "As bacon sizzles, a delicious hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The island had a narrow, sandy spit",
+   "made": "Where seagulls soared and waves would gently hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The hunters roasted rabbit on a spit",
+   "made": "And ate it with a smile, so full and lit.",
+   "rhymes": true
+  },
+  {
+   "line": "The lamb was slowly turning on the spit",
+   "made": "A feast for all, a culinary hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The lighthouse stood alone upon the spit",
+   "made": "A beacon bright, against the ocean's grit.",
+   "rhymes": true
+  },
+  {
+   "line": "The sailor taught the cabin boy to spit",
+   "made": "And the boy learned quickly, he'd never forget.",
+   "rhymes": false
+  },
+  {
+   "line": "The dessert was a large banana split",
+   "made": "With whipped cream, cherries, and a chocolate pit.",
+   "rhymes": true
+  },
+  {
+   "line": "The couple after twenty years had split",
+   "made": "Their love, once strong, now a bitter, cold bit.",
+   "rhymes": true
+  },
+  {
+   "line": "The atom in the lab was finally split",
+   "made": "A new world of energy, it couldn't be quit.",
+   "rhymes": true
+  },
+  {
+   "line": "The robbers had the loot they had to split",
+   "made": "But one man's greed, it couldn't be outwitted.",
+   "rhymes": false
+  },
+  {
+   "line": "The log was dry and very quickly split",
+   "made": "A perfect fire, a cozy night to fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The trousers of the clown had loudly split",
+   "made": "And left him standing, quite a sight to wit.",
+   "rhymes": true
+  },
+  {
+   "line": "The party over taxes was then split",
+   "made": "With a bitter taste, the debate was lit.",
+   "rhymes": true
+  },
+  {
+   "line": "The lightning left the oak completely split",
+   "made": "And the thunder roared, a mighty, booming fit.",
+   "rhymes": true
+  },
+  {
+   "line": "The band had argued and they had to split",
+   "made": "Now they're playing solo, a musical hit.",
+   "rhymes": true
+  },
+  {
+   "line": "The river at the island was then split",
+   "made": "By a bridge, a marvel, a feat to be lit.",
+   "rhymes": true
+  }
+ ]
+}

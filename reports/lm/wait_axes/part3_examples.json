@@ -1,0 +1,43 @@
+{
+ "decision": "D-478",
+ "tried": [
+  {
+   "pair": [
+    "wet",
+    "dry"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "open",
+    "closed"
+   ],
+   "kept": true,
+   "reason": null
+  },
+  {
+   "pair": [
+    "rich",
+    "poor"
+   ],
+   "kept": true,
+   "reason": null
+  }
+ ],
+ "kept": [
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "open",
+   "closed"
+  ],
+  [
+   "rich",
+   "poor"
+  ]
+ ]
+}

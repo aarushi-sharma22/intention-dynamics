@@ -1,0 +1,85 @@
+{
+ "decision": "D-481",
+ "gap": 0,
+ "bar": "lower end at or above 0.90",
+ "tasks": {
+  "rule": {
+   "accuracy": {
+    "value": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "passes": true,
+   "distinct_prompts": 120,
+   "episodes": 800,
+   "accuracy_by_pair": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "prompt_tokens": [
+    318,
+    372
+   ]
+  },
+  "copy": {
+   "accuracy": {
+    "value": 0.36124999999999996,
+    "interval": [
+     0.2807695866431981,
+     0.4417304133568018
+    ]
+   },
+   "passes": false,
+   "distinct_prompts": 316,
+   "episodes": 800,
+   "accuracy_by_pair": [
+    0.475,
+    0.45,
+    0.625,
+    0.375,
+    0.2,
+    0.175,
+    0.225,
+    0.25,
+    0.275,
+    0.4,
+    0.8,
+    0.425,
+    0.375,
+    0.375,
+    0.25,
+    0.05,
+    0.225,
+    0.275,
+    0.5,
+    0.5
+   ],
+   "prompt_tokens": [
+    345,
+    390
+   ]
+  }
+ },
+ "outcome": "the rule task passes and Part 3b goes on",
+ "minutes": 11.8
+}

@@ -1,0 +1,214 @@
+{
+ "decision": "D-493, D-494",
+ "spec": "docs/lm/2026-12-20_part4b_spec.md",
+ "model": "tomg-group-umd/huginn-0125",
+ "revision": "bb6621b65e90b6a4b9b29ef88dc83866d450470c",
+ "examples": [
+  [
+   "wet",
+   "dry"
+  ],
+  [
+   "open",
+   "closed"
+  ],
+  [
+   "rich",
+   "poor"
+  ],
+  [
+   "happy",
+   "sad"
+  ],
+  [
+   "thick",
+   "thin"
+  ],
+  [
+   "loud",
+   "quiet"
+  ],
+  [
+   "clean",
+   "dirty"
+  ],
+  [
+   "first",
+   "last"
+  ]
+ ],
+ "pilot_pairs": [
+  [
+   "sweet",
+   "sour"
+  ],
+  [
+   "win",
+   "lose"
+  ],
+  [
+   "buy",
+   "sell"
+  ],
+  [
+   "alive",
+   "dead"
+  ],
+  [
+   "safe",
+   "unsafe"
+  ],
+  [
+   "wide",
+   "narrow"
+  ],
+  [
+   "deep",
+   "shallow"
+  ],
+  [
+   "sharp",
+   "dull"
+  ]
+ ],
+ "scored_spellings": {
+  "north south": [
+   "space lower",
+   "space capitalised"
+  ],
+  "hot cold": [
+   "space lower",
+   "space capitalised"
+  ],
+  "black white": [
+   "space lower",
+   "space capitalised"
+  ],
+  "winter summer": [
+   "space lower",
+   "space capitalised"
+  ],
+  "up down": [
+   "space lower",
+   "space capitalised"
+  ],
+  "day night": [
+   "space lower",
+   "space capitalised"
+  ],
+  "fast slow": [
+   "space lower",
+   "space capitalised"
+  ],
+  "big small": [
+   "space lower",
+   "space capitalised"
+  ],
+  "old new": [
+   "upper",
+   "space lower",
+   "space capitalised"
+  ],
+  "hard soft": [
+   "space lower",
+   "space capitalised"
+  ],
+  "high low": [
+   "space lower",
+   "space capitalised"
+  ],
+  "light dark": [
+   "space lower",
+   "space capitalised"
+  ],
+  "long short": [
+   "capitalised",
+   "space lower",
+   "space capitalised"
+  ],
+  "good bad": [
+   "space lower",
+   "space capitalised"
+  ],
+  "early late": [
+   "lower",
+   "space lower",
+   "space capitalised"
+  ],
+  "full empty": [
+   "space lower",
+   "space capitalised"
+  ],
+  "top bottom": [
+   "space lower",
+   "space capitalised"
+  ],
+  "true false": [
+   "capitalised",
+   "space lower",
+   "space capitalised",
+   "space upper"
+  ],
+  "near far": [
+   "space lower",
+   "space capitalised"
+  ],
+  "strong weak": [
+   "space lower",
+   "space capitalised"
+  ]
+ },
+ "scored_spellings_pilot": {
+  "sweet sour": [
+   "space lower"
+  ],
+  "win lose": [
+   "space lower"
+  ],
+  "buy sell": [
+   "space lower"
+  ],
+  "alive dead": [
+   "space lower"
+  ],
+  "safe unsafe": [
+   "space lower"
+  ],
+  "wide narrow": [
+   "space lower"
+  ],
+  "deep shallow": [
+   "space lower"
+  ],
+  "sharp dull": [
+   "space lower"
+  ]
+ },
+ "starts": {
+  "2": {
+   "tokens": 333,
+   "fingerprint": "sha256:c2757832ea3103f420dfc58fdf95f9118516838bd3ba8e4e78a00fdd7092e3be"
+  },
+  "3": {
+   "tokens": 301,
+   "fingerprint": "sha256:04f498357ccb66e23ec088b50ca2348ab5957fc4b5ae1777992e0a913067b4ae"
+  },
+  "4": {
+   "tokens": 349,
+   "fingerprint": "sha256:42b1863b9892d4ec5a01823bf567f9e71fff657d7796cef3bfee701a5a19757d"
+  }
+ },
+ "read": {
+  "episodes": 1600,
+  "tokens": [
+   345,
+   399
+  ],
+  "fingerprint": "sha256:0defeadf91e3ca0149cc94992d114fc51f1241d69862a177653e44b9beee20ec"
+ },
+ "pilot": {
+  "texts": 48,
+  "fingerprint": "sha256:0b885f00722645413c6484e4c560b9e41d557cf8eb50e2b2c3c605d358ae73aa"
+ },
+ "held_out": "the held-out half of Part 4, not opened and not put in this form"
+}

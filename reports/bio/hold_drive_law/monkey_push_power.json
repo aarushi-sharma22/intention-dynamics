@@ -1,0 +1,271 @@
+{
+ "decision": "D-494 item 5",
+ "runs": 2000,
+ "seed": 20261224,
+ "sessions": 10,
+ "slow_share_of_noise": 0.5,
+ "share_left": [
+  {
+   "trials_a_cell": 12,
+   "push_size": 0.25,
+   "returns: called returned": 0.07,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0065,
+   "half: called carried": 0.008,
+   "agreement of two halves": 0.15871826946887369,
+   "carried: called returned": 0.0005,
+   "carried: called carried": 0.123
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 0.5,
+   "returns: called returned": 0.961,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0165,
+   "half: called carried": 0.02,
+   "agreement of two halves": 0.4305747087432688,
+   "carried: called returned": 0.0,
+   "carried: called carried": 0.9965
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 0.75,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.029,
+   "half: called carried": 0.0215,
+   "agreement of two halves": 0.6292413521844794,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.0,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.025,
+   "half: called carried": 0.0265,
+   "agreement of two halves": 0.7506716822269145,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.5,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0235,
+   "half: called carried": 0.0235,
+   "agreement of two halves": 0.8712764847062718,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 2.0,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0265,
+   "half: called carried": 0.029,
+   "agreement of two halves": 0.9234621617133991,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 0.25,
+   "returns: called returned": 0.4825,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0175,
+   "half: called carried": 0.012,
+   "agreement of two halves": 0.2834061753969084,
+   "carried: called returned": 0.0,
+   "carried: called carried": 0.6965
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 0.5,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0245,
+   "half: called carried": 0.019,
+   "agreement of two halves": 0.6084860647906504,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 0.75,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0295,
+   "half: called carried": 0.0275,
+   "agreement of two halves": 0.7789574507991955,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.0,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0265,
+   "half: called carried": 0.0225,
+   "agreement of two halves": 0.8619196893144635,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.5,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0225,
+   "half: called carried": 0.0295,
+   "agreement of two halves": 0.9332836695767885,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 2.0,
+   "returns: called returned": 1.0,
+   "returns: called carried": 0.0,
+   "half: called returned": 0.0275,
+   "half: called carried": 0.029,
+   "agreement of two halves": 0.9614172365853461,
+   "carried: called returned": 0.0,
+   "carried: called carried": 1.0
+  }
+ ],
+ "earlier_push_undone_more": [
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.0,
+   "k": 0.0,
+   "difference_expected": 0.0,
+   "seen_above_zero": 0.013,
+   "half_width": 0.17820960477945547
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.0,
+   "k": 0.7,
+   "difference_expected": 0.12445501880815957,
+   "seen_above_zero": 0.373,
+   "half_width": 0.14760252967040724
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.0,
+   "k": 1.35,
+   "difference_expected": 0.14814805192889585,
+   "seen_above_zero": 0.505,
+   "half_width": 0.1492039980807956
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 1.0,
+   "k": 3.38,
+   "difference_expected": 0.083859139715793,
+   "seen_above_zero": 0.138,
+   "half_width": 0.1671180529790823
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 2.0,
+   "k": 0.0,
+   "difference_expected": 0.0,
+   "seen_above_zero": 0.0195,
+   "half_width": 0.06730112660462241
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 2.0,
+   "k": 0.7,
+   "difference_expected": 0.12445501880815957,
+   "seen_above_zero": 0.988,
+   "half_width": 0.05724402990322576
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 2.0,
+   "k": 1.35,
+   "difference_expected": 0.14814805192889585,
+   "seen_above_zero": 0.9985,
+   "half_width": 0.05806520872539439
+  },
+  {
+   "trials_a_cell": 12,
+   "push_size": 2.0,
+   "k": 3.38,
+   "difference_expected": 0.083859139715793,
+   "seen_above_zero": 0.727,
+   "half_width": 0.06428275692951105
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.0,
+   "k": 0.0,
+   "difference_expected": 0.0,
+   "seen_above_zero": 0.015,
+   "half_width": 0.10618638475716699
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.0,
+   "k": 0.7,
+   "difference_expected": 0.12445501880815957,
+   "seen_above_zero": 0.792,
+   "half_width": 0.09031792441522812
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.0,
+   "k": 1.35,
+   "difference_expected": 0.14814805192889585,
+   "seen_above_zero": 0.909,
+   "half_width": 0.0903106362806384
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 1.0,
+   "k": 3.38,
+   "difference_expected": 0.083859139715793,
+   "seen_above_zero": 0.365,
+   "half_width": 0.10108530104979802
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 2.0,
+   "k": 0.0,
+   "difference_expected": 0.0,
+   "seen_above_zero": 0.0195,
+   "half_width": 0.044435928572729606
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 2.0,
+   "k": 0.7,
+   "difference_expected": 0.12445501880815957,
+   "seen_above_zero": 1.0,
+   "half_width": 0.03834638292644817
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 2.0,
+   "k": 1.35,
+   "difference_expected": 0.14814805192889585,
+   "seen_above_zero": 1.0,
+   "half_width": 0.0389101223788189
+  },
+  {
+   "trials_a_cell": 25,
+   "push_size": 2.0,
+   "k": 3.38,
+   "difference_expected": 0.083859139715793,
+   "seen_above_zero": 0.9755,
+   "half_width": 0.042605091242251404
+  }
+ ]
+}

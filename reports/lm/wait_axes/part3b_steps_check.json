@@ -1,0 +1,24 @@
+{
+ "decision": "D-482",
+ "gap": 64,
+ "templates": {
+  "2": {
+   "tokens": 414,
+   "logits": 6.771087646484375e-05,
+   "states": 2.5140591333183693e-06
+  },
+  "3": {
+   "tokens": 378,
+   "logits": 9.5367431640625e-05,
+   "states": 3.005824737556395e-06
+  },
+  "4": {
+   "tokens": 432,
+   "logits": 0.00019073486328125,
+   "states": 3.321289568702923e-06
+  }
+ },
+ "largest_logit_difference": 0.00019073486328125,
+ "largest_relative_state_difference": 3.321289568702923e-06,
+ "agree": true
+}

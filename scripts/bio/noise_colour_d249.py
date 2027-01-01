@@ -32,7 +32,7 @@ the simulation lacks, which adds long-lag variance to the data alone.
 
 Writes reports/bio/exploratory_noise_colour_d249.md and its run file.
 
-    caffeinate -i uv run python scripts/bio/noise_colour_d249.py
+    caffeinate -i uv run python scripts/bio/noise_colour_d249.py DATASET [DATASET ...]
 """
 
 from __future__ import annotations
@@ -48,6 +48,7 @@ from typing import Any
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import named_datasets as nd
 import noise_colour_d248 as d248
 
 from intention.bio.data import lock
@@ -58,6 +59,12 @@ from intention.bio.toy.routes import projection
 
 OUT = REPO_ROOT / "reports" / "bio" / "exploratory_noise_colour_d249.md"
 RUN = REPO_ROOT / "reports" / "bio" / "runs" / "exploratory_noise_colour_d249.json.gz"
+
+
+#: The datasets D-249 named. A run names its own from these and fails on any other
+#: (D-389 item 1).
+NAMED = tuple(d248.DATASETS)
+RULING = "D-249"
 
 
 def one(job: tuple[str, str]) -> dict[str, Any]:
@@ -113,7 +120,8 @@ def check(rows: list[dict[str, Any]]) -> dict[str, Any]:
             }  # fmt: skip
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    names = nd.check(argv, NAMED, RULING)
     commit = git_commit(REPO_ROOT)
     if commit.endswith("-dirty") or commit == "unknown":
         print(f"the tree is not clean ({commit})")
@@ -121,7 +129,7 @@ def main() -> int:
     start = time.time()
     out: dict[str, Any] = {"commit": commit, "factors": d248.FACTORS.tolist(), "datasets": {}}
     with ProcessPoolExecutor(max_workers=3) as pool:
-        for dataset in d248.DATASETS:
+        for dataset in names:
             known = d248.sessions(dataset)
             got = list(pool.map(one, [(dataset, sid) for sid in known]))
             rows = [g for g in got if not g["failure"]]
@@ -233,4 +241,4 @@ def note(r: dict[str, Any]) -> list[str]:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

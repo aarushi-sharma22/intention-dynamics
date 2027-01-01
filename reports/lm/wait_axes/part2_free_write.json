@@ -1,0 +1,14 @@
+{
+ "decision": "D-463 item 1",
+ "texts": 1600,
+ "short": 0,
+ "short_by_template": {
+  "0": 0,
+  "1": 0,
+  "2": 0,
+  "3": 0
+ },
+ "stops": false,
+ "tokens_passed_over": 3,
+ "minutes": 848.2
+}

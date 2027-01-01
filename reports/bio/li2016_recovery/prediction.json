@@ -1,0 +1,132 @@
+{
+ "decision": "D-506 item 2",
+ "from": {
+  "k": 3.375,
+  "k_ci": [
+   1.4738750000000003,
+   6.101679687499999
+  ],
+  "s": 1.1154734530681407,
+  "s_ci": [
+   0.9924225280255923,
+   1.268522358629408
+  ],
+  "measured_v0": 0.3056893901782889,
+  "state_v0": 0.23051757270559287,
+  "source": "reports/bio/forward/fit_data.json, D-443"
+ },
+ "light": {
+  "from_s": 0.0,
+  "to_s": 0.8,
+  "wait_s": 1.7,
+  "sides": 1,
+  "q": 0.0,
+  "codes": "Li's 4 and 8, the recorded left side, one or four spots"
+ },
+ "reading": "seconds from the light's end after which the mean with light stays at or above 0.8 of the mean without it until the go cue, the trial average, null when never",
+ "predicted_seconds": null,
+ "predicted_interval": [
+  null,
+  null
+ ],
+ "li_rule_first_reached_seconds": 0.0,
+ "li_rule_first_reached_at_the_ends": [
+  null,
+  null,
+  0.0,
+  null,
+  null,
+  0.0
+ ],
+ "share_last_400ms": 0.6191308254512566,
+ "share_last_400ms_interval": [
+  0.545374350010777,
+  0.6697104372518498
+ ],
+ "share_at_light_end": 0.8016056567255807,
+ "share_at_go": 0.6175479067928241,
+ "share_at_go_interval": [
+  0.544686263646107,
+  0.6669628081872193
+ ],
+ "at_the_ends_of_the_fitted_intervals": {
+  "k 1.474, s 1.115": {
+   "seconds": null,
+   "first_reached_seconds": null,
+   "share_last_400ms": 0.6437513206418991,
+   "share_at_light_end": 0.7534095092619437,
+   "share_at_go": 0.640935161212633,
+   "highest_after_light": 0.7534095092619437
+  },
+  "k 1.474, s 0.992": {
+   "seconds": null,
+   "first_reached_seconds": null,
+   "share_last_400ms": 0.6282511725770255,
+   "share_at_light_end": 0.7098166469646292,
+   "share_at_go": 0.6256764342700728,
+   "highest_after_light": 0.7098166469646292
+  },
+  "k 1.474, s 1.269": {
+   "seconds": null,
+   "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.6697104372518498,
+   "share_at_light_end": 0.8151703513015394,
+   "share_at_go": 0.6669628081872193,
+   "highest_after_light": 0.8151703513015394
+  },
+  "k 6.102, s 1.115": {
+   "seconds": null,
+   "first_reached_seconds": null,
+   "share_last_400ms": 0.5629829218222765,
+   "share_at_light_end": 0.7798163591702529,
+   "share_at_go": 0.5623599083404126,
+   "highest_after_light": 0.7798163591702529
+  },
+  "k 6.102, s 0.992": {
+   "seconds": null,
+   "first_reached_seconds": null,
+   "share_last_400ms": 0.545374350010777,
+   "share_at_light_end": 0.7103441758560631,
+   "share_at_go": 0.544686263646107,
+   "highest_after_light": 0.7103441758560631
+  },
+  "k 6.102, s 1.269": {
+   "seconds": null,
+   "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.6029733815127265,
+   "share_at_light_end": 0.8892463106653925,
+   "share_at_go": 0.6025196134450111,
+   "highest_after_light": 0.8892463106653925
+  }
+ },
+ "single_trial_form_withdrawn_by_D_444": {
+  "seconds": 0.2714935501849349,
+  "interval": [
+   0.15017024471987336,
+   0.6216882244926842
+  ],
+  "note": "for comparison only"
+ },
+ "outside_share_beside": {
+  "q 0.37": {
+   "seconds": 0.0,
+   "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.816545310442901,
+   "share_at_light_end": 1.0981997497121796,
+   "share_at_go": 0.8141429634988122,
+   "highest_after_light": 1.0981997497121796
+  },
+  "q 0.42": {
+   "seconds": 0.0,
+   "first_reached_seconds": 0.0,
+   "share_last_400ms": 0.8414316132627668,
+   "share_at_light_end": 1.1382800325476086,
+   "share_at_go": 0.8389073804485314,
+   "highest_after_light": 1.1382800325476086
+  }
+ },
+ "check_push_0.1_half_s": {
+  "here": 0.6361846605753421,
+  "D_444": 0.6361846605753421
+ }
+}
