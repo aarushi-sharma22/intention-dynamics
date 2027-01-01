@@ -5,8 +5,10 @@ item 1 of Aarushi's queue of that day (D-506), for her ruling. Points 1, 4 and 5
 December after the twin sweeps, before any data, and point 3 the same day (D-512). The halves were
 declared at 1f4e3c0 before any file was opened. Until the rules were ruled, only names, shapes and
 design settings were read. On Aarushi's word the rules were then run on the read half through (c)
-and stopped there for her reading, as the section on the read half records. No landing, reaction
-time or error field has been read, and nothing of the held-out half has been binned, kept or
+and stopped there for her reading. Under her ruling of 1 January 2027 (D-513), (f), (d) and (e) then
+ran in that order, and (e) stopped at its first check, as the section on the read half records. No
+landing or reaction time has been read. Of the error files, only the event codes of the read half's
+trials without current have been read. Nothing of the held-out half has been opened, binned, kept or
 written. The document is written for a reader who cannot open the project's repository. Decisions
 are cited by their number in the project's decision ledger. The last section lists every difference
 from the draft of 20 December.
@@ -289,11 +291,13 @@ same in at most 5% of sets, which is 0.08 of the values swept.
    sits just under Chen's predicted difference of 0.084 and power is low. It is scored only after
    the held-out half is opened, under the rule of point 4.
 
-## The read half, (a) to (c)
+## The read half
 
 Run on the read half from 28 December 2026 to 1 January 2027 on Aarushi's word, and stopped after
-(c) for her reading before (d) runs. (d) has not run, and no late shift of a trial with current has
-been read. The read half holds 1,527 correct trials of Monkey W and 329 of Monkey S.
+(c) for her reading. Under D-513, (f), (d) and (e) then ran in that order on 1 January. (e) stopped
+at its first check, because no error trial carries the code its landing is read after, and (g) has
+not been recorded, since it comes after (e). The read half holds 1,527 correct trials of Monkey W
+and 329 of Monkey S.
 
 | step | script | record |
 |---|---|---|
@@ -301,6 +305,9 @@ been read. The read half holds 1,527 correct trials of Monkey W and 329 of Monke
 | (a) | `scripts/bio/monkey_tier1.py` | `reports/bio/monkey_soldado/tier1.json` |
 | (b) | `scripts/bio/monkey_tier2.py` | `reports/bio/monkey_soldado/tier2.json` |
 | (c) | `scripts/bio/monkey_nudge.py` | `reports/bio/monkey_soldado/nudge.json` |
+| (f) | `scripts/bio/monkey_offline.py` | `reports/bio/monkey_soldado/offline.json` |
+| (d) | `scripts/bio/monkey_share.py` | `reports/bio/monkey_soldado/share_left.json` |
+| (e), the check of the error codes | `scripts/bio/monkey_landing.py` | `reports/bio/monkey_soldado/error_codes.json` |
 
 ### Readings the rules leave open, fixed in each script before its step ran
 
@@ -329,6 +336,18 @@ been read. The read half holds 1,527 correct trials of Monkey W and 329 of Monke
    shares that split.
 10. (c)'s twins take the spread of single trials in the window of (c), 0.91 noise units, and its
     correlation with the last 100 ms, 0.04, from the read half's trials without current.
+11. (f) works in square-root counts in the window of (c). The line is the unit direction of the
+    mean of the session's fitted lines, and the part along it is (c)'s displacement turned back into
+    counts. The spread per direction is the trace of the spread of trials without current off the
+    line, over the number of electrodes less one.
+12. (d)'s late shift uses (c)'s cells and its two halves of each cell, in the same noise unit, with
+    the trials without current on the lines that left them out, as in (c).
+13. (d)'s common and differential shares are not defined where either sum of products is below
+    zero. This was added after the first run printed S's shares as minus 3.38 and 4.38. It touches
+    description only, and both sums are in the record.
+14. (e)'s error files are dealt before any trial in them is opened. A cell's trials are counted from
+    which entries of the file hold a trial, the cell index starts from 0 within each file, and only
+    the read half's trials without current are opened, for their event codes alone (D-513).
 
 ### (a): tier 1 passes on both pairs
 
@@ -366,9 +385,9 @@ to 17 of each condition's 24 cells, the rest too small to split. With the pulse 
 each wait, as first reported at 2759da5, they are 0.80, 1.03, 0.98 and 0.33, and 3 of 4 pass. The
 two halves' displacements agree with a correlation of 0.64 over W's 173 cells, and over S's cells
 with 0.12 by setting and 0.56 with the pulse times pooled. The displacements are not all toward a
-target: in many conditions both targets of a pair move the same way along the line. A cell, one condition, target and wait, holds a median of
-4 trials with current and 5 without in W's read half, since the longer wait has about a fifth of
-the trials.
+target: in many conditions both targets of a pair move the same way along the line. A cell, one
+condition, target and wait, holds a median of 4 trials with current and 5 without in W's read half,
+since the longer wait has about a fifth of the trials.
 
 Item 5, the twin power at 24 conditions with a nudge of 0.5 noise units. (b) gives no k, so the
 return is planted across Chen 2021's interval (D-512).
@@ -398,10 +417,67 @@ on (d) item 2's returned or carried call, which at these counts calls a return a
 end to the go cue. The window of (c) and the last 100 ms are 0.45 and 0.75 s apart, centre to
 centre, and twins planted over those gaps give 6% to 7%, which does not change the call.
 
+### (f): off the line the shift is about five times its part along the line
+
+| monkey | size off the line, spreads per direction | the same, spread along its own direction | off the line over along it, in counts | the same, conditions passing (c) |
+|---|---|---|---|---|
+| W, 30 conditions | 5.36 (2.48 to 7.82) | 4.36 | 4.83 (2.65 to 28.0) | 4.68 |
+| S, 4 conditions | 5.12 (3.51 to 6.22) | 4.86 | 8.41 (6.89 to 14.3) | 7.65 |
+
+Medians, with the range over conditions. The ratio is not defined in one condition of each monkey,
+whose size in (c) is 0. Where it is defined, the current moved the population more off the pair's
+line than along it in every condition, by a factor of at least 2.65. On the mean line itself the
+trials without current lean 0.23 noise units toward their own target, 86% of them, which is why (c)
+reads them on lines that left them out. A reading on the mean line differs from (c)'s by up to 1.26
+noise units, with a median of 0.56, and is kept in the record as a check.
+
+### (d): the share left at the go cue is called returned
+
+| reading | cells | share left | 95% t interval over sessions | call |
+|---|---|---|---|---|
+| W, the 24 passing conditions, registered | 137 | 0.089 | -0.088 to 0.266 | returned |
+| W, the 1.25 s delay, description | 96 | 0.016 | -0.168 to 0.200 | returned |
+| W, the 1.55 s delay, description | 41 | 0.245 | -0.141 to 0.631 | cannot tell |
+| W, the common shift, description | 53 pairs of cells | 0.112 | -0.168 to 0.391 | returned |
+| W, the differential shift, description | 53 pairs of cells | -0.088 | -0.337 to 0.162 | returned |
+
+The registered call is returned, read beside item 5's power: at these counts a return at 3.38 per
+second is called returned in 26% of sets, a stay is called carried in 6%, and either is called
+wrongly in under 0.3%. About a tenth of the nudge measured 0.2 to 0.3 s after the pulse's start is
+left at the go cue, with an upper end of 0.27. W's two delays, description on both halves (D-513):
+the share left at the shorter delay less the longer is minus 0.23, interval minus 0.66 to 0.20,
+which reads cannot tell.
+
+The common shift, both targets of a pair moved the same way, carries 0.79 of the measured
+displacement over W's 53 pairs of cells, and the differential shift, the two moved apart, 0.21. The
+differential averages minus 0.11 noise units, so the two targets moved slightly toward each other.
+Over the 16 conditions where both sums are above zero, the common share has a median of 0.73 and
+runs from 0.16 to 0.99. Both parts read as returned.
+
+S, described: one session, so no interval. The share left is 0.62 over 28 cells. At pulse times of
+0.5, 0.6 and 0.7 s it is minus 4.21, 0.95 and 0.01, from 8, 11 and 9 cells, and at these counts it
+does not hold still. S's sum of products for the common shift is below zero, minus 0.82 against
+1.06 for the differential, so its shares are not defined.
+
+### (e): stopped at its first check, no error trial carries code 150
+
+| monkey | error trials in the files | read half | without current | target breaks, code 154 | with code 150 | target misses, code 157 | with code 150 |
+|---|---|---|---|---|---|---|---|
+| W | 5,697 | 2,852 | 871 | 514 | 0 | 341 | 0 |
+| S | 620 | 309 | 41 | 39 | 0 | 2 | 0 |
+
+The rest of W's 871 are 16 false starts, which the rules leave out. Neither error type carries a
+code 150, so (e) stops and reports, as D-513 provides. No eye trace has been read, of a correct
+trial or of an error trial. The authors' code reads a landing on correct trials only, at the first
+eye sample after code 150 (`code/behavior/saccadeprecision.m` in their repository), and counts the
+target breaks and misses from their codes alone, without their eye traces
+(`code/behavior/errors.m`).
+
 ## Time
 
 The deal and the bins took 18 s for the 11 sessions, (a) 6.4 minutes, most of it the 400 deals with
-every fit made again, (b) about 2 minutes and (c) seconds. Every run over 30 minutes is on mains.
+every fit made again, (b) about 2 minutes, (c) and (d) seconds, and (e)'s check of the 11 error
+files 16 s. Every run over 30 minutes is on mains.
 
 ## Differences from the draft of 20 December
 
