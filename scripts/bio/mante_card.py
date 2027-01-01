@@ -1,14 +1,17 @@
-"""Mante 2013: the deal by `prereg/mante2013_halves.json`, and the counts for the data card.
+"""Mante 2013: the deal by `prereg/mante2013_halves.json` as amended by
+`prereg/mante2013_halves_amendment.json` (D-516), and the counts for the data card.
 
     uv run python scripts/bio/mante_card.py deal ZIP
     uv run python scripts/bio/mante_card.py structure ZIP
 
-Every unit file is read whole by the MATLAB reader, one at a time, and of every trial only its
-number, context and two coherences are kept for the deal. After the deal, the read half's choices,
-outcomes and the units' types are kept for the card. Nothing of a held-out trial beyond the four
-fields of the deal is used, kept or written, and no response is kept. The record is
-`reports/bio/mante2013/card.json`, and the read half's trial numbers for each session are in
-`reports/bio/mante2013/read_half.json`.
+Every unit file is read whole by the MATLAB reader, and of every trial only its number, context and
+two coherences are kept for the deal. A block's files are grouped by the trials they hold, the
+longest group's trials are dealt, a shorter group found in it at one place takes the halves of the
+trials it matches, and a group found nowhere in it is left out. After the deal, the read half's
+choices and outcomes from the longest group's first file, and the units' types, are kept for the
+card. Nothing of a held-out trial beyond the four fields of the deal is used, kept or written, and
+no response is kept. The record is `reports/bio/mante2013/card.json`, and each kept file's read
+trial numbers, in its own numbering, are in `reports/bio/mante2013/read_half.json`.
 
 Choices against coherence are counted on the read half only. Coherences vary a little from day to
 day (the paper's Fig. 1b), so each session's signed coherences are ranked within the session, and
@@ -32,6 +35,7 @@ import scipy.io as sio
 
 REPO = Path(__file__).resolve().parents[2]
 HALVES = REPO / "prereg" / "mante2013_halves.json"
+AMENDMENT = REPO / "prereg" / "mante2013_halves_amendment.json"
 OUT = REPO / "reports" / "bio" / "mante2013"
 SEED = 20270101
 MONKEYS = ("ar", "fe")
@@ -99,16 +103,87 @@ def ranks(values: npt.NDArray[np.float64]) -> npt.NDArray[np.int64]:
     return out
 
 
+def sorted_fields(u: Any, keys: tuple[str, ...]) -> dict[str, npt.NDArray[np.float64]]:
+    """A file's task variables in the order of its trial numbers, which must be single."""
+    got = fields(u.task_variable, keys)
+    if np.unique(got["stim_trial"]).size != got["stim_trial"].size:
+        raise SystemExit("stop: a file does not keep its trial numbers singly")
+    order = np.argsort(got["stim_trial"])
+    return {k: v[order] for k, v in got.items()}
+
+
+def groups_of(f: dict[str, dict[str, Any]], files: list[str]) -> list[list[str]]:
+    """Files holding the same trials, in order of their names, each joining the first it matches."""
+    groups: list[list[str]] = []
+    for n in sorted(files):
+        for g in groups:
+            if together(f[g[0]], f[n]):
+                g.append(n)
+                break
+        else:
+            groups.append([n])
+    return groups
+
+
+def offsets(big: dict[str, Any], small: dict[str, Any]) -> list[int]:
+    """Where a group's run of context, unsigned motion and colour coherence in trial order sits in a
+    longer group's run."""
+
+    def run(d: dict[str, Any]) -> npt.NDArray[np.float64]:
+        return np.column_stack([d["context"], np.abs(d["stim_dir"]), d["stim_col"]])
+
+    a, b = run(big), run(small)
+    return [
+        o for o in range(a.shape[0] - b.shape[0] + 1) if np.array_equal(a[o : o + b.shape[0]], b)
+    ]
+
+
+def deal_block(
+    f: dict[str, dict[str, Any]], files: list[str], *, m: int, s: int
+) -> tuple[dict[str, set[int]], list[str], list[str], set[int]]:
+    """Each kept file's read trial numbers in its own numbering, the files left out, the longest
+    group, and the longest group's read trial numbers."""
+    groups = groups_of(f, files)
+    longest = max(groups, key=lambda g: f[g[0]]["stim_trial"].size)  # first by name on a tie
+    ref = f[longest[0]]
+    rows = zip(ref["stim_trial"], ref["context"], ref["stim_dir"], ref["stim_col"], strict=True)
+    trials = {int(t): (float(c), float(d), float(col)) for t, c, d, col in rows}
+    read = deal_session(trials, m, s)
+    out: dict[str, set[int]] = {}
+    left: list[str] = []
+    for g in groups:
+        if g is longest:
+            mine = set(read)
+        else:
+            hits = offsets(ref, f[g[0]])
+            if len(hits) > 1:
+                raise SystemExit(f"stop: a group of {session_key(g[0])} sits at several places")
+            if not hits:
+                left.extend(g)
+                continue
+            small = f[g[0]]["stim_trial"].astype(int)
+            matched = ref["stim_trial"][hits[0] : hits[0] + small.size].astype(int)
+            mine = {int(a) for a, b in zip(small, matched, strict=True) if int(b) in read}
+        for n in g:
+            out[n] = mine
+    return out, left, longest, read
+
+
 def run_deal(zip_path: str) -> int:
     rule = json.loads(HALVES.read_text(encoding="utf-8"))
-    assert rule["seed"] == SEED
+    amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+    assert rule["seed"] == SEED and amendment["amends"] == str(HALVES.relative_to(REPO))
     z = zipfile.ZipFile(zip_path)
     names = sorted(i.filename for i in z.infolist()
                    if i.filename.startswith("PFC data/PFC data")
                    and i.filename.endswith(".mat"))  # fmt: skip
     plan = sessions(names)
-    card: dict[str, Any] = {"rule": str(HALVES.relative_to(REPO)), "monkeys": {}}
-    read_out: dict[str, list[int]] = {}
+    card: dict[str, Any] = {
+        "rule": str(HALVES.relative_to(REPO)),
+        "amendment": str(AMENDMENT.relative_to(REPO)),
+        "monkeys": {},
+    }
+    read_out: dict[str, Any] = {"files": {}, "left_out": []}
     for m, monkey in enumerate(MONKEYS):
         by_s: dict[int, list[str]] = {}
         for s, n in plan[monkey]:
@@ -116,51 +191,58 @@ def run_deal(zip_path: str) -> int:
         rows: list[dict[str, Any]] = []
         choice_rows: list[dict[str, Any]] = []
         for s, files in sorted(by_s.items()):
-            trials: dict[int, tuple[float, float, float]] = {}
-            per_file: list[tuple[str, Any]] = []
+            f: dict[str, dict[str, Any]] = {}
+            types: dict[str, str] = {}
+            first_u: dict[str, Any] = {}
             for n in files:
                 u = load(z, n)
-                tv = fields(u.task_variable, DEAL_FIELDS)
-                for t, ctx, d, col in zip(tv["stim_trial"].astype(int), tv["context"],
-                                          tv["stim_dir"], tv["stim_col"], strict=True):  # fmt: skip
-                    key = (float(ctx), float(d), float(col))
-                    if trials.setdefault(int(t), key) != key:
-                        raise SystemExit(
-                            f"stop: trial {t} of {session_key(n)} differs across files"
-                        )
-                per_file.append((n, u))
-            read = deal_session(trials, m, s)
-            read_out[session_key(files[0])] = sorted(read)
-            # the read half's choices and outcomes, and the units, for the card
-            kept: dict[int, tuple[float, float, float]] = {}
-            types: Counter[str] = Counter()
-            for n, u in per_file:
-                types[str(u.unitInfo.type)] += 1
-                tv = fields(u.task_variable, (*DEAL_FIELDS, "targ_dir", "targ_col", "correct"))
-                for i, t in enumerate(tv["stim_trial"].astype(int)):
-                    if t not in read:
-                        continue
-                    got = (float(tv["targ_dir"][i]), float(tv["targ_col"][i]),
-                           float(tv["correct"][i]))  # fmt: skip
-                    if kept.setdefault(int(t), got) != got:
-                        raise SystemExit(f"stop: read trial {t} of {session_key(n)} differs")
-            per_file.clear()
-            t_read = sorted(read)
-            ctx = np.array([trials[t][0] for t in t_read])
-            dirs, cols = (np.array([trials[t][j] for t in t_read]) for j in (1, 2))
-            choice_rows.append({"context": ctx, "dir_rank": ranks(dirs), "col_rank": ranks(cols),
-                                "targ_dir": np.array([kept[t][0] for t in t_read]),
-                                "targ_col": np.array([kept[t][1] for t in t_read]),
-                                "correct": np.array([kept[t][2] for t in t_read])})  # fmt: skip
+                types[n] = str(u.unitInfo.type)
+                f[n] = sorted_fields(u, DEAL_FIELDS)
+                first_u[n] = u
+            kept, left, longest, read = deal_block(f, files, m=m, s=s)
+            for n in kept:
+                read_out["files"][Path(n).name] = sorted(kept[n])
+            read_out["left_out"].extend(Path(n).name for n in left)
+            # the read half's choices and outcomes, from the longest group's first file
+            ref = f[longest[0]]
+            tv = sorted_fields(first_u[longest[0]],
+                               (*DEAL_FIELDS, "targ_dir", "targ_col", "correct"))  # fmt: skip
+            first_u.clear()
+            at = np.isin(ref["stim_trial"].astype(int), sorted(read))
+            choice_rows.append({"context": ref["context"][at],
+                                "dir_rank": ranks(ref["stim_dir"])[at],
+                                "col_rank": ranks(ref["stim_col"])[at],
+                                "targ_dir": tv["targ_dir"][at], "targ_col": tv["targ_col"][at],
+                                "correct": tv["correct"][at]})  # fmt: skip
+            groups = groups_of(f, files)
+            group_rows = []
+            for g in groups:
+                status = ("longest" if g is longest else
+                          "left out" if g[0] in left else "inside the longest")  # fmt: skip
+                group_rows.append({"units": len(g), "status": status,
+                                   "trials": int(f[g[0]]["stim_trial"].size),
+                                   "read": len(kept.get(g[0], set()))})  # fmt: skip
+            key = set(zip(ref["context"], ref["stim_dir"], ref["stim_col"], strict=True))
             rows.append({"session": session_key(files[0]), "units": len(files),
-                         "unit_types": dict(types), "trials": len(trials),
-                         "read": len(read), "held_out": len(trials) - len(read),
-                         "cells": len(set(trials.values())),
-                         "motion_coherences": sorted({k[1] for k in trials.values()}),
-                         "colour_coherences": sorted({k[2] for k in trials.values()}),
-                         "read_correct": int(sum(kept[t][2] == 1 for t in t_read))})  # fmt: skip
-        card["monkeys"][monkey] = {"sessions": rows, "choices_read_half": choices(choice_rows)}
-        print(monkey, len(rows), "sessions", sum(r["trials"] for r in rows), "trials", flush=True)
+                         "units_kept": len(kept), "units_left_out": len(left),
+                         "unit_types": dict(Counter(types[n] for n in kept)),
+                         "trials": int(ref["stim_trial"].size), "read": len(read),
+                         "held_out": int(ref["stim_trial"].size) - len(read), "cells": len(key),
+                         "motion_coherences": sorted({float(x) for x in ref["stim_dir"]}),
+                         "colour_coherences": sorted({float(x) for x in ref["stim_col"]}),
+                         "read_correct": int(np.sum(tv["correct"][at] == 1)),
+                         "groups": group_rows})  # fmt: skip
+        card["monkeys"][monkey] = {
+            "sessions": rows,
+            "units_kept": sum(r["units_kept"] for r in rows),
+            "units_left_out": sum(r["units_left_out"] for r in rows),
+            "trials": sum(r["trials"] for r in rows),
+            "read": sum(r["read"] for r in rows),
+            "held_out": sum(r["held_out"] for r in rows),
+            "choices_read_half": choices(choice_rows),
+        }
+        print(monkey, len(rows), "sessions", card["monkeys"][monkey]["trials"], "trials",
+              card["monkeys"][monkey]["read"], "read", flush=True)  # fmt: skip
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "card.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
     (OUT / "read_half.json").write_text(json.dumps(read_out) + "\n", encoding="utf-8")
@@ -202,16 +284,8 @@ def together(a: dict[str, Any], b: dict[str, Any]) -> bool:
 
 
 def inside(big: dict[str, Any], small: dict[str, Any]) -> str:
-    """Whether a group's trials, as a run of context, unsigned motion and colour coherence in trial
-    order, sit in a longer group's run, at one place, at several or nowhere."""
-
-    def run(d: dict[str, Any]) -> npt.NDArray[np.float64]:
-        return np.column_stack([d["context"], np.abs(d["stim_dir"]), d["stim_col"]])
-
-    a, b = run(big), run(small)
-    hits = [
-        o for o in range(a.shape[0] - b.shape[0] + 1) if np.array_equal(a[o : o + b.shape[0]], b)
-    ]
+    """Whether a group's trials sit in a longer group's run, at one place, at several or nowhere."""
+    hits = offsets(big, small)
     return "at one place" if len(hits) == 1 else "at several" if hits else "nowhere"
 
 
