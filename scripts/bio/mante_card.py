@@ -1,6 +1,7 @@
 """Mante 2013: the deal by `prereg/mante2013_halves.json`, and the counts for the data card.
 
     uv run python scripts/bio/mante_card.py deal ZIP
+    uv run python scripts/bio/mante_card.py structure ZIP
 
 Every unit file is read whole by the MATLAB reader, one at a time, and of every trial only its
 number, context and two coherences are kept for the deal. After the deal, the read half's choices,
@@ -185,7 +186,82 @@ def choices(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def together(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Two files hold the same trials: the same trial numbers, contexts and colour coherences, and
+    the same motion coherences up to one sign, which the files give towards each unit's preferred
+    target."""
+    if not np.array_equal(a["stim_trial"], b["stim_trial"]):
+        return False
+    if not (
+        np.array_equal(a["context"], b["context"]) and np.allclose(a["stim_col"], b["stim_col"])
+    ):
+        return False
+    return bool(
+        np.allclose(a["stim_dir"], b["stim_dir"]) or np.allclose(a["stim_dir"], -b["stim_dir"])
+    )
+
+
+def run_structure(zip_path: str) -> int:
+    """After the deal's stop: which files of a block hold the same trials, from the deal's four
+    fields and each unit's type alone."""
+    z = zipfile.ZipFile(zip_path)
+    names = sorted(i.filename for i in z.infolist()
+                   if i.filename.startswith("PFC data/PFC data")
+                   and i.filename.endswith(".mat"))  # fmt: skip
+    plan = sessions(names)
+    rec: dict[str, Any] = {
+        "note": "deal fields and unit types only, no choice, outcome or response"
+    }
+    for monkey in MONKEYS:
+        by_s: dict[int, list[str]] = {}
+        for s, n in plan[monkey]:
+            by_s.setdefault(s, []).append(n)
+        groups_out: list[dict[str, Any]] = []
+        types: Counter[str] = Counter()
+        for _, files in sorted(by_s.items()):
+            f = {}
+            for n in files:
+                u = load(z, n)
+                types[str(u.unitInfo.type)] += 1
+                got = fields(u.task_variable, DEAL_FIELDS)
+                order = np.argsort(got["stim_trial"])
+                f[n] = {k: v[order] for k, v in got.items()}
+            groups: list[list[str]] = []
+            for n in files:
+                for g in groups:
+                    if together(f[g[0]], f[n]):
+                        g.append(n)
+                        break
+                else:
+                    groups.append([n])
+            for g in groups:
+                one = f[g[0]]
+                groups_out.append({"block": session_key(g[0]), "units": len(g),
+                                   "trials": int(one["stim_trial"].size),
+                                   "motion_coherences": len(set(np.abs(one["stim_dir"]).tolist())),
+                                   "colour_coherences": len(set(np.abs(one["stim_col"]).tolist())),
+                                   "cells": len({(a, abs(b), c) for a, b, c in zip(
+                                       one["context"], one["stim_dir"], one["stim_col"],
+                                       strict=True)})})  # fmt: skip
+        sizes = np.array([g["units"] for g in groups_out])
+        trials = np.array([g["trials"] for g in groups_out])
+        rec[monkey] = {"blocks": len(by_s), "dates": len({b["block"][:8] for b in groups_out}),
+                       "units": int(sizes.sum()), "unit_types": dict(types),
+                       "groups_recorded_together": len(groups_out),
+                       "units_per_group": dict(sorted(Counter(sizes.tolist()).items())),
+                       "groups_with_at_least_5_units": int((sizes >= 5).sum()),
+                       "trials_in_groups": int(trials.sum()),
+                       "trials_per_group_median": float(np.median(trials)),
+                       "trials_per_group_range": [int(trials.min()), int(trials.max())],
+                       "groups": groups_out}  # fmt: skip
+        print(monkey, {k: v for k, v in rec[monkey].items() if k != "groups"}, flush=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "structure.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "deal":
+    steps = {"deal": run_deal, "structure": run_structure}
+    if len(sys.argv) != 3 or sys.argv[1] not in steps:
         raise SystemExit(str(__doc__))
-    raise SystemExit(run_deal(sys.argv[2]))
+    raise SystemExit(steps[sys.argv[1]](sys.argv[2]))
