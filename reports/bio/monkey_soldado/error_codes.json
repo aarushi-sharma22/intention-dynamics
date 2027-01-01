@@ -1,0 +1,224 @@
+{
+ "rule": "D-513, the error deal by the halves seed",
+ "sessions": {
+  "Wa220801_s549": {
+   "trials_in_file": 340,
+   "read_half": 170,
+   "read_half_without_current": 44,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 39,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 4,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 1,
+     "with_code_150": 1
+    }
+   }
+  },
+  "Wa220802_s550": {
+   "trials_in_file": 776,
+   "read_half": 389,
+   "read_half_without_current": 112,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 65,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 47,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220803_s551": {
+   "trials_in_file": 600,
+   "read_half": 299,
+   "read_half_without_current": 99,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 61,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 37,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 1,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220804_s552": {
+   "trials_in_file": 892,
+   "read_half": 446,
+   "read_half_without_current": 151,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 52,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 97,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 2,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220805_s553": {
+   "trials_in_file": 274,
+   "read_half": 139,
+   "read_half_without_current": 42,
+   "without_current_by_type": {
+    "false start": {
+     "trials": 2,
+     "with_code_150": 0
+    },
+    "target break": {
+     "trials": 29,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 11,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220808_s554": {
+   "trials_in_file": 738,
+   "read_half": 369,
+   "read_half_without_current": 120,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 71,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 46,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 3,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220809_s555": {
+   "trials_in_file": 407,
+   "read_half": 205,
+   "read_half_without_current": 43,
+   "without_current_by_type": {
+    "false start": {
+     "trials": 3,
+     "with_code_150": 0
+    },
+    "target break": {
+     "trials": 31,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 9,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220810_s556": {
+   "trials_in_file": 579,
+   "read_half": 289,
+   "read_half_without_current": 79,
+   "without_current_by_type": {
+    "target miss": {
+     "trials": 28,
+     "with_code_150": 0
+    },
+    "target break": {
+     "trials": 50,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 1,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220811_s557": {
+   "trials_in_file": 379,
+   "read_half": 190,
+   "read_half_without_current": 71,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 49,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 21,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 1,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Wa220812_s558": {
+   "trials_in_file": 712,
+   "read_half": 356,
+   "read_half_without_current": 110,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 67,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 41,
+     "with_code_150": 0
+    },
+    "false start": {
+     "trials": 2,
+     "with_code_150": 0
+    }
+   }
+  },
+  "Sa210311_s224": {
+   "trials_in_file": 620,
+   "read_half": 309,
+   "read_half_without_current": 41,
+   "without_current_by_type": {
+    "target break": {
+     "trials": 39,
+     "with_code_150": 0
+    },
+    "target miss": {
+     "trials": 2,
+     "with_code_150": 0
+    }
+   }
+  }
+ },
+ "without_current_total": {
+  "target break": {
+   "trials": 553,
+   "with_code_150": 0
+  },
+  "target miss": {
+   "trials": 343,
+   "with_code_150": 0
+  },
+  "false start": {
+   "trials": 16,
+   "with_code_150": 1
+  }
+ },
+ "stops": [
+  "target break",
+  "target miss"
+ ]
+}
