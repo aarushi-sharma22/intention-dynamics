@@ -1,0 +1,25 @@
+{
+ "decision": "Aarushi's queue of 1 January 2027, item 1",
+ "declared": "2027-01-01, before any unit file of the deposit was opened. Only the archive's list of names and sizes and the authors' loading code had been read",
+ "source": {
+  "paper": "Mante, Sussillo, Shenoy and Newsome 2013, Nature 503:78, doi 10.1038/nature12742",
+  "page": "https://mantelab.github.io/nccweb/research.html, Code and Data, Neural recordings and code from Mante et al, Nature 2013",
+  "file": "https://mantelab.github.io/nccweb/PFC+data.zip",
+  "bytes": 62296615,
+  "sha256": "in docs/bio/2027-01-01_mante2013_halves.md",
+  "licence_line": "All the data and code below are made available under the GPL3 license, unless specified otherwise under the corresponding link."
+ },
+ "seed": 20270101,
+ "unit": "trial of a recording session",
+ "rule": [
+  "Monkeys are taken in the order ar then fe, the names' prefixes, with index m from 0.",
+  "A recording session is the set of unit files whose names share the monkey, the six-digit date and the block number, as in ar090528_2. Sessions are taken in the order of date and then block, read as numbers, with index s from 0 within each monkey.",
+  "A session's trials are the trial numbers (task_variable.stim_trial) found in any of its files. A trial held by several units of one session is one trial and falls in the same half for all of them.",
+  "A cell is one context with one motion coherence and one colour coherence (task_variable.context, stim_dir and stim_col). Cells are taken in sorted order of context, then motion coherence, then colour coherence, read as numbers, with index c from 0. Within a cell the trials are in ascending order of trial number.",
+  "Each cell's trials are put in the order given by numpy default_rng([20270101, m, s, c]).permutation over their positions in the cell. Trials at even places of that order are the read half and trials at odd places the held-out half. Where a cell has an odd number of trials and c is odd, the two halves are swapped.",
+  "Correct and error trials are dealt together. The deal reads only the trial number, the context and the two coherences, and no choice, outcome or response.",
+  "If one trial number carries different context or coherences in two files of a session, or the files do not keep trials singly, or do not give each trial's number, context and both coherences, no half is dealt and the work stops for a ruling."
+ ],
+ "reading": "The files are MATLAB files read whole into memory by the reader. The deal keeps the four fields above for every trial, and nothing else of a held-out trial is used, kept or written.",
+ "held_out_opens_on": "score"
+}
