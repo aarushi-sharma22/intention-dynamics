@@ -12,8 +12,9 @@ A twin trial has a decision variable z = mu + e, with mu set so that the twins' 
 read half's shares, and chooses the preferred target when z > 0. Its state along the line is
 x = mu + phi e + sqrt(1 - phi^2) n, so phi is the state's correlation with the decision's own noise
 within a cell. Each unit's square-root count in the window is g x + b motion + c colour + noise of
-unit variance, with g, b and c drawn for each unit, g's spread set so that a unit's two choices at
-the highest relevant level sit delta noise units apart on average over units. Then the rules'
+unit variance, with g, b and c drawn for each unit, g's spread set so that a unit's responses on the
+two sides of the highest relevant level sit delta noise units apart, as a root mean square over
+units. Then the rules'
 readings run as written: the line on correct trials at the two highest relevant levels, (a)'s share
 told right by five folds, and (e)'s slope of the choice on the position at the lowest relevant
 level, both centred within cells, against 400 deals of the choices within cells.
@@ -158,6 +159,9 @@ class Group:
         self.mu = np.array([mu_of[(float(c), int(r))] for c, r in
                             zip(g["context"], g["rel_rank"], strict=True)])  # fmt: skip
         self.sign = np.sign(g["rel_rank"]).astype(float)
+        top, bottom = g["rel_rank"] == 3, g["rel_rank"] == -3
+        # the two sides of the highest level sit this far apart along the state, whatever phi is
+        self.sep = float(self.mu[top].mean() - self.mu[bottom].mean()) if top.any() else 1.0
         self.motion, self.colour = g["motion"], g["colour"]
         self.fit_pool = np.abs(g["rel_rank"]) >= 2
         test = np.abs(g["rel_rank"]) == 1
@@ -178,10 +182,7 @@ class Group:
         e = rng.standard_normal(n)
         x = self.mu + phi * e + np.sqrt(1 - phi**2) * rng.standard_normal(n)
         chose = (self.mu + e) > 0
-        top = np.abs(self.mu) >= np.abs(self.mu).max() - 1e-9
-        both = (top & chose).any() and (top & ~chose).any()
-        sep = abs(x[top & chose].mean() - x[top & ~chose].mean()) if both else 2 * self.mu.max()
-        g = rng.standard_normal(k) * delta / max(sep, 1e-9)
+        g = rng.standard_normal(k) * delta / self.sep
         b = rng.standard_normal(k) * delta
         c = rng.standard_normal(k) * delta
         r = np.outer(x, g) + np.outer(self.motion, b) + np.outer(self.colour, c)
