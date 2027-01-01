@@ -293,3 +293,30 @@ the reading of record. `scripts/bio/sim_summary.py` (`tests/bio/test_sim_summary
    the units has its lower end above 0. No ceiling passes where the mean margin at 3 L is at or
    above half the mean margin at L and the ratio of each network's two margins has its lower end
    at one half or above.
+
+## 15. (b) held for a ruling: the forward model's grid and the networks' curves
+
+The first twins run, on the five mouse networks at 920a1c8 (records at 8fdae34), planted (b)'s
+twins at an edge of the forward model's grid. A check on the fitting sets alone,
+`scripts/bio/sim_b_grid_check.py` with records `reports/bio/sim/b_grid_check_TASK.json`, shows why.
+
+1. The networks' spread shrinks across the wait. Over the span every fitting trial's wait covers,
+   in units where the options sit at plus and minus 1, the mouse networks' pooled curve falls from
+   0.007 to 0.046 at the wait's start to 0.0025 to 0.0061 at its end, and the monkey networks' from
+   0.066 to 2.24 to 0.037 to 1.86.
+2. On the animals' grid, whose s runs from 0.15 to 5 a wait and whose V0 from 0.01 to 1.2, the
+   fitted s sits at the grid's lowest for all five mouse networks and for monkey seeds 1, 4 and 5.
+   Mouse seed 3's V0 lies below the grid and monkey seed 3's above it. The misfits are 0.8 to 6.5 of
+   the pooled curve's standard errors for the mouse networks and 7.4 to 24.9 for the monkey's.
+3. A fit with k held at zero cannot give a curve that shrinks. Its s is the grid's lowest on nine
+   networks and the grid's highest on monkey seed 3. The flat twins' levels of D-442 and D-506,
+   half to twice that s, are then set by where the grid ends and not by the network.
+4. On the grid carried down to a sixteenth of its lowest s and to a V0 of 0.0005, four mouse
+   networks fit s inside the grid, 0.073 to 0.079 per root second, with k of 2.4 to 3.2 per second,
+   and mouse seed 4 fits at the new lowest s with a misfit of 9.6. Four monkey networks give k of
+   1.43 to 1.49 and s of 0.062 to 0.063 with misfits of 8.9 to 51.7, and monkey seed 3's V0 stays
+   above the grid. The fit with k held at zero again goes to the lowest s on eight networks.
+
+(b) at L and at 2 L is held on every network until a ruling, and the readings and twins run with it
+held (`without-b`). The other readings do not use the forward model. Nothing of (b) has been read on
+a scoring set.
