@@ -265,3 +265,31 @@ run. A reading below 40% power is description. These choices are fixed in the co
    trials apart where the network pairs them, so this power is a lower bound too.
 6. Only the line, (b), the push, position against choice and removal have twins. The flip is
    description, and no ceiling has a bar of its own on the margin.
+
+## 14. The readings of record over five networks, fixed before any network is read
+
+Section 4 item 5 makes the mean over a task's five networks, with its 95% t interval over networks,
+the reading of record. `scripts/bio/sim_summary.py` (`tests/bio/test_sim_summary.py`) writes it as
+`reports/bio/sim/summary_TASK.json`. These choices are fixed in the code.
+
+1. Each reading's bar is applied to the interval over the five networks in place of the interval
+   over blocks, and a dealt or flat line is the mean of the networks' lines.
+2. A network whose reading is unreadable is left out of the mean, and the record is unreadable
+   where fewer than 3 of the 5 networks are readable.
+3. A network's reading is a test where its own twins give 40% power or more, and the record is a
+   test where the mean of the five networks' powers is 40% or more. Below that it is description.
+   The power is taken at the line's measured separation, at Chen 2021's 3.38 per second for (b)
+   with 80% of those twins recovered and for the push's return, the push's power being the smaller
+   of its shares called right at that return and at a stay, as the monkey rules plant (c)'s twins
+   where (b) gives no k (D-512), at a lean of a tenth of its largest for position against choice,
+   and at a cost of 5 points for removal. The other planted points are reported beside.
+4. The line passes where every line's share told right less one half has its lower end at 0.10 or
+   above and its mean above the dealt line, with every window from the third on above its dealt
+   line. (b) is readable where the mean k is above the mean flat line and the mean recovery is 0.8
+   or more, at L and at 2 L apart, from the fit of both lines together, each line's fit beside. The
+   push is called returned where the share left's upper end is below one half, carried where its
+   lower end is above, and cannot tell otherwise. Position against choice passes where the slope's
+   lower end is above 0 and its mean above the dealt line. Removal passes where the cost at 50% of
+   the units has its lower end above 0. No ceiling passes where the mean margin at 3 L is at or
+   above half the mean margin at L and the ratio of each network's two margins has its lower end
+   at one half or above.
