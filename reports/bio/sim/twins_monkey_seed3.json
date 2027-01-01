@@ -1,0 +1,66 @@
+{
+ "task": "monkey",
+ "seed": 3,
+ "power_floor": 0.4,
+ "line": {
+  "lines": [
+   {
+    "pair": [
+     45.0,
+     225.0
+    ],
+    "mean_plus": 0.4999999999999998,
+    "mean_minus": -0.49999999999999994,
+    "spread_within_side": 0.01200713591462485,
+    "power": 1.0,
+    "false_pass": 0.0
+   },
+   {
+    "pair": [
+     135.0,
+     315.0
+    ],
+    "mean_plus": 0.5000000000000001,
+    "mean_minus": -0.5000000000000001,
+    "spread_within_side": 0.017095161011146658,
+    "power": 1.0,
+    "false_pass": 0.0
+   }
+  ]
+ },
+ "b": {
+  "held": "held for a ruling: the forward model's grid does not hold the networks' curves (spec section 15)"
+ },
+ "push": {
+  "seconds_between_windows": 0.55,
+  "return at 1.47": {
+   "share_left": 0.44552585403792655,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 3.38": {
+   "share_left": 0.15582838086063242,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 6.1": {
+   "share_left": 0.03490937015475576,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "stay": {
+   "share_left": 1.0,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  }
+ },
+ "choice": {
+  "0.0": 0.03,
+  "0.1": 1.0,
+  "0.3": 1.0
+ },
+ "removal": {
+  "0.0": 0.025,
+  "5.0": 1.0
+ }
+}
