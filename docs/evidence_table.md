@@ -4,7 +4,9 @@ Status: written on 1 January 2027 under item 4 of Aarushi's queue of that day (D
 the same day under her ruling on it, D-516 item c. Nothing was run to fill a cell. Every cell is
 read from the project's decision ledger, `docs/decisions.md`, as it stands on that day, through
 D-517, which keeps Mante's push and removal at "unreadable, D-515" and sets when Mante's position
-against choice is a test.
+against choice is a test. Her ruling D-518 of the same day sets Mante's line and position against
+choice, and its row is held for one point in its drift control, so the words it sets for the table
+are applied and the row is cited as held.
 
 ## The form
 
@@ -35,7 +37,7 @@ against choice is a test.
 | Monkey W | passed, D-513 (7) | unreadable, D-513 (8) | returned, D-514 (9) | not met, D-514 (10) | unreadable, D-506 (11) | not run (12) |
 | Monkey S, description | passed, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-512 (13) | unreadable, D-506 (11) | not run (12) |
 | Fly: Kim 2017, Kim 2019, Mussells Pires 2024 (20) | passed, D-273 (14) | unreadable, D-443 (15) | unreadable, D-371 (16) | unreadable, D-389 (17) | not run (18) | not run (19) |
-| Mante 2013 | not run (21) | unreadable, no wait in the files, D-515 (21) | unreadable, D-515 (22) | not run (21) | unreadable, D-515 (22) | unreadable, no wait in the files, D-515 (21) |
+| Mante 2013 | passed, no wait in the files (21) | unreadable, no wait in the files, D-515 (21) | unreadable, D-515 (22) | passed, no wait in the files (21) | unreadable, D-515 (22) | unreadable, no wait in the files, D-515 (21) |
 | Network on the mouse task, model | not run (23) | not run (23) | not run (23) | not run (23) | not run (23) | not run (23) |
 | Network on the monkey task, model | not run (23) | not run (23) | not run (23) | not run (23) | not run (23) | not run (23) |
 | Gemma 2 2B, across depth | passed, D-465 (24) | not run (25) | carried, D-465 (26) | passed, D-465 (27) | passed, D-465 (28) | not run (29) |
@@ -134,11 +136,15 @@ on a held-out half.
     not in the table.
 21. Mante 2013. No wait in the files: they end 0.1 s after the dots' offset, so there is no
     wandering across a wait and no wait beyond the task's (the card, D-515, D-516). The halves were
-    declared by seed at 2d8f664 and dealt under D-516's reading at 518fd60. The line and position
-    against choice at the end of the dots are set in the Mante rules (D-517) and not run. Under
-    D-517 the size was measured on the read half with no choice, 0.52 in monkey A, and (e)'s twin
-    power there is 97% or more at each nonzero phi, so (e) is a test and its cell stays not run
-    (D-517).
+    declared by seed at 2d8f664 and dealt under D-516's reading at 518fd60. Under D-517 the size
+    was measured on the read half with no choice, 0.52 in monkey A, and (e)'s twin power there is
+    97% or more at each nonzero phi, so (e) is a test. On the read half at 3b7a1ab, with A deciding,
+    the line tells the two choices apart 0.164 above chance, 0.142 to 0.187 over blocks, against a
+    floor of 0.10, and (e)'s slope is 0.134, 0.103 to 0.165, against a deal line of 0.008. F reads
+    the same. Both are at the end of the dots, since the files hold no wait. The size the power
+    rested on counts the units' response to the coherence as well as any state. A's slope lies
+    above the twins' median at phi 1, 0.087, as description (D-518, held). A drift control beside
+    (e) is declared and not run. These are read-half results, and the held-out half is closed.
 22. Mante 2013, the push and removal. The deposit holds neither (D-515 and the card).
 23. The two networks. Model rows, which say nothing about any animal. The simulation layer spec,
     revised under D-516 item b, declares every reading, and no network has been trained.
