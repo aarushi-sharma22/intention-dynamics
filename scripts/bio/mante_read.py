@@ -88,6 +88,23 @@ def deal_within(y: Mask, ctx: Array, rng: np.random.Generator) -> Mask:
     return yd
 
 
+def centred_e(grp: mt.Group, g: dict[str, Any], r: Array) -> tuple[Array, Array] | None:
+    """(e)'s position and choice on its trials, in the order of the files' trial numbers, each
+    about its cell's mean, or None when the fit trials hold one choice only."""
+    chose = np.asarray(g["chose_pref"]).astype(bool)
+    fit = grp.fit_pool & (chose == (grp.sign > 0))
+    y = chose[fit]
+    if y.all() or (~y).all():
+        return None
+    w = mt.lda(r[fit], y)
+    p = r @ w
+    hi, lo = p[fit][y].mean(), p[fit][~y].mean()
+    pos = (p - 0.5 * (hi + lo)) / (hi - lo)
+    xc = mt.centre(pos[grp.test], grp.test_cells)
+    yc = mt.centre(chose[grp.test].astype(float), grp.test_cells)
+    return xc, yc
+
+
 def read_group(
     grp: mt.Group, g: dict[str, Any], r: Array, rng: np.random.Generator
 ) -> dict[str, Any] | None:
@@ -106,12 +123,9 @@ def read_group(
     for d in range(DEALS):
         yd = deal_within(y, ctx, rng)
         dealt_a[d] = mt.told_right(rf, yd, folds) - 0.5
-    w = mt.lda(rf, y)
-    p = r @ w
-    hi, lo = p[fit][y].mean(), p[fit][~y].mean()
-    pos = (p - 0.5 * (hi + lo)) / (hi - lo)
-    xc = mt.centre(pos[grp.test], grp.test_cells)
-    yc = mt.centre(chose[grp.test].astype(float), grp.test_cells)
+    parts = centred_e(grp, g, r)
+    assert parts is not None
+    xc, yc = parts
     ss = float(xc @ xc)
     slope = float(xc @ yc) / ss
     dealt_e = yc[grp.deal_idx] @ xc / ss
