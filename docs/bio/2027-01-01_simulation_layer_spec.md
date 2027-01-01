@@ -320,3 +320,39 @@ twins at an edge of the forward model's grid. A check on the fitting sets alone,
 (b) at L and at 2 L is held on every network until a ruling, and the readings and twins run with it
 held (`without-b`). The other readings do not use the forward model. Nothing of (b) has been read on
 a scoring set.
+
+## 16. The readings, with (b) held
+
+The ten networks were read at 2f2a195 with (b) held, each after its twins record, on mains, in 57
+to 99 s each (twins at 8fdae34 and 0e2a91b, readings and summaries at ef997e4). Every reading with a
+bar has 99.5% power or more on every network at its point of record, so each is a test. The reading
+of record is the mean over five networks with its 95% t interval over networks. No figure is drawn.
+
+| reading | mouse network | monkey network |
+|---|---|---|
+| the line, last 100 ms, share told right less one half | 0.500 (0.500 to 0.500), dealt line 0.062 | 0.500 (0.499 to 0.500) on each pair, dealt lines 0.079 and 0.076 |
+| the line across the wait, from the third window | every window above its dealt line | window 3 below its dealt line on each pair, 0.195 against 0.255 and 0.253 against 0.394 |
+| the line, record | passed | not met |
+| (b) | held, section 15 | held, section 15 |
+| push, share left at the go cue | 0.072 (0.011 to 0.132), returned, 3 conditions passing on every network | 0.030 (0.016 to 0.043), returned, 3 conditions passing on every network |
+| (f), the part off the line, description | 0.016 to 0.045 over the three sizes | 0.029 to 0.073 over the three sizes |
+| position against choice, slope | 0.401 (0.327 to 0.474) of a largest 0.5, dealt line 0.009, passed | 1.732 (1.421 to 2.043), dealt line 0.150, passed |
+| removal at 50% of the units | 0.491 (0.055 to 0.927) in share correct, passed | 80.4 (72.1 to 88.8) degrees of error, passed |
+| no ceiling, margin at 3 L over margin at L | 1.192 (0.690 to 1.693), passed | 1.065 (-0.043 to 2.173), not met |
+| the flip, description | 100% correct at the wait's start, middle and end | not run |
+
+1. The monkey line reads each pair perfectly over the last 100 ms on every network. Its bar fails at
+   window 3, 300 to 400 ms after the target, the first window the bar covers, on four of the five
+   networks, and seed 5 passes. Early in the wait the target's own trace is large along almost any
+   direction, so the dealt lines at window 3 run from 0.11 to 0.45 on the failing pairs, and the
+   line fitted on the last 300 ms reads that early state less well.
+2. The monkey networks split at 3 L. Seed 1 loses the target, with a ratio of -0.03 and 4.8%
+   correct, seeds 2 and 3 fall partway, to 0.59 and 0.83, and seeds 4 and 5 rise, to 1.77 and 2.16.
+   The record's lower end is below one half.
+3. The mouse networks' removal costs at 50% are 0.000 on seed 2, 0.991 on seed 3, whose removed
+   network chooses the wrong side, and 0.45 to 0.51 on the other three. The interval is wide and
+   above 0.
+4. A full-strength second sample of the other side, 100 ms long, leaves every mouse network's choice
+   correct at each of the three times.
+5. These are model rows and say nothing about any animal. The evidence table's cells for the two
+   networks stay "not run" until a ledger row decides them, as the table's form, item 4, asks.
