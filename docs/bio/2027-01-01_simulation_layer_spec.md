@@ -230,3 +230,38 @@ monkey rules fixed theirs in each script before its step ran.
    weights over the network's lines.
 9. No ceiling runs one set at each wait, with the go cue at its end. The ratio's interval is the t
    interval over blocks of each block's ratio.
+
+## 13. The twins as their code fixes them, before any network is read
+
+The twins of section 7 are `scripts/bio/sim_twins.py`, tested on networks of 8 and 16 units
+(`tests/bio/test_sim_twins.py`). They read only each network's fitting sets, which section 5 allows
+for every setting, and take each read set's counts from its design without running the network.
+Each network's twins are recorded as `reports/bio/sim/twins_TASK_seedSEED.json` before its readings
+run. A reading below 40% power is description. These choices are fixed in the code.
+
+1. The line. Each side's mean and spread of the last position are copied from the fitting set. The
+   power is the share of 1,000 twins at the scoring set's counts whose interval over blocks has its
+   lower end at the floor of 0.10 or above, and the false pass is the same share with the sides
+   dealt at random.
+2. (b). The twins copy each fitting block's reading noise, V0 and the flat s over the span every
+   fitting trial's wait covers, 17 bins for the mouse network and 25 for the monkey's, and take the
+   (b) set's counts. The flat line is the reading's. 100 twins are planted at each of Chen 2021's
+   three rates, 1.47, 3.38 and 6.10 per second, at the flat s. The power is the share whose k clears
+   the flat line, and a rate is readable only where 80% of its twins bring k and s back within a
+   factor of 1.5.
+3. The push. A trial's early shift is the planted size, 1, 2 or 3 noise units, with noise of one
+   noise unit, and its late shift keeps exp(-k t) of both, t being the time from the middle of
+   (c)'s window to the middle of the last 100 ms, with fresh noise making up the rest. The return is
+   planted at Chen's three rates and the stay at a share of 1, and (d)'s calls over 1,000 twins are
+   counted. The network's paired runs share their noise, so this power is a lower bound.
+4. Position against choice. For the mouse network each cell's share of positions and of choices on
+   the plus side is copied at the strengths the reading would choose, and the choice leans on the
+   position's side with a slope of 0, 0.05 and 0.15, a tenth and three tenths of the largest, 0.5.
+   For the monkey network each target's spread of the last position and of the landing is copied,
+   and the landing leans on the position at a correlation of 0, 0.1 and 0.3. 200 twins each, with
+   the reading's 400 deals.
+5. Removal. Costs of 0 and 5 points are planted, 5 points of share correct for the mouse network
+   and 5 degrees of error for the monkey's, over 1,000 twins. The twins draw the intact and removed
+   trials apart where the network pairs them, so this power is a lower bound too.
+6. Only the line, (b), the push, position against choice and removal have twins. The flip is
+   description, and no ceiling has a bar of its own on the margin.
