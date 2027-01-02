@@ -1,0 +1,127 @@
+{
+ "task": "monkey",
+ "seed": 2,
+ "power_floor": 0.4,
+ "line": {
+  "lines": [
+   {
+    "pair": [
+     45.0,
+     225.0
+    ],
+    "mean_plus": 0.5,
+    "mean_minus": -0.49999999999999994,
+    "spread_within_side": 0.02975500649858056,
+    "power": 1.0,
+    "false_pass": 0.0
+   },
+   {
+    "pair": [
+     135.0,
+     315.0
+    ],
+    "mean_plus": 0.5,
+    "mean_minus": -0.5,
+    "spread_within_side": 0.0278046640262961,
+    "power": 1.0,
+    "false_pass": 0.0
+   }
+  ]
+ },
+ "b": {
+  "span_bins": 25,
+  "bins": 31,
+  "together": {
+   "flat_s": 0.13416407864998736,
+   "v0": 1.1486054171512916,
+   "r2": -0.11816331536714826,
+   "flat_line": 0.058064516129032274,
+   "planted": {
+    "1.47": {
+     "power": 1.0,
+     "recovered": 0.85
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 0.78
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 0.74
+    }
+   }
+  },
+  "45/225": {
+   "flat_s": 0.13416407864998736,
+   "v0": 0.5445679236412654,
+   "r2": -0.07479127343906194,
+   "flat_line": 0.053326612903225795,
+   "planted": {
+    "1.47": {
+     "power": 1.0,
+     "recovered": 0.97
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 0.77
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 0.63
+    }
+   }
+  },
+  "135/315": {
+   "flat_s": 0.13416407864998736,
+   "v0": 1.7207446272786473,
+   "r2": -0.16153535729523458,
+   "flat_line": 0.10322580645161292,
+   "planted": {
+    "1.47": {
+     "power": 1.0,
+     "recovered": 0.0
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 0.0
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 0.0
+    }
+   }
+  }
+ },
+ "push": {
+  "seconds_between_windows": 0.55,
+  "return at 1.47": {
+   "share_left": 0.44552585403792655,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 3.38": {
+   "share_left": 0.15582838086063242,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 6.1": {
+   "share_left": 0.03490937015475576,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "stay": {
+   "share_left": 1.0,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  }
+ },
+ "choice": {
+  "0.0": 0.035,
+  "0.1": 1.0,
+  "0.3": 1.0
+ },
+ "removal": {
+  "0.0": 0.038,
+  "5.0": 1.0
+ }
+}
