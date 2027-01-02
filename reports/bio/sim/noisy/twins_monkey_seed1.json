@@ -1,0 +1,127 @@
+{
+ "task": "monkey",
+ "seed": 1,
+ "power_floor": 0.4,
+ "line": {
+  "lines": [
+   {
+    "pair": [
+     45.0,
+     225.0
+    ],
+    "mean_plus": 0.4999999999999999,
+    "mean_minus": -0.4999999999999999,
+    "spread_within_side": 0.021675523831691232,
+    "power": 1.0,
+    "false_pass": 0.0
+   },
+   {
+    "pair": [
+     135.0,
+     315.0
+    ],
+    "mean_plus": 0.5,
+    "mean_minus": -0.5,
+    "spread_within_side": 0.03335874826626619,
+    "power": 1.0,
+    "false_pass": 0.0
+   }
+  ]
+ },
+ "b": {
+  "span_bins": 25,
+  "bins": 31,
+  "together": {
+   "flat_s": 1.7260501841681304,
+   "v0": 2.2551120794861825,
+   "r2": -1.1060545000123154,
+   "flat_line": 0.25201612903225806,
+   "planted": {
+    "1.47": {
+     "power": 0.29,
+     "recovered": 0.0
+    },
+    "3.38": {
+     "power": 0.7,
+     "recovered": 0.0
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 0.0
+    }
+   }
+  },
+  "45/225": {
+   "flat_s": 4.472135954999579,
+   "v0": 4.456048438116419,
+   "r2": -2.2047991107204266,
+   "flat_line": 0.012197580645161292,
+   "planted": {
+    "1.47": {
+     "power": 1.0,
+     "recovered": 0.32
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 0.05
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 0.0
+    }
+   }
+  },
+  "135/315": {
+   "flat_s": 0.13416407864998736,
+   "v0": 0.052004101360506136,
+   "r2": -0.007309889304204659,
+   "flat_line": 3.5667137096774164,
+   "planted": {
+    "1.47": {
+     "power": 0.0,
+     "recovered": 1.0
+    },
+    "3.38": {
+     "power": 1.0,
+     "recovered": 1.0
+    },
+    "6.1": {
+     "power": 1.0,
+     "recovered": 1.0
+    }
+   }
+  }
+ },
+ "push": {
+  "seconds_between_windows": 0.55,
+  "return at 1.47": {
+   "share_left": 0.44552585403792655,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 3.38": {
+   "share_left": 0.15582838086063242,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "return at 6.1": {
+   "share_left": 0.03490937015475576,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  },
+  "stay": {
+   "share_left": 1.0,
+   "called_right": 1.0,
+   "called_wrong": 0.0
+  }
+ },
+ "choice": {
+  "0.0": 0.015,
+  "0.1": 0.99,
+  "0.3": 1.0
+ },
+ "removal": {
+  "0.0": 0.022,
+  "5.0": 1.0
+ }
+}

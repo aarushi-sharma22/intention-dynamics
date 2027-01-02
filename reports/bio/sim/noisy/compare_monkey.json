@@ -1,0 +1,69 @@
+{
+ "task": "monkey",
+ "networks": [
+  {
+   "seed": 1,
+   "b_readable": false,
+   "c_readable": false
+  },
+  {
+   "seed": 2,
+   "b_readable": true,
+   "c_readable": true,
+   "k": 1.333165322580645,
+   "k_ci": [
+    1.3100806451612903,
+    1.3564516129032258
+   ],
+   "c": 3.0698790723179554,
+   "c_ci": [
+    3.005203204168309,
+    3.1226205122906276
+   ],
+   "agree": false
+  },
+  {
+   "seed": 3,
+   "b_readable": false,
+   "c_readable": true,
+   "c": 3.0829803255608286,
+   "c_ci": [
+    3.005203204168309,
+    3.1359468489798474
+   ]
+  },
+  {
+   "seed": 4,
+   "b_readable": true,
+   "c_readable": true,
+   "k": 1.9476814516129033,
+   "k_ci": [
+    1.8920362903225802,
+    2.004133064516129
+   ],
+   "c": 2.1014405246463252,
+   "c_ci": [
+    2.0484255918459233,
+    2.1560575367533743
+   ],
+   "agree": false
+  },
+  {
+   "seed": 5,
+   "b_readable": false,
+   "c_readable": true,
+   "c": 3.3570704346636338,
+   "c_ci": [
+    3.2863440510874105,
+    3.4439541683019783
+   ]
+  }
+ ],
+ "over_five": {
+  "readable": [
+   2,
+   4
+  ],
+  "reading": "unreadable, a rate with under 3 readable networks"
+ }
+}

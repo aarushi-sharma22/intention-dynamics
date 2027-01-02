@@ -1,0 +1,15 @@
+{
+ "decision": "D-516 item a, Aarushi's ruling of 1 January 2027, the card's reading of the stopped deal",
+ "declared": "2027-01-01, after the deal of prereg/mante2013_halves.json stopped at its own rule and before any trial was dealt. Since the stop only the deal's four fields and each unit's type have been read (reports/bio/mante2013/structure.json)",
+ "amends": "prereg/mante2013_halves.json",
+ "rule": [
+  "A session is still the block. Within it, files hold the same trials when they have the same trial numbers, contexts and colour coherences, and the same motion coherences up to one sign. Files are grouped in order of their names, each file joining the first group it matches.",
+  "A block's trials are those of its longest group, the group with the most trials. On a tie the group whose first file comes first by name is the longest, as the card's count of groups found nowhere took it.",
+  "Cells use the motion coherence as the longest group's first file by name signs it. The rest of the cell rule, the seed, the order of the deal and the swap stand as declared.",
+  "A shorter group's trials, as a run of context, unsigned motion coherence and colour coherence in the order of its trial numbers, are located in the longest group's run in the same order. Found at one place, the shorter group's trials take the halves of the longest group's trials they match there, trial by trial.",
+  "A shorter group found nowhere in its block's longest group is left out of every reading, since its trials may be the block's under other numbers and could fall in both halves. The card counted 37 such groups, 21 of monkey A and 16 of monkey F.",
+  "If a shorter group is found at more than one place, or a file does not keep its trial numbers singly, no half is dealt and the work stops for a ruling.",
+  "For the card, a read trial's choice and outcome are taken from the longest group's first file by name, in that file's signs."
+ ],
+ "held_out_opens_on": "score"
+}

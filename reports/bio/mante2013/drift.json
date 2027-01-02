@@ -1,0 +1,22 @@
+{
+ "window_trials": 20,
+ "deals": 400,
+ "seed": 20270105,
+ "monkeys": {
+  "ar": {
+   "blocks": 57,
+   "e_slope": 0.13396612973567934,
+   "drift_line": 0.013976032370440308,
+   "dealt_mean": 0.007515777991613246,
+   "below_the_line": false
+  },
+  "fe": {
+   "blocks": 33,
+   "e_slope": 0.12956925133379782,
+   "drift_line": 0.018895902183332362,
+   "dealt_mean": 0.00841741776450231,
+   "below_the_line": false
+  }
+ },
+ "seconds": 4
+}

@@ -1,0 +1,68 @@
+{
+ "task": "monkey",
+ "seed": 1,
+ "status": "trained",
+ "steps": 4500,
+ "hours": 0.084,
+ "blocks": 1,
+ "sigma_rec": 0.8937829714197961,
+ "trained": true,
+ "share_correct_final_test": 0.96337890625,
+ "history": [
+  {
+   "step": 500,
+   "share": 0.10546875,
+   "train_loss": 0.176056,
+   "seconds": 33.8
+  },
+  {
+   "step": 1000,
+   "share": 0.2197265625,
+   "train_loss": 0.151704,
+   "seconds": 67.5
+  },
+  {
+   "step": 1500,
+   "share": 0.06005859375,
+   "train_loss": 0.126627,
+   "seconds": 101.3
+  },
+  {
+   "step": 2000,
+   "share": 0.548828125,
+   "train_loss": 0.058633,
+   "seconds": 135.1
+  },
+  {
+   "step": 2500,
+   "share": 0.77587890625,
+   "train_loss": 0.040311,
+   "seconds": 168.9
+  },
+  {
+   "step": 3000,
+   "share": 0.8349609375,
+   "train_loss": 0.051659,
+   "seconds": 202.6
+  },
+  {
+   "step": 3500,
+   "share": 0.89013671875,
+   "train_loss": 0.035333,
+   "seconds": 236.4
+  },
+  {
+   "step": 4000,
+   "share": 0.95458984375,
+   "train_loss": 0.017271,
+   "seconds": 270.2
+  },
+  {
+   "step": 4500,
+   "share": 0.96435546875,
+   "train_loss": 0.026126,
+   "seconds": 304.1
+  }
+ ],
+ "calibration_level": "j5"
+}

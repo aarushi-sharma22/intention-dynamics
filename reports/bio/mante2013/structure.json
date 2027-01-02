@@ -1,0 +1,4343 @@
+{
+ "note": "deal fields and unit types only, no choice, outcome or response",
+ "ar": {
+  "blocks": 103,
+  "dates": 80,
+  "units": 762,
+  "unit_types": {
+   "t": 62,
+   "s": 292,
+   "h": 212,
+   "m": 97,
+   "t(1,2)": 3,
+   "t(2)": 38,
+   "t(3)": 18,
+   "t(1,3,4)": 1,
+   "t(2,3)": 11,
+   "t(2,4)": 1,
+   "t(5)": 3,
+   "n": 11,
+   "t(7)": 2,
+   "t(4)": 5,
+   "t(8)": 1,
+   "t(3,5)": 1,
+   "t(6)": 1,
+   "t(1)": 1,
+   "t(3,4)": 2
+  },
+  "groups_recorded_together": 239,
+  "units_per_group": {
+   "1": 73,
+   "2": 45,
+   "3": 30,
+   "4": 26,
+   "5": 26,
+   "6": 14,
+   "7": 15,
+   "8": 6,
+   "9": 2,
+   "10": 2
+  },
+  "groups_with_at_least_5_units": 65,
+  "shorter_groups_inside_longest": {
+   "at one place": 115,
+   "nowhere": 21
+  },
+  "trials_in_groups": 270244,
+  "trials_per_group_median": 864.0,
+  "trials_per_group_range": [
+   138,
+   2918
+  ],
+  "groups": [
+   {
+    "block": "ar090313_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2043,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090316_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1243,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090317_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2643,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090317_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 771,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090317_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 517,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090317_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1762,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090320_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 432,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090320_3",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090323_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 720,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090323_2",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090325_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090325_5",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1396,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090325_5",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1095,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090325_5",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 299,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090326_5",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1783,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090327_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090327_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1787,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090327_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1354,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090330_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1039,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090330_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 262,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090330_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 904,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090330_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 640,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090331_1",
+    "units": 10,
+    "inside_longest": "longest",
+    "trials": 2387,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090520_2",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090520_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090522_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 415,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 2,
+    "inside_longest": "nowhere",
+    "trials": 447,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 4,
+    "inside_longest": "nowhere",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 335,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 523,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 414,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090525_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090526_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090526_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1523,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090526_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090526_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 814,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090526_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 658,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090528_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090528_2",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1008,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090528_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090529_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090529_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1270,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090602_2",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090602_3",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090602_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1202,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090604_4",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090604_5",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 986,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090615_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1365,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090615_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 566,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1152,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 794,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 795,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 357,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 587,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090616_2",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1008,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090617_3",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1008,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090617_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 669,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090617_3",
+    "units": 6,
+    "inside_longest": "nowhere",
+    "trials": 439,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090619_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2410,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090623_2",
+    "units": 8,
+    "inside_longest": "nowhere",
+    "trials": 801,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090623_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1656,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090624_1",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 575,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090624_1",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 1814,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090624_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2391,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090625_1",
+    "units": 7,
+    "inside_longest": "nowhere",
+    "trials": 230,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090625_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090626_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1427,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090626_1",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090626_1",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 259,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090713_6",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090714_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2736,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090714_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 404,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090714_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 540,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090715_2",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2601,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090715_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1265,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090715_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1335,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1394,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 610,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 663,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 834,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 560,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090716_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 559,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090717_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090717_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1202,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090720_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 791,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090720_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2831,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090720_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1905,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090720_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 711,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090721_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2432,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090723_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2088,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090724_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090724_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1677,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090724_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1678,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090727_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2404,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090727_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 2158,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090727_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 692,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090727_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 691,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090727_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1592,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090728_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2273,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090728_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 792,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090729_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 952,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090729_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 831,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090729_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1783,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090731_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1687,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090731_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2513,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090731_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1272,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090731_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1240,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090731_1",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 825,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090803_3",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090803_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090803_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090805_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1535,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar090805_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 138,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_2",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 1120,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_2",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 1151,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_2",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 170,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_3",
+    "units": 5,
+    "inside_longest": "nowhere",
+    "trials": 509,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_3",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 508,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100412_3",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 755,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100414_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100414_1",
+    "units": 4,
+    "inside_longest": "nowhere",
+    "trials": 308,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100415_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2311,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100415_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1751,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100415_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1741,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100416_1",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 2492,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100416_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1862,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100416_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 628,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100419_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 776,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100419_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 543,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100419_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1837,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100420_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100420_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 922,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100420_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 450,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100421_1",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100421_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1236,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100422_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1828,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100422_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 734,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100423_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100423_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100423_2",
+    "units": 5,
+    "inside_longest": "nowhere",
+    "trials": 537,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100427_3",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 648,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100427_4",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 491,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100428_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100428_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1379,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100429_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1543,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100429_1",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 368,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100430_5",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 720,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100430_6",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 838,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100503_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2062,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100503_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1252,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100503_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1410,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100503_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 719,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100504_1",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100504_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 645,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100504_3",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1022,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100504_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 498,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100504_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 530,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 730,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 547,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 554,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 541,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 316,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 322,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1077,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100505_2",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1017,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100506_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1801,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100506_1",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100506_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 936,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100507_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 868,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100507_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1282,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100507_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 597,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100507_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 412,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100507_3",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 628,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100510_1",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 1942,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100510_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1221,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 636,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 655,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 635,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 381,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1114,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 5,
+    "inside_longest": "nowhere",
+    "trials": 758,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100511_2",
+    "units": 2,
+    "inside_longest": "nowhere",
+    "trials": 559,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100512_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 1795,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100512_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1608,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100512_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 185,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100513_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1046,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100513_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 367,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100513_4",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1415,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100513_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 170,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100514_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2202,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100514_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1798,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100518_3",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2592,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100518_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 752,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100519_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 2533,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100519_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 2002,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100520_2",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1896,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100520_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1383,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100520_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100521_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1465,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100525_1",
+    "units": 9,
+    "inside_longest": "longest",
+    "trials": 2357,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100526_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2574,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100527_1",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100527_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100527_2",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 607,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100528_1",
+    "units": 10,
+    "inside_longest": "longest",
+    "trials": 1487,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100528_1",
+    "units": 9,
+    "inside_longest": "nowhere",
+    "trials": 469,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100531_1",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 2119,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100531_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1071,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100601_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 2918,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100601_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 832,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100601_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1621,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100603_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 2471,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100603_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1727,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100604_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1356,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100604_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 961,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100604_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2317,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100608_1",
+    "units": 5,
+    "inside_longest": "nowhere",
+    "trials": 374,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100608_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1233,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100608_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 543,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100610_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100610_1",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 757,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100615_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2533,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100615_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100615_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1668,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_1",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 686,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1052,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 738,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 841,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 284,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 548,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 808,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 242,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "ar100617_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 209,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   }
+  ]
+ },
+ "fe": {
+  "blocks": 72,
+  "dates": 60,
+  "units": 640,
+  "unit_types": {
+   "h": 170,
+   "m": 80,
+   "s": 276,
+   "t": 45,
+   "t(3)": 26,
+   "t(7)": 1,
+   "t(10)": 1,
+   "t(1)": 2,
+   "t(5,6)": 1,
+   "t(4,5)": 2,
+   "t(4)": 13,
+   "t(9)": 1,
+   "t(2)": 16,
+   "t(5)": 4,
+   "t(6)": 1,
+   "t(8)": 1
+  },
+  "groups_recorded_together": 232,
+  "units_per_group": {
+   "1": 83,
+   "2": 42,
+   "3": 38,
+   "4": 32,
+   "5": 14,
+   "6": 10,
+   "7": 7,
+   "8": 3,
+   "9": 2,
+   "10": 1
+  },
+  "groups_with_at_least_5_units": 37,
+  "shorter_groups_inside_longest": {
+   "at one place": 144,
+   "nowhere": 16
+  },
+  "trials_in_groups": 266199,
+  "trials_per_group_median": 1054.5,
+  "trials_per_group_range": [
+   222,
+   2748
+  ],
+  "groups": [
+   {
+    "block": "fe111019_2",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111019_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 872,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111019_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 505,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111021_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 884,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111021_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 885,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111021_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 956,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111025_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 470,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111025_2",
+    "units": 4,
+    "inside_longest": "nowhere",
+    "trials": 391,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111025_2",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 507,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111025_2",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 222,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111026_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 564,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111026_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 967,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111026_1",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111027_4",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1164,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111027_4",
+    "units": 4,
+    "inside_longest": "nowhere",
+    "trials": 462,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111031_1",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 1727,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111031_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1139,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111101_4",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 952,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111101_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 725,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111101_4",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 456,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111103_1",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111103_1",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111107_1",
+    "units": 5,
+    "inside_longest": "nowhere",
+    "trials": 1010,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111107_1",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111116_10",
+    "units": 2,
+    "inside_longest": "nowhere",
+    "trials": 535,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111116_10",
+    "units": 3,
+    "inside_longest": "nowhere",
+    "trials": 433,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111116_10",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 759,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111117_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 935,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111117_2",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2592,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111117_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1583,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111117_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1243,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111117_2",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1655,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 948,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 982,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 981,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 691,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 989,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1325,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2748,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 688,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 687,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111118_1",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1038,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111222_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 757,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 568,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 984,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 675,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111223_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1056,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 687,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 769,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1994,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 2427,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1361,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111226_2",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111227_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2376,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111227_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1195,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111227_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1725,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_4",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 431,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 6,
+    "inside_longest": "at one place",
+    "trials": 1285,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 442,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 640,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1046,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111228_5",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 761,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111229_5",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2396,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111229_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 508,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111229_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1174,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111229_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1583,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111229_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1549,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111230_4",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111230_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1152,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111230_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 696,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111230_4",
+    "units": 7,
+    "inside_longest": "nowhere",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe111230_4",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 1193,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120102_3",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120102_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1053,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120102_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1202,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120102_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1215,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120102_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 956,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120103_3",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1872,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120103_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 642,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120103_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 623,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120103_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 657,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120104_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120105_2",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 318,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120105_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1790,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120105_2",
+    "units": 5,
+    "inside_longest": "at one place",
+    "trials": 1391,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120106_2",
+    "units": 9,
+    "inside_longest": "longest",
+    "trials": 432,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120111_3",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 536,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120111_5",
+    "units": 8,
+    "inside_longest": "nowhere",
+    "trials": 257,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120111_5",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 600,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120111_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 390,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120111_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 371,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120112_6",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120112_6",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 666,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120112_6",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1061,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 777,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1265,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1176,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1382,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120113_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 556,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120116_5",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1147,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120116_5",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1656,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120116_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 469,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120116_5",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 468,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120118_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120118_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1598,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120119_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 432,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120119_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 335,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120119_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 282,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120119_4",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1006,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120119_4",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120120_4",
+    "units": 9,
+    "inside_longest": "longest",
+    "trials": 2592,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120123_2",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1872,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120124_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 696,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120124_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120124_2",
+    "units": 2,
+    "inside_longest": "nowhere",
+    "trials": 812,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120124_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 373,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120124_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1008,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1872,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1621,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1747,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1191,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1497,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120125_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1749,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120126_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2016,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120126_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1662,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120126_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 601,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120126_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1342,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_2",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 637,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 973,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120127_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 321,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120208_2",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 716,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120208_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 861,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120208_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1149,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120208_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 467,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120208_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1021,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120209_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1078,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120209_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1077,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120209_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 351,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120209_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1582,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120305_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120305_1",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1295,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120306_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1727,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120306_1",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120306_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1924,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120307_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 719,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120307_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1727,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120307_3",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 2448,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120307_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 924,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120307_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 838,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120308_3",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2016,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 538,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_3",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 648,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_6",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_6",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1330,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_6",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 716,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_6",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1011,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120309_6",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 493,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120312_5",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120312_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1017,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120312_5",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 629,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120312_6",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 825,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120313_4",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1007,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120313_4",
+    "units": 1,
+    "inside_longest": "nowhere",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120313_4",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1486,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120313_4",
+    "units": 1,
+    "inside_longest": "longest",
+    "trials": 1489,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120313_4",
+    "units": 4,
+    "inside_longest": "nowhere",
+    "trials": 385,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120315_3",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 2160,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_1",
+    "units": 7,
+    "inside_longest": "longest",
+    "trials": 720,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 488,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1136,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 379,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_2",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1800,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1226,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120316_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1421,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120319_4",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 432,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120319_7",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1368,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120319_7",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120319_7",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 935,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120320_3",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120320_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 1651,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120321_1",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120321_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1223,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120321_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1089,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120321_1",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 460,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120321_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1670,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120322_4",
+    "units": 5,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120322_4",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1409,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120323_6",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1770,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120323_6",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1671,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120323_6",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2016,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120326_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 450,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120326_3",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120326_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1277,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120327_4",
+    "units": 3,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120327_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1026,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120327_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 701,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120327_4",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1509,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120328_4",
+    "units": 8,
+    "inside_longest": "longest",
+    "trials": 1296,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120329_3",
+    "units": 10,
+    "inside_longest": "longest",
+    "trials": 1728,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 971,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1021,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1282,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1007,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 2,
+    "inside_longest": "longest",
+    "trials": 2304,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 785,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1383,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120330_3",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1333,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120402_2",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 2115,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120402_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1250,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120402_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 863,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120405_1",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120405_1",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 527,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120405_3",
+    "units": 6,
+    "inside_longest": "longest",
+    "trials": 864,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120405_3",
+    "units": 4,
+    "inside_longest": "at one place",
+    "trials": 546,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120405_3",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 318,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 3,
+    "inside_longest": "at one place",
+    "trials": 1279,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 2,
+    "inside_longest": "at one place",
+    "trials": 1024,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1424,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 1255,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 2135,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 4,
+    "inside_longest": "longest",
+    "trials": 2304,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   },
+   {
+    "block": "fe120406_2",
+    "units": 1,
+    "inside_longest": "at one place",
+    "trials": 879,
+    "motion_coherences": 3,
+    "colour_coherences": 3,
+    "cells": 36
+   }
+  ]
+ }
+}

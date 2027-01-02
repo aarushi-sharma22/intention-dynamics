@@ -1,0 +1,249 @@
+{
+ "task": "mouse",
+ "seed": 1,
+ "n": 4096,
+ "deals": 400,
+ "fit_share_correct": 1.0,
+ "a_line": {
+  "lines": [
+   {
+    "pair": [
+     0.0,
+     180.0
+    ],
+    "penalty": 0.31622776601683794,
+    "noise_unit": 0.03887486721069441,
+    "last_share_less_half": 0.5,
+    "last_interval": [
+     0.5,
+     0.5
+    ],
+    "last_dealt_line": 0.06204833323394355,
+    "windows": [
+     0.4987792951279147,
+     0.4995115987834695,
+     0.49975609756097567,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "window_dealt_lines": [
+     0.37714106386785123,
+     0.35351812868984434,
+     0.31573269127556797,
+     0.2684882521319099,
+     0.20329354761762758,
+     0.1467651619058978,
+     0.11040378078597407,
+     0.09308426262746732,
+     0.07993157814482474,
+     0.06722761039431803,
+     0.06479298304089365,
+     0.06611715580956173,
+     0.06659143699584408,
+     0.07317986371426766,
+     0.08535946528546784,
+     0.09437227269971923,
+     0.12964476495726487
+    ],
+    "last_passes": true,
+    "windows_pass": true
+   }
+  ],
+  "passes": true
+ },
+ "b": {
+  "held": "held for a ruling: the forward model's grid does not hold the networks' curves (spec section 15)"
+ },
+ "b_2L": {
+  "held": "held for a ruling: the forward model's grid does not hold the networks' curves (spec section 15)"
+ },
+ "push": {
+  "pulse_start_step": 103,
+  "conditions": [
+   {
+    "noise_units": 1.0,
+    "amplitude": 1.6020889282226562,
+    "c_size": 0.6240901861484693,
+    "c_passes": true,
+    "f_size": 0.010020356135489902,
+    "off_over_along_raw": 5.903788533083973,
+    "share_left_mean": 0.026281652174748024
+   },
+   {
+    "noise_units": 2.0,
+    "amplitude": 2.9646825393792824,
+    "c_size": 1.2620348249178748,
+    "c_passes": true,
+    "f_size": 0.019519618528787603,
+    "off_over_along_raw": 5.5243476909289795,
+    "share_left_mean": 0.024405139063441047
+   },
+   {
+    "noise_units": 3.0,
+    "amplitude": 4.064292232158242,
+    "c_size": 1.9107578515825456,
+    "c_passes": true,
+    "f_size": 0.029078050375598227,
+    "off_over_along_raw": 5.496052238789498,
+    "share_left_mean": 0.022853329447451002
+   }
+  ],
+  "passing": 3,
+  "d": {
+   "share_left": 0.023969251996275566,
+   "interval": [
+    0.023873046692365077,
+    0.024065457300186055
+   ],
+   "call": "returned"
+  }
+ },
+ "flip_description": {
+  "share_correct_unpushed": 1.0,
+  "start": {
+   "step": 72,
+   "share_correct": 1.0
+  },
+  "middle": {
+   "step": 104,
+   "share_correct": 1.0
+  },
+  "end": {
+   "step": 136,
+   "share_correct": 1.0
+  }
+ },
+ "choice": {
+  "fit_share_correct_by_strength": {
+   "0.025": 0.6337890625,
+   "0.05": 0.73828125,
+   "0.1": 0.90625,
+   "0.2": 0.99755859375
+  },
+  "strengths": [
+   0.025,
+   0.05,
+   0.1
+  ],
+  "slope": 0.45635083961978984,
+  "interval": [
+   0.4508661927776315,
+   0.46183548646194816
+  ],
+  "dealt_line": 0.008672830465855347,
+  "passes": true,
+  "trials": 12288
+ },
+ "removal": {
+  "share_correct_intact": 0.999755859375,
+  "0.25": {
+   "random": {
+    "cost": -0.00024390243902439024,
+    "interval": [
+     -0.0007956480884873671,
+     0.0003078432104385866
+    ],
+    "above_zero": false
+   },
+   "largest_weights_description": {
+    "cost": 0.41821038821635154,
+    "interval": [
+     0.393857910600351,
+     0.44256286583235205
+    ],
+    "above_zero": true
+   }
+  },
+  "0.5": {
+   "random": {
+    "cost": 0.4528993976981335,
+    "interval": [
+     0.4293480694233896,
+     0.47645072597287735
+    ],
+    "above_zero": true
+   },
+   "largest_weights_description": {
+    "cost": 0.26611068042220765,
+    "interval": [
+     0.25336806387819444,
+     0.27885329696622085
+    ],
+    "above_zero": true
+   }
+  },
+  "1.0": {
+   "random": {
+    "cost": 0.4956169121593417,
+    "interval": [
+     0.4730790872601522,
+     0.5181547370585312
+    ],
+    "above_zero": true
+   },
+   "largest_weights_description": {
+    "cost": 0.4956169121593417,
+    "interval": [
+     0.4730790872601522,
+     0.5181547370585312
+    ],
+    "above_zero": true
+   }
+  },
+  "passes": true
+ },
+ "ceiling": {
+  "waits_steps": [
+   68,
+   102,
+   136,
+   204,
+   48
+  ],
+  "68": {
+   "margin": 1.0048353099195992,
+   "share_correct": 1.0,
+   "line_told_right": 1.0
+  },
+  "102": {
+   "margin": 1.0527080941284908,
+   "share_correct": 0.9990234375,
+   "line_told_right": 0.9990234375
+  },
+  "136": {
+   "margin": 1.1167515884608292,
+   "share_correct": 0.999755859375,
+   "line_told_right": 0.999755859375
+  },
+  "204": {
+   "margin": 1.3753827467327255,
+   "share_correct": 0.998291015625,
+   "line_told_right": 0.998291015625
+  },
+  "48": {
+   "margin": 0.9615991535135322,
+   "share_correct": 1.0,
+   "line_told_right": 1.0
+  },
+  "ratio_3L": {
+   "mean": 1.368777187893871,
+   "interval": [
+    1.354662851031135,
+    1.3828915247566071
+   ]
+  },
+  "passes": true
+ }
+}
